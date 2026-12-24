@@ -1,0 +1,146 @@
+{
+  "title": "Two Coats of Paint",
+  "notes": "A shuffle at 90, bluesy edge-of-breakup guitar on the boogie riff, tonewheel organ comping, finger bass. Intro is the turnaround. Chorus 1 shows the riff; chorus 2 adds the #iv°7 passing chord in bar 6; chorus 3 drops to a hush (no guitar or organ, bass and side-stick; the organ slides back in for the last four bars) so the player can take a solo; chorus 4 comes back big with ride and crash. Two-bar tag ends on I7.",
+  "prefs": {
+    "style": "shuffle",
+    "rig": "edge_breakup_blues",
+    "arc": "flat",
+    "room": 0.32,
+    "bleed": 0
+  },
+  "song": {
+    "key": {
+      "tonic": "A",
+      "mode": "major"
+    },
+    "tempo": 90,
+    "meter": "4/4",
+    "seed": 2209,
+    "swing": null,
+    "feel": null,
+    "reverb": "room",
+    "sections": [
+      {
+        "name": "Turnaround intro",
+        "bars": 4,
+        "energy": 3,
+        "roman": "V7 IV7 I7 V7"
+      },
+      {
+        "name": "Chorus 1",
+        "bars": 12,
+        "energy": 3,
+        "roman": "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7"
+      },
+      {
+        "name": "Chorus 2",
+        "bars": 12,
+        "energy": 4,
+        "roman": "I7 IV7 I7 I7 IV7 #iv°7 I7 I7 V7 IV7 I7 V7"
+      },
+      {
+        "name": "Chorus 3 (hush)",
+        "bars": 8,
+        "energy": 2,
+        "roman": "I7 IV7 I7 I7 IV7 IV7 I7 I7",
+        "mute": {
+          "gtr": true,
+          "keys": true
+        },
+        "beat": "hush",
+        "fill": false
+      },
+      {
+        "name": "Chorus 3 (organ back)",
+        "bars": 4,
+        "energy": 2,
+        "roman": "V7 IV7 I7 V7",
+        "mute": {
+          "gtr": true
+        },
+        "beat": "hush",
+        "parts": {
+          "keys": "pad"
+        }
+      },
+      {
+        "name": "Chorus 4",
+        "bars": 12,
+        "energy": 5,
+        "roman": "I7 IV7 I7 I7 IV7 #iv°7 I7 I7 V7 IV7 I7 V7",
+        "beat": "big"
+      },
+      {
+        "name": "Tag",
+        "bars": 2,
+        "energy": 4,
+        "roman": "I7,IV7 I7",
+        "fill": false
+      }
+    ],
+    "band": {
+      "drums": {
+        "on": true,
+        "kit": "drs",
+        "vol": 0.78
+      },
+      "bass": {
+        "on": true,
+        "voice": "finger",
+        "vol": 0.8
+      },
+      "gtr": {
+        "on": true,
+        "voice": "clean",
+        "part": "boogie",
+        "vol": 0.3,
+        "pan": -0.3
+      },
+      "keys": {
+        "on": true,
+        "voice": "o_jazz",
+        "part": "comp",
+        "vol": 0.36,
+        "pan": 0.3
+      },
+      "synth": {
+        "on": false
+      }
+    },
+    "patterns": {
+      "hush": {
+        "bars": 1,
+        "steps": 12,
+        "lanes": {
+          "K": {
+            "s": "x..........."
+          },
+          "X": {
+            "s": "...o.....o.."
+          },
+          "H": {
+            "s": "o.oo.oo.oo.o"
+          }
+        }
+      },
+      "big": {
+        "bars": 4,
+        "steps": 12,
+        "lanes": {
+          "K": {
+            "s": "x..x..x..x..x..x..x..x..x..x..x..x..x..x..x..x.."
+          },
+          "S": {
+            "s": "...X.....X.....X.....X.....X.....X.....X.....X.."
+          },
+          "R": {
+            "s": "X.xX.xX.xX.xX.xX.xX.xX.xX.xX.xX.xX.xX.xX.xX.xX.x"
+          },
+          "C": {
+            "s": "x..............................................."
+          }
+        }
+      }
+    }
+  }
+}

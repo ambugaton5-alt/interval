@@ -1,0 +1,106 @@
+{
+  "$draft": "S-M batch 1 · research/pop-four-chord.md",
+  "id": "v2:four-chords-g",
+  "subtitle": "Em–C–G–D · the band leaves the strum to you: fingerpicked guitar, piano above, a chorus that turns the loop around",
+  "tempo": 92,
+  "seed": 1792,
+  "arc": "verse-chorus",
+  "previewSection": 3,
+  "altPreviewSection": 1,
+  "sections": [
+    { "name": "Intro", "bars": 4, "energy": 2, "roman": "vi IV I V", "mute": { "drums": true, "bass": true, "keys": true, "synth": true } },
+    { "name": "Verse 1", "bars": 8, "energy": 2, "roman": "vi IV I V vi IV I Vsus4,V", "beat": "verse1", "mute": { "keys": true, "synth": true } },
+    { "name": "Pre-chorus", "bars": 4, "energy": 3, "roman": "IV IV V Vsus4,V", "beat": "pre", "mute": { "synth": true }, "parts": { "keys": "pad" } },
+    { "name": "Chorus 1", "bars": 8, "energy": 4, "roman": "I V/7 vi IV I V/7 IV Vsus4,V", "beat": "chorus", "mute": { "synth": true }, "parts": { "keys": "block" } },
+    { "name": "Verse 2", "bars": 8, "energy": 3, "roman": "vi IV I V vi IV I V", "beat": "verse2", "mute": { "synth": true }, "parts": { "keys": "ballad" } },
+    { "name": "Pre-chorus 2", "bars": 3, "energy": 3, "roman": "IV IV V", "beat": "pre", "mute": { "synth": true }, "parts": { "keys": "pad" }, "fill": false },
+    { "name": "Stop", "bars": 1, "energy": 3, "roman": "Vsus4,V", "beat": "stop", "mute": { "bass": true, "keys": true, "gtr": true, "synth": true }, "fill": false },
+    { "name": "Chorus 2", "bars": 8, "energy": 4, "roman": "I V/7 vi IV I V/7 IV Vsus4,V", "beat": "chorus", "parts": { "keys": "block", "synth": "pad" } },
+    { "name": "Bridge", "bars": 8, "energy": 3, "roman": "IV V vi vi ii7 IV V V", "beat": "bridge", "parts": { "keys": "pad", "synth": "pad" } },
+    { "name": "Breakdown", "bars": 4, "energy": 1, "roman": "vi IV I bVII", "mute": { "drums": true, "bass": true, "keys": true }, "parts": { "synth": "pad" } },
+    { "name": "Last Chorus", "bars": 8, "energy": 5, "roman": "I V/7 vi IV I V/7 IV,V I", "beat": "last", "parts": { "keys": "pulse", "synth": "pad" } },
+    { "name": "Outro", "bars": 4, "energy": 2, "roman": "vi IV I I", "mute": { "drums": true, "bass": true }, "parts": { "keys": "ballad", "synth": "pad" }, "loopable": false }
+  ],
+  "patterns": {
+    "verse1": { "bars": 1, "steps": 16, "lanes": {
+      "K": { "s": "x.......x.o....." },
+      "X": { "s": "....x.......x..." },
+      "H": { "s": "x.o.x.o.x.o.x.o." } } },
+    "verse2": { "bars": 1, "steps": 16, "lanes": {
+      "K": { "s": "x.......x.o....." },
+      "X": { "s": "....x.......x..." },
+      "H": { "s": "x.o.x.o.x.o.x.o." },
+      "Y": { "s": "xgogxgogxgogxgog" } } },
+    "pre": { "bars": 1, "steps": 16, "lanes": {
+      "K": { "s": "x...x...x...x..." },
+      "S": { "s": "....x.......x..." },
+      "H": { "s": "x.o.x.o.x.o.x.o." },
+      "O": { "s": "..............o." } } },
+    "chorus": { "bars": 8, "steps": 16, "lanes": {
+      "K": { "s": "X.....x.X.x.....", "len": 16 },
+      "S": { "s": "....X.......X...", "len": 16 },
+      "H": { "s": "x.o.x.o.x.o.x...", "len": 16 },
+      "O": { "s": "..............x.", "len": 16 },
+      "Q": { "s": "....x.......x...", "len": 16 },
+      "C": { "s": "X...............................................................................................................................", "len": 128 } } },
+    "stop": { "bars": 1, "steps": 16, "lanes": {
+      "K": { "s": "X..............." },
+      "C": { "s": "X..............." },
+      "S": { "s": "............gxxX" } } },
+    "bridge": { "bars": 1, "steps": 16, "lanes": {
+      "K": { "s": "x.........x....." },
+      "S": { "s": "........X......." },
+      "R": { "s": "x.o.x.o.x.o.x.o." },
+      "F": { "s": "o.......o......." } } },
+    "last": { "bars": 8, "steps": 16, "lanes": {
+      "K": { "s": "X.....x.X.x.....", "len": 16 },
+      "S": { "s": "....X.......X..g", "len": 16 },
+      "H": { "s": "x.x.x.x.x.x.x...", "len": 16 },
+      "O": { "s": "..............x.", "len": 16 },
+      "Q": { "s": "..x...x...x...x.", "len": 16 },
+      "Y": { "s": "xgogxgogxgogxgog", "len": 16 },
+      "C": { "s": "X...............................................................X...............................................................", "len": 128 } } }
+  },
+  "parts": {
+    "drums": { "on": true, "kit": "drs", "vol": 0.72 },
+    "bass": { "on": true, "voice": "finger", "vol": 0.6 },
+    "gtr": { "on": true, "voice": "acoustic", "part": "travis", "vol": 0.56, "pan": -0.3 },
+    "keys": { "on": true, "voice": "piano", "part": "ballad", "vol": 0.42, "pan": 0.28 },
+    "synth": { "on": true, "voice": "strings", "part": "pad", "vol": 0.3, "pan": 0.06 }
+  },
+  "playerRole": {
+    "default": "lead-or-strum",
+    "options": [
+      { "id": "lead-or-strum", "label": "Strum the chords", "desc": "The band fingerpicks and leaves the strum to you" },
+      { "id": "own-guitar", "label": "Only guitar in the room", "desc": "Mutes the band’s fingerpicked guitar, so yours is the only one", "mutePart": "gtr" },
+      { "id": "own-bass", "label": "Own the bass line", "desc": "Mutes the band bass so you lock to the kick", "mutePart": "bass" }
+    ]
+  },
+  "invitation": {
+    "template": "Strum once a bar on {c0} – {c1} – {c2} – {c3}. The chorus turns the same chords around to start on {c16}; when it does, try down, down-up on every beat.",
+    "barRefs": [0, 1, 2, 3, 16]
+  },
+  "mixChain": {
+    "rigId": "edge_breakup_blues",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "room",
+    "room": 0.3,
+    "bleed": 0.06,
+    "targetLufs": -16,
+    "truePeakMaxDbTP": -1,
+    "notes": "Written so the player is the strummed acoustic: the band guitar fingerpicks, the piano sits above, the bass plays half notes in the verses. The acoustic part bypasses the rig."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/pop-four-chord.md",
+    "heard": false,
+    "assetNote": "Recorded studio kit, finger bass, steel acoustic (fingerpicked), grand piano, recorded string section.",
+    "traits": [
+      { "claim": "vi–IV–I–V and its rotation I–V–vi–IV are the axis progression of mainstream pop; starting the chorus on I turns the verse loop around without new chords", "source": "published", "ref": "Richards, Music Theory Online 23.3 (2017); Wikipedia, I–V–vi–IV progression" },
+      { "claim": "the band does not double the listener’s steel-string strum: a fingerpicked or high guitar, piano above the guitar, bass and kick below", "source": "published", "ref": "Sound on Sound, Arranging Pop; Muzines, Highly Strung" },
+      { "claim": "side-stick in the verse, snare and tambourine in the chorus, half-time ride in the bridge, one crash per section start", "source": "published", "ref": "Drumeo, How to be a rock drummer" },
+      { "claim": "a breakdown that takes parts away before the last chorus; a full stop for one bar", "source": "published", "ref": "MusicProductionWiki, Chorus section; Sound on Sound, Arranging Pop" },
+      { "claim": "one bar of ♭VII (F) before the last chorus, and D/F♯ walks, keep open-chord shapes", "source": "published", "ref": "research/pop-four-chord.md §6" }
+    ]
+  }
+}

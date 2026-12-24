@@ -1,0 +1,2189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Interval · Fretboard Marker R&D Workbench</title>
+<style>
+  :root {
+    --ui-bg: #ECE9E2;
+    --ui-card: #FAF8F3;
+    --ui-ink: #1F1E1C;
+    --ui-ink2: #57534C;
+    --ui-rule: #D6D0C4;
+    --ui-accent: #CF4326;
+    --ui-cobalt: #2C5DB0;
+    --ui-font: "Instrument Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --ui-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  body.night {
+    --ui-bg: #141413;
+    --ui-card: #1C1B19;
+    --ui-ink: #EEEAE1;
+    --ui-ink2: #A6A095;
+    --ui-rule: #2E2C28;
+    --ui-accent: #F0694A;
+    --ui-cobalt: #7BA4EE;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--ui-bg);
+    color: var(--ui-ink);
+    font-family: var(--ui-font);
+    -webkit-font-smoothing: antialiased;
+    transition: background .2s ease, color .2s ease;
+  }
+  .wrap { max-width: 1520px; margin: 0 auto; padding: 18px 22px 44px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 12px 24px; padding-bottom: 14px; border-bottom: 1px solid var(--ui-rule);
+    margin-bottom: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark { width: 13px; height: 13px; background: var(--ui-accent); transform: rotate(45deg); border-radius: 2.5px; }
+  h1 { font-size: 20px; font-weight: 650; margin: 0; letter-spacing: -.015em; }
+  .subtitle { font-size: 13px; color: var(--ui-ink2); margin: 0; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+    background: var(--ui-card); border: 1px solid var(--ui-rule); border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px -4px rgba(0,0,0,.12);
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .ctrl-label {
+    font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--ui-ink2); margin-right: 3px;
+  }
+  .seg {
+    display: inline-flex; background: color-mix(in srgb, var(--ui-ink) 6%, transparent);
+    padding: 2px; border-radius: 8px; gap: 2px;
+  }
+  .seg button, .act-btn {
+    appearance: none; border: 0; background: transparent; color: var(--ui-ink2);
+    font: 550 12.5px/1 var(--ui-font); padding: 7px 10px; border-radius: 6px;
+    cursor: pointer; transition: background .12s, color .12s, transform .08s;
+    white-space: nowrap;
+  }
+  .seg button:hover, .act-btn:hover { color: var(--ui-ink); background: color-mix(in srgb, var(--ui-ink) 7%, transparent); }
+  .seg button.on {
+    background: var(--ui-ink); color: var(--ui-card); font-weight: 620;
+    box-shadow: 0 1px 3px rgba(0,0,0,.22);
+  }
+  .act-btn {
+    border: 1px solid var(--ui-rule); background: var(--ui-card); color: var(--ui-ink);
+  }
+  .act-btn.primary { background: var(--ui-accent); color: #fff; border-color: transparent; }
+  .act-btn.on { background: var(--ui-cobalt); color: #fff; border-color: transparent; }
+  .act-btn:active { transform: translateY(1px); }
+
+  .stage-grid { display: grid; gap: 16px; }
+  .stage-grid.compare { grid-template-columns: 1fr; }
+  .board-card {
+    background: var(--ui-card); border: 1px solid var(--ui-rule); border-radius: 14px;
+    padding: 14px 16px 16px; box-shadow: 0 6px 20px -12px rgba(0,0,0,.22);
+  }
+  .board-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 8px 16px; margin-bottom: 10px;
+  }
+  .board-title { display: flex; align-items: center; gap: 8px; }
+  .badge {
+    font: 700 11px/1 var(--ui-mono); padding: 3px 7px; border-radius: 5px;
+    background: color-mix(in srgb, var(--ui-ink) 9%, transparent); color: var(--ui-ink);
+  }
+  .badge.rec { background: var(--ui-accent); color: #fff; }
+  .board-title h2 { margin: 0; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; }
+  .board-desc { font-size: 12.5px; color: var(--ui-ink2); margin: 0; }
+  .board-viewport {
+    position: relative; width: 100%; overflow-x: auto; overflow-y: hidden;
+    border-radius: 12px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.24), inset 0 0 0 1px color-mix(in srgb, var(--ui-ink) 12%, transparent);
+    user-select: none; -webkit-user-select: none; touch-action: pan-x;
+  }
+  canvas.fb-canvas {
+    display: block; cursor: pointer;
+    transform-origin: left top;
+  }
+  .board-viewport.dist-3ft {
+    display: flex; justify-content: center; background: color-mix(in srgb, var(--ui-ink) 8%, var(--ui-bg));
+    padding: 20px 12px;
+  }
+  .board-viewport.dist-3ft canvas.fb-canvas {
+    transform: scale(0.66); transform-origin: center center;
+    border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.22);
+  }
+  .legend-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 16px; margin-top: 10px; font-size: 12px; color: var(--ui-ink2);
+  }
+  .legend-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-item svg { width: 15px; height: 15px; overflow: visible; }
+  .metrics-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; font: 500 11.5px/1.2 var(--ui-mono);
+    color: var(--ui-ink2);
+  }
+  .metrics-bar b { color: var(--ui-ink); font-weight: 700; }
+  .metrics-bar .ok { color: #2A7E4B; }
+  body.night .metrics-bar .ok { color: #74C78F; }
+  .metrics-bar .warn { color: #C9452B; }
+  body.night .metrics-bar .warn { color: #F58468; }
+
+  .macro-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px; margin-top: 16px;
+  }
+  .macro-card {
+    background: var(--ui-card); border: 1px solid var(--ui-rule); border-radius: 12px;
+    padding: 12px;
+  }
+  .macro-card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 650; display: flex; justify-content: space-between; }
+  .macro-card canvas { width: 100%; height: auto; border-radius: 8px; display: block; }
+  .macro-meta { font: 500 11px/1.4 var(--ui-mono); color: var(--ui-ink2); margin-top: 7px; }
+
+  .hint-strip {
+    font-size: 12px; color: var(--ui-ink2); margin-top: 6px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  /* CVD SVG filters */
+  .cvd-deutan { filter: url(#f-deutan); }
+  .cvd-protan { filter: url(#f-protan); }
+  .cvd-tritan { filter: url(#f-tritan); }
+  .cvd-mono { filter: grayscale(1); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Machado et al. 2009 severity 1.0 colour-vision deficiency matrices -->
+    <filter id="f-deutan"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+    <filter id="f-protan"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+    <filter id="f-tritan"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand"><span class="brand-mark"></span><h1>Interval · Fretboard Marker R&amp;D Workbench</h1></div>
+      <p class="subtitle">Real-time WebGL PBR shaders, unified spring physics, APCA contrast telemetry, and side-by-side candidate evaluation under realistic playing conditions.</p>
+    </div>
+    <div class="ctrl-group">
+      <button class="act-btn" id="btn-jam">▶ Play ii–V–I Jam</button>
+      <button class="act-btn" id="btn-riff">♪ Play Scale Run</button>
+      <button class="act-btn" id="btn-morph">⇄ Transpose +2 (Morph)</button>
+      <button class="act-btn" id="btn-sound" title="Web Audio plucked guitar">🔊 Audio On</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">View</span>
+      <div class="seg" id="seg-view">
+        <button data-v="single" class="on">Focused</button>
+        <button data-v="compare">Compare All 5</button>
+        <button data-v="macro">Macro PBR 3×</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="grp-cand">
+      <span class="ctrl-label">Candidate</span>
+      <div class="seg" id="seg-cand">
+        <button data-v="baseline">0 · Current Folio</button>
+        <button data-v="A" class="on">A · Swiss Cut-Paper</button>
+        <button data-v="B">B · Harmonic Weight</button>
+        <button data-v="C">C · Tactile Engraved</button>
+        <button data-v="D">D · Stage &amp; Shape</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Scenario</span>
+      <div class="seg" id="seg-scen">
+        <button data-v="whole" class="on">Whole Neck (C Maj)</button>
+        <button data-v="caged">CAGED Box + Context</button>
+        <button data-v="jam">Jam (Dm7 → G7)</button>
+        <button data-v="upper">Upper Frets (10–22)</button>
+        <button data-v="degrees">Degree Colours</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Labels</span>
+      <div class="seg" id="seg-lab">
+        <button data-v="notes" class="on">Notes</button>
+        <button data-v="degrees">Degrees</button>
+        <button data-v="both">Both</button>
+        <button data-v="off">Off</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Theme</span>
+      <div class="seg" id="seg-theme">
+        <button data-v="day" class="on">Day Paper</button>
+        <button data-v="night">Night Black</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Vision</span>
+      <div class="seg" id="seg-cvd">
+        <button data-v="normal" class="on">Normal</button>
+        <button data-v="deutan">Deutan</button>
+        <button data-v="protan">Protan</button>
+        <button data-v="mono">Grey</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Distance</span>
+      <div class="seg" id="seg-dist">
+        <button data-v="near" class="on">1× Desk</button>
+        <button data-v="3ft">3 ft Seated</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stage" class="stage-grid"></div>
+  <div id="macro-area"></div>
+  <div class="hint-strip">
+    <span><b>Interact:</b> Click/tap any marker to strike · Hold + drag horizontally to <b>slide</b> · Hold + drag vertically to <b>bend</b> (with string deflection) · Click any empty fret for a <b>visiting marker</b>.</span>
+    <span id="perf-hud">GPU Frame: — ms · Tone Curve: —</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. MUSIC THEORY & REALISTIC SCENARIOS
+  // =========================================================================
+  const TUNING = [64, 59, 55, 50, 45, 40]; // High E (s=0) to Low E (s=5) in tab order
+  const STR_NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
+  const STR_WIDTHS = [0.9, 1.1, 1.35, 1.65, 1.95, 2.25];
+  const NOTE_NAMES_FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const NOTE_NAMES_SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  const DEG_LABELS = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
+  const MAJOR_PCS = new Set([0, 2, 4, 5, 7, 9, 11]);
+  const PENTA_PCS = new Set([0, 2, 4, 7, 9]);
+
+  const STATE = {
+    view: 'single',
+    cand: 'A',
+    scen: 'whole',
+    labels: 'notes',
+    theme: 'day',
+    cvd: 'normal',
+    dist: 'near',
+    transpose: 0,
+    audio: true,
+    jamPlaying: false,
+    jamChordIdx: 0, // 0=Dm7, 1=G7, 2=Cmaj7
+    jamBeat: 0
+  };
+
+  // Query param bootstrap for automated screenshot evaluation
+  const QP = new URLSearchParams(location.search);
+  for (const k of ['view', 'cand', 'scen', 'labels', 'theme', 'cvd', 'dist']) {
+    if (QP.has(k)) STATE[k] = QP.get(k);
+  }
+  const STATIC_SOUND = QP.get('sound') || ''; // e.g. "1:5,2:5,3:5" for deterministic sounding capture
+
+  // =========================================================================
+  // 2. COLOR SCIENCE & APCA Lc TELEMETRY
+  // =========================================================================
+  function hexToRgb(h) {
+    h = h.replace('#', '');
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+  }
+  function rgbToLin(c) { return c.map(v => Math.pow(v / 255, 2.2)); }
+  function srgbY(c) {
+    return 0.2126729 * Math.pow(c[0]/255, 2.4) + 0.7151522 * Math.pow(c[1]/255, 2.4) + 0.0721750 * Math.pow(c[2]/255, 2.4);
+  }
+  function apcaLc(fgRgb, bgRgb) {
+    let Yt = srgbY(fgRgb), Yb = srgbY(bgRgb);
+    if (Yt < 0.022) Yt += Math.pow(0.022 - Yt, 1.414);
+    if (Yb < 0.022) Yb += Math.pow(0.022 - Yb, 1.414);
+    if (Math.abs(Yb - Yt) < 0.0005) return 0;
+    if (Yb > Yt) {
+      const s = (Math.pow(Yb, 0.56) - Math.pow(Yt, 0.57)) * 1.14;
+      return s < 0.1 ? 0 : (s - 0.027) * 100;
+    } else {
+      const s = (Math.pow(Yb, 0.65) - Math.pow(Yt, 0.62)) * 1.14;
+      return s > -0.1 ? 0 : (s + 0.027) * 100;
+    }
+  }
+
+  // =========================================================================
+  // 3. CANDIDATE SPECIFICATIONS (0: Baseline, A, B, C, D)
+  // =========================================================================
+  // Shape IDs for WebGL SDF:
+  // 0 = square, 1 = circle, 2 = diamond, 3 = hex-flat, 4 = chamfered-oct, 5 = tri-up, 6 = tri-down, 7 = pill-vert
+  const CANDIDATES = {
+    baseline: {
+      id: 'baseline',
+      badge: '0 · CONTROL',
+      name: 'Current Folio v1 Baseline',
+      desc: 'Existing shapes (rx=0.30M square, over-rounded hex SDF), per-channel shoulder (kn=0.86), domed card normal, night dark-ink on vermilion root, external floating sub-label.',
+      toneMapper: 0, // 0=legacy exp shoulder (hue skew), 1=Khronos PBR Neutral
+      domeAmt: 0.20,
+      bevelWidth: 0.9,
+      bevelSharp: 0.65,
+      stencilEmber: 1.0, // legacy muddy face ember
+      bounceAmt: 0.0,
+      letterpress: 0.0,
+      rootRimBlackNight: true,
+      visitingLit: false,
+      bothStyle: 'external', // external bottom-right floating sublabel
+      shapeRadii: { sqCorner: 0.30, diaCorner: 0.30, hexCorner: 0.36, hexApoScale: 1.053 }, // matches current SDF bug!
+      fretClamp: 0.46,
+      shapeAwareClamp: false,
+      tierScale: { home: 1.0, root: 1.0, guide: 1.0, tone: 1.0, ext: 1.0, scale: 1.0, passing: 0.64, rest: 0.40 },
+      tierHeight: { home: 1.6, root: 1.6, guide: 1.6, tone: 1.6, ext: 1.6, scale: 1.2, passing: 0.9, rest: 0.5 },
+      labelScale: 1.0,
+      darkWeightDelta: +70, // current CSS makes dark mode heavier (amplifies irradiation!)
+      opticalCenterAcc: false,
+      shapeForRole(role, deg, scen) {
+        if (role === 'home') return 0;
+        if (role === 'root') return 2;
+        if (role === 'colour' || role === 'other') return 3;
+        return 1;
+      },
+      palette: {
+        day: {
+          board: '#EAE9E5', string: '#56524A', fret: '#2E2C29', inlay: '#56524A',
+          home: { fill: '#CF4326', ink: '#FFFFFF', stroke: '#FCFAF5', sw: 1.6 },
+          root: { fill: '#CF4326', ink: '#FFFFFF', stroke: '#FCFAF5', sw: 1.6 },
+          tone: { fill: '#1F1E1C', ink: '#FDFBF6', stroke: '#EDEAE2', sw: 1.1 },
+          guide: { fill: '#1F1E1C', ink: '#FDFBF6', stroke: '#EDEAE2', sw: 1.1 },
+          ext: { fill: '#1F1E1C', ink: '#FDFBF6', stroke: '#EDEAE2', sw: 1.1 },
+          colour: { fill: '#2C5DB0', ink: '#FFFFFF', stroke: '#FCFAF5', sw: 1.1 },
+          other: { fill: '#FCFAF5', ink: '#2C5DB0', stroke: '#2C5DB0', sw: 1.8 },
+          scale: { fill: '#F3F1EC', ink: '#4A4640', stroke: '#6B665D', sw: 1.2 },
+          passing: { fill: '#ECEAE3', ink: '#57534C', stroke: '#9E998F', sw: 1.0 },
+          rest: { fill: '#8E8A82', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#E9C769','#22211F'], 3:['#50A064','#22211F'], 4:['#17606B','#FFFFFF'], 5:['#88ABEA','#22211F'], 6:['#543282','#FFFFFF'], 7:['#C0558D','#FFFFFF'] }
+        },
+        night: {
+          board: '#181817', string: '#A39D90', fret: '#C3BDB1', inlay: '#A39D90',
+          home: { fill: '#C9452B', ink: '#121211', stroke: '#121211', sw: 1.6 }, // current dark-ink on root!
+          root: { fill: '#C9452B', ink: '#121211', stroke: '#121211', sw: 1.6 },
+          tone: { fill: '#8E887E', ink: '#181817', stroke: '#4A4741', sw: 1.1 }, // dimmed cream
+          guide: { fill: '#8E887E', ink: '#181817', stroke: '#4A4741', sw: 1.1 },
+          ext: { fill: '#8E887E', ink: '#181817', stroke: '#4A4741', sw: 1.1 },
+          colour: { fill: '#2C5DB0', ink: '#121211', stroke: '#86A9EC', sw: 1.1 },
+          other: { fill: '#1C1B19', ink: '#86A9EC', stroke: '#86A9EC', sw: 1.8 },
+          scale: { fill: '#23221F', ink: '#D6D1C6', stroke: '#7D776E', sw: 1.2 },
+          passing: { fill: '#22211E', ink: '#B5AFA4', stroke: '#6B665D', sw: 1.0 },
+          rest: { fill: '#6F6A62', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#F4D580','#15130F'], 3:['#69C27E','#15130F'], 4:['#3D8D9B','#15130F'], 5:['#B5CBF3','#15130F'], 6:['#8D6CC2','#15130F'], 7:['#EE8DBD','#15130F'] }
+        }
+      }
+    },
+
+    A: {
+      id: 'A',
+      badge: 'CANDIDATE A',
+      name: 'Swiss Cut-Paper Refined',
+      desc: 'Folio perfected: Khronos PBR Neutral tone curve, crisp die-cut bevels (rx=0.17M sq, true hex SDF), constant-polarity APCA labels (|Lc|≥65), stacked Both mode, honest stencil optics & 1-bounce rim light.',
+      toneMapper: 1,
+      domeAmt: 0.04,
+      bevelWidth: 1.15,
+      bevelSharp: 1.15,
+      stencilEmber: 0.14,
+      bounceAmt: 1.0,
+      letterpress: 0.85,
+      rootRimBlackNight: false,
+      visitingLit: true,
+      bothStyle: 'stacked',
+      shapeRadii: { sqCorner: 0.17, diaCorner: 0.16, hexCorner: 0.16, hexApoScale: 1.0 },
+      fretClamp: 0.43,
+      shapeAwareClamp: true,
+      tierScale: { home: 1.04, root: 1.02, guide: 1.0, tone: 1.0, ext: 1.0, scale: 0.94, passing: 0.68, rest: 0.38 },
+      tierHeight: { home: 1.9, root: 1.8, guide: 1.6, tone: 1.6, ext: 1.6, scale: 1.1, passing: 0.85, rest: 0.45 },
+      labelScale: 1.04,
+      darkWeightDelta: -35, // compensates retinal irradiation on bright-on-dark!
+      opticalCenterAcc: true,
+      shapeForRole(role, deg, scen) {
+        if (role === 'home') return 0;
+        if (role === 'root') return 2;
+        if (role === 'colour' || role === 'other') return 3;
+        return 1;
+      },
+      palette: {
+        day: {
+          board: '#EBE9E4', string: '#5D5950', fret: '#3A3732', inlay: '#5D5950',
+          home: { fill: '#C83E22', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.4 },
+          root: { fill: '#C83E22', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.4 },
+          tone: { fill: '#201F1D', ink: '#FAF8F2', stroke: '#F0EDE6', sw: 0.9 },
+          guide: { fill: '#201F1D', ink: '#FAF8F2', stroke: '#F0EDE6', sw: 0.9 },
+          ext: { fill: '#201F1D', ink: '#FAF8F2', stroke: '#F0EDE6', sw: 0.9 },
+          colour: { fill: '#2556A8', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.2 },
+          other: { fill: '#FAF8F3', ink: '#2556A8', stroke: '#2556A8', sw: 2.0 },
+          scale: { fill: '#F6F4EF', ink: '#3B3833', stroke: '#7A756B', sw: 1.3 },
+          passing: { fill: '#EFECE5', ink: '#4C4841', stroke: '#ABA59A', sw: 1.0 },
+          rest: { fill: '#878278', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#ECC65E','#1B1A18'], 3:['#267D4B','#FFFFFF'], 4:['#145C69','#FFFFFF'], 5:['#94B6F0','#181A1F'], 6:['#563288','#FFFFFF'], 7:['#B53E7B','#FFFFFF'] }
+        },
+        night: {
+          board: '#171716', string: '#A7A092', fret: '#C6C0B4', inlay: '#9A9488',
+          home: { fill: '#D1472B', ink: '#FFFBF5', stroke: '#D1472B', sw: 0.8 }, // dyed-through edge, constant white polarity!
+          root: { fill: '#D1472B', ink: '#FFFBF5', stroke: '#D1472B', sw: 0.8 },
+          tone: { fill: '#C7C1B6', ink: '#141311', stroke: '#A8A297', sw: 0.8 }, // lifted APCA +58 warm bone!
+          guide: { fill: '#C7C1B6', ink: '#141311', stroke: '#A8A297', sw: 0.8 },
+          ext: { fill: '#C7C1B6', ink: '#141311', stroke: '#A8A297', sw: 0.8 },
+          colour: { fill: '#3E72C9', ink: '#FFFFFF', stroke: '#6A97E2', sw: 0.9 },
+          other: { fill: '#1D1D1B', ink: '#8EB2F2', stroke: '#7CA4EC', sw: 1.9 },
+          scale: { fill: '#262522', ink: '#DCD6CB', stroke: '#827C72', sw: 1.3 },
+          passing: { fill: '#22211F', ink: '#C0B9AD', stroke: '#6E6960', sw: 1.0 },
+          rest: { fill: '#757067', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#F0CD6E','#151412'], 3:['#389960','#FFFFFF'], 4:['#247987','#FFFFFF'], 5:['#A8C5F7','#15161A'], 6:['#724CA8','#FFFFFF'], 7:['#CF5B96','#FFFFFF'] }
+        }
+      }
+    },
+
+    B: {
+      id: 'B',
+      badge: 'CANDIDATE B',
+      name: 'Harmonic Weight & Hierarchy',
+      desc: 'Breaks Bouma crowding via 3-tier physical scale & thickness: Anchor Roots (1.08×), Chord Skeleton 3/5/7 (1.0× raised), Scale Extensions 2/4/6 (0.82× recessed tinted stock). Chord shapes leap off the neck effortlessly.',
+      toneMapper: 1,
+      domeAmt: 0.03,
+      bevelWidth: 1.1,
+      bevelSharp: 1.2,
+      stencilEmber: 0.12,
+      bounceAmt: 1.0,
+      letterpress: 0.9,
+      rootRimBlackNight: false,
+      visitingLit: true,
+      bothStyle: 'stacked',
+      shapeRadii: { sqCorner: 0.16, diaCorner: 0.15, hexCorner: 0.16, hexApoScale: 1.0 },
+      fretClamp: 0.43,
+      shapeAwareClamp: true,
+      tierScale: { home: 1.07, root: 1.04, guide: 0.99, tone: 0.96, ext: 0.82, scale: 0.78, passing: 0.64, rest: 0.36 },
+      tierHeight: { home: 2.3, root: 2.1, guide: 1.75, tone: 1.6, ext: 0.85, scale: 0.7, passing: 0.6, rest: 0.35 },
+      labelScale: 1.06,
+      darkWeightDelta: -35,
+      opticalCenterAcc: true,
+      shapeForRole(role, deg, scen) {
+        if (role === 'home') return 0;
+        if (role === 'root') return 2;
+        if (role === 'colour' || role === 'other') return 3;
+        return 1;
+      },
+      palette: {
+        day: {
+          board: '#EBE9E4', string: '#625D54', fret: '#44403A', inlay: '#625D54',
+          home: { fill: '#C83E22', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.5 },
+          root: { fill: '#C83E22', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.5 },
+          guide: { fill: '#2556A8', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.1 }, // 3rd & 7th highlighted subtly or chord tones in ink
+          tone: { fill: '#201F1D', ink: '#FAF8F2', stroke: '#F0EDE6', sw: 0.9 },
+          ext: { fill: '#DFDCD3', ink: '#2B2926', stroke: '#9B958A', sw: 1.1 }, // recessed stone-paper!
+          colour: { fill: '#2556A8', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.2 },
+          other: { fill: '#FAF8F3', ink: '#2556A8', stroke: '#2556A8', sw: 2.0 },
+          scale: { fill: '#F3F0E9', ink: '#4D4942', stroke: '#958F84', sw: 1.1 },
+          passing: { fill: '#EFECE5', ink: '#57524A', stroke: '#B0AA9E', sw: 0.9 },
+          rest: { fill: '#8E897F', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#E5CF91','#1E1D1A'], 3:['#267D4B','#FFFFFF'], 4:['#A3C3C9','#152226'], 5:['#2556A8','#FFFFFF'], 6:['#C4B5D9','#1E1729'], 7:['#B53E7B','#FFFFFF'] }
+        },
+        night: {
+          board: '#171716', string: '#A19B8E', fret: '#BDB7AB', inlay: '#918B7F',
+          home: { fill: '#D44A2D', ink: '#FFFBF5', stroke: '#D44A2D', sw: 0.8 },
+          root: { fill: '#D44A2D', ink: '#FFFBF5', stroke: '#D44A2D', sw: 0.8 },
+          guide: { fill: '#3E72C9', ink: '#FFFFFF', stroke: '#6E9BE6', sw: 0.9 },
+          tone: { fill: '#CFC9BE', ink: '#141311', stroke: '#ACA69B', sw: 0.8 },
+          ext: { fill: '#32302C', ink: '#DFD9CD', stroke: '#757066', sw: 1.1 }, // dark recessed charcoal card!
+          colour: { fill: '#3E72C9', ink: '#FFFFFF', stroke: '#6E9BE6', sw: 0.9 },
+          other: { fill: '#1C1C1A', ink: '#8EB2F2', stroke: '#7CA4EC', sw: 1.9 },
+          scale: { fill: '#252421', ink: '#C9C3B8', stroke: '#6F6A60', sw: 1.1 },
+          passing: { fill: '#21201D', ink: '#B5AFA4', stroke: '#635E56', sw: 0.9 },
+          rest: { fill: '#706B62', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#4A422B','#F0DFAC'], 3:['#389960','#FFFFFF'], 4:['#264348','#BFE6ED'], 5:['#3E72C9','#FFFFFF'], 6:['#3B2E4D','#DFD2F5'], 7:['#CF5B96','#FFFFFF'] }
+        }
+      }
+    },
+
+    C: {
+      id: 'C',
+      badge: 'CANDIDATE C',
+      name: 'Tactile Engraved / Architectural',
+      desc: 'Precision luthier drafting: chamfered octagonal home tile, vertical pill for colour/guide tones (pre-attentive vertical orientation!), subtle inner engraved hairline, warmer Japanese washi-rag translucency.',
+      toneMapper: 1,
+      domeAmt: 0.02,
+      bevelWidth: 1.35,
+      bevelSharp: 1.4,
+      stencilEmber: 0.18,
+      bounceAmt: 1.2,
+      letterpress: 1.1,
+      innerHairline: true,
+      rootRimBlackNight: false,
+      visitingLit: true,
+      bothStyle: 'stacked',
+      shapeRadii: { sqCorner: 0.12, diaCorner: 0.12, hexCorner: 0.14, hexApoScale: 1.0 },
+      fretClamp: 0.43,
+      shapeAwareClamp: true,
+      tierScale: { home: 1.04, root: 1.02, guide: 1.0, tone: 0.98, ext: 0.94, scale: 0.90, passing: 0.66, rest: 0.38 },
+      tierHeight: { home: 2.1, root: 2.0, guide: 1.8, tone: 1.6, ext: 1.5, scale: 1.0, passing: 0.75, rest: 0.4 },
+      labelScale: 1.03,
+      darkWeightDelta: -30,
+      opticalCenterAcc: true,
+      shapeForRole(role, deg, scen) {
+        if (role === 'home') return 4; // chamfered octagon!
+        if (role === 'root') return 2; // crisp diamond
+        if (role === 'colour' || role === 'other') return 7; // vertical pill (pre-attentive orientation!)
+        return 1;
+      },
+      palette: {
+        day: {
+          board: '#ECE8DF', string: '#585247', fret: '#38342E', inlay: '#686256',
+          home: { fill: '#BE3A22', ink: '#FFFDF8', stroke: '#F7F4EC', sw: 1.3 },
+          root: { fill: '#BE3A22', ink: '#FFFDF8', stroke: '#F7F4EC', sw: 1.3 },
+          tone: { fill: '#22262E', ink: '#FAF7F0', stroke: '#ECE7DC', sw: 0.9 }, // deep drafting slate-ink
+          guide: { fill: '#22262E', ink: '#FAF7F0', stroke: '#ECE7DC', sw: 0.9 },
+          ext: { fill: '#22262E', ink: '#FAF7F0', stroke: '#ECE7DC', sw: 0.9 },
+          colour: { fill: '#1F5673', ink: '#FFFFFF', stroke: '#F7F4EC', sw: 1.1 }, // Prussian drafting teal-blue
+          other: { fill: '#FAF7F0', ink: '#1F5673', stroke: '#1F5673', sw: 2.0 },
+          scale: { fill: '#F7F3EA', ink: '#3B3934', stroke: '#878073', sw: 1.2 },
+          passing: { fill: '#F0ECE3', ink: '#4F4B43', stroke: '#ABA497', sw: 1.0 },
+          rest: { fill: '#8B8478', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#E8C15D','#1C1A16'], 3:['#237A4F','#FFFFFF'], 4:['#1B5E73','#FFFFFF'], 5:['#8EB4E8','#171B21'], 6:['#5A3982','#FFFFFF'], 7:['#AD3E6C','#FFFFFF'] }
+        },
+        night: {
+          board: '#161615', string: '#A7A092', fret: '#C8C1B2', inlay: '#968F82',
+          home: { fill: '#CE472C', ink: '#FFFDF8', stroke: '#CE472C', sw: 0.8 },
+          root: { fill: '#CE472C', ink: '#FFFDF8', stroke: '#CE472C', sw: 0.8 },
+          tone: { fill: '#CBC4B6', ink: '#151412', stroke: '#ACA596', sw: 0.8 },
+          guide: { fill: '#CBC4B6', ink: '#151412', stroke: '#ACA596', sw: 0.8 },
+          ext: { fill: '#CBC4B6', ink: '#151412', stroke: '#ACA596', sw: 0.8 },
+          colour: { fill: '#337EA6', ink: '#FFFFFF', stroke: '#62A8CC', sw: 0.9 },
+          other: { fill: '#1B1C1D', ink: '#7AC0E6', stroke: '#67B0D8', sw: 1.9 },
+          scale: { fill: '#242320', ink: '#DDD6C9', stroke: '#80796D', sw: 1.2 },
+          passing: { fill: '#201F1C', ink: '#BEB7AA', stroke: '#69645A', sw: 1.0 },
+          rest: { fill: '#736D63', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#EECA6D','#151412'], 3:['#369666','#FFFFFF'], 4:['#2F87A3','#FFFFFF'], 5:['#A8C7F5','#15171C'], 6:['#7A54AB','#FFFFFF'], 7:['#CC5889','#FFFFFF'] }
+        }
+      }
+    },
+
+    D: {
+      id: 'D',
+      badge: 'CANDIDATE D',
+      name: 'Stage & Shape-Coded (3 ft Seated)',
+      desc: 'Built for 3 ft ultrawide seated sight-playing & 100% colour-blindness resilience: oversized hyper-aperture glyphs (1.16×), semantic degree shapes (1 Square, 3/♭3 ▲/▼, 5 Circle, 7/♭7 Hex, 2/4/6 Pill), restrained tight sounding pools.',
+      toneMapper: 1,
+      domeAmt: 0.03,
+      bevelWidth: 1.0,
+      bevelSharp: 1.25,
+      stencilEmber: 0.08,
+      bounceAmt: 0.75,
+      letterpress: 0.6,
+      tightPool: true,
+      rootRimBlackNight: false,
+      visitingLit: true,
+      bothStyle: 'stacked',
+      shapeRadii: { sqCorner: 0.14, diaCorner: 0.14, hexCorner: 0.14, hexApoScale: 1.0 },
+      fretClamp: 0.43,
+      shapeAwareClamp: true,
+      tierScale: { home: 1.08, root: 1.06, guide: 1.02, tone: 1.0, ext: 0.88, scale: 0.86, passing: 0.68, rest: 0.36 },
+      tierHeight: { home: 2.0, root: 1.9, guide: 1.7, tone: 1.6, ext: 1.1, scale: 0.9, passing: 0.7, rest: 0.35 },
+      labelScale: 1.15,
+      darkWeightDelta: -40,
+      opticalCenterAcc: true,
+      shapeForRole(role, deg, scen) {
+        if (role === 'home') return 0; // Square = Tonic
+        if (role === 'root') return 2; // Diamond = Chord Root
+        if (role === 'other') return 3;
+        // Per-degree semantic geometry!
+        if (deg === 4) return 5; // Major 3rd = Upward Triangle ▲
+        if (deg === 3) return 6; // Minor 3rd = Downward Triangle ▼
+        if (deg === 10 || deg === 11) return 3; // 7th / ♭7 = Hexagon
+        if (deg === 7) return 1; // Perfect 5th = Circle
+        if (role === 'colour') return 3;
+        if (deg === 2 || deg === 5 || deg === 9) return 7; // 2, 4, 6 = Compact Pill
+        return 1;
+      },
+      palette: {
+        day: {
+          board: '#EDEBE6', string: '#666158', fret: '#44403A', inlay: '#666158',
+          home: { fill: '#C53A1E', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.6 },
+          root: { fill: '#C53A1E', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.6 },
+          guide: { fill: '#2052A8', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.2 },
+          tone: { fill: '#191918', ink: '#FFFFFF', stroke: '#F0EDE6', sw: 1.0 },
+          ext: { fill: '#45433E', ink: '#FAF8F3', stroke: '#EAE7DF', sw: 1.0 },
+          colour: { fill: '#2052A8', ink: '#FFFFFF', stroke: '#FAF8F3', sw: 1.3 },
+          other: { fill: '#FAF8F3', ink: '#2052A8', stroke: '#2052A8', sw: 2.2 },
+          scale: { fill: '#F7F5F0', ink: '#33312D', stroke: '#736E64', sw: 1.4 },
+          passing: { fill: '#EFECE5', ink: '#47433C', stroke: '#9E988D', sw: 1.0 },
+          rest: { fill: '#878278', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#ECC65E','#141412'], 3:['#217845','#FFFFFF'], 4:['#125866','#FFFFFF'], 5:['#8DB2F2','#121418'], 6:['#522E85','#FFFFFF'], 7:['#B53A79','#FFFFFF'] }
+        },
+        night: {
+          board: '#151514', string: '#ABA496', fret: '#CAC3B6', inlay: '#9E988B',
+          home: { fill: '#DA4C2E', ink: '#FFFFFF', stroke: '#DA4C2E', sw: 0.8 },
+          root: { fill: '#DA4C2E', ink: '#FFFFFF', stroke: '#DA4C2E', sw: 0.8 },
+          guide: { fill: '#3A70CC', ink: '#FFFFFF', stroke: '#6E9CEB', sw: 0.9 },
+          tone: { fill: '#DDD7CC', ink: '#121210', stroke: '#BDB7AC', sw: 0.8 },
+          ext: { fill: '#4A4741', ink: '#F5F1E8', stroke: '#878177', sw: 1.0 },
+          colour: { fill: '#3A70CC', ink: '#FFFFFF', stroke: '#6E9CEB', sw: 0.9 },
+          other: { fill: '#191917', ink: '#94B8F7', stroke: '#82AAF2', sw: 2.2 },
+          scale: { fill: '#242320', ink: '#E6E0D5', stroke: '#878176', sw: 1.4 },
+          passing: { fill: '#201F1C', ink: '#C9C3B8', stroke: '#706B62', sw: 1.0 },
+          rest: { fill: '#757067', ink: null, stroke: null, sw: 0 },
+          deg: { 2:['#F5D476','#12110F'], 3:['#369E61','#FFFFFF'], 4:['#247D8C','#FFFFFF'], 5:['#ADC9FA','#121418'], 6:['#754DB0','#FFFFFF'], 7:['#D65C9A','#FFFFFF'] }
+        }
+      }
+    }
+  };
+
+  // =========================================================================
+  // 4. WEB AUDIO SYNTH (Lightweight Karplus-Strong plucked guitar)
+  // =========================================================================
+  const AudioSynth = (() => {
+    let ac = null;
+    function pluck(midi, vel = 0.72) {
+      if (!STATE.audio) return;
+      try {
+        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+        if (ac.state === 'suspended') ac.resume();
+        const sr = ac.sampleRate, f = 440 * Math.pow(2, (midi - 69) / 12);
+        const N = Math.max(2, Math.floor(sr / f)), dur = Math.min(2.0, 0.9 + 70 / f), len = Math.floor(sr * dur);
+        const buf = ac.createBuffer(1, len, sr), d = buf.getChannelData(0);
+        let lp = 0, bright = Math.min(0.84, 0.34 + f / 1600);
+        for (let i = 0; i < N && i < len; i++) { lp += bright * ((Math.random() * 2 - 1) - lp); d[i] = lp; }
+        const dec = Math.pow(0.002, 1 / (dur * f));
+        for (let i = N; i < len; i++) d[i] = dec * 0.5 * (d[i - N] + d[i - N + 1 < i ? i - N + 1 : i - N]);
+        const src = ac.createBufferSource(); src.buffer = buf;
+        const g = ac.createGain(); g.gain.value = 0.24 * vel;
+        src.connect(g).connect(ac.destination); src.start();
+      } catch (e) {}
+    }
+    return { pluck };
+  })();
+
+  // =========================================================================
+  // 5. SCENE GENERATOR (5 realistic playing scenarios)
+  // =========================================================================
+  const JAM_CHORDS = [
+    { name: 'Dm7', rootPc: 2, pcs: new Set([2, 5, 9, 0]), nextPcs: new Set([7, 11, 2, 5]) },
+    { name: 'G7',  rootPc: 7, pcs: new Set([7, 11, 2, 5]), nextPcs: new Set([0, 4, 7, 11]) },
+    { name: 'Cmaj7', rootPc: 0, pcs: new Set([0, 4, 7, 11]), nextPcs: new Set([2, 5, 9, 0]) }
+  ];
+
+  function buildScene(scenId, candSpec) {
+    const keyPc = ((0 + STATE.transpose) % 12 + 12) % 12;
+    const useFlat = [1, 3, 5, 8, 10].includes(keyPc);
+    const names = useFlat ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
+    const from = scenId === 'upper' ? 0 : 0;
+    const to = scenId === 'upper' ? 22 : 15;
+    const notes = [];
+    let boxRange = null;
+
+    const jamChord = JAM_CHORDS[STATE.jamChordIdx % JAM_CHORDS.length];
+    const chRoot = (jamChord.rootPc + STATE.transpose) % 12;
+    const chPcs = new Set([...jamChord.pcs].map(p => (p + STATE.transpose) % 12));
+    const nextPcs = new Set([...jamChord.nextPcs].map(p => (p + STATE.transpose) % 12));
+
+    if (scenId === 'caged') boxRange = [5 + (STATE.transpose % 5), 8 + (STATE.transpose % 5)];
+
+    for (let s = 0; s < 6; s++) {
+      for (let f = from; f <= to; f++) {
+        const midi = TUNING[s] + f;
+        const pc = midi % 12;
+        const deg = ((pc - keyPc) % 12 + 12) % 12;
+        const inScale = MAJOR_PCS.has(deg);
+        if (!inScale) continue;
+
+        let role = 'tone';
+        let ring = null; // 'next', 'octave', 'unison'
+        let isNext = false;
+        let degIdx = null;
+        if (scenId === 'whole' || scenId === 'upper') {
+          if (deg === 0) role = 'home';
+          else if (deg === 4 || deg === 11) role = (candSpec.id === 'B' || candSpec.id === 'D') ? 'guide' : 'tone';
+          else if (deg === 7) role = 'tone';
+          else role = (candSpec.id === 'B' || candSpec.id === 'D') ? 'ext' : 'tone';
+          // Add one octave ring pair on C (s=1 f=1, s=4 f=3, s=2 f=5) in whole view? Keep clean unless clicked
+        } else if (scenId === 'caged') {
+          const inBox = f >= boxRange[0] && f <= boxRange[1];
+          if (inBox) {
+            if (deg === 0) role = 'home';
+            else if (deg === 4 || deg === 11) role = (candSpec.id === 'B' || candSpec.id === 'D') ? 'guide' : 'tone';
+            else if (deg === 7) role = 'tone';
+            else role = (candSpec.id === 'B' || candSpec.id === 'D') ? 'ext' : 'tone';
+            if (f === boxRange[0] || f === boxRange[1]) ring = 'shared';
+          } else {
+            role = deg === 0 ? 'rest_home' : 'rest';
+          }
+        } else if (scenId === 'jam') {
+          const inChord = chPcs.has(pc);
+          isNext = !inChord && nextPcs.has(pc);
+          if (pc === chRoot) role = 'root';
+          else if (inChord) {
+            const cdeg = ((pc - chRoot) % 12 + 12) % 12;
+            role = (cdeg === 3 || cdeg === 4 || cdeg === 10 || cdeg === 11) ? 'colour' : 'tone';
+          } else {
+            role = 'passing';
+            if (isNext) ring = 'next';
+          }
+        } else if (scenId === 'degrees') {
+          if (deg === 0) role = 'home';
+          else {
+            role = 'deg';
+            degIdx = [0, 0, 2, 3, 3, 4, 4, 5, 6, 6, 7, 7][deg];
+          }
+        }
+
+        const noteText = names[pc];
+        const degText = DEG_LABELS[deg];
+        let main = '', sub = '';
+        if (role !== 'rest' && role !== 'rest_home') {
+          if (STATE.labels === 'notes') main = noteText;
+          else if (STATE.labels === 'degrees') main = degText;
+          else if (STATE.labels === 'both') { main = noteText; sub = degText; }
+        }
+        notes.push({
+          id: `${s}:${f}`, s, f, midi, pc, deg, role, degIdx, ring, isNext, main, sub
+        });
+      }
+    }
+    return { from, to, notes, boxRange, keyName: names[keyPc], chordName: jamChord.name };
+  }
+
+  // =========================================================================
+  // 6. FRET GEOMETRY (12-TET accurate spacing)
+  // =========================================================================
+  function buildLayout(W, H, from, to) {
+    const padL = 44, padR = 20, padT = 30, padB = 34;
+    const openW = from === 0 ? 44 : 0;
+    const innerW = W - padL - padR - openW;
+    const ss = (H - padT - padB) / 5;
+    // 12-TET cumulative fret positions
+    const raw = [];
+    const fStart = from === 0 ? 0 : from - 1;
+    const p0 = 1 - Math.pow(2, -fStart / 12);
+    const p1 = 1 - Math.pow(2, -to / 12);
+    const wire = (f) => {
+      if (f <= 0) return padL + openW;
+      const t = ((1 - Math.pow(2, -f / 12)) - p0) / (p1 - p0);
+      return padL + openW + t * innerW;
+    };
+    const fwAt = (f) => f === 0 ? openW : wire(f) - wire(f - 1);
+    const center = (f) => f === 0 ? padL + openW * 0.5 : (wire(f - 1) + wire(f)) * 0.5;
+    const lane = (s) => padT + s * ss;
+    const baseR = Math.min(16.5, ss * 0.37);
+    return { W, H, padL, padR, padT, padB, openW, ss, from, to, wire, fwAt, center, lane, baseR };
+  }
+
+  // =========================================================================
+  // 7. WEBGL PBR RENDERER (Unified single-context renderer per board!)
+  // =========================================================================
+  const VS = `
+    attribute vec2 a_pos;
+    varying vec2 v_uv;
+    void main() {
+      v_uv = a_pos * 0.5 + 0.5;
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  `;
+
+  // Shared procedural paper + SDF + Khronos PBR Neutral vs Legacy tone curve
+  const FS = `
+    precision highp float;
+    varying vec2 v_uv;
+    uniform vec2 u_res;
+    uniform float u_dpr;
+    uniform float u_night;
+    uniform vec3 u_board;
+    uniform float u_toneMapper; // 0 = legacy exp knee, 1 = Khronos PBR Neutral
+    uniform float u_dome;
+    uniform float u_bevelW;
+    uniform float u_bevelS;
+    uniform float u_stencilEmber;
+    uniform float u_bounceAmt;
+    uniform float u_letterpress;
+    uniform float u_tightPool;
+    uniform float u_innerHairline;
+    uniform float u_rootRimBlack;
+    uniform vec4 u_shapeR; // sqCorner, diaCorner, hexCorner, hexApoScale
+
+    // Up to 48 markers packed in uniforms (for high-perf single-pass interactive evaluation!)
+    // Actually we render paper+shadows+pools in pass 1, and instanced/quad cards in pass 2!
+    // Wait: using a 2-pass WebGL pipeline (Pass 1: Board + Ink + Shadows + Pools, Pass 2: Lit Cards + Labels + Glass)
+    // supports UNLIMITED markers (60+) at 120 FPS!
+    void main() { gl_FragColor = vec4(0.0); }
+  `;
+
+  // Let's write the real 2-pass GPU pipeline:
+  // Pass 1 (Board + Ink + Paper Tooth + Multi-Card Shadows + Sounding Pools) using card data texture!
+  // Pass 2 (Per-Card Quad: Flat/Bevel PBR Stock + Letterpress Label + Glass/Stencil Backlight + 1-Bounce Rim)
+  // Using a Float/RGBA DataTexture for cards means 0 marker limit and blazing speed!
+
+  const COMMON_GLSL = `
+    precision highp float;
+    float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+    float vnoise(vec2 p){
+      vec2 i = floor(p); vec2 f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+      return mix(mix(hash(i), hash(i+vec2(1.,0.)), u.x), mix(hash(i+vec2(0.,1.)), hash(i+vec2(1.,1.)), u.x), u.y);
+    }
+    mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
+
+    vec3 paperTex(vec2 p){
+      float g = vnoise(rot(0.61)*p*0.92)*0.48 + vnoise(rot(2.13)*p*1.95+13.1)*0.30 + vnoise(rot(4.02)*p*3.85+5.7)*0.22;
+      float fib = 0.0;
+      for(int k=0;k<3;k++){
+        float a = float(k)*2.094 + 0.45;
+        vec2 q = rot(a)*p;
+        fib += smoothstep(0.81, 0.97, vnoise(q*vec2(0.16, 1.45) + float(k)*17.3));
+      }
+      float form = vnoise(rot(0.4)*p*0.042)*0.55 + vnoise(rot(1.3)*p*0.11+9.0)*0.30 + vnoise(rot(2.2)*p*0.28+3.0)*0.15;
+      return vec3(g + fib*0.08, form, fib);
+    }
+
+    vec2 paperGrad(vec2 p){
+      float e = 0.75;
+      float s0 = paperTex(p).x;
+      return vec2(paperTex(p+vec2(e,0.0)).x - s0, paperTex(p+vec2(0.0,e)).x - s0) / e;
+    }
+
+    float sdBox(vec2 q, vec2 b, float r){
+      vec2 d = abs(q) - b + vec2(r);
+      return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
+    }
+    float sdHex(vec2 p, float apo, float r){
+      const vec3 k = vec3(-0.866025404, 0.5, 0.577350269);
+      p = abs(p);
+      p -= 2.0 * min(dot(k.xy, p), 0.0) * k.xy;
+      p -= vec2(clamp(p.x, -k.z*(apo-r), k.z*(apo-r)), apo-r);
+      return length(p) * sign(p.y) - r;
+    }
+    float sdOct(vec2 p, float s, float r){
+      // Chamfered architectural square (cut corners at 45 deg)
+      p = abs(p);
+      float c = (p.x + p.y - s*1.48) * 0.70710678;
+      float d = max(max(p.x, p.y) - s, c);
+      return d - r;
+    }
+    float sdEqTri(vec2 p, float r, float cr){
+      // Pointed up (y up in GL? Note: we work in CSS-y-down q!)
+      const float k = 1.7320508;
+      p.x = abs(p.x) - r;
+      p.y = p.y + r / k;
+      if (p.x + k*p.y > 0.0) p = vec2(p.x - k*p.y, -k*p.x - p.y) / 2.0;
+      p.x -= clamp(p.x, -2.0*r, 0.0);
+      return -length(p)*sign(p.y) - cr;
+    }
+
+    // shape: 0=sq, 1=circ, 2=dia, 3=hex, 4=oct, 5=triUp, 6=triDown, 7=pillVert
+    // q is in CSS px relative to card centre (y down)
+    float sdCard(vec2 q, float sh, float M, vec4 sr){
+      if (sh < 0.5) {
+        float A = M * 0.90;
+        return sdBox(q, vec2(A), M * sr.x);
+      } else if (sh < 1.5) {
+        return length(q) - M;
+      } else if (sh < 2.5) {
+        vec2 r = vec2(q.x - q.y, q.x + q.y) * 0.70710678;
+        float A = M * 0.89;
+        return sdBox(r, vec2(A), M * sr.y);
+      } else if (sh < 3.5) {
+        float apo = M * 0.9526 * sr.w;
+        return sdHex(q, apo, M * sr.z);
+      } else if (sh < 4.5) {
+        return sdOct(q, M * 0.89, M * 0.08);
+      } else if (sh < 5.5) {
+        // Upward triangle (y down -> apex at -y, flip q.y)
+        return sdEqTri(vec2(q.x, -q.y + M*0.14), M * 0.95, M * 0.14);
+      } else if (sh < 6.5) {
+        // Downward triangle
+        return sdEqTri(vec2(q.x, q.y + M*0.14), M * 0.95, M * 0.14);
+      } else {
+        // Vertical stadium / pill (pre-attentive vertical orientation!)
+        return sdBox(q, vec2(M * 0.78, M * 1.04), M * 0.62);
+      }
+    }
+
+    float ggx(vec3 n, vec3 l, float rough, float f0){
+      vec3 h = normalize(l + vec3(0.0, 0.0, 1.0));
+      float nh = clamp(dot(n, h), 0.0, 1.0);
+      float nl = clamp(dot(n, l), 0.0001, 1.0);
+      float nv = clamp(n.z, 0.0001, 1.0);
+      float a = rough * rough, a2 = a * a, dd = nh*nh*(a2 - 1.0) + 1.0;
+      float Vis = 0.5 / (nl * sqrt(nv*nv*(1.0-a2)+a2) + nv * sqrt(nl*nl*(1.0-a2)+a2));
+      return (a2 / (dd*dd)) * Vis * (f0 + (1.0 - f0) * pow(1.0 - clamp(h.z, 0.0, 1.0), 5.0));
+    }
+
+    // Khronos PBR Neutral Tone Mapper (2024) vs Legacy Per-Channel Exponential Shoulder
+    vec3 toneMap(vec3 color, float mode){
+      if (mode < 0.5) {
+        // Legacy Interval curve (kn = 0.86): skews bright red toward orange!
+        vec3 kn = vec3(0.86);
+        return mix(color, kn + (1.0 - kn) * (1.0 - exp(-(color - kn) / (1.0 - kn))), step(kn, color));
+      }
+      // Khronos PBR Neutral: exact 1:1 colour fidelity below 0.76, hue-preserving highlight desaturation!
+      const float startCompression = 0.8 - 0.04;
+      const float desaturation = 0.15;
+      float x = min(color.r, min(color.g, color.b));
+      float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
+      color -= offset;
+      float peak = max(color.r, max(color.g, color.b));
+      if (peak < startCompression) return max(color, 0.0);
+      const float d = 1.0 - startCompression;
+      float newPeak = 1.0 - d * d / (peak + d - startCompression);
+      color *= newPeak / peak;
+      float g = 1.0 - 1.0 / (desaturation * (peak - newPeak) + 1.0);
+      return mix(color, vec3(newPeak), g);
+    }
+
+    vec3 pageLight(vec2 p, vec2 size, float night){
+      if (night > 0.5) {
+        vec2 lp = size * vec2(0.24, 0.14);
+        float t = length((p - lp) / (size * vec2(1.18, 0.95)));
+        vec3 a = vec3(1.0, 0.973, 0.925), b = vec3(0.93, 0.89, 0.83), c = vec3(0.72, 0.69, 0.64), d = vec3(0.55, 0.52, 0.48);
+        return t < 0.30 ? mix(a, b, t/0.30) : t < 0.70 ? mix(b, c, (t-0.30)/0.40) : mix(c, d, min((t-0.70)/0.35, 1.0));
+      }
+      vec2 dir = vec2(0.629, 0.777);
+      float g = clamp(dot(p / max(size, vec2(1.0)), dir) * 0.7, 0.0, 1.0);
+      return mix(vec3(1.0), vec3(0.945, 0.935, 0.918), g);
+    }
+
+    vec3 lightDir(vec2 p, vec2 size, float night){
+      if (night > 0.5) {
+        vec2 lp = size * vec2(0.24, 0.14);
+        return normalize(vec3(lp.x - p.x, -(lp.y - p.y), 190.0));
+      }
+      return normalize(vec3(-0.45, 0.55, 0.70));
+    }
+  `;
+
+  // PASS 1: Lit Paper Board + Printed Ink (Strings/Frets/Inlays/Numbers) + Shadows + Sounding Pools
+  // We pass shadows via a dynamic FBO (sun + ao) rendered per card, just like Folio live light v1!
+  const SHADOW_VS = `
+    attribute vec2 a_pos;
+    attribute vec4 a_c; // x, y, shape, M
+    attribute vec2 a_h; // height, alpha
+    uniform vec2 u_size;
+    varying vec2 v_p;
+    varying vec4 v_c;
+    varying vec2 v_h;
+    void main(){
+      v_p = a_pos; v_c = a_c; v_h = a_h;
+      vec2 clip = (a_pos / u_size) * 2.0 - 1.0;
+      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+    }
+  `;
+  const SHADOW_FS = COMMON_GLSL + `
+    varying vec2 v_p;
+    varying vec4 v_c;
+    varying vec2 v_h;
+    uniform vec2 u_size;
+    uniform float u_night;
+    uniform vec4 u_shapeR;
+    void main(){
+      vec2 q = v_p - v_c.xy;
+      float h = v_h.x;
+      float al = v_h.y;
+      vec3 L = lightDir(v_c.xy, u_size, u_night);
+      // In CSS y-down coords, L.y is up, so shadow offset along light is (-L.x/L.z, L.y/L.z)
+      vec2 ko = vec2(-L.x / L.z, L.y / L.z);
+      float w = 0.7 + h * (u_night > 0.5 ? 0.95 : 0.65);
+      float dSh = sdCard(q - ko * h * 1.45, v_c.z, v_c.w, u_shapeR);
+      float occ = (1.0 - smoothstep(-w, w, dSh)) * al;
+      float dAo = sdCard(q, v_c.z, v_c.w, u_shapeR);
+      float ao = 1.0 - (1.0 - smoothstep(-0.5, 4.5 + h * 0.8, dAo)) * al * (u_night > 0.5 ? 0.48 : 0.34);
+      gl_FragColor = vec4(1.0 - occ, ao, 1.0, 1.0);
+    }
+  `;
+
+  const BOARD_FS = COMMON_GLSL + `
+    varying vec2 v_uv;
+    uniform vec2 u_size;
+    uniform float u_night;
+    uniform vec3 u_board;
+    uniform float u_toneMapper;
+    uniform float u_tightPool;
+    uniform vec4 u_shapeR;
+    uniform sampler2D u_ink;
+    uniform sampler2D u_sh;
+    uniform vec4 u_L[6];  // x, y, intensity, lift
+    uniform vec4 u_LS[6]; // shape, M, isDark, isTight
+    uniform vec3 u_LC[6]; // linear pool colour
+    uniform float u_nL;
+
+    void main(){
+      vec2 p = vec2(v_uv.x * u_size.x, (1.0 - v_uv.y) * u_size.y);
+      vec3 pt = paperTex(p);
+      vec2 pg = paperGrad(p) * (u_night > 0.5 ? 0.16 : 0.22);
+      vec3 n = normalize(vec3(-pg.x, pg.y, 1.0));
+
+      vec3 alb = pow(u_board, vec3(2.2));
+      alb *= 1.0 - 0.035 * mix(1.0, 1.8, u_night) * (pt.y - 0.5);
+      alb *= 1.0 + 0.015 * pt.z;
+
+      // Ink texture (strings, frets, nut, inlays, numbers)
+      vec4 ik = texture2D(u_ink, vec2(v_uv.x, 1.0 - v_uv.y));
+      float icov = ik.a * clamp(1.0 - 0.18 * (pt.y - 0.5), 0.0, 1.0);
+      alb = mix(alb, pow(ik.rgb, vec3(2.2)), icov);
+      float rgh = mix(0.66, 0.42, clamp(icov * 1.5, 0.0, 1.0));
+      float f0 = mix(0.03, 0.048, clamp(icov * 1.5, 0.0, 1.0));
+
+      vec3 L = lightDir(p, u_size, u_night);
+      vec4 sh = texture2D(u_sh, v_uv);
+      float Vk = sh.r;
+      float ao = sh.g;
+
+      float Ik = mix(0.42, 0.68, u_night) / L.z;
+      float amb = mix(0.58, 0.25, u_night);
+      float ndl = clamp(dot(n, L), 0.0, 1.0);
+      vec3 pl = pageLight(p, u_size, u_night);
+      vec3 rad = alb * (Ik * ndl * Vk + amb * ao) + vec3(ggx(n, L, rgh, f0) * Ik * ndl * Vk * 0.45);
+      rad *= mix(0.86, 0.88, u_night);
+
+      // Sounding lamp pools on paper & strings
+      vec3 glowD = vec3(0.0), glowS = vec3(0.0);
+      for(int j=0; j<6; j++){
+        if (float(j) >= u_nL) break;
+        vec4 lp = u_L[j];
+        if (lp.z < 0.005) continue;
+        vec2 q = p - lp.xy;
+        float sd = max(0.0, sdCard(q, u_LS[j].x, u_LS[j].y, u_shapeR));
+        float hw = 2.6 + lp.w * 0.55;
+        float fallScale = mix(1.0, 1.48, u_tightPool);
+        float d2 = (sd * fallScale) * (sd * fallScale) + hw * hw;
+        vec3 ld = normalize(vec3(-q.x, q.y, hw * 1.8));
+        float nd = clamp(dot(n, ld), 0.0, 1.0);
+        float pGain = mix(1.25, 2.35, u_night) * lp.z;
+        // Tight physically grounded inverse-square wall spill + soft paper SSS
+        float direct = pGain * (hw * 7.5) / d2 * nd;
+        float sss = pGain * 0.35 * exp(-sd / (u_tightPool > 0.5 ? 6.5 : 11.5));
+        glowD += u_LC[j] * (direct + sss);
+        glowS += u_LC[j] * ggx(n, ld, rgh, f0) * direct * mix(0.35, 0.9, icov);
+      }
+      // Subtle film toe by night so pools terminate cleanly instead of fogging
+      if (u_night > 0.5) {
+        float yg = dot(alb * glowD + glowS, vec3(0.2126, 0.7152, 0.0722));
+        float tf = yg / (yg + 0.015 + 1e-5);
+        glowD *= tf; glowS *= tf;
+      }
+
+      rad += alb * glowD + glowS;
+      vec3 col = toneMap(rad, u_toneMapper);
+      col = pow(clamp(col, 0.0, 1.0), vec3(1.0/2.2));
+      col *= mix(pl, vec3(1.0), 0.42 * u_night * icov);
+      col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  // PASS 2: Per-Card PBR Die-Cut Stock + Bevel + Letterpress Label + Glass/Stencil Backlight + 1-Bounce Rim!
+  const CARD_VS = `
+    attribute vec2 a_pos;
+    attribute vec4 a_c;   // cx, cy, shape, M
+    attribute vec4 a_f;   // fill r,g,b (lin), strokeWidth
+    attribute vec4 a_k;   // stroke r,g,b (lin), alpha
+    attribute vec4 a_i;   // ink r,g,b (lin), soundIntensity
+    attribute vec4 a_m;   // atlasUV (u0,v0,u1,v1) for crisp label glyph texture!
+    attribute vec4 a_x;   // lift, isStencil, isRing, ringMode (0=none, 1=next, 2=shared, 3=octave, 4=unison)
+    uniform vec2 u_size;
+    varying vec2 v_p;
+    varying vec4 v_c;
+    varying vec4 v_f;
+    varying vec4 v_k;
+    varying vec4 v_i;
+    varying vec4 v_m;
+    varying vec4 v_x;
+    void main(){
+      v_p = a_pos; v_c = a_c; v_f = a_f; v_k = a_k; v_i = a_i; v_m = a_m; v_x = a_x;
+      vec2 clip = (a_pos / u_size) * 2.0 - 1.0;
+      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+    }
+  `;
+
+  const CARD_FS = COMMON_GLSL + `
+    varying vec2 v_p;
+    varying vec4 v_c;
+    varying vec4 v_f;
+    varying vec4 v_k;
+    varying vec4 v_i;
+    varying vec4 v_m;
+    varying vec4 v_x;
+    uniform vec2 u_size;
+    uniform float u_dpr;
+    uniform float u_night;
+    uniform float u_toneMapper;
+    uniform float u_dome;
+    uniform float u_bevelW;
+    uniform float u_bevelS;
+    uniform float u_stencilEmber;
+    uniform float u_bounceAmt;
+    uniform float u_letterpress;
+    uniform float u_innerHairline;
+    uniform float u_rootRimBlack;
+    uniform vec4 u_shapeR;
+    uniform sampler2D u_labels;
+    uniform vec4 u_L[6];
+    uniform vec3 u_LC[6];
+    uniform float u_nL;
+
+    void main(){
+      vec2 q = v_p - v_c.xy;
+      float sh = v_c.z;
+      float M = v_c.w;
+      float sd = sdCard(q, sh, M, u_shapeR);
+      float aa = 0.75 / max(u_dpr, 1.0);
+      float sw = v_f.w;
+
+      // Outer relationship rings (next chord / shared / octave / unison)
+      float ringA = 0.0;
+      vec3 ringCol = vec3(0.0);
+      float rMode = v_x.w;
+      if (rMode > 0.5) {
+        float r1 = abs(sd - 3.2);
+        float c1 = 1.0 - smoothstep(0.85 - aa, 0.85 + aa, r1);
+        float ang = atan(q.y, q.x);
+        if (rMode < 1.5) {
+          // next chord: clean dashed architectural guide ring
+          float dash = smoothstep(-0.1, 0.1, sin(ang * 10.0));
+          ringA = c1 * dash * 0.82;
+          ringCol = u_night > 0.5 ? vec3(0.82, 0.76, 0.65) : vec3(0.24, 0.22, 0.20);
+        } else if (rMode < 2.5) {
+          // shared box link ring
+          ringA = c1 * 0.72;
+          ringCol = u_night > 0.5 ? vec3(0.55, 0.72, 0.96) : vec3(0.18, 0.36, 0.68);
+        } else if (rMode < 3.5) {
+          // octave ring
+          ringA = c1 * 0.92;
+          ringCol = u_night > 0.5 ? vec3(0.88, 0.84, 0.78) : vec3(0.16, 0.15, 0.14);
+        } else {
+          // unison double ring
+          float r2 = abs(sd - 6.0);
+          float c2 = 1.0 - smoothstep(0.8 - aa, 0.8 + aa, r2);
+          ringA = max(c1, c2) * 0.92;
+          ringCol = u_night > 0.5 ? vec3(0.88, 0.84, 0.78) : vec3(0.16, 0.15, 0.14);
+        }
+      }
+
+      float cardCov = 1.0 - smoothstep(-aa, aa, sd - sw * 0.5);
+      float totalA = max(cardCov, ringA * (1.0 - cardCov)) * v_k.w;
+      if (totalA < 0.005) discard;
+
+      // Sample crisp pre-rasterized label atlas (in card-local space [-1.3M, +1.3M])
+      vec2 luv = (q / (M * 2.5)) + 0.5;
+      float lab = 0.0;
+      float labGradX = 0.0, labGradY = 0.0;
+      if (v_m.z > v_m.x && luv.x > 0.02 && luv.x < 0.98 && luv.y > 0.02 && luv.y < 0.98) {
+        vec2 auv = mix(v_m.xy, v_m.zw, luv);
+        lab = texture2D(u_labels, auv).a * smoothstep(0.5, -1.2, sd);
+        if (u_letterpress > 0.05) {
+          vec2 du = (v_m.zw - v_m.xy) * 0.015;
+          labGradX = texture2D(u_labels, auv + vec2(du.x, 0.0)).a - texture2D(u_labels, auv - vec2(du.x, 0.0)).a;
+          labGradY = texture2D(u_labels, auv + vec2(0.0, du.y)).a - texture2D(u_labels, auv - vec2(0.0, du.y)).a;
+        }
+      }
+
+      // SDF gradient for crisp die-cut chamfer bevel
+      float eps = 0.45;
+      vec2 g = vec2(
+        sdCard(q + vec2(eps, 0.0), sh, M, u_shapeR) - sdCard(q - vec2(eps, 0.0), sh, M, u_shapeR),
+        sdCard(q + vec2(0.0, eps), sh, M, u_shapeR) - sdCard(q - vec2(0.0, eps), sh, M, u_shapeR)
+      );
+      g /= max(length(g), 1e-4);
+
+      // Card surface normal: optional subtle dome + crisp die-cut bevel + coated cardstock tooth + letterpress deboss
+      vec3 n = vec3(q.x / max(M, 4.0) * u_dome, -q.y / max(M, 4.0) * u_dome, 1.0);
+      float edgeDist = -(sd - sw * 0.5);
+      float bev = (1.0 - smoothstep(0.0, u_bevelW, edgeDist)) * u_bevelS;
+      n.xy += vec2(g.x, -g.y) * bev;
+      vec2 pg = paperGrad(v_p * 1.15) * mix(0.24, 0.11, u_night) * (1.0 - 0.65 * lab);
+      n.xy += vec2(-pg.x, pg.y);
+      // Letterpress ink edge micro-deboss
+      n.xy += vec2(labGradX, -labGradY) * 0.18 * u_letterpress;
+      n = normalize(n);
+
+      // Stroke / rim band
+      float sk = 0.0;
+      if (sw > 0.15) {
+        sk = 1.0 - smoothstep(sw * 0.5 - aa, sw * 0.5 + aa, abs(sd));
+      }
+      // Optional Candidate C engraved inner hairline
+      float hair = 0.0;
+      if (u_innerHairline > 0.5 && M > 10.5 && v_x.y < 0.5) {
+        hair = (1.0 - smoothstep(0.35, 0.85, abs(sd + 2.4))) * 0.22 * (1.0 - lab);
+      }
+
+      vec3 faceAlb = mix(v_f.rgb, v_k.rgb, sk);
+      faceAlb = mix(faceAlb, v_i.rgb, hair);
+
+      vec3 L = lightDir(v_p, u_size, u_night);
+      float Ik = mix(0.46, 0.64, u_night) / L.z;
+      float amb = mix(0.60, 0.28, u_night);
+      float ndl = clamp(dot(n, L), 0.0, 1.0);
+      vec3 pl = pageLight(v_p, u_size, u_night);
+      if (u_night > 0.5) pl *= max(1.0, 0.68 / max(dot(pl, vec3(0.2126, 0.7152, 0.0722)), 1e-3));
+
+      float rghF = mix(0.58, 0.38, lab);
+      float f0F = mix(0.032, 0.052, lab);
+      vec3 baseAlb = mix(faceAlb, v_i.rgb, lab);
+      vec3 rad = (baseAlb * (Ik * ndl + amb) + vec3(ggx(n, L, rghF, f0F) * Ik * ndl * 0.55)) * mix(0.90, 0.88, u_night);
+
+      // Analytical 1-bounce neighbor lamp rim & face catch (Candidate A/B/C/D)
+      if (u_bounceAmt > 0.05) {
+        for(int j=0; j<6; j++){
+          if (float(j) >= u_nL) break;
+          vec4 lp = u_L[j];
+          vec2 toL = lp.xy - v_p;
+          float dist = length(toL);
+          if (lp.z < 0.01 || dist < M * 0.9 || dist > 110.0) continue;
+          vec3 lDir = normalize(vec3(toL.x, -toL.y, 12.0 + lp.w * 2.0));
+          float ndb = clamp(dot(n, lDir), 0.0, 1.0);
+          float att = lp.z * u_bounceAmt * 180.0 / (dist * dist + 220.0);
+          float edgeCatch = 1.0 + 2.4 * (1.0 - smoothstep(0.0, 1.8, edgeDist));
+          rad += baseAlb * u_LC[j] * att * ndb * edgeCatch * mix(0.45, 1.1, u_night);
+        }
+      }
+
+      // Backlit translucency / paper lantern / stencil optics when sounding!
+      float E = v_i.w;
+      if (E > 0.004) {
+        float hz = 0.62 * M;
+        float lobe = 0.34 + 0.66 * pow(hz*hz / (dot(q, q) + hz*hz), 1.45);
+        vec3 fl = clamp(v_f.rgb, 0.004, 1.0);
+        // Fibre flocculation inside backlit paper
+        float floc = vnoise(rot(0.7)*(q + v_c.xy)*0.38)*0.6 + vnoise(rot(2.1)*(q + v_c.xy)*0.85)*0.4;
+        float thick = 1.0 + 0.24 * (floc - 0.5) + 0.22 * exp(-max(-sd, 0.0) / 1.1);
+        float stencil = v_x.y;
+
+        if (stencil > 0.5) {
+          // Dark stencil card: crisp cut-out glowing letter + subtle bevel rim + honest low ember!
+          vec3 lamp = vec3(1.0, 0.78, 0.46);
+          float cutGlow = E * (1.8 + 0.6 * lobe);
+          // Tiny ember only near cuts or subtle floc (baseline has 1.0 muddy bloom, A-D have 0.08-0.18!)
+          float rimGlow = (1.0 - smoothstep(0.0, 1.6, edgeDist)) * E * mix(1.4, 0.65, u_night);
+          vec3 ember = vec3(1.0, 0.34, 0.06) * E * u_stencilEmber * (0.28 * lobe * exp(-1.1*(thick-1.0)) + 0.75 * exp(-edgeDist / 2.8));
+          vec3 cutLit = v_i.rgb * 0.4 + lamp * cutGlow;
+          vec3 rimLit = vec3(1.0, 0.68, 0.28) * rimGlow;
+          vec3 sRad = rad + ember + rimLit;
+          rad = mix(sRad, cutLit, lab);
+        } else {
+          // Translucent dyed/cream paper lantern (Beer-Lambert transmission)
+          vec3 lamp = mix(vec3(1.0, 0.84, 0.62), vec3(1.0, 0.76, 0.48), u_night);
+          vec3 tau = -log(fl);
+          vec3 Tr = exp(-1.25 * tau * thick);
+          float pk = max(Tr.r, max(Tr.g, Tr.b));
+          vec3 trans = lamp * (Tr / max(pk, 1e-3)) * E * lobe * mix(1.05, 1.45, u_night);
+          // Keep printed rim subtly darker on sounding daylight cream cards so silhouette never vanishes!
+          float rimMask = sk * (1.0 - lab);
+          vec3 litFace = rad * mix(0.85, 0.55, u_night) + trans;
+          if (u_rootRimBlack > 0.5 && u_night > 0.5 && rimMask > 0.05) {
+            litFace = mix(litFace, v_k.rgb * 0.3, rimMask);
+          } else if (rimMask > 0.05) {
+            litFace = mix(litFace, v_k.rgb * 0.72 + trans * 0.42, rimMask * 0.75);
+          }
+          // Label over backlit face: dark ink reads as crisp silhouette; white ink stays bright & luminous!
+          float inkLum = dot(v_i.rgb, vec3(0.2126, 0.7152, 0.0722));
+          vec3 inkRad = inkLum > 0.35 ? (v_i.rgb * 1.15 + trans * 0.14) : (v_i.rgb * 0.55 + trans * 0.02);
+          rad = mix(litFace, inkRad, lab);
+        }
+      }
+
+      vec3 cardCol = toneMap(rad, u_toneMapper);
+      cardCol = pow(clamp(cardCol, 0.0, 1.0), vec3(1.0/2.2)) * pl;
+
+      vec3 finalCol = mix(ringCol, cardCol, cardCov / max(totalA / max(v_k.w, 1e-3), 1e-3));
+      gl_FragColor = vec4(finalCol, totalA);
+    }
+  `;
+
+  // =========================================================================
+  // 8. BOARD INSTANCE (Physics, Label Atlas, WebGL Passes, Touch/Pointer Gestures)
+  // =========================================================================
+  class BoardRenderer {
+    constructor(canvas, candId, opts = {}) {
+      this.canvas = canvas;
+      this.candId = candId;
+      this.macro = !!opts.macro;
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      this.gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false });
+      this.springs = new Map(); // id -> { z, vz, sc, vsc, bendY, vbendY, hover, press, soundI, soundT0, soundTau, vel }
+      this.visits = []; // visiting markers on empty frets
+      this.morphFrom = null;
+      this.morphT0 = 0;
+      this.morphDur = 240;
+      this.frameMs = 0;
+      this.initGL();
+      if (!this.macro) this.bindEvents();
+    }
+
+    initGL() {
+      const gl = this.gl;
+      if (!gl) return;
+      const sh = (t, src) => {
+        const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      };
+      const prog = (vs, fs, attribs) => {
+        const p = gl.createProgram();
+        gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+        attribs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+        return p;
+      };
+      this.pShadow = prog(SHADOW_VS, SHADOW_FS, ['a_pos', 'a_c', 'a_h']);
+      this.pBoard  = prog(VS, BOARD_FS, ['a_pos']);
+      this.pCard   = prog(CARD_VS, CARD_FS, ['a_pos', 'a_c', 'a_f', 'a_k', 'a_i', 'a_m', 'a_x']);
+      this.extMin  = gl.getExtension('EXT_blend_minmax');
+      this.quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+      this.dynBuf = gl.createBuffer();
+      this.fb = gl.createFramebuffer();
+      this.tInk = gl.createTexture();
+      this.tSh  = gl.createTexture();
+      this.tLab = gl.createTexture();
+      this.inkCanvas = document.createElement('canvas');
+      this.labCanvas = document.createElement('canvas');
+      this.labCanvas.width = 1024; this.labCanvas.height = 512;
+      this.labMap = new Map();
+    }
+
+    resize(W, H) {
+      if (this.W === W && this.H === H) return;
+      this.W = W; this.H = H;
+      this.cw = Math.round(W * this.dpr); this.ch = Math.round(H * this.dpr);
+      this.canvas.width = this.cw; this.canvas.height = this.ch;
+      this.canvas.style.width = W + 'px'; this.canvas.style.height = H + 'px';
+      this.inkCanvas.width = this.cw; this.inkCanvas.height = this.ch;
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, this.tSh);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.cw, this.ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.inkDirty = true;
+    }
+
+    ensureLabelAtlas(notes, cand) {
+      const sig = cand.id + '|' + STATE.labels + '|' + STATE.theme + '|' + cand.bothStyle + '|' + notes.map(n => n.main + '/' + n.sub + '/' + cand.shapeForRole(n.role, n.deg, STATE.scen)).join(',');
+      if (sig === this.labSig) return;
+      this.labSig = sig;
+      const ctx = this.labCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 1024, 512);
+      this.labMap.clear();
+      const cell = 64, cols = 16;
+      let idx = 0;
+      const seen = new Set();
+      const allKeys = notes.map(n => n.main + '|' + n.sub + '|' + cand.shapeForRole(n.role, n.deg, STATE.scen)).concat(this.visits.map(v => v.main + '||1'));
+      const night = STATE.theme === 'night';
+      const weightBase = 660 + (night ? cand.darkWeightDelta : 0);
+
+      for (const key of allKeys) {
+        if (!key || key.startsWith('||') || seen.has(key)) continue;
+        seen.add(key);
+        const [main, sub, shStr] = key.split('|');
+        const shId = +shStr || 1;
+        const triY = shId === 5 ? 3.8 : shId === 6 ? -3.8 : 0; // optical centroid offset for triangles!
+        const col = idx % cols, row = Math.floor(idx / cols);
+        if (row >= 8) break;
+        const cx = col * cell + cell / 2, cy = row * cell + cell / 2 + triY;
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const drawStyled = (text, x, y, px, w) => {
+          const chars = [...text];
+          const hasAcc = chars.some(c => c === '♭' || c === '♯');
+          ctx.font = `${w} ${px.toFixed(1)}px "Instrument Sans", "DM Sans", -apple-system, "Segoe UI", system-ui, sans-serif`;
+          if (!hasAcc) {
+            ctx.fillText(text, x, y + px * 0.04);
+            return;
+          }
+          // Optical accidental positioning & horizontal center-of-mass balance!
+          const accSize = px * 0.72;
+          const parts = chars.map(c => {
+            const isAcc = c === '♭' || c === '♯';
+            ctx.font = `${isAcc ? Math.max(550, w - 50) : w} ${(isAcc ? accSize : px).toFixed(1)}px "Instrument Sans", "DM Sans", -apple-system, "Segoe UI", system-ui, sans-serif`;
+            return { c, isAcc, w: ctx.measureText(c).width * (isAcc ? 0.86 : 1.0) };
+          });
+          const totalW = parts.reduce((a, b) => a + b.w, 0);
+          // Optical center nudge: if accidental is on right (F#, Bb), shift slightly right; if left (b3), shift slightly left
+          let optShift = 0;
+          if (cand.opticalCenterAcc) {
+            if (parts[0].isAcc) optShift = -px * 0.05;
+            else if (parts[parts.length - 1].isAcc) optShift = +px * 0.05;
+          }
+          let curX = x - totalW / 2 + optShift;
+          for (const pt of parts) {
+            ctx.font = `${pt.isAcc ? Math.max(550, w - 50) : w} ${(pt.isAcc ? accSize : px).toFixed(1)}px "Instrument Sans", "DM Sans", -apple-system, "Segoe UI", system-ui, sans-serif`;
+            const dy = pt.isAcc ? -px * 0.16 : px * 0.04;
+            ctx.fillText(pt.c, curX + pt.w / 2, y + dy);
+            curX += pt.w;
+          }
+        };
+
+        const len = [...main].length;
+        const basePx = (len <= 1 ? 26 : len === 2 ? 22.5 : 18.5) * cand.labelScale;
+        if (sub && cand.bothStyle === 'stacked') {
+          // Integrated stacked micro-hierarchy inside the card!
+          drawStyled(main, cx, cy - 6.8, basePx * 0.80, weightBase);
+          drawStyled(sub, cx, cy + 10.5, 13.5 * cand.labelScale, Math.min(720, weightBase + 20));
+        } else {
+          drawStyled(main, cx, cy, basePx, weightBase);
+        }
+        ctx.restore();
+        this.labMap.set(key, [(col * cell) / 1024, (row * cell) / 512, ((col + 1) * cell) / 1024, ((row + 1) * cell) / 512]);
+        idx++;
+      }
+
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, this.tLab);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.labCanvas);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+
+    drawInkLayer(lay, scene, cand, now) {
+      const ctx = this.inkCanvas.getContext('2d');
+      const pal = cand.palette[STATE.theme];
+      ctx.save();
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.clearRect(0, 0, this.W, this.H);
+
+      // CAGED Box highlight frame
+      if (scene.boxRange) {
+        const x0 = lay.wire(Math.max(0, scene.boxRange[0] - 1)) + 2;
+        const x1 = lay.wire(scene.boxRange[1]) - 2;
+        const y0 = lay.lane(0) - 18, y1 = lay.lane(5) + 18;
+        ctx.fillStyle = STATE.theme === 'night' ? 'rgba(134,169,236,0.07)' : 'rgba(44,93,176,0.06)';
+        ctx.strokeStyle = STATE.theme === 'night' ? 'rgba(134,169,236,0.5)' : 'rgba(44,93,176,0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 8);
+        ctx.fill(); ctx.stroke();
+      }
+
+      // Frets
+      for (let f = lay.from === 0 ? 0 : lay.from - 1; f <= lay.to; f++) {
+        const x = lay.wire(f);
+        if (f === 0) {
+          ctx.fillStyle = pal.fret;
+          ctx.fillRect(x - 3.5, lay.lane(0) - 10, 4.5, (lay.lane(5) - lay.lane(0)) + 20);
+          ctx.fillRect(x - 6.5, lay.lane(0) - 10, 1.3, (lay.lane(5) - lay.lane(0)) + 20);
+        } else {
+          ctx.strokeStyle = pal.fret;
+          ctx.globalAlpha = STATE.theme === 'night' ? 0.55 : 0.45;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.moveTo(x, lay.lane(0) - 8); ctx.lineTo(x, lay.lane(5) + 8); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Inlays (3, 5, 7, 9, 12 double, 15, 17, 19, 21)
+      const singleIn = new Set([3, 5, 7, 9, 15, 17, 19, 21]);
+      ctx.fillStyle = pal.inlay;
+      ctx.globalAlpha = STATE.theme === 'night' ? 0.52 : 0.48;
+      for (let f = Math.max(1, lay.from); f <= lay.to; f++) {
+        const cx = lay.center(f), midY = (lay.lane(0) + lay.lane(5)) / 2;
+        if (singleIn.has(f)) {
+          ctx.beginPath(); ctx.arc(cx, midY, 4.2, 0, Math.PI * 2); ctx.fill();
+        } else if (f === 12) {
+          ctx.beginPath(); ctx.arc(cx, midY - lay.ss, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, midY + lay.ss, 4.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Strings (with real bend deflection & subtle pluck vibration!)
+      const xStart = lay.from === 0 ? lay.padL + 4 : lay.wire(lay.from - 1) - 8;
+      const xEnd = lay.wire(lay.to) + 8;
+      for (let s = 0; s < 6; s++) {
+        const y = lay.lane(s);
+        // Check if any note on this string is bent or vibrating
+        let bendX = null, bendDy = 0, vibAmp = 0;
+        for (const [id, sp] of this.springs) {
+          const [ss, ff] = id.split(':').map(Number);
+          if (ss === s) {
+            if (Math.abs(sp.bendY) > 0.2) { bendX = lay.center(ff); bendDy = sp.bendY; }
+            if (sp.soundI > 0.02) vibAmp = Math.max(vibAmp, sp.soundI * (1.2 + s * 0.18));
+          }
+        }
+        ctx.strokeStyle = pal.string;
+        ctx.lineWidth = STR_WIDTHS[s];
+        ctx.globalAlpha = STATE.theme === 'night' ? 0.85 : 0.82;
+        ctx.beginPath();
+        if (bendX !== null) {
+          ctx.moveTo(xStart, y);
+          ctx.lineTo(bendX, y + bendDy);
+          ctx.lineTo(xEnd, y);
+        } else if (vibAmp > 0.05) {
+          const phase = Math.sin(now * 0.12 + s * 1.7) * vibAmp;
+          ctx.moveTo(xStart, y);
+          ctx.quadraticCurveTo((xStart + xEnd) * 0.5, y + phase, xEnd, y);
+        } else {
+          ctx.moveTo(xStart, y); ctx.lineTo(xEnd, y);
+        }
+        ctx.stroke();
+
+        // String name in left gutter
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = pal.string;
+        ctx.font = '600 12px "Instrument Sans", system-ui, sans-serif';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(STR_NAMES[s], lay.padL - 10, y);
+      }
+
+      // Fret numbers along bottom
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let f = lay.from; f <= lay.to; f++) {
+        const lm = singleIn.has(f) || f === 12;
+        ctx.fillStyle = pal.fret;
+        ctx.globalAlpha = lm ? 0.92 : 0.52;
+        ctx.font = `${lm ? 700 : 500} 11.5px ui-monospace, "SF Mono", monospace`;
+        ctx.fillText(String(f), lay.center(f), lay.lane(5) + 17);
+      }
+
+      // Legacy Baseline external floating sub-labels in "Both" mode (shows exact collision problem!)
+      if (STATE.labels === 'both' && cand.bothStyle === 'external') {
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = STATE.theme === 'night' ? '#D6D1C6' : '#3B3833';
+        ctx.font = '700 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        for (const n of scene.notes) {
+          if (!n.sub) continue;
+          const mR = this.markerRadius(n, lay, cand);
+          ctx.fillText(n.sub, lay.center(n.f) + mR * 0.72, lay.lane(n.s) + mR + 4);
+        }
+      }
+
+      ctx.restore();
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, this.tInk);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.inkCanvas);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+
+    markerRadius(n, lay, cand) {
+      const sh = cand.shapeForRole(n.role, n.deg, STATE.scen);
+      const shapeFactor = cand.shapeAwareClamp ? (sh === 2 ? 1.15 : sh === 3 ? 1.10 : sh === 5 || sh === 6 ? 1.12 : 1.0) : 1.0;
+      const fw = lay.fwAt(n.f);
+      const maxByFret = n.f === 0 ? lay.baseR : (fw * cand.fretClamp) / shapeFactor;
+      const base = Math.max(7.2, Math.min(lay.baseR, maxByFret));
+      const tier = n.role === 'rest_home' ? 'rest' : n.role === 'deg' ? 'tone' : n.role;
+      return base * (cand.tierScale[tier] || 1.0);
+    }
+
+    getSpring(id) {
+      let sp = this.springs.get(id);
+      if (!sp) {
+        sp = { z: 0, vz: 0, sc: 1, vsc: 0, bendY: 0, vbendY: 0, hover: 0, press: 0, soundI: 0, soundT0: -1e9, soundTau: 0.72, vel: 0.8 };
+        this.springs.set(id, sp);
+      }
+      return sp;
+    }
+
+    strike(id, midi, vel = 0.85, tau = 0.72) {
+      const sp = this.getSpring(id);
+      sp.soundT0 = performance.now();
+      sp.soundTau = tau;
+      sp.vel = vel;
+      sp.vz += 55 * vel; // crisp upward spring impulse!
+      sp.vsc += 1.4 * vel;
+      if (midi != null) AudioSynth.pluck(midi, vel);
+    }
+
+    triggerMorph(prevNotes, prevLay) {
+      this.morphFrom = new Map();
+      for (const n of prevNotes) {
+        this.morphFrom.set(`${n.s}:${n.pc}`, { x: prevLay.center(n.f), y: prevLay.lane(n.s) });
+      }
+      this.morphT0 = performance.now();
+    }
+
+    stepPhysics(now, dt, scene, lay) {
+      let active = false;
+      const step = Math.min(0.032, dt);
+      // Static sounding override for deterministic visual comparison screenshots
+      const forcedIds = STATIC_SOUND ? new Set(STATIC_SOUND.split(',')) : null;
+
+      for (const [id, sp] of this.springs) {
+        let targetZ = sp.press ? -1.1 : sp.hover ? 0.9 : 0.0;
+        let targetSc = sp.press ? 0.945 : sp.hover ? 1.025 : 1.0;
+
+        if (forcedIds && forcedIds.has(id)) {
+          sp.soundI = 0.92;
+          targetZ = 7.5; targetSc = 1.07;
+          sp.z = targetZ; sp.sc = targetSc;
+        } else {
+          const t = (now - sp.soundT0) / 1000;
+          if (t >= 0 && t < sp.soundTau * 4.5) {
+            const env = Math.min(1, t / 0.012) * sp.vel * (Math.exp(-t / sp.soundTau) + 0.45 * Math.exp(-t / 0.08));
+            sp.soundI = env;
+            targetZ = Math.max(targetZ, 8.2 * env);
+            targetSc = Math.max(targetSc, 1.0 + 0.075 * env);
+            if (env > 0.006) active = true;
+          } else {
+            sp.soundI = 0;
+          }
+          // Critically-damped spring integration (k=420, c=34)
+          const az = 420 * (targetZ - sp.z) - 34 * sp.vz;
+          sp.vz += az * step; sp.z += sp.vz * step;
+          const asc = 460 * (targetSc - sp.sc) - 36 * sp.vsc;
+          sp.vsc += asc * step; sp.sc += sp.vsc * step;
+          if (!sp.dragging) {
+            const ab = 380 * (0 - sp.bendY) - 26 * sp.vbendY;
+            sp.vbendY += ab * step; sp.bendY += sp.vbendY * step;
+          }
+          if (Math.abs(sp.vz) > 0.02 || Math.abs(targetZ - sp.z) > 0.01 || Math.abs(sp.bendY) > 0.05) active = true;
+        }
+      }
+      if (forcedIds) {
+        for (const id of forcedIds) {
+          const sp = this.getSpring(id);
+          sp.soundI = 0.92; sp.z = 7.5; sp.sc = 1.07;
+        }
+      }
+      // Decay visiting markers
+      this.visits = this.visits.filter(v => now - v.t0 < 1500);
+      if (this.visits.length) active = true;
+      if (this.morphFrom && now - this.morphT0 < this.morphDur + 40) active = true;
+      return active;
+    }
+
+    render(now, dt) {
+      const tStart = performance.now();
+      const cand = CANDIDATES[this.candId];
+      const scene = buildScene(STATE.scen, cand);
+      const W = this.macro ? 540 : Math.min(1440, Math.max(820, this.canvas.parentElement ? this.canvas.parentElement.clientWidth - 2 : 1120));
+      const H = this.macro ? 250 : 254;
+      this.resize(W, H);
+      const lay = buildLayout(W, H, scene.from, scene.to);
+      this.lastScene = scene; this.lastLay = lay;
+
+      const anim = this.stepPhysics(now, dt, scene, lay);
+      this.ensureLabelAtlas(scene.notes, cand);
+      // Redraw ink whenever strings vibrate/bend or scene changed
+      this.drawInkLayer(lay, scene, cand, now);
+
+      const gl = this.gl;
+      const night = STATE.theme === 'night' ? 1.0 : 0.0;
+      const pal = cand.palette[STATE.theme];
+      const sr = cand.shapeRadii;
+      const morphP = this.morphFrom ? Math.min(1, (now - this.morphT0) / this.morphDur) : 1;
+      const morphEase = morphP < 1 ? (1 - Math.pow(1 - morphP, 3)) : 1;
+
+      // Collect card instances + active lamps
+      const cardList = [];
+      const lamps = [];
+
+      const pushCard = (n, x, y, M, alpha = 1.0, isVisit = false) => {
+        const sp = this.getSpring(n.id);
+        const sh = isVisit ? 1 : cand.shapeForRole(n.role, n.deg, STATE.scen);
+        const tier = n.role === 'rest_home' ? 'rest' : n.role === 'deg' ? 'tone' : n.role;
+        const baseH = isVisit ? 1.5 : (cand.tierHeight[tier] || 1.5);
+        const h = Math.max(0.25, baseH + sp.z + (morphP < 1 ? Math.sin(morphP * Math.PI) * 2.2 : 0));
+        const sc = sp.sc * (morphP < 1 ? 1 + Math.sin(morphP * Math.PI) * 0.04 : 1);
+        const Mdraw = M * sc;
+
+        let fillHex, inkHex, strokeHex, sw;
+        if (isVisit) {
+          fillHex = STATE.theme === 'night' ? '#363430' : '#FAF8F3';
+          inkHex = STATE.theme === 'night' ? '#F5F1E8' : '#1F1E1C';
+          strokeHex = STATE.theme === 'night' ? '#ABA496' : '#1F1E1C';
+          sw = 1.6;
+        } else if (n.role === 'deg' && n.degIdx && pal.deg[n.degIdx]) {
+          [fillHex, inkHex] = pal.deg[n.degIdx];
+          strokeHex = fillHex; sw = 0.8;
+        } else if (n.role === 'rest_home') {
+          fillHex = pal.home.fill; inkHex = null; strokeHex = null; sw = 0; alpha *= 0.76;
+        } else {
+          const st = pal[n.role] || pal.tone;
+          fillHex = st.fill; inkHex = st.ink; strokeHex = st.stroke || st.fill; sw = st.sw || 0;
+        }
+
+        const fLin = rgbToLin(hexToRgb(fillHex));
+        const kLin = rgbToLin(hexToRgb(strokeHex || fillHex));
+        const iLin = inkHex ? rgbToLin(hexToRgb(inkHex)) : fLin;
+        const fMax = Math.max(fLin[0], fLin[1], fLin[2]), fMin = Math.min(fLin[0], fLin[1], fLin[2]);
+        const iLum = 0.2126*iLin[0] + 0.7152*iLin[1] + 0.0722*iLin[2];
+        const isStencil = (iLum > 0.35 && fMax < 0.08 && (fMax - fMin)/(fMax + 0.02) < 0.3) ? 1.0 : 0.0;
+        const labUv = this.labMap.get((n.main || '') + '|' + (n.sub || '') + '|' + sh) || [0,0,0,0];
+        const ringMode = n.ring === 'next' ? 1 : n.ring === 'shared' ? 2 : n.ring === 'octave' ? 3 : n.ring === 'unison' ? 4 : 0;
+
+        cardList.push({ x, y: y + sp.bendY, sh, M: Mdraw, h, alpha, fLin, kLin, iLin, sw, soundI: sp.soundI, labUv, isStencil, ringMode });
+
+        if (sp.soundI > 0.01 && lamps.length < 6) {
+          // Pool colour: warm lamp tinted subtly by card dye (frosted bulb model)
+          const dyeShare = night ? 0.34 : 0.78;
+          const baseLamp = [1.0, 0.62, 0.28];
+          const dyeNorm = fMax > 0.02 ? [fLin[0]/fMax, fLin[1]/fMax, fLin[2]/fMax] : [1, 1, 1];
+          const chroma = fMax > 0.02 ? (fMax - fMin) / fMax : 0;
+          const mixD = chroma * dyeShare;
+          const lc = [
+            baseLamp[0] * (1 - mixD + mixD * dyeNorm[0]),
+            baseLamp[1] * (1 - mixD + mixD * dyeNorm[1]),
+            baseLamp[2] * (1 - mixD + mixD * dyeNorm[2])
+          ];
+          lamps.push({ x, y: y + sp.bendY, I: sp.soundI, lift: Math.max(0, sp.z), sh, M: Mdraw, lc });
+        }
+      };
+
+      for (const n of scene.notes) {
+        let x = lay.center(n.f), y = lay.lane(n.s);
+        if (this.morphFrom && morphP < 1) {
+          const prev = this.morphFrom.get(`${n.s}:${n.pc}`);
+          if (prev) { x = prev.x + (x - prev.x) * morphEase; y = prev.y + (y - prev.y) * morphEase; }
+        }
+        pushCard(n, x, y, this.markerRadius(n, lay, cand), 1.0, false);
+      }
+      for (const v of this.visits) {
+        const age = (now - v.t0) / 1500;
+        const al = age < 0.12 ? age / 0.12 : age > 0.75 ? (1 - age) / 0.25 : 1;
+        pushCard(v, lay.center(v.f), lay.lane(v.s), lay.baseR * 0.92, Math.max(0, al), true);
+      }
+
+      // ---- PASS 0: Shadow & AO FBO (minimum blending) ----
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tSh, 0);
+      gl.viewport(0, 0, this.cw, this.ch);
+      gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (cardList.length) {
+        const shVerts = new Float32Array(cardList.length * 6 * 8);
+        const Q = [-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1];
+        let o = 0;
+        for (const c of cardList) {
+          const rad = c.M * 1.45 + 14 + c.h * 3.2;
+          for (let v = 0; v < 6; v++) {
+            shVerts[o++] = c.x + Q[v*2] * rad;
+            shVerts[o++] = c.y + Q[v*2+1] * rad;
+            shVerts[o++] = c.x; shVerts[o++] = c.y; shVerts[o++] = c.sh; shVerts[o++] = c.M;
+            shVerts[o++] = c.h; shVerts[o++] = c.alpha;
+          }
+        }
+        gl.useProgram(this.pShadow);
+        gl.uniform2f(gl.getUniformLocation(this.pShadow, 'u_size'), W, H);
+        gl.uniform1f(gl.getUniformLocation(this.pShadow, 'u_night'), night);
+        gl.uniform4f(gl.getUniformLocation(this.pShadow, 'u_shapeR'), sr.sqCorner, sr.diaCorner, sr.hexCorner, sr.hexApoScale);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.dynBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, shVerts, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 32, 0);
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 8);
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24);
+        gl.enable(gl.BLEND);
+        if (this.extMin) { gl.blendEquation(this.extMin.MIN_EXT); gl.blendFunc(gl.ONE, gl.ONE); }
+        else { gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.DST_COLOR, gl.ZERO); }
+        gl.drawArrays(gl.TRIANGLES, 0, cardList.length * 6);
+        gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND);
+        gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
+      }
+
+      // ---- PASS 1: Lit Board + Printed Ink + Shadows + Pools ----
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, this.cw, this.ch);
+      gl.useProgram(this.pBoard);
+      const bRgb = hexToRgb(pal.board).map(v => v / 255);
+      gl.uniform2f(gl.getUniformLocation(this.pBoard, 'u_size'), W, H);
+      gl.uniform1f(gl.getUniformLocation(this.pBoard, 'u_night'), night);
+      gl.uniform3f(gl.getUniformLocation(this.pBoard, 'u_board'), bRgb[0], bRgb[1], bRgb[2]);
+      gl.uniform1f(gl.getUniformLocation(this.pBoard, 'u_toneMapper'), cand.toneMapper);
+      gl.uniform1f(gl.getUniformLocation(this.pBoard, 'u_tightPool'), cand.tightPool ? 1.0 : 0.0);
+      gl.uniform4f(gl.getUniformLocation(this.pBoard, 'u_shapeR'), sr.sqCorner, sr.diaCorner, sr.hexCorner, sr.hexApoScale);
+      const uL = new Float32Array(24), uLS = new Float32Array(24), uLC = new Float32Array(18);
+      lamps.forEach((l, i) => {
+        uL[i*4]=l.x; uL[i*4+1]=l.y; uL[i*4+2]=l.I; uL[i*4+3]=l.lift;
+        uLS[i*4]=l.sh; uLS[i*4+1]=l.M; uLS[i*4+2]=0; uLS[i*4+3]=0;
+        uLC[i*3]=l.lc[0]; uLC[i*3+1]=l.lc[1]; uLC[i*3+2]=l.lc[2];
+      });
+      gl.uniform4fv(gl.getUniformLocation(this.pBoard, 'u_L'), uL);
+      gl.uniform4fv(gl.getUniformLocation(this.pBoard, 'u_LS'), uLS);
+      gl.uniform3fv(gl.getUniformLocation(this.pBoard, 'u_LC'), uLC);
+      gl.uniform1f(gl.getUniformLocation(this.pBoard, 'u_nL'), lamps.length);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tInk); gl.uniform1i(gl.getUniformLocation(this.pBoard, 'u_ink'), 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tSh);  gl.uniform1i(gl.getUniformLocation(this.pBoard, 'u_sh'), 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      // ---- PASS 2: PBR Lit Cards + Labels + Backlit Glass/Stencil + 1-Bounce Rim ----
+      if (cardList.length) {
+        // Sort by height so lifted sounding cards draw cleanly on top!
+        cardList.sort((a, b) => a.h - b.h);
+        const stride = 26;
+        const cv = new Float32Array(cardList.length * 6 * stride);
+        const Q = [-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1];
+        let o = 0;
+        for (const c of cardList) {
+          const pad = c.M * 1.4 + c.sw + (c.ringMode ? 9 : 3);
+          for (let v = 0; v < 6; v++) {
+            cv[o++] = c.x + Q[v*2] * pad; cv[o++] = c.y + Q[v*2+1] * pad;
+            cv[o++] = c.x; cv[o++] = c.y; cv[o++] = c.sh; cv[o++] = c.M;
+            cv[o++] = c.fLin[0]; cv[o++] = c.fLin[1]; cv[o++] = c.fLin[2]; cv[o++] = c.sw;
+            cv[o++] = c.kLin[0]; cv[o++] = c.kLin[1]; cv[o++] = c.kLin[2]; cv[o++] = c.alpha;
+            cv[o++] = c.iLin[0]; cv[o++] = c.iLin[1]; cv[o++] = c.iLin[2]; cv[o++] = c.soundI;
+            cv[o++] = c.labUv[0]; cv[o++] = c.labUv[1]; cv[o++] = c.labUv[2]; cv[o++] = c.labUv[3];
+            cv[o++] = c.h; cv[o++] = c.isStencil; cv[o++] = 0; cv[o++] = c.ringMode;
+          }
+        }
+        gl.useProgram(this.pCard);
+        gl.uniform2f(gl.getUniformLocation(this.pCard, 'u_size'), W, H);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_dpr'), this.dpr);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_night'), night);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_toneMapper'), cand.toneMapper);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_dome'), cand.domeAmt);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_bevelW'), cand.bevelWidth);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_bevelS'), cand.bevelSharp);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_stencilEmber'), cand.stencilEmber);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_bounceAmt'), cand.bounceAmt);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_letterpress'), cand.letterpress);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_innerHairline'), cand.innerHairline ? 1.0 : 0.0);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_rootRimBlack'), cand.rootRimBlackNight ? 1.0 : 0.0);
+        gl.uniform4f(gl.getUniformLocation(this.pCard, 'u_shapeR'), sr.sqCorner, sr.diaCorner, sr.hexCorner, sr.hexApoScale);
+        gl.uniform4fv(gl.getUniformLocation(this.pCard, 'u_L'), uL);
+        gl.uniform3fv(gl.getUniformLocation(this.pCard, 'u_LC'), uLC);
+        gl.uniform1f(gl.getUniformLocation(this.pCard, 'u_nL'), lamps.length);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tLab); gl.uniform1i(gl.getUniformLocation(this.pCard, 'u_labels'), 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.dynBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, cv, gl.DYNAMIC_DRAW);
+        const B = stride * 4;
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, B, 0);
+        for (let i = 1; i <= 6; i++) {
+          gl.enableVertexAttribArray(i);
+          gl.vertexAttribPointer(i, 4, gl.FLOAT, false, B, 8 + (i - 1) * 16);
+        }
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.drawArrays(gl.TRIANGLES, 0, cardList.length * 6);
+        gl.disable(gl.BLEND);
+        for (let i = 1; i <= 6; i++) gl.disableVertexAttribArray(i);
+      }
+      this.frameMs = performance.now() - tStart;
+      return anim;
+    }
+
+    hitTest(clientX, clientY) {
+      if (!this.lastLay) return null;
+      const r = this.canvas.getBoundingClientRect();
+      const sx = this.W / r.width, sy = this.H / r.height;
+      const x = (clientX - r.left) * sx, y = (clientY - r.top) * sy;
+      const lay = this.lastLay;
+      // Find nearest string & fret
+      let bestS = 0, bestSd = 1e9;
+      for (let s = 0; s < 6; s++) {
+        const d = Math.abs(y - lay.lane(s));
+        if (d < bestSd) { bestSd = d; bestS = s; }
+      }
+      if (bestSd > lay.ss * 0.55) return null;
+      let bestF = lay.from, bestFd = 1e9;
+      for (let f = lay.from; f <= lay.to; f++) {
+        const d = Math.abs(x - lay.center(f));
+        if (d < bestFd) { bestFd = d; bestF = f; }
+      }
+      const note = this.lastScene.notes.find(n => n.s === bestS && n.f === bestF) || null;
+      return { s: bestS, f: bestF, note, x, y };
+    }
+
+    bindEvents() {
+      let hoverId = null, drag = null;
+      this.canvas.addEventListener('pointermove', (ev) => {
+        const hit = this.hitTest(ev.clientX, ev.clientY);
+        if (drag) {
+          const dx = ev.clientX - drag.x0, dy = ev.clientY - drag.y0;
+          if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+            // Bend with nonlinear stiffness!
+            const sp = this.getSpring(drag.id);
+            sp.dragging = true;
+            sp.bendY = Math.sign(dy) * 18 * (1 - Math.exp(-Math.abs(dy) / 26));
+            wake();
+          } else if (Math.abs(dx) > 18 && hit && hit.f !== drag.curF) {
+            // Slide along string!
+            drag.curF = hit.f;
+            const nid = `${drag.s}:${hit.f}`;
+            const midi = TUNING[drag.s] + hit.f;
+            if (!this.lastScene.notes.some(n => n.id === nid)) {
+              const nm = NOTE_NAMES_FLAT[midi % 12];
+              this.visits = [{ id: nid, s: drag.s, f: hit.f, midi, pc: midi % 12, deg: midi % 12, role: 'tone', main: nm, sub: '', t0: performance.now() }];
+            }
+            this.strike(nid, midi, 0.72, 0.55);
+            wake();
+          }
+          return;
+        }
+        const nid = hit && hit.note ? hit.note.id : null;
+        if (nid !== hoverId) {
+          if (hoverId) this.getSpring(hoverId).hover = 0;
+          hoverId = nid;
+          if (hoverId) this.getSpring(hoverId).hover = 1;
+          wake();
+        }
+      });
+      this.canvas.addEventListener('pointerleave', () => {
+        if (hoverId) { this.getSpring(hoverId).hover = 0; hoverId = null; wake(); }
+      });
+      this.canvas.addEventListener('pointerdown', (ev) => {
+        const hit = this.hitTest(ev.clientX, ev.clientY);
+        if (!hit) return;
+        const midi = TUNING[hit.s] + hit.f;
+        const id = `${hit.s}:${hit.f}`;
+        if (!hit.note) {
+          const nm = NOTE_NAMES_FLAT[midi % 12];
+          this.visits.push({ id, s: hit.s, f: hit.f, midi, pc: midi % 12, deg: midi % 12, role: 'tone', main: nm, sub: '', t0: performance.now() });
+        }
+        const sp = this.getSpring(id);
+        sp.press = 1;
+        drag = { id, s: hit.s, curF: hit.f, x0: ev.clientX, y0: ev.clientY };
+        this.canvas.setPointerCapture(ev.pointerId);
+        // Immediate tactile dip, then acoustic strike after 24ms (or instant visual trigger!)
+        setTimeout(() => { sp.press = 0; this.strike(id, midi, 0.9, 0.85); wake(); }, 28);
+        wake();
+      });
+      const endDrag = () => {
+        if (!drag) return;
+        const sp = this.getSpring(drag.id);
+        sp.press = 0; sp.dragging = false;
+        drag = null; wake();
+      };
+      this.canvas.addEventListener('pointerup', endDrag);
+      this.canvas.addEventListener('pointercancel', endDrag);
+    }
+  }
+
+  // =========================================================================
+  // 9. METRICS COMPUTATION (APCA Lc, Upper-Fret Clearance, Visual Crowding)
+  // =========================================================================
+  function computeMetrics(cand) {
+    const pal = cand.palette[STATE.theme];
+    const lcHome = Math.abs(apcaLc(hexToRgb(pal.home.ink), hexToRgb(pal.home.fill)));
+    const lcTone = Math.abs(apcaLc(hexToRgb(pal.tone.ink), hexToRgb(pal.tone.fill)));
+    const lcCol  = Math.abs(apcaLc(hexToRgb(pal.colour.ink), hexToRgb(pal.colour.fill)));
+    const minDegLc = Math.min(...Object.values(pal.deg).map(([bg, fg]) => Math.abs(apcaLc(hexToRgb(fg), hexToRgb(bg)))));
+    // Upper fret 19 clearance on a full 0..22 12-TET neck at 1120px width
+    const lay = buildLayout(1120, 254, 0, 22);
+    const fw19 = lay.fwAt(19);
+    const mDia = Math.max(7.2, Math.min(lay.baseR, (fw19 * cand.fretClamp) / (cand.shapeAwareClamp ? 1.15 : 1.0))) * (cand.tierScale.root || 1);
+    const gap19 = fw19 - 2 * mDia * 1.1485;
+    // Perceptual crowding index (mean area ratio of non-anchor notes; lower = cleaner skeleton pop-out)
+    const crowd = ((cand.tierScale.tone**2 * 2 + cand.tierScale.ext**2 * 3) / 5).toFixed(2);
+    return { lcHome, lcTone, lcCol, minDegLc, gap19, crowd };
+  }
+
+  // =========================================================================
+  // 10. UI MOUNTING & RENDER LOOP
+  // =========================================================================
+  let boards = [];
+  let rafId = 0, lastTs = performance.now();
+
+  function buildStage() {
+    boards = [];
+    const stage = document.getElementById('stage');
+    const macroArea = document.getElementById('macro-area');
+    stage.innerHTML = ''; macroArea.innerHTML = '';
+    document.body.classList.toggle('night', STATE.theme === 'night');
+    document.getElementById('grp-cand').style.display = STATE.view === 'single' ? '' : 'none';
+
+    const ids = STATE.view === 'single' ? [STATE.cand] : ['baseline', 'A', 'B', 'C', 'D'];
+    if (STATE.view === 'macro') {
+      renderMacroPBR(macroArea);
+      return;
+    }
+
+    for (const id of ids) {
+      const cand = CANDIDATES[id];
+      const m = computeMetrics(cand);
+      const card = document.createElement('section');
+      card.className = 'board-card';
+      const cvdCls = STATE.cvd === 'normal' ? '' : 'cvd-' + STATE.cvd;
+      const distCls = STATE.dist === '3ft' ? 'dist-3ft' : '';
+      card.innerHTML = `
+        <div class="board-head">
+          <div class="board-title">
+            <span class="badge ${id === 'A' || id === 'B' ? 'rec' : ''}">${cand.badge}</span>
+            <h2>${cand.name}</h2>
+          </div>
+          <p class="board-desc">${cand.desc}</p>
+        </div>
+        <div class="board-viewport ${cvdCls} ${distCls}"><canvas class="fb-canvas"></canvas></div>
+        <div class="legend-row">
+          <div class="legend-items">${legendHtml(cand)}</div>
+          <div class="metrics-bar">
+            <span>Root APCA: <b class="${m.lcHome>=60?'ok':'warn'}">Lc ${m.lcHome.toFixed(0)}</b></span>
+            <span>Tone APCA: <b class="${m.lcTone>=60?'ok':'warn'}">Lc ${m.lcTone.toFixed(0)}</b></span>
+            <span>Min Deg: <b class="${m.minDegLc>=60?'ok':'warn'}">Lc ${m.minDegLc.toFixed(0)}</b></span>
+            <span>Fret-19 Gap: <b class="${m.gap19>=2?'ok':'warn'}">${m.gap19>=0?'+':''}${m.gap19.toFixed(1)}px</b></span>
+            <span>Density: <b>${m.crowd}</b></span>
+            <span>Tone: <b>${cand.toneMapper ? 'PBR Neutral' : 'Exp k=0.86'}</b></span>
+          </div>
+        </div>
+      `;
+      stage.appendChild(card);
+      const canvas = card.querySelector('canvas');
+      boards.push(new BoardRenderer(canvas, id));
+    }
+    wake();
+  }
+
+  function legendHtml(cand) {
+    const pal = cand.palette[STATE.theme];
+    const items = [
+      ['Tonic', pal.home.fill, cand.id === 'C' ? 'oct' : 'sq'],
+      ['Chord Root', pal.root.fill, 'dia'],
+      ['Tone / 5th', pal.tone.fill, 'circ'],
+      ['Guide / Colour', pal.colour.fill, cand.id === 'C' ? 'pill' : 'hex'],
+    ];
+    if (cand.id === 'B') items.push(['Extension (2/4/6)', pal.ext.fill, 'small']);
+    if (cand.id === 'D') items.push(['Maj/Min 3rd', pal.guide.fill, 'tri']);
+    return items.map(([label, col, sh]) => {
+      let svg = '';
+      if (sh === 'sq') svg = `<rect x="2" y="2" width="11" height="11" rx="${cand.id==='baseline'?3.5:2}" fill="${col}"/>`;
+      else if (sh === 'oct') svg = `<polygon points="4.5,1.5 10.5,1.5 13.5,4.5 13.5,10.5 10.5,13.5 4.5,13.5 1.5,10.5 1.5,4.5" fill="${col}"/>`;
+      else if (sh === 'dia') svg = `<rect x="3" y="3" width="9" height="9" rx="1.6" transform="rotate(45 7.5 7.5)" fill="${col}"/>`;
+      else if (sh === 'hex') svg = `<polygon points="14,7.5 10.75,13.1 4.25,13.1 1,7.5 4.25,1.9 10.75,1.9" fill="${col}"/>`;
+      else if (sh === 'pill') svg = `<rect x="3.5" y="1" width="8" height="13" rx="4" fill="${col}"/>`;
+      else if (sh === 'tri') svg = `<polygon points="7.5,1.5 13.8,12.8 1.2,12.8" fill="${col}"/>`;
+      else if (sh === 'small') svg = `<circle cx="7.5" cy="7.5" r="4.8" fill="${col}" stroke="${pal.ext.stroke}" stroke-width="1"/>`;
+      else svg = `<circle cx="7.5" cy="7.5" r="6" fill="${col}"/>`;
+      return `<span class="leg-item"><svg viewBox="0 0 15 15">${svg}</svg>${label}</span>`;
+    }).join('');
+  }
+
+  function renderMacroPBR(container) {
+    // Macro 3x material comparison: Silent vs Sounding on Root, Stencil/Tone, Colour, and Both-Label across Baseline vs A vs B vs C vs D!
+    container.innerHTML = `<div class="macro-grid" id="mg"></div>`;
+    const mg = document.getElementById('mg');
+    for (const id of ['baseline', 'A', 'B', 'C', 'D']) {
+      const cand = CANDIDATES[id];
+      const box = document.createElement('div');
+      box.className = 'macro-card';
+      box.innerHTML = `<h3><span>${cand.badge} · ${cand.name}</span><span>${STATE.theme.toUpperCase()}</span></h3><canvas class="fb-canvas"></canvas><div class="macro-meta">Left: Silent resting stock · Center: Sounding lantern/stencil (180ms peak) + 1-bounce rim · Right: Adjacent neighbour catch</div>`;
+      mg.appendChild(box);
+      const b = new BoardRenderer(box.querySelector('canvas'), id, { macro: true });
+      // Strike the center note continuously in macro mode!
+      const sp = b.getSpring('2:5');
+      sp.soundT0 = performance.now(); sp.soundTau = 999; sp.vel = 0.95; sp.z = 7.5; sp.sc = 1.07; sp.soundI = 0.95;
+      const sp2 = b.getSpring('3:5');
+      sp2.soundT0 = performance.now(); sp2.soundTau = 999; sp2.vel = 0.95; sp2.z = 7.5; sp2.sc = 1.07; sp2.soundI = 0.95;
+      boards.push(b);
+    }
+    wake();
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const dt = (now - lastTs) / 1000;
+    lastTs = now;
+    let keep = false;
+    let totalMs = 0;
+    for (const b of boards) {
+      if (b.render(now, dt)) keep = true;
+      totalMs += b.frameMs;
+    }
+    const avg = boards.length ? (totalMs / boards.length) : 0;
+    document.getElementById('perf-hud').textContent =
+      `GPU Frame: ${avg.toFixed(2)} ms/board (${boards.length} active) · Tone: ${CANDIDATES[STATE.cand].toneMapper ? 'Khronos PBR Neutral' : 'Legacy Exp'} · DPR: ${(Math.min(window.devicePixelRatio||1,2.5)).toFixed(1)}×`;
+    if (keep || STATE.jamPlaying) rafId = requestAnimationFrame(loop);
+  }
+  function wake() { if (!rafId) { lastTs = performance.now(); rafId = requestAnimationFrame(loop); } }
+
+  // =========================================================================
+  // 11. REALISTIC PLAYING DEMOS (ii–V–I Jam, Scale Run, Key Morph)
+  // =========================================================================
+  let jamTimer = null;
+  function toggleJam() {
+    STATE.jamPlaying = !STATE.jamPlaying;
+    const btn = document.getElementById('btn-jam');
+    btn.classList.toggle('on', STATE.jamPlaying);
+    btn.textContent = STATE.jamPlaying ? '■ Stop Jam' : '▶ Play ii–V–I Jam';
+    if (!STATE.jamPlaying) { clearInterval(jamTimer); return; }
+    STATE.scen = 'jam';
+    syncSeg('seg-scen', 'jam');
+    buildStage();
+    let beat = 0;
+    const tick = () => {
+      if (!STATE.jamPlaying) return;
+      if (beat % 4 === 0) {
+        STATE.jamChordIdx = (Math.floor(beat / 4)) % JAM_CHORDS.length;
+        for (const b of boards) if (b.lastScene) b.triggerMorph(b.lastScene.notes, b.lastLay);
+      }
+      // Strum chord tones on beat 0 and arpeggiate on beats 1-3!
+      for (const b of boards) {
+        if (!b.lastScene) continue;
+        const chordNotes = b.lastScene.notes.filter(n => (n.role === 'root' || n.role === 'colour' || n.role === 'tone') && n.f >= 3 && n.f <= 8);
+        if (beat % 4 === 0) {
+          chordNotes.slice(0, 4).forEach((n, idx) => {
+            setTimeout(() => { b.strike(n.id, idx === 0 && b === boards[0] ? n.midi : (b === boards[0] ? n.midi : null), 0.85, 0.9); wake(); }, idx * 24);
+          });
+        } else {
+          const n = chordNotes[beat % Math.max(1, chordNotes.length)];
+          if (n) b.strike(n.id, b === boards[0] ? n.midi : null, 0.72, 0.55);
+        }
+      }
+      beat++;
+      wake();
+    };
+    tick();
+    jamTimer = setInterval(tick, 520);
+  }
+
+  function playScaleRun() {
+    if (!boards.length || !boards[0].lastScene) return;
+    const run = boards[0].lastScene.notes
+      .filter(n => n.f >= 4 && n.f <= 9 && n.role !== 'rest' && n.role !== 'rest_home')
+      .sort((a, b) => a.midi - b.midi)
+      .slice(0, 10);
+    run.forEach((n, i) => {
+      setTimeout(() => {
+        boards.forEach((b, bi) => b.strike(n.id, bi === 0 ? n.midi : null, 0.88, 0.62));
+        wake();
+      }, i * 145);
+    });
+  }
+
+  function triggerTransposeMorph() {
+    for (const b of boards) if (b.lastScene) b.triggerMorph(b.lastScene.notes, b.lastLay);
+    STATE.transpose = (STATE.transpose + 2) % 12;
+    wake();
+  }
+
+  // Wire controls
+  function syncSeg(id, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === val));
+  }
+  function wireSeg(id, key) {
+    const el = document.getElementById(id);
+    syncSeg(id, STATE[key]);
+    el.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button'); if (!btn) return;
+      STATE[key] = btn.dataset.v;
+      syncSeg(id, STATE[key]);
+      buildStage();
+    });
+  }
+  wireSeg('seg-view', 'view');
+  wireSeg('seg-cand', 'cand');
+  wireSeg('seg-scen', 'scen');
+  wireSeg('seg-lab', 'labels');
+  wireSeg('seg-theme', 'theme');
+  wireSeg('seg-cvd', 'cvd');
+  wireSeg('seg-dist', 'dist');
+
+  document.getElementById('btn-jam').addEventListener('click', toggleJam);
+  document.getElementById('btn-riff').addEventListener('click', playScaleRun);
+  document.getElementById('btn-morph').addEventListener('click', triggerTransposeMorph);
+  document.getElementById('btn-sound').addEventListener('click', (ev) => {
+    STATE.audio = !STATE.audio;
+    ev.target.textContent = STATE.audio ? '🔊 Audio On' : '🔇 Muted';
+  });
+  window.addEventListener('resize', () => wake());
+
+  buildStage();
+})();
+</script>
+</body>
+</html>

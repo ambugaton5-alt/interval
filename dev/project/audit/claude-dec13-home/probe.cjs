@@ -1,0 +1,15 @@
+const {chromium}=require('playwright'),{spawn}=require('node:child_process');
+(async()=>{const s=spawn(process.execPath,['dev/tools/serve.mjs','41791']);await new Promise(r=>setTimeout(r,800));
+const b=await chromium.launch({channel:'chrome',args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
+try{const ctx=await b.newContext({viewport:{width:412,height:749},hasTouch:true,isMobile:true,serviceWorkers:'block'});const p=await ctx.newPage();
+await p.addInitScript(()=>localStorage.setItem('interval.tour.v1','done'));
+await p.goto('http://127.0.0.1:41791/#/jam');await p.waitForTimeout(2500);
+const st=()=>p.evaluate(()=>({hash:location.hash,band:(()=>{const B=window.IntervalBand;if(!B)return 'none';const o={};for(const k of ['playing','isPlaying','state','running'])if(k in B)o[k]=typeof B[k]==='function'?B[k]():B[k];return o})(),dock:!document.querySelector('.iv-dock')?.hidden,dockText:document.querySelector('.iv-dock')?.innerText.replace(/\s+/g,' ').slice(0,120),pip:[...document.querySelectorAll('.iv-set-pip')].map(n=>!n.hidden),ctx:window.IntervalAudio?.ctx?.state}));
+await p.locator('[data-k="jam-play"]:visible').first().click();await p.waitForTimeout(2500);console.log('jam',JSON.stringify(await st()));
+await p.locator('[data-k="nav-fretboard"]:visible').click();await p.waitForTimeout(2500);console.log('fb',JSON.stringify(await st()));
+await p.locator('[data-k="nav-library"]:visible').click();await p.waitForTimeout(1500);console.log('lib',JSON.stringify(await st()));
+console.log('bandkeys',JSON.stringify(await p.evaluate(()=>Object.keys(window.IntervalBand||{}).slice(0,60))));
+console.log('routes',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.iv-localnav [data-k]')].map(e=>e.dataset.k))));
+await p.locator('[data-k="settings"]:visible').click();await p.waitForTimeout(800);
+console.log('settings tabs',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('dialog[open] [role=tab], dialog[open] h2, dialog[open] h3, dialog[open] legend, dialog[open] .iv-set-h')].map(e=>e.innerText.trim()).filter(Boolean))));
+}finally{await b.close();s.kill()}})();

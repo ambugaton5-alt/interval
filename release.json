@@ -1,0 +1,19 @@
+{
+ "app": "interval",
+ "release": "2026-12-22.band",
+ "sha256": {
+  "index.html": "4b29f1dcf51674ae1941182dc096d2065d0febecbdb69dae963fda50d5ae6542",
+  "lenses.js": "ed3ede3193dacc7b81f4ee6fde5ae7259143ee6c34c7be0d9f3aded0beaa2bd6",
+  "practice.js": "7bf48d27083d96db7511d6743af63358804e47bad99920cb833d857b6935359c",
+  "partner.js": "27c92be2ef1bb4592fe0e59f95c075f7d067d4e6b00b61c8680c2b6ac2aecda7",
+  "play.js": "adbc047ab2b0a4bcd5d162701982f698dc27613a2a76fa566f4ca2f6675d1c05",
+  "content.json": "9625c27a9c4c9b84d80e605115622cce5b73c5181df386ea2641944cc86f7a16",
+  "lib2.js": "7034665d6754ef7bc37cd4b05adcdf1a4b6802480b542c8e9fab5c522d3bd02f",
+  "readtools.js": "2d4f722860292fb1553e6114e36ad78977f88b15d5d93ca7e8baef2ac9e285e6",
+  "sliderule.js": "06f3c04229a51b595a387e0622a923f75b7606efd7988a255f1dc89f5786d979",
+  "band-v2.js": "c54dc1fdc827f87885a2b91b9b5fcaa3e9e1d7dfe869239ff497e970e9112847",
+  "fb.js": "c88ff4291bcba50d6b0d48d5337bdd9e77470ec6568d0fc359ae2ca09b9f2463",
+  "compare.js": "c0519159aeefc426897ac691be34a52e62a11a42e9f430fa345c2bfd46698e71",
+  "chords.js": "c3b487b6f24d8e73b911d50c00b1c5607b45a4447b108b9223e29651b13e2a27"
+ }
+}

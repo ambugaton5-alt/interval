@@ -1,0 +1,284 @@
+[
+ {
+  "id": "B01T",
+  "old": "You know that one fret is one semitone. Count five of them up a string and you land on the note the next string plays open. That gives the guitar a way to check its own tuning, and it tells you something about how the whole neck is built.",
+  "new": "One fret is one semitone. Count five of them up a string and you land on the note the next string plays open, which means the guitar can check its own tuning. I said one pair of strings breaks the rule. Play down the list below and see whether your ear catches it before I name it.",
+  "why": "opening sets a dare"
+ },
+ {
+  "id": "B01T",
+  "old": "Press string 6 at fret 5 and pluck it, then pluck open string 5. Hear <strong>String 6 at fret 5 · open 5</strong>: two As at exactly the same height.",
+  "new": "Press string 6 at fret 5 and pluck it, then pluck open string 5. Same note, or two? Check against <strong>String 6 at fret 5 · open 5</strong>: two As at exactly the same height.",
+  "why": "question before the answer"
+ },
+ {
+  "id": "B01T",
+  "old": "Let both ring together. If you hear the wobble from tuning, turn string 5’s peg until it stops. String 6 is the reference; you only ever adjust the open string.",
+  "new": "Let both ring together. If you hear the wobble from tuning, turn string 5’s peg until it slows and stops. String 6 is the reference, so you only ever adjust the open string. Move the reference and there is nothing left to measure against.",
+  "why": "reason for the instruction"
+ },
+ {
+  "id": "B01T",
+  "old": "Each pair is five frets apart, five semitones. That distance is called a <strong>perfect fourth</strong>. It’s the first two notes of <em>Here Comes the Bride</em>, if you want something to hum.",
+  "new": "Each pair is five frets apart, five semitones. That distance is called a <strong>perfect fourth</strong>. Five frets, and the name is a fourth: theory counts letters, not frets, as a later lesson shows. It’s the first two notes of <em>Here Comes the Bride</em>, if you want something to hum.",
+  "why": "points at the odd name"
+ },
+ {
+  "id": "B01T",
+  "old": "Now <strong>String 3 at fret 5 · open 2</strong>. Those two will never match, however long you tune. Fret 5 on G is C, and open string 2 is B, a semitone lower.",
+  "new": "Now <strong>String 3 at fret 5 · open 2</strong>. Is that the one your ear flagged? Those two will never match, however long you tune, because fret 5 on G is C and open string 2 is B, a semitone lower.",
+  "why": "answers the opening dare"
+ },
+ {
+  "id": "BC1",
+  "old": "No new material today. You’ve collected eight chords, four ways to strum and a method for changing on time, and it’s worth ten minutes to find out which of those you own and which you’re still borrowing. Nothing here is scored. You’re the judge, and an honest “not yet” is as useful as a yes.",
+  "new": "No new material today. You’ve collected eight chords, four ways to strum and a method for changing on time, and it’s worth ten minutes to find out which of those you own and which you’re still borrowing. Press Play and hear the eight go by. Is there one your hand would rather skip? Nothing here is scored. You’re the judge, and an honest “not yet” is as useful as a yes.",
+  "why": "first sound with a question"
+ },
+ {
+  "id": "BC1",
+  "old": "<strong>Change in time.</strong> Hear <strong>Four changes worth timing</strong>, then open <a href=\"#/practice/changes?level=3&amp;set=G,C\">Chord changes</a> and count a clean minute for each pair: Em and Am, G and C, C and D, A and E. Write the four numbers down. A common teaching marker is around thirty clean changes in a minute; twenty is enough to get through a slow song.",
+  "new": "<strong>Change in time.</strong> Hear <strong>Four changes worth timing</strong>, then open <a href=\"#/practice/changes?level=3&amp;set=G,C\">Chord changes</a> and count a clean minute for each pair: Em and Am, G and C, C and D, A and E. Write the four numbers down, so next week has something to beat. A common teaching marker is around thirty clean changes in a minute; twenty is enough to get through a slow song.",
+  "why": "reason for writing numbers down"
+ },
+ {
+  "id": "BC1",
+  "old": "<strong>Keep the hand swinging.</strong> Four bars of the 3-3-2, then four of old faithful, on one chord, without the strumming hand stopping.",
+  "new": "<strong>Keep the hand swinging.</strong> Four bars of the 3-3-2, then four of old faithful, on one chord, without the strumming hand stopping, because that swing is what keeps your time.",
+  "why": "reason for the instruction"
+ },
+ {
+  "id": "BC1",
+  "old": "Next time we leave time alone and measure pitch, starting with the distance between two notes, and the songs you already know those distances from.",
+  "new": "Next time the clock is left alone and you measure pitch instead, starting with the distance between two notes, and the songs you already know those distances from.",
+  "why": "removes we from close"
+ },
+ {
+  "id": "B06",
+  "old": "Everything up to the checkpoint was about when: beats, rests, strums, changes that land on time. Today we leave time alone and measure the other way, in pitch: how far apart two notes are.",
+  "new": "Everything up to the checkpoint was about when: beats, rests, strums, changes that land on time. Today the clock is left alone and you measure the other way, in pitch: how far apart two notes are.",
+  "why": "removes we from opening"
+ },
+ {
+  "id": "B06",
+  "old": "Play E, then G. Now E, then G♯. The first note stayed put and the second moved up one fret, but the pair sounds noticeably different: brighter, wider. One fret did that.",
+  "new": "Play E, then G. Now E, then G♯. The first note stayed put and the second moved up one fret. Which pair sounds brighter to you? Hold your answer. One fret did that, and in a few minutes the difference has a name.",
+  "why": "asks before it tells"
+ },
+ {
+  "id": "B06",
+  "old": "On string 1, play <strong>open, then fret 3</strong>: E to G. Then <strong>open, then fret 4</strong>: E to G♯. Alternate <strong>E4–G4 · minor third</strong> and <strong>E4–G♯4 · major third</strong> at the same pace, and try to sing or imagine the second note before you hear it.",
+  "new": "On string 1, play <strong>open, then fret 3</strong>: E to G. Then <strong>open, then fret 4</strong>: E to G♯. Alternate <strong>E4–G4 · minor third</strong> and <strong>E4–G♯4 · major third</strong> at the same pace, and try to sing or imagine the second note before you hear it, because a distance you can predict is one you have started to own. The pair with G♯ is the wider one, and the brighter.",
+  "why": "reason, and answers the question"
+ },
+ {
+  "id": "B06",
+  "old": "“Minor” and “major” tell you which size: three semitones or four. So the letters give the name and the frets measure the size. A third isn’t three frets. It’s three or four, depending on which third.",
+  "new": "“Minor” and “major” tell you which size: three semitones or four. So the letters give the name and the frets measure the size. A third isn’t three frets. It’s three or four, depending on which third, and yes, theory could have made that easier.",
+  "why": "one smile, at theory"
+ },
+ {
+  "id": "B06",
+  "old": "The most useful habit in ear training is tying each interval to the start of a song you already know.",
+  "new": "An interval by itself is hard to hold in your head. A song you already know isn’t, so tie each interval to the start of one.",
+  "why": "reason replaces a superlative"
+ },
+ {
+  "id": "B06",
+  "old": "<strong>Happy Birthday · first line</strong> is the two seconds: “Happy <em>birth</em>-” is a whole step up, “…to <em>you</em>“ a semitone down.",
+  "new": "<strong>Happy Birthday · first line</strong> is the two seconds: “Happy <em>birth</em>-” is a whole step up, “…to <em>you</em>” a semitone down.",
+  "why": "closing quote mark was wrong"
+ },
+ {
+  "id": "B06",
+  "old": "On string 3, A is at fret 2. Go up three frets to C at fret 5. Count A, B, C: another minor third, made of completely different notes. <strong>A3–C4, then C4–A3</strong> plays it up and down. The notes changed; the distance didn’t.",
+  "new": "On string 3, A is at fret 2. Go up three frets to C at fret 5. Count A, B, C: another minor third, made of completely different notes. Saints or lullaby? <strong>A3–C4, then C4–A3</strong> plays it up and down. The notes changed; the distance didn’t.",
+  "why": "real question for the ear"
+ },
+ {
+  "id": "B07",
+  "old": "A <strong>major scale</strong> isn’t a shape. It’s a pattern of steps, big and small, in a fixed order. On a single string you can see every step, because each fret is the same size and nothing is hidden. And by the end of the lesson you’ll find that pattern hiding in a carol you’ve heard every December of your life.",
+  "new": "A <strong>major scale</strong> isn’t a shape. It’s a pattern of steps, big and small, in a fixed order. On a single string you can see every step, because every fret is one semitone and nothing is hidden. By the end of the lesson that pattern turns up whole in a carol that comes round every December. Guess which, if you like.",
+  "why": "no claim about the player"
+ },
+ {
+  "id": "B07",
+  "old": "Start on open string 3, G. Play frets <strong>0–2–4–5–7–9–11–12</strong>, one note at a time, letting your hand travel up the neck. That’s <strong>G major · open to fret 12</strong>.",
+  "new": "Start on open string 3, G. Play frets <strong>0–2–4–5–7–9–11–12</strong>, one note at a time, letting your hand travel up the neck. That’s <strong>G major · open to fret 12</strong>. Two of those jumps are smaller than the rest. Which two?",
+  "why": "question the fingers can answer"
+ },
+ {
+  "id": "B07",
+  "old": "Seven different note names, then G again an octave up. A <strong>scale</strong> is a set of notes in pitch order, and this order of steps, <strong>2–2–1–2–2–2–1</strong>, is what makes it major. Start that pattern on any note and you get that note’s major scale.",
+  "new": "The small jumps are B to C and F♯ to G, one fret each. Seven different note names, then G again an octave up. A <strong>scale</strong> is a set of notes in pitch order, and this order of steps, <strong>2–2–1–2–2–2–1</strong>, is what makes it major. Start that pattern on any note and you get that note’s major scale.",
+  "why": "answers the question first"
+ },
+ {
+  "id": "B07",
+  "old": "Hear <strong>E4–F♯4–G4 · 2 then 1</strong>: two semitones, then one. Now <strong>E4–F4–G4 · 1 then 2</strong>. Plain F swaps the last two steps and breaks the pattern. You’d still be playing seven notes, just not G major. The sharp is how the pattern survives starting on G.",
+  "new": "Hear <strong>E4–F♯4–G4 · 2 then 1</strong>: two semitones, then one. Now <strong>E4–F4–G4 · 1 then 2</strong>. Which one sounds like the top of the scale you just played? Plain F swaps the last two steps and breaks the pattern. You’d still be playing seven notes, just not G major. The sharp is how the pattern survives starting on G.",
+  "why": "ask before the explanation"
+ },
+ {
+  "id": "B08",
+  "old": "Today you take three notes, sound them together, and move one of them by a single fret, which is enough to turn major into minor. Same root, same fifth, one note a semitone lower, and the whole character changes. It works on tunes as well as chords, and you’ll hear one get turned inside out.",
+  "new": "Today you take three notes, sound them together, and move one of them by a single fret. Two notes stay exactly where they are, one sinks a semitone, and the whole character changes. It works on tunes as well as chords, and one gets turned inside out before the end.",
+  "why": "hand before the terms"
+ },
+ {
+  "id": "B08",
+  "old": "Put your middle finger on <strong>string 4, fret 2</strong> and your index on <strong>string 3, fret 1</strong>. Leave string 2 open. Play only those three strings: <strong>E–G♯–B</strong>, a small E major chord.",
+  "new": "Put your middle finger on <strong>string 4, fret 2</strong> and your index on <strong>string 3, fret 1</strong>. Leave string 2 open. Play only those three strings, so each note sounds once and nothing hides: <strong>E–G♯–B</strong>, a small E major chord.",
+  "why": "reason for three strings only"
+ },
+ {
+  "id": "B08",
+  "old": "Now lift your index and play the same three strings: <strong>E–G–B</strong>. That’s the Em from <a href=\"#/library/B03\">your first two chords</a>, in miniature.",
+  "new": "Now lift your index and play the same three strings: <strong>E–G–B</strong>. That’s the Em from <a href=\"#/library/B03\">your first two chords</a>, in miniature. Go back and forth a few times. Which of the three notes is doing the changing?",
+  "why": "question before the answer"
+ },
+ {
+  "id": "B08",
+  "old": "In <strong>Three strings · E major then Em</strong>, listen only for the middle note: G♯ falling to G. E and B don’t move at all.",
+  "new": "The middle one. In <strong>Three strings · E major then Em</strong>, listen only for it: G♯ sinking to G. E and B don’t move at all.",
+  "why": "answers the question"
+ },
+ {
+  "id": "B08",
+  "old": "Now change every E to <strong>E♭</strong>, string 2, fret 4, and leave everything else alone. Listen to <strong>Frère Jacques · minor</strong>. A nursery round becomes something slow and dark. Gustav Mahler did exactly this in his First Symphony: the same tune, in minor, as a funeral march.",
+  "new": "Now change every E to <strong>E♭</strong>, string 2, fret 4, and leave everything else alone. Guess what that does to a nursery round, then listen to <strong>Frère Jacques · minor</strong>. Gustav Mahler did exactly this in his First Symphony: the same tune, in minor, as a funeral march.",
+  "why": "guess before the reveal"
+ },
+ {
+  "id": "B08",
+  "old": "<strong>Chord Ear</strong> plays a chord and asks whether it’s major or minor. Listen to the middle note, the one you moved today. <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> asks you to pick a triad’s three notes.",
+  "new": "<strong>Chord Ear</strong> plays a chord and asks whether it’s major or minor. Listen for the third, the note you moved today, because nothing else tells the two apart. <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> asks you to pick a triad’s three notes.",
+  "why": "exact name, plus reason"
+ },
+ {
+  "id": "B09",
+  "old": "On a piano each note has one key. On a guitar, most notes have two or three addresses. That sounds like more to learn. It’s really more choice, and the choices are a large part of what makes one guitarist sound different from another.",
+  "new": "On a piano each note has one key. On a guitar, most notes have two or three addresses, which is either generous or careless, depending on the day. That sounds like more to learn. It’s really more choice, and the choices are a large part of what makes one guitarist sound different from another.",
+  "why": "one smile, at the guitar"
+ },
+ {
+  "id": "B09",
+  "old": "Play <strong>string 3, fret 4</strong>, then the <strong>open second string</strong>. Both are B, at exactly the same height. Two sources for one pitch is a <strong>unison</strong>. Hear <strong>B twice · two strings</strong>. They won’t sound quite identical: the strings have different thicknesses, so the same pitch comes out a little rounder on one and a little brighter on the other.",
+  "new": "Play <strong>string 3, fret 4</strong>, then the <strong>open second string</strong>. Same pitch, or a hair apart? Both are B, at exactly the same height, and two sources for one pitch is a <strong>unison</strong>. Hear <strong>B twice · two strings</strong>. They won’t sound quite identical, though: the strings have different thicknesses, so the same pitch comes out a little rounder on one and a little brighter on the other.",
+  "why": "question before the term"
+ },
+ {
+  "id": "B09",
+  "old": "Play G–B–D–B, one note per beat, with small gaps between notes. Hear <strong>G–B–D–B · one string</strong>, then <strong>G–B–D–B · two strings, separate</strong>.",
+  "new": "Play G–B–D–B, one note per beat, with small gaps between notes. Hear <strong>G–B–D–B · one string</strong>, then <strong>G–B–D–B · two strings, separate</strong>, and try both from the table. Which hand does the travelling in each?",
+  "why": "question the hands can answer"
+ },
+ {
+  "id": "B09",
+  "old": "Now hear <strong>G keeps ringing below B–D–B</strong>. Use the two-string route and let the open G sound for the whole bar while B, D and B move above it.",
+  "new": "Now hear <strong>G keeps ringing below B–D–B</strong>. Use the two-string route and let the open G sound for the whole bar while B, D and B move above it. Then try to get the same thing out of the one-string route.",
+  "why": "try it before the reason"
+ },
+ {
+  "id": "B09F",
+  "old": "Hold Em. Let your picking hand hang over the strings with the wrist slightly arched, as if it were holding a tennis ball.",
+  "new": "Hold Em. Let your picking hand hang over the strings with the wrist slightly arched, as if it were holding a tennis ball, because a hand lying flat leaves the fingers no room to pluck.",
+  "why": "reason for the arched wrist"
+ },
+ {
+  "id": "B09F",
+  "old": "Then <strong>Thumb, index, middle, ring · Em, then Am</strong>. For Am, only the thumb moves, to string 5. The bass follows the chord, as it did in bass, strum, strum.",
+  "new": "Then <strong>Thumb, index, middle, ring · Em, then Am</strong>. Before you play the Am, guess which of the four has to change string. Only the thumb, to string 5: the bass follows the chord, as it did in bass, strum, strum.",
+  "why": "guess before the answer"
+ },
+ {
+  "id": "B09F",
+  "old": "The pattern most fingerstyle playing grows from puts the thumb on every beat, swapping between two bass strings like a bass player who never stops. Hear <strong>Just the thumb · C, then G</strong>: strings 5 and 4 for C, strings 6 and 4 for G. Play only that until it runs without your attention. It takes longer than it looks.",
+  "new": "The pattern most fingerstyle playing grows from puts the thumb on every beat, swapping between two bass strings like a bass player who never stops. Hear <strong>Just the thumb · C, then G</strong>: strings 5 and 4 for C, strings 6 and 4 for G. Play only that until it runs without your attention, because everything the fingers add later leans on it. It takes longer than it looks.",
+  "why": "reason for thumb alone"
+ },
+ {
+  "id": "B09F",
+  "old": "<strong>Fingers drifting away from the strings?</strong> Rest the ones that aren’t playing lightly on their own strings.",
+  "new": "<strong>Fingers drifting away from the strings?</strong> Rest the ones that aren’t playing lightly on their own strings, so each is already home when its turn comes.",
+  "why": "reason for the fix"
+ },
+ {
+  "id": "B10",
+  "old": "Play the first bar and go straight into the second without a gap in the counting. Keep the short notes slightly separate. Let the final G ring through beats 3 and 4, then stop it.",
+  "new": "Play the first bar and go straight into the second without a gap in the counting, because a reply only works if it arrives on time. Keep the short notes slightly separate. Let the final G ring through beats 3 and 4, then stop it. Does the second bar sound like an answer to the first, or like another question?",
+  "why": "reason, and a real question"
+ },
+ {
+  "id": "B10",
+  "old": "Then write it down or record it. Note the holds and rests as well as the notes; the silence is part of what you wrote.",
+  "new": "Then write it down or record it, because a tune you can’t play twice isn’t written yet. Note the holds and rests as well as the notes; the silence is part of what you wrote.",
+  "why": "reason, and one smile"
+ },
+ {
+  "id": "B11",
+  "old": "Keep the tune you wrote exactly as it is. Change one low note under its last G. The melody doesn’t move a fret, and the ending means something different. This one is optional, but it’s the quickest way to hear what a bass player actually does.",
+  "new": "Keep the tune you wrote exactly as it is. Change one low note under its last G. The melody doesn’t move a fret, and the ending means something different. This one is optional, but it’s the quickest way to hear what a bass player actually does, and why bands keep one around.",
+  "why": "one smile"
+ },
+ {
+  "id": "B11",
+  "old": "Now <strong>Low E under it</strong>: the open sixth string instead. Keep the upper G and its timing exactly the same.",
+  "new": "Now <strong>Low E under it</strong>: the open sixth string instead. Keep the upper G and its timing exactly the same, so the only thing that changes is underneath. Same note on top. Does it still sound like the same ending?",
+  "why": "reason, and ask first"
+ },
+ {
+  "id": "B11",
+  "old": "Play the whole tune, G–B–D–B and then the ending, with your choice underneath: low G, low E, or nothing. All three are correct. They just say different things.",
+  "new": "Play the whole tune, G–B–D–B and then the ending, with your choice underneath: low G, low E, or nothing. All three are correct. Each one leaves the tune somewhere different.",
+  "why": "endings do not speak"
+ },
+ {
+  "id": "B11",
+  "old": "Put low E under the very first G of the tune instead of the last.",
+  "new": "Put low E under the very first G of the tune instead of the last. Where does the tune sound like it begins now?",
+  "why": "gives the task a question"
+ },
+ {
+  "id": "BC2",
+  "old": "Another checkpoint, and again nothing new. The last stage was about what the notes are doing: how far apart they sit, which ones make a scale, which three make a chord, where else on the neck they live. Most of that is checked with your ears, so today the app listens to your answers more than your playing.",
+  "new": "Another checkpoint, and again nothing new. The last stage was about what the notes are doing: how far apart they sit, which ones make a scale, which three make a chord, where else on the neck they live. Most of that is checked with your ears, so today you answer more than you play. Start now: hum the first two notes of When the Saints. Major third or minor?",
+  "why": "opens on a real question"
+ },
+ {
+  "id": "BC2",
+  "old": "<strong>Tell a major third from a minor third.</strong> Ten rounds of <a href=\"#/practice/hear-interval\">Interval Ear</a>. If you get stuck, sing the start of When the Saints against the start of Brahms’ Lullaby and decide which one you heard.",
+  "new": "<strong>Tell a major third from a minor third.</strong> Ten rounds of <a href=\"#/practice/hear-interval\">Interval Ear</a>. If you get stuck, sing the start of When the Saints, the major third, against the start of Brahms’ Lullaby, the minor, and decide which one you heard.",
+  "why": "answers the opening question"
+ },
+ {
+  "id": "BC2",
+  "old": "<strong>Tell a major chord from a minor one.</strong> Ten rounds of <a href=\"#/practice/hear-chords?level=1\">Chord Ear</a>. Listen for the third and ignore everything else.",
+  "new": "<strong>Tell a major chord from a minor one.</strong> Ten rounds of <a href=\"#/practice/hear-chords?level=1\">Chord Ear</a>. Listen for the third and ignore everything else, because the root and the fifth are the same in both.",
+  "why": "reason for the instruction"
+ },
+ {
+  "id": "BC2",
+  "old": "Next time the lessons head up the neck, starting with the two thick strings and the name of every note on them.",
+  "new": "Next time the lessons head up the neck, starting with the two thick strings and the name of every note on them. It takes seven letters and less memorising than you’d think.",
+  "why": "close worth coming back for"
+ },
+ {
+  "id": "B11R",
+  "old": "Music’s alphabet runs from A to G and then starts again. Walk it up string 6 from the open E with <strong>String 6 · the natural notes</strong>.",
+  "new": "Music’s alphabet runs from A to G and then starts again. Walk it up string 6 from the open E with <strong>String 6 · the natural notes</strong>, and watch the gaps as you go. They aren’t all the same size. Where are the short ones?",
+  "why": "question before the answer"
+ },
+ {
+  "id": "B11R",
+  "old": "Most letters sit two frets apart. Two pairs sit only one apart: E to F, and B to C. You met both early on, in the Ode to Joy lesson. Everything else follows from those two tight spots, because if you know where they are, you can count your way to any note.",
+  "new": "Most letters sit two frets apart. Two pairs sit only one apart: E to F, and B to C. Lopsided, and it has to be, because seven letters won’t spread evenly over twelve frets. You met both pairs early on, in the Ode to Joy lesson. Everything else follows from those two tight spots: know where they are and you can count your way to any note.",
+  "why": "points at the odd thing"
+ },
+ {
+  "id": "B11R",
+  "old": "The frets you stepped over have names as well. One fret above a letter is its <strong>sharp</strong> (♯). One fret below is its <strong>flat</strong> (♭). Fret 2 on string 6 is F♯, and it’s also G♭: one fret, two names. Which name is right depends on the key, and for finding a chord either will do.",
+  "new": "The frets you stepped over have names as well. One fret above a letter is its <strong>sharp</strong> (♯). One fret below is its <strong>flat</strong> (♭). Fret 2 on string 6 is F♯, and it’s also G♭: one fret, two names, a habit theory never grew out of. Which name is right depends on the key, and for finding a chord either will do.",
+  "why": "one smile, at theory"
+ }
+]

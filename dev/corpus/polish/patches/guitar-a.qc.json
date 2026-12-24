@@ -1,0 +1,176 @@
+[
+ {
+  "id": "B00",
+  "old": "Welcome. Before the first note, two jobs: get the guitar sitting comfortably, and get it in tune. It has almost certainly drifted since it left the shop. Guitars do that, so tuning comes first.",
+  "new": "Welcome. Two jobs before the first note: get comfortable, and get in tune. Your guitar has almost certainly drifted since it left the shop. Guitars do that, and an out-of-tune guitar makes correct playing sound wrong, which is the quickest way to stop trusting your fingers.",
+  "why": "pedagogy: two openers become one, sound comes sooner"
+ },
+ {
+  "id": "B00",
+  "old": "An out-of-tune guitar makes correct playing sound wrong, which is the quickest way to stop trusting your fingers. So press Play below and hear the target first. Listen to the first note and the last: do they sound related to you?",
+  "new": "So hear the target first. Press Play below and listen to the first note and the last: related, or strangers?",
+  "why": "pedagogy: first sound sits one short line down"
+ },
+ {
+  "id": "B00",
+  "old": "They will, for a while. Pressing steel strings is new work for your skin, and it toughens into <strong>calluses</strong> over the first two to four weeks of regular playing. Short sessions most days beat one long one. Ten minutes is plenty to start. A dull ache is normal. Sharp pain means stop for the day.",
+  "new": "They probably will, for a while. Pressing steel strings is new work for your skin, and it toughens into <strong>calluses</strong> over the first two to four weeks of regular playing. Short sessions most days beat one long one. Ten minutes is plenty to start. A dull ache is normal. Sharp pain means stop for the day.",
+  "why": "voice: predicts the pain, does not assert it"
+ },
+ {
+  "id": "B01",
+  "old": "That sounds like a small thing. It isn’t. Every note has a start and an end, and the end is the half most beginners forget. Control both and even a simple tune starts to sound like you meant it.",
+  "new": "That sounds like a small thing. It isn’t. Every note has a start and an end, and the end is the half most beginners forget. Press Play and listen to the ends: does each note stop, or run into the next? Control both and even a simple tune starts to sound like you meant it.",
+  "why": "engagement: first sound now carries a question"
+ },
+ {
+  "id": "B01",
+  "old": "B, C, C♯, D. There’s no note between B and C: they’re already a semitone apart, so the very first fret jumps straight to C. E and F are the only other pair like that, which is why the tune’s first step, E to F, is a single fret.",
+  "new": "B, C, C♯, D. C♯, said “C sharp”, is C raised by one fret. There’s no note between B and C: they’re already a semitone apart, so the very first fret jumps straight to C. E and F are the only other pair like that, which is why the tune’s first step, E to F, is a single fret.",
+  "why": "QC: ♯ answered before the path taught it"
+ },
+ {
+  "id": "B01T",
+  "old": "One thing first: these pairs are for <strong>standard tuning</strong>, E A D G B E. In Drop D or any other tuning the frets below won’t line up, so put the guitar back in standard before you turn a peg.",
+  "new": "One thing first: these pairs are for <strong>standard tuning</strong>, E A D G B E. In Drop D or any other tuning the frets below won’t all line up, so put the guitar back in standard before you turn a peg.",
+  "why": "QC: in drop D most pairs still match"
+ },
+ {
+  "id": "B02",
+  "old": "Knock the rhythm on the body of the guitar while you count out loud, rest included. Then play it with the notes again, a little faster.",
+  "new": "Knock the rhythm on the body of the guitar while you count out loud, rest included. Then play it with the notes again, a little faster. Does the gap before “two bits” get shorter?",
+  "why": "pedagogy: transfer task now asks a question"
+ },
+ {
+  "id": "B02",
+  "old": "Faster or slower, the gap before “two bits” is always exactly one beat. If it shrinks when you speed up, go back to saying “one” out loud.",
+  "new": "On the clock, yes. In beats, no: faster or slower, the gap before “two bits” is always exactly one beat. If it shrinks to less than that, go back to saying “one” out loud.",
+  "why": "pedagogy: check answers the question asked"
+ },
+ {
+  "id": "B02",
+  "old": "Two exercises train exactly this. <a href=\"#/practice/strum\">Strumming</a> gives you a pattern to play with a band, then leaves you to carry it over the drums. <strong>Gap Click</strong> goes a step further: it plays a click, drops it for a bar while you keep strumming, and when it comes back you hear straight away whether you held the gap.",
+  "new": "Two exercises train exactly this. <a href=\"#/practice/strum\">Strum Lab</a> gives you a pattern to play with a band, then leaves you to carry it over the drums, once you have a chord or two. <strong>Gap Click</strong> is the one for today: it plays a click, drops it for a bar while you keep playing, and when it comes back you can tell straight away whether you held the gap.",
+  "why": "QC: link names Strum Lab; no chords yet"
+ },
+ {
+  "id": "B02R",
+  "old": "That isn’t the view from where you sit, where the thick string is nearest your face. The drawing puts high notes at the top instead, the same way TAB does, so the two always line up. High notes go high on the page, even though the string that plays them sits nearest the floor.",
+  "new": "That isn’t the view from where you sit, where the thick string is nearest your face. The drawing puts high notes high on the page, the same way TAB does, so the two always line up, even though the string that plays them sits nearest the floor.",
+  "why": "utility: cuts a sentence that restated the last"
+ },
+ {
+  "id": "B02R",
+  "old": "A <strong>chord box</strong> stands the neck upright, as if the guitar were hanging on a wall facing you. Low E is the left-hand line and high E the right. The thick bar at the top is the <strong>nut</strong>, and the frets run downward.",
+  "new": "A <strong>chord box</strong> stands the neck upright, as if the guitar were hanging on a wall facing you, which is why low E ends up on the left. The thick bar at the top is the <strong>nut</strong>, and the frets run downward.",
+  "why": "utility: drops the card’s repeated line, adds a because"
+ },
+ {
+  "id": "B02R",
+  "old": "<strong>TAB</strong> draws six lines with <strong>string 1 on top</strong>, just like Interval’s neck. Here is the catch: in a chord box a number is a finger, and in TAB each number is a fret, with 0 for open. Same digits, different job. Notation is like that. Numbers stacked in a column sound together; reading left to right gives the order in time. Plain TAB doesn’t show rhythm, which is why hearing the music still matters.",
+  "new": "<strong>TAB</strong> draws six lines with <strong>string 1 on top</strong>, like Interval’s neck. Here is the catch: in a chord box a number is a finger, and in TAB each number is a fret, with 0 for open. Same digits, different job. Notation is like that. Numbers stacked in a column sound together; reading left to right gives the order in time. Read the TAB above aloud, string and fret, left to right, then play the string-by-string Em at the top and follow along: it should match number for number. Plain TAB doesn’t show rhythm, which is why hearing the music still matters.",
+  "why": "pedagogy: TAB section gets something to do"
+ },
+ {
+  "id": "B02R",
+  "old": "Strings 5 and 1 ring open, and string 6, with the ×, stays silent. That’s Am, and you’ll play it next time, along with Em.",
+  "new": "Strings 5 and 1 ring open, and string 6, with the ×, stays silent. That’s Am, and you read it before anyone told you its name.",
+  "why": "engagement: credits the read; next-time line not doubled"
+ },
+ {
+  "id": "B02R",
+  "old": "Next time, six strings ringing at once with only two fingers on the neck, and a second chord that’s one easy move away.",
+  "new": "Next time, six strings ringing at once with only two fingers on the neck, then this Am, reached while one of those fingers stays put.",
+  "why": "voice: drops “easy”; close names the payoff"
+ },
+ {
+  "id": "B03",
+  "old": "Now <strong>Em, Am · a slow ballad</strong>: on each chord, pick the bass string, then strings 4, 3, 2, 1 and back to 2. Two bars of Em, two of Am, back to Em. One question before you play: which notes never change? Listen for them. The open top E and the anchored E ring through everything. The rest shifts by a step or so, which is why the change sounds like a sigh and not a jolt.",
+  "new": "Now <strong>Em, Am · a slow ballad</strong>: on each chord, pick the bass string, then strings 4, 3, 2, 1 and back to 2. Two bars of Em, two of Am, back to Em. One question before you play: which notes never change? Listen for them. The open E on the thinnest string and the anchored E ring through everything. The rest shifts by a step or so, which is why the change sounds like a sigh and not a jolt.",
+  "why": "voice: “top E” named by its end"
+ },
+ {
+  "id": "B04",
+  "old": "You can play Em and Am, one at a time. Now they have to join up, in time.",
+  "new": "You can play Em and Am, one at a time. Now they have to join up, in time. Play each chart below, then swap between them a few times, slowly: where does the gap come from, your strumming hand or your fretting hand?",
+  "why": "engagement: first sound gets a question, answered next"
+ },
+ {
+  "id": "B04",
+  "old": "So today is about the half-second nobody hears: what your fingers do between one chord and the next, and how to give them enough time to do it. Both of today’s tools come from <strong>Chord changes</strong> in Practice, set to Em and Am, with the grips from the Chord book.",
+  "new": "So today is about the half-second nobody hears: what your fingers do between one chord and the next, and how to give them enough time to do it. The next two cards come from <strong>Chord changes</strong> in Practice, set to Em and Am, with the grips from the Chord book.",
+  "why": "QC: five tool cards now, not “both”"
+ },
+ {
+  "id": "B04",
+  "old": "When you’re ready, choose <strong>Backing only · you play</strong> and supply the chords yourself. Then put a band under it. It counts you in, and if the change still arrives late, slow it down with the tempo keys rather than hurrying your hand.",
+  "new": "When the change holds at that pace, put a band under it. Press <strong>Play along</strong> on the card below: the band counts you in, and if the change still arrives late, slow it down with the tempo keys rather than hurrying your hand.",
+  "why": "QC: no “Backing only” option exists; real key named"
+ },
+ {
+  "id": "B05",
+  "old": "From now on the hand never stops swinging. What changes is <em>which</em> swings touch the strings. Because the hand is always moving, a strum can’t arrive early or late. It’s already on its way there.",
+  "new": "From now on the hand never stops swinging. What changes is <em>which</em> swings touch the strings. Because the hand is always moving, a strum is hard to rush or drag. It’s already on its way there.",
+  "why": "QC: overclaim softened; strums can still slip"
+ },
+ {
+  "id": "B05",
+  "old": "Make up a different one: strum on <strong>1</strong>, on the <strong>and of 2</strong> and on <strong>3</strong>, and let beat 4 go quiet.",
+  "new": "Make up a different one: strum on <strong>1</strong>, on the <strong>and of 2</strong> and on <strong>3</strong>, and let beat 4 go quiet. Before you play, work out which of the three is an upstroke.",
+  "why": "pedagogy: transfer task now asks a question"
+ },
+ {
+  "id": "B05",
+  "old": "Your hand is already travelling up after 2 and down on 3, so all you change is which swings touch the strings. Beat 4 is now completely free, which is exactly what you’ll want next time.",
+  "new": "Only the and of 2. Your hand is already travelling up after 2 and down on 3, so all you change is which swings touch the strings. Beat 4 is now completely free, which is exactly what you’ll want next time.",
+  "why": "pedagogy: check answers the question first"
+ },
+ {
+  "id": "B05",
+  "old": "Next time, one more chord, a sea shanty that’s at least two hundred years old, and the strum you just made up turns into a song.",
+  "new": "Next time, one more chord, an old sea shanty, and the strum you just made up turns into a song.",
+  "why": "QC: unproven age dropped; B05S dates it loosely"
+ },
+ {
+  "id": "B05S",
+  "old": "Play the verse again with the 3-3-2 from last time: down on 1, up on 2-and, down on 4.",
+  "new": "Play the verse again with the 3-3-2 from last time: down on 1, up on 2-and, down on 4. Where does the change to D have to happen now?",
+  "why": "pedagogy: transfer task now asks a question"
+ },
+ {
+  "id": "B05S",
+  "old": "The change has to fit in the half-beat after 4 now, so the D is likely to arrive late. If it does, go back to the quiet-beat-4 strum for the D bars only. Mixing two strums in one song is completely normal.",
+  "new": "In the half-beat after 4, so the D is likely to arrive late. If it does, go back to the quiet-beat-4 strum for the D bars only. Mixing two strums in one song is completely normal.",
+  "why": "pedagogy: check answers the question first"
+ },
+ {
+  "id": "B05C",
+  "old": "Em, Am and D were enough for a sea shanty. Add C and G and a lot of three- and four-chord songs come within reach. And C is barely new: it’s one finger away from a chord you already hold.",
+  "new": "Em and D were enough for a sea shanty. Add C and G and a lot of three- and four-chord songs come within reach. And C is barely new: it’s one finger away from a chord you already hold.",
+  "why": "QC: Drunken Sailor uses Em and D, no Am"
+ },
+ {
+  "id": "B05A",
+  "old": "Play either loop with the band. The first rocks; the second is the same three roots with A and D made minor, and it sounds like a different song.",
+  "new": "Play either loop with the band. The first rocks. In the second, keep an ear on the E: it stays major inside a minor loop, and that one bright chord is what pulls the loop back home to Am.",
+  "why": "utility: cuts restatement; fun: points at the odd chord"
+ },
+ {
+  "id": "B05F",
+  "old": "Play Drunken Sailor’s eight bars with old faithful instead of the strum you used before.",
+  "new": "Play Drunken Sailor’s eight bars with old faithful instead of the strum you used before. There’s no quiet beat at the end of the bar any more, so where does each change go?",
+  "why": "pedagogy: transfer task now asks a question"
+ },
+ {
+  "id": "B05F",
+  "old": "Em and D mostly hold for two bars at a time, so only a few bars end in a change. If D arrives late, let the final upstroke ring on open strings and land D on the next 1.",
+  "new": "Into the last upstroke, as in G, D, Em, C. Em and D mostly hold for two bars at a time, so only some bars end in a change. If D arrives late, let the final upstroke ring on open strings and land D on the next 1.",
+  "why": "QC: four of eight bars change, not “a few”"
+ },
+ {
+  "id": "B05W",
+  "old": "Every bar so far has had four beats. A lot of music has three, and it doesn’t feel like four with one missing. It sways.",
+  "new": "Every bar so far has had four beats. A lot of music has three. Press Play: does it sound like four with one missing, or does it sway?",
+  "why": "engagement: question before the answer"
+ }
+]

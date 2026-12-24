@@ -1,0 +1,264 @@
+{
+  "$draft": "S-M batch 2 · research/jangle-angular-indie.md",
+  "id": "v2:college-jangle",
+  "subtitle": "D major, ringing open strings · chiming arpeggios over a tonic pedal, a Mixolydian ♭VII in the chorus, tambourine and a singing bass",
+  "tempo": 126,
+  "seed": 1983,
+  "previewSection": 2,
+  "altPreviewSection": 1,
+  "sections": [
+    {
+      "name": "Guitar figure",
+      "bars": 8,
+      "energy": 2,
+      "roman": "I IV/1 I IV/1 I IV/1 vi Vsus4",
+      "beat": "intro",
+      "mute": {
+        "bass": true
+      }
+    },
+    {
+      "name": "Verse",
+      "bars": 16,
+      "energy": 3,
+      "roman": "I IV/1 I IV/1 vi IV Iadd9 Vsus4,V I IV/1 I IV/1 vi IV Iadd9 Vsus4,V",
+      "beat": "verseA"
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 4,
+      "roman": "IV I bVII IV vi IV I V",
+      "beat": "chorus"
+    },
+    {
+      "name": "Verse 2",
+      "bars": 16,
+      "energy": 3,
+      "roman": "I IV/1 I IV/1 vi IV Iadd9 Vsus4,V I IV/1 I IV/1 vi IV Iadd9 Vsus4,V",
+      "beat": "verseB"
+    },
+    {
+      "name": "Chorus 2",
+      "bars": 8,
+      "energy": 4,
+      "roman": "IV I bVII IV vi IV I V",
+      "beat": "chorus"
+    },
+    {
+      "name": "Middle eight",
+      "bars": 8,
+      "energy": 2,
+      "roman": "vi iii IV bVII vi iii IV Vsus4,V",
+      "beat": "middle"
+    },
+    {
+      "name": "Figure again",
+      "bars": 8,
+      "energy": 3,
+      "roman": "I IV/1 I IV/1 I IV/1 vi Vsus4",
+      "beat": "verseB"
+    },
+    {
+      "name": "Double chorus",
+      "bars": 16,
+      "energy": 5,
+      "roman": "IV I bVII IV vi IV I V IV I bVII IV vi IV I I",
+      "beat": "chorus"
+    },
+    {
+      "name": "Let it ring",
+      "bars": 2,
+      "energy": 1,
+      "roman": "Iadd9 Iadd9",
+      "beat": "ring",
+      "mute": {
+        "bass": true
+      },
+      "fill": false,
+      "loopable": false
+    }
+  ],
+  "patterns": {
+    "intro": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "Q": {
+          "s": "....................................................................x.......x.......x.......x.......x.......x.......x.......x..."
+        }
+      }
+    },
+    "verseA": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.......x.x....."
+        },
+        "S": {
+          "s": "....x.......x..."
+        },
+        "H": {
+          "s": "x.o.x.o.x.o.x.o."
+        },
+        "Q": {
+          "s": "....x.......x..."
+        }
+      }
+    },
+    "verseB": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.......x......."
+        },
+        "S": {
+          "s": "....x.......x..."
+        },
+        "F": {
+          "s": "x.o.x.o.x.o.x.o."
+        },
+        "Q": {
+          "s": "....x.......x..."
+        }
+      }
+    },
+    "chorus": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...............................................................................................................................",
+          "len": 128
+        },
+        "K": {
+          "s": "x.....x.x.......",
+          "len": 16
+        },
+        "S": {
+          "s": "....X.......X...",
+          "len": 16
+        },
+        "O": {
+          "s": "x.x.x.x.x.x.x.x.",
+          "len": 16
+        },
+        "Q": {
+          "s": "o.o.X.o.o.o.X.o.",
+          "len": 16
+        }
+      }
+    },
+    "middle": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.......x......."
+        },
+        "X": {
+          "s": "....x.......x..."
+        },
+        "R": {
+          "s": "x...x...x...x..."
+        }
+      }
+    },
+    "ring": {
+      "bars": 2,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...............................",
+          "len": 32
+        },
+        "K": {
+          "s": "X...............................",
+          "len": 32
+        }
+      }
+    }
+  },
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "vintage",
+      "vol": 0.72
+    },
+    "bass": {
+      "on": true,
+      "voice": "pick",
+      "vol": 0.58
+    },
+    "gtr": {
+      "on": true,
+      "voice": "clean",
+      "part": "arp",
+      "vol": 0.6,
+      "pan": -0.26
+    },
+    "keys": {
+      "on": false,
+      "voice": "o_combo",
+      "part": "pad",
+      "vol": 0.2
+    },
+    "synth": {
+      "on": false,
+      "voice": "p_warm",
+      "part": "pad",
+      "vol": 0.2
+    }
+  },
+  "invitation": {
+    "template": "The verse rocks between {c0} and {c1} over the same D in the bass: keep your top two strings open, change only the fingers underneath, and let everything ring. The chorus borrows {c26}, a whole step down, for one bar.",
+    "barRefs": [
+      0,
+      1,
+      26
+    ]
+  },
+  "mixChain": {
+    "rigId": "spanky_twang_country",
+    "bassRig": "motown_flatwound_p",
+    "reverb": "room",
+    "room": 0.3,
+    "bleed": 0.06,
+    "targetLufs": -15,
+    "truePeakMaxDbTP": -1,
+    "notes": "Bright, compressed clean guitar picked string by string so open strings ring across the changes, a melodic pick bass, economical drums with tambourine on the backbeat and floor tom in the second verse. No organ."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/jangle-angular-indie.md",
+    "heard": false,
+    "assetNote": "Recorded vintage kit, pick bass, clean electric through a compressed bright rig. No 12-string voice and no second guitar; the player is the second guitar.",
+    "exceptions": {
+      "rest": "Jangle never stops dead: it breathes through open strings, the bass sitting out of the intro and the drums thinning to side-stick and ride in the middle eight."
+    },
+    "traits": [
+      {
+        "claim": "chime from arpeggiated open-string chords and a Rickenbacker 12-string tradition running from the Byrds to R.E.M. and the Smiths",
+        "source": "published",
+        "ref": "research/jangle-angular-indie.md §1–2, with sources there"
+      },
+      {
+        "claim": "layered guitar parts that keep outer strings still while shapes move inside (Johnny Marr)",
+        "source": "published",
+        "ref": "research/jangle-angular-indie.md §2"
+      },
+      {
+        "claim": "melodic bass above economical drums with tambourine and floor-tom verses",
+        "source": "published",
+        "ref": "research/jangle-angular-indie.md §2"
+      },
+      {
+        "claim": "major keys with I–IV over a tonic pedal, add9 and sus shapes, ♭VII and vi",
+        "source": "inferred",
+        "ref": "research/jangle-angular-indie.md §5"
+      }
+    ]
+  }
+}
