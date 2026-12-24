@@ -1,0 +1,160 @@
+"""Pocket guide. Supply the two verified private MP3 links at print time."""
+import json
+import re
+import sys
+import wave
+from pathlib import Path
+import numpy as np
+from reportlab.pdfgen import canvas
+from reportlab.lib.colors import HexColor
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.utils import simpleSplit
+
+here = Path(__file__).parent
+out = here.parent / 'out/06/gain'
+folder = out / 'output/pdf'
+folder.mkdir(exist_ok=True, parents=True)
+links = re.findall(r'\]\((https?://[^)]+)\)', (here/'RESEARCH.md').read_text(encoding='utf8'))
+def source(tag):
+    items = [url for url in links if tag in url]
+    assert len(items)==1,tag
+    return items[0]
+
+for name, filename in [('body','calibri'),('bold','calibrib'),('title','georgia'),('label','consolab')]:
+    pdfmetrics.registerFont(TTFont(name, 'C:/Windows/Fonts/'+filename+'.ttf'))
+W,H = 360,618
+pdf = canvas.Canvas(str(folder/'Gain-Listening-Guide.pdf'), pagesize=(W,H),invariant=1)
+pdf.setTitle('Guitar gain | Listening guide')
+pdf.setAuthor('Interval Sessions')
+paper,ink,blue,rust,muted,faint = '#F9F5EB','#182F34','#006758','#A63A1D','#455F60','#CBCFC1'
+def txt(x,y,s,font='body',size=15,color=None,right=False):
+    wid=pdfmetrics.stringWidth(s,font,size)
+    assert (x-wid if right else x)>=0 and (x if right else x+wid)<=W and 6<y<H-4,(x,y,s)
+    pdf.setFillColor(HexColor(color or ink))
+    pdf.setFont(font,size)
+    (pdf.drawRightString if right else pdf.drawString)(x,H-y,s)
+def rule(y,color=faint):
+    pdf.setStrokeColor(HexColor(color))
+    pdf.setLineWidth(.6)
+    pdf.line(22,H-y,W-22,H-y)
+def rect(x,y,w,h,color):
+    pdf.setFillColor(HexColor(color))
+    pdf.rect(x,H-y-h,w,h,fill=1,stroke=0)
+def paragraph(y,s,size=15.4,leading=19.2):
+    lines=simpleSplit(s,'body',size,315)
+    for line in lines:
+        txt(22,y,line,size=size)
+        y+=leading
+    return y
+def head(i,tag,title):
+    rect(0,0,W,H,paper)
+    txt(22,28,'INTERVAL   /   SESSIONS 06','label',11,blue)
+    txt(338,28,f'{i:02} / 06','label',11,muted,True)
+    rule(40)
+    txt(22,68,tag,'label',12,rust)
+    txt(21,104,title,'title',27)
+    rule(581)
+    txt(22,600,'GUITAR GAIN','label',10,muted)
+    txt(338,600,'DEC 2026','label',10,muted,True)
+def ref(y,label,url):
+    txt(22,y,label,'bold',13.8,blue)
+    txt(338,y,'OPEN','label',11,blue,True)
+    pdf.linkURL(url,(20,H-y-7,340,H-y+15),relative=0,thickness=0)
+def references(items):
+    y=562-25*(len(items)-1)
+    rule(y-36)
+    txt(22,y-18,'READ THE SOURCES','label',10,muted)
+    for name,key in items:
+        ref(y,name,source(key))
+        y+=25
+    pdf.showPage()
+def sub(y,s):
+    txt(22,y,s,'bold',16.6,rust)
+def link(y,label,url,color):
+    assert url.startswith('https://drive.google.com/file/')
+    rect(22,y,316,38,color)
+    txt(34,y+24,label,'bold',15.5,paper)
+    txt(324,y+24,'PLAY  >','label',11,paper,True)
+    pdf.linkURL(url,(22,H-y-38,338,H-y),relative=0,thickness=0)
+def waveplot(file,y):
+    with wave.open(str(out/file),'rb') as w:
+        assert w.getsampwidth()==3
+        a=np.frombuffer(w.readframes(w.getnframes()),dtype='u1').reshape(-1,3).astype('i4')
+        x=abs(((a[:,0]<<8)|(a[:,1]<<16)|(a[:,2]<<24)).astype(float))
+        peaks=np.array([z.max() for z in np.array_split(x,158)])
+        for j,x in enumerate(peaks):
+            h=max(1,48*(x/max(peaks))**.72)
+            rect(22+2*j,y-h/2,1.37,h,blue if j<102 else rust)
+
+head(1,'PHONE LISTENING GUIDE','How the note breaks')
+waveplot('06-Slow-Burn.wav',142)
+link(184,'Slow Burn   /   Guitar alone',sys.argv[1],blue)
+for j,(cue,voice,detail) in enumerate([
+    ('0:00','Edge','A light brush, then a hard chord'),
+    ('0:10','Blues','A bend across the bar line'),
+    ('0:20','Rock','A low E against moving fifths'),
+    ('0:30','Lead','A longer bend and its tail'),
+    ('0:40','Rhythm','Two parts, different attacks'),
+    ('0:50','Metal','A derived low F sharp')]):
+    y=250+28*j
+    txt(22,y,cue,'label',13,rust)
+    txt(70,y,voice,'bold',14.5)
+    txt(135,y,detail,'body',14)
+link(420,'Undertow Reamped   /   Full band',sys.argv[2],ink)
+paragraph(486,'Jump to 0:19 for the riff or 0:47 for the high lead. The guitar takes, bass, drums and mix settings are the same as in Undertow. Keep your volume fixed while you listen.')
+pdf.showPage()
+
+head(2,'SLOW BURN   /   0:00 AND 0:10','Blues with a clean edge')
+y=paragraph(138,'Listen to the space between the thumb and the higher strings. A soft stroke should leave room for a harder one to turn grainy.')
+sub(y+12,'Try the same chord three ways')
+y=paragraph(y+36,'Brush it. Dig in. Roll down the guitar volume and play it again. Raise the overdrive until only the harder attack breaks up. Match the volume after the amp, then check whether you can still hear the middle note.')
+sub(y+12,'Why the bend changes colour')
+y=paragraph(y+36,'The second sound sends more midrange into the clipping stage. A clearer path carries the attack alongside it. Both go through an amp and speaker. A short, quiet echo follows the bend.')
+assert y<457,y
+references([('John Mayer on sustain and volume','guitarworld'),('Neural DSP  /  Mayer X manual','manual/archetype-john'),('Mayer’s parallel rig','plugins/archetype-john'),('GITEC  /  Tube Screamer circuit','gitec')])
+
+head(3,'SLOW BURN   /   0:20 AND 0:30','Crunch into sustain')
+y=paragraph(138,'Follow the low E under the changing chords. When the fast notes blur, turn down the gain on the first stage and match the listening level again. The low string should keep its shape.')
+sub(y+12,'Let the bend do the work')
+y=paragraph(y+36,'The long bend starts just before the next bar. Listen to the pitch keep moving as the note fades. The original recording supplies the bend. The lead path adds compression ahead of the drive, with the gate off.')
+sub(y+12,'Where the first version went wrong')
+y=paragraph(y+36,'A 24 dB input change barely moved the lead level. Easing the compression and drive restored 8.4 dB of change in a 220 Hz test. The rhythm voice passed 13.5 dB on the same test.')
+assert y<473,y
+references([('Marshall  /  Vintage amplifier setup','marshall.com'),('DAFx  /  Modelling successive gain stages','dafx17'),('Neural DSP  /  Noise gates and controls','tips-for-using')])
+
+head(4,'SLOW BURN   /   0:40 AND 0:50','Weight between hits')
+y=paragraph(138,'Listen for three things on each short note. First the pick, then the weight behind it, then the gap before the next note.')
+sub(y+10,'Before the distortion')
+y=paragraph(y+34,'Turn the gate down. Use a boost to reduce the bass reaching the high-gain stages. Alternate short mutes with a ringing fifth. Stop taking bass out as soon as each attack separates.')
+sub(y+10,'After the distortion')
+y=paragraph(y+34,'Give some weight back near the cabinet resonance. Our low setting leans on 94 Hz and eases off as a chord keeps ringing. If the previous note swallows the next pick, reduce that lift before tightening the gate.')
+assert y<452,y
+references([('Neural DSP  /  Mansoor X manual','manual/archetype-misha'),('Misha Mansoor on palm mutes','musicradar'),('Peavey  /  Resonance and presence','peavey'),('Celestion  /  Speaker and mic blends','celestionplus')])
+
+head(5,'UNDERTOW   /   0:19','What changed in the riff')
+y=paragraph(138,'The old setting boosted an already bright part of the speaker response. Each column shows how much the end of the chain boosted or cut a quiet test pulse at four frequencies.')
+values=json.loads((out/'bench.json').read_text())['transfer']
+for x,t in [(22,'FREQUENCY'),(197,'ORIGINAL'),(334,'REAMP')]:
+    txt(x,229,t,'label',11,muted,x!=22)
+rule(239)
+for j,row in enumerate(r for r in values if r['hz'] in [100,475,2400,3500]):
+    y=261+j*26
+    txt(22,y,f"{row['hz']:,} Hz",'body',15.5)
+    txt(197,y,f"{row['old']:+.1f} dB",'label',13.7,muted,True)
+    txt(334,y,f"{row['fresh']:+.1f} dB",'label',13.7,blue,True)
+rule(350)
+y=paragraph(376,'The gap between 475 Hz and 3.5 kHz fell from 25.2 to 7.9 dB. That describes the colour of the playback path. The song still depends on what the player sends into it.')
+y=paragraph(y+9,'The main riff kept almost the same contrast between loud and quiet moments. Both mixes were matched at -20.5 LUFS.')
+assert y<546,y
+references([('Neural DSP  /  Guitar mixing and doubles','how-to-mix')])
+
+head(6,'FIELD NOTES   /   WHAT TO TRUST','A real speaker, in part')
+y=paragraph(138,'Two pairs of recordings let us compare a guitar pickup with an SM57 on an EVH amp and Mesa 4x12. We used the sustained note and tremolo to estimate the combined sound of the clean amp, cabinet and microphone.')
+sub(y+10,'One check, one low E')
+y=paragraph(y+34,'We kept a palm mute aside. The predicted signal closely followed that recording. The evidence gets weaker above 4 kHz. The distorted sound comes from our own gain stages.')
+sub(y+10,'Still an open question')
+y=paragraph(y+34,'The final low F sharp uses retuned guitar and a picked bass layer. Native eight-string attacks and releases still need testing. The named plugins guided the design. We have yet to compare them directly.')
+assert y<475,y
+references([('EG-IPT  /  Recording setup and credits','zenodo'),('ARTeMIS  /  Frequency response estimation','svibs'),('JAES  /  Filtering nonlinear audio','acris')])
+pdf.save()

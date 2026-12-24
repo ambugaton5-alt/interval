@@ -1,0 +1,432 @@
+[
+  {
+    "page": "adc2711e957c8047546fde98d4faf6cbb1492fe2323168b7b347ae880d7c9157",
+    "rows": [
+      {
+        "chord": "F",
+        "ms": 2002.56,
+        "task": 36.6,
+        "layouts": [
+          8.6,
+          5.8
+        ],
+        "bandTick": 18.7,
+        "neck": 11.2,
+        "rail": 6.5,
+        "inkFrame": 12.8,
+        "measure": 9.4,
+        "prints": 2
+      },
+      {
+        "chord": "G",
+        "ms": 4002.17,
+        "task": 35.7,
+        "layouts": [
+          8.1,
+          5.8
+        ],
+        "bandTick": 17.7,
+        "neck": 10.5,
+        "rail": 6.5,
+        "inkFrame": 11,
+        "measure": 9,
+        "prints": 2
+      },
+      {
+        "chord": "C",
+        "ms": 6005.67,
+        "task": 41,
+        "layouts": [
+          7.6,
+          5.5
+        ],
+        "bandTick": 16.7,
+        "neck": 9.8,
+        "rail": 6.1,
+        "inkFrame": 12.6,
+        "measure": 9.8,
+        "prints": 2
+      }
+    ],
+    "summary": {
+      "idle": [
+        16,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.5,
+        16.1,
+        31.4
+      ],
+      "delay": [
+        12.58,
+        30.25,
+        53.67
+      ],
+      "clickToQueue": 114.1,
+      "first": [
+        22.99,
+        31.49,
+        32.59
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 0,
+      "clickUnderrun": 0,
+      "amp": [
+        "idle",
+        "on",
+        "on"
+      ],
+      "returnC": [
+        52.36
+      ]
+    },
+    "ink": {
+      "full": 35,
+      "strips": 216,
+      "dual": 32,
+      "dry": 3,
+      "area": 617920137
+    },
+    "startup": {
+      "output": [
+        [
+          103.1,
+          9.9
+        ],
+        [
+          116,
+          4.7
+        ],
+        [
+          139.3,
+          4.6
+        ]
+      ],
+      "worklet": [
+        {
+          "type": "init",
+          "requestId": 1,
+          "sent": 23.2,
+          "event": 25.8,
+          "observed": 26
+        },
+        {
+          "type": "init",
+          "requestId": 2,
+          "sent": 25.9,
+          "event": 26.5,
+          "observed": 26.8
+        },
+        {
+          "type": "load-model",
+          "requestId": 3,
+          "sent": 26.7,
+          "event": 65.9,
+          "observed": 66
+        },
+        {
+          "type": "load-model",
+          "requestId": 4,
+          "sent": 26.7,
+          "event": 94.3,
+          "observed": 95.3
+        }
+      ],
+      "observations": [
+        [
+          23.2,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "page": "1fbf68f2e69c8527da55c3557926bdfac2aec4e8b00baee03509ce8039d27a62",
+    "rows": [
+      {
+        "chord": "F",
+        "ms": 2001.84,
+        "task": 27,
+        "layouts": [
+          8.3
+        ],
+        "bandTick": 11.5,
+        "neck": 1.5,
+        "rail": 9.2,
+        "inkFrame": 10.6,
+        "measure": 6.1,
+        "prints": 1
+      },
+      {
+        "chord": "G",
+        "ms": 4018.74,
+        "task": 32.8,
+        "layouts": [
+          8
+        ],
+        "bandTick": 10.7,
+        "neck": 1.4,
+        "rail": 8.8,
+        "inkFrame": 10.2,
+        "measure": 6.5,
+        "prints": 1
+      },
+      {
+        "chord": "C",
+        "ms": 6005.6,
+        "task": 25.2,
+        "layouts": [
+          7.7
+        ],
+        "bandTick": 10.8,
+        "neck": 1.5,
+        "rail": 8.6,
+        "inkFrame": 9.5,
+        "measure": 6.2,
+        "prints": 1
+      }
+    ],
+    "summary": {
+      "idle": [
+        16,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        16.1,
+        31.9
+      ],
+      "delay": [
+        10.4,
+        24.71,
+        49.66
+      ],
+      "clickToQueue": 125.5,
+      "first": [
+        17.06,
+        26.26,
+        27.16
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 0,
+      "clickUnderrun": 0,
+      "amp": [
+        "idle",
+        "on",
+        "on"
+      ],
+      "returnC": [
+        40.63
+      ]
+    },
+    "ink": {
+      "full": 35,
+      "strips": 232,
+      "dual": 32,
+      "dry": 3,
+      "area": 623675349
+    },
+    "startup": {
+      "output": [
+        [
+          107.5,
+          9.8
+        ],
+        [
+          120.3,
+          4.7
+        ],
+        [
+          205.5,
+          4.7
+        ]
+      ],
+      "worklet": [
+        {
+          "type": "init",
+          "requestId": 1,
+          "sent": 23.5,
+          "event": 26.3,
+          "observed": 26.3
+        },
+        {
+          "type": "init",
+          "requestId": 2,
+          "sent": 26.3,
+          "event": 26.8,
+          "observed": 27.1
+        },
+        {
+          "type": "load-model",
+          "requestId": 3,
+          "sent": 27,
+          "event": 68.8,
+          "observed": 68.8
+        },
+        {
+          "type": "load-model",
+          "requestId": 4,
+          "sent": 27.1,
+          "event": 98.9,
+          "observed": 99.6
+        }
+      ],
+      "observations": [
+        [
+          23.5,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "page": "ee8340d20aa0e3c5c24faff616d0bae89e2d803587b1f247c0676edab3537b54",
+    "rows": [
+      {
+        "chord": "F",
+        "ms": 2002.64,
+        "task": 28.4,
+        "layouts": [
+          8.5
+        ],
+        "bandTick": 11.7,
+        "neck": 1.5,
+        "rail": 9.5,
+        "inkFrame": 11.6,
+        "measure": 6.5,
+        "prints": 1
+      },
+      {
+        "chord": "G",
+        "ms": 4022.79,
+        "task": 33.4,
+        "layouts": [
+          8.2
+        ],
+        "bandTick": 11.1,
+        "neck": 1.5,
+        "rail": 9,
+        "inkFrame": 10.3,
+        "measure": 6.5,
+        "prints": 1
+      },
+      {
+        "chord": "C",
+        "ms": 6009.23,
+        "task": 28.1,
+        "layouts": [
+          8.2
+        ],
+        "bandTick": 11.7,
+        "neck": 1.7,
+        "rail": 9.2,
+        "inkFrame": 9.9,
+        "measure": 6.3,
+        "prints": 1
+      }
+    ],
+    "summary": {
+      "idle": [
+        15.8,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        16.1,
+        31.5
+      ],
+      "delay": [
+        11.11,
+        27.25,
+        54.11
+      ],
+      "clickToQueue": 142.6,
+      "first": [
+        12.85,
+        21.75,
+        22.65
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 0,
+      "clickUnderrun": 0,
+      "amp": [
+        "idle",
+        "on",
+        "on"
+      ],
+      "returnC": [
+        45.53
+      ]
+    },
+    "ink": {
+      "full": 35,
+      "strips": 220,
+      "dual": 32,
+      "dry": 3,
+      "area": 602511021
+    },
+    "startup": {
+      "output": [
+        [
+          122.4,
+          10.7
+        ],
+        [
+          133.2,
+          4.7
+        ],
+        [
+          137.9,
+          5.8
+        ],
+        [
+          167.7,
+          4.3
+        ]
+      ],
+      "worklet": [
+        {
+          "type": "init",
+          "requestId": 1,
+          "sent": 41.2,
+          "event": 46.1,
+          "observed": 46.2
+        },
+        {
+          "type": "init",
+          "requestId": 2,
+          "sent": 46.2,
+          "event": 46.4,
+          "observed": 46.7
+        },
+        {
+          "type": "load-model",
+          "requestId": 3,
+          "sent": 46.6,
+          "event": 85.8,
+          "observed": 85.9
+        },
+        {
+          "type": "load-model",
+          "requestId": 4,
+          "sent": 46.6,
+          "event": 114,
+          "observed": 114.7
+        }
+      ],
+      "observations": [
+        [
+          41.2,
+          0
+        ]
+      ]
+    }
+  }
+]

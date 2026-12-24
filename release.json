@@ -1,0 +1,19 @@
+{
+ "app": "interval",
+ "release": "2026-12-21.fretboard-continuity",
+ "sha256": {
+  "index.html": "085ac8d71a015526bae433eb51b119cfd366f50e6d14e6b291dc1d7fc983fd73",
+  "lenses.js": "e3be20d4cc846bd0626609eebfb457cd3b67dd59c08bd00e94938a71dd6d33f0",
+  "practice.js": "7bf48d27083d96db7511d6743af63358804e47bad99920cb833d857b6935359c",
+  "partner.js": "27c92be2ef1bb4592fe0e59f95c075f7d067d4e6b00b61c8680c2b6ac2aecda7",
+  "play.js": "adbc047ab2b0a4bcd5d162701982f698dc27613a2a76fa566f4ca2f6675d1c05",
+  "content.json": "2d1f27ad91fad91235f315369c6b6409701b694e877ad1f4437bec5ef241489c",
+  "lib2.js": "01ae36b50c35b14e872de62b032e9885ee237535962cbc719d073bc8b98253ed",
+  "readtools.js": "589278fcc88d6d4a0ed9e6cee3e53eb92bd716cb47dd2d1998237a726210bcf2",
+  "sliderule.js": "c7e375cc5e888a6d2858019ec0aeb9eb9f2cf0e9b719544461be91e73486c17e",
+  "band-v2.js": "e73bc6fb68073c78f313cde2edc6e999fa97235fe9b26bb5822a430af35d3e66",
+  "fb.js": "c88ff4291bcba50d6b0d48d5337bdd9e77470ec6568d0fc359ae2ca09b9f2463",
+  "compare.js": "c0519159aeefc426897ac691be34a52e62a11a42e9f430fa345c2bfd46698e71",
+  "chords.js": "fc43782d11484327a3629d3ad78f1d2f6a1bd165daf3def3d03f594f7800cc3d"
+ }
+}

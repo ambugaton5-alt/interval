@@ -1,0 +1,165 @@
+"""The blind listening page for listen_feel's clips (rhythm slice 1): index.html and clips/ in a folder, published as
+an artifact.   python3 -I dev/tools/listen_page.py.txt <listen_feel out dir> <page dir>   (the key is in the page, reversed
+base64, shown a set at a time once every pair in it is answered: an honour system, not a lock)."""
+import json, os, shutil, sys, base64
+src, dst = sys.argv[1], sys.argv[2]
+K = json.load(open(os.path.join(src, 'key.json')))
+os.makedirs(os.path.join(dst, 'clips'), exist_ok=True)
+Q = []
+for q in K['questions']:
+    for L, c in q['clips'].items(): shutil.copy(os.path.join(src, c['file']), os.path.join(dst, 'clips', c['file']))
+    Q.append({'n': q['n'], 'set': q['set'], 'subject': q['subject'], 'A': 'clips/' + q['clips']['A']['file'], 'B': 'clips/' + q['clips']['B']['file']})
+key = {str(q['n']): {L: c['condition'] for L, c in q['clips'].items()} for q in K['questions']}
+KEY = base64.b64encode(json.dumps(key).encode()).decode()[::-1]
+
+html = r"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drummer feel: blind test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,650&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm listening sheet; IDEA: Interval's printed paper with two lamps per pair; PICTURE: the A and B lamps,
+   which light while their clip plays; COLOUR: neutral paper, black ink, the lamp's amber; TYPE: DM Sans; LAYOUT: one column. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#151513);--card:light-dark(#fbfaf8,#1f1f1c);--ink:light-dark(#1c1b19,#ecebe6);--ink2:light-dark(#5d5b56,#a9a69e);--rule:light-dark(#dcd9d2,#34332f);--lamp:light-dark(#e08a1e,#f0a23a);--lampbg:light-dark(#fbe7c8,#3a2a12);--sel:light-dark(#1c1b19,#ecebe6);--selink:light-dark(#fbfaf8,#151513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 64px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 12px;font-weight:650;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:650}
+p{margin:0 0 10px}.mute{color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<header>
+<h1>Which drummer do you want in the band?</h1>
+<p>Nineteen pairs of 16-second clips from Jam, rendered through the app's own export with the rhythm engine on. In each pair one clip is A and the other B, at random; nothing on this page says which is which until you reveal a set.</p>
+<p class="mute">Listen on headphones first, then once more on your phone's speaker: drum timing reads differently on each. Change any answer until you reveal its set. Your answers stay on this device; Copy answers at the bottom puts them on your clipboard to paste back here.</p>
+</header>
+<style>
+.set{margin-top:34px;padding-top:22px;border-top:2px solid var(--ink)}
+.set>.q-ask{font-weight:500;margin:2px 0 14px}
+.pair{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px;margin:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+.pair h3{margin:0;font-size:17px;font-weight:650}
+.lamps{display:flex;gap:10px}
+.lampb{position:relative;width:60px;height:60px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:650 22px/1 "DM Sans",sans-serif;cursor:pointer}
+.lampb svg{position:absolute;inset:-6px;width:72px;height:72px;transform:rotate(-90deg);pointer-events:none}
+.lampb circle{fill:none;stroke:var(--lamp);stroke-width:4;stroke-dasharray:207;stroke-dashoffset:207}
+.lampb.on{background:var(--lampbg);border-color:var(--lamp);box-shadow:0 0 0 3px color-mix(in srgb,var(--lamp) 35%,transparent)}
+.lampb:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.ans{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ans .lab{font-size:14px;color:var(--ink2);margin-right:2px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rule);background:transparent;color:var(--ink);font:500 15px "DM Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.chip.flag[aria-pressed=true]{background:var(--lampbg);color:var(--ink);border-color:var(--lamp)}
+.reveal{grid-column:1/-1;font-size:15px;border-top:1px dashed var(--rule);padding-top:10px;display:none}
+.revealed .reveal{display:block}.revealed .chip{pointer-events:none;opacity:.85}
+.verdict{font-weight:650}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:650 16px "DM Sans",sans-serif;cursor:pointer}
+.btn[disabled]{opacity:.35;cursor:not-allowed}.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+@media(max-width:520px){.pair{grid-template-columns:1fr}.lamps{justify-content:flex-start}}
+</style>
+<main id="sets"></main>
+<style>
+.end{margin-top:40px;padding-top:22px;border-top:2px solid var(--ink)}
+textarea{width:100%;min-height:150px;margin-top:10px;font:14px/1.45 ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:10px}
+</style>
+<section class="end">
+<h2>Send your answers</h2>
+<p class="mute" id="count"></p>
+<div class="row"><button class="btn" id="copy" type="button">Copy answers</button><button class="btn ghost" id="reset" type="button">Start over</button><span id="copied" class="mute" role="status"></span></div>
+<textarea id="out" readonly aria-label="Your answers as text"></textarea>
+</section>
+</div>
+<script>
+{
+const Q = __Q__;
+const K = JSON.parse(atob('__K__'.split('').reverse().join('')));
+const SETS = [
+  {id:'swing', title:'Swing', ask:'Which swings like a drummer, at each tempo?', note:'Jazz Swing, both clips on the grid (Tight): only the swing curve differs.', main:['A','B','Can’t tell'], flags:[]},
+  {id:'feel', title:'Feel', ask:'Which grooves more? Is either sloppy?', note:'Six styles at their own tempos.', main:['A','B','Same'], flags:['A sloppy','B sloppy']},
+  {id:'laid back', title:'Laid back', ask:'Which feels better? Does either just sound late?', note:'The same six styles. A pair can be the same performance twice; Same is a fine answer.', main:['A','B','Same'], flags:['A just late','B just late']},
+  {id:'thin', title:'Thin styles', ask:'Which grooves more? Is either sloppy?', note:'These rest on one or two of the dataset’s takes: your ear decides if they get a drummer at all.', main:['A','B','Same'], flags:['A sloppy','B sloppy']},
+];
+let S = {}; try { S = JSON.parse(localStorage.getItem('iv-feel-ab') || '{}') || {}; } catch (e) {}
+S.a = S.a || {}; S.f = S.f || {}; S.shown = S.shown || {};
+const save = () => { try { localStorage.setItem('iv-feel-ab', JSON.stringify(S)); } catch (e) {} };
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sets = document.getElementById('sets');
+sets.innerHTML = SETS.map((st) => {
+  const qs = Q.filter((q) => q.set === st.id);
+  return `<section class="set" data-set="${esc(st.id)}"><h2>${esc(st.title)}</h2><p class="q-ask">${esc(st.ask)}</p><p class="mute">${esc(st.note)}</p>` +
+    qs.map((q) => `<article class="pair" data-n="${q.n}"><h3>${esc(q.subject)}</h3><div class="lamps">` +
+      ['A','B'].map((L) => `<button type="button" class="lampb" data-n="${q.n}" data-l="${L}" aria-label="Play ${L}, ${esc(q.subject)}">${L}<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33"/></svg></button>`).join('') +
+      `</div><div class="ans"><span class="lab">Pick</span>` + st.main.map((m) => `<button type="button" class="chip" data-n="${q.n}" data-m="${esc(m)}" aria-pressed="false">${esc(m)}</button>`).join('') +
+      (st.flags.length ? `<span class="lab" style="margin-left:6px">Flag</span>` + st.flags.map((f) => `<button type="button" class="chip flag" data-n="${q.n}" data-f="${esc(f)}" aria-pressed="false">${esc(f)}</button>`).join('') : '') +
+      `</div><div class="reveal" id="rv-${q.n}"></div></article>`).join('') +
+    `<div class="row"><button type="button" class="btn" data-reveal="${esc(st.id)}">Reveal this set</button><span class="mute" data-left="${esc(st.id)}"></span></div></section>`;
+}).join('');
+// one clip at a time; the lamp lights and its ring fills while it plays
+const audio = new Audio(); audio.preload = 'none'; let cur = null;
+const lamp = (b, on) => { b.classList.toggle('on', on); if (!on) b.querySelector('circle').style.strokeDashoffset = 207; };
+audio.addEventListener('timeupdate', () => { if (cur && audio.duration) cur.querySelector('circle').style.strokeDashoffset = 207 * (1 - audio.currentTime / audio.duration); });
+audio.addEventListener('ended', () => { if (cur) lamp(cur, false); cur = null; });
+sets.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('lampb')) {
+    const q = Q.find((x) => x.n === +b.dataset.n);
+    if (cur === b) { audio.pause(); lamp(b, false); cur = null; return; }
+    if (cur) lamp(cur, false);
+    audio.src = q[b.dataset.l]; cur = b; lamp(b, true);
+    audio.play().catch(() => { lamp(b, false); cur = null; });
+    return;
+  }
+  if (b.dataset.m) { S.a[b.dataset.n] = S.a[b.dataset.n] === b.dataset.m ? undefined : b.dataset.m; save(); paint(); return; }
+  if (b.dataset.f) { const k = b.dataset.n + '|' + b.dataset.f; S.f[k] = !S.f[k]; save(); paint(); return; }
+  if (b.dataset.reveal) { S.shown[b.dataset.reveal] = true; save(); paint(); }
+});
+// what each answer means for the build, once the set is revealed
+function verdict(st, q) {
+  const k = K[q.n], a = S.a[q.n], cond = a === 'A' || a === 'B' ? k[a] : null;
+  const flags = Object.keys(S.f).filter((x) => S.f[x] && x.startsWith(q.n + '|')).map((x) => x.split('|')[1]);
+  const flagged = flags.map((f) => `${f.split(' ')[0]} (${k[f.split(' ')[0]]}) ${f.split(' ').slice(1).join(' ')}`);
+  let v = '';
+  if (st.id === 'swing') v = cond ? `You chose the ${cond}.` : 'No preference heard.';
+  else if (st.id === 'feel' || st.id === 'thin') v = cond === 'Natural' ? (st.id === 'thin' ? 'Ships with a drummer, Natural by default.' : 'Ships with Natural as its default.') : cond === 'Tight' ? 'Stays Tight by default.' : 'No difference heard: stays Tight by default.';
+  else v = k.A === k.B ? 'Same drummer twice: a control pair.' : cond === 'Loose' ? 'Loose felt better.' : cond === 'Natural' ? 'Natural felt better than Loose.' : 'No difference heard.';
+  const sloppy = flags.some((f) => /sloppy/.test(f) && k[f[0]] === 'Natural');
+  const late = flags.some((f) => /late/.test(f) && k[f[0]] === 'Loose');
+  if (sloppy) v += ' Natural called sloppy: back to measurement.';
+  if (late) v += ' Loose called just late.';
+  return `A was <b>${esc(k.A)}</b>, B was <b>${esc(k.B)}</b>. <span class="verdict">${esc(v)}</span>` + (flagged.length ? ` <span class="mute">Flags: ${esc(flagged.join('; '))}.</span>` : '');
+}
+function paint() {
+  for (const c of sets.querySelectorAll('.chip')) c.setAttribute('aria-pressed', c.dataset.m ? String(S.a[c.dataset.n] === c.dataset.m) : String(!!S.f[c.dataset.n + '|' + c.dataset.f]));
+  for (const st of SETS) {
+    const qs = Q.filter((q) => q.set === st.id), left = qs.filter((q) => !S.a[q.n]).length, el = sets.querySelector(`[data-set="${CSS.escape(st.id)}"]`);
+    el.classList.toggle('revealed', !!S.shown[st.id]);
+    const btn = el.querySelector('[data-reveal]'); btn.disabled = left > 0 || !!S.shown[st.id];
+    el.querySelector('[data-left]').textContent = S.shown[st.id] ? 'Revealed.' : left ? `${left} to answer before the key shows.` : 'All answered.';
+    for (const q of qs) document.getElementById('rv-' + q.n).innerHTML = S.shown[st.id] ? verdict(st, q) : '';
+  }
+  const done = Q.filter((q) => S.a[q.n]).length;
+  document.getElementById('count').textContent = `${done} of ${Q.length} answered.`;
+  document.getElementById('out').value = text();
+}
+function text() {
+  const lines = ['Drummer feel, blind A/B (rhythm slice 1):'];
+  for (const st of SETS) for (const q of Q.filter((x) => x.set === st.id)) {
+    const k = K[q.n], a = S.a[q.n] || '-', fl = Object.keys(S.f).filter((x) => S.f[x] && x.startsWith(q.n + '|')).map((x) => x.split('|')[1]);
+    lines.push(`${q.n}. ${st.title} / ${q.subject}: ${a}${fl.length ? ' [' + fl.join(', ') + ']' : ''}` + (S.shown[st.id] ? `  (A ${k.A}, B ${k.B})` : ''));
+  }
+  return lines.join('\n');
+}
+document.getElementById('copy').addEventListener('click', () => {
+  const t = text(), msg = document.getElementById('copied');
+  navigator.clipboard.writeText(t).then(() => { msg.textContent = 'Copied. Paste it into the chat.'; }, () => { msg.textContent = 'Copy was blocked: select the text below and copy it.'; document.getElementById('out').select(); });
+});
+{ const r = document.getElementById('reset'); let armed = 0; r.addEventListener('click', () => { if (Date.now() - armed > 4000) { armed = Date.now(); r.textContent = 'Press again to clear'; setTimeout(() => { r.textContent = 'Start over'; }, 4000); return; } S = { a: {}, f: {}, shown: {} }; save(); paint(); r.textContent = 'Start over'; armed = 0; }); }
+paint();
+}
+</script></body></html>
+"""
+html = html.replace('__Q__', json.dumps(Q)).replace('__K__', KEY)
+open(os.path.join(dst, 'index.html'), 'w').write(html)
+print(len(html), 'bytes;', len(Q), 'questions')

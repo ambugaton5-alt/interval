@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Hear Tess</title>
+<style>
+@font-face{font-family:News;src:url(@@SERIF@@)}
+@font-face{font-family:Inst;src:url(@@SANS@@)}
+*{box-sizing:border-box}
+body{margin:0;color:#202b27;background:#f3f0e8;font:500 16px/1.5 Inst,system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(91vw,738px);padding:36px 0 48px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #c9c7bd;padding-bottom:15px}
+header strong{letter-spacing:-.045em;font-size:22px}
+header span{font-size:13px}
+h1{font:560 clamp(44px,9vw,78px)/1 News,Georgia,serif;letter-spacing:-.046em;margin:36px 0 8px}
+p{margin:0 0 24px;max-width:59ch}
+nav,.row{display:flex;gap:6px;flex-wrap:wrap}
+button{appearance:none;border:1px solid #233b3036;padding:10px 15px;min-height:44px;background:none;cursor:pointer;font:620 14px Inst,system-ui,sans-serif;color:inherit;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:3px solid #dd762e;outline-offset:3px}
+button:hover{border-color:currentColor}
+nav button[aria-pressed=true]{background:#fffdf5;box-shadow:0 2px 5px #382a190c}
+section{margin:16px 0 22px;color:#f9f4e4;background:radial-gradient(ellipse at 17% -60%,#448475,transparent 80%),linear-gradient(125deg,#163d39,#0b2528);padding:clamp(18px,4vw,38px);border-radius:20px;box-shadow:0 14px 35px #142c241a}
+blockquote{margin:0;min-height:3.65em;display:flex;align-items:center;font:475 clamp(24px,4.5vw,33px)/1.2 News,serif;letter-spacing:-.018em;text-wrap:pretty}
+.row{align-items:center;gap:10px}
+.row button{border-color:#f4e7d476;color:inherit;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 18px}
+.row button[aria-pressed=true]{color:#122825;background:#ffdea0;border-color:#ffdea0}
+.row button::before{content:"";border-left:10px solid;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.row button[aria-pressed=true]::before{border:0;background:currentColor;width:11px;height:11px}
+output{margin-left:auto;color:#fff3d4;font-size:14px;font-variant-numeric:tabular-nums}
+figure{margin:20px 0;position:relative;height:78px}
+input,canvas{position:absolute;inset:0;width:100%;height:100%;margin:0}
+input{appearance:none;opacity:.001;cursor:pointer}
+figure:focus-within {outline:2px solid #ffdea0;border-radius:5px}
+footer{font-size:14px;color:#41544e}
+footer p{margin:8px 0}
+@media(max-width:500px){main{padding:20px 0}button,.row button{padding:8px 10px;font-size:13px}blockquote{min-height:5em}h1{margin-top:23px}output{font-size:12px}.row{gap:6px}figure{height:58px;margin:15px 0}section{margin-bottom:14px}}
+</style>
+<main>
+<header><strong>interval</strong><span>Voice study &nbsp; / &nbsp; Tess Calder</span></header>
+<h1>Hear Tess</h1>
+<p>Try the same line in both voices. When the guitar comes in, listen for the space she leaves you.</p>
+<nav aria-label="Passage"></nav>
+<section>
+<blockquote></blockquote>
+<figure><canvas width="1280" height="156"></canvas><input aria-label="Position in recording" type="range" min="0" max="1000" value="0"></figure>
+<div class="row"><button id="A">Voice A</button><button id="B">Voice B</button><output>0:00</output></div>
+</section>
+<footer>
+<p>Both voices are synthetic. The opening takes include Interval’s guitar. The other lines let you hear the delivery on its own.</p>
+<button id="device">Compare the device voice</button>
+<p id="message" role="status"></p>
+</footer>
+</main>
+<script>
+const clips=@@TAKES@@;
+const el=s=>document.querySelector(s), player=new Audio(), synth=window.speechSynthesis, view=el("canvas"), g=view.getContext("2d");
+let selected=0, voice="B", utterance, peaks=[], generation=0;
+const time=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+function draw(){
+ const ratio=player.currentTime/(player.duration||1);
+ el("input").value=Math.round(ratio*1000);
+ el("output").textContent=time(player.currentTime)+" / "+time(player.duration||0);
+ g.clearRect(0,0,1280,156);
+ peaks.forEach((h,i)=>{g.fillStyle=(i/160<ratio)?"#ffd38b":"#93c9bb";g.fillRect(i*8,78-h,5,h*2);});
+}
+function sync(){
+ for(const v of ["A","B"]) el("#"+v).setAttribute("aria-pressed",String(!player.paused&&voice===v));
+ el("#device").textContent=utterance?"Stop device voice":"Compare the device voice";
+ draw();
+}
+function stop(){
+ player.pause();
+ if(utterance){utterance=null;synth.cancel()}
+ el("#message").textContent="";
+ sync();
+}
+async function load(){
+ const n=++generation;
+ player.src=clips[selected].clips[voice];
+ peaks=[];
+ try{
+  const bytes=Uint8Array.from(atob(player.src.split(",")[1]),c=>c.charCodeAt(0));
+  const data=(await new OfflineAudioContext(1,1,24000).decodeAudioData(bytes.buffer)).getChannelData(0);
+  if(n!==generation)return;
+  const m=Math.floor(data.length/160);
+  for(let i=0;i<160;i++){
+   let level=0;
+   for(let j=i*m;j<(i+1)*m;j++) level+=data[j]*data[j];
+   peaks.push(Math.min(74,3+155*Math.sqrt(Math.sqrt(level/m))));
+  }
+  draw();
+ }catch{if(n===generation){peaks=Array(160).fill(3);draw()}}
+}
+function choose(i){
+ stop();selected=i;
+ el("blockquote").textContent=clips[i].words;
+ document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+ load();
+}
+clips.forEach(({label},i)=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>choose(i);el("nav").append(b)});
+for(const v of ["A","B"]) el("#"+v).onclick=()=>{
+ const wasPlaying=!player.paused;
+ stop();
+ if(voice===v&&wasPlaying)return;
+ if(voice!==v){voice=v;load()}else if(player.ended) player.currentTime=0;
+ player.play().catch(e=>{if(e.name!=="AbortError")el("#message").textContent="Playback couldn’t start. Open this file in a browser."});
+};
+function track(){draw();if(!player.paused)requestAnimationFrame(track)}
+player.onplay=()=>{sync();track()};
+player.onpause=player.onended=player.onloadedmetadata=sync;
+el("input").oninput=()=>{if(player.duration)player.currentTime=player.duration*Number(el("input").value)/1000;draw()};
+el("#device").hidden=!synth;
+synth?.getVoices();
+el("#device").onclick=()=>{
+ const was=!!utterance;stop();if(was)return;
+ const local=synth.getVoices().find(v=>v.localService&&/^en/i.test(v.lang));
+ if(!local){el("#message").textContent="No local English voice is available. Both recorded voices still work.";return}
+ const u=utterance=new SpeechSynthesisUtterance(clips[selected].words.replace("·","."));
+ u.voice=local;u.lang=local.lang;
+ u.onend=u.onerror=()=>{if(utterance===u){utterance=null;sync()}};
+ synth.speak(u);sync();
+ el("#message").textContent=local.name+" · spoken words only";
+};
+window.addEventListener("pagehide",stop);
+choose(0);
+</script>
+</html>

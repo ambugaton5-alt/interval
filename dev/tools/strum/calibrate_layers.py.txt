@@ -1,0 +1,38 @@
+"""Make a recorded instrument's dynamics as loud as their strength says (layers v1, 5 Dec 2026).
+
+    python3 -I calibrate_layers.py.txt <app dir> <inst id> <anchor: index of the layer to leave alone, softest 0> [write]
+
+The engine plays a note at (strength / the layer's v)^1.35 times its recording, so loudness is only continuous from one
+recorded dynamic to the next if each layer's v says how loud its recordings are. The guitar maps were written with
+nominal values (0.28, 0.63, 0.94) over recordings that had been normalised file by file, so playing harder across a
+layer's edge came out 6 to 13 dB quieter. This measures each layer against the anchor (median over the notes both
+have, first 0.4 s) and rewrites v. vlo and vhi, which say which layer answers a strength, are left alone.
+Without `write` it only reports. `layers.py.txt` reports the same for every map. Run it again after rebuilding a map."""
+import json, subprocess, sys, os, collections
+import numpy as np
+app, iid, anchor = sys.argv[1], sys.argv[2], int(sys.argv[3]); write = len(sys.argv) > 4 and sys.argv[4] == 'write'
+path = os.path.join(app, 'inst', iid + '.json'); m = json.load(open(path)); sr = m['sr']
+pcm = []
+for p in m['parts']:
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(app, 'inst', p['file']), '-f', 's16le', '-ac', '1', '-ar', str(sr), '-'], capture_output=True, check=True).stdout
+    pcm.append(np.frombuffer(raw, np.int16).astype(np.float64) / 32768)
+key = lambda z: (round(z['vlo'], 4), round(z['vhi'], 4))            # a layer is the strengths it answers
+lv = collections.defaultdict(dict); was = {}
+for z in m['zones']:
+    if z.get('vlo') is None: continue
+    x = pcm[z.get('part', 0)][z['start']:z['start'] + min(z['len'], int(0.4 * sr))]
+    if len(x) < sr // 20: continue
+    lv[key(z)][(z.get('str'), z['root'])] = 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); was[key(z)] = z['v']
+L = sorted(k for k in lv if k[0] > 0 or k[1] < 1.0 or len(lv) == 1); L = sorted(lv, key=lambda k: (k[1], k[0]))
+A = L[anchor]; new = {}
+for k in L:
+    common = sorted(set(lv[k]) & set(lv[A]))
+    d = float(np.median([lv[k][c] - lv[A][c] for c in common])) if common else 0.0
+    new[k] = round(was[A] * 10 ** (d / 27), 4) if k != A else was[A]
+    print('%s  layer for strengths %.2f to %.2f: v %.4f -> %.4f  (its recordings are %+.1f dB against the anchor\'s, over %d notes)' % (iid, k[0], k[1], was[k], new[k], d, len(common)))
+if write:
+    for z in m['zones']:
+        if z.get('vlo') is not None and key(z) in new: z['v'] = new[key(z)]
+    m['calibrated'] = 'layers v1: v measured from the recordings, anchor layer %d (dev/tools/strum/calibrate_layers.py.txt)' % anchor
+    json.dump(m, open(path, 'w'), separators=(',', ':'))
+    print('written:', path)

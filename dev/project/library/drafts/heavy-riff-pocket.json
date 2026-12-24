@@ -1,0 +1,351 @@
+{
+  "$draft": "S-M batch 1 · research/djent.md",
+  "id": "v2:heavy-riff-pocket",
+  "subtitle": "E Phrygian · the kick is the riff: syncopated chugs over a steady cymbal, open choruses, a half-time breakdown and a glassy ambient break",
+  "tempo": 120,
+  "seed": 8088,
+  "arc": "breakdown",
+  "previewSection": 1,
+  "altPreviewSection": 4,
+  "sections": [
+    {
+      "name": "Ambient intro",
+      "bars": 8,
+      "energy": 1,
+      "roman": "bVImaj7#11/1 iadd9 bVImaj7/1 bVIIadd9/1 bVImaj7#11/1 iadd9 bVImaj7/1 bVIIadd9/1",
+      "mute": {
+        "drums": true,
+        "bass": true,
+        "gtr": true
+      }
+    },
+    {
+      "name": "Main riff",
+      "bars": 8,
+      "energy": 4,
+      "roman": "i5 i5,bII5 i5 i5,bII5 i5 i5,bII5 i5 bVII5,bII5",
+      "beat": "riff",
+      "mute": {
+        "keys": true,
+        "synth": true
+      }
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 3,
+      "roman": "i5 i5 i5 bII5 i5 i5 bVI5,bVII5 bII5",
+      "beat": "verse",
+      "mute": {
+        "keys": true,
+        "synth": true
+      }
+    },
+    {
+      "name": "Hit",
+      "bars": 1,
+      "energy": 2,
+      "roman": "bII5",
+      "beat": "hit",
+      "mute": {
+        "keys": true,
+        "synth": true
+      },
+      "fill": false
+    },
+    {
+      "name": "Wide chorus",
+      "bars": 8,
+      "energy": 5,
+      "roman": "bVImaj7 bVIIadd9 iadd9 iadd9 bVImaj7 bVIIadd9 bIIIadd9 bIImaj7",
+      "beat": "chorus",
+      "parts": {
+        "gtr": "power"
+      },
+      "mute": {
+        "synth": true
+      }
+    },
+    {
+      "name": "Riff again",
+      "bars": 4,
+      "energy": 4,
+      "roman": "i5 i5,bII5 i5 bVII5,bII5",
+      "beat": "riff",
+      "mute": {
+        "keys": true,
+        "synth": true
+      }
+    },
+    {
+      "name": "Verse 2",
+      "bars": 8,
+      "energy": 3,
+      "roman": "i5 i5 i5 bII5 i5 i5 bVI5,bVII5 bII5",
+      "beat": "verse",
+      "mute": {
+        "keys": true
+      }
+    },
+    {
+      "name": "Hit 2",
+      "bars": 1,
+      "energy": 2,
+      "roman": "bII5",
+      "beat": "hit",
+      "mute": {
+        "keys": true,
+        "synth": true
+      },
+      "fill": false
+    },
+    {
+      "name": "Wide chorus 2",
+      "bars": 8,
+      "energy": 5,
+      "roman": "bVImaj7 bVIIadd9 iadd9 iadd9 bVImaj7 bVIIadd9 bIIIadd9 bIImaj7",
+      "beat": "chorus",
+      "parts": {
+        "gtr": "power"
+      }
+    },
+    {
+      "name": "Half-time breakdown",
+      "bars": 8,
+      "energy": 4,
+      "roman": "i5 i5 i5 i5 i5 i5 i5 bII5,bV5",
+      "beat": "breakdown",
+      "mute": {
+        "keys": true,
+        "synth": true
+      }
+    },
+    {
+      "name": "Ambient break",
+      "bars": 8,
+      "energy": 1,
+      "roman": "bVImaj7#11/1 iadd9 bVImaj7/1 bVIIadd9/1 bVImaj7#11/1 iadd9 bIIIadd9 bIImaj7",
+      "beat": "ambient",
+      "mute": {
+        "gtr": true
+      }
+    },
+    {
+      "name": "Final riff",
+      "bars": 8,
+      "energy": 5,
+      "roman": "i5 i5,bII5 i5 i5,bII5 i5 i5,bII5 i5 bVII5,bII5",
+      "beat": "riff",
+      "mute": {
+        "keys": true
+      }
+    },
+    {
+      "name": "End",
+      "bars": 1,
+      "energy": 5,
+      "roman": "i5",
+      "beat": "end",
+      "mute": {
+        "keys": true,
+        "synth": true
+      },
+      "fill": false,
+      "loopable": false
+    }
+  ],
+  "patterns": {
+    "riff": {
+      "bars": 2,
+      "steps": 16,
+      "lanes": {
+        "B": {
+          "s": "X...x...x...x...X...x...x...x..."
+        },
+        "S": {
+          "s": "..g.....X..g......g.....X.....g."
+        },
+        "K": {
+          "s": "X..x..x..x..x...X..x..x..x.xx.x."
+        }
+      }
+    },
+    "verse": {
+      "bars": 2,
+      "steps": 16,
+      "lanes": {
+        "H": {
+          "s": "x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o."
+        },
+        "S": {
+          "s": "....X..g....X.......X..g....X.g."
+        },
+        "K": {
+          "s": "X..x..x...x.x...X..x..x...xx...."
+        }
+      }
+    },
+    "hit": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X.....X........."
+        },
+        "S": {
+          "s": "X.....X........."
+        },
+        "K": {
+          "s": "X.....X........."
+        }
+      }
+    },
+    "chorus": {
+      "bars": 2,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...............X..............."
+        },
+        "R": {
+          "s": "x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o."
+        },
+        "S": {
+          "s": "....X.......X.......X.......X..g"
+        },
+        "K": {
+          "s": "X.....x.x.......X.....x...x....."
+        }
+      }
+    },
+    "breakdown": {
+      "bars": 4,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...x...x...x...X...x...x...x...X...x...x...x...X...x...X......."
+        },
+        "S": {
+          "s": "........X...............X...............X...............X......."
+        },
+        "K": {
+          "s": "X..x..x.x..x..x.X..x..x.xxxx....X..x..x.x..x..x.X..x..x.X......."
+        }
+      }
+    },
+    "ambient": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.........o....."
+        },
+        "S": {
+          "s": "........o......."
+        },
+        "R": {
+          "s": "o.o.o.o.o.o.o.o."
+        }
+      }
+    },
+    "end": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X..............."
+        },
+        "S": {
+          "s": "X..............."
+        },
+        "K": {
+          "s": "X..............."
+        }
+      }
+    }
+  },
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "metal",
+      "vol": 0.78
+    },
+    "bass": {
+      "on": true,
+      "voice": "pick",
+      "vol": 0.56
+    },
+    "gtr": {
+      "on": true,
+      "voice": "heavy",
+      "part": "chug",
+      "vol": 0.58,
+      "pan": -0.2
+    },
+    "keys": {
+      "on": true,
+      "voice": "p_dark",
+      "part": "pad",
+      "vol": 0.26,
+      "pan": 0.2
+    },
+    "synth": {
+      "on": true,
+      "voice": "a_glass",
+      "part": "arp",
+      "vol": 0.24,
+      "pan": 0.3
+    }
+  },
+  "invitation": {
+    "template": "The kick is the riff: palm-mute {c8} exactly where the kick lands and rest where it rests. The ride bell keeps four steady beats, so count those when the riff feels lopsided. When the chorus opens on {c25} and {c26}, let the chords ring.",
+    "barRefs": [
+      8,
+      25,
+      26
+    ]
+  },
+  "mixChain": {
+    "rigId": "djent_8string",
+    "bassRig": "parallax_modern_bass",
+    "reverb": "room",
+    "room": 0.18,
+    "bleed": 0.02,
+    "targetLufs": -14,
+    "truePeakMaxDbTP": -1,
+    "notes": "Tight and dry under the chugs, rests left silent; the glass arp and dark pad stand in for the delayed clean guitar of the ambient sections."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/djent.md",
+    "heard": false,
+    "assetNote": "Recorded metal kit, pick bass, high-gain electric through the 8-string djent rig, dark pad, synth glass arp. No clean ambient guitar, china/stack split or pick scrapes.",
+    "traits": [
+      {
+        "claim": "the kick plays exactly the guitar’s syncopated attacks while one cymbal keeps a steady 4/4 pulse; rests are part of the riff",
+        "source": "published",
+        "ref": "Guitar World, Djent explained; Drumeo, Tomas Haake; Sabian, Tomas Haake"
+      },
+      {
+        "claim": "half-time breakdown with the snare on 3 and a china on quarters, no closed hi-hat",
+        "source": "published",
+        "ref": "Garza, Music Theory Online 27.1 (2021); Drumeo, half-time and breakdown beats"
+      },
+      {
+        "claim": "Phrygian ♭II as the riff’s tension over a low E pedal; open ♭VI–♭VII–i choruses with add9 and maj7 colour",
+        "source": "published",
+        "ref": "MusicRadar and Guitar World, Phrygian lessons; MusicRadar, What is djent? (Acle Kahney)"
+      },
+      {
+        "claim": "an ambient clean section is the genre’s second voice; without it the track chugs throughout",
+        "source": "published",
+        "ref": "Guitar World, What is thall?; MusicRadar (2011)"
+      },
+      {
+        "claim": "the tritone stab (B♭5 against E) to end the breakdown",
+        "source": "inferred",
+        "ref": "research/djent.md §5"
+      }
+    ]
+  }
+}

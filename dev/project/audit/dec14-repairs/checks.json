@@ -1,0 +1,283 @@
+{
+  "pin": {
+    "page": "2725d84b4ec52d204194583c718450bda88aa811722c3f9b1ca90563d79580bf",
+    "node": "v26.15.0",
+    "errors": [],
+    "graphics": "disabled",
+    "chrome": "158.0.8127.109",
+    "pin": {
+      "pinned": "Original",
+      "before": {
+        "title": "Revised",
+        "fourth": "min",
+        "revisedCopies": 1,
+        "undoDepth": 1
+      },
+      "opened": {
+        "title": "Revised",
+        "fourth": "min",
+        "revisedCopies": 1,
+        "undoDepth": 1
+      },
+      "reloaded": {
+        "title": "Revised",
+        "fourth": "min",
+        "revisedCopies": 1,
+        "undoDepth": 0
+      }
+    },
+    "unchanged": true
+  },
+  "beats": {
+    "page": "2725d84b4ec52d204194583c718450bda88aa811722c3f9b1ca90563d79580bf",
+    "node": "v26.15.0",
+    "errors": [],
+    "graphics": "disabled",
+    "chrome": "158.0.8127.109",
+    "beats": {
+      "sequential": [
+        "audit-a",
+        "audit-b"
+      ],
+      "accepted": [
+        true,
+        true
+      ],
+      "immediate": [
+        "audit-a",
+        "audit-b",
+        "audit-c",
+        "audit-d"
+      ],
+      "reloaded": [
+        "audit-a",
+        "audit-b",
+        "audit-c",
+        "audit-d"
+      ]
+    },
+    "unchanged": true
+  },
+  "offline": {
+    "page": "2725d84b4ec52d204194583c718450bda88aa811722c3f9b1ca90563d79580bf",
+    "node": "v26.15.0",
+    "errors": [],
+    "graphics": "disabled",
+    "chrome": "158.0.8127.109",
+    "offline": {
+      "shell": "interval-shell-0c525b967e",
+      "files": 117,
+      "length": 52364,
+      "round": "#/practice/find-note?level=1&today=1",
+      "responses": [
+        {
+          "status": 200,
+          "bytes": 52364,
+          "signal": null
+        },
+        {
+          "status": 503,
+          "bytes": 32,
+          "signal": "1"
+        }
+      ]
+    },
+    "unchanged": true
+  },
+  "bytes": {
+    "page": "2725d84b4ec52d204194583c718450bda88aa811722c3f9b1ca90563d79580bf",
+    "node": "v26.15.0",
+    "errors": [],
+    "graphics": "default",
+    "chrome": "158.0.8127.109",
+    "light-stand": {
+      "raw": 2141380,
+      "mp3": 0,
+      "count": 18,
+      "missing": []
+    },
+    "light-practice": {
+      "raw": 2274245,
+      "mp3": 0,
+      "count": 17,
+      "missing": []
+    },
+    "light-fretboard": {
+      "raw": 2410173,
+      "mp3": 0,
+      "count": 19,
+      "missing": []
+    },
+    "light-library": {
+      "raw": 2108780,
+      "mp3": 0,
+      "count": 18,
+      "missing": []
+    },
+    "light-jam": {
+      "raw": 2117265,
+      "mp3": 0,
+      "count": 19,
+      "missing": []
+    },
+    "dark-stand": {
+      "raw": 2042553,
+      "mp3": 0,
+      "count": 17,
+      "missing": []
+    },
+    "dark-practice": {
+      "raw": 2175418,
+      "mp3": 0,
+      "count": 16,
+      "missing": []
+    },
+    "dark-fretboard": {
+      "raw": 2307315,
+      "mp3": 0,
+      "count": 18,
+      "missing": []
+    },
+    "dark-library": {
+      "raw": 2013600,
+      "mp3": 0,
+      "count": 17,
+      "missing": []
+    },
+    "dark-jam": {
+      "raw": 2014407,
+      "mp3": 0,
+      "count": 18,
+      "missing": []
+    },
+    "unchanged": true
+  },
+  "neck": {
+    "page": "2725d84b4ec52d204194583c718450bda88aa811722c3f9b1ca90563d79580bf",
+    "node": "v26.15.0",
+    "errors": [],
+    "graphics": "default",
+    "chrome": "158.0.8127.109",
+    "jam1366": {
+      "play": {
+        "visible": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "width": 1232,
+        "wireMargin": 26
+      },
+      "write": {
+        "visible": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "width": 1232,
+        "wireMargin": 26
+      }
+    },
+    "jam1920": {
+      "play": {
+        "visible": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "width": 1551,
+        "wireMargin": 26
+      },
+      "write": {
+        "visible": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "width": 1551,
+        "wireMargin": 26
+      }
+    },
+    "jam3440": {
+      "play": {
+        "visible": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "width": 1551,
+        "wireMargin": 26
+      },
+      "write": {
+        "visible": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "width": 1551,
+        "wireMargin": 26
+      }
+    },
+    "unchanged": true
+  }
+}

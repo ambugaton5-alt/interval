@@ -1,0 +1,116 @@
+[
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "The third and the seventh say what a chord is. Play only those two through a progression and listeners still hear every change.",
+    "new": "Two notes settle what a chord is: its third and its seventh. Play only those two through a progression and listeners still hear every change.",
+    "why": "notes no longer speak"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "The wah pedal was an accident. In 1966 Brad Plunkett, an engineer at Thomas Organ, was simplifying an amplifier’s tone circuit and found that sweeping it made the guitar speak in vowels.",
+    "new": "The wah pedal was an accident. In 1966 Brad Plunkett, an engineer at Thomas Organ, was simplifying an amplifier’s tone circuit and found that sweeping it gave the guitar vowels.",
+    "why": "guitar no longer speaks"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "Until 1547 music theory recognised eight modes. That year Heinrich Glarean’s Dodecachordon added four more, among them Ionian and Aeolian, the two we now call major and minor.",
+    "new": "Until 1547 music theory recognised eight modes. That year Heinrich Glarean’s Dodecachordon added four more, among them Ionian and Aeolian, the two now called major and minor.",
+    "why": "drops we"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "On a 22-fret guitar the open top E can be played in five places: open, B string fret 5, G fret 9, D fret 14, A fret 19. Same pitch, five different tones.",
+    "new": "On a 22-fret guitar the thin open E can be played in five places: open, B string fret 5, G fret 9, D fret 14, A fret 19. Same pitch, five different tones.",
+    "why": "canon string naming"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "A ukulele’s G C E A is a guitar’s top four strings as they sound at the fifth fret. Every guitar chord shape works; it just has a new name, a fourth higher.",
+    "new": "A ukulele’s G C E A is a guitar’s four thinnest strings as they sound at the fifth fret. Every guitar chord shape works; it just has a new name, a fourth higher.",
+    "why": "canon string naming"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "A baritone ukulele is tuned D G B E, exactly like a guitar’s top four strings. Guitarists can pick one up and play it straight away.",
+    "new": "A baritone ukulele is tuned D G B E, exactly like a guitar’s four thinnest strings. Guitarists can pick one up and play it straight away.",
+    "why": "canon string naming"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "The standard ukulele’s fourth string is tuned higher than its third. Strum the open strings from the top and you get the tune players sing as “My dog has fleas”.",
+    "new": "The standard ukulele’s fourth string is tuned higher than its third. Strum the open strings from that fourth one and you get the tune players sing as “My dog has fleas”.",
+    "why": "says which end"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "Drop D lowers one string by a whole tone and turns the bottom three strings into a power chord you can play with one finger.",
+    "new": "Drop D lowers one string by a whole tone, and the three lowest strings become a one-finger power chord. A lot of riff for one peg.",
+    "why": "adds the turn"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "The major third on any fretted instrument is about 14 cents sharper than a pure one. Equal temperament spreads the error evenly so that every key is usable.",
+    "new": "Every major third on a fretted instrument is about 14 cents sharper than a pure one. That is equal temperament’s bargain: the error is spread evenly so every key is usable.",
+    "why": "fact then its turn"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "A five-string banjo in standard tuning sounds a G major chord with no fingers down. A barre across any fret is the next major chord.",
+    "new": "A five-string banjo in standard tuning sounds a G major chord with no fingers down. One finger laid flat across any fret is another major chord.",
+    "why": "hand before the term"
+  },
+  {
+    "file": "dev/content/facts/facts.py.txt",
+    "old": "Funk rhythm guitar is mostly the fretting hand. Squeeze for the notes you want, relax for the rest, and keep the strumming arm moving in sixteenths whatever happens.",
+    "new": "Funk rhythm guitar is mostly the fretting hand. Squeeze for the notes you want and relax for the rest. The strumming arm never stops its sixteenths, because it is the clock.",
+    "why": "instruction gets its because"
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The highlife cycle of Ghana and Nigeria: simple chords under interlocking guitar lines that do the real talking.",
+    "new": "The highlife cycle of Ghana and Nigeria: simple chords under interlocking guitar lines that do the real work.",
+    "why": "guitar lines no longer talk"
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Two bars each of the Dorian pair; the IV9 is where the raised sixth sings.",
+    "new": "Two bars each of the Dorian pair; the IV9 is where the raised sixth rings out.",
+    "why": "note rings, not sings"
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The II7 is a secondary dominant that wants to go to V, but the song sidesteps to IV instead.",
+    "new": "The II7 is a secondary dominant that leans toward V, but the song sidesteps to IV instead.",
+    "why": "chord leans, not wants"
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Minor, its iv, the warm ♭VI, then a major V that demands to resolve.",
+    "new": "Minor, its iv, the warm ♭VI, then a major V that pulls hard for home.",
+    "why": "chord pulls, not demands"
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The minor-major seventh, the tonic of melodic minor: dark, but with a leading tone that won't settle.",
+    "new": "The minor-major seventh, the tonic of melodic minor: dark, but with a leading tone that never settles.",
+    "why": "note has no will"
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Two major sevenths a fourth apart. Lush, nothing tense, endlessly loopable: a good place to practice colour notes, since nearly every note of the scale sounds good.",
+    "new": "Two major sevenths a fourth apart. Nothing in it is tense, so it loops as long as you like: a good place to practice colour notes, since nearly every note of the scale sounds good.",
+    "why": "adjective list becomes because"
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Augmented chords a whole step apart: the whole-tone scale has no tonic, the sound of a dream sequence.",
+    "new": "Augmented chords a whole step apart: the whole-tone scale has no tonic, so nothing lands: the dream-sequence sound.",
+    "why": "effect on the ear"
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Dominant sevenths sliding down by half steps from VII to V, a chromatic slide into the cadence.",
+    "new": "Dominant sevenths sinking by half steps from VII to V: one shape, down a fret at a time, into the cadence.",
+    "why": "hand picture replaces repetition"
+  }
+]

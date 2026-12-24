@@ -1,0 +1,443 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Interval · token finish specimen</title>
+<!-- Stage 3 of the physical marker token exploration (dev/design/FOLIO_REALISM.md).
+     Every construction in families.json with its materials restored, drawn on Astra's printed Jam Write
+     sheets (dev/render/truth/controls-dec12/matched/) by day and by night. Not part of the app.
+     Run with: node dev/design/tokens/finish.mjs -->
+<style>
+  @font-face { font-family: "Instrument Sans"; font-weight: 400 700; src: url("../../../fonts/folio-instrument-normal-2ee17598a9.woff2") format("woff2"); }
+  @font-face { font-family: "Folio Accidentals"; src: url("../../../fonts/folio-accidentals-normal-edc803650d.woff2") format("woff2"); unicode-range: U+266D-266F; size-adjust: 86%; ascent-override: 92%; descent-override: 22%; }
+  body { margin: 12px; background: #FBFAF7; color: #2B2825; font: 13px "Segoe UI", Helvetica, Arial, sans-serif; }
+  canvas { display: block; margin: 0 0 14px; max-width: 100%; }
+</style>
+<body>
+<div id="out"></div>
+<pre id="results" hidden></pre>
+<script>
+const NM = 16;
+const FS = `#version 300 es
+precision highp float;
+const int NM = ${NM};
+uniform vec2 u_res; uniform float u_dpr; uniform vec2 u_org; uniform int u_n;
+uniform vec4 u_m0[NM];   // x, z in CSS px of the plate, lift in px, label cell (-1: none)
+uniform vec4 u_m1[NM];   // shape, kind (0 token, 1 chip), printed rings, sounding (0..1)
+uniform vec3 u_face[NM]; uniform vec3 u_let[NM]; uniform vec4 u_mat[NM]; uniform vec3 u_il[NM];
+uniform int u_fam, u_ss, u_flat, u_mode;
+uniform float u_W, u_t, u_a, u_b, u_c, u_d, u_e, u_f, u_chipT, u_night, u_lod;
+uniform vec2 u_shear, u_plate, u_rg, u_rg2; uniform vec3 u_Ld, u_ring, u_core, u_lip, u_flatCol, u_brass, u_bulb; uniform vec4 u_lamp;
+uniform sampler2D u_paper, u_lab;
+out vec4 o;
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ return .6 * vn(p) + .4 * vn(p * 2.3 + 7.1); }
+float rbox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return min(max(q.x, q.y), 0.) + length(max(q, 0.)) - r; }
+float box2(vec2 p, vec2 lo, vec2 hi){ vec2 d = abs(p - (lo + hi) * .5) - (hi - lo) * .5; return min(max(d.x, d.y), 0.) + length(max(d, 0.)); }
+float hexa(vec2 p, float r){ const vec3 k = vec3(-0.8660254, 0.5, 0.57735027); p = abs(p); p -= 2. * min(dot(k.xy, p), 0.) * k.xy; p -= vec2(clamp(p.x, -k.z * r, k.z * r), r); return length(p) * sign(p.y); }
+// footprints, in W (the face width), from 56-iv-marks.js
+float solid(vec2 p, float shape){
+  const float M = .5;
+  if (shape < .5) return rbox(p, vec2(.9 * M), .17 * M);
+  if (shape < 1.5) return rbox(vec2(p.x - p.y, p.x + p.y) * .70710678, vec2(.89 * M), .16 * M);
+  if (shape < 2.5) return length(p) - M;
+  return hexa(p, (.9526 - .16) * M) - .16 * M;
+}
+float topOf(float kind){ return kind > .5 ? u_chipT : (u_fam == 2 ? u_e + 2. * u_a : u_t); }
+// cross-sections, in W: q.x is the distance from the footprint's edge (negative inside), q.y the height
+float prof(vec2 q, float rad, float kind){
+  if (kind > .5){ float r = .012; vec2 w = vec2(q.x + r, q.y - (u_chipT - r)); return max(min(max(w.x, w.y), 0.) + length(max(w, 0.)) - r, -q.y); }
+  if (u_fam == 0 || u_fam == 4){ float r = u_a; vec2 w = vec2(q.x + r, q.y - (u_t - r)); return max(min(max(w.x, w.y), 0.) + length(max(w, 0.)) - r, -q.y); }
+  if (u_fam == 1) return max(max(max(q.x, q.y - u_t), (q.x + q.y - (u_t - u_a)) * .70710678), -q.y);
+  if (u_fam == 2){
+    float r = u_a, cr = u_b * (1. - rad * rad), top = 2. * r + cr, y = q.y - u_e;
+    vec2 w = vec2(q.x + r, abs(y - top * .5) - (top * .5 - r));
+    float body = min(max(w.x, w.y), 0.) + length(max(w, 0.)) - r;
+    return min(body, box2(q, vec2(-u_c - u_d, 0.), vec2(-u_c, u_e + .01)));
+  }
+  float cr = u_b * (1. - rad * rad);
+  float face = max(max(q.x + u_a, q.y - (u_e + u_f + cr)), u_e - q.y);
+  return min(box2(q, vec2(-u_a, 0.), vec2(0., u_t)) - .004, face);
+}
+int g_i0, g_i1;
+vec2 baseOf(int i){ return u_m0[i].xy + u_shear * (topOf(u_m1[i].y) * u_W + u_m0[i].z); }
+float tokOne(vec3 p, int i){
+  vec2 l = (p.xz - baseOf(i)) / u_W; float d = solid(l, u_m1[i].x);
+  return u_W * prof(vec2(d, (p.y - u_m0[i].z) / u_W), clamp(length(l) / .5, 0., 1.), u_m1[i].y);
+}
+float tok(vec3 p){ float d = 1e3; if (g_i0 >= 0) d = tokOne(p, g_i0); if (g_i1 >= 0) d = min(d, tokOne(p, g_i1)); return d; }
+float map(vec3 p){ return min(p.y, tok(p)); }
+vec3 nrm(vec3 p){ const vec2 e = vec2(.02, 0.); return normalize(vec3(tok(p + e.xyy) - tok(p - e.xyy), tok(p + e.yxy) - tok(p - e.yxy), tok(p + e.yyx) - tok(p - e.yyx))); }
+float shadow(vec3 ro, vec3 rd, float k){ float res = 1., t = .06; for (int i = 0; i < 40; i++){ float h = tok(ro + rd * t); res = min(res, k * h / t); t += clamp(h, .06, .9); if (res < .004 || t > 22.) break; } return clamp(res, 0., 1.); }
+void lightAt(vec3 p, out vec3 L, out float k, out float ndl0){
+  if (u_night > .5){ vec3 d = vec3(u_lamp.x, u_lamp.z, u_lamp.y) - p; L = normalize(d); k = length(d) / u_lamp.w * .9; }
+  else { L = u_Ld; k = 6.5; }
+  ndl0 = max(L.y, .05);
+}
+vec3 envRefl(vec3 R, float rough, vec3 L, float sh){
+  float ang = acos(clamp(dot(R, L), -1., 1.));
+  float rw = mix(.50, .30, u_night), Lw = mix(6.5, 15., u_night);
+  float blur = .05 + .25 * rough + 1.4 * rough * rough;
+  float win = Lw * (1. - smoothstep(rw - blur, rw + blur, ang)) * (rw * rw / (rw * rw + .6 * blur * blur));
+  float room = mix(mix(.08, .24, smoothstep(-.1, .9, R.y)), mix(.02, .05, smoothstep(-.1, .9, R.y)), u_night);
+  float bounce = .45 * (1. - smoothstep(-.5, .1, R.y)) * mix(1., .12, u_night);
+  return vec3(win * mix(1., sh, .8) + room) + vec3(1., .96, .9) * bounce;
+}
+float labAt(int i, vec2 l){ float c = u_m0[i].w; if (c < -.5) return 0.; vec2 uv = clamp(l + .5, 0., 1.); return textureLod(u_lab, (vec2(mod(c, 4.), floor(c / 4.)) + uv) / 4., u_lod).r; }
+vec3 tone(vec3 c){ c = max(c, 0.); vec3 hi = .8 + .2 * tanh((c - .8) / .2); c = mix(c, hi, step(.8, c)); return pow(c, vec3(1. / 2.2)); }
+vec3 bulbPos(int i){ vec2 b = baseOf(i); return vec3(b.x, u_m0[i].z * .62, b.y); }
+// light from a sounding note's bulb on a surface at p with normal n (the lifted piece itself is in the way from above)
+vec3 bulbOn(vec3 p, vec3 n, int skip){
+  vec3 sum = vec3(0.);
+  for (int j = 0; j < 2; j++){ int i = j == 0 ? g_i0 : g_i1; if (i < 0 || u_m1[i].w < .01) continue;
+    vec3 d = bulbPos(i) - p; float r = length(d); vec3 ld = d / r;
+    float vis = 1.; if (i != skip){ float t = .08; for (int s = 0; s < 14; s++){ float h = tok(p + n * .03 + ld * t); if (h < .01){ vis = 0.; break; } t += max(h, .12); if (t > r - .2) break; } }
+    sum += u_bulb * u_m1[i].w * max(dot(n, ld), 0.) * vis * 34. / (r * r + 6.); }
+  return sum;
+}
+vec3 shadeTok(vec3 p, int i){
+  vec3 n = nrm(p); float kind = u_m1[i].y, top = topOf(kind);
+  vec2 l = (p.xz - baseOf(i)) / u_W; float d = solid(l, u_m1[i].x), h = (p.y - u_m0[i].z) / u_W;
+  vec3 face = u_face[i], let = u_let[i]; vec4 m = u_mat[i];
+  float rough = m.x, coatW = m.z, coatR = m.w, metal = 0., glow = 0.; vec3 f0 = vec3(m.y), alb = face, glowCol = u_bulb;
+  bool onTop = n.y > .5;
+  float lab = onTop ? labAt(i, l) : 0.;
+  float nz = fbm(l * 46. + float(i) * 17.3);
+  vec3 L; float k, ndl0; lightAt(p, L, k, ndl0);
+  if (kind > .5){ alb = mix(face * (.95 + .1 * nz), let, lab); if (u_fam == 4 && onTop) alb = mix(alb, let, .8 * (1. - smoothstep(.02, .035, abs(d + .035)))); }
+  else if (u_fam == 0){
+    if (onTop){
+      float lit = labAt(i, l + normalize(L.xz + 1e-4) * .016);
+      alb = mix(face * (.93 + .14 * nz), let * (1. - .4 * clamp(lab - lit, 0., 1.)), lab); glow = lab * .9;
+    } else {
+      float hh = clamp(h / u_t, 0., 1.), ply = 1. - smoothstep(.03, .09, abs(fract(hh * 3.) - .5) - .41);
+      alb = u_core * (1. - .22 * ply) * (.9 + .2 * nz); alb = mix(alb, face, smoothstep(.84, .92, hh));
+    }
+  } else if (u_fam == 1){
+    float g = fbm(vec2(l.x * 7. + float(i), l.y * 95.));
+    float gk = mix(.4, .07, smoothstep(.05, .5, dot(face, vec3(.3333)))); alb = face * (1. - .5 * gk + gk * g); rough = m.x + .1 * (g - .5);
+    alb = mix(alb, let, lab); glow = lab * .8;
+  } else if (u_fam == 2){
+    float lip = smoothstep(-1.5 * u_a, -.35 * u_a, d) * step(u_e + .01, h), thin = lip * smoothstep(.95, .75, n.y) * smoothstep(.15, .45, n.y);
+    alb = mix(face, u_lip, .38 * thin); alb = mix(alb, let, lab);
+    if (h < u_e + .012){ alb = u_lip * .9; coatW = 0.; rough = .8; }
+    glow = lip * .55 + .05; glowCol = u_bulb * mix(vec3(1.), face + .35, .5);
+  } else if (u_fam == 3){
+    if (d > -u_a + .004){ metal = 1.; f0 = u_brass; float br = fbm(vec2(atan(l.y, l.x) * 5., length(l) * 240.)); rough = .22 + .12 * br; coatW = 0.; alb = vec3(0.);
+      float e0 = smoothstep(.022, .0, -d), e1 = smoothstep(.022, .0, d + u_a); vec2 g = normalize(l + 1e-5); if (onTop) n = normalize(n + vec3(g.x, 0., g.y) * (e0 - e1) * .8); }
+    else { alb = face * (.9 + .2 * fbm(l * 9. + float(i))); alb = mix(alb, let, lab); glow = (1. - lab) * .85; glowCol = u_bulb * (face * 1.6 + .25); }
+  } else {
+    if (!onTop){ alb = face * mix(vec3(.5), pow(clamp(face, .02, 1.), vec3(.24)) * .62, .6); coatW *= .3; }
+    alb = mix(alb, let, lab); glow = lab * .7;
+  }
+  float sh = shadow(p + n * .05, L, k);
+  float ao = 1.; for (int s = 1; s <= 3; s++){ float e = .45 * float(s); ao -= max(e - map(p + n * e), 0.) * (.28 / float(s)); } ao = clamp(ao, 0., 1.);
+  float FD = mix(.66, .9, u_night);
+  float ndl = max(dot(n, L), 0.);
+  vec3 dif = alb * (FD * ndl / ndl0 * sh + (1. - FD) * (.6 + .4 * n.y) * ao) * (1. - metal);
+  vec3 R = reflect(vec3(0., -1., 0.), n); float nv = clamp(n.y, .6, 1.);
+  vec3 F = f0 + (1. - f0) * pow(1. - nv, 5.);
+  vec3 spec = F * envRefl(R, rough, L, sh) * mix(1., ao, .5);
+  if (coatW > 0.){ float Fc = .05 + .95 * pow(1. - nv, 5.); spec += Fc * coatW * envRefl(R, coatR, L, sh) * mix(1., ao, .5); dif *= 1. - Fc * coatW; }
+  vec3 col = u_il[i] * (dif + spec);
+  col += alb * (1. - metal) * bulbOn(p, n, i);
+  if (u_m1[i].w > .01){ col += glowCol * glow * u_m1[i].w * 1.25; if (!onTop || n.y < .2) col += u_bulb * u_m1[i].w * .10 * alb; }
+  return col;
+}
+vec3 paperAt(vec2 s){ if (u_flat == 1) return u_flatCol; return pow(textureLod(u_paper, s / u_plate, 0.).rgb, vec3(2.2)); }
+vec3 shadeGround(vec2 s){
+  vec3 p = vec3(s.x, 0., s.y), L; float k, ndl0; lightAt(p, L, k, ndl0);
+  vec3 pc = paperAt(s); float ringM = 0.;
+  for (int j = 0; j < 2; j++){ int i = j == 0 ? g_i0 : g_i1; if (i < 0) continue; float rg = u_m1[i].z; if (rg < .5) continue;
+    float d = solid((s - u_m0[i].xy) / u_W, u_m1[i].x), hw = rg < 1.5 ? u_rg.y : u_rg2.y, aa = .5 / (u_dpr * u_W * float(u_ss));
+    float m = rg < 1.5 ? 1. - smoothstep(hw - aa, hw + aa, abs(d - u_rg.x)) : max(1. - smoothstep(hw - aa, hw + aa, abs(d - u_rg2.x)), 1. - smoothstep(hw - aa, hw + aa, abs(d - 2. * u_rg2.x)));
+    ringM = max(ringM, m); }
+  if (u_mode == 1) return vec3(ringM);
+  pc = mix(pc, u_ring, ringM);
+  float FD = mix(.66, .9, u_night), sh = shadow(p + vec3(0., .03, 0.), L, k), near = tok(p + vec3(0., .25, 0.));
+  float ao = .62 + .38 * smoothstep(0., 2.6, near);
+  vec3 col = pc * (FD * sh + (1. - FD) * ao);
+  col += pc * bulbOn(p, vec3(0., 1., 0.), -1) / max(mix(.82, .25, u_night), .05) * mix(.5, .16, u_night);
+  return col;
+}
+void main(){
+  vec3 acc = vec3(0.);
+  for (int j = 0; j < u_ss; j++) for (int ii = 0; ii < u_ss; ii++){
+    vec2 f = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) - .5 + (vec2(float(ii), float(j)) + .5) / float(u_ss);
+    vec2 s = f / u_dpr + u_org;
+    float d0 = 1e9, d1 = 1e9; g_i0 = -1; g_i1 = -1;
+    for (int i = 0; i < NM; i++){ if (i >= u_n) break; float dd = length(s - u_m0[i].xy) - u_m0[i].z; if (dd < d0){ d1 = d0; g_i1 = g_i0; d0 = dd; g_i0 = i; } else if (dd < d1){ d1 = dd; g_i1 = i; } }
+    if (d0 > 30.){ acc += tone(paperAt(s)); continue; }
+    if (d1 > 34.) g_i1 = -1;
+    float H = 16.; vec3 rd = normalize(vec3(-u_shear.x, -1., -u_shear.y)), ro = vec3(s.x + H * u_shear.x, H, s.y + H * u_shear.y);
+    float t = 0.; bool hit = false;
+    for (int k = 0; k < 96; k++){ vec3 p = ro + rd * t; float hgt = map(p); if (hgt < .012){ hit = true; break; } t += hgt * .85; if (p.y < -.1) break; }
+    vec3 p = ro + rd * t; vec3 col;
+    if (hit && tok(p) < p.y + .004){ int i = g_i0; if (g_i1 >= 0 && tokOne(p, g_i1) < tokOne(p, g_i0)) i = g_i1; col = u_mode == 1 ? vec3(0.) : shadeTok(p, i); }
+    else col = shadeGround(s);
+    acc += u_mode == 1 ? col : tone(col);
+  }
+  o = vec4(acc / float(u_ss * u_ss), 1.);
+}`;
+const VS = `#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+
+const out = document.getElementById('out'), results = { errors: [], notes: [] };
+const gc = document.createElement('canvas'); gc.width = 1024; gc.height = 512;
+const gl = gc.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+let U = {};
+function setup() {
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) results.errors.push(gl.getShaderInfoLog(x)); return x; };
+  const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) results.errors.push(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  U = new Proxy({}, { get: (c, n) => c[n] ??= gl.getUniformLocation(prog, 'u_' + n) });
+}
+const lin = v => Math.pow(v / 255, 2.2), hex = h => [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16))), rgb = (r, g, b) => [lin(r), lin(g), lin(b)];
+const srgb = v => Math.round(255 * Math.pow(Math.min(1, Math.max(0, v)), 1 / 2.2));
+const lumOf = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+
+// ---- labels ----
+const LABELS = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C♯', 'D♭', '♭3', 'B♭', '5', 'F♯', 'R', '♭7', '3'];
+let labTex;
+function buildLabels(C) {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N * 4; const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.textAlign = 'center';
+  LABELS.forEach((text, i) => { const n = [...text].length, fs = (n <= 1 ? C.label.size1 : n === 2 ? C.label.size2 : C.label.size3) * N;
+    x.font = `620 ${fs}px "Instrument Sans", "Folio Accidentals", sans-serif`; x.fillText(text, (i % 4 + .5) * N, (Math.floor(i / 4) + .5) * N + fs * C.label.baseline); });
+  labTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, labTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+async function img(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
+function texOf(image) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+function pixels(image) { const c = document.createElement('canvas'); c.width = image.width; c.height = image.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(image, 0, 0); return x.getImageData(0, 0, c.width, c.height); }
+const pxLin = (id, x, y) => { const i = (Math.round(y) * id.width + Math.round(x)) * 4; return [lin(id.data[i]), lin(id.data[i + 1]), lin(id.data[i + 2])]; };
+
+// ---- materials: every value here is a proposal, recorded in families.json under stage3 ----
+const BRASS = [.86, .62, .28];
+function materials(fam, night, M) {
+  const tonic = night ? rgb(228, 76, 46) : hex('#C43B21'), blue = night ? rgb(64, 126, 224) : hex('#23509C');
+  const pale = (h) => hex(h), R = (face, letter, m) => ({ face, letter, m });
+  if (fam === 'today') return {
+    root: R(tonic, hex(night ? '#FFFBF5' : '#FBF7EF'), [.35, 0, .95, .14]), colour: R(blue, hex('#FBF7EF'), [.3, 0, 1.05, .11]),
+    tone: night ? R(hex('#EEEAE1'), hex('#141311'), [.42, .046, 0, 0]) : R(hex('#1C1A18'), hex('#E9E1CF'), [.4, .045, 0, 0]),
+    ghost: R(M.ghostFace, M.ghostLetter, [.8, .022, 0, 0]),
+  };
+  if (fam === 'board') return {
+    root: R(tonic.map((v, i) => v * .92 + .012), pale('#E3DAC6'), [.75, .03, 0, 0]), colour: R(blue.map(v => v * .92 + .012), pale('#E3DAC6'), [.75, .03, 0, 0]),
+    tone: night ? R(pale('#E7E1D3'), pale('#2A2622'), [.75, .03, 0, 0]) : R(pale('#2B2927'), pale('#E3DAC6'), [.75, .03, 0, 0]),
+    ghost: night ? R(pale('#37332E'), pale('#CFC7B6'), [.85, .025, 0, 0]) : R(pale('#DAD4C7'), pale('#6A655C'), [.85, .025, 0, 0]),
+  };
+  if (fam === 'inlay') return {
+    root: R(tonic.map(v => v * .9), pale('#EADFC8'), [.35, .045, 0, 0]), colour: R(blue.map(v => v * .9), pale('#EADFC8'), [.35, .045, 0, 0]),
+    tone: night ? R(pale('#EEE6D4'), pale('#1E1B18'), [.36, .046, 0, 0]) : R(pale('#1B1917'), pale('#EADFC8'), [.35, .045, 0, 0]),
+    ghost: night ? R(pale('#3A342E'), pale('#D2C9B8'), [.45, .04, 0, 0]) : R(pale('#E4DCCB'), pale('#5A554D'), [.45, .04, 0, 0]),
+  };
+  if (fam === 'ceramic') return {
+    root: R(tonic.map(v => Math.pow(v, 1.08)), pale('#F2EDE2'), [.55, 0, 1, .08]), colour: R(blue.map(v => Math.pow(v, 1.08)), pale('#F2EDE2'), [.55, 0, 1, .08]),
+    tone: night ? R(pale('#EFEBE2'), pale('#1A1D26'), [.55, 0, 1, .08]) : R(pale('#171514'), pale('#F2EDE2'), [.55, 0, 1, .08]),
+    ghost: night ? R(pale('#37322D'), pale('#CFC7B6'), [.9, .02, 0, 0]) : R(pale('#DDD6C9'), pale('#6B655C'), [.9, .02, 0, 0]),
+  };
+  return { // enamel and frosted glass
+    root: R(tonic.map(v => Math.min(1, v * 1.1)), pale('#F4EEE0'), [.3, 0, 1, .06]), colour: R(blue.map(v => Math.min(1, v * 1.1)), pale('#F4EEE0'), [.3, 0, 1, .06]),
+    tone: night ? R(pale('#ECE8DF'), pale('#171514'), [.3, 0, 1, .06]) : R(pale('#121110'), pale('#F4EEE0'), [.3, 0, 1, .06]),
+    ghost: night ? R(pale('#3A3835'), pale('#CFC9BC'), [.5, .04, 0, 0]) : R(pale('#DCDDD6'), pale('#5E5A54'), [.5, .04, 0, 0]),
+  };
+}
+function profile(D, fam, variant) {
+  const C = D.common;
+  if (fam === 'today') return { fam: 4, t: C.projection.productionThickness, a: .03, chipT: C.projection.productionThickness * .30 };
+  const f = D.families[fam], kept = variant || f.stage2.kept, v = (f.variants || []).find(x => x.id === kept), b = { ...f.body, ...(v ? v.body : {}) };
+  if (fam === 'board') return { fam: 0, t: b.thickness, a: b.shoulderRadius, chipT: f.chip.thickness };
+  if (fam === 'inlay') return { fam: 1, t: b.thickness, a: b.chamfer, chipT: f.chip.thickness };
+  if (fam === 'ceramic') return { fam: 2, t: b.foot.recess + 2 * b.lipRadius, a: b.lipRadius, b: b.crown, c: b.foot.inset, d: b.foot.width, e: b.foot.recess, chipT: f.chip.thickness };
+  return { fam: 3, t: b.thickness, a: b.bezelWidth, b: b.dome, e: b.seatHeight, f: f.layers[1].thickness, chipT: f.chip.thickness };
+}
+
+// ---- one render ----
+function render(S) {
+  // S: { w, h (CSS px), dpr, org:[x,y], markers:[{x,y,shape,kind,rings,label,role,lift,sound,il}], P, mats, night, paper:{tex,w,h}|null, flatCol, ring, lamp, ss, mode }
+  const pw = Math.round(S.w * S.dpr), ph = Math.round(S.h * S.dpr);
+  if (gc.width < pw || gc.height < ph) { gc.width = Math.max(gc.width, pw); gc.height = Math.max(gc.height, ph); }
+  gl.viewport(0, 0, pw, ph);
+  gl.uniform2f(U.res, pw, ph); gl.uniform1f(U.dpr, S.dpr); gl.uniform2f(U.org, S.org[0], S.org[1]);
+  const n = Math.min(NM, S.markers.length), m0 = new Float32Array(NM * 4), m1 = new Float32Array(NM * 4), face = new Float32Array(NM * 3), let_ = new Float32Array(NM * 3), mat = new Float32Array(NM * 4), il = new Float32Array(NM * 3);
+  S.markers.slice(0, n).forEach((k, i) => { const r = S.mats[k.role];
+    m0.set([k.x, k.y, k.lift || 0, k.label ? LABELS.indexOf(k.label) : -1], i * 4); m1.set([k.shape, k.role === 'ghost' ? 1 : 0, k.rings || 0, k.sound || 0], i * 4);
+    face.set(r.face, i * 3); let_.set(r.letter, i * 3); mat.set(r.m, i * 4); il.set(k.il, i * 3); });
+  gl.uniform1i(U.n, n); gl.uniform4fv(U['m0[0]'], m0); gl.uniform4fv(U['m1[0]'], m1); gl.uniform3fv(U['face[0]'], face); gl.uniform3fv(U['let[0]'], let_); gl.uniform4fv(U['mat[0]'], mat); gl.uniform3fv(U['il[0]'], il);
+  const P = S.P; gl.uniform1i(U.fam, P.fam); gl.uniform1i(U.ss, S.ss || 3); gl.uniform1i(U.flat, S.paper ? 0 : 1); gl.uniform1i(U.mode, S.mode || 0);
+  gl.uniform1f(U.W, S.W); gl.uniform1f(U.lod, Math.max(0, Math.log2(256 / (S.W * S.dpr * (S.ss || 3))))); for (const k of 'tabcdef') gl.uniform1f(U[k], P[k] || 0); gl.uniform1f(U.chipT, P.chipT); gl.uniform1f(U.night, S.night ? 1 : 0);
+  gl.uniform2f(U.shear, S.shear[0], S.shear[1]); gl.uniform2fv(U.rg, S.rg); gl.uniform2fv(U.rg2, S.rg2); gl.uniform2f(U.plate, S.paper ? S.paper.w : 1, S.paper ? S.paper.h : 1);
+  gl.uniform3f(U.Ld, -.48, .67, -.56); gl.uniform3fv(U.ring, S.ring); gl.uniform3fv(U.core, hex('#CFC8B8')); gl.uniform3fv(U.lip, hex('#E9E4DA')); gl.uniform3fv(U.flatCol, S.flatCol || [1, 1, 1]); gl.uniform3fv(U.brass, BRASS); gl.uniform3f(U.bulb, 1, .80, .52);
+  gl.uniform4fv(U.lamp, S.lamp || [0, 0, 150, 70]);
+  gl.activeTexture(gl.TEXTURE0); if (S.paper) gl.bindTexture(gl.TEXTURE_2D, S.paper.tex); gl.uniform1i(U.paper, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, labTex); gl.uniform1i(U.lab, 1);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const px = new Uint8Array(pw * ph * 4); gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const im = new ImageData(pw, ph); for (let y = 0; y < ph; y++) im.data.set(px.subarray((ph - 1 - y) * pw * 4, (ph - y) * pw * 4), y * pw * 4);
+  return im;
+}
+const grey = im => { const o = new ImageData(im.width, im.height); for (let i = 0; i < im.data.length; i += 4) { const v = Math.round(.2126 * im.data[i] + .7152 * im.data[i + 1] + .0722 * im.data[i + 2]); o.data[i] = o.data[i + 1] = o.data[i + 2] = v; o.data[i + 3] = 255; } return o; };
+function canvasOf(id, w, h, bg) { const c = document.createElement('canvas'); c.id = id; c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, w, h); } out.append(c); return [c, x]; }
+const done = c => { c.dataset.png = c.toDataURL('image/png'); };
+function put(ctx, im, x, y, zoom = 1) { if (zoom === 1) return ctx.putImageData(im, x, y); const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; t.getContext('2d').putImageData(im, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(t, x, y, im.width * zoom, im.height * zoom); }
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const SHAPE = { square: 0, diamond: 1, circle: 2, hexagon: 3 };
+const SETS = [['today', null, 'Today’s materials, drawn by this specimen'], ['board', null, 'Bookbinder’s board'], ['inlay', null, 'Inlaid keys'], ['ceramic', null, 'Glazed ceramic'], ['enamel', 'a', 'Enamel and glass, dome'], ['enamel', 'b', 'Enamel and glass, flat lens'], ['enamel', 'c', 'Enamel and glass, narrow bezel']];
+const setId = ([f, v]) => f + (v && v !== 'a' ? '-' + v : '');
+
+async function main() {
+  setup(); if (results.errors.length) return;
+  const D = await (await fetch('families.json')).json(), C = D.common;
+  const CT = await (await fetch('../../render/truth/controls-dec12/matched/controls.json')).json();
+  await document.fonts.load('620 40px "Instrument Sans"'); await document.fonts.load('40px "Folio Accidentals"', '♯♭');
+  buildLabels(C);
+  const q = new URLSearchParams(location.search), only = q.get('only'), SS = +(q.get('ss') || 3);
+  results.build = CT.build; results.sets = {}; results.plates = {};
+  const themes = {};
+  for (const theme of ['light', 'dark']) {
+    const cs = CT.cases.find(c => c.mode === 'write' && c.control.name === `write-${theme}.png`), night = theme === 'dark';
+    const base = '../../render/truth/controls-dec12/matched/', paperI = await img(base + cs.paper.name), ctlI = await img(base + cs.control.name);
+    const paperD = pixels(paperI), ctlD = pixels(ctlI), dpr = cs.dpr, W = 20, u = cs.restored.u_unit[0];
+    const shear = C.projection.wallShearCssPxPerUnit.map(v => v * u);
+    // the plate's own light: the sheet beside each marker by day; the bone faces of today's tones by night
+    const at = (id, x, y) => pxLin(id, x * dpr, y * dpr);
+    const face = (k) => { const a = at(ctlD, k.x, k.y - .34 * W), b = at(ctlD, k.x, k.y + .34 * W); return a.map((v, i) => (v + b[i]) / 2); };
+    const sheetNear = (k) => { const pts = [[-13, -11], [13, -11], [-13, 11], [13, 11], [-14, -6], [14, 6]].map(([dx, dy]) => at(paperD, Math.min(cs.clip.width - 2, Math.max(1, k.x + dx)), Math.min(cs.clip.height - 2, Math.max(1, k.y + dy)))); pts.sort((a, b) => lumOf(b) - lumOf(a)); return night ? pts[4] : pts[1]; };
+    const role = k => /k-ghost/.test(k.classes) ? 'ghost' : /k-tonic|s-dia/.test(k.classes) ? 'root' : 'tone';
+    const marks = cs.markers.map(k => ({ id: k.id, x: k.x, y: k.y, label: k.label, role: role(k), shape: /s-dia/.test(k.classes) ? SHAPE.diamond : SHAPE.circle, rings: /r-octave/.test(k.classes) ? 1 : 0 }));
+    const SHEET_A = .82, tones = marks.filter(k => k.role === 'tone'), bone = hex('#EEEAE1');
+    const toneE = tones.map(k => ({ k, E: face(k).map((v, i) => v / bone[i]) }));
+    for (const k of marks) {
+      if (!night) k.il = sheetNear(k).map(v => v / SHEET_A);
+      else { let w = 0, e = [0, 0, 0]; for (const t of toneE) { const d2 = (t.k.x - k.x) ** 2 + (t.k.y - k.y) ** 2 + 400, ww = 1 / d2; w += ww; t.E.forEach((v, i) => e[i] += v * ww); } k.il = e.map(v => v / w); }
+    }
+    const ghosts = marks.filter(k => k.role === 'ghost'), mean = a => a[0].map((_, i) => a.reduce((s, v) => s + v[i], 0) / a.length);
+    const ilMean = mean(marks.map(k => k.il));
+    // today's ghost wafer, measured: its face, and the darkest (day) or lightest (night) pixel of its letter
+    const gFace = mean(ghosts.map(k => face(k).map((v, i) => v / k.il[i])));
+    const gLet = mean(ghosts.map(k => { let best = null; for (let dy = -3.5; dy <= 3.5; dy += .5) for (let dx = -3; dx <= 3; dx += .5) { const c = at(ctlD, k.x + dx, k.y + dy); if (!best || (night ? lumOf(c) > lumOf(best) : lumOf(c) < lumOf(best))) best = c; } return best.map((v, i) => v / k.il[i]); }));
+    // printed ring ink, measured to the left of a ringed tone
+    const rk = marks.find(k => k.rings && k.role === 'tone'), bil = (x, y) => { const fx = x * dpr - .5, fy = y * dpr - .5, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, g = (a, b) => pxLin(ctlD, a, b); const p = [g(x0, y0), g(x0 + 1, y0), g(x0, y0 + 1), g(x0 + 1, y0 + 1)]; return p[0].map((_, i) => (p[0][i] * (1 - tx) + p[1][i] * tx) * (1 - ty) + (p[2][i] * (1 - tx) + p[3][i] * tx) * ty); };
+    const prof = []; for (let r = 10.75; r <= 17; r += .125) prof.push({ r, c: bil(rk.x - r * .7071, rk.y - r * .7071), l: 0 }); /* up and to the left: clear of strings, frets and shadows */ prof.forEach(p => p.l = lumOf(p.c));
+    const sheetL = prof[prof.length - 1].l, peak = prof.reduce((a, b) => Math.abs(b.l - sheetL) > Math.abs(a.l - sheetL) ? b : a), inRing = prof.filter(p => Math.abs(p.l - sheetL) > .5 * Math.abs(peak.l - sheetL) && Math.abs(p.r - peak.r) < 1.6);
+    const ring = peak.c, rgSeen = [((inRing[0].r + inRing[inRing.length - 1].r) / 2 - 10) / W, (inRing[inRing.length - 1].r - inRing[0].r + .125) / W];
+    // Jam's rings as the app writes them (03-neck-board.js mkRing, 03-fw-markers.css, 01-fonts.css), in W: 26 board units
+    const scR = Math.min(1, 13 / 13.5), rg = [3.5 * scR / 26, 2.2 / 26 / 2], rg2 = [3 * scR / 26, 1.7 / 26 / 2];
+    const lampCss = [CT.pageLight.night.center[0] * cs.viewport.width - cs.clip.x, CT.pageLight.night.center[1] * cs.viewport.height - cs.clip.y, CT.pageLight.night.lampZ, 70];
+    const sheetCol = mean(marks.map(k => sheetNear(k)));
+    themes[theme] = { cs, night, dpr, W, shear, marks, ring, rg, rg2, lamp: lampCss, paper: { tex: texOf(paperI), w: cs.clip.width, h: cs.clip.height }, paperI, ctlI, ctlD, ilMean, sheetCol, M: { ghostFace: gFace, ghostLetter: gLet }, face };
+    results.plates[theme] = { control: cs.control.name, paper: cs.paper.name, dpr, stringSpacing: cs.spacing, face: W, shearCssPxPerPxHeight: shear.map(v => +v.toFixed(4)), lampCss: night ? lampCss.map(v => +v.toFixed(1)) : null,
+      illuminantMean: ilMean.map(v => +v.toFixed(3)), ringInk: ring.map(srgb), ring: { nextOffsetW: +rg[0].toFixed(4), nextWidthW: +(rg[1] * 2).toFixed(4), sameOffsetsW: [+rg2[0].toFixed(4), +(2 * rg2[0]).toFixed(4)], sameWidthW: +(rg2[1] * 2).toFixed(4), seenOnPlate: { offsetW: +rgSeen[0].toFixed(3), halfMaxWidthW: +rgSeen[1].toFixed(3) } }, todayGhostFace: gFace.map(srgb), todayGhostLetter: gLet.map(srgb) };
+  }
+  const scene = (T, fam, variant, markers, extra = {}) => ({ w: T.cs.clip.width, h: T.cs.clip.height, dpr: T.dpr, org: [0, 0], W: T.W, markers, P: profile(D, fam, variant), mats: materials(fam, T.night, T.M), night: T.night, paper: T.paper, ring: T.ring, rg: T.rg, rg2: T.rg2, lamp: T.lamp, shear: T.shear, ss: SS, ...extra });
+  const tile = (T, fam, variant, mk, size, extra = {}) => { const k = { x: size / 2, y: size / 2, il: T.ilMean, ...mk }; const lamp = [T.lamp[0] - T.cs.clip.width / 2 + size / 2, T.lamp[1] - T.cs.clip.height / 2 + size / 2, T.lamp[2], T.lamp[3]]; return render(scene(T, fam, variant, [k], { w: size, h: size, paper: null, flatCol: T.sheetCol, lamp, ...extra })); };
+
+  // ---- 1 · the ring check: same note, same shape, zero, one and two printed rings, in greyscale ----
+  if (!only || only === 'rings') {
+    const TS = 36, Z = 4, cols = ['today', 'board', 'inlay', 'ceramic', 'enamel', 'enamel-c'], rows = [['circle', 'tone', 'A'], ['square', 'root', 'C']];
+    results.rings = {};
+    for (const theme of ['light', 'dark']) {
+      const T = themes[theme], tp = TS * T.dpr;
+      const [cv, ctx] = canvasOf(`rings-${theme}`, 150 + cols.length * (3 * tp * Z / 2 + 26), 70 + rows.length * (tp * Z / 2 + tp + 46), T.night ? '#1B1A18' : '#FBFAF7');
+      ctx.fillStyle = T.night ? '#E8E2D4' : '#2B2825'; ctx.font = '700 17px "Segoe UI", sans-serif'; ctx.fillText(`Rule 3 · rings, ${T.night ? 'night' : 'day'}, greyscale. Each trio: no ring, one printed ring (“next”), two printed rings (“same pitch”).`, 14, 26);
+      ctx.font = '12px "Segoe UI", sans-serif'; ctx.fillText('Upper row of each pair is twice the phone’s size; lower row is the phone’s own pixels for a 20 px marker.', 14, 46);
+      results.rings[theme] = {};
+      rows.forEach(([shape, role, label], r) => cols.forEach((id, c) => {
+        const [fam, variant] = id.split('-'), x0 = 150 + c * (3 * tp * Z / 2 + 26), y0 = 70 + r * (tp * Z / 2 + tp + 46);
+        if (r === 0) { ctx.font = '700 13px "Segoe UI", sans-serif'; ctx.fillText(SETS.find(s => setId(s) === id)[2], x0, y0 - 6); }
+        if (c === 0) { ctx.font = '13px "Segoe UI", sans-serif'; ctx.fillText(shape === 'circle' ? 'Tone circle' : 'Home square', 14, y0 + 40); }
+        const profs = [];
+        for (let rg = 0; rg < 3; rg++) {
+          const im = grey(tile(T, fam, variant, { shape: SHAPE[shape], role, label, rings: rg }, TS));
+          put(ctx, im, x0 + rg * (tp * Z / 2 + 4), y0, Z / 2); put(ctx, im, x0 + rg * (tp * Z / 2 + 4), y0 + tp * Z / 2 + 6, 1);
+          profs.push(radial(im, T.dpr, T.W, shape));
+        }
+        results.rings[theme][`${id}.${shape}`] = profs.map(p => p.map(v => +v.toFixed(1)));
+      }));
+      done(cv);
+    }
+    // a bezel that reads as a ring makes n printed rings look like today's n + 1
+    results.ringVerdict = {};
+    for (const theme of ['light', 'dark']) for (const shape of ['circle', 'square']) { const ref = results.rings[theme][`today.${shape}`];
+      for (const id of ['board', 'inlay', 'ceramic', 'enamel', 'enamel-c']) { const p = results.rings[theme][`${id}.${shape}`], dist = (a, b) => { const na = norm(a), nb = norm(b); return na.reduce((s, v, i) => s + Math.abs(v - nb[i]), 0) / na.length; };
+        const row = [0, 1].map(n => ({ rings: n, toSame: +dist(p[n], ref[n]).toFixed(3), toOneMore: +dist(p[n], ref[n + 1]).toFixed(3) }));
+        results.ringVerdict[`${theme}.${id}.${shape}`] = { row, bands: p.map(bands), rim: rim(p[0]), confusable: row.some(x => x.toOneMore < x.toSame) }; }
+      results.ringVerdict[`${theme}.today.${shape}`] = { bands: ref.map(bands), rim: rim(ref[0]) }; }
+  }
+
+  // ---- 2 · every set on the Write sheet ----
+  if (!only || only === 'plates') {
+    for (const theme of ['light', 'dark']) { const T = themes[theme];
+      { const [cv, ctx] = canvasOf(`plate-production-${theme}`, T.ctlI.width, T.ctlI.height); ctx.drawImage(T.ctlI, 0, 0); done(cv); (T.plates ||= {}).production = T.ctlD; }
+      for (const s of SETS) { const [fam, variant] = s, id = setId(s);
+        const mk = T.marks.map(k => ({ ...k }));
+        const im = render(scene(T, fam, variant, mk)); const [cv, ctx] = canvasOf(`plate-${id}-${theme}`, im.width, im.height); ctx.putImageData(im, 0, 0); done(cv); (T.plates ||= {})[id] = im;
+        // how much of each printed ring stays in view (the C diamond sits on the ring round G)
+        const all = render(scene(T, fam, variant, mk, { mode: 1, ss: 2 })), alone = mk.filter(k => k.rings).map(k => { const a = render(scene(T, fam, variant, [k], { mode: 1, ss: 2 })); let s0 = 0, s1 = 0; const R = 16 * T.dpr, cx = k.x * T.dpr, cy = k.y * T.dpr;
+          for (let y = Math.max(0, Math.round(cy - R)); y < Math.min(a.height, cy + R); y++) for (let x = Math.max(0, Math.round(cx - R)); x < Math.min(a.width, cx + R); x++) { const i = (y * a.width + x) * 4; s0 += a.data[i]; s1 += Math.min(a.data[i], all.data[i]); } return { id: k.id, label: k.label, seen: +(s1 / s0).toFixed(3) }; });
+        (results.sets[id] ||= { name: s[2] })[theme] = { ringsSeen: alone, faces: T.marks.filter((k, i) => i < 16).map(k => ({ id: k.id, role: k.role, rgb: sampleFace(im, k, T) })) };
+      }
+      // how far each set stands from today's materials in the same drawing, over the pixels within 14 CSS px of a marker (0 to 255)
+      const PW = T.plates.today.width, PH = T.plates.today.height, near = new Uint8Array(PW * PH);
+      for (const k of T.marks) for (let y = Math.max(0, Math.round((k.y - 14) * T.dpr)); y < Math.min(PH, (k.y + 14) * T.dpr); y++) for (let x = Math.max(0, Math.round((k.x - 14) * T.dpr)); x < Math.min(PW, (k.x + 14) * T.dpr); x++) near[y * PW + x] = 1;
+      const apart = (a, b) => { let sum = 0, n = 0; for (let i = 0; i < near.length; i++) if (near[i]) { n++; sum += (Math.abs(a.data[i * 4] - b.data[i * 4]) + Math.abs(a.data[i * 4 + 1] - b.data[i * 4 + 1]) + Math.abs(a.data[i * 4 + 2] - b.data[i * 4 + 2])) / 3; } return +(sum / n).toFixed(2); };
+      for (const s of SETS) results.sets[setId(s)][theme].fromToday = apart(T.plates[setId(s)], T.plates.today);
+      results.sets.today[theme].fromProduction = apart(T.plates.today, T.plates.production); results.sets.enamel[theme].domeFromFlat = apart(T.plates.enamel, T.plates['enamel-b']);
+      // today's set as the app draws it, for calibration against this specimen's drawing of the same materials
+      const prod = T.marks.map(k => ({ id: k.id, role: k.role, rgb: T.face(k).map(srgb) })), mine = results.sets.today[theme].faces;
+      results.sets.today[theme].calibration = { meanAbsRgb: +(prod.reduce((s, p, i) => s + p.rgb.reduce((t, v, j) => t + Math.abs(v - mine[i].rgb[j]), 0) / 3, 0) / prod.length).toFixed(1), production: prod };
+    }
+  }
+
+  if (!only) {
+    const REVIEW = ['production', 'today', 'board', 'inlay', 'ceramic', 'enamel'], SEED = { light: 20261212, dark: 20261213 }; results.review = { seed: SEED, order: {} };
+    for (const theme of ['light', 'dark']) { const T = themes[theme], rnd = rng(SEED[theme]), order = REVIEW.slice(); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      results.review.order[theme] = order; const pw = T.plates.today.width, ph = T.plates.today.height, [cv, ctx] = canvasOf(`review-a-${theme}`, 2 * pw + 60, 3 * (ph + 44) + 20, T.night ? '#141312' : '#FBFAF7');
+      order.forEach((id, i) => { const x = 20 + (i % 2) * (pw + 20), y = 10 + Math.floor(i / 2) * (ph + 44); ctx.fillStyle = T.night ? '#E8E2D4' : '#2B2825'; ctx.font = '700 22px "Segoe UI", sans-serif'; ctx.fillText(String.fromCharCode(65 + i + (T.night ? 6 : 0)), x, y + 26); ctx.putImageData(T.plates[id], x, y + 34); });
+      done(cv); }
+  }
+
+  // ---- 3 · the letter: C sharp, D flat and a degree, at rest and 180 ms into a note ----
+  if (!only || only === 'letters') {
+    const TS = 40, Z = 2, ids = SETS.map(setId).filter(i => i !== 'enamel-b'), cells = [['tone', 'circle', 'C♯'], ['tone', 'circle', 'D♭'], ['tone', 'circle', '♭3'], ['root', 'diamond', 'C'], ['root', 'square', 'F♯'], ['colour', 'hexagon', 'B♭']];
+    results.letters = {};
+    for (const theme of ['light', 'dark']) { const T = themes[theme], tp = TS * T.dpr, lift = C.sounding.liftAt180ms * T.W;
+      const [cv, ctx] = canvasOf(`letters-${theme}`, 200 + cells.length * 2 * (tp * Z / 2 + 4) + 30, 60 + ids.length * (tp * Z / 2 + 26), T.night ? '#1B1A18' : '#FBFAF7');
+      ctx.fillStyle = T.night ? '#E8E2D4' : '#2B2825'; ctx.font = '700 17px "Segoe UI", sans-serif'; ctx.fillText(`Rules 2 and 4 · the letter, ${T.night ? 'night' : 'day'}. Left block at rest; right block 180 ms into a note (lifted ${C.sounding.liftAt180ms} W over the bulb).`, 14, 26);
+      results.letters[theme] = {};
+      ids.forEach((id, r) => { const [fam, variant] = id.split('-'), y0 = 60 + r * (tp * Z / 2 + 26);
+        ctx.font = '13px "Segoe UI", sans-serif'; ctx.fillStyle = T.night ? '#E8E2D4' : '#2B2825'; ctx.fillText(SETS.find(s => setId(s) === id)[2], 14, y0 + 44);
+        results.letters[theme][id] = {};
+        [0, 1].forEach(snd => cells.forEach(([role, shape, label], c) => {
+          const im = tile(T, fam, variant, { shape: SHAPE[shape], role, label, lift: snd ? lift : 0, sound: snd }, TS);
+          put(ctx, im, 200 + (snd * cells.length + c) * (tp * Z / 2 + 4) + snd * 30, y0, Z / 2);
+          (results.letters[theme][id][label + ' ' + role] ||= {})[snd ? 'sounding' : 'rest'] = letterStats(im, T, label);
+        }));
+      });
+      done(cv);
+    }
+  }
+  function sampleFace(im, k, T) { const s = (dy) => { const i = (Math.round((k.y + dy) * T.dpr) * im.width + Math.round(k.x * T.dpr)) * 4; return [im.data[i], im.data[i + 1], im.data[i + 2]]; }; const a = s(-.34 * T.W), b = s(.34 * T.W); return a.map((v, i) => Math.round((v + b[i]) / 2)); }
+}
+// mean grey level against distance from the footprint's edge, in steps of a quarter CSS px from -0.25 W to +0.42 W
+function sdfJs(x, y, shape) { const M = .5; if (shape === 'circle') return Math.hypot(x, y) - M; const b = .9 * M, r = .17 * M, qx = Math.abs(x) - b + r, qy = Math.abs(y) - b + r; return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r; }
+function radial(im, dpr, W, shape) { const n = Math.round((.42 + .25) * W * 4), sum = new Float64Array(n), cnt = new Float64Array(n), c = im.width / 2;
+  for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) { const lx = (x + .5 - c) / dpr / W, ly = (y + .5 - c) / dpr / W; if (lx > .1 && ly > .1) continue; /* leave out the wall and shadow side */ const d = sdfJs(lx, ly, shape), b = Math.floor((d + .25) * W * 4); if (b >= 0 && b < n) { sum[b] += im.data[(y * im.width + x) * 4]; cnt[b]++; } }
+  return Array.from(sum, (s, i) => cnt[i] ? s / cnt[i] : 0); }
+const norm = p => { const s = p.slice(Math.round(.13 * 20 * 4)), lo = Math.min(...s), hi = Math.max(...s); return s.map(v => (v - lo) / Math.max(1, hi - lo)); };
+// count the bands outside the face: runs at least 0.75 CSS px wide that differ from the sheet by 22 grey levels or more, starting 1 CSS px outside the edge
+function bands(p) { const start = Math.round((.25 + .05) * 20 * 4), sheet = p.slice(-6).reduce((a, b) => a + b, 0) / 6; let n = 0, run = 0; for (let i = start; i < p.length; i++) { if (Math.abs(p[i] - sheet) >= 22) run++; else { if (run >= 3) n++; run = 0; } } if (run >= 3) n++; return n; }
+// a rim: a run at least 0.75 CSS px wide, inside the edge, that differs by 22 grey levels or more from both the face and the sheet
+function rim(p) { const face = p.slice(4, 10).reduce((a, b) => a + b, 0) / 6, sheet = p.slice(-6).reduce((a, b) => a + b, 0) / 6; let run = 0, best = 0; for (let i = 10; i <= 20; i++) { if (Math.abs(p[i] - face) >= 22 && Math.abs(p[i] - sheet) >= 22) { run++; best = Math.max(best, run); } else run = 0; } return { widthCssPx: best / 4, reads: best >= 3 }; }
+function letterStats(im, T, label) { const c = im.width / 2, W = T.W * T.dpr, n = [...label].length, hw = (n === 1 ? .2 : .3) * W, hh = .2 * W; const L = [];
+  for (let y = Math.round(c - hh); y < c + hh; y++) for (let x = Math.round(c - hw); x < c + hw; x++) { const i = (y * im.width + x) * 4; L.push(.2126 * lin(im.data[i]) + .7152 * lin(im.data[i + 1]) + .0722 * lin(im.data[i + 2])); }
+  L.sort((a, b) => a - b); const lo = L[Math.floor(L.length * .04)], hi = L[Math.floor(L.length * .96)]; return { contrast: +((hi + .05) / (lo + .05)).toFixed(2) }; }
+main().catch(e => results.errors.push(String(e && e.stack || e))).finally(() => { document.getElementById('results').textContent = JSON.stringify(results); document.title = 'done';
+  // the runner (finish.mjs) collects the sheets from this post
+  if (location.protocol !== 'file:') fetch('/__done', { method: 'POST', body: JSON.stringify({ results, sheets: Object.fromEntries([...document.querySelectorAll('canvas[data-png]')].map(c => [c.id, c.dataset.png])) }) }); });
+</script>

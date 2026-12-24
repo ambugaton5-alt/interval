@@ -1,0 +1,98 @@
+ok   E01#0 C up to E -> 3/4st  | …, and a quality, measured in semitones. C up to E is a major third: three letters (C, D, E), four semitones
+ok   E01#3 C4 to E4 -> 3/4st  | …Hear C4 to E4 · major third
+FLAG E01#3 C4 to E♭4 -> 3/3st 1 fret but 3 | …s to move to darken the pair. Then hear C4 to E♭4 · minor third: one fret
+ok   E01#5 C–D -> 2/2st  | … letter names, and you count both ends. C–D is a second
+ok   E01#5 C–E -> 3/4st  | …d you count both ends. C–D is a second. C–E is a third (C, D, E)
+ok   E01#5 C–F -> 4/5st  | … is a second. C–E is a third (C, D, E). C–F is a fourth
+ok   E01#5 C–E♭ -> 3/3st  | … Sharps and flats don’t add letters, so C–E♭ is still a third
+ok   E01#6 C–E -> 3/4st  | …s which size of that number you’ve got. C–E spans four semitones: a major third
+ok   E01#6 C–E♭ -> 3/3st  | …–E spans four semitones: a major third. C–E♭ spans three: a minor third
+ok   E01#14 C4–F4 -> 4/5st  | …ter the other, then together. Listen to C4–F4 · perfect fourth and C4–G4 · perfect fifth: open, stable, unfussy
+ok   E01#14 C4–G4 -> 5/7st  | …r. Listen to C4–F4 · perfect fourth and C4–G4 · perfect fifth: open, stable, unfussy
+ok   E01#14 C4–F♯4 -> 4/6st  | …fect fifth: open, stable, unfussy. Then C4–F♯4 · tritone, squeezed between them, which sounds anything but
+ok   E01#14 C4–C5 -> 8/12st  | …hem, which sounds anything but. Finally C4–C5 · octave: two notes so alike they share a name
+ok   E01#19 C–F♯ -> 4/6st  | …x semitones appears twice in the table. C–F♯ is a fourth, because C, D, E, F is four letters
+ok   E01#19 C–G♭ -> 5/6st  | …th, because C, D, E, F is four letters. C–G♭ is a fifth, because the count reaches G
+ok   E01#28 G4–B4 -> 3/4st  | …Original · G4–B4–A4–G4 goes up four semitones, down two, down two
+FLAG E01#28 A4–G4 -> 2/2st 4 semitones but 2 | …Original · G4–B4–A4–G4 goes up four semitones, down two, down two
+FLAG E01#40 C4–D5 -> 9/14st number third but letters give 9; 4 semitones but 14 | …second, 2 semitones | Major ninth, 14 | C4–D5 // Major third, 4 semitones | Major tenth, 16 | C4–E5 // Perfect fift
+FLAG E01#40 C4–E5 -> 10/16st number fifth but letters give 10; 7 semitones but 16 | … third, 4 semitones | Major tenth, 16 | C4–E5 // Perfect fifth, 7 semitones | Perfect twelfth, 19 | C4–G5
+ok   E01#47 C4–E4 -> 3/4st  | …C4–E4 is a major third whether it’s part of C major, A minor or something s
+ok   E02#49 D to F -> 3/3st  | …rd on D minor? Stack from D: D – F – A. D to F is a minor third, D to A a perfect fifth
+ok   E02#49 D to A -> 5/7st  | … D: D – F – A. D to F is a minor third, D to A a perfect fifth
+FLAG E03#12 C–E -> 3/4st minor third but 4 semitones | … | major third, perfect fifth | 0–4–7 | C–E–G | C // Minor | minor third, perfect fifth | 0–3–7 | C–E♭–G | Cm // 
+ok   E03#12 C–E♭ -> 3/3st  | … | minor third, perfect fifth | 0–3–7 | C–E♭–G | Cm // Diminished | minor third, diminished fifth | 0–3–6 | C–E♭–G
+FLAG E03#28 G2–D3 -> 5/7st 6 fret but 7 | …ed. G5 is G and D. A common grip sounds G2–D3–G3: string 6 fret 3, string 5 fret 5, string 4 fret 5
+FLAG E03#45 G–B -> 3/4st number seventh but letters give 3 | …| On C | Symbols :: Major seventh | C–E–G–B | Cmaj7, CΔ7 // Dominant seventh | C–E–G–B♭ | C7 // Minor seventh | C
+FLAG E03#45 C–E -> 3/4st number seventh but letters give 3 | …–G–B | Cmaj7, CΔ7 // Dominant seventh | C–E–G–B♭ | C7 // Minor seventh | C–E♭–G–B♭ | Cm7, C−7 // Minor major seve
+FLAG E03#45 G–B♭ -> 3/3st number seventh but letters give 3 | … | Cmaj7, CΔ7 // Dominant seventh | C–E–G–B♭ | C7 // Minor seventh | C–E♭–G–B♭ | Cm7, C−7 // Minor major seventh |
+FLAG E03#45 G–B♭ -> 3/3st number seventh but letters give 3; major seventh but 3 semitones | …| C–E–G–B♭ | C7 // Minor seventh | C–E♭–G–B♭ | Cm7, C−7 // Minor major seventh | C–E♭–G–B | Cm(maj7) // Half-dimin
+FLAG E03#53 C–D -> 2/2st number third but letters give 2 | …ymbol | Notes | What it does :: Csus2 | C–D–G | replaces the third with the second // Csus4, Csus | C–F–G | repla
+FLAG E03#53 C–F -> 4/5st number third but letters give 4 | … third with the second // Csus4, Csus | C–F–G | replaces the third with the fourth // Cadd9 | C–E–G–D | keeps the
+ok   E03#53 C–E -> 3/4st  | …es the third with the fourth // Cadd9 | C–E–G–D | keeps the third, adds D, no seventh implied // C6 | C–E–G–A | a
+FLAG E03#53 G–D -> 5/7st number third but letters give 5 | …he third with the fourth // Cadd9 | C–E–G–D | keeps the third, adds D, no seventh implied // C6 | C–E–G–A | adds 
+FLAG E03#53 C–E -> 3/4st number sixth but letters give 3 | …ird, adds D, no seventh implied // C6 | C–E–G–A | adds a sixth, no seventh implied // C9 | C–E–G–B♭–D | dominant 
+FLAG E03#53 G–A -> 2/2st number sixth but letters give 2 | … adds D, no seventh implied // C6 | C–E–G–A | adds a sixth, no seventh implied // C9 | C–E–G–B♭–D | dominant seve
+FLAG E03#53 C–E -> 3/4st number seventh but letters give 3 | …dds a sixth, no seventh implied // C9 | C–E–G–B♭–D | dominant seventh plus a ninth // Cmaj9 | C–E–G–B–D | major s
+FLAG E03#53 G–B♭ -> 3/3st number seventh but letters give 3 | …a sixth, no seventh implied // C9 | C–E–G–B♭–D | dominant seventh plus a ninth // Cmaj9 | C–E–G–B–D | major sevent
+FLAG E03#53 C–E -> 3/4st number seventh but letters give 3; major seventh but 4 semitones | …ominant seventh plus a ninth // Cmaj9 | C–E–G–B–D | major seventh plus a ninth
+FLAG E03#53 G–B -> 3/4st number seventh but letters give 3; major seventh but 4 semitones | …ant seventh plus a ninth // Cmaj9 | C–E–G–B–D | major seventh plus a ninth
+ok   E05#12 G to B -> 3/4st  | …erfect fourth apart, five frets, except G to B, which is a major third, four
+FLAG E05#19 G2 to G3 -> 8/12st 2 frets but 12 | …For octaves, hear G2 to G3 · two frets across: string 6 fret 3, then string 4 fret 5
+FLAG E05#19 C4 to C5 -> 8/12st 3 fret but 12 | …Two strings over and two frets up. Then C4 to C5 · across the B string: string 3 fret 5 to string 1 fret 8
+ok   E05#41 G to B -> 3/4st  | …ring strings are a fourth apart, except G to B, which is a third
+ok   E08#40 A4–A♭4 -> 1/1st  | …e bottom throughout. The top line falls A4–A♭4–G4, one semitone at a time
+FLAG E09#29 G5 to A5 -> 2/2st number fifth but letters give 2 | …hat a power-chord riff does on purpose: G5 to A5 is pure parallel fifths, and rock wouldn’t have it any other way
+ok   E11#29 D4–E4 -> 2/2st  | …tone low; contour and start are fine // D4–E4–F♯4 | everything moved up two semitones: the shape is right, the star
+ok   E12#8 C4 to G4 -> 5/7st  | … span from lowest to highest note: here C4 to G4, a fifth
+FLAG E14#27 E4–G4 -> 3/3st number octave but letters give 3 | …me pitch or an octave apart. The melody E4–G4–B4–G4 doubled an octave lower (E3–G3–B3–G3) sounds stronger and thick
+FLAG E14#27 B4–G4 -> 3/4st number octave but letters give 3 | …ch or an octave apart. The melody E4–G4–B4–G4 doubled an octave lower (E3–G3–B3–G3) sounds stronger and thicker, bu
+FLAG E15#19 D–A -> 5/7st number third but letters give 5 | …Two things to notice. The D grip (D–A–D) has no third, so it’s a D5: the melody or another player has to su
+ok   E20#5 C to E -> 3/4st  | …C to E is a major third: four semitones, sweet and settled
+ok   E20#5 C to F -> 4/5st  | …ird: four semitones, sweet and settled. C to F is a perfect fourth: five semitones, a little more open, a little les
+ok   E20#7 E4–F4 -> 2/1st  | …Now let the tune carry on, E4–F4–G4–A4, with a second line a third below each note
+ok   E20#7 G4–A4 -> 2/2st  | …Now let the tune carry on, E4–F4–G4–A4, with a second line a third below each note
+FLAG E22#5 D–F -> 3/3st number seventh but letters give 3 | …ny more. The C underneath adds tension: D–F–A–C is a Dm7, with its seventh in the bass
+FLAG E22#5 A–C -> 3/3st number seventh but letters give 3 | …ore. The C underneath adds tension: D–F–A–C is a Dm7, with its seventh in the bass
+ok   HLS-LISTEN#10 C–D -> 2/2st  | …So the first phrase is C–D–E–C: string 2 frets 1 and 3, open string 1, then back to string 2 fre
+FLAG HLS-LISTEN#10 E–C -> 6/8st 2 frets but 8 | …So the first phrase is C–D–E–C: string 2 frets 1 and 3, open string 1, then back to string 2 fret 1
+FLAG HLS-CHORDS#19 G7 to C -> 4/5st 1 fret but 5 | …G7 to C is two tiny moves: B rises one fret to C, F falls one fret to E
+ok   B06#4 E4–G4 -> 3/3st  | …n open, then fret 4: E to G♯. Alternate E4–G4 · minor third and E4–G♯4 · major third at the same pace, and try to s
+ok   B06#4 E4–G♯4 -> 3/4st  | …o G♯. Alternate E4–G4 · minor third and E4–G♯4 · major third at the same pace, and try to sing or imagine the second
+ok   B06#7 E–G -> 3/3st  | …tes | Letters | Semitones | Interval :: E–G | E F G | 3 | Minor third // E–G♯ | E F G | 4 | Major third
+ok   B06#7 E–G♯ -> 3/4st  | …val :: E–G | E F G | 3 | Minor third // E–G♯ | E F G | 4 | Major third
+ok   B06#8 E to G♯ -> 3/4st  | …rp raises G without adding a letter, so E to G♯ is still a third
+ok   B06#10 E4–F4 -> 2/1st  | …ting covers the steps you already know. E4–F4 · one semitone and E4–F♯4 · whole step are both seconds, two letters,
+ok   B06#10 E4–F♯4 -> 2/2st  | … already know. E4–F4 · one semitone and E4–F♯4 · whole step are both seconds, two letters, in their two sizes
+ok   B06#10 E4–E5 -> 8/12st  | …conds, two letters, in their two sizes. E4–E5 · one octave is the open string against fret 12: the same name, twelv
+ok   B06#14 C to E -> 3/4st  | …: “Oh when the saints” goes C, E, F, G. C to E is the major third
+ok   B06#14 E up to G -> 3/3st  | …hms’ Lullaby: “Lul-la-by” goes E, E, G. E up to G is the minor third, the same pair you just played on string 1
+ok   B06#22 B to E -> 4/5st  | …ur frets for major. It isn’t called E♭: B to E would be a fourth by letter count, even though your finger is in exac
+ok   B07#6 B to C -> 2/1st  | …The small jumps are B to C and F♯ to G, one fret each
+ok   B07#6 F♯ to G -> 2/1st  | …The small jumps are B to C and F♯ to G, one fret each
+ok   B07#8 E4–F♯4 -> 2/2st  | …Hear E4–F♯4–G4 · 2 then 1: two semitones, then one
+FLAG B08#9 E–F -> 2/1st number third but letters give 2 | …at names both chords. Count up from it: E–F–G is a third, and E–F–G–A–B is a fifth
+FLAG B08#9 E–F -> 2/1st number fifth but letters give 2 | …Count up from it: E–F–G is a third, and E–F–G–A–B is a fifth
+FLAG B08#9 G–A -> 2/2st number fifth but letters give 2 | …t up from it: E–F–G is a third, and E–F–G–A–B is a fifth
+FLAG ML10#5 G4–B4 -> 3/4st 2 frets but 4 | … A–C♯–B–A, same rhythm. Hear Original · G4–B4–A4–G4 and Up two frets · A4–C♯5–B4–A4
+ok   ML10#5 A4–G4 -> 2/2st  | …B–A, same rhythm. Hear Original · G4–B4–A4–G4 and Up two frets · A4–C♯5–B4–A4
+ok   ML10#11 G to B -> 3/4st  | …G to B is a major third
+ok   ML10#11 G to B♭ -> 3/3st  | …G to B is a major third. G to B♭ is a minor third
+FLAG ML10#16 B down to B♭ -> 1/1st number third but letters give 1; major third but 1 semitones | … minor. It’s the same move as the riff: B down to B♭, a major third becoming minor
+FLAG MINI16#16 D–A -> 5/7st number third but letters give 5 | …s, they’re plain C and G. The D grip is D–A–D, a D5 with no third, so the melody’s F♯ is what makes it major
+FLAG u08#5 E to E♭ -> 1/-1st 1 semitone but -1 | … of both of these. The third moved from E to E♭, one semitone
+ok   LX-BSTRING#0 G to B -> 3/4st  | … (five frets apart) with one exception: G to B is a major 3rd (four frets apart)
+FLAG LX-BSTRING#14 G to B -> 3/4st 1 fret but 4 | …e same fret on the next string up; from G to B it sits one fret higher
+FLAG LX-PENTA#8 E–D -> 7/10st number second but letters give 7 | …tter than a scale. The same phrase, E–?–E–D–C–A, with only the second note changed:
+FLAG LX-PENTA#8 C–A -> 6/9st number second but letters give 6 | … than a scale. The same phrase, E–?–E–D–C–A, with only the second note changed:
+ok   B01T#9 G to B -> 3/4st  | …t. String 3 at fret 4 · open 2 matches. G to B is four semitones, a major third, and it’s the only pair of neighbour
+FLAG B13#18 G to F -> 7/10st 2 frets but 10 | …rre at fret 1 for F, then open E major. G to F is the same shape sliding down two frets, so that change is the easy 
+ok   B11R#17 E to F -> 2/1st  | …E to F and B to C are one fret apart
+ok   B11R#17 B to C -> 2/1st  | …E to F and B to C are one fret apart
+FLAG B13S#14 E to A -> 4/5st number seventh but letters give 4 | …Play E to A · without the seventh, then E7 to A · the pull home
+ok   HX-TWIN#15 E to G -> 3/3st  | …G, A and B. E to G is a minor third, F♯ to A is a minor third, and G to B is a major thi
+ok   HX-TWIN#15 F♯ to A -> 3/3st  | …G, A and B. E to G is a minor third, F♯ to A is a minor third, and G to B is a major third
+ok   HX-TWIN#15 G to B -> 3/4st  | …or third, F♯ to A is a minor third, and G to B is a major third
+ok   BTS-EVERLONG#13 A2 – E3 -> 5/7st  | …A major (A2 – E3 – A3 – C♯4): root, fifth, octave root, and major third
+FLAG BTS-EVERLONG#13 A3 – C♯4 -> 3/4st number fifth but letters give 3 | …A major (A2 – E3 – A3 – C♯4): root, fifth, octave root, and major third
+FLAG BTS-MIAB#17 F♯–G♯ -> 2/2st number fifth but letters give 2 | …three notes belong to C♯ natural minor (F♯–G♯–A sits right inside the key) Moving one frozen 1–5–9 stacked-fifths s

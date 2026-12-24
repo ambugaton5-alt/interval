@@ -1,0 +1,1455 @@
+{
+  "page": "1e01b83e06ee6dd1c4d441faa0eba583cf6e34873fc173567171a1ddc320a821",
+  "menu": "live",
+  "views": [
+    {
+      "id": "laptop-light-play",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-whole",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-write",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": 56,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-minor",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": 56,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-undo",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": 56,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-return",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-keyG",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-keyD",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-keyC",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-library",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-library",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)"
+    },
+    {
+      "id": "laptop-light-stand",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-stand",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)"
+    },
+    {
+      "id": "laptop-light-practice",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-practice",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)"
+    },
+    {
+      "id": "laptop-light-fretboard",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-fretboard",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "square": "rgb(255, 64, 21)",
+      "inkContrast": 5.3
+    },
+    {
+      "id": "laptop-light-jam",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-band",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-away",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-stand",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)"
+    },
+    {
+      "id": "laptop-light-resize1280",
+      "layout": [
+        1280,
+        720
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        188,
+        8,
+        635,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1201,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 25.7
+    },
+    {
+      "id": "laptop-light-resize1536",
+      "layout": [
+        1536,
+        864
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        289,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1441,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 25.8
+    },
+    {
+      "id": "laptop-light-resize1366",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-back",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-cross1099",
+      "layout": [
+        1099,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        2,
+        117,
+        79,
+        281
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 959,
+      "editorGap": null
+    },
+    {
+      "id": "laptop-light-cross899",
+      "layout": [
+        899,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        5,
+        708,
+        889,
+        56
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 863,
+      "editorGap": null
+    },
+    {
+      "id": "laptop-light-cross808",
+      "layout": [
+        808,
+        325
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        2,
+        27,
+        51,
+        226
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 720,
+      "editorGap": null
+    },
+    {
+      "id": "laptop-light-cross390",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 362,
+      "editorGap": null
+    },
+    {
+      "id": "laptop-light-cross900",
+      "layout": [
+        900,
+        800
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        2,
+        117,
+        79,
+        281
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 760,
+      "editorGap": null
+    },
+    {
+      "id": "laptop-light-cross1100",
+      "layout": [
+        1100,
+        720
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        151,
+        8,
+        528,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1064,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26
+    },
+    {
+      "id": "laptop-light-cross1366",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-light-contrast",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-play",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-whole",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-write",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": 56,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-minor",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": 56,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-undo",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": 56,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-return",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-keyG",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-keyD",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-keyC",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "laptop-dark-library",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-library",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)"
+    },
+    {
+      "id": "laptop-dark-stand",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-stand",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)"
+    },
+    {
+      "id": "laptop-dark-practice",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-practice",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)"
+    },
+    {
+      "id": "laptop-dark-fretboard",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-fretboard",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "square": "rgb(255, 84, 42)",
+      "inkContrast": 5.8
+    },
+    {
+      "id": "laptop-dark-jam",
+      "layout": [
+        1366,
+        768
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        204,
+        8,
+        690,
+        50
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 1281,
+      "editorGap": null,
+      "frets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "margin": 26.3
+    },
+    {
+      "id": "phone-light-play",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 362,
+      "editorGap": null
+    },
+    {
+      "id": "phone-light-library",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-library",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 64, 21)"
+    },
+    {
+      "id": "phone-light-stand",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-stand",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 64, 21)"
+    },
+    {
+      "id": "phone-light-practice",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-practice",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 64, 21)"
+    },
+    {
+      "id": "phone-light-fretboard",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-fretboard",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "square": "rgb(255, 64, 21)",
+      "inkContrast": 5.3
+    },
+    {
+      "id": "phone-light-jam",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 64, 21)",
+      "neckWidth": 362,
+      "editorGap": null
+    },
+    {
+      "id": "phone-dark-play",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 362,
+      "editorGap": null
+    },
+    {
+      "id": "phone-dark-library",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-library",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 84, 42)"
+    },
+    {
+      "id": "phone-dark-stand",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-stand",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 84, 42)"
+    },
+    {
+      "id": "phone-dark-practice",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-practice",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 84, 42)"
+    },
+    {
+      "id": "phone-dark-fretboard",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-fretboard",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "square": "rgb(255, 84, 42)",
+      "inkContrast": 5.8
+    },
+    {
+      "id": "phone-dark-jam",
+      "layout": [
+        390,
+        780
+      ],
+      "zoom": 1,
+      "active": "nav-jam",
+      "missed": [],
+      "tray": [
+        5,
+        720,
+        380,
+        56
+      ],
+      "accent": "rgb(255, 84, 42)",
+      "neckWidth": 362,
+      "editorGap": null
+    }
+  ],
+  "failed": [],
+  "chrome": "158.0.8127.109"
+}

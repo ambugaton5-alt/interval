@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice · Interval</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#251f1b;background:#f6f3ed;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:clamp(15px,3vw,44px)}header{border-top:3px solid #211e19;display:flex;align-items:center;justify-content:space-between;padding:17px 0}
+small,figcaption{font:650 12px/1.4 system-ui;letter-spacing:.12em;text-transform:uppercase}small{color:#8a4126}
+h1,h2{font:500 clamp(38px,5vw,64px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:0 0 14px}h2{font-size:30px}p{max-width:64ch;margin:0 0 18px;color:#514942}
+a{color:inherit;text-underline-offset:3px}button{min-height:44px;cursor:pointer;border:1px solid #cac1b3;border-radius:8px;font:600 14px system-ui;color:inherit;background:#fffdf9;padding:0 15px}
+button[aria-pressed=true]{background:#24211e;color:#fff;border-color:#24211e;box-shadow:inset 0 -3px #d4a540}
+button:focus-visible,a:focus-visible{outline:3px solid #225db7;outline-offset:3px}
+.controls{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+section{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.28fr) minmax(0,1.28fr);gap:clamp(16px,2.6vw,32px);border-top:1px solid #bdb4a4;padding:20px 0 36px}
+section[hidden]{display:none}figure{margin:0}figcaption{padding-bottom:10px}img{width:100%;display:block;border-radius:9px;box-shadow:0 1px 6px #2617032b}
+aside{border-top:1px solid #bdb4a4;padding:24px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+footer{color:#5b544d;font-size:14px;border-top:1px solid #bdb4a4;padding:16px 0}
+@media(max-width:860px){section{grid-template-columns:1fr 1fr}section div{grid-column:1/-1}section p{margin:0}aside{gap:12px}}
+@media(max-width:560px){section,aside{display:flex;flex-direction:column}figure{width:100%;max-width:412px;margin:auto}section figure:last-child{order:-1}section div{order:-2}button{padding:0 10px}aside{gap:28px}}
+</style></head><body><main>
+<header><small>Interval &nbsp; / &nbsp; Practice</small><a href="Practice-screenshots.zip">Save screenshots</a></header>
+<h1>Practice by skill</h1><p>All 18 exercises are one or two taps away from the Practice index. Choose a view to compare the screens at 412 × 749.</p>
+<div class="controls" role="group" aria-label="Compare screens">
+<button aria-pressed="true" aria-controls="start">Exercises</button>
+<button aria-pressed="false" aria-controls="courses">Courses</button>
+<button aria-pressed="false" aria-controls="area">Course steps</button>
+</div>
+<section id="start"><div><h2>Choose a skill</h2><p>The original list took nearly four screens. Pick one of six skills to see just its exercises and the level each will open. Search still covers the whole catalog.</p></div><figure><figcaption>Before</figcaption><a href="Before-start.png"><img src="Before-start.png" alt="Choose a skill, before"></a></figure><figure><figcaption>Now</figcaption><a href="Now-start.png"><img src="Now-start.png" alt="Choose a skill, now"></a></figure></section>
+<section id="courses" hidden><div><h2>See all six courses</h2><p>The old list showed just two full courses at once. The new list fits all six, with progress alongside each title. Tap anywhere on a row to open it.</p></div><figure><figcaption>Before</figcaption><a href="Before-courses.png"><img src="Before-courses.png" alt="See all six courses, before"></a></figure><figure><figcaption>Now</figcaption><a href="Now-courses.png"><img src="Now-courses.png" alt="See all six courses, now"></a></figure></section>
+<section id="area" hidden><div><h2>Start at any step</h2><p>Pick a number to see its exercise, level and instruction. Start the step or expand the related material below it. The Course link in the exercise returns to this step.</p></div><figure><figcaption>Before</figcaption><a href="Before-area.png"><img src="Before-area.png" alt="Start at any step, before"></a></figure><figure><figcaption>Now</figcaption><a href="Now-area.png"><img src="Now-area.png" alt="Start at any step, now"></a></figure></section>
+<aside>
+<figure><figcaption>All five ear exercises</figcaption><a href="Ear-training.png"><img src="Ear-training.png" alt="All five ear exercises"></a></figure>
+<figure><figcaption>A returning player at 320 px</figcaption><a href="Saved.png"><img src="Saved.png" alt="A returning player at 320 px"></a></figure>
+<figure><figcaption>Courses in dark mode</figcaption><a href="Courses-dark.png"><img src="Courses-dark.png" alt="Courses in dark mode"></a></figure>
+</aside>
+<footer>Chrome captures from local builds, 13 December 2026. The saved score is sample data. Tap any screenshot for the full-size image.</footer>
+</main>
+<script>
+const buttons = document.querySelectorAll('button');
+buttons.forEach(button=>button.onclick=()=>{
+  buttons.forEach(item=>{
+    item.setAttribute('aria-pressed',String(item===button));
+    document.getElementById(item.getAttribute('aria-controls')).hidden=item!==button;
+  });
+});
+</script></body></html>
