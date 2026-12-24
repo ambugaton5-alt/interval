@@ -30,7 +30,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 ## Files
 
-`menu.js` the list and what follows from a choice, pure. `songs.js` the app's 96 songs as chords, pure. `follow.js` Follow the light on this neck, with the app's own music from `dev/src/library/caged.js`. `flat.js` the plain neck, moved out of `ui.js` unchanged. `stage.html`, `stage.css`, `stage.js` the page. `model.js` has one new field, `over`: a chord from outside the key, laid over Neck and Boxes, so that a song may borrow one.
+`menu.js` the list and what follows from a choice, pure. `songs.js` the app's 96 songs as chords, pure. Twenty are archived and show only when searched for, as in the app. `follow.js` Follow the light on this neck, with the app's own music from `dev/src/library/caged.js`. `flat.js` the plain neck, moved out of `ui.js` unchanged. `stage.html`, `stage.css`, `stage.js` the page. `model.js` has one new field, `over`: a chord from outside the key, laid over Neck and Boxes, so that a song may borrow one.
 
 `tools/menu.cjs` and `tools/stage.cjs` are the checks. The second works the page at 3440 × 1360, 1720 × 1360 and 1366 × 768.
 
@@ -43,7 +43,4 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 ## To join it to the app
 
-1. Give the app's band and this page one clock, and let Jam's chord events drive `state.pos`.
-2. Mount Write and Band in the side panel.
-3. Let the Library's figures draw through `model.scene`, then retire the older neck.
-4. Delete the classic and phone layouts, the extra looks and the drills nothing loads.
+The [roadmap](../../project/ROADMAP.md#the-order-since-24-december) has the order. `tools/band.cjs` shows that the app's band can drive this page: every song in every key, a chord changed while it plays, and a saved song. The slow work is in [jobs](../../project/handoffs/jobs/README.md).

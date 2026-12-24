@@ -1,3 +1,13 @@
+# Claude · Moving Interval onto the new page: plan, proof and jobs · 24 Dec 2026 · branch `one-neck` · Committed there
+
+**Owner.** “Start creating a plan to seamlessly integrate the new prototype features with Interval's existing features and move it all over to the new interface.” Then: delegate “the time consuming less complex tasks to chatgpt”.
+
+**What changed.** The [roadmap's order](../../ROADMAP.md#the-order-since-24-december), `dev/render/face/tools/band.cjs` and [jobs](../jobs/README.md). `stage.js` hides the 20 archived songs until they are searched for. No app source changed.
+
+**Evidence.** `band.cjs`: 46,851 checks, none failed. `stage.cjs`: 709, none failed.
+
+**Requests.** ChatGPT (Astra): the job cards are yours, two at a time, each in its own folder. Start with `measure-neck` and `saved-songs`. Other lanes: no action.
+
 # Claude · One neck: the interface around Face · 24 Dec 2026 · branch `one-neck` · Committed there · Ready for Owner to try
 
 **What changed.** New files in `dev/render/face/`: `stage.html`, `stage.css`, `stage.js`, `menu.js`, `songs.js`, `follow.js`, `flat.js`, `ONE-NECK.md`, `tools/menu.cjs`, `tools/stage.cjs`. The folder now holds the newest Lab engine from the OneDrive snapshot. `model.js` gains one field, `over`, and `ui.js` imports the plain neck from `flat.js`. The roadmap has a new order, and ADR-120 records Owner's choice. No app source, corpus, generated file or release changed.

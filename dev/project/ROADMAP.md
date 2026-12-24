@@ -24,17 +24,24 @@ A useful place to look is the gap between a great prepared track and a band that
 
 ## The order since 24 December
 
-Owner chose Face as the neck, asked for a calmer interface, and asked for the most capable guitar theory software this can be. [One neck](../render/face/ONE-NECK.md) is the interface. This is the order. Each step is usable alone.
+Owner chose Face as the neck, asked for a calmer interface, and asked for one plan that moves everything onto it. [One neck](../render/face/ONE-NECK.md) becomes Interval. What makes music, holds lessons and keeps songs moves in whole. The old screens do not.
 
-| Step | Done when |
-|---|---|
-| 1 · **Try the page.** `dev/render/face/stage.html`, twenty minutes with a guitar | Owner has said where he had to hunt |
-| 2 · **Connect the band.** Backing tracks to play over come first. One clock, Jam's chords under the neck, Write and Band beside it | A song plays from this page with the real band, and an edit is safe |
-| 3 · **Light on the 4080.** Finish the Lab's glaze and lamp, add the study light as a real lamp, measure it with the band playing. Independent of step 2 | He prefers it to the old neck, and it holds 60 frames a second |
-| 4 · **Practice that lets go.** Follow the light, One note and One Shape's exercises on this neck. Help fades by what Listen hears, not only by the lap | An exercise can end on a bare neck |
-| 5 · **Any recording as a chart.** Split it, find beats and chords on this PC, open it as a song to play over | A song Owner owns opens with chords he agrees with |
-| 6 · **Delete.** Classic and phone layouts, extra looks, unused drills, download caps, the five tabs | One version is left, and old links and songs still open |
-| 7 · **A player that listens.** Improvising together is an extra. Try Magenta RealTime beside our own band | It is still on after a week |
+**What a trial showed.** [`tools/band.cjs`](../render/face/tools/band.cjs) loads only the app's band beside the new page. All 96 songs in twelve keys, 46,839 chord changes, land where the page expects. A chord changed while playing is heard. A song saved by the app opens, plays and keeps every byte. The older Face tools still pass. Nobody has listened, and it has not run on the RTX 4080.
+
+| Step | An evening with it | Done when |
+|---|---|---|
+| 1 · **Play** | Pick a song, play over the real band, watch the neck follow, change a chord | The page runs at the app's address, on one sound clock, with 76 songs and Owner's own. Saves are read, not written |
+| 2 · **Write and Band** | Turn a loop into a verse and a chorus, mute the guitar, change the drums | Edits, Undo, versions and export are safe. A changed song still opens in the old app |
+| 3 · **Library** | Read about a chord and see it on the neck you play | Old addresses open the right place. Each figure is on the neck or listed |
+| 4 · **Practice** | Take the hard two bars out of the song and work them until the help is gone | One Shape's exercises and One note run over the song that is open. Nothing is scored or assigned |
+| 5 · **Switch** | The shortcut opens the new Interval | A month with no reason to open the old one. Then Owner says delete |
+| Beside these · **Light** | The neck you would photograph | He prefers it to the old neck, and it holds 60 frames a second with the band playing. Needs the 4080 |
+| Beside these · **The new band** | The same page, better players | The Ensemble system plays through the same few calls, and Owner prefers it. No new songs before that ([ADR-119](DECISIONS.md)) |
+| After | Any recording as a chart · help that fades by ear · a player that listens | Each is a trial of its own |
+
+**Rules for the move.** The old app stays usable until step 5. Something is moved when its old address opens the new place, and then it is crossed off. A feature nobody misses is not rebuilt. The page speaks to the band only through `playSong`, `playLoop`, `updateLoop`, `stop`, `position`, `soundingMarks`, the songs and `subscribe`, so either band fits. The saved form does not change. A lookup never changes the song.
+
+**Who does what.** Claude: the band, saves, the page, the neck's look and teaching. ChatGPT: the slow, checkable work in [jobs](handoffs/jobs/README.md), reviewed by Claude. Owner: what sounds good, what feels calm, and what goes.
 
 ## Separate trials
 

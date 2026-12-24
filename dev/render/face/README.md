@@ -53,6 +53,7 @@ Start the page server first. Each tool opens its own silent Chrome.
 | Tool | What it answers |
 | --- | --- |
 | `menu.cjs` | Is everything the five tabs can do still in reach through one list? |
+| `band.cjs` | Can the app's own band drive `stage.html`? Needs Playwright. |
 | `stage.cjs` | Does `stage.html` keep its strings still, its song safe and its controls to three? Needs Playwright. |
 | `model.cjs`, `chords.cjs`, `more.cjs` | Is every note, finger, name and sentence right, on every tuning and scale? No browser needed. |
 | `more.cjs real` | Does Listen hear the app's own recordings correctly through a made-up microphone? |

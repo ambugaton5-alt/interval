@@ -1,0 +1,95 @@
+# Jobs for ChatGPT
+
+24 December 2026. Owner asked Claude to hand the slow, checkable work to ChatGPT. Claude keeps the band, saved songs, the neck's look, the page's layout and all teaching. Claude reviews every job before it joins anything.
+
+## Every job
+
+1. Start from the branch `one-neck` in a folder of its own: `git worktree add C:\dev\jobs\NAME -b codex/NAME one-neck`. Replace NAME with the job's name.
+2. Read `AGENTS.md`, `dev/render/face/ONE-NECK.md` and this page. Then do one job.
+3. Write only the files listed under **Yours**. Leave everything else alone, above all `C:\dev\Interval`, `dev/src/band`, `dev/src/page/band`, `dev/src/ensemble`, `dev/src/audio`, `dev/corpus/src`, `index.html` and other generated files. If the job seems to need one of those, stop and say why.
+4. Use a new, empty browser profile. Never open or copy Owner's real songs, recordings or saved data. Nothing private goes into Git.
+5. Write the test first. It must fail on a planted fault before you trust it. Never loosen a test to make it pass.
+6. If the choice is about taste, sound or what to teach, stop and ask. A list of doubtful cases is a good result.
+7. Finish with a commit on your branch and a report at `dev/project/handoffs/jobs/NAME.md`: what you made, the exact command and its output, what you did not check, and every doubtful case. Do not merge, push, publish or delete.
+
+Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* change no code and can run beside any other.
+
+## First
+
+### measure-neck
+**Why.** Nobody has measured the traced neck on the RTX 4080 since its glaze changed. Every decision about light waits for this. **Needs the PC itself.**
+**Do.** Start `node dev/render/face/serve.mjs`. In Chrome at 3440 × 1440, use `stage.html`. Measure frame time (median, slowest in a hundred), graphics time and time to a settled picture. Do it at rest, while a song plays, and during fast chord changes at 180 bpm, by night and by day. `dev/render/face/tools/` has `speed.cjs`, `pace.cjs` and `steady.cjs` to build on. Save pictures at full size of Chord in its scale, One box, Triads and Follow the light, night and day.
+**Yours.** `dev/render/face/tools/measure.cjs`, the report. Pictures stay outside Git, in `C:\dev\jobs\pictures`.
+**Done when.** The table is filled, the graphics card is named in the report by the browser itself, and the numbers repeat within a tenth on a second run.
+
+### saved-songs
+**Why.** The new page must open every song Owner ever saved and never harm one.
+**Do.** Build at least 500 made-up saves in every form the app has written: old and new versions, one to twelve sections, split bars, sections with their own key, tempo or metre, all six instruments, muted players, custom beats, unsaved drafts, damaged entries. Open each through the band on the new page the way `dev/render/face/tools/band.cjs` does.
+**Yours.** `dev/render/face/tools/saves.cjs`, `dev/render/face/tools/saves/`, the report.
+**Done when.** Each save opens or is refused with a reason, a good one plays its first bar, and the stored bytes are the same before and after.
+
+## Next
+
+### old-addresses
+**Why.** Lessons, pins and links use the old app's addresses. None may break.
+**Do.** Collect every `#/…` address in `dev/src`, `dev/corpus/src` and `dev/tests`, with the moved lessons in `07-library-stand-practice.js`. Write `place(address)`, a pure function that returns what the new page should open.
+**Yours.** `dev/render/face/addresses.js`, `dev/render/face/tools/addresses.cjs`, the report.
+**Done when.** Every address has a place or stands in a short list headed *No place yet*.
+
+### lesson-figures
+**Why.** 134 lesson figures (111 labs, 23 lenses) draw their own small necks. They should show on the one neck.
+**Do.** Write `figure(block)`, a pure function from a lesson's `iv-lab` or `iv-lens` block to the state in `dev/render/face/SCENE.md`. Compare the notes lit in the old figure with the notes raised in the new scene.
+**Yours.** `dev/render/face/figures.js`, `dev/render/face/tools/figures.cjs`, the report.
+**Done when.** Every figure either matches note for note or is listed with the reason. Do not force a match.
+
+### lesson-loops
+**Why.** 150 play cards in lessons should start the same band as a song.
+**Do.** Turn each `[[tool play …]]` and `iv-tool` play block into the loop the band takes, through `IntervalBand.loopSong`. Check numerals, key, tempo, style and every version named in `vars`.
+**Yours.** `dev/render/face/loops.js`, `dev/render/face/tools/loops.cjs`, the report.
+**Done when.** The band can arrange every loop and its chords match the card's words.
+
+### one-shape-instruments
+**Why.** One Shape's grips were only checked on a standard guitar, right-handed.
+**Do.** Take `dev/design/one-shape/` from `origin/wip/2026-12-24-onedrive`. Check each exercise and each Keep on seven- and eight-string guitar, bass, ukulele and banjo, on common guitar tunings, and left-handed.
+**Yours.** `dev/design/one-shape/`, the report.
+**Done when.** Its own tests still pass, new ones cover the rest, and exercises that make no sense on an instrument are listed. Do not rewrite their words.
+
+## Then
+
+### picture-sweep
+**Why.** Nobody can look at every picture the neck can draw.
+**Do.** Draw all 31 choices in Show, in 12 keys and 8 scales, on six instruments, night and day, at 3440 × 1360 and 1366 × 768. Look for overlapping marks, cut words, a raised note the caption does not name, and strings that move.
+**Yours.** `dev/render/face/tools/sweep.cjs`, the report. Pictures stay outside Git.
+**Done when.** Each kind of fault has a count, one picture and an address that shows it.
+
+### loudness *report only*
+**Why.** Backing tracks should not jump in level from song to song.
+**Do.** Render the 76 songs that are not archived, at home tempo. Measure loudness, true peak, silence longer than a bar and clicks. `dev/tools/loudness.mjs` is there to build on.
+**Yours.** The report and its table.
+**Done when.** The ten furthest from −16 LUFS are named, with the bar where each problem starts. Change no sound.
+
+### old-promises *report only*
+**Why.** 124 browser tests hold what the old app promised a player. Some promises should come along.
+**Do.** Read each one. Write the promise in one plain sentence, then: does the new page keep it, change it on purpose, or not have it?
+**Yours.** The report, one table.
+**Done when.** All 124 are in the table with the line that shows each answer.
+
+### dead-code *report only*
+**Why.** The old screens go last, and only with proof.
+**Do.** List each source file, style sheet and data file that nothing would load once `stage.html` is the app. Show how you know.
+**Yours.** The report, one table with sizes.
+**Done when.** Someone else could repeat each proof. Delete nothing.
+
+### lesson-check *report only*
+**Why.** 110 musical mistakes were corrected on 22 December. There may be more.
+**Do.** Check the facts in all 139 lessons by working them out: chord spellings, frets, string names, bar counts, numerals, links. Ignore style.
+**Yours.** The report: lesson, line, what it says, what is true, how you know.
+**Done when.** All 139 are marked checked. Change no lesson.
+
+## Later, as an experiment
+
+### recording-to-chart
+**Why.** Owner may want to play over songs he owns.
+**Do.** In `C:\dev\chart-lab`, outside this repository, try the ready-made models at https://huggingface.co/d0d0d9/prisjam-models on five recordings Owner picks. Ask him before downloading them (about 210 MB). Write a chart in the form of `dev/src/band/tracks-v2.json`: key, tempo, sections and chords in numerals.
+**Yours.** `C:\dev\chart-lab`, the report without any audio, lyrics or private file names.
+**Done when.** Each chart is compared, bar by bar, with one Owner or a published chart confirms.
