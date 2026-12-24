@@ -1,0 +1,35 @@
+"""Even light v1: the same tap on Jam's neck (band stopped) lights the same way whenever the next frame lands.
+
+On a frozen clock: tap a note, let the first frame land 3 ms or 16 ms after the strike (a phone does either, at
+random), then read the lit layer's under canvas round the note 200 ms after the tap. The two must match.
+python3 -I even_light.py <tests_dir> <app_dir>"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+FREEZE = """(() => { const real = performance.now.bind(performance); let fz = null; performance.now = () => (fz === null ? real() : fz); window.__freeze = (t) => { fz = t; }; window.__real = real; })();"""
+POS = """()=>{const gs=[...document.querySelectorAll('.iv-jam .udf-board g.udf-n')].filter(g=>{const r=g.getBoundingClientRect(); return r.width>10&&r.left>120&&r.right<innerWidth-20&&r.top>0&&r.bottom<innerHeight-120}); const g=gs[Math.floor(gs.length/2)]; const r=g.querySelector('.udf-n-shape').getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2, g.dataset.id]}"""
+READ = """([x,y])=>{const c=document.querySelector('.iv-jam .udf-board canvas.ivl-under'); if(!c) return -1; const a=c.getBoundingClientRect(), k=c.width/a.width; const px=Math.round((x-a.left)*k), py=Math.round((y-a.top)*k);
+ const d=c.getContext('2d').getImageData(px-60,py-60,120,120).data; let s=0,n=0; for(let i=0;i<d.length;i+=4){s+=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]; n++} return s/n}"""
+fails = []
+for theme in ("light", "dark"):
+    init = "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % json.dumps(theme)
+    res = {}
+    for first in (3, 16):
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+            ctx = H.phone(b, app, init=init + FREEZE, w=412, h=915); page = ctx.new_page()
+            page.goto(H.BASE + "index.html#/jam", wait_until="load"); page.wait_for_timeout(4500)
+            x, y, nid = page.evaluate(POS)
+            page.touchscreen.tap(x, y); page.wait_for_timeout(2500)          # the first tap of a visit loads the guitar
+            base = page.evaluate(READ, [x, y])
+            T0 = page.evaluate("window.__real()"); page.evaluate(f"window.__freeze({T0})")
+            page.touchscreen.tap(x, y); page.wait_for_timeout(150)
+            page.evaluate(f"window.__freeze({T0} + {first})"); page.wait_for_timeout(400)
+            page.evaluate(f"window.__freeze({T0} + 200)"); page.wait_for_timeout(500)
+            res[first] = round(page.evaluate(READ, [x, y]) - base, 2)
+            b.close()
+    ok = res[3] > 0.5 and abs(res[3] - res[16]) <= 0.1 * max(res[3], res[16])
+    print(f"  [{theme}] light 200 ms after a tap, first frame at +3 ms: {res[3]}, at +16 ms: {res[16]}  {'ok' if ok else 'FAIL'}")
+    if not ok: fails.append(theme)
+print("EVEN LIGHT", "PASS" if not fails else "FAIL")

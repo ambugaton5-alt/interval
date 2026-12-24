@@ -1,0 +1,338 @@
+axis | major | I V vi IV | in C: Cmaj Gmaj Amin Fmaj | non-diatonic: -
+   WHY: Home, the strongest pull away, a minor turn, then IV leans back toward home. Most of modern pop is built on these four chords; played fast on downstroked power chords, it is half of pop punk too.
+blues12 | major | I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7 | in C: C7 C7 C7 C7 F7 F7 C7 C7 G7 F7 C7 G7 | non-diatonic: I7[Bb] I7[Bb] I7[Bb] I7[Bb] IV7[Eb] IV7[Eb] I7[Bb] I7[Bb] IV7[Eb] I7[Bb]
+   WHY: Four bars of home, two of IV, two of home, then the V–IV turnaround. Every chord is a dominant seventh, which is why the blues scale fits over all of it, and the last bar's V7 sends you round again.
+mixorock | major | I bVII IV I | in C: Cmaj Bbmaj Fmaj Cmaj | non-diatonic: bVII[Bb]
+   WHY: The ♭VII is borrowed from Mixolydian: a major chord a whole step below home. ♭VII to IV to I falls a fourth each time, the "double plagal" descent of classic rock and a thousand big outros.
+epic | minor | i bVI bIII bVII | in C: Cmin Abmaj Ebmaj Bbmaj | non-diatonic: -
+   WHY: Minor tonic, then three major chords in a row. The relative major shines through, which is why it sounds heroic rather than sad. It is the pop four seen from its minor side, and under a dembow riddim it carries a lot of reggaeton.
+andalusian | minor | i bVII bVI V | in C: Cmin Bbmaj Abmaj Gmaj | non-diatonic: V[B]
+   WHY: The Andalusian cadence: a bass falling four steps from the tonic to a major V. The V's raised third (from harmonic minor) is the Spanish sting, and heard from that last chord it is the flamenco Phrygian cadence.
+dorianvamp | dorian | i7 IV7 | in C: Cm7 F7 | non-diatonic: -
+   WHY: Minor tonic and a major IV: that major IV holds the raised sixth that makes Dorian sound hip instead of sad. Two chords are all a funk or afrobeat band needs to stretch out.
+iiVI | major | ii7 V7 Imaj7 Imaj7 | in C: Dm7 G7 Cmaj7 Cmaj7 | non-diatonic: -
+   WHY: The jazz cadence: roots falling in fifths, each seventh resolving down a step into the next chord's third. Standards are built from this move, so it is the first thing to learn to hear and to outline.
+doowop | major | I vi IV V | in C: Cmaj Amin Fmaj Gmaj | non-diatonic: -
+   WHY: The 1950s progression. I to vi keeps two notes and drops the bass a third, vi to IV does the same again, then IV steps up to V and V falls home. Two soft moves, one push, round again.
+lushpair | major | Imaj7 IVmaj7 | in C: Cmaj7 Fmaj7 | non-diatonic: -
+   WHY: Two major sevenths a fourth apart. Nothing in it is tense, so it loops as long as you like: a good place to practice colour notes, since nearly every note of the scale sounds good.
+royal | major | IVmaj7 V7 iii7 vi7 | in C: Fmaj7 G7 Em7 Am7 | non-diatonic: -
+   WHY: The "royal road" of Japanese pop: subdominant to dominant, then a deceptive step down into the minor chords instead of home. At anime-opening tempos it soars; slowed down it aches.
+minorblues | minor | i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 V7 | in C: Cm7 Cm7 Cm7 Cm7 Fm7 Fm7 Cm7 Cm7 Ab7 G7 Cm7 G7 | non-diatonic: bVI7[F#] V7[B] V7[B]
+   WHY: The twelve-bar in minor. In bar nine the ♭VI7 slides down a half step into the V for the turnaround.
+sensitive | major | vi IV I V | in C: Amin Fmaj Cmaj Gmaj | non-diatonic: -
+   WHY: The pop four started on the minor chord, so the same notes feel wistful instead of bright. At club tempo it is the build-and-drop loop of K-pop and EDM.
+komuro | major | vi IV V I | in C: Amin Fmaj Gmaj Cmaj | non-diatonic: -
+   WHY: Named after the producer Tetsuya Komuro, and a J-pop staple. It opens on the minor vi, sinks a third to IV, climbs a step to V, and V falls onto I to close. Every cycle lands home, then reopens on the minor chord.
+lift | major | IV I V vi | in C: Fmaj Cmaj Gmaj Amin | non-diatonic: -
+   WHY: Home arrives second, after IV, so it sounds like a step on the way rather than an ending. The loop then closes with V climbing one step to vi instead of falling home, and that sidestep keeps a chorus written on it in the air.
+motown | major | I vi ii7 V7 | in C: Cmaj Amin Dm7 G7 | non-diatonic: -
+   WHY: The doo-wop loop with ii7 in place of IV. ii7 holds every note of IV plus one, so the colour barely changes, but the bass now falls in fifths from vi to ii to V to I: the same pull home, with more jazz in it.
+turnaround | major | Imaj7 vi7 ii7 V7 | in C: Cmaj7 Am7 Dm7 G7 | non-diatonic: -
+   WHY: I, then a chain of falling fifths back to I: the turnaround at the end of countless standards, and the A section of rhythm changes in slow motion.
+ascend | major | I iii IV V | in C: Cmaj Emin Fmaj Gmaj | non-diatonic: -
+   WHY: The bass skips from 1 up to 3, then steps 4, 5 straight up the scale. I and iii share two notes, so the first move barely registers, and the climb ends on V, at the doorstep rather than inside: a natural pre-chorus.
+stepdown | major | I V/7 vi IV | in C: Cmaj Gmaj/B Amin Fmaj | non-diatonic: -
+   WHY: The pop four with V in first inversion, so the bass walks down 1, 7, 6 by step before dropping a third to 4. That 7 in the bass turns the usual leap from I to V into one sinking half step.
+descbass | major | I V/7 vi I/5 IV I/3 ii V | in C: Cmaj Gmaj/B Amin Cmaj/G Fmaj Cmaj/E Dmin Gmaj | non-diatonic: -
+   WHY: The bass sinks one scale step a bar, from 1 down to 2, under plain chords inverted to fit; only the last move leaps, up to 5 for the V. Baroque composers did it; so did half the ballads of the 60s.
+pachelbel | major | I V vi iii IV I IV V | in C: Cmaj Gmaj Amin Emin Fmaj Cmaj Fmaj Gmaj | non-diatonic: -
+   WHY: Pachelbel's Canon: the bass falls a fourth and rises a step, over and over, and every chord is a short, satisfying move from the last.
+plagal | major | I IV | in C: Cmaj Fmaj | non-diatonic: -
+   WHY: Two chords a fourth apart, the "amen" move. Nothing to resolve, so it can groove for as long as you like.
+threechord | major | I IV V IV | in C: Cmaj Fmaj Gmaj Fmaj | non-diatonic: -
+   WHY: Three chords and the truth: between them, I, IV and V hold every note of the major scale. Played fast it is punk; played slow it is a campfire song.
+cadence | major | I IV V I | in C: Cmaj Fmaj Gmaj Cmaj | non-diatonic: -
+   WHY: The textbook authentic cadence, the shape of every hymn and campfire song. IV to V shares no notes, so the music clearly leaves home; then V’s third climbs a half step onto the tonic and the bass falls a fifth with it.
+twostep | major | I I IV IV I I V V | in C: Cmaj Cmaj Fmaj Fmaj Cmaj Cmaj Gmaj Gmaj | non-diatonic: -
+   WHY: Country and bluegrass form: two bars per chord. The two bars of V keep its third hanging a half step under home, so the drop back to I at the top of the loop lands with weight and the return sounds earned.
+heartbreak8 | major | I I I I IV IV V7 I | in C: Cmaj Cmaj Cmaj Cmaj Fmaj Fmaj G7 Cmaj | non-diatonic: -
+   WHY: Four bars on home, two on IV, then a single bar of V7 and straight back. The V7’s third and seventh each sit a half step from home’s root and third, so the tension resolves almost as soon as it appears. Early rock-and-roll ballads sit in this shape.
+blues8 | major | I7 V7 IV7 IV7 I7 V7 I7 V7 | in C: C7 G7 F7 F7 C7 G7 C7 G7 | non-diatonic: I7[Bb] IV7[Eb] IV7[Eb] I7[Bb] I7[Bb]
+   WHY: The other eight-bar blues, shorter than the twelve. V7 arrives already in bar two and sinks a step to IV7, so the tension comes early and drains away; then I7 and V7 trade bars, and the last V7 tips the form round again.
+quickchange | major | I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7 | in C: C7 F7 C7 C7 F7 F7 C7 C7 G7 F7 C7 G7 | non-diatonic: I7[Bb] IV7[Eb] I7[Bb] I7[Bb] IV7[Eb] IV7[Eb] I7[Bb] I7[Bb] IV7[Eb] I7[Bb]
+   WHY: The twelve-bar with a “quick change”: IV7 visits in bar 2, then home returns. I7 and IV7 share a note, and I7’s seventh sinks a half step onto IV7’s third, so the form moves before it settles and the move costs almost nothing.
+slow128 | major | I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7 | in C: C7 F7 C7 C7 F7 F7 C7 C7 G7 F7 C7 G7 | non-diatonic: I7[Bb] IV7[Eb] I7[Bb] I7[Bb] IV7[Eb] IV7[Eb] I7[Bb] I7[Bb] IV7[Eb] I7[Bb]
+   WHY: The quick-change twelve-bar at a crawl in 12/8. Every beat splits in three, so the long gaps between changes leave room for every bend and every held note, and V7 sinking a step to IV7 in bars 9 and 10 starts the walk home.
+minorcadence | harmonicMinor | i iv V7 i | in C: Cmin Fmin G7 Cmin | non-diatonic: -
+   WHY: Minor key, classical grammar: the V is major (from harmonic minor), so the cadence pulls home hard. It is also the frame of bolero and tango.
+aeolianvamp | minor | i bVII bVI bVII | in C: Cmin Bbmaj Abmaj Bbmaj | non-diatonic: -
+   WHY: Rocking between the tonic and the major chords below it; nothing pulls hard, so it can loop all night. Under arpeggiated synths it is the night-drive sound of synthwave.
+minoranthem | minor | i bVI bVII i | in C: Cmin Abmaj Bbmaj Cmin | non-diatonic: -
+   WHY: From the tonic down to ♭VI, then the bass climbs two whole steps back home through ♭VII. No leading tone, so the arrival is a stride rather than a pull: the “aeolian cadence” of rock and game soundtracks.
+heavy | minor | i5 bVI5 bVII5 i5 | in C: C5 Ab5 Bb5 C5 | non-diatonic: -
+   WHY: Power chords up the aeolian ladder: no thirds, so distortion stays clear.
+minorswing | dorian | i bVII i bVII | in C: Cmin Bbmaj Cmin Bbmaj | non-diatonic: -
+   WHY: The minor tonic and the major chord a whole step below it, back and forth. They share no notes, so every change swaps the whole chord, yet neither leans on the other: it rocks rather than resolves. The sound of Celtic tunes and modal rock.
+celticmix | mixolydian | I I bVII I | in C: Cmaj Cmaj Bbmaj Cmaj | non-diatonic: -
+   WHY: The Mixolydian session tune: ♭VII instead of V, so it never quite resolves the classical way. The colour of fiddle tunes and pipes.
+onechord | mixolydian | I9 I9 I9 I9 | in C: C9 C9 C9 C9 | non-diatonic: -
+   WHY: One dominant ninth for as long as the groove lasts: in funk, harmony gets out of the way of rhythm. Players mix Mixolydian with the minor pentatonic's ♭3 for grit.
+autumn | major | ii7 V7 Imaj7 IVmaj7 viiø7 III7 vi7 vi7 | in C: Dm7 G7 Cmaj7 Fmaj7 Bm7b5 E7 Am7 Am7 | non-diatonic: III7[Ab]
+   WHY: Every root falls a fifth: a major ii–V–I, then a minor ii–V–i into the relative minor. Learning to hear the switch between the two cadences is half of jazz harmony.
+minoriiv | minor | iiø7 V7b9 i7 i7 | in C: Dm7b5 G7b9 Cm7 Cm7 | non-diatonic: V7b9[B]
+   WHY: The minor-key ii–V–i. The half-diminished ii and the V7♭9 share three notes, so the bass moves more than the harmony; then the flat nine sinks a half step onto the tonic’s fifth while the V’s third climbs a half step home.
+bossa | major | Imaj7 II7 ii7 V7 | in C: Cmaj7 D7 Dm7 G7 | non-diatonic: II7[F#]
+   WHY: Bossa nova’s favourite opening. II7 and ii7 share a root and three of their four notes; only the major third sinks a half step to turn one into the other. That one fret is the whole shift from bright to shaded, and the ii–V brings it home.
+sambaturn | major | Imaj7 VI7 ii7 V7 | in C: Cmaj7 A7 Dm7 G7 | non-diatonic: VI7[Db]
+   WHY: The turnaround with VI7 where vi7 would be. The one changed note, its major third, climbs a half step into the root of ii, and from there the roots fall in fifths all the way home. It sits at the heart of samba and bossa.
+neosoul | major | ii9 V7sus4 Imaj9 vi9 | in C: Dm9 G7sus4 Cmaj9 Am9 | non-diatonic: -
+   WHY: A ii–V–I in neo-soul clothes: extensions on every chord and a suspended V that never quite resolves.
+descseven | major | IVmaj7 iii7 ii7 Imaj7 | in C: Fmaj7 Em7 Dm7 Cmaj7 | non-diatonic: -
+   WHY: Seventh chords sliding down the scale one step at a time, landing softly on I.
+boombaploop | minor | i7 bVImaj7 iv7 V7 | in C: Cm7 Abmaj7 Fm7 G7 | non-diatonic: V7[B]
+   WHY: A sampled-jazz loop where the first moves change one note at a time: i7 to ♭VImaj7 keeps three and lets one sink a step, and ♭VImaj7 to iv7 does the same. Then V7 brings in the raised leading tone, a half step under home, to pull it round.
+trapdark | harmonicMinor | i i bVI V | in C: Cmin Cmin Abmaj Gmaj | non-diatonic: -
+   WHY: Two bars on the tonic, then ♭VI to V, where every note of the chord sinks a half step at once. Harmonic minor makes that V major, and its raised third climbs one fret back into i; the repeated i makes it heavy.
+house | minor | i9 iv9 | in C: Cm9 Fm9 | non-diatonic: -
+   WHY: Two minor ninths a fourth apart that share three notes, so only two voices move and the colour shifts without anything resolving. The stabs of deep house: all colour and no cadence, with a kick on every beat.
+twominor | minor | i bVI | in C: Cmin Abmaj | non-diatonic: -
+   WHY: Two chords a third apart, sharing two notes: a loop that shifts colour without moving far.
+epicfilm | minor | i bVI bIII bVII i bVI iv V | in C: Cmin Abmaj Ebmaj Bbmaj Cmin Abmaj Fmin Gmaj | non-diatonic: V[B]
+   WHY: The epic minor loop once, then a second pass that swerves after ♭VI into iv and a major V. Every earlier note came from natural minor, so V’s raised third, a half step under home, is the one sharp note, and it gives the final push.
+hymn | major | I IV I V I IV V I | in C: Cmaj Fmaj Cmaj Gmaj Cmaj Fmaj Gmaj Cmaj | non-diatonic: -
+   WHY: The plain hymn. Every chord shares a note with home: IV holds on to home’s root, V to its fifth. So the line steps out and back without getting lost, until IV, V, I closes it with the bass falling a fifth.
+gospel1645 | major | I vi IV V I/3 IV V I | in C: Cmaj Amin Fmaj Gmaj Cmaj/E Fmaj Gmaj Cmaj | non-diatonic: -
+   WHY: The church cadence, with the bass stepping up through I/3 into the last IV–V–I.
+reggae | major | I IV V IV | in C: Cmaj Fmaj Gmaj Fmaj | non-diatonic: -
+   WHY: Three chords on the offbeat skank; the IV after the V keeps it from ever feeling final.
+minorreggae | minor | i7 iv7 | in C: Cm7 Fm7 | non-diatonic: -
+   WHY: Minor one-drop: tonic and minor iv, two seventh chords that share two notes, so the skank barely shifts while the bass moves a fourth. That leaves plenty of space for the bass to carry the tune.
+ska1625 | major | I vi ii V | in C: Cmaj Amin Dmin Gmaj | non-diatonic: -
+   WHY: The jazz turnaround at ska speed. After I drops a third to vi, the roots fall in fifths, vi, ii, V, I, each chord leaning into the next, with the skank on every off-beat and a walking bass underneath.
+salsamontuno | major | I IV V IV | in C: Cmaj Fmaj Gmaj Fmaj | non-diatonic: -
+   WHY: The son and salsa montuno: I, IV and V cycling under the clave, with IV after V so the dominant steps down instead of landing. The bass anticipates each change, arriving before the chord does, and a syncopated piano guajeo rides on top.
+cumbia | major | I V7 V7 I | in C: Cmaj G7 G7 Cmaj | non-diatonic: -
+   WHY: Tonic and dominant, two bars each, so the loop resolves every time it turns: V7’s seventh sinks onto home’s third and its third climbs onto home’s root. Harmony this settled is the bed of cumbia, where the güiro and the bass carry the excitement.
+cumbiamin | minor | i iv V i | in C: Cmin Fmin Gmaj Cmin | non-diatonic: V[B]
+   WHY: Minor tonic, iv, then a major V a step above it, carrying the one note from outside natural minor: a raised third a half step under home, which climbs back into i. The minor-key frame of a great deal of cumbia, over the güiro.
+highlife | major | I IV I V | in C: Cmaj Fmaj Cmaj Gmaj | non-diatonic: -
+   WHY: The highlife cycle of Ghana and Nigeria: home, IV, home, V. Each visit keeps one note of the tonic and comes straight back, so the harmony stays simple and the interlocking guitar lines on top do the real work.
+mbaqanga | major | I IV I/5 V | in C: Cmaj Fmaj Cmaj/G Gmaj | non-diatonic: -
+   WHY: The marabi cycle that became mbaqanga and township jive: I, IV, then the tonic over its fifth before the V. That one inversion, the cadential six-four, is the South African sound.
+jazzwaltzlib | major | Imaj7 vi7 ii7 V7 | in C: Cmaj7 Am7 Dm7 G7 | non-diatonic: -
+   WHY: The turnaround in three. Imaj7 to vi7 keeps three notes, then the roots fall in fifths, and each chord’s seventh sinks a step into the next chord’s third all the way home. Swung, with the ride playing the waltz.
+passmoderno | major | I IV I V I IV I,V I | in C: Cmaj Fmaj Cmaj Gmaj Cmaj Fmaj Cmaj Gmaj Cmaj | non-diatonic: -
+   WHY: The passamezzo moderno, a Renaissance dance ground: two four-bar phrases, the second closing with a V–I. Bluegrass and old-time players still use the shape.
+minoriv | major | IV iv I I | in C: Fmaj Fmin Cmaj Cmaj | non-diatonic: iv[Ab]
+   WHY: IV turns minor for a bar: one note drops a half step, borrowed from the parallel minor, and the return to I aches.
+creep | major | I III IV iv | in C: Cmaj Emaj Fmaj Fmin | non-diatonic: III[Ab] iv[Ab]
+   WHY: A major III where the key has a minor iii, then IV going minor. III to IV lifts every note a half step, and IV to iv sinks just one, the third: two colours from outside the key in four chords, one bright and one dark.
+mario | major | I bVI bVII I | in C: Cmaj Abmaj Bbmaj Cmaj | non-diatonic: bVI[AbEb] bVII[Bb]
+   WHY: The “Mario cadence”: from home down to ♭VI, then up by whole steps through ♭VII to I. The two middle chords are borrowed from minor, so the last stride trades their darker notes for a major home.
+heroic | major | I bVII IV I bVI bVII I I | in C: Cmaj Bbmaj Fmaj Cmaj Abmaj Bbmaj Cmaj Cmaj | non-diatonic: bVII[Bb] bVI[AbEb] bVII[Bb]
+   WHY: The double plagal fall, then the Mario climb: two different borrowed routes home in one phrase.
+bluesrock | major | I bIII IV I | in C: Cmaj Ebmaj Fmaj Cmaj | non-diatonic: bIII[EbBb]
+   WHY: A ♭III borrowed from the blues scale gives a major-key riff its attitude. Its root is the minor third, rubbing against home’s major third, and from there the bass climbs a whole step to IV and drops back to I.
+sharp9 | major | I7#9 I7#9 bIII,IV I7#9 | in C: C7#9 C7#9 Ebmaj Fmaj C7#9 | non-diatonic: I7#9[BbEb] I7#9[BbEb] bIII[EbBb] I7#9[BbEb]
+   WHY: The "Hendrix chord", a dominant seventh with both a major and a minor third, then a ♭III–IV push.
+pedal | major | I IV/1 bVII/1 I | in C: Cmaj Fmaj/C Bbmaj/C Cmaj | non-diatonic: bVII/1[Bb]
+   WHY: Chords move above while the bass holds the tonic: tension without leaving home.
+linecliche | minor | i imaj7 i7 i6 | in C: Cmin Cmmaj7 Cm7 Cm6 | non-diatonic: imaj7[B] i6[A]
+   WHY: Line cliché: the chord stays, one inner voice falls a half step each bar (root, 7, ♭7, 6). Spy films live here.
+majcliche | major | I I+ I6 I7 | in C: Cmaj Caug C6 C7 | non-diatonic: I+[Ab] I7[Bb]
+   WHY: One voice climbs (5, ♯5, 6, ♭7) while the chord stays put, pulling toward the IV that follows.
+mindesc | minor | i i/b7 bVI V | in C: Cmin Cmin/Bb Abmaj Gmaj | non-diatonic: V[B]
+   WHY: A minor chord over a falling bass (1, ♭7, ♭6, 5): the descending tetrachord that baroque laments were built on, and the folk-rock cousin of the Andalusian cadence.
+lament | minor | i V/7 bIII/b7 IV/6 bVI V i V | in C: Cmin Gmaj/B Ebmaj/Bb Fmaj/A Abmaj Gmaj Cmin Gmaj | non-diatonic: V/7[B bassB] IV/6[A bassA] V[B] V[B]
+   WHY: The chromatic lament: the bass sinks a half step at a time from 1 to 5 (A, G♯, G, F♯, F, E in A minor) while the chords bend to fit. Purcell and Bach used it for grief; rock ballads still do.
+picardy | harmonicMinor | i iv V7 I | in C: Cmin Fmin G7 Cmaj | non-diatonic: I[E]
+   WHY: A minor progression that ends on a major tonic: the Picardy third, a surprise of sunlight on the last chord.
+deceptive | major | I IV V vi | in C: Cmaj Fmaj Gmaj Amin | non-diatonic: -
+   WHY: V leans hard toward home and lands on vi instead: the deceptive cadence. Its leading tone still climbs to the tonic note, but the bass steps up rather than falling, so the arrival is a door that opens onto another room.
+phrygianhalf | harmonicMinor | i iv/b6 V V | in C: Cmin Fmin/Ab Gmaj Gmaj | non-diatonic: -
+   WHY: The Phrygian half cadence: iv with its third in the bass slips down a half step onto a major V and stops there, a question left hanging. Baroque slow movements end on it before the next one begins.
+lydian | lydian | I II | in C: Cmaj Dmaj | non-diatonic: -
+   WHY: A major chord a whole step up from home, with every note climbing a whole step to get there. Its third is the raised fourth of Lydian, a half step above where a major key keeps it: the sound of flying and dreams.
+lydianvamp | lydian | Imaj7 II/1 | in C: Cmaj7 Dmaj/C | non-diatonic: -
+   WHY: The II chord over the tonic bass makes a single Lydian sound, maj7♯11, that hovers and shimmers.
+mixominor | mixolydian | I v7 IV I | in C: Cmaj Gm7 Fmaj Cmaj | non-diatonic: -
+   WHY: A minor v (Mixolydian's ♭7 in the chord) makes the turn back to IV feel relaxed rather than urgent.
+dorianfunk | dorian | i7 i7 IV9 IV9 | in C: Cm7 Cm7 F9 F9 | non-diatonic: -
+   WHY: Two bars each of the Dorian pair; the IV9 is where the raised sixth rings out.
+sowhat | dorian | i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 i7 bii7 bii7 bii7 bii7 bii7 bii7 bii7 bii7 i7 i7 i7 i7 i7 i7 i7 i7 | in C: Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Dbm7 Dbm7 Dbm7 Dbm7 Dbm7 Dbm7 Dbm7 Dbm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 Cm7 | non-diatonic: bii7[DbEAbB] bii7[DbEAbB] bii7[DbEAbB] bii7[DbEAbB] bii7[DbEAbB] bii7[DbEAbB] bii7[DbEAbB] bii7[DbEAbB]
+   WHY: Modal jazz in AABA form: sixteen bars of one Dorian chord, eight bars of the same up a half step, then eight bars home. Thirty-two bars with two chords, so the scale and your phrasing do all the work.
+tritonesub | major | ii7 bII7 Imaj7 Imaj7 | in C: Dm7 Db7 Cmaj7 Cmaj7 | non-diatonic: bII7[DbAb]
+   WHY: The V7 replaced by the dominant a tritone away: the same two tension notes, and a bass line that slides down by half steps.
+backdoor | major | iv7 bVII7 Imaj7 Imaj7 | in C: Fm7 Bb7 Cmaj7 Cmaj7 | non-diatonic: iv7[AbEb] bVII7[BbAb]
+   WHY: The "backdoor" ii–V: borrowed from minor, it approaches home from a whole step below instead of from the V.
+rhythm | major | I,vi7 ii7,V7 I,vi7 ii7,V7 I,I7 IV,#iv°7 I,V7 I | in C: Cmaj Am7 Dm7 G7 Cmaj Am7 Dm7 G7 Cmaj C7 Fmaj F#dim7 Cmaj G7 Cmaj | non-diatonic: I7[Bb] #iv°7[F#Eb]
+   WHY: The A section of rhythm changes: two chords a bar, fast I–vi–ii–Vs, a detour to IV through a diminished passing chord, and home. The bebop proving ground.
+jazzblues | major | I7 IV7 I7 v7,I7 IV7 #iv°7 I7 VI7 ii7 V7 I7,VI7 ii7,V7 | in C: C7 F7 C7 Gm7 C7 F7 F#dim7 C7 A7 Dm7 G7 C7 A7 Dm7 G7 | non-diatonic: I7[Bb] IV7[Eb] I7[Bb] v7[Bb] I7[Bb] IV7[Eb] #iv°7[F#Eb] I7[Bb] VI7[Db] I7[Bb] VI7[Db]
+   WHY: The twelve-bar as jazz players play it: a ii–V into IV, a passing diminished chord, a secondary dominant into the ii–V, and a turnaround.
+ragtime | major | III7 VI7 II7 V7 I I | in C: E7 A7 D7 G7 Cmaj Cmaj | non-diatonic: III7[Ab] VI7[Db] II7[F#]
+   WHY: A chain of dominants, each falling a fifth into the next: the ragtime and western-swing road home.
+ragcircle | major | I VI7 II7 V7 | in C: Cmaj A7 D7 G7 | non-diatonic: VI7[Db] II7[F#]
+   WHY: The doo-wop loop with every chord made dominant: each one becomes the V of the next.
+marunouchi | major | IVmaj7 III7 vi7 v7,I7 | in C: Fmaj7 E7 Am7 Gm7 C7 | non-diatonic: III7[Ab] v7[Bb] I7[Bb]
+   WHY: IV, then a dominant III7 into vi, then v–I7 as a ii–V to the next IV. Known in Japan as the Marunouchi progression.
+gospelwalk | major | I I7/3 IV #iv°7 I/5 V7 I I | in C: Cmaj C7/E Fmaj F#dim7 Cmaj/G G7 Cmaj Cmaj | non-diatonic: I7/3[Bb] #iv°7[F#Eb]
+   WHY: The bass leaps from 1 up to 3, then climbs by half steps, 3, 4, ♯4, 5, under I, the I7 that leans into IV, IV itself and a passing diminished seventh. Each half step pulls straight into the next until V7 turns it home.
+gospel736 | major | iii7 VI7 ii7 V7 Imaj7 Imaj7 | in C: Em7 A7 Dm7 G7 Cmaj7 Cmaj7 | non-diatonic: VI7[Db]
+   WHY: The "3–6–2–5–1": a falling-fifths chain where the VI7 is a secondary dominant pulling into ii.
+countrygospel | major | I I7 IV iv I V7 I I | in C: Cmaj C7 Fmaj Fmin Cmaj G7 Cmaj Cmaj | non-diatonic: I7[Bb] iv[Ab]
+   WHY: I7 leans into IV, then IV goes minor for a moment: the borrowed iv is the country-gospel tear in the eye.
+gregorywalker | major | I IV,I I V I IV,I I,V I | in C: Cmaj Fmaj Cmaj Cmaj Gmaj Cmaj Fmaj Cmaj Cmaj Gmaj Cmaj | non-diatonic: -
+   WHY: The "American Gregory Walker": the old passamezzo ground with each IV turned straight back to I, as parlour guitarists and old-time bands played it.
+secdom | major | I II7 IV I | in C: Cmaj D7 Fmaj Cmaj | non-diatonic: II7[F#]
+   WHY: The II7 is a secondary dominant that leans toward V, but the song sidesteps to IV instead.
+cadencer | major | I iii7 IV V7/4 | in C: Cmaj Em7 Fmaj G7/F | non-diatonic: -
+   WHY: The V7 is held over the fourth in the bass, so the last bar hangs between IV and V.
+neosoullift | major | IVmaj9 iii7 vi9 V7sus4 | in C: Fmaj9 Em7 Am9 G7sus4 | non-diatonic: -
+   WHY: A royal-road shape with ninths and a suspended V. Every pair of neighbours shares at least two notes, and the V’s suspended fourth is home’s own root, so the dominant never sharpens into a pull and nothing ever fully resolves.
+lofiminor | minor | i9 bVImaj7 iv9 V7#9 | in C: Cm9 Abmaj7 Fm9 G7#9 | non-diatonic: V7#9[B]
+   WHY: Minor ninths, a warm ♭VImaj7, and a ♯9 dominant that holds a minor and a major third at once, the raised one a half step under home. The first three chords share at least three notes each time, so the loop is dusty colour until that rub.
+circle | major | I IV viiø iii vi ii V I | in C: Cmaj Fmaj Bm7b5 Emin Amin Dmin Gmaj Cmaj | non-diatonic: -
+   WHY: Every root a fifth below the last, through all seven scale degrees: the diatonic circle of fifths.
+minorcircle | harmonicMinor | i iv bVII bIII bVI iiø V7 i | in C: Cmin Fmin Bbmaj Ebmaj Abmaj Dm7b5 G7 Cmin | non-diatonic: bVII[Bb] bIII[Bb]
+   WHY: The circle of fifths in minor, ending on a major V: the shape behind many jazz ballads and baroque sequences.
+folia | harmonicMinor | i V i bVII bIII bVII i V | in C: Cmin Gmaj Cmin Bbmaj Ebmaj Bbmaj Cmin Gmaj | non-diatonic: bVII[Bb] bIII[Bb] bVII[Bb]
+   WHY: La Folia: a dance ground in slow three. It rocks between the tonic and a major V, steps out through ♭VII to the relative major, and comes back to stop on V, left open for the next variation. Composers have written them for four hundred years.
+passamezzo | harmonicMinor | i bVII i V bIII bVII i,V i | in C: Cmin Bbmaj Cmin Gmaj Ebmaj Bbmaj Cmin Gmaj Cmin | non-diatonic: bVII[Bb] bIII[Bb] bVII[Bb]
+   WHY: The passamezzo antico, the great Renaissance ground: i, ♭VII, i, V, then the relative major and back. The verses of "Greensleeves" follow it.
+romanesca | harmonicMinor | bIII bVII i V bIII bVII i,V i | in C: Ebmaj Bbmaj Cmin Gmaj Ebmaj Bbmaj Cmin Gmaj Cmin | non-diatonic: bIII[Bb] bVII[Bb] bIII[Bb] bVII[Bb]
+   WHY: The romanesca: the passamezzo antico started from the relative major, usually in three. The refrain of "Greensleeves" is a romanesca.
+germansixth | harmonicMinor | i bVI7 V7 i | in C: Cmin Ab7 G7 Cmin | non-diatonic: bVI7[F#]
+   WHY: The ♭VI7 works as a German augmented-sixth chord: its outer voices spread outward by half steps onto the V. (Classically it is spelled with a ♯4, not a ♭7; the sound is the same.)
+phrygianmetal | phrygian | i bII i bII | in C: Cmin Dbmaj Cmin Dbmaj | non-diatonic: -
+   WHY: A major chord a half step above the minor tonic. Its root and fifth sit one fret above home’s, so the ♭II hangs right on top of the tonic and leans back down onto it: Phrygian’s ♭2, the sound of doom and desert.
+neoclassical | harmonicMinor | i bVI iv V | in C: Cmin Abmaj Fmin Gmaj | non-diatonic: -
+   WHY: Minor tonic, ♭VI, iv, then a major V. Harmonic minor raises one note for that V, the leading tone a half step under home, and leaves a gap of three frets below it: the exotic step that neoclassical metal shred runs straight through.
+rumba | phrygianDominant | iv bIII bII I | in C: Fmin Ebmaj Dbmaj Cmaj | non-diatonic: bIII[Eb]
+   WHY: The Andalusian cadence heard from its last chord: the major I is home, and the ♭II above it is the flamenco cadence.
+minorbossa | minor | i7 iv7 i7 iiø7,V7b9 | in C: Cm7 Fm7 Cm7 Dm7b5 G7b9 | non-diatonic: V7b9[B]
+   WHY: Minor bossa: tonic and iv, two minor sevenths that share two notes, then a minor ii–V squeezed into one bar. The half-diminished ii and the V7♭9 share three notes, and that V’s third climbs a half step to bring it round.
+minorhouse | minor | i bIII bVII iv | in C: Cmin Ebmaj Bbmaj Fmin | non-diatonic: -
+   WHY: Minor with the major chords lifting it: up to the relative major, down to ♭VII, then iv, which drops back into home the plagal way. Every neighbour shares a note, so the loop rolls rather than jolts and each repeat restarts with a rush.
+filmlift | harmonicMinor | i iv bVI V | in C: Cmin Fmin Abmaj Gmaj | non-diatonic: -
+   WHY: Minor, its iv, the warm ♭VI, then a major V. iv and ♭VI share two notes, so the music softens before the drop, and ♭VI to V moves every note down a half step at once, leaving V’s raised third pulling hard for home.
+mediantshift | major | I bVI I bIII | in C: Cmaj Abmaj Cmaj Ebmaj | non-diatonic: bVI[AbEb] bIII[EbBb]
+   WHY: Chromatic mediants: major chords a third away that share a single note with home. The film-score sound of wonder.
+majorfour | major | I V vi iii IV I/3 ii V | in C: Cmaj Gmaj Amin Emin Fmaj Cmaj/E Dmin Gmaj | non-diatonic: -
+   WHY: A longer pop phrase: the Canon's first half, then a walking bass from 3 through 2 into V.
+borrowedb7 | major | I bVII7 IV I | in C: Cmaj Bb7 Fmaj Cmaj | non-diatonic: bVII7[BbAb]
+   WHY: The ♭VII as a seventh chord: a backdoor push that lands on IV instead of home.
+i3iv | major | I bIII bVII IV | in C: Cmaj Ebmaj Bbmaj Fmaj | non-diatonic: bIII[EbBb] bVII[Bb]
+   WHY: All major chords with roots from the blues scale. ♭III and ♭VII drag its flat notes into a major key, then ♭VII falls a fourth to IV and IV falls a fourth home, a double plagal finish. The shape of stadium rock.
+emoprog | major | vi IV I V/7 | in C: Amin Fmaj Cmaj Gmaj/B | non-diatonic: -
+   WHY: The bittersweet four with the V inverted, so the bass falls back toward vi each time.
+sixeight | major | I iii IV V IV iii ii V | in C: Cmaj Emin Fmaj Gmaj Fmaj Emin Dmin Gmaj | non-diatonic: -
+   WHY: The bass skips from 1 to 3, steps up through 4 to 5, then walks back down 4, 3, 2 before leaping to 5 again. A 6/8 soul ballad’s natural rise and fall, with V closing each half.
+discomin | dorian | i7 IV7 bIIImaj7 IV7 | in C: Cm7 F7 Ebmaj7 F7 | non-diatonic: -
+   WHY: Dorian, with IV7 coming back between the others. Its third is the raised sixth that brightens the minor, and ♭IIImaj7 sits a whole step under it, so the loop rocks up and down a step around that bright chord: the string-section lift of late-70s disco.
+ladybird | major | Imaj7 bIII7 bVImaj7 bII7 | in C: Cmaj7 Eb7 Abmaj7 Db7 | non-diatonic: bIII7[EbBbDb] bVImaj7[AbEb] bII7[DbAb]
+   WHY: Tadd Dameron's turnaround from Lady Bird: I–vi–ii–V with a tritone substitute for every chord after the first, so the roots climb by fourths from ♭III and land a half step above home. Half Nelson plays all four as major sevenths.
+wholestep | major | ii7 V7 Imaj7 Imaj7 i7 IV7 bVIImaj7 bVIImaj7 bvii7 bIII7 bVImaj7 bVImaj7 ii7 V7 Imaj7 Imaj7 | in C: Dm7 G7 Cmaj7 Cmaj7 Cm7 F7 Bbmaj7 Bbmaj7 Bbm7 Eb7 Abmaj7 Abmaj7 Dm7 G7 Cmaj7 Cmaj7 | non-diatonic: i7[EbBb] IV7[Eb] bVIImaj7[Bb] bVIImaj7[Bb] bvii7[BbDbAb] bIII7[EbBbDb] bVImaj7[AbEb] bVImaj7[AbEb]
+   WHY: A ii–V–I, then the same cadence a whole step lower, and again, before coming home: the classic way to practice ii–Vs through moving keys.
+sevenrock | minor | i bVI bIII bVII | in C: Cmin Abmaj Ebmaj Bbmaj | non-diatonic: -
+   WHY: The minor four in 7/8: the short bar keeps snapping you back to the top.
+fivedorian | dorian | i7 IV7 i7 IV7 | in C: Cm7 F7 Cm7 F7 | non-diatonic: -
+   WHY: The Dorian vamp in five, three beats and two. i7 and IV7 share two notes, and IV7’s major third is Dorian’s raised sixth, so each change brightens the minor without leaving it, round and round.
+coltrane | major | Imaj7 bIII7 bVImaj7 VII7 IIImaj7 V7 Imaj7 Imaj7 | in C: Cmaj7 Eb7 Abmaj7 B7 Emaj7 G7 Cmaj7 Cmaj7 | non-diatonic: bIII7[EbBbDb] bVImaj7[AbEb] VII7[EbF#] IIImaj7[AbEb]
+   WHY: Coltrane changes: three keys a major third apart, each reached by its own dominant. The octave divided into three.
+birdblues | major | Imaj7 viiø7,III7 vi7,II7 v7,I7 IV7 iv7,bVII7 iii7,VI7 biii7,bVI7 ii7 V7 I7,VI7 ii7,V7 | in C: Cmaj7 Bm7b5 E7 Am7 D7 Gm7 C7 F7 Fm7 Bb7 Em7 A7 Ebm7 Ab7 Dm7 G7 C7 A7 Dm7 G7 | non-diatonic: III7[Ab] II7[F#] v7[Bb] I7[Bb] IV7[Eb] iv7[AbEb] bVII7[BbAb] VI7[Db] biii7[EbF#BbDb] bVI7[AbEbF#] I7[Bb] VI7[Db]
+   WHY: The Bird blues: Charlie Parker's twelve-bar, where nearly every bar is a ii–V sliding down toward IV and back. The blues as a ladder of cadences.
+thirds | major | I III bVI I | in C: Cmaj Emaj Abmaj Cmaj | non-diatonic: III[Ab] bVI[AbEb]
+   WHY: Roots a major third apart, all major: the cycle splits the octave into three equal parts.
+octatonic | major | I bIII bV VI | in C: Cmaj Ebmaj F#maj Amaj | non-diatonic: bIII[EbBb] bV[F#BbDb] VI[Db]
+   WHY: Major chords a minor third apart: the octave in four, the diminished-scale world of horror and sci-fi cues.
+tritonefilm | major | I #IV I #IV | in C: Cmaj F#maj Cmaj F#maj | non-diatonic: #IV[F#BbDb] #IV[F#BbDb]
+   WHY: Two major chords a tritone apart: as far apart as two keys can be, sharing no notes at all.
+tritonemetal | minor | i5 bV5 i5 bV5 | in C: C5 F#5 C5 F#5 | non-diatonic: bV5[F#Db] bV5[F#Db]
+   WHY: The power-chord tritone, the “devil’s interval” built into the riff itself. The second root sits exactly halfway up the octave, as far from home as a root can get, and with no thirds in either chord nothing softens the clash.
+neapolitan | harmonicMinor | i bII/4 V7 i | in C: Cmin Dbmaj/F G7 Cmin | non-diatonic: bII/4[Db]
+   WHY: The Neapolitan sixth: a major chord on ♭2 with its third in the bass, falling into the V.
+locrian | locrian | iø7 bIImaj7 | in C: Cm7b5 Dbmaj7 | non-diatonic: -
+   WHY: Locrian: the tonic itself is half-diminished, so there is no solid ground. Rare, deliberately uneasy.
+doubleharmonic | phrygianDominant | I bII I bII | in C: Cmaj Dbmaj Cmaj Dbmaj | non-diatonic: -
+   WHY: A major tonic and a major chord a half step up, over the double-harmonic scale (close to maqam Hijaz Kar): the surf-rock and Eastern Mediterranean sound.
+karsilama | phrygianDominant | I bII I bII | in C: Cmaj Dbmaj Cmaj Dbmaj | non-diatonic: -
+   WHY: Phrygian dominant in 9/8, two-two-two-three: the major third over a flat two, as in a Turkish karşılama or a Greek wedding tune.
+balkan | harmonicMinor | i iv V i | in C: Cmin Fmin Gmaj Cmin | non-diatonic: -
+   WHY: A harmonic-minor dance in 7/8, short-short-long, as in a Bulgarian ruchenitsa. Tonic, iv, then a major V whose raised third climbs a half step home, so each phrase closes firmly while the lopsided bar trips into the next.
+porMedio | phrygianDominant | I bII bIII bII | in C: Cmaj Dbmaj Ebmaj Dbmaj | non-diatonic: bIII[Eb]
+   WHY: Flamenco in the Phrygian mode with a major tonic. The bass climbs a half step to ♭II and a whole step to ♭III, then sinks back, so the loop keeps leaning down onto home from the chord just above it.
+hungarian | harmonicMinor | i bVI i V | in C: Cmin Abmaj Cmin Gmaj | non-diatonic: -
+   WHY: A harmonic-minor frame coloured by the Hungarian minor scale's raised fourth: the sound of Central European dance bands and Liszt's rhapsodies.
+wholetone | major | I+ bVII+ I+ bVII+ | in C: Caug Bbaug Caug Bbaug | non-diatonic: I+[Ab] bVII+[BbF#] I+[Ab] bVII+[BbF#]
+   WHY: Augmented chords a whole step apart: the whole-tone scale has no tonic, so nothing lands: the dream-sequence sound.
+lydiandom | mixolydian | I7 II/1 I7 II/1 | in C: C7 Dmaj/C C7 Dmaj/C | non-diatonic: II/1[F#] II/1[F#]
+   WHY: A dominant with a raised fourth on top: the Lydian dominant (acoustic) scale, bright and unresolved.
+altered | major | ii7 V7#9 Imaj7 Imaj7 | in C: Dm7 G7#9 Cmaj7 Cmaj7 | non-diatonic: V7#9[Bb]
+   WHY: A ii–V with every tension on the V (play the altered scale over it), released into a plain major seventh.
+minormajor | melodicMinor | imaj7 imaj7 i7 IV7 | in C: Cmmaj7 Cmmaj7 Cm7 F7 | non-diatonic: i7[Bb]
+   WHY: The minor-major seventh, the tonic of melodic minor, holds its leading tone for two bars and then lets it sink: a half step to the minor seventh, another to IV7’s third. One dark line falling a fret at a time.
+sus | mixolydian | I7sus4 bVII/1 I7sus4 bVII/1 | in C: C7sus4 Bbmaj/C C7sus4 Bbmaj/C | non-diatonic: -
+   WHY: Suspended dominants over a pedal: no third, no pull, just colour. Modal jazz's favourite ambiguity.
+chromaticdesc | major | I VII7 bVII7 VI7 bVI7 V7 I I | in C: Cmaj B7 Bb7 A7 Ab7 G7 Cmaj Cmaj | non-diatonic: VII7[EbF#] bVII7[BbAb] VI7[Db] bVI7[AbEbF#]
+   WHY: Dominant sevenths sinking by half steps from VII to V: one shape, down a fret at a time, into the cadence.
+minorplagal | major | I iv6 I iv6 | in C: Cmaj Fm6 Cmaj Fm6 | non-diatonic: iv6[Ab] iv6[Ab]
+   WHY: Home and a minor iv with a sixth, back and forth. Home’s root stays put while its fifth climbs a half step to the iv’s minor third and falls back again: a minor-plagal shimmer that sounds like an old film.
+augmented | major | I I+ vi IV | in C: Cmaj Caug Amin Fmaj | non-diatonic: I+[Ab]
+   WHY: The fifth of I rises to ♯5 and then 6, turning I into vi: a little chromatic thread through a familiar loop.
+bIIIaug | harmonicMinor | i bIII+ bVI V7 | in C: Cmin Ebaug Abmaj G7 | non-diatonic: -
+   WHY: The augmented ♭III of harmonic minor between the tonic and ♭VI. Tonic to ♭III+ keeps two notes and lets the root sink to the leading tone; that note climbs back into ♭VI, then sinks again for V7. A slow, strange rocking.
+dimpassing | major | I #i°7 ii7 #ii°7 iii7 VI7 ii7 V7 | in C: Cmaj Dbdim7 Dm7 Ebdim7 Em7 A7 Dm7 G7 | non-diatonic: #i°7[DbBb] #ii°7[EbF#] VI7[Db]
+   WHY: Diminished sevenths fill every gap so the bass climbs by half steps from 1 to 3.
+bVIIsus | major | Imaj7 bVIImaj7 bVImaj7 bVIImaj7 | in C: Cmaj7 Bbmaj7 Abmaj7 Bbmaj7 | non-diatonic: bVIImaj7[Bb] bVImaj7[AbEb] bVIImaj7[Bb]
+   WHY: Parallel major sevenths moving in whole steps: planing, as Debussy did it, with no functional pull at all.
+dorianprog | dorian | i7 ii7 bIIImaj7 IV7 | in C: Cm7 Dm7 Ebmaj7 F7 | non-diatonic: -
+   WHY: Dorian climbing step by step: every chord is from the mode, and the IV7 is its bright peak.
+phrygiandom | phrygianDominant | I bII bvii I | in C: Cmaj Dbmaj Bbmin Cmaj | non-diatonic: -
+   WHY: A major tonic with its Phrygian-dominant neighbours: ♭II a half step above and ♭vii a whole step below. Those two share two notes and both lean back onto home, so the riff circles one fixed point. Spanish and Middle-Eastern colour in a metal riff.
+gallopride | minor | i5 i5 bVI5 bVII5 | in C: C5 C5 Ab5 Bb5 | non-diatonic: -
+   WHY: Two bars galloping on the tonic, then ♭VI and ♭VII climb back to it. The classic-metal verse.
+aeoliancadence | minor | bVI5 bVII5 i5 i5 | in C: Ab5 Bb5 C5 C5 | non-diatonic: -
+   WHY: Two whole steps up into the tonic from below. Minor keys have no leading tone to lean on, so metal arrives this way instead.
+thrashchrom | minor | i5,bII5 i5 i5,bII5 bV5 | in C: C5 Db5 C5 C5 Db5 F#5 | non-diatonic: bII5[Db] bII5[Db] bV5[F#Db]
+   WHY: Chugs on the tonic with the ♭2 one fret above stabbing in, and the tritone to end the phrase. Three notes carry a great deal of thrash.
+thrashriff | minor | i5 i5,bIII5 i5 bVII5,bVI5 | in C: C5 C5 Eb5 C5 Bb5 Ab5 | non-diatonic: -
+   WHY: Home on the downbeats, with the minor third, ♭VII and ♭VI as quick answers at the ends of bars. All natural minor, all on two strings.
+doomdescent | phrygian | i5 bIII5 bII5 i5 | in C: C5 Eb5 Db5 C5 | non-diatonic: -
+   WHY: Up a minor third, then down to the ♭2, which sits a half step over home and leans on it. At 66 bpm every change is an event.
+bluesriff5 | minor | i5 bIII5,IV5 i5 bIII5,bV5 | in C: C5 Eb5 F5 C5 Eb5 F#5 | non-diatonic: bV5[F#Db]
+   WHY: Root, ♭3 and 4 from the minor pentatonic, then the same climb overshooting to the ♭5. Heavy rock began as blues riffs played louder.
+desertloop | dorian | i5 bVII5 IV5 i5 | in C: C5 Bb5 F5 C5 | non-diatonic: -
+   WHY: The major IV under a minor tonic is Dorian's raised sixth at work: darker than major, brighter than natural minor.
+deathchrom | phrygian | i5,bII5 i5,bV5 i5,bII5 bIII5,III5 | in C: C5 Db5 C5 F#5 C5 Db5 Eb5 E5 | non-diatonic: bV5[F#] III5[EB]
+   WHY: Half steps and the tritone around the tonic, then a chromatic climb to turn it round. Every root is in the half–whole diminished scale.
+breakdownsting | phrygian | i5 i5 i5 bII5,bV5 | in C: C5 C5 C5 Db5 F#5 | non-diatonic: bV5[F#]
+   WHY: Three bars on one chord so the rhythm does all the work, then ♭II and the tritone as a sting before it starts again.
+lowstringriff | phrygian | i5 i5 i5,bII5 bVII5,bII5 | in C: C5 C5 C5 Db5 Bb5 Db5 | non-diatonic: -
+   WHY: A pedal on the tonic with the two notes that surround it, ♭II above and ♭VII below, placed where the kick lands.
+blackmediant | minor | i bvi i bvi | in C: Cmin Abmin Cmin Abmin | non-diatonic: bvi[B] bvi[B]
+   WHY: Two minor chords a major third apart belong to no single key. One note holds while the other two slide a half step in opposite directions.
+bleakloop | minor | i bVI bIII v | in C: Cmin Abmaj Ebmaj Gmin | non-diatonic: -
+   WHY: The epic minor loop with a minor v on the end. No leading tone, so it circles without ever brightening.
+neocircle | harmonicMinor | i iv bVII bIII bVI ii° V i | in C: Cmin Fmin Bbmaj Ebmaj Abmaj Ddim Gmaj Cmin | non-diatonic: bVII[Bb] bIII[Bb]
+   WHY: Roots falling in fifths all the way round a minor key, with the major V at the end. Vivaldi used it; so does neoclassical metal.
+ramones | major | I I IV V | in C: Cmaj Cmaj Fmaj Gmaj | non-diatonic: -
+   WHY: Two bars at home, then IV and V in a hurry: a step apart, no notes shared, and V falls straight back to I at the top. Between them the three chords hold the whole major scale. Downstrokes only, and no solo.
+terrace | major | I V IV V | in C: Cmaj Gmaj Fmaj Gmaj | non-diatonic: -
+   WHY: Home, away, halfway back, away again. V comes round twice a loop, so it never sits down.
+dbeatriff | minor | i5 bIII5 i5 bVII5 | in C: C5 Eb5 C5 Bb5 | non-diatonic: -
+   WHY: Power chords a minor third above home and a whole step below it: plain minor-pentatonic moves, played as fast as the drummer can hold the beat.
+wholetoneclimb | major | I5 II5 #IV5 bVI5 | in C: C5 D5 F#5 Ab5 | non-diatonic: #IV5[F#Db] bVI5[AbEb]
+   WHY: Power chords whose roots all come from one whole-tone scale. With no half step anywhere in the bass, nothing points home.
+picardyloop | minor | i bVI bVII I | in C: Cmin Abmaj Bbmaj Cmaj | non-diatonic: I[E]
+   WHY: A minor loop that lands on a major tonic. The raised third at the end is the old Picardy third, at stadium volume.
+pedalaeolian | minor | i bVII/1 bVI/1 bVII/1 | in C: Cmin Bbmaj/C Abmaj/C Bbmaj/C | non-diatonic: -
+   WHY: The bass stays on the tonic while ♭VII and ♭VI pass over it. Each chord rubs against the pedal and then lets go.
+sevenriff | minor | i5 i5 bVII5 bVI5 | in C: C5 C5 Bb5 Ab5 | non-diatonic: -
+   WHY: A four-bar minor riff in 7/8, felt 2+2+3. Every bar is an eighth short of 4/4, so the next downbeat arrives early.
+homeandsix | major | I vi | in C: Cmaj Amin | non-diatonic: -
+   WHY: Home and its relative minor, back and forth. The two chords share two of their three notes, so the bass is nearly all that moves: one loop that sounds bright from its first chord and sad from its second.
+minordescent3 | minor | i bVII bVI | in C: Cmin Bbmaj Abmaj | non-diatonic: -
+   WHY: Down the natural minor scale from home, two steps, and straight back. Without the V that the Andalusian cadence ends on, nothing pushes: it circles.
+onetwofour | major | I ii IV | in C: Cmaj Dmin Fmaj | non-diatonic: -
+   WHY: A climb with no V in it. The ii and the IV share two notes, so the second step is a brightening more than a move, and IV falls home the soft way.
+sixfivefour | major | I vi V IV | in C: Cmaj Amin Gmaj Fmaj | non-diatonic: -
+   WHY: The four chords of the axis progression in another order: the minor comes second, and the loop walks down vi, V, IV to land on home.
+fourlate | major | I IV vi V | in C: Cmaj Fmaj Amin Gmaj | non-diatonic: -
+   WHY: The same four chords again, with the minor held back to third place and V left hanging at the end, so every repeat arrives as an answer.
+twoforfive | major | I V ii IV | in C: Cmaj Gmaj Dmin Fmaj | non-diatonic: -
+   WHY: The axis progression with ii where vi would be: a minor chord a fourth under V that shares two notes with the IV after it, so the second half of the loop barely moves.
+fourtwofive | major | I IV ii V | in C: Cmaj Fmaj Dmin Gmaj | non-diatonic: -
+   WHY: IV, then its relative minor, then V. The ii is the jazz player's road to the dominant, here in plain triads.
+minorthirdriff | minor | i5 bIII5 | in C: C5 Eb5 | non-diatonic: -
+   WHY: Two power chords a minor third apart: the first step of the minor pentatonic, played as a riff. Hard rock has leaned on it since it had amplifiers.

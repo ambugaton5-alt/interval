@@ -1,0 +1,192 @@
+"""Debussy, L.75/III. Read Noctave's CC0 MusicXML and play all 72 measures."""
+from pathlib import Path
+import hashlib, zipfile, xml.etree.ElementTree as ET, itertools, math, json, sys
+from collections import Counter, defaultdict
+import numpy as np
+
+D=Path('dev/sound-lab/out/musicians/214')
+f=D/'clair.mxl'
+with zipfile.ZipFile(f) as archive:
+    root=ET.fromstring(archive.read('score.musicxml'))
+rights=[x.text for x in root.findall('.//rights')]
+assert 'CC0' in rights[0]
+bars=root.findall('part/measure')
+assert len(bars)==72 and root.findtext('.//divisions')=='4'
+notes=[]
+active={}
+unisons=0
+ties=0
+for bar,m in enumerate(bars):
+    x,last,extent=0,0,0
+    for a in m:
+        d=int(a.findtext('duration',0))
+        if a.tag=='backup':
+            x-=d
+            assert x>=0
+        elif a.tag=='forward': x+=d
+        elif a.tag=='note':
+            if a.find('chord') is None:
+                last=x
+                x+=d
+            extent=max(extent,x)
+            if a.find('pitch') is None: continue
+            n=12*(1+int(a.findtext('pitch/octave')))+'C D EF G A B'.index(a.findtext('pitch/step'))+int(a.findtext('pitch/alter',0))
+            pos=bar*18+last
+            voice=int(a.findtext('voice','1'))
+            staff=int(a.findtext('staff','1'))
+            tied=[k.get('type') for k in a.findall('tie')]
+            key=n,voice
+            if 'stop' in tied:
+                # Voice labels can change at a crossing. A tie continuing
+                # across voices must have exactly one valid predecessor.
+                pred=[k for k,v in active.items() if k[0]==n and v['stop']==pos]
+                assert key in pred or len(pred)==1,(pos,key,pred)
+                e=active.pop(key if key in pred else pred[0])
+                assert e['stop']==pos,(pos,e)
+                e['stop']=pos+d
+                ties+=1
+            else:
+                e=dict(x=pos,n=n,staff=staff,voice=voice,stop=pos+d,roll=a.find('.//arpeggiate') is not None,grace=d==0)
+                notes.append(e)
+            if 'start' in tied: active[key]=e
+    assert extent==18,(bar+1,extent)
+assert not active
+by_time=defaultdict(dict)
+for e in sorted(notes,key=lambda a:(a['x'],a['n'])):
+    g=by_time[e['x']]
+    if e['n'] in g:
+        # Merge simultaneous unisons written on two staves at the piano.
+        u=g[e['n']]
+        u['stop']=max(u['stop'],e['stop'])
+        unisons+=1
+    else:g[e['n']]=e
+print('Pitched notation',len(notes)+ties,'tie continuations',ties,'unisons',unisons)
+if '--inspect' in sys.argv:
+    for i in range(72):
+        print(i+1,' '.join(str(x%18)+'='+'-'.join(str(e['n'])+('g' if e['grace'] else ('*' if e['stop']-x>=4 else '')) for e in g.values()) for x,g in by_time.items() if x//18==i))
+    sys.exit()
+
+# Pulse in dotted quarters. Each value starts a bar. Progress toward a
+# cadence belongs to a phrase, not a periodic tempo modulation.
+beats=[
+  39,42,44,39, 44,42,43,39, 38,43,44,42,43,38,
+  34,40,37,40, 41,44,44,46,47,48, 35,31,
+  51,55,58,56, 55,58,56,54,58,60, 61,63,65,62, 59,54,
+  47,51,53,51, 51,52,48,44, 37,41,43,40,43,40,41,36,
+  37,42,43,41,39,37,33, 42,44,44,41,37,30,24]
+# Written melodic dynamic, from pp to forte and back to ppp.
+touch=[
+  38,41,43,36, 41,39,38,32, 38,41,45,40,46,36,
+  34,36,38,37, 40,42,45,47,50,54, 44,34,
+  36,39,44,42, 45,49,53,49,56,59, 64,68,72,74,85,67,
+  38,41,44,40, 42,46,42,35, 31,33,37,32,36,31,33,29,
+  32,35,39,34, 34,31,32, 27,29,30,28,25,23,21]
+assert len(beats)==len(touch)==72
+# The player lingers on the crest and lets the next breath begin in silence.
+rall={4:.24,8:.39,12:.15,14:.62,16:.16,18:.26,24:.08,25:.19,26:.69,
+      30:.21,34:.18,40:.09,42:.5,46:.18,49:.19,50:.60,54:.22,58:.37,62:.17,
+      64:.21,65:.64,67:.25,69:.34,70:.42,71:.94,72:.44}
+secs=[.17]
+for m in range(1,73):
+    for slot in range(18):
+        t=(slot+.5)/18
+        b=beats[m-1]
+        breath=1+rall.get(m,.05)*max(0,(t-.64)/.36)**1.65
+        if m in (1,9,15,17,25,26,27,43,51,59,66,71,72): breath+=.206*math.exp(-t*10)
+        if m in (3,13,14,15,17,19,21,23,53): breath+=.105*math.cos(2*math.pi*(t-.15))
+        if 27<=m<=50 or m>=66:
+            breath*=1+.042*math.cos(2*math.pi*(slot%6+.45)/6)
+        else: breath*=1-.05*math.sin(math.pi*t)
+        if m in (1,3,9,13,51,53,59) and slot in (3,5): breath+=.064
+        secs.append(secs[-1]+10*breath/b)
+# Change dampers just after each new attack. A long finger tie can cross
+# through the change. The moving passages use the dotted quarter as a base.
+split={
+  1:[12],2:[6],3:[6,12],4:[6],5:[8,12],6:[12],7:[8,12],8:[12],
+  9:[12],10:[6],11:[6,12],12:[6],13:[6,12],14:[6,12],
+  15:[8,14],16:[2,9,12],17:[8,12],18:[6,12],
+  20:[10,12],22:[10,12],24:[10,12],25:[12],26:[12],
+  29:[6],30:[6,12],33:[6,9,12,15],41:[6,9,14],42:[6,10,14],
+  43:[12],44:[12],45:[6,12],46:[6,12],47:[12],48:[12],49:[],
+  51:[12],52:[6],53:[6,12],54:[6],55:[8,12],56:[12],57:[8,12],58:[12],
+  59:[12],60:[6],61:[6,12],62:[6],64:[6,12],65:[6,12],
+  67:[6],69:[6],70:[12],71:[],72:[]}
+turns=[secs[18*(m-1)+p] for m in range(1,73) for p in [0]+split.get(m,[6,12])]
+pedals=[]
+for i,t in enumerate(turns):
+    start=0 if not i else t+.086
+    end=turns[i+1]+.031 if i+1<len(turns) else secs[-1]+.7
+    pedals.append(dict(t=start,d=end-start))
+played=[]
+for x,group in by_time.items():
+    m=x//18+1
+    p=x%18
+    top=max(k for k,v in group.items() if not v['grace'])
+    roll=any(a['roll'] for a in group.values())
+    flow=27<=m<=50 or 66<=m<=71
+    large=len(group)>3
+    for j,(n,e) in enumerate(group.items()):
+        dur=e['stop']-x
+        # The upper note of each pair sings. Flowing sixteenths turn under
+        # long, tied notes. Do not accent a thumb simply because it crosses.
+        line=(e['staff']==1 and n==top and (dur>=2 or not flow or len(group)>1))
+        if m in (51,52,53,54,55,56,57,58) and dur==1: line=False
+        if flow and dur==1 and len(group)==1: line=False
+        bass=n<51 and (dur>=3 or p%6==0)
+        depth=touch[m-1]
+        if m in (42,65,70,71): depth*=1-.28*p/18
+        if m in (19,21,23,29,31,33,35,37,39,45,47): depth*=.91+.18*p/18
+        if m in (1,2,3,4,5,6,7,9,11,13,51,52,53,55,57,59,61): depth*=.94+.13*math.sin(p*math.pi/12)
+        if 15<=m<=24:
+            depth*=1+.055*math.sin(p*.79)+.065*math.cos(p*math.pi/6)
+            if p in (8,14) and m in (15,17,20,22,24): depth*=.90
+        if line: factor=1.045 if dur>=5 else .99
+        elif bass: factor=.79 if n>=36 else .716
+        elif flow and dur<=1:
+            factor=.57+.082*math.sin(math.pi*(p%6)/6)+(.046 if p%6==0 else 0)
+            if m in (43,44,45,46):factor*=.85
+            if m in (66,68,71):factor+=.22
+        elif n==top: factor=.82
+        else: factor=.65 if large else .745
+        if (15<=m<=24 or 59<=m<=65) and large and not line: factor*=.92
+        # Give the repeated block chords a sung contour instead of attacking
+        # each repetition equally. Let the octaves dissolve on the reprise.
+        if m in (15,16,17,18,20,22,24):
+            factor*=np.interp(p,[0,2,4,6,8,10,12,14,16],
+                [.94,.85,.97,1.01,.87,.94,1.04,.91,.81] if m in (15,16,17,18)
+                else [.88,.92,1,.96,.86,1.045,.925,.97,1.04])
+        if 27<=m<=50 and not line: factor*=.93
+        if 51<=m<=58 and n>83: factor*=.90
+        if m in (66,68,71) and dur==1:factor*=.84
+        if m>=69:factor*=.94
+        if m==72:factor=.82 if n==top else .64
+        delta=0
+        if roll:
+            width=.382 if m==72 else .204 if m<=26 else .107
+            delta=width*((j/max(1,len(group)-1))**.91-.37)
+        elif e['grace']: delta=-.115
+        elif len(group)>1:
+            # Spread larger chords very slightly. Phrase entries sometimes
+            # let the bass precede the singing voice.
+            delta=(.015 if large else .006)*(j/max(1,len(group)-1)-.5)
+            if n==top: delta+=.012 if m in (9,15,17,27,43,51,59) else .003
+        if flow and dur==1:delta+=.004*math.sin(math.pi*p/3)
+        t=secs[x]+delta
+        d=.085 if e['grace'] else (secs[e['stop']]-secs[x])*(.977 if line else .83 if flow and dur==1 else .934)
+        if m==72: d=secs[-1]-t-.25
+        v=max(.081,min(.89,depth*factor/112))
+        played.append(dict(t=t,n=n,d=d,v=v,bar=m,part='melody' if line else 'bass' if bass else 'inner'))
+played.sort(key=lambda e:e['t'])
+following={}
+for e in reversed(played):
+    n=e['n']
+    e['d']=min(e['d'],following.get(n,1e6)-e['t']-.031)
+    assert e['d']>.03,e
+    following[n]=e['t']
+assert len(played)==1493
+assert sorted(set(e['bar'] for e in played))==list(range(1,73))
+doc=dict(title='Clair de lune',source='https://noctavepiano.com/en/sheet-music/debussy-clair-de-lune/',
+         sha=hashlib.sha256(f.read_bytes()).hexdigest(),rights=rights,notes=played,pedals=pedals,
+         duration=secs[-1]+1.25,measures=secs[::18])
+(D/'solo.json').write_text(json.dumps(doc,indent=1))
+print(len(played),len(pedals),secs[-1],{i:round(secs[18*(i-1)],2) for i in (1,9,15,25,27,37,41,43,51,59,66,71,72)})

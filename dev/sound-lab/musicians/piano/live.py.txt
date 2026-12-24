@@ -1,0 +1,120 @@
+"""21.5. Rebuild optional Jam piano banks from the local, audited 21.4 sessions."""
+import argparse, runpy, subprocess
+from pathlib import Path
+
+here = Path(__file__).parent
+studio = runpy.run_path(str(here/'voice.py.txt'))
+D, F, Piano, db, fade, frames, gain, np, read, rms, signal, json = (
+    studio[k] for k in 'D F Piano db fade frames gain np read rms signal json'.split())
+ffmpeg = D.parents[1]/'relay'/'ffmpeg.exe'
+sr = 32000
+mark = 4096
+banks = {
+    'moonlight': dict(name='moon', roots=range(33,94,3), layers=(2,5,7,9,11,14),
+        license='CC-BY-3.0', terms='https://creativecommons.org/licenses/by/3.0/',
+        attribution='Moonlight Salamander Grand Piano 6.3 by Chisato Yamauchi, retuned by Hiroharu Narikawa, from Salamander Grand Piano V3 by Alexander Holm.',
+        source='https://www.ir.isas.jaxa.jp/~cyamauch/AccurateSalamander/'),
+    'meta': dict(name='meta', roots=range(33,94,2), layers=(1,2,3,4),
+        license='CC0-1.0', terms='https://creativecommons.org/publicdomain/zero/1.0/',
+        attribution='Meta Piano v1.0.0 by Meta Creative Audio.',
+        source='https://github.com/facebookincubator/Meta-open-sound/releases/tag/meta-piano-v1.0.0')
+}
+
+def prepare(piano, n, layer):
+    # The studio flat-map tuning, hammer lead-in and touch calibration. Keep
+    # natural note variation. Bring the bass under the hand carrying the tune.
+    length = np.interp(n, [33,60,78,93], [4.65,4.05,3.48,2.85])
+    x = piano.sample(n, layer)[:frames(length)].copy()
+    attack = x[:frames(.285)]
+    level = rms(attack)*gain(np.interp(n, [33,39,55,65,83,93], [-2.25,-1.9,-.7,0,.9,1.05]))
+    # A few upright notes have a strong side image. Balance before narrowing,
+    # preserving the original phase and attack in both channels.
+    for channel in range(2):
+        x[:,channel] *= F((level/rms(attack[:,channel]))**.92)
+    mid = x.mean(axis=1)
+    side = (x[:,0]-x[:,1])*.5
+    side *= F(min(1,.36*rms(mid[:len(attack)])/max(1e-8,rms(side[:len(attack)]))))
+    x[:,0], x[:,1] = mid+side, mid-side
+    x *= F(level/rms(attack))
+    fade(x,frames(.42))
+    return signal.resample_poly(x,2,3,axis=0,window=('kaiser',9)).astype(F)
+
+def encode(output, key, index, chunks, credit):
+    x = np.concatenate(chunks)
+    assert np.isfinite(x).all() and np.max(abs(x)) < .96
+    file = output/f'{key}-{index}.mp3'
+    subprocess.run([str(ffmpeg),'-v','error','-y','-f','f32le','-ar',str(sr),'-ac','2','-i','-',
+        '-c:a','libmp3lame','-b:a','112k','-metadata','comment='+credit,str(file)],input=x.tobytes(),check=True)
+    return dict(file=file.name, frames=len(x))
+
+def check(output, key):
+    file = output/(key+'.json')
+    m = json.loads(file.read_text())
+    packed, decoded = file.stat().st_size, 0
+    levels, balance, losses, peaks = [], [], [], []
+    for i, part in enumerate(m['parts']):
+        mp3 = output/part['file']
+        packed += mp3.stat().st_size
+        y, rate = read(mp3)
+        assert rate == sr and y.shape == (part['frames'],2)
+        assert abs(np.argmax(abs(y[:mark+3000,0]))-mark) < 2
+        decoded += (len(y)+8192)*4
+        peaks.append(db(np.max(abs(y))))
+        for z in m['zones']:
+            if z['part'] != i: continue
+            a = y[z['start']:z['start']+round(.285*sr)]
+            balance.append(abs(db(rms(a[:,0]))-db(rms(a[:,1]))))
+            losses.append(db(rms(a))-db(rms(a.mean(axis=1))))
+            levels.append(db(rms(a))+m['gainDb'])
+            assert rms(y[z['start']+z['len']-128:z['start']+z['len']]) < .0001
+    result = dict(zones=len(levels), bytes=packed, pcmBytes=decoded,
+        peakDb=max(peaks), medianAt55Db=float(np.median(levels)),
+        maxEarDiffDb=max(balance), maxMonoLossDb=max(losses))
+    print(key,json.dumps(result))
+    assert max(peaks) < -.2 and max(balance) < 1.25 and max(losses) < .7
+    assert abs(np.median(levels)+22.6) < .8
+    assert packed < 7*1024**2 and decoded < 64*1024**2
+
+def build(output, key, spec):
+    # Verify both the pinned original archive and all extracted files locally.
+    runpy.run_path(str(here/'banks.py.txt'))['audit'](spec['name'],False)
+    piano = Piano(spec['name'],False)
+    layers, roots = spec['layers'], spec['roots']
+    strikes = [piano.vs[i-1] for i in layers]
+    edges = [0]+[round((a+b)/254,5) for a,b in zip(strikes,strikes[1:])]+[1.01]
+    m = dict(format='interval-band-inst',version=1,name=key,mark=mark,sr=sr,channels=2,
+        rel=[.43,.14],gainDb=1.05,layers=len(layers),parts=[],
+        **{k:spec[k] for k in ('license','terms','attribution','source')},
+        changes='Interval selected, tuned, balanced, trimmed, faded, resampled, encoded and mapped these recordings.',
+        zones=[])
+    credit = ' '.join(m[k] for k in ('attribution','source','license','terms','changes'))
+    head = np.zeros((8192,2),dtype=F)
+    head[mark] = .84
+    space = np.zeros((1536,2),dtype=F)
+    chunks, at = [head], len(head)
+    for i, n in enumerate(roots):
+        lo = (roots[i-1]+n)//2+1 if i else 0
+        hi = (roots[i+1]+n)//2 if i+1<len(roots) else 127
+        for j, layer in enumerate(layers):
+            x = prepare(piano,n,layer)
+            if at+len(x)+len(space) > 165*sr:
+                m['parts'].append(encode(output,key,len(m['parts']),chunks,credit))
+                chunks, at = [head], len(head)
+            # The level reference is constant. Layer edges choose timbre only.
+            m['zones'].append(dict(lo=lo,hi=hi,root=n,v=.55,vlo=edges[j],vhi=edges[j+1],
+                part=len(m['parts']),start=at,len=len(x)))
+            chunks.extend([x,space])
+            at += len(x)+len(space)
+        piano.sample.cache_clear()
+    m['parts'].append(encode(output,key,len(m['parts']),chunks,credit))
+    (output/(key+'.json')).write_text(json.dumps(m,separators=(',',':'))+'\n')
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output',type=Path,default=D/'live')
+    parser.add_argument('--check',action='store_true')
+    args = parser.parse_args()
+    if not args.check: args.output.mkdir(parents=True,exist_ok=True)
+    for key, spec in banks.items():
+        if not args.check: build(args.output,key,spec)
+        check(args.output,key)

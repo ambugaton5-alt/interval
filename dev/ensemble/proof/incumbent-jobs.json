@@ -1,0 +1,314 @@
+[
+ {
+  "name": "fresh-shuffle",
+  "style": "shuffle",
+  "passes": 4,
+  "song": {
+   "title": "Fresh shuffle",
+   "key": {
+    "tonic": "E",
+    "mode": "major"
+   },
+   "tempo": 114,
+   "meter": "4/4",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 12,
+     "energy": 3,
+     "chords": [
+      "E7",
+      "A7",
+      "E7",
+      "E9",
+      "A7",
+      "A#dim7",
+      "E7",
+      "C#7",
+      "F#m7",
+      "B7",
+      "E7,C#7",
+      "F#7,B7"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "fresh-funk",
+  "style": "funk",
+  "passes": 8,
+  "song": {
+   "title": "Fresh funk",
+   "key": {
+    "tonic": "C",
+    "mode": "minor"
+   },
+   "tempo": 106,
+   "meter": "4/4",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 4,
+     "energy": 3,
+     "chords": [
+      "Cm7",
+      "F9",
+      "Cm9",
+      "F13"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "fresh-slowblues",
+  "style": "slowblues",
+  "passes": 2,
+  "song": {
+   "title": "Fresh slowblues",
+   "key": {
+    "tonic": "D",
+    "mode": "minor"
+   },
+   "tempo": 58,
+   "meter": "12/8",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 12,
+     "energy": 3,
+     "chords": [
+      "Dm7",
+      "Gm7",
+      "Dm7",
+      "Dm7",
+      "Gm9",
+      "Gm7",
+      "Dm7",
+      "Dm7",
+      "Bb7",
+      "A7",
+      "Dm7,Gm7",
+      "Dm7,A7"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "fresh-rock",
+  "style": "rock",
+  "passes": 8,
+  "song": {
+   "title": "Fresh rock",
+   "key": {
+    "tonic": "G",
+    "mode": "major"
+   },
+   "tempo": 126,
+   "meter": "4/4",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 8,
+     "energy": 3,
+     "chords": [
+      "D",
+      "C",
+      "G",
+      "D",
+      "Bm",
+      "C",
+      "G",
+      "A"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "fresh-grunge",
+  "style": "indie",
+  "passes": 8,
+  "song": {
+   "title": "Fresh grunge",
+   "key": {
+    "tonic": "F♯",
+    "mode": "minor"
+   },
+   "tempo": 116,
+   "meter": "4/4",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 4,
+     "energy": 3,
+     "chords": [
+      "F#5",
+      "A5",
+      "E5",
+      "B5"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "fresh-soul68",
+  "style": "sixeight",
+  "passes": 2,
+  "song": {
+   "title": "Fresh soul68",
+   "key": {
+    "tonic": "E♭",
+    "mode": "major"
+   },
+   "tempo": 58,
+   "meter": "6/8",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 8,
+     "energy": 3,
+     "chords": [
+      "Eb",
+      "Gm",
+      "Ab",
+      "Bb7",
+      "Cm",
+      "Gm",
+      "Fm7",
+      "Bb7"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "fresh-neosoul",
+  "style": "neosoul",
+  "passes": 8,
+  "song": {
+   "title": "Fresh neosoul",
+   "key": {
+    "tonic": "A♭",
+    "mode": "major"
+   },
+   "tempo": 84,
+   "meter": "4/4",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 4,
+     "energy": 3,
+     "chords": [
+      "Bbm9",
+      "Eb13",
+      "Abmaj9",
+      "Fm9"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "fresh-swing",
+  "style": "jazz",
+  "passes": 8,
+  "song": {
+   "title": "Fresh swing",
+   "key": {
+    "tonic": "G",
+    "mode": "major"
+   },
+   "tempo": 132,
+   "meter": "4/4",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 8,
+     "energy": 3,
+     "chords": [
+      "Am9",
+      "D13",
+      "Gmaj9",
+      "E7b9",
+      "Am9",
+      "D7",
+      "G6",
+      "G6"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "fresh-gallop",
+  "style": "nwobhm",
+  "passes": 8,
+  "song": {
+   "title": "Fresh gallop",
+   "key": {
+    "tonic": "D",
+    "mode": "minor"
+   },
+   "tempo": 154,
+   "meter": "4/4",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 8,
+     "energy": 3,
+     "chords": [
+      "D5",
+      "Bb5",
+      "C5",
+      "D5",
+      "F5",
+      "C5",
+      "Bb5",
+      "A5"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "fresh-lowriff",
+  "style": "prog",
+  "passes": 8,
+  "song": {
+   "title": "Fresh lowriff",
+   "key": {
+    "tonic": "B",
+    "mode": "minor"
+   },
+   "tempo": 120,
+   "meter": "4/4",
+   "seed": 9001,
+   "sections": [
+    {
+     "name": "A",
+     "bars": 4,
+     "energy": 3,
+     "chords": [
+      "B5",
+      "B5",
+      "G5",
+      "C5"
+     ]
+    }
+   ]
+  }
+ }
+]

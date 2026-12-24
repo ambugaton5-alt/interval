@@ -1,0 +1,838 @@
+{
+  "at": "2026-12-18T21:27:46.335Z",
+  "node": "v26.15.0",
+  "viewport": "1440x900",
+  "playSeconds": 4.2,
+  "sha": {
+    "index.html": "de9a8d707279",
+    "rig/fx-worklet.js": "c6c5be4d05b0",
+    "rig/rigs.json": "1eb18c39edb8",
+    "dev/src/audio/band-engine.js": "3a2401f8a106"
+  },
+  "rigs": [
+    {
+      "id": "british_crunch",
+      "label": "British Crunch (IR off)",
+      "expectedIr": "none",
+      "cabIr": "none",
+      "irMix": null,
+      "cold": {
+        "sr": 48000,
+        "clickToQueueMs": 5171,
+        "clickToRunningMs": 5188.7,
+        "clickToFirstOutputMs": 5398.1,
+        "ampAtClick": "idle",
+        "ampAtQueue": "on",
+        "ampAtEnd": "on",
+        "ampRig": "british_crunch",
+        "peak": 0.688,
+        "underrunClickToEndMs": 0,
+        "frameMs": {
+          "count": 406,
+          "min": 9.7,
+          "median": 10,
+          "p95": 10.2,
+          "worst": 189.9
+        },
+        "over16_7ms": 5,
+        "over25ms": 2,
+        "workletMsgs": [
+          {
+            "type": "init",
+            "requestId": 1,
+            "sentMs": 106.2,
+            "replyMs": 113.5
+          },
+          {
+            "type": "init",
+            "requestId": 2,
+            "sentMs": 113.2,
+            "replyMs": 122.5
+          },
+          {
+            "type": "load-model",
+            "requestId": 3,
+            "sentMs": 122.4,
+            "replyMs": 170.1
+          },
+          {
+            "type": "load-model",
+            "requestId": 4,
+            "sentMs": 122.5,
+            "replyMs": 205.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 205.2
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 205.2
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 205.3
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 205.3
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 205.4
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 205.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 205.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 205.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5161.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5161.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5161.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5161.2
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5171.4
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5171.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5171.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5171.5
+          }
+        ],
+        "stopClean": true,
+        "stopMs": 56
+      },
+      "warm": {
+        "sr": 48000,
+        "clickToQueueMs": 25.4,
+        "clickToRunningMs": 57,
+        "clickToFirstOutputMs": 188.3,
+        "ampAtClick": "on",
+        "ampAtQueue": "on",
+        "ampAtEnd": "on",
+        "ampRig": "british_crunch",
+        "peak": 0.273,
+        "underrunClickToEndMs": 0,
+        "frameMs": {
+          "count": 419,
+          "min": 9.7,
+          "median": 10,
+          "p95": 10.2,
+          "worst": 19.9
+        },
+        "over16_7ms": 2,
+        "over25ms": 0,
+        "workletMsgs": [
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.8
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.8
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.8
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.8
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.6
+          }
+        ],
+        "stopClean": true,
+        "stopMs": 51
+      },
+      "earlyStop": {
+        "stoppedCleanly": true,
+        "settleMs": 44
+      },
+      "errors": []
+    },
+    {
+      "id": "modern_djent_v30_ir",
+      "label": "Modern Djent V30 SM57 IR",
+      "expectedIr": "mesa_os_v30_57",
+      "cabIr": "mesa_os_v30_57",
+      "irMix": 0.55,
+      "cold": {
+        "sr": 48000,
+        "clickToQueueMs": 5760.7,
+        "clickToRunningMs": 5777.2,
+        "clickToFirstOutputMs": 5980.2,
+        "ampAtClick": "idle",
+        "ampAtQueue": "on",
+        "ampAtEnd": "on",
+        "ampRig": "modern_djent_v30_ir",
+        "peak": 0.271,
+        "underrunClickToEndMs": 0,
+        "frameMs": {
+          "count": 406,
+          "min": 9.7,
+          "median": 10,
+          "p95": 10.2,
+          "worst": 180
+        },
+        "over16_7ms": 5,
+        "over25ms": 3,
+        "workletMsgs": [
+          {
+            "type": "init",
+            "requestId": 1,
+            "sentMs": 4631.3,
+            "replyMs": 4673.6
+          },
+          {
+            "type": "init",
+            "requestId": 2,
+            "sentMs": 4673.4,
+            "replyMs": 4687.6
+          },
+          {
+            "type": "load-model",
+            "requestId": 3,
+            "sentMs": 4687.4,
+            "replyMs": 4731.2
+          },
+          {
+            "type": "load-model",
+            "requestId": 4,
+            "sentMs": 4687.4,
+            "replyMs": 4761.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 4761.3
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 4761.3
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 4761.3
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 4761.3
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 4761.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 4761.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 4761.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 4761.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5751.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5751.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5751.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5751.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5761.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5761.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5761.1
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 5761.1
+          }
+        ],
+        "stopClean": true,
+        "stopMs": 48
+      },
+      "warm": {
+        "sr": 48000,
+        "clickToQueueMs": 25,
+        "clickToRunningMs": 52.6,
+        "clickToFirstOutputMs": 193,
+        "ampAtClick": "on",
+        "ampAtQueue": "on",
+        "ampAtEnd": "on",
+        "ampRig": "modern_djent_v30_ir",
+        "peak": 0.688,
+        "underrunClickToEndMs": 0,
+        "frameMs": {
+          "count": 418,
+          "min": 9.7,
+          "median": 10,
+          "p95": 10.2,
+          "worst": 20.1
+        },
+        "over16_7ms": 3,
+        "over25ms": 0,
+        "workletMsgs": [
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.2
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.2
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.2
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.2
+          }
+        ],
+        "stopClean": true,
+        "stopMs": 52
+      },
+      "earlyStop": {
+        "stoppedCleanly": true,
+        "settleMs": 46
+      },
+      "errors": []
+    },
+    {
+      "id": "british_greenback_ir",
+      "label": "British Greenback 421 IR",
+      "expectedIr": "marshall_gb_421",
+      "cabIr": "marshall_gb_421",
+      "irMix": 0.5,
+      "cold": {
+        "sr": 48000,
+        "clickToQueueMs": 1264.3,
+        "clickToRunningMs": 1281.1,
+        "clickToFirstOutputMs": 1483.3,
+        "ampAtClick": "idle",
+        "ampAtQueue": "on",
+        "ampAtEnd": "on",
+        "ampRig": "british_greenback_ir",
+        "peak": 0.668,
+        "underrunClickToEndMs": 0,
+        "frameMs": {
+          "count": 406,
+          "min": 9.5,
+          "median": 10,
+          "p95": 10.2,
+          "worst": 179.9
+        },
+        "over16_7ms": 6,
+        "over25ms": 2,
+        "workletMsgs": [
+          {
+            "type": "init",
+            "requestId": 1,
+            "sentMs": 141,
+            "replyMs": 159.3
+          },
+          {
+            "type": "init",
+            "requestId": 2,
+            "sentMs": 159.1,
+            "replyMs": 167.2
+          },
+          {
+            "type": "load-model",
+            "requestId": 3,
+            "sentMs": 167,
+            "replyMs": 211.6
+          },
+          {
+            "type": "load-model",
+            "requestId": 4,
+            "sentMs": 167.1,
+            "replyMs": 246.8
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 246.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 246.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 246.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 246.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 246.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 246.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 246.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 246.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1254.4
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1254.4
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1254.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1254.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1264.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1264.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1264.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1264.7
+          }
+        ],
+        "stopClean": true,
+        "stopMs": 52
+      },
+      "warm": {
+        "sr": 48000,
+        "clickToQueueMs": 25.2,
+        "clickToRunningMs": 52.8,
+        "clickToFirstOutputMs": 188.3,
+        "ampAtClick": "on",
+        "ampAtQueue": "on",
+        "ampAtEnd": "on",
+        "ampRig": "british_greenback_ir",
+        "peak": 0.232,
+        "underrunClickToEndMs": 0,
+        "frameMs": {
+          "count": 418,
+          "min": 9.7,
+          "median": 10,
+          "p95": 10.2,
+          "worst": 20.1
+        },
+        "over16_7ms": 3,
+        "over25ms": 0,
+        "workletMsgs": [
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.4
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.5
+          }
+        ],
+        "stopClean": true,
+        "stopMs": 45
+      },
+      "earlyStop": {
+        "stoppedCleanly": true,
+        "settleMs": 41
+      },
+      "errors": []
+    },
+    {
+      "id": "prog_70s_clean_strat",
+      "label": "70s Prog Clean Strat IR",
+      "expectedIr": "room_studio_air",
+      "cabIr": "room_studio_air",
+      "irMix": 0.3,
+      "cold": {
+        "sr": 48000,
+        "clickToQueueMs": 1198.3,
+        "clickToRunningMs": 1217.2,
+        "clickToFirstOutputMs": 1416.8,
+        "ampAtClick": "idle",
+        "ampAtQueue": "on",
+        "ampAtEnd": "on",
+        "ampRig": "prog_70s_clean_strat",
+        "peak": 0.696,
+        "underrunClickToEndMs": 0,
+        "frameMs": {
+          "count": 403,
+          "min": 9.7,
+          "median": 10,
+          "p95": 10.3,
+          "worst": 189.9
+        },
+        "over16_7ms": 8,
+        "over25ms": 3,
+        "workletMsgs": [
+          {
+            "type": "init",
+            "requestId": 1,
+            "sentMs": 92.8,
+            "replyMs": 105.4
+          },
+          {
+            "type": "init",
+            "requestId": 2,
+            "sentMs": 105.2,
+            "replyMs": 115.6
+          },
+          {
+            "type": "load-model",
+            "requestId": 3,
+            "sentMs": 115.4,
+            "replyMs": 162.7
+          },
+          {
+            "type": "load-model",
+            "requestId": 4,
+            "sentMs": 115.5,
+            "replyMs": 195
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 194.8
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 194.8
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 194.9
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 194.9
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 195
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 195
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 195
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 195
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1188.4
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1188.4
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1188.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1188.5
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1198.7
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1198.8
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1198.8
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 1198.8
+          }
+        ],
+        "stopClean": true,
+        "stopMs": 50
+      },
+      "warm": {
+        "sr": 48000,
+        "clickToQueueMs": 25.2,
+        "clickToRunningMs": 53.6,
+        "clickToFirstOutputMs": 187.1,
+        "ampAtClick": "on",
+        "ampAtQueue": "on",
+        "ampAtEnd": "on",
+        "ampRig": "prog_70s_clean_strat",
+        "peak": 0.731,
+        "underrunClickToEndMs": 0,
+        "frameMs": {
+          "count": 417,
+          "min": 9.7,
+          "median": 10,
+          "p95": 10.2,
+          "worst": 20.1
+        },
+        "over16_7ms": 4,
+        "over25ms": 0,
+        "workletMsgs": [
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 23.6
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.3
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.4
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.4
+          },
+          {
+            "type": "rig",
+            "requestId": null,
+            "sentMs": 25.4
+          }
+        ],
+        "stopClean": true,
+        "stopMs": 53
+      },
+      "earlyStop": {
+        "stoppedCleanly": true,
+        "settleMs": 47
+      },
+      "errors": []
+    }
+  ]
+}

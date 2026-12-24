@@ -1,0 +1,61 @@
+@layer theme.chrome {
+/* The selection is printed once on the same stock as the strings. Leave
+   Atlas's coloured tiles and doors to their individual pattern definitions. */
+.iv .udf-board .udf-region {
+  opacity:1;fill:none;fill-opacity:1;stroke:var(--press-mid,var(--udf-ink2));
+  stroke-width:1.35;stroke-opacity:1;stroke-dasharray:none;
+  filter:none;transition:none
+}
+.iv .udf-board .udf-l-regions:has(.t-win-b) .udf-region.t-win-cur,
+.iv .udf-board .udf-region:is(.t-a,.t-win-a) {
+  fill:var(--wash-a);stroke:var(--press-ochre,var(--udf-a-edge));stroke-width:1.65
+}
+.iv .udf-board .udf-region:is(.t-b,.t-win-b) {
+  fill:var(--wash-b);stroke:var(--press-blue,var(--udf-b));stroke-width:1.65;stroke-dasharray:6 3
+}
+.iv .udf-board .udf-region[class*="t-tile"],.iv .udf-board .udf-region[class*="t-door"] {stroke:none}
+
+/* Empty sockets and named alternatives are print. */
+.iv .udf-board .udf-n.k-ghost[data-label=""]:not(.is-sounding,.is-mini) > .udf-n-shape {
+  fill:none;stroke:var(--press-mid,var(--udf-ink3));stroke-opacity:1;stroke-width:1.25;stroke-dasharray:none;filter:none
+}
+
+/* The pose and illumination live in the same space as the die. A press
+   changes its contact with the stock. Type never scales independently. */
+.iv .udf-board .udf-n > :is(.udf-n-shape,.udf-n-split,.udf-n-label,.udf-n-sub,.udf-n-ring) {
+  scale:none;transform:none;animation:none;transition:none
+}
+.iv .udf-board .udf-n.is-sounding > .udf-n-pulse {display:none}
+/* The flat renderer moves the entire inlay with its face. The ring and
+   hit area stay at their original locations on the sheet. */
+@media (prefers-reduced-motion:no-preference) {
+  .iv:not([data-motion="reduce"]) .udf-board:not(.ivl-lit,.udf-reduced *) .udf-n {
+    & > :is(.udf-n-shape,.udf-n-split,.udf-n-label,.udf-n-sub) {
+      translate:var(--stone-offset,0 0);
+      transition:translate var(--stone-time,180ms) ease-out
+    }
+    &.is-hover:not(:where(.is-small,.is-available,.is-dim,.k-ghost,.fb-ghost-under-triad,.fb-live-twin,.fb-custom-off)) {
+      --stone-offset:-.18px -.24px; --stone-time:120ms
+    }
+    &:is(.is-sounding,[data-fw-hit],[data-press=down],[data-press=armed],[data-press=carry]) {
+      --stone-offset:.072px .096px; --stone-time:36ms
+    }
+  }
+}
+.iv .udf-board:not(.ivl-lit) .udf-n:is(.is-sounding,[data-press="down"]) > .udf-n-shape {
+  stroke:#e7aa51; stroke-width:2.4; stroke-opacity:1; stroke-dasharray:none;
+  filter:brightness(1.32)
+}
+.iv .udf-board:not(.ivl-lit) .udf-n:is(.is-sounding,[data-press="down"]) > .udf-n-label {
+  font-weight:750
+}
+/* Quiet positions keep an opaque face when called into play. */
+.iv .udf-board .udf-n.is-sounding:is(.k-ghost,.is-dim,.k-target) > .udf-n-shape {
+  fill:var(--udf-board); fill-opacity:1; stroke-dasharray:none
+}
+.iv .udf-board .udf-n.is-sounding:is(.k-ghost,.is-dim,.k-target) > .udf-n-label { fill:var(--udf-ink) }
+.iv .udf-board .udf-n.m-was { pointer-events:none }
+/* The lamp owns the attack
+   on enhanced boards. */
+.iv .udf-board.ivl-lit .udf-n.is-sounding > .udf-n-pulse { display: none; animation: none; }
+}

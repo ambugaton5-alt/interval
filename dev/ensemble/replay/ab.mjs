@@ -1,0 +1,12 @@
+// A blind comparison for a phone: the same passage twice, one second of silence between.   node ab.mjs <before.wav> <after.wav> <notes.json> <out.wav> [seconds] [key.json]
+// The order is random and only written to the key file. Both sides are matched for loudness.
+import fs from 'node:fs'; import path from 'node:path'; import { randomInt } from 'node:crypto'; import { stereo } from './parts.mjs'; import { match, loud, wav as put } from '../host.mjs';
+const [, , before, after, notes, out, sec = '38', key = path.join(path.dirname(out), 'key.json')] = process.argv, SR = 48000, j = JSON.parse(fs.readFileSync(notes)), S = j.sections, bar = +(() => { const N = j.chart.at(-1)[0], end = Math.max(...Object.values(j.tracks).flat().map(n => n[0])); return Math.round(end / (N - 1) / j.ticksPerBeat * 2) / 2 * 60 / j.bpm; })();
+// From the last four bars of the tune into the first solo, so both are heard.
+const open = S.findIndex((s, i) => i > 0 && /solo|open|you/i.test(s.label)), at = open > 0 ? S[open] : S[Math.min(2, S.length - 1)], from = Math.max(0, .12 + (at.bar - 1 - 6) * bar), n = Math.round(+sec * SR), a0 = Math.round(from * SR);
+const cut = f => { const x = stereo(f).map(c => c.slice(a0, a0 + n)), m = match(x[0], x[1], -16), L = m.L.slice(), R = m.R.slice(), e = Math.min(L.length, n); for (let i = 0; i < 2400; i++) { const g = i / 2400; L[i] *= g; R[i] *= g; } for (let i = 0; i < 48000; i++) { const k = e - 1 - i, g = i / 48000; L[k] *= g; R[k] *= g; } return [L, R]; };
+const flip = randomInt(2) === 1, [one, two] = (flip ? [after, before] : [before, after]).map(cut), G = SR;
+// The louder one always seems better, so both are brought down to the quieter.
+{ const a = loud(...one).lufs, b = loud(...two).lufs, low = Math.min(a, b); for (const [x, l] of [[one, a], [two, b]]) { const g = 10 ** ((low - l) / 20); for (const c of x) for (let i = 0; i < c.length; i++) c[i] *= g; } }
+const L = new Float32Array(one[0].length + G + two[0].length), R = new Float32Array(L.length); L.set(one[0]); R.set(one[1]); L.set(two[0], one[0].length + G); R.set(two[1], one[0].length + G); put(out, L, R);
+const K = fs.existsSync(key) ? JSON.parse(fs.readFileSync(key)) : {}; K[path.basename(out)] = { first: flip ? 'after' : 'before', second: flip ? 'before' : 'after', before, after, from: +from.toFixed(1), section: at.label }; fs.writeFileSync(key, JSON.stringify(K, null, 1)); console.log(path.basename(out), `${(L.length / SR).toFixed(0)} s, from ${from.toFixed(0)} s (${at.label}), second half starts at ${((one[0].length + G) / SR).toFixed(0)} s`);

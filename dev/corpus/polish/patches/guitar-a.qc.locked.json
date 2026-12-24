@@ -1,0 +1,44 @@
+[
+ {
+  "id": "B00",
+  "where": "summary",
+  "old": "Get comfortable, learn the six strings by number and name, and tune each one with the tuner on this page.",
+  "new": "Find out which string is string 1 (it sits nearer the floor than you’d think), get comfortable, and tune all six with the tuner right on this page.",
+  "why": "engagement: the card leads with the odd fact"
+ },
+ {
+  "id": "B02R",
+  "where": "summary",
+  "old": "Three pictures of the same Em chord. Learn which way each one faces, and any chord diagram opens up.",
+  "new": "One Em drawn three ways: on the neck, in a chord box and in TAB. Learn which way up each one goes, then read a chord nobody has named for you.",
+  "why": "engagement: says what the player will do"
+ },
+ {
+  "id": "B05S",
+  "where": "figure caption",
+  "old": "A traditional sea shanty in E: two chords, Em and D, eight bars, one strum per bar.",
+  "new": "A traditional sea shanty in E: two chords, Em and D, eight bars, one strum pattern per bar.",
+  "why": "QC: figure plays three strums a bar, not one"
+ },
+ {
+  "id": "B05A",
+  "where": "figure caption",
+  "old": "The same loop with two of its chords turned minor. E stays major.",
+  "new": "Nearly the same trip: A and D turned minor, E left major, and the last bar goes home to Am.",
+  "why": "QC: bar 4 is Am here, D in the major loop"
+ },
+ {
+  "id": "B05W",
+  "where": "figure caption",
+  "old": "Count 1, 2, 3. The thumb-side bass note on 1, the top three strings on 2 and 3.",
+  "new": "Count 1, 2, 3. String 6 alone on 1, the three thinnest strings on 2 and 3.",
+  "why": "voice: “top” strings named by their end"
+ },
+ {
+  "id": "BC1",
+  "where": "figure caption",
+  "old": "Em to Am, G to C, C to D, A to E: two bars of each pair, a strum on every 1.",
+  "new": "Em to Am, G to C, C to D, A to E: each pair twice, one bar a chord, a strum on every 1.",
+  "why": "QC: each pair plays four bars, alternating"
+ }
+]

@@ -1,0 +1,789 @@
+{
+ "source": "IntervalBand.STYLES, IntervalBand.METERS, mods.theory.QUALITIES and IntervalBandV2.classifyStyle, read from the running app by make-catalogue.mjs",
+ "counts": {
+  "styles": 57,
+  "meters": 16,
+  "qualities": 28
+ },
+ "v2Families": {
+  "rock": ["pop", "ballad", "folk", "rock", "indie", "country", "motown", "twostep", "cumbia", "synthwave", "dreamwave", "bluegrass", "math58", "dembow", "celtic", "synthpop", "italo", "citypop", "trance", "acid", "chiptune", "electropop"],
+  "funk": ["funk", "disco", "house", "afrobeat", "gfunk"],
+  "blues": ["shuffle", "slowblues"],
+  "metal": ["metal", "punk", "prog", "thrash", "nwobhm", "powermetal", "doom", "stoner", "death", "blackmetal", "djent", "thall", "hardcore", "prog70s"],
+  "neosoul": ["sixeight", "neosoul", "lofi", "gospel", "hiphop", "trap"],
+  "reggae": ["reggae", "ska"],
+  "bossa": ["bossa", "samba", "salsa", "rumba"],
+  "jazz": ["jazz", "jazzwaltz"]
+ },
+ "styles": [
+  {
+   "id": "pop",
+   "label": "Pop Rock",
+   "genre": null,
+   "tempo": 112,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "ballad",
+   "label": "Ballad",
+   "genre": null,
+   "tempo": 72,
+   "meters": ["4/4", "3/4", "6/8"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "funk",
+   "label": "Funk",
+   "genre": null,
+   "tempo": 100,
+   "meters": ["4/4"],
+   "swing": 0.08,
+   "v2Family": "funk"
+  },
+  {
+   "id": "shuffle",
+   "label": "Blues Shuffle",
+   "genre": null,
+   "tempo": 96,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "blues"
+  },
+  {
+   "id": "folk",
+   "label": "Folk",
+   "genre": null,
+   "tempo": 104,
+   "meters": ["4/4", "3/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "rock",
+   "label": "Hard Rock",
+   "genre": null,
+   "tempo": 132,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "metal",
+   "label": "Metal",
+   "genre": null,
+   "tempo": 150,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "indie",
+   "label": "Indie Drive",
+   "genre": null,
+   "tempo": 124,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "sixeight",
+   "label": "6/8 Soul",
+   "genre": null,
+   "tempo": 58,
+   "meters": ["6/8"],
+   "swing": 0,
+   "v2Family": "neosoul"
+  },
+  {
+   "id": "neosoul",
+   "label": "Neo-Soul",
+   "genre": null,
+   "tempo": 84,
+   "meters": ["4/4"],
+   "swing": 0.36,
+   "v2Family": "neosoul"
+  },
+  {
+   "id": "country",
+   "label": "Americana",
+   "genre": null,
+   "tempo": 112,
+   "meters": ["4/4", "3/4"],
+   "swing": 0.1,
+   "v2Family": "rock"
+  },
+  {
+   "id": "motown",
+   "label": "Motown Soul",
+   "genre": null,
+   "tempo": 118,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "reggae",
+   "label": "Reggae",
+   "genre": null,
+   "tempo": 76,
+   "meters": ["4/4"],
+   "swing": 0.15,
+   "v2Family": "reggae"
+  },
+  {
+   "id": "bossa",
+   "label": "Bossa Nova",
+   "genre": null,
+   "tempo": 132,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "bossa"
+  },
+  {
+   "id": "lofi",
+   "label": "Lo-fi Hip-Hop",
+   "genre": null,
+   "tempo": 78,
+   "meters": ["4/4"],
+   "swing": 0.42,
+   "v2Family": "neosoul"
+  },
+  {
+   "id": "jazz",
+   "label": "Jazz Swing",
+   "genre": "Jazz & Blues",
+   "tempo": 150,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "jazz"
+  },
+  {
+   "id": "jazzwaltz",
+   "label": "Jazz Waltz",
+   "genre": "Jazz & Blues",
+   "tempo": 132,
+   "meters": ["3/4"],
+   "swing": 0,
+   "v2Family": "jazz"
+  },
+  {
+   "id": "gospel",
+   "label": "Gospel 12/8",
+   "genre": "Soul, Funk & Gospel",
+   "tempo": 66,
+   "meters": ["12/8"],
+   "swing": 0,
+   "v2Family": "neosoul"
+  },
+  {
+   "id": "slowblues",
+   "label": "Slow Blues 12/8",
+   "genre": "Jazz & Blues",
+   "tempo": 60,
+   "meters": ["12/8"],
+   "swing": 0,
+   "v2Family": "blues"
+  },
+  {
+   "id": "twostep",
+   "label": "Country Two-Step",
+   "genre": "Folk & Country",
+   "tempo": 116,
+   "meters": ["4/4", "3/4"],
+   "swing": 0.06,
+   "v2Family": "rock"
+  },
+  {
+   "id": "punk",
+   "label": "Punk",
+   "genre": "Rock, Punk & Prog",
+   "tempo": 176,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "disco",
+   "label": "Disco",
+   "genre": "Electronic & Dance",
+   "tempo": 118,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "funk"
+  },
+  {
+   "id": "house",
+   "label": "House",
+   "genre": "Electronic & Dance",
+   "tempo": 124,
+   "meters": ["4/4"],
+   "swing": 0.04,
+   "v2Family": "funk"
+  },
+  {
+   "id": "afrobeat",
+   "label": "Afrobeat",
+   "genre": "World",
+   "tempo": 108,
+   "meters": ["4/4"],
+   "swing": 0.06,
+   "v2Family": "funk"
+  },
+  {
+   "id": "samba",
+   "label": "Samba",
+   "genre": "Latin & Brazilian",
+   "tempo": 100,
+   "meters": ["4/4"],
+   "swing": 0.04,
+   "v2Family": "bossa"
+  },
+  {
+   "id": "salsa",
+   "label": "Salsa",
+   "genre": "Latin & Brazilian",
+   "tempo": 96,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "bossa"
+  },
+  {
+   "id": "cumbia",
+   "label": "Cumbia",
+   "genre": "Latin & Brazilian",
+   "tempo": 92,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "rumba",
+   "label": "Rumba Flamenca",
+   "genre": "Latin & Brazilian",
+   "tempo": 112,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "bossa"
+  },
+  {
+   "id": "synthwave",
+   "label": "Synthwave Outrun",
+   "genre": "Electronic & Dance",
+   "tempo": 108,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "dreamwave",
+   "label": "Synthwave Dreamwave",
+   "genre": "Electronic & Dance",
+   "tempo": 94,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "bluegrass",
+   "label": "Bluegrass String Band",
+   "genre": "Folk & Country",
+   "tempo": 114,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "math58",
+   "label": "Math Rock 5/8",
+   "genre": "Odd time",
+   "tempo": 138,
+   "meters": ["5/8"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "hiphop",
+   "label": "Boom Bap",
+   "genre": "Electronic & Dance",
+   "tempo": 88,
+   "meters": ["4/4"],
+   "swing": 0.36,
+   "v2Family": "neosoul"
+  },
+  {
+   "id": "trap",
+   "label": "Trap",
+   "genre": "Electronic & Dance",
+   "tempo": 140,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "neosoul"
+  },
+  {
+   "id": "ska",
+   "label": "Ska",
+   "genre": "Reggae & Caribbean",
+   "tempo": 160,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "reggae"
+  },
+  {
+   "id": "dembow",
+   "label": "Reggaeton",
+   "genre": "Reggae & Caribbean",
+   "tempo": 95,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "celtic",
+   "label": "Celtic 6/8",
+   "genre": "World",
+   "tempo": 112,
+   "meters": ["6/8"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "prog",
+   "label": "Odd-time Rock",
+   "genre": "Odd time",
+   "tempo": 120,
+   "meters": ["7/8"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "thrash",
+   "label": "Thrash Metal",
+   "genre": "Metal",
+   "tempo": 184,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "nwobhm",
+   "label": "Classic Metal Gallop",
+   "genre": "Metal",
+   "tempo": 160,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "powermetal",
+   "label": "Power Metal",
+   "genre": "Metal",
+   "tempo": 168,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "doom",
+   "label": "Doom",
+   "genre": "Metal",
+   "tempo": 66,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "stoner",
+   "label": "Stoner Rock",
+   "genre": "Rock, Punk & Prog",
+   "tempo": 104,
+   "meters": ["4/4"],
+   "swing": 0.1,
+   "v2Family": "metal"
+  },
+  {
+   "id": "death",
+   "label": "Death Metal",
+   "genre": "Metal",
+   "tempo": 190,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "blackmetal",
+   "label": "Black Metal",
+   "genre": "Metal",
+   "tempo": 150,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "djent",
+   "label": "Djent",
+   "genre": "Metal",
+   "tempo": 120,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "thall",
+   "label": "Thall",
+   "genre": "Metal",
+   "tempo": 76,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "hardcore",
+   "label": "Hardcore Punk",
+   "genre": "Rock, Punk & Prog",
+   "tempo": 188,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "prog70s",
+   "label": "Symphonic Prog",
+   "genre": "Rock, Punk & Prog",
+   "tempo": 104,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "metal"
+  },
+  {
+   "id": "synthpop",
+   "label": "Synth-pop",
+   "genre": "Pop & Indie",
+   "tempo": 118,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "italo",
+   "label": "Italo Disco",
+   "genre": "Electronic & Dance",
+   "tempo": 120,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "citypop",
+   "label": "City Pop",
+   "genre": "Pop & Indie",
+   "tempo": 104,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "gfunk",
+   "label": "G-funk",
+   "genre": "Electronic & Dance",
+   "tempo": 92,
+   "meters": ["4/4"],
+   "swing": 0.32,
+   "v2Family": "funk"
+  },
+  {
+   "id": "trance",
+   "label": "Trance",
+   "genre": "Electronic & Dance",
+   "tempo": 138,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "acid",
+   "label": "Acid House",
+   "genre": "Electronic & Dance",
+   "tempo": 124,
+   "meters": ["4/4"],
+   "swing": 0.06,
+   "v2Family": "rock"
+  },
+  {
+   "id": "chiptune",
+   "label": "Chiptune",
+   "genre": "Electronic & Dance",
+   "tempo": 150,
+   "meters": ["4/4", "3/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  },
+  {
+   "id": "electropop",
+   "label": "Electropop",
+   "genre": "Pop & Indie",
+   "tempo": 120,
+   "meters": ["4/4"],
+   "swing": 0,
+   "v2Family": "rock"
+  }
+ ],
+ "meters": [
+  {
+   "id": "4/4",
+   "beats": 4,
+   "grouping": null,
+   "unitScale": 1,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "3/4",
+   "beats": 3,
+   "grouping": null,
+   "unitScale": 1,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "6/8",
+   "beats": 2,
+   "grouping": null,
+   "unitScale": 1,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "12/8",
+   "beats": 4,
+   "grouping": null,
+   "unitScale": 1,
+   "tempoUnitInQuarters": 1.5
+  },
+  {
+   "id": "5/4",
+   "beats": 5,
+   "grouping": [3, 2],
+   "unitScale": 1,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "7/4",
+   "beats": 7,
+   "grouping": [4, 3],
+   "unitScale": 1,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "5/8",
+   "beats": 5,
+   "grouping": [3, 2],
+   "unitScale": 0.5,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "7/8",
+   "beats": 7,
+   "grouping": [2, 2, 3],
+   "unitScale": 0.5,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "9/8",
+   "beats": 9,
+   "grouping": [2, 2, 2, 3],
+   "unitScale": 0.5,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "11/8",
+   "beats": 11,
+   "grouping": [3, 3, 3, 2],
+   "unitScale": 0.5,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "2/4",
+   "beats": 2,
+   "grouping": null,
+   "unitScale": 1,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "6/4",
+   "beats": 6,
+   "grouping": [3, 3],
+   "unitScale": 1,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "8/8",
+   "beats": 8,
+   "grouping": [3, 3, 2],
+   "unitScale": 0.5,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "10/8",
+   "beats": 10,
+   "grouping": [3, 3, 2, 2],
+   "unitScale": 0.5,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "13/8",
+   "beats": 13,
+   "grouping": [3, 3, 3, 2, 2],
+   "unitScale": 0.5,
+   "tempoUnitInQuarters": null
+  },
+  {
+   "id": "15/8",
+   "beats": 15,
+   "grouping": [3, 3, 3, 2, 2, 2],
+   "unitScale": 0.5,
+   "tempoUnitInQuarters": null
+  }
+ ],
+ "qualities": [
+  {
+   "id": "5",
+   "suffix": "5",
+   "intervals": [0, 7]
+  },
+  {
+   "id": "6",
+   "suffix": "6",
+   "intervals": [0, 4, 7, 9]
+  },
+  {
+   "id": "7",
+   "suffix": "7",
+   "intervals": [0, 4, 7, 10]
+  },
+  {
+   "id": "9",
+   "suffix": "9",
+   "intervals": [0, 4, 7, 10, 14]
+  },
+  {
+   "id": "13",
+   "suffix": "13",
+   "intervals": [0, 4, 7, 10, 21, 14]
+  },
+  {
+   "id": "69",
+   "suffix": "6/9",
+   "intervals": [0, 4, 7, 9, 14]
+  },
+  {
+   "id": "maj",
+   "suffix": "",
+   "intervals": [0, 4, 7]
+  },
+  {
+   "id": "min",
+   "suffix": "m",
+   "intervals": [0, 3, 7]
+  },
+  {
+   "id": "dim",
+   "suffix": "°",
+   "intervals": [0, 3, 6]
+  },
+  {
+   "id": "aug",
+   "suffix": "+",
+   "intervals": [0, 4, 8]
+  },
+  {
+   "id": "sus2",
+   "suffix": "sus2",
+   "intervals": [0, 2, 7]
+  },
+  {
+   "id": "sus4",
+   "suffix": "sus4",
+   "intervals": [0, 5, 7]
+  },
+  {
+   "id": "maj7",
+   "suffix": "maj7",
+   "intervals": [0, 4, 7, 11]
+  },
+  {
+   "id": "m7",
+   "suffix": "m7",
+   "intervals": [0, 3, 7, 10]
+  },
+  {
+   "id": "m7b5",
+   "suffix": "m7♭5",
+   "intervals": [0, 3, 6, 10]
+  },
+  {
+   "id": "add9",
+   "suffix": "add9",
+   "intervals": [0, 4, 7, 14]
+  },
+  {
+   "id": "madd9",
+   "suffix": "m(add9)",
+   "intervals": [0, 3, 7, 14]
+  },
+  {
+   "id": "m9",
+   "suffix": "m9",
+   "intervals": [0, 3, 7, 10, 14]
+  },
+  {
+   "id": "maj9",
+   "suffix": "maj9",
+   "intervals": [0, 4, 7, 11, 14]
+  },
+  {
+   "id": "7sus4",
+   "suffix": "7sus4",
+   "intervals": [0, 5, 7, 10]
+  },
+  {
+   "id": "m6",
+   "suffix": "m6",
+   "intervals": [0, 3, 7, 9]
+  },
+  {
+   "id": "dim7",
+   "suffix": "°7",
+   "intervals": [0, 3, 6, 9]
+  },
+  {
+   "id": "mmaj7",
+   "suffix": "m(maj7)",
+   "intervals": [0, 3, 7, 11]
+  },
+  {
+   "id": "aug7",
+   "suffix": "7♯5",
+   "intervals": [0, 4, 8, 10]
+  },
+  {
+   "id": "7b9",
+   "suffix": "7♭9",
+   "intervals": [0, 4, 7, 10, 13]
+  },
+  {
+   "id": "7#9",
+   "suffix": "7♯9",
+   "intervals": [0, 4, 7, 10, 15]
+  },
+  {
+   "id": "maj7s11",
+   "suffix": "maj7♯11",
+   "intervals": [0, 4, 7, 11, 18]
+  },
+  {
+   "id": "m11",
+   "suffix": "m11",
+   "intervals": [0, 3, 7, 10, 17, 14]
+  }
+ ]
+}

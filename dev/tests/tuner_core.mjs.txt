@@ -1,0 +1,143 @@
+// Tuner core accuracy (dev/design/TUNER.md). Usage: node tuner_core.mjs <path to tuner.js>
+// Synthetic plucked strings, made to be hard: inharmonic partials (wound-string stiffness), a sharp attack that settles
+// (tension modulation), decaying upper partials, background noise, and for low strings a phone microphone's high-pass
+// that leaves the fundamental weaker than its harmonics. Each case is fed to the Reader the way the sheet does it
+// (a fresh window every 40 ms) and must read within tolerance, on the right string, with no octave errors.
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const C = require(process.argv[2]);
+const SR = 48000;
+
+let seed = 12345;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+
+function pluck(f0, { dur = 1.4, B = 1e-4, glide = 0.004, noiseDb = -46, hp = 0, p = 0.18 } = {}) {
+  const n = Math.round(dur * SR), x = new Float64Array(n);
+  for (let k = 1; k <= 30; k++) {
+    const fk = k * f0 * Math.sqrt(1 + B * k * k);
+    if (fk > SR / 2.5) break;
+    const amp = Math.abs(Math.sin(k * Math.PI * p)) / (k * k) * 3, tau = 2.6 / (1 + 0.35 * k);
+    let ph = rnd() * 2 * Math.PI;
+    for (let i = 0; i < n; i++) {
+      const t = i / SR;
+      ph += (2 * Math.PI * fk * (1 + glide * Math.exp(-t / 0.08))) / SR;
+      x[i] += amp * Math.exp(-t / tau) * Math.sin(ph) * Math.min(1, t / 0.002);
+    }
+  }
+  let peak = 0; for (const v of x) peak = Math.max(peak, Math.abs(v));
+  const nAmp = Math.pow(10, noiseDb / 20);
+  for (let i = 0; i < n; i++) x[i] = (x[i] / peak) * 0.3 + nAmp * 0.3 * gauss();
+  if (hp) { // 2nd-order Butterworth high-pass, applied twice (a steep phone mic roll-off)
+    for (let pass = 0; pass < 2; pass++) {
+      const w = Math.tan(Math.PI * hp / SR), q = Math.SQRT1_2, k1 = 1 / (1 + w / q + w * w);
+      const b0 = k1, b1 = -2 * k1, b2 = k1, a1 = 2 * (w * w - 1) * k1, a2 = (1 - w / q + w * w) * k1;
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      for (let i = 0; i < n; i++) { const y = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = y; x[i] = y; }
+    }
+  }
+  return x;
+}
+
+// the audio graph's anti-alias low-pass (two biquads, Butterworth), as the sheet builds it
+function lowpass(x, fc) {
+  const y = Float64Array.from(x);
+  for (let pass = 0; pass < 2; pass++) {
+    const w = Math.tan(Math.PI * fc / SR), q = Math.SQRT1_2, k1 = 1 / (1 + w / q + w * w);
+    const b0 = w * w * k1, b1 = 2 * b0, b2 = b0, a1 = 2 * (w * w - 1) * k1, a2 = (1 - w / q + w * w) * k1;
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < y.length; i++) { const v = b0 * y[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = y[i]; y2 = y1; y1 = v; y[i] = v; }
+  }
+  return y;
+}
+
+function run(x, strings, opt) {
+  const P = C.plan(strings, { mode: opt.mode, sr: SR }), R = C.Reader(), hop = Math.round(0.04 * SR), out = [];
+  const xf = lowpass(x, P.lp);
+  let frames = 0, ms = 0;
+  for (let end = P.raw; end <= xf.length; end += hop) {
+    const fr = Float32Array.from(xf.subarray(end - P.raw, end));
+    const t0 = performance.now(); const a = C.analyze(fr, P); ms += performance.now() - t0; frames++;
+    const r = R.push(a, (end / SR) * 1000, { strings, ...opt });
+    if (r && r.live) out.push({ t: end / SR, ...r });
+  }
+  return { out, msPerFrame: ms / frames, P };
+}
+
+const TUNINGS = {
+  'guitar standard': ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'],
+  'guitar drop C': ['C2', 'G2', 'C3', 'F3', 'A3', 'D4'],
+  'seven-string': ['B1', 'E2', 'A2', 'D3', 'G3', 'B3', 'E4'],
+  'bass standard': ['E1', 'A1', 'D2', 'G2'],
+  'bass five': ['B0', 'E1', 'A1', 'D2', 'G2'],
+  'ukulele high G': ['G4', 'C4', 'E4', 'A4'],
+  'banjo open G': ['D3', 'G3', 'B3', 'D4', 'G4'],
+};
+const L = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const midi = (n) => 12 * (+n.slice(-1) + 1) + L[n[0]] + (n.includes('♯') ? 1 : n.includes('♭') ? -1 : 0);
+
+let fails = 0, cases = 0, maxErr = 0, slow = 0; const stats = {};
+for (const [name, notes] of Object.entries(TUNINGS)) {
+  const strings = notes.map(midi);
+  for (let s = 0; s < strings.length; s++) {
+    for (const detune of [0, -7, 13, -31, 46]) {
+      for (const harsh of [false, true]) {
+        cases++;
+        const f0 = C.hz(strings[s] + detune / 100);
+        const low = f0 < 110;
+        const x = pluck(f0, harsh ? { B: low ? 1.5e-4 : 6e-5, glide: 0.006, noiseDb: -36, hp: low ? 120 : 0 } : { B: 4e-5, glide: 0.002, noiseDb: -60 });
+        const { out, msPerFrame, P } = run(x, strings, { mode: 'strings', a4: 440 });
+        slow = Math.max(slow, msPerFrame);
+        const late = out.filter((r) => r.t > 0.45 && r.t < 1.2);
+        // A phone that has filtered away a bass string's fundamental hears the stiff string's upper partials, which run
+        // sharp: allow 4 cents under 80 Hz and 6 under 45 Hz (the sheet suggests the 12th-fret harmonic there, which
+        // reads true; see the harmonic case below). Everything else: 2 cents harsh, 0.7 clean.
+        const tol = harsh && f0 < 45 ? 6 : harsh && f0 < 90 ? 4 : harsh ? 2.0 : 0.7;
+        if (harsh && f0 < 33) { cases--; continue; } // a five-string's low B through a phone's roll-off: harmonic only
+        const bad = late.filter((r) => r.string !== s || Math.abs(r.cents - detune) > tol);
+        const err = late.length ? Math.max(...late.map((r) => Math.abs(r.cents - detune))) : 99;
+        maxErr = Math.max(maxErr, harsh ? 0 : err);
+        stats[name] = stats[name] || { err: 0, ms: 0, P }; if (!harsh) stats[name].err = Math.max(stats[name].err, err); stats[name].ms = Math.max(stats[name].ms, msPerFrame);
+        if (!late.length || bad.length) {
+          fails++;
+          const b = bad[0] || {};
+          console.log(`FAIL ${name} string ${s} (${notes[s]}) detune ${detune} ${harsh ? 'harsh' : 'clean'}: ${late.length} readings, e.g. string ${b.string} cents ${b.cents?.toFixed(2)} harmonic ${b.harmonic}`);
+        }
+      }
+    }
+  }
+}
+// chromatic mode and the 12th-fret harmonic
+{
+  const strings = TUNINGS['guitar standard'].map(midi);
+  const x = pluck(C.hz(strings[0] + 12 - 0.05), { noiseDb: -50 });   // low E's harmonic, 5 cents flat
+  const r = run(x, strings, { mode: 'strings' }).out.filter((q) => q.t > 0.45).pop();
+  cases++; if (!r || r.string !== 0 || !r.harmonic || Math.abs(r.cents + 5) > 1) { fails++; console.log('FAIL harmonic of string 6:', r); }
+  const y = pluck(C.hz(66.2), { noiseDb: -50 });                        // F♯4, 20 cents sharp, any note
+  const q = run(y, strings, { mode: 'chromatic' }).out.filter((v) => v.t > 0.45).pop();
+  cases++; if (!q || q.midi !== 66 || Math.abs(q.cents - 20) > 1) { fails++; console.log('FAIL chromatic F♯4 +20:', q); }
+  const z = pluck(C.hz(midi('E2') - 2.2), { noiseDb: -50 });            // a slack low E: 2.2 semitones low
+  const w = run(z, strings, { mode: 'strings', lock: 0 }).out.filter((v) => v.t > 0.45).pop();
+  cases++; if (!w || w.string !== 0 || Math.abs(w.cents + 220) > 2) { fails++; console.log('FAIL locked slack string:', w); }
+}
+// a bass's low E as its 12th-fret harmonic (even partials only): recognised as string 4's harmonic, steady, within
+// 5 cents of nominal (its own partials are stretched too: a phone gets a reading here, not perfection)
+{
+  const strings = TUNINGS['bass standard'].map(midi), f0 = C.hz(strings[0] + 12 + 0.04);
+  const n = Math.round(1.4 * SR), x = new Float64Array(n);
+  for (const k of [1, 2, 3, 4]) { const fk = k * f0 * Math.sqrt(1 + 1.5e-4 * (2 * k) ** 2); for (let i = 0; i < n; i++) x[i] += (0.3 / k) * Math.exp(-i / SR / 1.8) * Math.sin(2 * Math.PI * fk * i / SR); }
+  const r = run(x, strings, { mode: 'strings' }).out.filter((q) => q.t > 0.45).pop();
+  cases++; if (!r || r.string !== 0 || !r.harmonic || Math.abs(r.cents - 4) > 5) { fails++; console.log('FAIL bass harmonic:', r); }
+}
+// in tune lands once and holds (hysteresis)
+{
+  const strings = TUNINGS['guitar standard'].map(midi);
+  const x = pluck(C.hz(strings[1] + 0.015), { noiseDb: -55 });
+  const out = run(x, strings, { mode: 'strings' }).out;
+  const landed = out.filter((r) => r.landed).length, firstIn = out.find((r) => r.inTune);
+  cases++; if (landed !== 1 || !firstIn || firstIn.t > 0.6) { fails++; console.log('FAIL in-tune landing', landed, firstIn && firstIn.t); }
+}
+for (const [k, v] of Object.entries(stats)) console.log(`  ${k.padEnd(16)} D=${v.P.D} N=${v.P.N} lp=${Math.round(v.P.lp)} Hz  worst clean ${v.err.toFixed(2)} c  ${v.ms.toFixed(2)} ms/frame`);
+console.log(`${cases} cases, worst clean error ${maxErr.toFixed(2)} cents, slowest ${slow.toFixed(2)} ms per frame`);
+console.log('TUNER CORE', fails ? `FAIL (${fails})` : 'PASS');
+process.exit(fails ? 1 : 0);

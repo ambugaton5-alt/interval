@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · A way home</title>
+<style>
+@font-face{font-family:Book;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Text;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}body{--paper:#f6f3ec;--ink:#21221f;--red:#a63220;--line:#c8c3b9;background:var(--paper);color:var(--ink);max-width:1170px;margin:auto;padding:0 clamp(16px,5vw,72px) 52px;font:17px/1.48 Text,Arial,sans-serif}
+h1,h2,h3,p,figure{margin:0}a{color:inherit;text-underline-offset:4px}button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;min-height:44px;padding:7px 12px}button:hover,a:hover{color:var(--red)}button:focus-visible,a:focus-visible{outline:3px solid #25669d;outline-offset:2px}
+header,.flex,nav,.tabs{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:2px solid;padding:22px 0 14px}.brand{font-weight:700;font-size:25px;letter-spacing:-1px}.brand:before{content:'◆';color:var(--red);font-size:16px;margin-right:9px}
+small,.label,dt{font-size:12px;text-transform:uppercase;letter-spacing:.105em;font-weight:650;color:var(--red)}nav{justify-content:start;gap:8px 20px;font-size:15px}nav a{padding:10px 0}
+h1,h2,h3,.large{font-family:Book,Georgia,serif;line-height:1.04;font-weight:520;letter-spacing:-.03em;text-wrap:balance}h1{font-size:clamp(48px,7.1vw,92px);margin:44px 0 20px}h2{font-size:clamp(34px,4.2vw,55px);margin:12px 0 22px}h3{font-size:26px;margin:22px 0 8px}.large{font-size:clamp(24px,3.1vw,35px);line-height:1.22;max-width:36em}p+p{margin-top:12px}p{max-width:76ch}
+section{border-top:1px solid;padding:28px 0 40px}header+nav+section{border:0;padding-top:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px}.study{display:grid;grid-template-columns:1fr minmax(340px,390px);align-items:center;gap:36px}.tabs{justify-content:flex-start;gap:6px;margin:20px 0}.tabs button{border:1px solid var(--line);border-radius:6px;font-size:15px}.tabs button[aria-pressed=true],.black{background:var(--ink);color:white;border-color:var(--ink)}.black:hover{color:#ffd5c6}.explain{border-left:3px solid var(--red);padding:0 0 0 16px;min-height:105px}.fine,figcaption,footer{font-size:14px;color:#565652}
+.phone{position:relative;border:1px solid #cec9bf;border-radius:18px;background:linear-gradient(135deg,#f1eee9,#e0dcd6);box-shadow:0 15px 24px -15px #38271640,0 2px 4px #38271620;overflow:hidden;font-size:15px}.phone .flex{border-bottom:1px solid #211d181a;padding:8px 16px;min-height:56px}.phone .flex strong{font:600 22px Book,Georgia,serif}.phone .flex span{font-size:13px}.phone .page{padding:18px 14px;min-height:388px}.phone h3{font-size:25px;margin:9px 0}.phone small{font-size:11px}.phone button{font-size:15px;font-weight:600}.phone article{background:#fffdfa;border-radius:10px;padding:15px;box-shadow:0 1px 3px #30201042;margin-bottom:17px}.phone .black{width:100%;border-radius:8px;margin-top:15px}.row{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;padding:9px 0;border-top:1px solid #b4b1ac}.row span{font-weight:400;font-size:13px}.places{display:grid;grid-template-columns:1.22fr 1fr .95fr 1.13fr .72fr;border-top:1px solid #bab6ac;padding:6px;gap:1px}.places button{padding:4px 0;font-size:13px;font-weight:500;border-top:3px solid transparent;min-height:54px}.places button[aria-current]{background:white;border-color:var(--red);box-shadow:0 1px 4px #35251933;font-weight:700;border-radius:0 0 7px 7px}.places svg{display:block;margin:0 auto 3px;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:25px 0}.gallery img{display:block;width:100%;border:1px solid var(--line)}figcaption{margin-top:10px}.item{display:grid;grid-template-columns:1fr 2.25fr;gap:16px;border-top:1px solid var(--line);padding:19px 0}.item h3{margin:0}.item p{font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4;margin:18px 0}td,th{padding:12px 16px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{font-weight:650}thead th{border-color:var(--ink)}td:last-child,th:last-child{padding-right:0}code{font-size:.86em;overflow-wrap:anywhere}details{padding:14px 0;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:650;min-height:32px}details p,li{margin:8px 0}ul,ol{padding-left:22px}.meta{background:#eae6db;padding:18px;border-radius:6px;margin:18px 0}
+@media(max-width:760px){.two,.study,.item{grid-template-columns:1fr}.study{gap:22px}.phone{width:100%;max-width:390px;justify-self:center}.gallery{gap:12px;grid-template-columns:repeat(2,1fr)}.explain{min-height:0}.item{gap:9px}table{font-size:14px}td,th{padding:9px 6px 9px 0}header small{font-size:10px}}
+@media(max-width:390px){.places button{font-size:11px}table{font-size:13px}.gallery{grid-template-columns:1fr}.phone .flex{padding:6px 10px}}
+@media print{body{font-size:12pt}nav,.tabs{display:none}.item,figure,article,tr,details{break-inside:avoid}details>*,details::details-content{display:block;content-visibility:visible}a{text-decoration:none}.gallery{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><span class="brand">interval</span><small>Experience audit &nbsp; / &nbsp; 13 December 2026</small></header>
+<nav aria-label="Audit contents"><a href="#home">Try Home</a><a href="#proof">Walkthrough</a><a href="#map">Sections</a><a href="#menu">Menus</a><a href="#build">Implementation</a><a href="#checks">Checks</a></nav>
+<section>
+<h1>Home, and four places<br>to make music.</h1>
+<p class="large">Retire the name Stand. Keep the center key, the page behind it and the ability to pick up exactly where you were.</p>
+<div class="two"><div><h3>What changes for the player</h3><p>Open Interval and see one useful next move. Tap Home from any section to get your bearings. A lesson, a fingering, a drill and a song can each stay open while you move between them.</p></div>
+<div><h3>What I would keep</h3><p>Fretboard, Library, Practice and Jam already describe distinct jobs. Their positions are familiar. Hiding Home in a logo or a menu would save a slot but make the way out harder to spot, especially on a phone.</p></div></div>
+</section>
+<section class="study" id="home">
+<div><small>01 &nbsp; / &nbsp; Working sketch</small><h2>What do I do next?</h2>
+<p>Choose a moment. Follow the main action, visit another section, then press Home. Browsing leaves your last task in place. Tap the active section again to see its index.</p>
+<div class="tabs" id="samples" aria-label="Example moments" role="group"></div>
+<p class="explain" id="explain"></p>
+<p class="fine">Illustrative routes and sample progress only. The sketch demonstrates navigation. Music, editing, settings and real saves stay in the app. Reload to reset.</p></div>
+<div class="phone" aria-label="Home navigation sketch"><div class="flex"><strong id="heading">Home</strong><span>Guitar &nbsp; · &nbsp; C major &nbsp; · &nbsp; 92 bpm</span></div>
+<div class="page" id="demo" aria-live="polite"></div><div class="places" id="places" role="group" aria-label="Try the five destinations"></div></div></section>
+<section id="proof"><small>02 &nbsp; / &nbsp; Evidence</small><h2>Where the flow breaks</h2>
+<p>These are the current local screens at 375 × 667. Select an image to inspect it. The key finding is how much the player has to infer even when the underlying state survives.</p>
+<div class="gallery">
+<figure><a href="375-root.png"><img src="375-root.png" width="375" height="667" style="height:auto" alt="Current launch screen"></a><figcaption>On first use, Note Finder appears twice and 92 bpm appears three times. The empty pins section already has a count.</figcaption></figure><figure><a href="375-practice.png"><img src="375-practice.png" width="375" height="667" style="height:auto" alt="Current practice screen"></a><figcaption>The same three rows appear again. A course feature comes before the choice between drills and courses.</figcaption></figure><figure><a href="375-library.png"><img src="375-library.png" width="375" height="667" style="height:auto" alt="Current library screen"></a><figcaption>Three song studies precede the first lesson. “Start here” began at y 925. The reading area ended at y 592.</figcaption></figure><figure><a href="375-fretboard.png"><img src="375-fretboard.png" width="375" height="667" style="height:auto" alt="Current fretboard screen"></a><figcaption>The neck leads, which works. The reader must scroll to see the second row of tools. Boxes has two meanings here.</figcaption></figure><figure><a href="375-jam.png"><img src="375-jam.png" width="375" height="667" style="height:auto" alt="Current jam screen"></a><figcaption>The board, changes and next cue fit. Play names both the mode and the transport action. The tempo appears twice.</figcaption></figure><figure><a href="375-stand.png"><img src="375-stand.png" width="375" height="667" style="height:auto" alt="Current stand screen"></a><figcaption>After browsing, a generic Neck checkpoint can lead. The empty space below Hear it is a failed miniature neck.</figcaption></figure>
+</div>
+<div class="item"><h3>Home sometimes takes two taps</h3><p>I scrolled Stand down 260 px, opened Library and tapped Stand. The page returned at 260 px. Tapping Stand again brought it to the top. A remembered position makes sense for a reading. Home should always reveal the next action on the first tap.</p></div>
+<div class="item"><h3>Two versions of “where I left off”</h3><p>Start Note Finder, open “Play your first two chords” and read below the fold. Home led with the drill. Library reopened the lesson exactly at scroll 680. After starting the four-chord loop and going Home, the song and the set each offered “Resume.” The set action was quieter, but the verbs gave no clue which state each would restore.</p></div>
+<div class="item"><h3>A detour loses its parent</h3><p>The lesson links directly to Chord Changes with Em and Am selected. That is excellent. The drill’s back control says Practice, and its Read link offers a different lesson. Browser Back returned me to the original lesson at scroll 3110. Give that same return a visible name, “Back to Play your first two chords,” and remember the originating example.</p></div>
+<div class="item"><h3>A course vanishes when searched</h3><p>Global Find returned zero results for “courses.” I chose Guided courses in Practice and typed “Instant Landmarks,” part of a visible course title. Its list collapsed to zero height. The filter hides courses on every substantive query and matches drill cards only. Fix the filter and index the courses in Find.</p></div>
+<div class="item"><h3>“Hear it” overpromises</h3><p>The Home preview code builds a scale for Practice or Fretboard and a generic chord passage for Jam. The displayed title can be a specific song or task. Use the selected material or omit the preview. A scale sample can be labeled “Hear the scale.” Opening a saved item should stay silent.</p></div>
+<div class="item"><h3>Playback has a boundary</h3><p>While the Jam transport showed Stop, tapping Stand removed the transport. The navigation handler asks audio to stop on a place change. The shell also has a background playback indicator and Return control. Keep the existing stop policy for the first pass, save the bar and offer “Return to song.” Treat playing across sections as a separate decision that requires a persistent Stop control.</p></div>
+</section>
+<section id="map"><small>03 &nbsp; / &nbsp; Information architecture</small><h2>Give each section one job</h2>
+<p>Keep the current sequence on phone and desktop. The middle slot is a stable address for Home. The other four remember work. Keep the paper tab, type and ink treatment. In the compact landscape rail, use a recognizable house with an accessible name and tooltip. Keep the music stand as optional artwork on the Home page.</p>
+<div class="item" style="margin-top:24px"><h3>Home<br><small>Pick up or begin</small></h3><div><p><b>Show one named action, the other recent tasks and pins.</b> On first use, offer the instrument and starting choice inline. A beginner can open their first lesson, a returning musician can go straight to their last task, and anyone can use the main bar immediately. Keep the tour optional and never intercept a direct link.</p><p>Use one short line for the set when another task leads. When the set leads, show only the next task and progress. Keep Change one tap away via the set detail. Hide empty pins, move weekly totals below useful work and leave the optional daily card last. Preserve personal cues and the eight existing pin slots.</p></div></div>
+<div class="item"><h3>Fretboard<br><small>See and hear</small></h3><div><p>Keep Neck · Boxes · Chords · Intervals · Harmony. Under Harmony keep Modes and Circle. Call the control that changes the overlap “Box display” to distinguish it from the Boxes tab. Keep Show and Labels beside the board and let each show its current value.</p><p>Group Compare, Calliper and Listen as tools. Put advanced display and system choices in More. Keep the current position visible. Carry the actual key, string view and selection into a linked exercise and back.</p></div></div>
+<div class="item"><h3>Library<br><small>Learn and look up</small></h3><div><p>Keep Lessons · Reference · Chords · Terms. Lead Lessons with the instrument’s first or current lesson. Give Behind the Song one visible row into its collection below that. Reference should open on its topic choices and results. Avoid repeating the three featured studies at the front of both indexes.</p><p>Keep the short Chords tab label. Use “Chord book” and “Chords on the neck” in results and headings to distinguish lookup from exploration. Keep term cards in context with a link to the full entry. Preserve letter, topic and query on return.</p></div></div>
+<div class="item"><h3>Practice<br><small>Repeat and improve</small></h3><p>Keep one shared Today’s set with progress, time, Change and completion here. Follow with Drills · Courses and one search field. Put the course feature inside Courses. Show the last active level up front. In a drill, keep the question, answer controls and feedback visible before help or the level list. Keep Tap usable without a mic. Never count a demonstration as an independent answer.</p></div>
+<div class="item"><h3>Jam<br><small>Play and write</small></h3><div><p>Keep Play and Write as modes. Make the transport action “Start band” or “Stop band” by accessible name. Label the song selector “Change track.” Its sheet currently combines creating a loop or song, editing, quick return, snapshots, 67 listed whole tracks and part swaps. Lead with recent and saved music, search, filters and previews. Give New loop and New song a compact entry.</p><p>Put Edit this song, parts and version management under Write, beside Chords · Section · Band · Drums. Keep a direct shortcut from the song sheet. Preserve preview position, unsaved edits, active bar and Undo. A change of section must never apply a preview or replace a draft.</p></div></div>
+<div class="meta"><b>Pin means a shortcut. Save means a version.</b> Use “Pin to Home,” “Unpin” and “Manage pins.” A pin can recall a setup. A Jam version preserves an arrangement. Spell out when opening one would change the instrument, tuning or song. Offer Undo for reversible context changes and protect a newer draft before replacement.</div>
+</section>
+<section id="menu"><small>04 &nbsp; / &nbsp; Controls and wayfinding</small><h2>What stays in reach</h2>
+<p>Use the seventh navigation study’s idea of page-specific controls. Keep destinations fixed and make room by removing duplicates first. A hidden drawer adds a tap to every switch. A universal playback row spends space on a silent reading.</p>
+<table><thead><tr><th>Layer</th><th>Keep in reach</th><th>Move or simplify</th></tr></thead><tbody>
+<tr><th>Every page</th><td>Five labeled destinations. Find, tuner, setup and Settings in predictable positions.</td><td>Use one compact setup entry for key, instrument, tuning and capo. Keep the T, K, M and Find shortcuts. Avoid an extra destination menu.</td></tr>
+<tr><th>By task</th><td>One local tab row where needed. Position near the neck, contents in a reading, answer area in a drill, transport in Jam.</td><td>Keep one tempo control per view. Show it directly in time-based tasks. Other pages can offer Pulse through setup and Find. Test the loss of one-tap Pulse before committing.</td></tr>
+<tr><th>Local tools</th><td>Use a labeled selector for mutually exclusive values, a toggle for an on/off state and a sheet for a multi-step edit.</td><td>Move unrelated actions out of Show. Name overflow for its subject, such as “More neck tools.” Keep the existing arrow-key and Escape support.</td></tr>
+<tr><th>Settings</th><td>Keep the five groups and search. Display, Sound, Playing &amp; input, Your data, About.</td><td>Keep device defaults here. Link to the exact setting from Listen or a failed input check. Write “Music stand distance” for the 115% size and distinguish it from Home.</td></tr>
+<tr><th>Overlay</th><td>Visible Close or Done and a clear way to cancel. Back dismisses the top layer first.</td><td>Do not make the bar behind a modal interactive. For long full-screen tasks, provide a visible Home exit that uses the same draft protection. Normal sheets take Close then Home.</td></tr>
+</tbody></table>
+<h3>Find should recognize the words on screen</h3>
+<p>Reserve exact destination and action matches before body text. “Home” currently leads with “Home gives every note a job.” “Circle” leads with a reference reading. “Chords” leads with a section in <i>Formulas at a glance</i>. Present explicit alternatives, for example “Open Circle” and “Read about the circle of fifths.” Keep the musical meaning of home searchable.</p>
+<p>“Note Finder,” “metronome,” “tuning” and the exact first-chords lesson already led to useful results. Keep those as checks. Map “stand” and “home” to Home, “pins” to the pins section, and “courses” to Courses. Label in-page fields “Filter lessons” or “Search drills and courses” according to what they actually search. Restore the query, scope and selected result on return.</p>
+<h3>Screen space is a budget</h3>
+<p>Measured main viewport height in CSS pixels, with each place open and Jam stopped. These are container dimensions. The visible amount of music also depends on the controls inside.</p>
+<table><thead><tr><th>Window</th><th>Home</th><th>Neck</th><th>Library</th><th>Practice</th><th>Jam</th></tr></thead><tbody>
+<tr><th>375 × 667</th><td>536</td><td>495</td><td>464</td><td>506</td><td>456</td></tr>
+<tr><th>412 × 749</th><td>618</td><td>577</td><td>577</td><td>618</td><td>538</td></tr>
+<tr><th>808 × 325</th><td>276</td><td>277</td><td>277</td><td>276</td><td>223</td></tr>
+<tr><th>1366 × 768</th><td>712</td><td>712</td><td>712</td><td>712</td><td>647</td></tr>
+</tbody></table>
+<p>At 375 px, Library wraps its title above the tools. Its fixed area takes 203 px, Jam takes 211. Reclaim the wrapped title row first. Preserve the five targets, already about 60 × 58. Expand the 32 × 44 Jam tempo steppers, 36 px setup buttons, 34 px drill pin and 32–36 px track controls toward the project’s 44 px target. Confirm real hit areas and spacing at larger text sizes.</p>
+<p>Keep the rail in <a href="808-jam.png">landscape</a> and the side-by-side layout on desktop. Use the second <a href="1366-root.png">Home column</a> for recent work and pins. Keep the <a href="1366-jam.png">desktop Jam dock</a> until a competing layout proves better with a long song. Avoid stretching a short next action across an empty page.</p>
+</section>
+<section id="build"><small>05 &nbsp; / &nbsp; Architecture</small><h2>Make returning predictable</h2>
+<p>The existing hash router, lazily mounted sections, shared musical context and local store are a sound base for this change. The weaknesses are in how the app chooses a destination, decides what counts as activity and hands focus back. Keep the current shell and make those decisions explicit.</p>
+<div class="meta"><b>Home</b> opens at the top. <b>Section</b> returns to its last open task. <b>Reselect</b> goes to that section’s index, then scrolls to the top if already there. <b>Back</b> reverses one step. <b>Return to lesson</b> goes to the named origin even after several tool changes. A direct link starts at its requested destination.</div>
+<h3>How Home chooses a lead</h3>
+<ol>
+<li>Resolve the launch address first. A valid deep link wins. A root launch and the existing Stand link both open Home. No forced redirect from a lesson, saved link or active session.</li>
+<li>For a returning player, offer the last meaningful unfinished activity. Use a drill attempt, a lesson step reached, a deliberately selected board setup, or an edited or played song. A quick lookup, opening settings or leaving a screen idle cannot replace it. Give the last task in each other section a quiet named return.</li>
+<li>When the activity belongs to today’s set, resolve the next unfinished row from the shared plan. Only show one entry for it. When it is a separate song or lesson, use a secondary “Today’s set · 1 of 3” link. A completed set stays complete until a deliberate repeat or a new day.</li>
+<li>If there is no usable history, honor the player’s starting choice or offer the first compatible lesson and today’s set. Validate instrument, tuning and availability. If a saved task is unavailable, explain why, preserve it and offer a working alternative. When storage is unavailable, make session-only progress explicit.</li>
+</ol>
+<h3>Implementation sequence</h3>
+<div class="item"><h3>1 · Shell and names</h3><p>Keep <code>#/stand</code>, the internal place ID, existing pin data and snapshots. Display Home and accept <code>#/home</code> as an alias. Give Home a constant link. Today, an unknown hash renders Stand and then becomes its stored destination. I reproduced <code>#/misspelled</code> on the center link. <code>#/library/%</code> threw a URI error and left Jam visible. Parse safely, replace invalid routes with a known address and show a helpful recovery message. Add Retry to the Home load error.</p></div>
+<div class="item"><h3>2 · Return state</h3><p>Keep per-section routes separate from durable activity. Save the originating address, stable lesson section or example, focus target and a scroll fallback per history entry. Use existing snapshots for board and song, plus the current drill level and course step. Check compatibility before restore. Don’t move a newer draft backwards. A simple route switch must never award practice credit.</p></div>
+<div class="item"><h3>3 · Menus and search</h3><p>Give shell, tour and Find one list of display names, aliases, icons, destinations and available actions. Update the old four-place tour wording to “Home and four places to play.” Preserve former search terms. Fix Course search independently. Keep a single daily plan and derive a compact Home view from it. Remove the blank neck miniature or create a real SVG from the saved selection.</p></div>
+<div class="item"><h3>4 · Layout</h3><p>Trial the compact Home and the revised Library and Practice order on the existing paper surfaces. Then measure each task-specific control row in the real shell. Keep the board clear, one cue readable and playback easy to stop. Introduce one section at a time so a failed layout can be reverted independently of saved state.</p></div>
+<details><summary>Source map and ownership</summary>
+<p>Under <code>dev/src/page/module/</code>, <code>04-shell-chrome.js</code> lines 1–194 own the home fallback, route memory and navigation. Its carry undo still falls back to Fretboard on a bare root. <code>05-udf-studio.js</code> stores session routes. <code>08-jam-boot.js</code> lines 4748–4821 and 4926 handle dialog history, stop-on-leave and the five-place order. Centralize navigation behavior before adding more history listeners.</p>
+<p><code>07-library-stand-practice.js</code> handles reading scroll, the shared daily card at 718–740, Stand at 2050 and Practice filtering at 2386–2413. <code>02-context-audio.js</code> from 576 and <code>blocks/61-iv-search.js</code> provide Find destinations. Check <code>blocks/64-iv-stand-hook.js</code>, <code>blocks/67-iv-rhythm-hook.js</code>, <code>dev/src/tour/tour.js</code> and the track browser alongside them.</p>
+<p><code>dev/src/stand/stand.js</code> lines 208–234 use 2.5 seconds of dwell for recent items and give playable views a separate checkpoint. Lines 782–868 prefer that checkpoint, even over newer reading activity. Lines 319–342 restore context, 500–540 build previews. The neck at 768 uses an HTML helper for SVG. The observed element occupied 38 px and was in the HTML namespace. Preserve <code>interval.stand.v1</code>, <code>interval.practice.v3</code> and <code>interval.routes</code>.</p>
+<p>Coordinate the state and shell work with Astra, then page layout and copy with Opus. Align the navigation guide and D8 with the decision. Rebuild through the existing source pipeline only when implementing.</p></details></section>
+<section id="checks"><small>06 &nbsp; / &nbsp; Acceptance</small><h2>How to tell if it’s better</h2>
+<p>Compare the current app with the proposed behavior using the same tasks. Ask the player to predict where a control leads before using it. Count wrong openings, extra taps and lost work. Measure time to the first useful action separately from loading and audio latency.</p>
+<ul>
+<li><b>Start.</b> Find the first relevant lesson without scrolling past unrelated material. Try new guitar, high-G ukulele, bass and banjo profiles. An experienced player can reach Jam immediately.</li>
+<li><b>Leave and return.</b> One Home tap from every ordinary view reveals the lead. One named action returns to it. After switching from a reading to a drill and back, the example, focus, tuning and chosen chords are intact.</li>
+<li><b>Recover.</b> Try a saved route, invalid route, unavailable script, refresh, new day and a changed instrument. Keep pins, edits and progress. No autoplay, duplicate credit, stale question or silent overwrite.</li>
+<li><b>Find.</b> Home, pins, courses and an exact course title reach their named destination. With a query, Escape clears Find first, a second Escape closes it. Closing a sheet restores its trigger. Following a result should focus the destination. In this build, Find retained focus after opening Note Finder and Back could leave focus on the previous navigation item.</li>
+<li><b>Play.</b> Start a Jam, visit Home, reopen the same bar, edit a section and cancel a preview. Verify the draft and Stop behavior with a real instrument. Repeat on a short phone, in landscape, with large text, keyboard alone, reduced motion and a screen reader.</li>
+</ul>
+<details><summary>Evidence, reproduction and limits</summary>
+<p>Local uncommitted integration checkout at bc21e71. Muted Chrome 158, disposable profiles and a random loopback port. The initial viewport walk and set → lesson → Jam sequence used local page hash f405d4bae27d. Concurrent rendering work changed the page. A repeat viewport walk, these screenshots, menu, route and course checks used d7dbf05137b3. Layout measurements matched on both walks. Each hash identifies the page at run start.</p>
+<p>Run <a href="walk.cjs">walk.cjs</a> from the checkout root with Playwright available to Node. The default walks four viewport sizes. Repeat with <code>--paths</code>, <code>--menus</code>, <code>--tasks</code> and <code>--links</code> individually. The last intentionally exercises invalid links and reports the current URI error. Set <code>IV_AUDIT_SCREENSHOTS</code> to a disposable directory for captures. The script is an observation tool, not a pass/fail suite.</p>
+<p>The review covered navigation and task continuity through source inspection and representative UI flows. It did not exercise every reading, drill level, device, save migration or offline path. No physical phone, listening, microphone, assistive technology or player trial was performed. The click-through illustrates a proposed interaction, with no production code changes.</p>
+</details></section>
+<footer>Interval &nbsp; / &nbsp; Local design review &nbsp; · &nbsp; <a href="#home">Return to the sketch</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const places=['Fretboard','Library','Home','Practice','Jam'];
+const paths=['M3 4v16M3 7h18M3 12h18M3 17h18M10 7v10M16 7v10','M4 5v14M8 5v14M13 7l4 12M3 20h18','M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10','M4 10v4M8 5v14M12 8v8M16 3v18M20 10v4','M9 17V6l11-2v11M9 17a3 3 0 1 1-3-3h3M20 15a3 3 0 1 1-3-3h3'];
+const examples=[
+['First visit',1,'First steps','Tune up and meet the strings','Guitar · Lesson 1 · 5 min','Open first lesson','After the player chooses guitar and a first lesson, put it within one tap. A player who wants the band can use Jam immediately.'],
+['In a set',3,'Today’s set','Tonal Gravity','1 of 3 done · About 5 min left','Resume Tonal Gravity','The practice plan supplies the next question. Keep the full set and Change controls in Practice. Finishing a round advances this card.'],
+['In a lesson',1,'Guitar · Lesson 6','Play your first two chords','Find Am without letting go','Continue lesson','Try the grip check inside this lesson. The drill keeps its lesson return, even if you visit Home along the way.'],
+['After Jam',4,'Jam · Write','Four-chord loop','Verse · Bar 3 · 92 bpm','Return to bar 3','Reopen the song silently at the edit. The set remains available below under its own name. The two actions have distinct destinations.'],
+['On the neck',0,'Fretboard · Neck','C major','Whole neck · Note names','Reopen the neck','A deliberate board selection can become the next task. Just looking around should leave your previous task in place.'],
+['Grip check',3,'Practice · Chord Changes','Em and Am','Level 1 · From your lesson','Resume grip check','The drill carries a lesson return. Use it to get to the same example. The Practice tab stays independent of that return.']
+];
+let lead=2,place=2,held=[4,2,null,1,3],origin=false,scenario=2,indexOpen=false;
+const button=(t,action,cls='row')=>'<button class="'+cls+'" data-do="'+action+'">'+t+'</button>';
+$('places').innerHTML=places.map((x,i)=>'<button data-go="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'+x+'</button>').join('');
+$('samples').innerHTML=examples.slice(0,4).map((e,i)=>'<button data-sample="'+i+'">'+e[0]+'</button>').join('');
+function select(i){scenario=i;lead=i;place=2;origin=false;indexOpen=false;held=[4,i===0?0:2,null,1,3];draw()}
+function draw(){
+ const k=place===2?lead:held[place],e=examples[k],home=place===2;
+ $('heading').textContent=places[place];
+ $('explain').textContent=examples[lead][6];
+ for(const b of $('samples').children)b.setAttribute('aria-pressed',String(+b.dataset.sample===scenario));
+ for(const b of $('places').children){if(+b.dataset.go===place)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ let out='<article><small>'+e[2]+'</small><h3>'+e[3]+'</h3><p>'+e[4]+'</p>';
+ if(home){
+   out+=button(e[5],'open','black')+'</article>';
+   if(lead===0)out+='<small>Other ways to start</small>'+button('Explore the neck <span>Fretboard →</span>','4')+button('Play with the band <span>Jam →</span>','3');
+   else{
+    out+='<small>Also open</small>';
+    for(const other of [1,2,3,4].filter(i=>i!==lead).slice(0,3)){
+     const x=examples[other];
+     out+=button((other===1?'Today’s set':x[3])+' <span>'+ (other===1?'1 of 3':places[x[1]])+' →</span>',other)
+    }
+   }
+ }else{
+   const txt=['Listen for the open strings.','Choose the note that feels like home.','Keep one finger still as you change chords.','The song is paused at Am.','C major is selected.','Check one string at a time.'];
+   out+='<p>'+txt[k]+'</p></article><small>Try a handoff</small>';
+   if(k===5&&origin)out+=button('← Back to Play your first two chords','2');
+   if(k===2)out+=button('Practice Em and Am <span>Grip check →</span>','5');
+   if(k!==lead)out+=button(['Select C major','Resume set','Continue this example','Select bar 3','Select this view','Start grip check'][k],'focus');
+   out+=button('Go Home <span>↑</span>','home');
+   out+='<p class="fine">Navigation sample · No audio or edits</p>'
+ }
+ if(indexOpen&&!home){
+   const labels=['Neck · Boxes · Chords · Intervals · Harmony','Lessons · Reference · Chords · Terms','','Today’s set · Drills · Courses','Play · Write'];
+   out='<small>Section index</small><h3>'+places[place]+'</h3><p>'+labels[place]+'</p><br><small>Example tasks</small>';
+   for(const i of [[4],[0,2],[],[1,5],[3]][place])out+=button(examples[i][3]+' <span>Open →</span>',i);
+ }
+ $('demo').innerHTML=out;
+}
+$('samples').onclick=e=>{let b=e.target.closest('button');if(b)select(+b.dataset.sample)};
+$('places').onclick=e=>{let b=e.target.closest('button');if(b){indexOpen=place!==2&&place===+b.dataset.go;place=+b.dataset.go;draw()}};
+$('demo').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const a=b.dataset.do,fromIndex=indexOpen;
+ indexOpen=false;
+ if(a==='home')place=2;
+ else if(a==='open'){place=examples[lead][1];held[place]=lead}
+ else if(a==='focus'){lead=held[place]}
+ else {lead=+a;place=examples[lead][1];held[place]=lead;if(lead===5)origin=!fromIndex}
+ draw();$('demo').querySelector('button')?.focus({preventScroll:true})
+};
+select(2);
+</script></body></html>

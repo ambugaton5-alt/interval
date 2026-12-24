@@ -1,0 +1,45 @@
+"""Compare both local Porcelain editions to the working app without signing anything."""
+import hashlib
+from pathlib import Path
+import runpy
+import tempfile
+import zipfile
+
+HERE = Path(__file__).resolve().parent
+BUILD = runpy.run_path(str(HERE / "build.py.txt"))
+VERSION = BUILD["OPAL_VERSION"]
+OUT = HERE / "out/porcelain"
+
+
+def verify_apk(filename, expected):
+    with zipfile.ZipFile(OUT / filename) as apk:
+        names = [name for name in apk.namelist() if name.startswith("assets/")]
+        if len(names) != len(set(names)) or set(names) != set(expected):
+            raise ValueError(f"{filename} asset list mismatch: {set(names) ^ set(expected)}")
+        changed = [name for name, src in expected.items() if apk.read(name) != src.read_bytes()]
+        if changed:
+            raise ValueError(f"{filename} needs a rebuild: {changed}")
+        print(filename, len(names), "matching assets")
+
+
+def main():
+    BUILD["run"]("node", "dev/tools/build_node.mjs", "check")
+    with tempfile.TemporaryDirectory(prefix="interval-parity-") as tmp:
+        web = Path(tmp)
+        BUILD["opal_site"](web)
+        expected = BUILD["files"](web, True)
+        verify_apk(f"Interval-Android-Porcelain-Full-{VERSION}.apk", expected)
+        # Generate the expected packs in scratch space. This removes their
+        # entries from the expected Standard payload just as the builder does.
+        BUILD["sound_packs"](expected, web, VERSION)
+        for pack in web.glob("Interval-*.zip"):
+            with pack.open("rb") as a, (OUT / pack.name).open("rb") as b:
+                if hashlib.file_digest(a, "sha256").digest() != hashlib.file_digest(b, "sha256").digest():
+                    raise ValueError(f"Stale sound pack: {pack.name}")
+        verify_apk(f"Interval-Android-Porcelain-{VERSION}.apk", expected)
+    print("Both Android editions and optional packs match the current app")
+
+
+if __name__ == "__main__":
+    main()
+

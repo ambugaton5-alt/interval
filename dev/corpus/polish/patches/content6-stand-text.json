@@ -1,0 +1,101 @@
+[
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "The first printed circle of fifths appeared in a composition manual by Nikolay Diletsky around 1679. Musicians have been turning it clockwise for three and a half centuries.",
+  "new": "The earliest known circle of fifths is drawn in a handwritten composition manual by Nikolay Diletsky, around 1679. Musicians have been turning it clockwise for three and a half centuries.",
+  "why": "MU5: the treatise was handwritten, not printed"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "The twelve-bar blues was first written down in sheet music in the early 1910s, W. C. Handy’s “Memphis Blues” among the earliest. Players had been passing the form around by ear before that.",
+  "new": "The twelve-bar blues reached sheet music between 1908 and 1912, with Hart Wand’s “Dallas Blues” and W. C. Handy’s “Memphis Blues” among the earliest. Players had been passing the form around by ear before that.",
+  "why": "MU5: twelve-bar pieces reached print from 1908; Dallas Blues and Memphis Blues are both 1912",
+  "numbers": true
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "The first commercially made electric guitar was a lap steel: the Rickenbacker “Frying Pan”, designed by George Beauchamp and built from 1932.",
+  "new": "The first commercially successful electric guitar was a lap steel: the Rickenbacker “Frying Pan”, designed by George Beauchamp with Paul Barth and built from 1932.",
+  "why": "MU5: “first commercially made” is contested (Stromberg-Voisinet, 1928); Paul Barth co-designed it"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Fender’s solid-body arrived in 1950 as the Broadcaster. Gretsch already sold Broadkaster drums, so Fender renamed it the Telecaster. Guitars made in between carry no model name at all.",
+  "new": "Fender’s solid-body arrived in 1950 as the Esquire and, with two pickups, the Broadcaster. Gretsch already sold Broadkaster drums, so Fender renamed it the Telecaster. Guitars made in between carry no model name.",
+  "why": "MU5: the single-pickup Esquire came first in 1950"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "A faulty channel in a Nashville mixing desk put a fuzzy bass solo on Marty Robbins’s “Don’t Worry” in 1961. Engineers copied the fault into a box, and that box became the first fuzz pedal sold.",
+  "new": "A faulty channel in a Nashville mixing desk put a fuzzy bass solo on Marty Robbins’s 1961 hit “Don’t Worry”. Engineers copied the fault into a box, and that box became the first fuzz pedal to sell widely.",
+  "why": "MU5: the solo was recorded in 1960 for the 1961 single; earlier fuzz boxes are argued over"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "B. B. King named his guitars Lucille after running back into a burning dance hall to save one. The fire had started when two men fought over a woman by that name.",
+  "new": "By his own account, B. B. King named his guitars Lucille after running back into a burning dance hall to save one. The fire had started when two men fought over a woman by that name.",
+  "why": "MU5: the fire story is King’s own account; other tellings differ on details"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Sister Rosetta Tharpe was playing overdriven electric guitar in gospel music in the 1940s. Many of the first rock and roll guitarists named her as where they got it.",
+  "new": "Sister Rosetta Tharpe was playing overdriven electric guitar in gospel music in the 1940s. Many early rock and roll musicians, Little Richard and Johnny Cash among them, named her as where they got it.",
+  "why": "MU5: those on record naming her are mostly singers and pianists"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Fender called its 1951 bass the Precision because it had frets. For the first time a bass player could land exactly in tune without years on an upright.",
+  "new": "Fender called its 1951 bass the Precision because it had frets. It was the first fretted electric bass to sell in numbers, and with it a bass player could land in tune without years on an upright.",
+  "why": "MU5: the Audiovox 736 (about 1936) was a fretted electric bass first; the Precision was the first to sell in numbers"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Tablature is older than the guitar. Lute players in the 1500s read from lines that stood for strings, with letters or numbers for frets.",
+  "new": "Tablature is older than the six-string guitar. Lute players in the 1500s read from lines that stood for strings, with letters or numbers for frets.",
+  "why": "MU5: guitar-family instruments predate lute tablature; the six-string guitar does not"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Meshuggah’s riffs sound like odd time, but the drummer’s hands stay in 4/4. The guitars and kick loop a pattern of some odd length across it, and the pattern is cut short every 8 or 16 bars so it all restarts together.",
+  "new": "Meshuggah’s riffs sound like odd time, but the drummer’s hands stay in 4/4. The guitars and kick loop a pattern of some odd length across it, cut short at the end of each section so it all restarts together.",
+  "why": "MU5: sections run 8, 16 or 32 bars"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Brian Eno put the word “ambient” on a record sleeve in 1978. He described the music as something that should be as ignorable as it is interesting.",
+  "new": "Brian Eno’s 1978 sleeve notes for Music for Airports put the word “ambient” on a record. He described the music as something that should be as ignorable as it is interesting.",
+  "why": "MU5: the release year is disputed (1978 or 1979); the sleeve notes are dated 1978"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "The cent, a hundredth of a semitone, was devised by Alexander Ellis in the 1880s so that tunings from anywhere in the world could be compared on one ruler.",
+  "new": "The cent, a hundredth of a semitone, was devised by Alexander Ellis in the 1880s to compare tunings from anywhere in the world on one ruler. The tuner here still counts in them, 50 either side of the notch.",
+  "why": "CT9: a turn",
+  "numbers": true
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Curtis Mayfield taught himself guitar tuned to the black keys of a piano, F♯ A♯ C♯ F♯ A♯ F♯, and kept the tuning for his whole career.",
+  "new": "Curtis Mayfield taught himself guitar tuned to a piano’s black keys, F♯ A♯ C♯ F♯ A♯ F♯, and kept it all his career. Strummed open, that’s an F♯ major chord, so one finger across any fret plays another major chord.",
+  "why": "CT9: a turn"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Jaco Pastorius pulled the frets out of his Fender Jazz Bass, filled the slots and coated the fingerboard in boat epoxy so that roundwound strings wouldn’t chew it up.",
+  "new": "Jaco Pastorius pulled the frets from his Jazz Bass, filled the slots and coated the board in boat epoxy so roundwound strings wouldn’t chew it. With no frets, his finger alone set each pitch, and a note could slide like a voice.",
+  "why": "CT9: a turn"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "The B-bender, a lever inside the guitar that pulls the B string up a whole step, was built in the late 1960s by Gene Parsons for Clarence White, to copy pedal steel bends on a Telecaster.",
+  "new": "Gene Parsons built the B-bender for Clarence White in the late 1960s: a lever inside a Telecaster, worked by the strap. Push the neck down and the B string rises a whole step, the way a pedal steel bends.",
+  "why": "CT9: a turn (the strap mechanism, from the sources)"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Israel Kamakawiwoʻole recorded his ukulele medley of “Over the Rainbow” and “What a Wonderful World” in a single take, in a Honolulu studio in the small hours of a night in 1988.",
+  "new": "In 1988 Israel Kamakawiwoʻole arrived at a Honolulu studio at 3 a.m. with his ukulele. His medley of “Over the Rainbow” and “What a Wonderful World” was done in one take, and that take is the one on the record.",
+  "why": "CT9: a turn (3 a.m., one take, from the sources)",
+  "numbers": true
+ }
+]

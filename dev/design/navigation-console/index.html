@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval navigation · sixth round</title>
+<meta name="claude:search" content="A design study of consolidated navigation for a guitar learning app: three live phone mock-ups where the place switcher, key, tempo and play controls merge into fewer, richer bars. Tap places, start the band and watch the bar change. Includes a chrome budget comparison.">
+<style>
+@font-face{font-family:Text;src:url(assets/newsreader.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:Text;src:url(assets/newsreader-italic.woff2) format('woff2');font-weight:200 800;font-style:italic}
+@font-face{font-family:Sans;src:url(assets/instrument.woff2) format('woff2');font-weight:400 800}
+@font-face{font-family:Music;src:url(assets/accidentals.woff2) format('woff2');unicode-range:U+266D-266F}
+:root{
+ --paper:#F4F2ED;--surface:#FCFBF8;--sunken:#E9E6DF;--ink:#22211F;--ink2:#57534C;--ink3:#6B665D;
+ --rule:rgba(34,33,31,.14);--rule2:rgba(34,33,31,.3);--root:#C9452B;--char:#2F5DA8;
+ --home:#E8DEC6;--away:#D2DDCF;--tension:#CDD8E3;--shade:rgba(40,30,20,.18);
+ --sheet:url(assets/sheet-day.webp);
+ /* the console: satin ink by day, raised graphite at night */
+ --con-a:#34322e;--con-b:#1c1b19;--con-hi:rgba(255,255,255,.10);--con-lo:rgba(0,0,0,.45);--con-ink:#EDE8DE;--con-ink2:#A9A397;
+ --ivory-a:#FFFDF8;--ivory-b:#ECE6DA;--ivory-ink:#22211F;
+ --serif:Music,Text,Georgia,serif;--sans:Music,Sans,system-ui,sans-serif;color-scheme:light}
+[data-theme=night],[data-theme=dark]{
+ --paper:#121211;--surface:#1A1A18;--sunken:#0B0B0A;--ink:#EEEAE1;--ink2:#BDB8AE;--ink3:#98938A;
+ --rule:rgba(238,234,225,.12);--rule2:rgba(238,234,225,.28);--root:#F0694A;--char:#86A9EC;
+ --home:#3B3529;--away:#2F3A31;--tension:#2D3643;--shade:rgba(0,0,0,.6);--sheet:none;
+ --con-a:#2E2D2A;--con-b:#22211F;--con-hi:rgba(255,255,255,.09);--con-lo:rgba(0,0,0,.5);--con-ink:#EEEAE1;--con-ink2:#9E998F;
+ --ivory-a:#F3EEE4;--ivory-b:#D9D2C5;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;font:16px/1.55 var(--sans);color:var(--ink);background:var(--paper) var(--sheet);background-size:512px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--char);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 80px}
+.mast{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--rule2)}
+.mast .mark{font:600 24px/1 var(--serif)}
+.mast .run{font:500 13px/1.3 var(--sans);color:var(--ink3)}
+.mast .sp{flex:1}
+.tog{border:1px solid var(--rule2);border-radius:999px;padding:9px 15px;font:600 13px/1 var(--sans);min-height:40px;background:var(--surface)}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+h1{font:500 clamp(36px,5.6vw,58px)/1.04 var(--serif);letter-spacing:-.02em;margin:30px 0 12px;max-width:900px}
+.lede{font:400 clamp(18px,2.1vw,22px)/1.42 var(--serif);max-width:740px;margin:0 0 8px}
+.small{font-size:14px;color:var(--ink2)}
+h2{font:500 36px/1.08 var(--serif);margin:0 0 10px;letter-spacing:-.015em}
+h3{font:600 15px/1.3 var(--sans);margin:20px 0 6px}
+p{margin:0 0 12px;max-width:620px}
+.sec{margin-top:60px;padding-top:24px;border-top:1px solid var(--rule2)}
+.num{font:italic 500 18px/1 var(--serif);color:var(--root);margin-bottom:8px}
+.pitch{font:italic 400 21px/1.36 var(--serif);margin:0 0 14px;max-width:560px}
+ul.plain{margin:0;padding:0 0 0 18px;max-width:620px}
+ul.plain li{margin:0 0 8px}
+.budget{display:grid;gap:8px;margin:18px 0 6px;max-width:620px}
+.brow{display:grid;grid-template-columns:118px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px}
+.brow b{font-weight:600}
+.btrack{height:14px;border-radius:7px;background:var(--sunken);overflow:hidden}
+.bfill{height:100%;border-radius:7px;background:var(--ink2)}
+.brow.now .bfill{background:var(--ink3);opacity:.55}
+.brow span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.moved{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px;max-width:640px}
+.moved div{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.35}
+.moved b{display:block;font-size:12px;color:var(--ink3);font-weight:600;margin-bottom:2px}
+.concept{display:grid;grid-template-columns:minmax(0,412px) minmax(0,1fr);gap:46px;align-items:start}
+@media(max-width:860px){.concept{grid-template-columns:minmax(0,1fr);gap:20px}}
+.stage{position:sticky;top:14px}
+@media(max-width:860px){.stage{position:static}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;font-size:13px;color:var(--ink2)}
+.askq{padding:0 0 0 22px;margin:12px 0 0;max-width:640px}
+.askq li{margin-bottom:12px;font:400 19px/1.4 var(--serif)}
+.askq span{display:block;font:14.5px/1.45 var(--sans);color:var(--ink2)}
+
+/* ---------- phone ---------- */
+.fit{width:100%;max-width:412px;overflow:clip;overflow-clip-margin:40px}
+.frame{width:412px;height:749px;transform-origin:0 0;border-radius:32px;overflow:hidden;box-shadow:0 0 0 1px var(--rule2),0 22px 44px -20px var(--shade),0 2px 6px var(--shade)}
+.scr{position:relative;width:412px;height:749px;display:flex;flex-direction:column;background:var(--paper) var(--sheet);background-size:512px;overflow:hidden;color:var(--ink)}
+.mn{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.mn::-webkit-scrollbar{display:none}
+.pg{padding:14px 16px 30px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* page furniture */
+.date{font-size:14px;color:var(--ink2);margin:0 0 12px}.date b{color:var(--ink)}
+.card{background:var(--surface);border-radius:14px;padding:16px;box-shadow:0 0 0 1px var(--rule),0 1px 2px var(--shade)}
+.kick{font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}.kick em{font-style:normal;color:var(--root)}
+.card h4{font:500 25px/1.1 var(--serif);margin:8px 0 4px}
+.keys{display:flex;gap:8px;margin-top:14px}
+.key{flex:1;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px/1 var(--sans);background:var(--surface);box-shadow:0 0 0 1px var(--rule),0 2px 3px var(--shade)}
+.key.ink{background:var(--ink);color:var(--paper);flex:1.7}
+.key svg{width:15px;height:15px;fill:currentColor}
+.h5{font:500 23px/1.1 var(--serif);margin:22px 0 2px}
+.sub{font-size:13.5px;color:var(--ink2);margin-bottom:8px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--rule)}
+.row:first-of-type{border-top:1.5px solid var(--ink)}
+.row .no{font:400 26px/1 var(--serif);width:22px;text-align:center}
+.row .tx{flex:1}.row .tx b{display:block;font:600 15px/1.25 var(--sans)}.row .tx span{font-size:13px;color:var(--ink2)}
+.row .ch{font-size:13.5px;color:var(--ink2)}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--rule);margin:0 -16px 12px;padding:0 16px}
+.tabs span{font:500 14px/1 var(--sans);padding:12px 0 10px;color:var(--ink2);white-space:nowrap;border-bottom:2px solid transparent}
+.tabs span.on{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.track{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.track b{font:500 21px/1.1 var(--serif);display:block}.track small{font-size:12.5px;color:var(--ink2)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.cc{border-radius:9px;padding:8px 9px 9px;box-shadow:0 0 0 1px var(--rule),0 1px 2px var(--shade);transition:transform .18s,box-shadow .18s}
+.cc b{font:600 20px/1 var(--serif);display:block}.cc span{font-size:11px;color:var(--ink2)}
+.cc.home{background:var(--home)}.cc.away{background:var(--away)}.cc.tension{background:var(--tension)}
+.cc.now{box-shadow:0 0 0 2px var(--ink),0 6px 10px -4px var(--shade);transform:translateY(-2px)}
+.neck{display:block;width:100%;height:auto}
+.toolbar{display:flex;gap:6px;margin:10px 0}
+.toolbar span{font:500 12.5px/1.15 var(--sans);padding:7px 10px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--rule),0 1px 2px var(--shade)}
+.toolbar small{display:block;font-size:10.5px;color:var(--ink3)}
+.ask{font:500 19px/1.25 var(--serif);margin:6px 0 0}
+.lib .item{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
+.lib .item .n{font:500 14px/1.4 var(--sans);color:var(--ink3);width:30px}
+.lib .item b{font:500 18px/1.25 var(--serif);display:block}.lib .item span{font-size:13px;color:var(--ink2)}
+.sect{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--rule)}
+.sect b{font:600 15px/1.2 var(--sans)}.sect span span{font-size:13px;color:var(--ink2)}
+
+/* large title row (A, C) */
+.lt{display:flex;align-items:center;gap:6px;padding:16px 12px 4px 18px}
+.lt .t{font:500 34px/1 var(--serif);letter-spacing:-.02em;flex:1}
+.rb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);background:var(--surface);box-shadow:0 0 0 1px var(--rule),0 1px 2px var(--shade)}
+.rb .ico{width:19px;height:19px}
+
+/* ---------- shared console material ---------- */
+.con{background:linear-gradient(180deg,var(--con-a),var(--con-b));color:var(--con-ink);box-shadow:inset 0 1px 0 var(--con-hi),inset 0 -1px 0 var(--con-lo),0 14px 30px -12px rgba(25,18,10,.55),0 3px 8px -2px rgba(25,18,10,.3)}
+.ivory{background:linear-gradient(180deg,var(--ivory-a),var(--ivory-b));color:var(--ivory-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.35)}
+.lamp{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.16);transition:background .08s,box-shadow .08s}
+.lamp.on{background:#FF6A45;box-shadow:0 0 0 2px rgba(255,106,69,.18),0 0 10px 2px rgba(255,106,69,.55)}
+.lamp.on.one{background:#FFB547;box-shadow:0 0 0 2px rgba(255,181,71,.2),0 0 10px 2px rgba(255,181,71,.55)}
+
+/* ---------- A · Capsule ---------- */
+.capbar{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;z-index:5}
+.places{flex:1 1 auto;min-width:0;justify-content:space-between;height:60px;border-radius:30px;display:flex;align-items:center;padding:6px;gap:0;transition:flex-basis .4s cubic-bezier(.2,.9,.2,1)}
+.places .p{height:48px;min-width:38px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--con-ink2);transition:background .3s,color .3s,padding .35s cubic-bezier(.2,.9,.2,1),box-shadow .3s;padding:0 8px;position:relative}
+.places .p .nm{font:650 13px/1 var(--sans);max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .4s cubic-bezier(.2,.9,.2,1),opacity .3s;opacity:0}
+.places .p.on{color:var(--ivory-ink);background:linear-gradient(180deg,var(--ivory-a),var(--ivory-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.35);padding:0 11px 0 10px}
+.places .p.on .nm{max-width:90px;opacity:1}
+.places .p .dot{position:absolute;top:9px;right:9px;width:6px;height:6px;border-radius:50%;background:#FF6A45;box-shadow:0 0 6px #FF6A45;opacity:0;transition:opacity .2s}
+.places .p.live .dot{opacity:1}
+.music{flex:0 0 auto;height:60px;border-radius:30px;display:flex;align-items:center;gap:8px;padding:6px;min-width:0;overflow:hidden}
+.music .kt{flex:1;min-width:0;text-align:left;padding-left:12px;line-height:1.05;white-space:nowrap}
+.music .kt b{display:block;font:600 19px/1 var(--serif)}
+.music .kt span{font:500 11.5px/1 var(--sans);color:var(--con-ink2)}
+.music .pb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
+.music .pb svg{width:16px;height:16px;fill:currentColor}
+.music .lamps{display:none;gap:5px}
+.capbar.playing .music .lamps{display:flex}.capbar.playing .places{flex:0 0 auto}.capbar.playing .music{flex:1 1 auto}.capbar.open .places{flex:1 1 auto}.capbar.open .music{flex:0 0 auto}.capbar.open .music .lamps{display:none}
+.capbar.playing .places .p:not(.on){min-width:0;width:0;padding:0;opacity:0;overflow:hidden}
+.capbar.playing .places .p.on .nm{max-width:0;opacity:0}
+.capbar.playing .places .p.on{padding:0 12px}
+.capbar.open .places .p:not(.on){min-width:38px;width:auto;padding:0 8px;opacity:1}
+.places .p{transition:background .3s,color .3s,padding .35s,opacity .25s,width .35s,min-width .35s}
+.sheet{position:absolute;left:8px;right:8px;bottom:84px;border-radius:24px;padding:16px;z-index:6;transform:translateY(20px) scale(.97);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.2,.9,.2,1),opacity .2s;transform-origin:85% 100%}
+.sheet.show{transform:none;opacity:1;pointer-events:auto}
+.sheet .r{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid rgba(255,255,255,.08)}
+.sheet .r:first-child{border-top:0}
+.sheet .r .l{flex:1;font:500 13px/1.2 var(--sans);color:var(--con-ink2)}
+.sheet .r .v{font:600 16px/1.2 var(--sans)}
+.sheet .seg{display:flex;background:rgba(0,0,0,.28);border-radius:12px;padding:3px;gap:2px}
+.sheet .seg span{padding:8px 11px;border-radius:9px;font:600 13px/1 var(--sans);color:var(--con-ink2)}
+.sheet .seg span.on{background:linear-gradient(180deg,var(--ivory-a),var(--ivory-b));color:var(--ivory-ink)}
+.sheet .tun{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;height:46px;border-radius:14px;justify-content:center;font:600 14px/1 var(--sans);background:rgba(255,255,255,.07)}
+.scrim{position:absolute;inset:0;background:rgba(20,15,10,.18);opacity:0;pointer-events:none;transition:opacity .2s;z-index:4}
+.scrim.show{opacity:1;pointer-events:auto}
+.c-cap .mn .pg{padding-bottom:110px}
+
+/* ---------- B · Spine and deck ---------- */
+.spine{flex:none;height:46px;display:flex;align-items:stretch;padding:0 6px 0 14px;border-bottom:1px solid var(--rule);background:var(--paper) var(--sheet);background-size:512px;position:relative;z-index:3}
+.spine .ps{flex:1;display:flex;gap:2px;align-items:stretch;position:relative}
+.spine .ps button{flex:1;display:flex;align-items:center;justify-content:center;font:500 13.5px/1 var(--sans);color:var(--ink3);position:relative;z-index:1;transition:color .25s}
+.spine .ps button.on{color:var(--ink);font-weight:650}
+.spine .ink{position:absolute;bottom:-1px;height:3px;border-radius:2px 2px 0 0;background:var(--ink);transition:left .38s cubic-bezier(.2,.9,.2,1),width .38s cubic-bezier(.2,.9,.2,1)}
+.spine .sr{width:40px;display:grid;place-items:center;color:var(--ink2)}
+.deck{flex:none;margin:0 8px 10px;border-radius:22px;height:66px;display:flex;align-items:center;gap:6px;padding:8px;position:relative;z-index:4}
+.deck .kb{height:50px;border-radius:15px;padding:0 12px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.deck .kb b{font:600 17px/1.05 var(--serif)}
+.deck .kb span{font:500 11px/1.1 var(--sans);color:var(--con-ink2);white-space:nowrap}
+.deck .tempo{display:flex;align-items:center;height:50px;border-radius:15px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.deck .tempo button{width:30px;height:50px;color:var(--con-ink2);font:500 20px/1 var(--sans)}
+.deck .tempo b{font:600 17px/1 var(--sans);font-variant-numeric:tabular-nums;min-width:30px;text-align:center}
+.deck .mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px}
+.deck .mid .chn{font:600 19px/1 var(--serif);height:19px;white-space:nowrap}
+.deck .mid .lamps{display:flex;gap:6px}
+.deck .pb{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;flex:none}
+.deck .pb svg{width:16px;height:16px;fill:currentColor}
+.deck .tn{width:40px;height:50px;border-radius:15px;display:grid;place-items:center;color:var(--con-ink2)}
+.deck .tn .ico{width:20px;height:20px}
+
+/* ---------- C · Island ---------- */
+.c-isl .mn .pg{padding-bottom:110px}
+.isl{position:absolute;left:50%;bottom:14px;height:62px;border-radius:31px;transform:translateX(-50%);transition:width .5s cubic-bezier(.25,1.1,.3,1),height .5s cubic-bezier(.25,1.1,.3,1),border-radius .5s;z-index:5;overflow:hidden}
+.isl>.lay{position:absolute;inset:0;display:flex;align-items:center;transition:opacity .22s,transform .45s cubic-bezier(.2,.9,.2,1)}
+.isl .nav{padding:0 7px;justify-content:space-between}
+.isl .nav button{width:58px;height:50px;border-radius:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--con-ink2);transition:color .25s;position:relative;z-index:1}
+.isl .nav button .nm{font:600 10px/1 var(--sans);letter-spacing:.02em}
+.isl .nav button.on{color:var(--ivory-ink)}
+.isl .nav .pebble{position:absolute;top:6px;height:50px;width:62px;border-radius:25px;transition:left .42s cubic-bezier(.25,1.15,.35,1)}
+.isl .tp{padding:0 8px 0 7px;gap:10px}
+.isl .tp .home{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}
+.isl .tp .home svg.ring{position:absolute;inset:0;width:48px;height:48px;transform:rotate(-90deg)}
+.isl .tp .info{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+.isl .tp .info b{font:600 26px/1 var(--serif);min-width:44px}
+.isl .tp .info .meta{font:500 11.5px/1.3 var(--sans);color:var(--con-ink2);white-space:nowrap}
+.isl .tp .lamps{display:flex;gap:5px}
+.isl .tp .pb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
+.isl .tp .pb svg{width:15px;height:15px;fill:currentColor}
+.isl.mode-nav .tp,.isl.mode-tp .nav{opacity:0;pointer-events:none}
+.isl.mode-nav .tp{transform:translateY(14px)}
+.isl.mode-tp .nav{transform:translateY(-14px)}
+.isl-key{position:absolute;right:14px;bottom:86px;z-index:5;height:40px;border-radius:20px;padding:0 14px;display:flex;align-items:center;gap:8px;font:600 14px/1 var(--sans);background:var(--surface);box-shadow:0 0 0 1px var(--rule),0 6px 14px -6px var(--shade);transition:opacity .25s,transform .3s}
+.isl-key .pk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);margin-left:-8px}.isl-key .pk svg{width:11px;height:11px;fill:currentColor}
+.isl-key.hide{opacity:0;transform:translateY(8px);pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="mast"><span class="mark">interval</span><span class="run">Navigation, sixth round · consolidation</span><span class="sp"></span><button class="tog" id="theme" aria-pressed="false">Night</button></header>
+
+ <h1>Fewer bars, each one doing more.</h1>
+ <p class="lede">In Jam today, three separate strips sit around the music: the header, the transport and the place bar. That is 186 px of a 749 px phone. Each study below merges them into one or two richer objects, with a warmer, more finished material.</p>
+ <p class="small">Every phone works. Tap the places, press play, and tap the key. Shown at 412 × 749, your phone held upright.</p>
+
+ <div class="budget" id="budget"></div>
+ <p class="small">How much of the phone the bars take up in Jam, measured on the phones below. The A and C totals include their large title. Once you scroll, the title goes and only the bottom bar is left: 74 px for A and 76 px for C.</p>
+
+ <section class="sec"><div class="concept">
+  <div class="stage"><div class="fit" data-phone="cap"></div><div class="ctl" data-for="cap"></div></div>
+  <div>
+   <div class="num">A</div><h2>Capsule</h2>
+   <p class="pitch">Everything you reach for, in two pieces of satin ink floating under your thumb.</p>
+   <p>The header is gone. The page’s name becomes a large title that scrolls away with the page. At the bottom, two capsules float over the paper. The left one holds the five places as icons, and only the place you are in says its name, on an ivory key. The right one is the music: key and tempo, with play.</p>
+   <p>Press play and the places fold down to the one you are in, while the music capsule widens to show the beat. Tap the key to open one small sheet with key, instrument, tempo and the tuner. A small red light on Jam means the band is still playing while you are somewhere else.</p>
+   <div class="moved"><div><b>Header title</b>Large title in the page</div><div><b>Key chip, tempo</b>Music capsule</div><div><b>Tuner</b>In the key sheet</div><div><b>Search, Settings</b>Round keys by the title</div><div><b>Jam’s transport</b>Music capsule, everywhere</div></div>
+   <h3>Why it could work</h3>
+   <ul class="plain">
+    <li>It saves the most room. The page runs right to the bottom edge, under the floating bar.</li>
+    <li>Showing only the current place’s name keeps five places readable in a narrow space (Material’s shifting bar, and iOS 26’s floating tab bar).</li>
+    <li>Play is always under your thumb, wherever you are.</li>
+   </ul>
+   <h3>Watch for</h3>
+   <p>Icons without names are harder to learn. Each one needs to read as its place on its own, and hiding Search and Settings in the page may be a step too far.</p>
+  </div>
+ </div></section>
+
+ <section class="sec"><div class="concept">
+  <div class="stage"><div class="fit" data-phone="deck"></div><div class="ctl" data-for="deck"></div></div>
+  <div>
+   <div class="num">B</div><h2>Spine and deck</h2>
+   <p class="pitch">Where you are goes at the top. What you are playing goes at the bottom. Each has one home.</p>
+   <p>At the top, a thin spine holds the five places as words, with an ink rule that slides to the one you are in, plus Search. At the bottom, one dark deck holds the music everywhere. It has the key and instrument (tap for the tuner and the rest), tempo with − and +, the chord and four beat lights, and play.</p>
+   <p>Jam no longer needs a transport of its own, and the Stand, Practice and the Library can start the band from the same place.</p>
+   <div class="moved"><div><b>Header title</b>The lit word in the spine</div><div><b>Place bar</b>Spine, 46 px</div><div><b>Key, tempo, tuner</b>Deck</div><div><b>Jam’s transport</b>Deck, everywhere</div><div><b>Settings</b>Behind the key</div></div>
+   <h3>Why it could work</h3>
+   <ul class="plain">
+    <li>One job per edge. Navigation is words, so nothing has to be learned from an icon.</li>
+    <li>The deck feels like an instrument: the beat lights glow like the LEDs on an audio interface, and your thumb rests on play.</li>
+    <li>It is the most familiar structure: tabs at the top, a player at the bottom.</li>
+   </ul>
+   <h3>Watch for</h3>
+   <p>Places at the top are a stretch for a thumb. A deck on every page also tells you the band is always there, which is a product decision as much as a layout one.</p>
+  </div>
+ </div></section>
+
+ <section class="sec"><div class="concept">
+  <div class="stage"><div class="fit" data-phone="isl"></div><div class="ctl" data-for="isl"></div></div>
+  <div>
+   <div class="num">C</div><h2>Island</h2>
+   <p class="pitch">One object that becomes whatever you need next.</p>
+   <p>One floating island at the bottom. At rest it is the five places, with an ivory pebble that rolls to the one you choose. Press play and the island stretches into the transport, showing the chord in large type, the beat lights, the tempo and stop. A ring around the place icon fills with each bar.</p>
+   <p>Start the band from the small key-and-tempo chip that floats above the island. Tap the place icon and the island turns back into the five places while the band keeps playing. Choose one and it turns back into the transport. The key chip floats just above it while nothing is playing.</p>
+   <div class="moved"><div><b>Place bar</b>Island at rest</div><div><b>Jam’s transport</b>Island while playing</div><div><b>Key chip</b>Floats above it</div><div><b>Search, Settings</b>Round keys by the title</div></div>
+   <h3>Why it could work</h3>
+   <ul class="plain">
+    <li>Only one thing ever sits at the bottom, so it is the calmest of the three.</li>
+    <li>The change of shape is itself the message: you can see that the band has started.</li>
+    <li>Labels stay on all five places, so nothing has to be guessed.</li>
+   </ul>
+   <h3>Watch for</h3>
+   <p>While playing, changing place takes two taps. The motion has to be quick and exact, or the island will feel like a toy.</p>
+  </div>
+ </div></section>
+
+ <section class="sec">
+  <h2>Three quick questions</h2>
+  <ol class="askq">
+   <li>Which of the three would you most like to hold?<span>Just the look and feel. We can mix the structures afterwards.</span></li>
+   <li>Is the dark satin console right next to the paper, or would you rather the bar were light, like ivory or porcelain?</li>
+   <li>Should the band’s play key live on every page, or only in Jam?<span>A and B put it everywhere. C shows it only once something is playing.</span></li>
+  </ol>
+ </section>
+</div>
+
+<script>
+{
+const PL=[{id:'fretboard',n:'Fretboard'},{id:'library',n:'Library'},{id:'stand',n:'Stand'},{id:'practice',n:'Practice'},{id:'jam',n:'Jam'}];
+const CH=[{n:'C',r:'I',f:'home'},{n:'G',r:'V',f:'tension'},{n:'Am',r:'vi',f:'home'},{n:'F',r:'IV',f:'away'}];
+const BEAT=Math.round(60000/92);
+const I=d=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC={
+ fretboard:'<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><path d="M2.5 10.2h19M2.5 13.8h19M8.5 6.5v11M14.5 6.5v11"/><circle cx="11.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+ library:'<path d="M12 6.5c-2-1.6-5-2-8-1.5v13c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5V5c-3-.5-6-.1-8 1.5zM12 6.5v13"/>',
+ stand:'<path d="M5.5 3.5h13l-1.2 8.2H6.7z"/><path d="M8.6 6.4h6.8M8.9 8.8h6.2M12 11.7v8M8 21l4-1.6 4 1.6"/>',
+ practice:'<path d="M6 4.5v15" stroke-width="3.2"/><path d="M10.2 4.5v15"/><circle cx="14.8" cy="9.6" r="1.35" fill="currentColor" stroke="none"/><circle cx="14.8" cy="14.4" r="1.35" fill="currentColor" stroke="none"/>',
+ jam:'<path d="M17.5 8.5A6.5 6.5 0 0 0 6 7.4M6.5 15.5A6.5 6.5 0 0 0 18 16.6"/><path d="M6 3.8v3.6h3.6M18 20.2v-3.6h-3.6"/>'};
+const SRCH=I('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/>');
+const GEAR=I('<circle cx="12" cy="12" r="7" stroke-width="3" stroke-dasharray="2.6 2.9"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="2"/>');
+const FORK=I('<path d="M9 3v7a3 3 0 0 0 6 0V3M12 13v8"/>');
+const PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z"/></svg>';
+const STOP='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.6"/></svg>';
+const nm=id=>PL.find(p=>p.id===id).n;
+
+function neck(w,marks){const rows=6,sp=20,top=16,h=top*2+(rows-1)*sp+10,x0=24,fw=(w-x0-8)/8,Y=r=>top+r*sp;
+ let s=`<svg class="neck" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="${x0}" y="${top-9}" width="${w-x0-2}" height="${(rows-1)*sp+18}" rx="3" fill="var(--surface)" stroke="var(--rule)"/>`;
+ for(let f=0;f<=8;f++){const x=x0+f*fw;s+=`<line x1="${x}" y1="${top-9}" x2="${x}" y2="${Y(5)+9}" stroke="${f?'var(--rule2)':'var(--ink2)'}" stroke-width="${f?1:3.5}"/>`}
+ for(let r=0;r<rows;r++)s+=`<line x1="${x0}" y1="${Y(r)}" x2="${w-2}" y2="${Y(r)}" stroke="var(--ink3)" stroke-width="${.7+r*.28}"/><text x="${x0-8}" y="${Y(r)+4}" text-anchor="end" font-family="Sans" font-size="10" fill="var(--ink3)">${'EBGDAE'[r]}</text>`;
+ [3,5,7].forEach(f=>s+=`<circle cx="${x0+(f-.5)*fw}" cy="${Y(5)+17}" r="2.2" fill="var(--ink3)"/>`);
+ marks.forEach(([r,f,t,k])=>{const y=Y(r),x=x0+(f-.5)*fw;
+  s+=k==='root'?`<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="1.5" transform="rotate(45 ${x} ${y})" fill="var(--root)"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Sans" font-weight="700" font-size="10.5" fill="#fff">${t}</text>`
+  :`<circle cx="${x}" cy="${y}" r="9" fill="${k==='ch'?'var(--char)':'var(--surface)'}" stroke="${k==='ch'?'none':'var(--ink3)'}"/><text x="${x}" y="${y+3.8}" text-anchor="middle" font-family="Sans" font-weight="650" font-size="10.5" fill="${k==='ch'?'#fff':'var(--ink)'}">${t}</text>`;});
+ return s+'</svg>';}
+const NK=[[0,3,'G','ch'],[1,1,'C','root'],[2,2,'A',''],[3,2,'E','ch'],[4,3,'C','root'],[5,3,'G','ch'],[1,3,'D',''],[2,4,'B',''],[3,3,'F',''],[0,1,'F',''],[4,2,'B','']];
+
+function body(p){
+ if(p==='stand')return `<div class="date"><b>Sunday 13 December</b> · 12 minutes this week</div>
+  <div class="card"><div class="kick"><em>Practice</em> · next in today’s set</div><h4>Note Finder</h4><div style="font-size:15px">Name the note · Guitar · C major</div>
+  <div class="keys"><span class="key ink">${PLAY} Start</span><span class="key">Hear it</span></div></div>
+  <div class="h5">Today’s set</div><div class="sub">Three short rounds · about 8 min</div>
+  <div class="row"><span class="no">1</span><span class="tx"><b>Note Finder</b><span>Name the note · not tried yet</span></span><span class="ch">Change</span></div>
+  <div class="row"><span class="no">2</span><span class="tx"><b>Hear the degree</b><span>Level 2 · last time 6 of 8</span></span><span class="ch">Change</span></div>
+  <div class="row"><span class="no">3</span><span class="tx"><b>Call and answer</b><span>To end on music</span></span><span class="ch">Change</span></div>
+  <div class="h5">Pinned</div><div class="sub">Pin anything from the Library or Practice to keep it here.</div>
+  <div class="row"><span class="tx"><b>B04 · Borrowed chords</b><span>Reading · 6 min</span></span></div>
+  <div class="row"><span class="tx"><b>Strumming · Sixteenths</b><span>Practice · level 4</span></span></div>`;
+ if(p==='jam')return `<div class="track"><div style="flex:1"><b>Four-chord loop</b><small>Loop · C major · 4/4</small></div></div>
+  <div class="cards">${CH.map((x,i)=>`<div class="cc ${x.f}" data-ci="${i}"><b>${x.n}</b><span>${x.r} · ${x.f}</span></div>`).join('')}</div>
+  ${neck(380,NK)}<div class="toolbar"><span><small>Show</small>Scale</span><span><small>Labels</small>Notes</span><span><small>Hand</small>Frets 1–4</span></div>
+  <div class="ask">Aim for E and C. G stays put.</div><div class="sub" style="margin-top:6px">C · I · home. The next chord is G: C and E sink to B and D.</div>
+  <div class="sub">Tap a chord to hear it alone, or Write to change the loop.</div>`;
+ if(p==='fretboard')return `<div class="tabs"><span class="on">Neck</span><span>Boxes</span><span>Chords</span><span>Intervals</span><span>Keys</span></div>
+  ${neck(380,NK)}<div class="toolbar"><span><small>View</small>Scale</span><span><small>Show</small>Scale</span><span><small>Labels</small>Notes</span><span>⋯</span></div>
+  <div class="ask">Where does the scale live?</div><div class="sub" style="margin-top:6px">Box 2 of five. Tap a note to hear it.</div>`;
+ if(p==='library')return `<div class="lib"><div class="tabs"><span class="on">Lessons</span><span>Reference</span><span>Chords</span><span>Terms</span></div>
+  ${[['B01','The open chords','12 min'],['B02','Changing cleanly','9 min'],['B03','Why I–IV–V works','11 min'],['B04','Borrowed chords','6 min'],['B05','The minor key','10 min'],['B06','Dominant sevenths','8 min'],['B07','Playing in E♭','7 min']].map(([n,t,m])=>`<div class="item"><span class="n">${n}</span><span><b>${t}</b><span>Lesson · ${m}</span></span></div>`).join('')}</div>`;
+ return `<div class="tabs"><span class="on">Exercises</span><span>Paths</span></div>
+  <div class="card" style="padding:14px"><div class="kick">Today</div><div style="font:500 20px/1.2 var(--serif);margin:6px 0 2px">Three rounds · 1 of 3 done</div><div class="sub" style="margin:0">Next: Hear the degree, level 2</div></div>
+  ${[['Fretboard','Find the note · Build it'],['Scales & arpeggios','Scale shapes · Arpeggios · CAGED'],['Chords','Chord changes · Triads'],['Rhythm & picking','Strumming · Keep the time'],['Ears','Five listening exercises'],['Improvise','Land on the chord · Call and answer']].map(([a,b])=>`<div class="sect"><span><b>${a}</b><br><span>${b}</span></span><span>›</span></div>`).join('')}`;
+}
+
+class Phone{
+ constructor(host){
+  this.c=host.dataset.phone;this.host=host;this.place='stand';this.playing=false;this.beat=-1;this.ci=0;this.open=false;this.sheet=false;
+  host.innerHTML=`<div class="frame"><div class="scr c-${this.c}"></div></div>`;
+  this.f=host.querySelector('.frame');this.s=host.querySelector('.scr');
+  this.ctl=document.querySelector(`.ctl[data-for=${this.c}]`);
+  this.ctl.innerHTML=`<button class="tog band" aria-pressed="false">Start the band</button><span class="meter"></span>`;
+  this.ctl.querySelector('.band').onclick=()=>this.toggle();
+  new ResizeObserver(()=>this.fit()).observe(host);this.fit();this.build();
+ }
+ fit(){const k=Math.min(1,(this.host.clientWidth||412)/412);this.f.style.transform=`scale(${k})`;this.host.style.height=749*k+'px';}
+ go(id){if(id===this.place){this.s.querySelector('.mn').scrollTo({top:0,behavior:'smooth'});return}this.place=id;this.open=false;this.sheet=false;this.build();}
+ toggle(){this.playing=!this.playing;if(this.playing){this.beat=-1;this.ci=0;this.started=false}this.open=false;this.sheet=false;this.build();}
+ lamps(n=4){return `<span class="lamps">${'<i class="lamp"></i>'.repeat(n)}</span>`}
+ build(){
+  const P=this.place,c=this.c;let h='';
+  const titleRow=`<div class="lt"><span class="t">${nm(P)}</span><button class="rb" aria-label="Search">${SRCH}</button><button class="rb" aria-label="Settings">${GEAR}</button></div>`;
+  if(c==='cap'){
+   h=`<main class="mn">${titleRow}<div class="pg">${body(P)}</div></main>
+   <div class="scrim ${this.sheet?'show':''}" data-act="close"></div>
+   <div class="sheet con ${this.sheet?'show':''}" role="dialog" aria-label="Key and tempo">
+    <div class="r"><span class="l">Key</span><span class="seg"><span>G</span><span class="on">C</span><span>D</span><span>Am</span><span>Em</span></span></div>
+    <div class="r"><span class="l">Instrument</span><span class="v">Guitar · Standard</span></div>
+    <div class="r"><span class="l">Tempo</span><span class="seg"><span>−</span><span class="on">92 bpm</span><span>+</span></span></div>
+    <button class="tun">${FORK} Tune up</button></div>
+   <div class="capbar ${this.playing?'playing':''} ${this.open?'open':''}">
+    <nav class="places con" aria-label="Places">${PL.map(p=>`<button class="p ${p.id===P?'on':''} ${p.id==='jam'&&this.playing&&P!=='jam'?'live':''}" data-go="${p.id}" aria-label="${p.n}" ${p.id===P?'aria-current="page"':''}>${I(IC[p.id])}<span class="nm">${p.n}</span><span class="dot"></span></button>`).join('')}</nav>
+    <div class="music con">
+     <button class="kt" data-act="sheet" aria-label="Key, tempo and tuner"><b class="chn">${this.playing?CH[this.ci].n:'C'}</b><span>${this.playing?'bar <span class="barn">1</span>':'92 bpm'}</span></button>
+     ${this.lamps()}
+     <button class="pb ivory" data-act="play" aria-label="${this.playing?'Stop':'Play'}">${this.playing?STOP:PLAY}</button></div></div>`;
+  }
+  if(c==='deck'){
+   h=`<header class="spine"><div class="ps">${PL.map(p=>`<button data-go="${p.id}" class="${p.id===P?'on':''}" ${p.id===P?'aria-current="page"':''}>${p.n}</button>`).join('')}<span class="ink"></span></div><button class="sr" aria-label="Search">${SRCH}</button></header>
+   <main class="mn"><div class="pg">${body(P)}</div></main>
+   <div class="deck con">
+    <button class="kb" aria-label="Key, instrument, tuner and settings"><b>C major</b><span>Guitar · tune</span></button>
+    <span class="tempo"><button aria-label="Slower">−</button><b>92</b><button aria-label="Faster">+</button></span>
+    <span class="mid"><span class="chn">${this.playing?CH[this.ci].n:''}</span>${this.lamps()}</span>
+    <button class="pb ivory" data-act="play" aria-label="${this.playing?'Stop':'Play'}">${this.playing?STOP:PLAY}</button></div>`;
+  }
+  if(c==='isl'){
+   const mode=this.playing&&!this.open?'tp':'nav';
+   h=`<main class="mn">${titleRow}<div class="pg">${body(P)}</div></main>
+   <button class="isl-key ${this.playing?'hide':''}" data-act="play" aria-label="Play the band in C major at 92"><span class="pk">${PLAY}</span>C major · 92</button>
+   <div class="isl con mode-${mode}">
+    <nav class="lay nav" aria-label="Places"><span class="pebble ivory"></span>${PL.map(p=>`<button data-go="${p.id}" class="${p.id===P?'on':''}" ${p.id===P?'aria-current="page"':''}>${I(IC[p.id])}<span class="nm">${p.n}</span></button>`).join('')}</nav>
+    <div class="lay tp"><button class="home ivory" data-act="open" aria-label="Places, you are in ${nm(P)}"><svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" fill="none" stroke="#FF6A45" stroke-width="2.2" stroke-dasharray="0 200" stroke-linecap="round" class="arc"/></svg>${I(IC[P])}</button>
+     <span class="info"><b class="chn">${CH[this.ci].n}</b><span>${this.lamps()}<span class="meta">${CH[this.ci].r} · 92 bpm · bar <span class="barn">1</span></span></span></span>
+     <button class="pb ivory" data-act="play" aria-label="Stop">${STOP}</button></div></div>`;
+  }
+  this.s.innerHTML=h;
+  this.s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>this.go(b.dataset.go));
+  this.s.querySelectorAll('[data-act=play]').forEach(b=>b.onclick=()=>this.toggle());
+  this.s.querySelectorAll('[data-act=sheet]').forEach(b=>b.onclick=()=>{this.sheet=!this.sheet;this.build()});
+  this.s.querySelectorAll('[data-act=close]').forEach(b=>b.onclick=()=>{this.sheet=false;this.build()});
+  this.s.querySelectorAll('[data-act=open]').forEach(b=>b.onclick=()=>{this.open=true;this.build()});
+  if(c==='cap'){const pl=this.s.querySelector('.places');pl.addEventListener('click',e=>{if(this.playing&&!this.open&&e.target.closest('.p.on')){e.stopPropagation();this.open=true;this.build();}},true);}
+  this.ctl.querySelector('.band').setAttribute('aria-pressed',this.playing);
+  this.ctl.querySelector('.band').textContent=this.playing?'Stop the band':'Start the band';
+  this.layout();this.tick(true);
+ }
+ layout(){
+  if(this.c==='deck'){const ps=this.s.querySelector('.ps'),on=ps.querySelector('.on'),ink=ps.querySelector('.ink');ink.style.left=(on.offsetLeft+12)+'px';ink.style.width=(on.offsetWidth-24)+'px';}
+  if(this.c==='isl'){const isl=this.s.querySelector('.isl'),tp=this.playing&&!this.open;isl.style.width=(tp?388:330)+'px';
+   const nav=isl.querySelector('.nav'),on=nav.querySelector('.on'),pb=nav.querySelector('.pebble');pb.style.left=(on.offsetLeft-2)+'px';}
+  setTimeout(()=>this.measure(),520);
+ }
+ measure(){const mn=this.s.querySelector('.mn');let bars;
+  if(this.c==='deck')bars=749-mn.clientHeight;
+  else{const fl=this.s.querySelector(this.c==='cap'?'.capbar':'.isl');bars=this.s.querySelector('.lt').offsetHeight+(749-fl.offsetTop);}
+  this.chrome=Math.round(bars);this.ctl.querySelector('.meter').textContent=`Bars take ${this.chrome} px of 749`;updateBudget();}
+ tick(force){
+  if(this.playing&&!force){this.beat=(this.beat+1)%4;if(this.beat===0&&this.started)this.ci=(this.ci+1)%4;this.started=true;}
+  this.s.querySelectorAll('.lamps').forEach(l=>[...l.children].forEach((d,i)=>{d.classList.toggle('on',this.playing&&i===this.beat);d.classList.toggle('one',i===0)}));
+  this.s.querySelectorAll('.chn').forEach(e=>{if(this.playing)e.textContent=CH[this.ci].n});
+  this.s.querySelectorAll('.barn').forEach(e=>e.textContent=this.ci+1);
+  this.s.querySelectorAll('.cc').forEach(e=>e.classList.toggle('now',this.playing&&+e.dataset.ci===this.ci));
+  const arc=this.s.querySelector('.arc');if(arc){const frac=this.playing?(this.beat+1)/4:0;arc.setAttribute('stroke-dasharray',`${frac*141.4} 200`);}
+  const meta=this.s.querySelector('.isl .meta');if(meta&&this.playing)meta.innerHTML=`${CH[this.ci].r} · 92 bpm · bar <span class="barn">${this.ci+1}</span>`;
+ }
+}
+const phones=[...document.querySelectorAll('[data-phone]')].map(h=>new Phone(h));
+setInterval(()=>phones.forEach(p=>p.tick(false)),BEAT);
+function updateBudget(){
+ const rows=[['Today',186,true],['A · Capsule',null,0,'cap'],['B · Spine and deck',null,0,'deck'],['C · Island',null,0,'isl']];
+ document.getElementById('budget').innerHTML=rows.map(([n,v,now,id])=>{const p=id&&phones.find(x=>x.c===id);const val=v??(p&&p.chrome)??0;
+  return `<div class="brow ${now?'now':''}"><b>${n}</b><span class="btrack"><span class="bfill" style="display:block;width:${val/186*100}%"></span></span><span>${val} px</span></div>`}).join('');
+}
+const tb=document.getElementById('theme');
+const setTheme=n=>{document.documentElement.dataset.theme=n?'night':'';tb.setAttribute('aria-pressed',n);tb.textContent=n?'Day':'Night'};
+tb.onclick=()=>setTheme(!/night|dark/.test(document.documentElement.dataset.theme||''));
+if(location.hash==='#night')setTheme(true);
+}
+</script>
+</body>
+</html>

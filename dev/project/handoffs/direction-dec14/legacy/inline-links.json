@@ -1,0 +1,82 @@
+[
+  {
+    "id": "E01",
+    "html": "Each landmark opens a tune you probably know, which is the easiest way to keep them. The fourth starts <em>Here Comes the Bride</em>. The fifth is the leap in <em>Twinkle, Twinkle</em> (C, C, then up to G). The tritone opens <em>Maria</em> from <em>West Side Story</em>. The octave is the first leap of <em>Somewhere Over the Rainbow</em>. Hum the openings to keep the fourth and the tritone handy, because <a href=\"#/practice/hear-interval\">Interval Ear</a> leaves those two for later."
+  },
+  {
+    "id": "E03",
+    "html": "<a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> asks you to spell the chord before you hear it, and <strong>Chord Ear</strong> trains the difference by ear, two qualities first, then all four."
+  },
+  {
+    "id": "E11",
+    "html": "Before you replay them, try to hear B’s last note in your head. Then check. That small prediction is most of what ear training is. <strong>Echo &amp; Play Back</strong> is a short drill built the same way: a few notes go by, and you find them on the neck straight away. <a href=\"#/practice/hear-interval\">Interval Ear</a> and <a href=\"#/practice/hear-rhythm\">Rhythm Dictation</a> do the same for distances and rhythm."
+  },
+  {
+    "id": "B02",
+    "html": "Two exercises train exactly this. <a href=\"#/practice/strum\">Strum Lab</a> gives you a pattern to play with a band, then leaves you to carry it over the drums, once you have a chord or two. <strong>Gap Click</strong> is the one for today: it plays a click, drops it for a bar while you keep playing, and when it comes back you can tell straight away whether you held the gap."
+  },
+  {
+    "id": "B08",
+    "html": "<strong>Chord Ear</strong> plays a chord and asks whether it’s major or minor. Listen for the third, the note you moved today, because nothing else tells the two apart. <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> asks you to pick a triad’s three notes."
+  },
+  {
+    "id": "u08",
+    "html": "<strong>Chord Ear</strong> plays a chord and asks whether it’s major or minor. Listen to the middle note. <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> asks you to pick a triad’s three notes."
+  },
+  {
+    "id": "LX-SHAPES",
+    "html": "<a href=\"#/practice/shapes?level=2&amp;from=library\">Scale Shapes</a> in Practice does all four for you: six short reps, mixed, each shape back on its own schedule, with less help each time you get it right."
+  },
+  {
+    "id": "B13B",
+    "html": "If the long-short keeps straightening out, <a href=\"#/practice/strum?level=5\">Strum Lab</a> has a Shuffle level: the band swings under you, then leaves you to hold it."
+  },
+  {
+    "id": "B13S",
+    "html": "Here are all three as the Chord book draws them. <strong>Practice these changes</strong> times the set, and <a href=\"#/practice/hear-chords?only=maj,dom7\">Chord Ear</a> plays a chord and asks whether it had the seventh in it."
+  },
+  {
+    "id": "BC3",
+    "html": "Then try a chorus of <a href=\"#/practice/call-answer\">Call &amp; Answer</a>. It plays over the same twelve bars, and by now you know where you are in them."
+  },
+  {
+    "id": "E03.seventh.1",
+    "html": "<a href=\"#/library/B13S\">Seventh chords: A7, D7 and E7</a> teaches the three open grips, and <a href=\"#/library/E03?s=seventh-chords\">Chords and chord symbols</a> has the whole family. To tell the three by ear, try <a href=\"#/practice/hear-chords?only=maj7,dom7,m7\">Chord Ear</a>."
+  },
+  {
+    "id": "E29",
+    "html": "So following those three chords costs you two extra frets, each right beside a note you already play. <strong>Target the Chord</strong> drills exactly this over a loop: at each change, play a note of the new chord. <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> drills finding a chord’s root, third and fifth."
+  },
+  {
+    "id": "E32",
+    "html": "<a href=\"#/library/E01\">Intervals</a> explains the names, and <a href=\"#/practice/hear-interval\">Interval Ear</a> trains the ear on them."
+  },
+  {
+    "id": "E32",
+    "html": "<a href=\"#/library/E03\">Chords and chord symbols</a> explains how to read a symbol, and <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> drills the first four rows."
+  },
+  {
+    "id": "N08",
+    "html": "Play the loop with the band. Then <strong>Open in Jam</strong> and change the key from the key chip: the numerals under the chords stay put while the letters change. <a href=\"#/library/E33\">Every key at a glance</a> lists all twelve if you want to check your map, and <a href=\"#/practice/hear-chords?level=5\">Name the changes</a> plays four chords and asks which numbers they were."
+  },
+  {
+    "id": "N09",
+    "html": "Hear <strong>Root on string 5 · Cmaj7, C7, Cm7</strong>. Six shapes in all, and they cover every major seventh, dominant seventh and minor seventh chord there is. To learn the three sounds apart from the shapes, <a href=\"#/practice/hear-chords?only=maj7,dom7,m7\">Chord Ear</a> will play one and ask which it was."
+  },
+  {
+    "id": "E04.sixteenths.1",
+    "html": "<a href=\"#/library/N13\">Sixteen to the bar</a> has the patterns, <a href=\"#/practice/strum?level=4\">Strumming</a> has them with a band, and <a href=\"#/practice/hear-rhythm?level=3\">Rhythm Dictation</a> has them by ear."
+  },
+  {
+    "id": "E08.two-five-one.1",
+    "html": "<a href=\"#/library/N10\">Two, five, one</a> puts it under your hands, and <a href=\"#/practice/hear-chords?level=5\">Name the changes</a> will test whether you can pick it out by ear."
+  },
+  {
+    "id": "E12.scale-sound.1",
+    "html": "<a href=\"#/library/E12\">Melody and phrasing</a> is the reference, <a href=\"#/library/N16\">Follow the chords</a> is about landing, and <a href=\"#/practice/call-answer\">Call &amp; Answer</a> is practice at saying one thing at a time."
+  },
+  {
+    "id": "LX-PENTA.boxes.1",
+    "html": "<a href=\"#/library/N03\">The box next door</a> and <a href=\"#/library/N04\">Five boxes, one scale</a> take them in that order, and <a href=\"#/practice/shapes?level=2&amp;from=library\">Scale Shapes</a> keeps score."
+  }
+]

@@ -1,0 +1,398 @@
+[
+  {
+    "id": "N01",
+    "old": "The first path ended with one barre chord, F, and a claim that it moves. This path starts by collecting on that. Today the shape learns to be minor, and then it goes up the neck.",
+    "new": "The first path ended with one barre chord, F, and a claim that it moves. Time to collect. Press Play first: two chords, one finger apart. Which string changed its note?",
+    "why": "question before first sound"
+  },
+  {
+    "id": "N01",
+    "old": "It is the move from E to Em, carried up one fret. In open position, lifting that finger turned G♯ into G. Here it turns A into A♭. The root and fifth haven’t moved, the third has dropped a fret, and major has become minor, as it did in <a href=\"#/library/B08\">Change a major chord to minor</a>.",
+    "new": "The one under the finger that lifted. It is the move from E to Em, carried up one fret. In open position, lifting that finger turned G♯ into G. Here it turns A into A♭. The root and fifth haven’t moved, the third has sunk a fret, and that one fret is the whole distance from major to minor, as it was in <a href=\"#/library/B08\">Change a major chord to minor</a>.",
+    "why": "answers question, points at oddity"
+  },
+  {
+    "id": "N01",
+    "old": "Hear <strong>The minor shape at frets 1, 3 and 5 · Fm, Gm, Am</strong>. Then <strong>Am at fret 5, then open Am</strong>. Both are A, C and E. The open one rings longer. The barre one is thicker, it can go anywhere, and it stops the moment you relax your hand.",
+    "new": "Hear <strong>The minor shape at frets 1, 3 and 5 · Fm, Gm, Am</strong>. Then <strong>Am at fret 5, then open Am</strong>, and ask which of the two you could silence faster. Both are A, C and E. The open one rings longer. The barre one is thicker, it can go anywhere, and it stops the moment you relax your hand.",
+    "why": "question before the answer"
+  },
+  {
+    "id": "N01",
+    "old": "That last part is a technique of its own. Squeeze to sound the chord, relax without lifting to silence it. Open strings won’t do that for you.",
+    "new": "That last part is a technique of its own. Squeeze to sound the chord, relax without lifting to silence it. An open string rings until something stops it. A barre has an off switch, and it’s your hand.",
+    "why": "the one smile"
+  },
+  {
+    "id": "N01",
+    "old": "Hear <strong>Am, G, F, G · frets 5, 3, 1, 3</strong>: the minor shape at fret 5, then the major shape at 3 and 1. Between chords, loosen the grip and slide. The fingers stay in formation and never leave the strings.",
+    "new": "Hear <strong>Am, G, F, G · frets 5, 3, 1, 3</strong>: the minor shape at fret 5, then the major shape at 3 and 1. Between chords, loosen the grip and slide. The fingers stay in formation and never leave the strings, so the shape is already made when it arrives.",
+    "why": "reason for the slide"
+  },
+  {
+    "id": "N02",
+    "old": "Every chord last time had its root on string 6, which makes for long journeys: G is at fret 3 and C is up at fret 8. A second pair of shapes, rooted on string 5, puts a C right beside that G.",
+    "new": "Every chord last time had its root on string 6, which makes for long slides: G is at fret 3 and C is all the way up at fret 8. That’s a lot of neck for a change songs make constantly. A second pair of shapes, rooted on string 5, puts a C right beside that G.",
+    "why": "banned word out, stakes in"
+  },
+  {
+    "id": "N02",
+    "old": "Hear <strong>Am, then Bm · the shape moves two frets</strong>, then <strong>Bm · string by string, then together</strong>. Bm is the chord open position never gave you, and songs in D and G ask for it constantly.",
+    "new": "Hear <strong>Am, then Bm · the shape moves two frets</strong>, then <strong>Bm · string by string, then together</strong>. Bm is the chord open position never gave you, which is awkward, because songs in D and G ask for it constantly.",
+    "why": "the one smile"
+  },
+  {
+    "id": "N02",
+    "old": "For the major version, the open A shape goes on top of the barre. Most players flatten the ring finger across strings 4, 3 and 2, two frets above the barre.",
+    "new": "For the major version, the open A shape goes on top of the barre. Most players flatten the ring finger across strings 4, 3 and 2, two frets above the barre, because three separate fingertips crowd each other in one fret.",
+    "why": "reason for the flat finger"
+  },
+  {
+    "id": "N02",
+    "old": "Hear <strong>C at fret 3 · the A shape</strong>. That flattened finger often mutes string 1. Leave it. Strings 5 to 2 already hold C, G, C and E, which is the whole chord.",
+    "new": "Hear <strong>C at fret 3 · the A shape</strong>. That flattened finger often mutes string 1. Is anything missing? Count what strings 5 to 2 already hold: C, G, C and E. That’s the whole chord, so leave string 1 muted.",
+    "why": "question, then the reason"
+  },
+  {
+    "id": "N02",
+    "old": "That pattern is the same in every key. From a chord rooted on string 6, the IV chord is at the same fret on string 5, and the V chord is two frets above the IV. Slide the whole arrangement to fret 5 and it’s A, D and E.",
+    "new": "That pattern is the same in every key, so it’s worth learning as one move of the hand and not as three chords. From a chord rooted on string 6, the IV chord is at the same fret on string 5, and the V chord is two frets above the IV. Slide the whole arrangement to fret 5 and it’s A, D and E.",
+    "why": "one picture, with its why"
+  },
+  {
+    "id": "N03",
+    "old": "The first path left you one box of five notes at fret 5. It does a great deal, and it has walls. Every string tops out at fret 7 or 8, and a solo that never leaves starts repeating itself. The notes carry on past the wall.",
+    "new": "The first path left you one box of five notes at fret 5. It does a great deal, and it has walls. Every string tops out at fret 7 or 8, and a solo that never leaves starts repeating itself. The notes carry on past the wall. Hear the first two boxes in the figure, and guess how many notes in the second one are new.",
+    "why": "a guess before the answer"
+  },
+  {
+    "id": "N03",
+    "old": "It is still A, C, D, E and G. There is nothing new to learn about what the notes do, only where they are. Index finger for frets 7 and 8, ring or little finger for 9 and 10.",
+    "new": "None are new. It is still A, C, D, E and G, so there is nothing to learn about what the notes do, only where they are. Index finger for frets 7 and 8, ring or little finger for 9 and 10.",
+    "why": "answers the opening guess"
+  },
+  {
+    "id": "N03",
+    "old": "For a phrase that sounds finished, land on an A. Box 2 has two: string 4 at fret 7, and string 2 at fret 10.",
+    "new": "For a phrase that sounds finished, land on an A, because A is home in this scale. Box 2 has two: string 4 at fret 7, and string 2 at fret 10.",
+    "why": "reason for the landing note"
+  },
+  {
+    "id": "N03",
+    "old": "Knowing two boxes is not the same as moving between them. Pick one string to cross on, and string 3 is the friendliest.",
+    "new": "Knowing two boxes is not the same as moving between them, any more than knowing two rooms is the same as having a door. Pick one string to cross on, and string 3 is the friendliest.",
+    "why": "one picture, the smile"
+  },
+  {
+    "id": "N04",
+    "old": "Hear <strong>The whole scale on string 1</strong>: frets 0, 3, 5, 8, 10 and 12. The gaps run three frets, two, three, two, two, and then the pattern starts again.",
+    "new": "Hear <strong>The whole scale on string 1</strong>: frets 0, 3, 5, 8, 10 and 12. Listen to the gaps. Are they all the same size? They run three frets, two, three, two, two, and then the pattern starts again.",
+    "why": "ear question before the fact"
+  },
+  {
+    "id": "N04",
+    "old": "<strong>Box 5</strong> first. Hear <strong>Box 5 · frets 2 to 5</strong>. It ends where box 1 begins.",
+    "new": "<strong>Box 5</strong> first, because it sits just below box 1. The numbers go round in a circle and nobody apologises for it. Hear <strong>Box 5 · frets 2 to 5</strong>. It ends where box 1 begins.",
+    "why": "the odd numbering, one smile"
+  },
+  {
+    "id": "N04",
+    "old": "Play each one up and back, then cross into its neighbour and return. <a href=\"#/fretboard/boxes?from=library\">Boxes</a> draws all five, one under the next. <strong>Scale Shapes</strong> asks you to rebuild them a few at a time and brings back the ones you missed. A few minutes most days does more than an hour on Sunday.",
+    "new": "Play each one up and back, then cross into its neighbour and return, because a box you can’t leave is a box you get stuck in. <a href=\"#/fretboard/boxes?from=library\">Boxes</a> draws all five, one under the next. <strong>Scale Shapes</strong> asks you to rebuild them a few at a time and brings back the ones you missed. A few minutes most days does more than an hour on Sunday.",
+    "why": "reason for crossing"
+  },
+  {
+    "id": "N05",
+    "old": "You have two chord shapes that move: the E shape from string 6 and the A shape from string 5. Open position gave you three more, C, G and D, and they move too. Laid end to end, the five cover the whole neck, and the system is named for the order they come in: <strong>CAGED</strong>.",
+    "new": "You have two chord shapes that move: the E shape from string 6 and the A shape from string 5. Open position gave you three more, C, G and D, and they move too. Laid end to end, the five cover the whole neck, and the system is named for the order they come in: <strong>CAGED</strong>. Press Play on the last one in the figure, and count how many different chords go by.",
+    "why": "a count before the answer"
+  },
+  {
+    "id": "N05",
+    "old": "Hear <strong>All five, low to high</strong>. It’s C major every time.",
+    "new": "Hear <strong>All five, low to high</strong>. Did you count five? It’s one. C major every time.",
+    "why": "answers the count"
+  },
+  {
+    "id": "N05",
+    "old": "Read down the last column. C and A share a root. So do G and E. Each shape hands the next one a note, which is what locks the five into a chain.",
+    "new": "Read down the last column and look for repeats. C and A share a root. So do G and E. Each shape hands the next one a note, which is what locks the five into a chain.",
+    "why": "the eye finds it first"
+  },
+  {
+    "id": "N06",
+    "old": "Barre chords and CAGED shapes are big: five or six strings and most of your hand. The chord itself is three notes. Today you play only those three, on the three thinnest strings.",
+    "new": "Barre chords and CAGED shapes are big: five or six strings and most of your hand. The chord itself is three notes, and the other strings are repeating them for bulk. Today you play only those three, on the three thinnest strings.",
+    "why": "says why big chords are big"
+  },
+  {
+    "id": "N06",
+    "old": "Hear <strong>C major, four times up the neck</strong>.",
+    "new": "Hear <strong>C major, four times up the neck</strong>. It’s the same chord each time, so what is changing? Listen to the highest note.",
+    "why": "ear question"
+  },
+  {
+    "id": "N06",
+    "old": "Chop along with a reggae groove in C. The chords go C, F, G, F, so the last change steps back down. Keep the strumming hand swinging in eighths the whole time and let it touch the strings only on the way up.",
+    "new": "Chop along with a reggae groove in C. The chords go C, F, G, F, so the last change steps back down. Keep the strumming hand swinging in eighths the whole time and let it touch the strings only on the way up, so the hand keeps the time and the chord only has to turn up.",
+    "why": "reason for the moving hand"
+  },
+  {
+    "id": "N07",
+    "old": "If the little finger collapses on fret 5, let the wrist drop a little and bring the thumb down behind the neck.",
+    "new": "If the little finger collapses on fret 5, let the wrist drop a little and bring the thumb down behind the neck, which opens the hand and lets that finger land on its tip.",
+    "why": "reason for the fix"
+  },
+  {
+    "id": "N07",
+    "old": "See how that single row of G-major steps folds across six strings tuned in fourths — and why string 2 shifts one fret higher where G and B sit a major third apart:",
+    "new": "Here is that single row of G major steps, folded across six strings tuned in fourths. Watch string 2: it shifts one fret higher, because G and B sit a major third apart where the other pairs sit a fourth. Guitars are like that.",
+    "why": "em dash out, oddity named"
+  },
+  {
+    "id": "N07",
+    "old": "The two that were left out are the ones sitting a single fret from a neighbour: C beside B, F♯ beside G. They give the major scale its pull, and they are the reason the pentatonic is so hard to play a wrong note in.",
+    "new": "What do the two missing notes have in common? Each sits a single fret from a neighbour: C beside B, F♯ beside G. Those tight spots give the major scale its pull, and taking them out is the reason the pentatonic is so hard to play a wrong note in.",
+    "why": "question, clearer because"
+  },
+  {
+    "id": "NC1",
+    "old": "A checkpoint, and nothing new. This stage was about where things are. The same chords and the same five notes turned up all over the neck. Today you find out how much of it has stuck.",
+    "new": "A checkpoint, and nothing new. This stage was about where things are, and the answer kept being “everywhere”: the same chords and the same five notes turned up all over the neck. Today you find out how much of it has stuck.",
+    "why": "one dry line"
+  },
+  {
+    "id": "NC1",
+    "old": "Record the third chorus if you can. A solo that moves up the neck sounds like it’s going somewhere even when the notes are simple, and that’s easier to hear on playback than while playing.",
+    "new": "Record the third chorus if you can, and on playback ask one thing: can you hear the line climbing? A solo that moves up the neck sounds like it’s going somewhere even when the notes are simple, and that’s easier to hear on playback than while playing.",
+    "why": "a listening question"
+  },
+  {
+    "id": "N08",
+    "old": "The first stage of this path was about where things are. This one is about what the chords are doing, and it starts with a way of naming them that doesn’t care which key you’re in.",
+    "new": "The first stage of this path was about where things are. This one is about what the chords are doing, and it starts with a way of naming them that doesn’t care which key you’re in. Press Play on the first two in the figure and decide: one song, or two?",
+    "why": "question before first sound"
+  },
+  {
+    "id": "N08",
+    "old": "Hear <strong>One, five, six, four · in G</strong>, then <strong>The same numbers · in A</strong>. Your hand made the same shapes on the same strings in the same order, two frets higher. A listener would call it the same song, higher.",
+    "new": "Hear <strong>One, five, six, four · in G</strong>, then <strong>The same numbers · in A</strong>. The hand makes the same shapes on the same strings in the same order, two frets higher. Every chord changed its name, and any listener would still call it the same song.",
+    "why": "no claim about the player, oddity"
+  },
+  {
+    "id": "N08",
+    "old": "The seventh chord of the key is missing because songs rarely use it. It’s in the reference when you want it.",
+    "new": "The seventh chord of the key is missing because songs rarely use it. Every key has one relative nobody invites. It’s in the reference when you want it.",
+    "why": "the one smile"
+  },
+  {
+    "id": "N09",
+    "old": "A seventh chord has four notes, and one of them is doing very little. The fifth is the same in major and minor chords, so it tells a listener nothing. Leave it out and what remains is called a <strong>shell</strong>.",
+    "new": "A seventh chord has four notes, and one of them is doing very little. Which would you drop? The fifth is the same in major and minor chords, so a listener learns nothing from it. Leave it out and what remains is called a <strong>shell</strong>.",
+    "why": "question, no talking notes"
+  },
+  {
+    "id": "N09",
+    "old": "Hear <strong>Root on string 6 · Gmaj7, G7, Gm7</strong>. One note drops a fret each time. First the seventh, then the third.",
+    "new": "Hear <strong>Root on string 6 · Gmaj7, G7, Gm7</strong>. One note drops a fret each time: first the seventh, then the third. Three chords with three different moods, and two one-fret moves between them.",
+    "why": "points at the odd thing"
+  },
+  {
+    "id": "N09",
+    "old": "In a band, the bass has the root and someone else usually has the top. A six-string chord in the middle crowds both. A shell says which chord it is and gets out of the way.",
+    "new": "In a band, the bass has the root and someone else usually has the top. A six-string chord in the middle crowds both, like a third person on a two-seat sofa. A shell names the chord and gets out of the way.",
+    "why": "one picture, the smile"
+  },
+  {
+    "id": "N09",
+    "old": "Small chords also make small changes. Hear <strong>Am7 to D7 · one finger moves</strong>. The root hops from string 6 to string 5, G falls one fret to F♯, and C doesn’t move at all.",
+    "new": "Small chords also make small changes. Hear <strong>Am7 to D7 · one finger moves</strong> and listen for the note that never moves. The root hops from string 6 to string 5, G falls one fret to F♯, and C stays exactly where it was.",
+    "why": "something to listen for"
+  },
+  {
+    "id": "N10",
+    "old": "Now hear <strong>Only strings 4 and 3</strong>. The roots have gone, and it still sounds like the same three chords.",
+    "new": "Now hear <strong>Only strings 4 and 3</strong>. The roots have gone. Does it still sound like the same three chords?",
+    "why": "tell becomes ask"
+  },
+  {
+    "id": "N10",
+    "old": "At each change one note stays and the other falls a single fret. F is the third of Dm7 and then the seventh of G7. B is the third of G7 and then the seventh of Cmaj7. Each chord hands its third to the next one as a seventh.",
+    "new": "It does, and the table shows why. At each change one note stays and the other falls a single fret. F is the third of Dm7 and then the seventh of G7: same string, same fret, new job. B is the third of G7 and then the seventh of Cmaj7. Each chord hands its third to the next one as a seventh.",
+    "why": "answers it, names the oddity"
+  },
+  {
+    "id": "N11",
+    "old": "Hear <strong>C, Am, F, G · all from the key</strong>, then <strong>C, E7, Am, F · a push into Am</strong>.",
+    "new": "Hear <strong>C, Am, F, G · all from the key</strong>, then <strong>C, E7, Am, F · a push into Am</strong>. Listen to how the Am lands in each. In which one does the arrival sound stronger?",
+    "why": "ear question before the why"
+  },
+  {
+    "id": "N11",
+    "old": "Hear <strong>C, F, Fm, C · the minor four</strong>. F major turns minor on its way back to C.",
+    "new": "Hear <strong>C, F, Fm, C · the minor four</strong>. F major turns minor on its way back to C. How many notes had to move?",
+    "why": "a guess before the answer"
+  },
+  {
+    "id": "N11",
+    "old": "It is the least tense of the three. Nothing leans and nothing aches. It just sounds like rock, which is where you’ve heard it most.",
+    "new": "It is the least tense of the three. Nothing leans and nothing aches. It just sounds like rock, which is where it turns up most.",
+    "why": "no claim about the player"
+  },
+  {
+    "id": "N12",
+    "old": "Hear <strong>Am, Dm, E7, Am · between frets 5 and 9</strong>.",
+    "new": "Hear <strong>Am, Dm, E7, Am · between frets 5 and 9</strong>. One of the three chords isn’t minor. Which, and what does it do to the Am that follows?",
+    "why": "ear question"
+  },
+  {
+    "id": "N12",
+    "old": "The V stays major, and here it’s a seventh chord. That is the minor key’s one borrowed note at work, and <a href=\"#/library/E31?s=two-fifth-chords\">Minor keys in practice</a> explains why it’s there.",
+    "new": "The odd one out is the V. It stays major, and here it’s a seventh chord, which is what makes the last Am sound like an arrival. That is the minor key’s one borrowed note at work, and <a href=\"#/library/E31?s=two-fifth-chords\">Minor keys in practice</a> explains why it’s there.",
+    "why": "answers it"
+  },
+  {
+    "id": "N12",
+    "old": "Players call the scale with that one change <strong>harmonic minor</strong>. You don’t need to practice it as a separate scale. It’s natural minor with one note raised whenever the V chord is sounding.",
+    "new": "Players call the scale with that one change <strong>harmonic minor</strong>, a grand name for one note moved one fret. You don’t need to practice it as a separate scale. It’s natural minor with one note raised whenever the V chord is sounding.",
+    "why": "the one smile"
+  },
+  {
+    "id": "NC2",
+    "old": "Play these eight bars with the band. They are the chords jazz players learn first.",
+    "new": "Play these eight bars with the band. They are the chords jazz players learn first. Before you read the table, listen for the bar where a note from outside the key arrives.",
+    "why": "a listening task"
+  },
+  {
+    "id": "NC2",
+    "old": "For F♯m7♭5, play the shell you’d use for F♯m7: 2, 2, 2 on strings 6, 4 and 3. The flattened fifth is the note a shell leaves out anyway.",
+    "new": "For F♯m7♭5, play the shell you’d use for F♯m7: 2, 2, 2 on strings 6, 4 and 3. The name is the most alarming thing about it, because the flattened fifth is the note a shell leaves out anyway.",
+    "why": "one smile, at the name"
+  },
+  {
+    "id": "N13",
+    "old": "Hear <strong>All sixteen · slowly</strong>, then play it. Keep the strokes small and from the wrist. This is a tempo where nothing should feel fast.",
+    "new": "Hear <strong>All sixteen · slowly</strong>, then play it. Keep the strokes small and from the wrist, because a wide swing can’t get back in time for the next stroke. This is a tempo where nothing should feel fast.",
+    "why": "reason for small strokes"
+  },
+  {
+    "id": "N13",
+    "old": "Nobody plays all sixteen for long. Hear <strong>Six of the sixteen</strong>.",
+    "new": "Nobody plays all sixteen for long. Hear <strong>Six of the sixteen</strong>, and guess what the strumming hand is doing during the silences.",
+    "why": "a guess before the answer"
+  },
+  {
+    "id": "N13",
+    "old": "It’s the rule from <a href=\"#/library/B05F\">Miss a strum on purpose</a>, at twice the density. The hand keeps all sixteen strokes going, and the pattern is the few you allow to land. That is why the timing holds. The hand is the clock, and the chord just gets on and off.",
+    "new": "Still strumming. It’s the rule from <a href=\"#/library/B05F\">Miss a strum on purpose</a>, at twice the density. The hand keeps all sixteen strokes going, and the pattern is the few you allow to land. That is why the timing holds. The hand is the clock, and the chord just gets on and off.",
+    "why": "answers the guess"
+  },
+  {
+    "id": "N13",
+    "old": "For the funk pattern, stay on a one-chord vamp on E for a long time. <a href=\"#/library/E16\">Groove and rhythmic feel</a> is the reference.",
+    "new": "For the funk pattern, stay on a one-chord vamp on E for a long time, because with no change to think about, all the attention can go to the hand. <a href=\"#/library/E16\">Groove and rhythmic feel</a> is the reference.",
+    "why": "reason for the long vamp"
+  },
+  {
+    "id": "N14",
+    "old": "Hear <strong>The two shapes</strong>. On strings 2 and 1, C with E is one fret apart across the strings. D with F is two frets apart. Those are a major third and a minor third, and there are no other shapes to learn.",
+    "new": "Hear <strong>The two shapes</strong> and decide which pair sounds brighter. On strings 2 and 1, C with E is one fret apart across the strings. D with F is two frets apart. Those are a major third and a minor third, the brighter and the darker, and there are no other shapes to learn.",
+    "why": "ear question"
+  },
+  {
+    "id": "N14",
+    "old": "Hear <strong>Sixths · strings 3 and 1</strong>. A sixth is a third with its notes swapped over, so the sound is related and wider.",
+    "new": "Hear <strong>Sixths · strings 3 and 1</strong>. Wider than the thirds, but do they sound like strangers? A sixth is a third with its notes swapped over, so the sound is related and wider.",
+    "why": "question before the why"
+  },
+  {
+    "id": "N14",
+    "old": "String 2 sits between them and has to stay quiet. Let the finger on string 3 lean back and touch it, or pick string 3 with the pick and pluck string 1 with your middle finger. Sliding a sixth up or down one scale step is half the fills in country and soul.",
+    "new": "String 2 sits between them and has to stay quiet, because a pick crossing from one to the other runs straight over it. Let the finger on string 3 lean back and touch it, or pick string 3 with the pick and pluck string 1 with your middle finger. Sliding a sixth up or down one scale step is half the fills in country and soul.",
+    "why": "reason for the mute"
+  },
+  {
+    "id": "N15",
+    "old": "Hear <strong>A minor · two octaves</strong>. Every note of it is one you’ve been playing since the first path. An arpeggio of the home chord is the box with two notes taken out.",
+    "new": "Hear <strong>A minor · two octaves</strong>. How many of its notes are new to your hand? None. Every one is a note you’ve been playing since the first path. An arpeggio of the home chord is the box with two notes taken out.",
+    "why": "question"
+  },
+  {
+    "id": "N15",
+    "old": "Play each one slowly, up and back, and say the chord’s name before you start. The names matter more than the speed.",
+    "new": "Play each one slowly, up and back, and say the chord’s name before you start, because an arpeggio is only a map if you know which chord it is a map of. The names matter more than the speed.",
+    "why": "reason for naming"
+  },
+  {
+    "id": "N15",
+    "old": "Nobody solos in arpeggios for long. They sound like what they are. Their job is to mark the safe ground.",
+    "new": "Nobody solos in arpeggios for long. They sound like what they are, which is homework. Their job is to mark the safe ground.",
+    "why": "the one smile"
+  },
+  {
+    "id": "N16",
+    "old": "Hear <strong>Staying in the box</strong>. It’s A minor pentatonic over Am, Dm, E and Am, and nothing in it is wrong.",
+    "new": "Hear <strong>Staying in the box</strong>. It’s A minor pentatonic over Am, Dm, E and Am, and nothing in it is wrong. Now listen again, and try to tell from the guitar alone where the chords change.",
+    "why": "ear question"
+  },
+  {
+    "id": "N16",
+    "old": "Listen to bar 3, though. The band has moved to E, the tensest chord in the key, and the line hasn’t noticed. You could swap that bar with any other and nobody would know.",
+    "new": "If you can’t, the line is why, and bar 3 is the proof. The band has moved to E, the tensest chord in the key, and the line hasn’t noticed. You could swap that bar with any other and nobody would know.",
+    "why": "answers the question"
+  },
+  {
+    "id": "N16",
+    "old": "The note that says most about a chord is its third.",
+    "new": "The note that gives a chord away fastest is its third, because the third is what makes the chord major or minor.",
+    "why": "reason, no talking notes"
+  },
+  {
+    "id": "N16",
+    "old": "Hear <strong>The three thirds · C, F, G♯</strong>: one long note per bar. It’s almost nothing, and you can hear every chord change in it.",
+    "new": "Hear <strong>The three thirds · C, F, G♯</strong>: one long note per bar. It’s almost nothing, and every chord change is in it.",
+    "why": "no claim about hearing"
+  },
+  {
+    "id": "N17",
+    "old": "Hear <strong>Natural minor, then Dorian · F becomes F♯</strong>. Four notes, twice, and the second time the sixth note of the scale is one fret higher.",
+    "new": "Hear <strong>Natural minor, then Dorian · F becomes F♯</strong>. Four notes, twice, and the second time the sixth note of the scale is one fret higher. Brighter or darker? Decide before you read on.",
+    "why": "ear question"
+  },
+  {
+    "id": "N17",
+    "old": "The chords tell you when to use it. A minor song whose IV chord is major is in Dorian, because that chord contains the raised sixth. Am to D is the giveaway, and it’s the vamp you played with shells. Play it again and lean on F♯ over the D7.",
+    "new": "The chords are the clue to when to use it. A minor song whose IV chord is major is in Dorian, because that chord contains the raised sixth. Am to D is the giveaway, and it’s the vamp you played with shells. Play it again and lean on F♯ over the D7.",
+    "why": "chords do not talk"
+  },
+  {
+    "id": "N18",
+    "old": "Hear <strong>The tune alone · strings 1 and 2</strong>. It’s Ode to Joy again, in C this time, and it sits on the two thinnest strings on purpose.",
+    "new": "Hear <strong>The tune alone · strings 1 and 2</strong>. It’s Ode to Joy again, in C this time, and it sits on the two thinnest strings on purpose. Guess the purpose before you read on.",
+    "why": "a guess before the answer"
+  },
+  {
+    "id": "N18",
+    "old": "Play the bass with your thumb and the tune with a finger, as in <a href=\"#/library/B09F\">Fingerpick a pattern</a>, or use the pick for the bass and your middle finger for the tune. Let each bass note ring through its bar.",
+    "new": "Play the bass with your thumb and the tune with a finger, as in <a href=\"#/library/B09F\">Fingerpick a pattern</a>, or use the pick for the bass and your middle finger for the tune. Let each bass note ring through its bar, because that ringing is what makes one guitar sound like two.",
+    "why": "reason for the ringing bass"
+  },
+  {
+    "id": "N18",
+    "old": "Two notes at once, a bar apart in pitch, and it already sounds like an arrangement. For plenty of songs this is enough.",
+    "new": "Two notes at once, far apart in pitch, and it already sounds like an arrangement. For plenty of songs this is enough, and nobody listening will ask where the rest of the band went.",
+    "why": "clears odd phrase, one smile"
+  },
+  {
+    "id": "NC3",
+    "old": "Take the same chords three ways over the band.",
+    "new": "Take the same chords three ways over the band. The chords aren’t the test today. The job you do over them is.",
+    "why": "says why one loop"
+  },
+  {
+    "id": "NC3",
+    "old": "Record all three and listen back in one sitting. They’re three different jobs in a band, and you can now do each of them.",
+    "new": "Record all three and listen back in one sitting. Which one sounds most like you? They’re three different jobs in a band, and you can now do each of them.",
+    "why": "a real question"
+  }
+]

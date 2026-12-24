@@ -1,0 +1,11 @@
+// The same measurements on what the app plays today, so a new library is judged against something.
+//   node dev/ensemble/sounds/versus.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { ROOT } from './fetch.mjs'; import { bank } from '../host.mjs'; import { tuned, colour, median, pct, db } from './measure.mjs';
+const SR = 48000, out = {};
+for (const k of ['piano', 'ep', 'electric', 'lead', 'finger']) { const b = bank(k), Z = b.zones.filter(z => !z.kind && z.root != null), rows = [];
+  for (const z of Z) { const x = new Float32Array(z.len), R = b.R; for (let i = 0; i < z.len; i++) x[i] = (b.L[z.off + i] + (R ? R[z.off + i] : b.L[z.off + i])) / 65536; const t = tuned(x, SR, 24, z.root), c = colour(x, SR, 24); let s = 0; const m = Math.min(4800, z.len); for (let i = 0; i < m; i++) s += x[i] * x[i]; rows.push({ note: z.root, v: z.vhi ?? 1, cents: t && t.sure > .8 ? t.cents + (z.tune || 0) : null, mid: c?.mid, air: c?.air, sec: z.len / SR }); }
+  const by = {}; for (const r of rows) (by[r.note] ||= []).push(r); const br = Object.values(by).map(l => l.sort((a, c) => a.v - c.v)).filter(l => l.length > 1 && l[0].v !== l.at(-1).v).map(l => l.at(-1).mid / l[0].mid), c = rows.filter(r => r.cents != null).map(r => Math.abs(r.cents));
+  out[k] = { zones: Z.length, notes: Object.keys(by).length, strengths: Math.max(...Object.values(by).map(l => new Set(l.map(r => r.v)).size)), tuning: { typical: median(c), p95: pct(c, .95), max: Math.max(...c) }, brighter: median(br), sec: median(rows.map(r => r.sec)), air: median(rows.map(r => r.air)) };
+  const o = out[k]; console.log(k.padEnd(9), `${o.zones} recordings, ${o.notes} notes × ${o.strengths} strengths · typically ${o.tuning.typical.toFixed(1)}¢ off, 95% within ${o.tuning.p95.toFixed(0)}¢, worst ${o.tuning.max.toFixed(0)}¢ · hardest ${o.brighter?.toFixed(2)}× as bright · ${o.sec.toFixed(1)} s · above 10 kHz ${o.air.toFixed(0)} dB`);
+  if (k === 'piano') { const oct = {}; for (const r of rows) if (r.cents != null) (oct[Math.floor(r.note / 12) - 1] ||= []).push(r.cents); console.log('   by octave', Object.entries(oct).map(([a, l]) => `${a}: ${median(l).toFixed(0)}¢`).join('  ')); } }
+fs.writeFileSync(path.join(ROOT, 'vet/now.json'), JSON.stringify(out, null, 1));
