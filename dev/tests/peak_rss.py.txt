@@ -1,0 +1,39 @@
+"""Peak resident memory of the renderer process(es) during a cold start (10 s, 4x CPU), sampled every 50 ms from /proc.
+usedJSHeapSize misses decoded audio that is still waiting in native memory, so this is the number a phone feels."""
+import sys, os, time, threading, glob
+from playwright.sync_api import sync_playwright
+port=sys.argv[1]; route=sys.argv[2]; N=int(sys.argv[3]) if len(sys.argv)>3 else 3
+def renderers():
+    out=[]
+    for d in glob.glob('/proc/[0-9]*'):
+        try:
+            cmd=open(d+'/cmdline','rb').read()
+            if b'--type=renderer' in cmd and b'--extension-process' not in cmd: out.append(d)
+        except Exception: pass
+    return out
+def rss(d):
+    try:
+        for ln in open(d+'/smaps_rollup'):
+            if ln.startswith('Rss:'): return int(ln.split()[1])*1024
+    except Exception: return 0
+    return 0
+res=[]
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    for i in range(N):
+        ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=3,is_mobile=True,has_touch=True)
+        ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done')}catch(e){}")
+        pg=ctx.new_page(); cdp=ctx.new_cdp_session(pg); cdp.send("Emulation.setCPUThrottlingRate",{"rate":4})
+        base=set(renderers()); peak=[0]; stop=[False]
+        pg.goto("about:blank"); time.sleep(0.3)
+        mine=[d for d in renderers()]
+        def samp():
+            while not stop[0]:
+                t=max([rss(d) for d in renderers()] or [0]); peak[0]=max(peak[0],t); time.sleep(0.05)
+        th=threading.Thread(target=samp); th.start()
+        pg.goto(f"http://127.0.0.1:{port}/index.html#{route}"); pg.wait_for_timeout(10000)
+        stop[0]=True; th.join(); cdp.send("HeapProfiler.collectGarbage"); time.sleep(0.5)
+        end=max([rss(d) for d in renderers()] or [0])
+        res.append((round(peak[0]/1e6), round(end/1e6))); ctx.close(); time.sleep(0.5)
+    b.close()
+print(port, route, "page renderer RSS peak / end MB per run:", res)

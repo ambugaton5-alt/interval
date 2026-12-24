@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f3e9">
+<title>Pocket in E · Interval Sessions 02</title>
+<style>
+:root{--ink:#133d38;--paper:#f6f3e9;--sub:#50675f;--line:#c9cfc2;--orange:#ac4826}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:625px;padding:clamp(14px,4vw,27px);margin:auto}
+header,.line,label,section{display:flex;align-items:center;justify-content:space-between;gap:9px}
+header{border-bottom:1px solid var(--ink);padding-bottom:10px}
+b{font:700 22px Georgia,serif;letter-spacing:-1px;display:flex;gap:6px;align-items:center}
+small,summary{font-size:11px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase}
+h1{font:400 clamp(40px,9vw,53px)/1 Georgia,serif;letter-spacing:-2px;margin:17px 0 4px}
+p{margin:0;color:var(--sub);font-size:14px}
+#pulse{display:flex;gap:6px;align-self:flex-end;margin-bottom:10px}
+i{display:block;width:10px;height:10px;border:1px solid #66847a;border-radius:50%}
+i.on{background:var(--orange);border-color:var(--orange)}
+button,select,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--ink);touch-action:manipulation}
+button,select{border:1px solid #a4b4a7;background:transparent;min-height:44px;padding:0 12px;border-radius:7px;font-size:14px;font-weight:600}
+button[aria-pressed=true]{background:#f7decb;border-color:#bf613e;color:#853312}
+button:disabled{opacity:.7}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+section{margin:17px 0 10px}
+#play{font-size:16px;min-height:50px;background:var(--ink);color:white;border:none;flex:1;display:flex;align-items:center;justify-content:center;gap:10px}
+#play:before{content:"";border-left:11px solid;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#play.running:before{border:0;background:currentColor;width:12px;height:12px;border-radius:2px}
+#click{min-height:50px}
+input{display:block;margin:0;min-width:0;height:38px;flex:1;width:100%}
+label{font-weight:600;font-size:14px}
+output{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;font-weight:650;width:43px}
+#tempo{width:64px}
+.grid{margin:10px 0 12px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cell{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;place-items:center;height:clamp(50px,6.6vh,61px);font:clamp(20px,5.3vw,25px) Georgia,serif;letter-spacing:-.6px;padding-top:6px}
+.cell span{position:absolute;font:10px system-ui,sans-serif;left:5px;top:2px;color:var(--sub)}
+.cell.outside{color:#72847b;background:#edede4}
+.cell.here{background:var(--ink);color:white}
+.cell.here span{color:#ffceaa}
+.cell.here:after{content:"";position:absolute;bottom:0;left:0;height:3px;background:#e7965d;width:var(--played)}
+select{max-width:61%;font-size:14px;padding-left:7px;padding-right:2px}
+#position{font-size:13px;font-variant-numeric:tabular-nums;color:var(--sub)}
+#pending{margin-top:6px;color:var(--orange);font-size:13px}
+.mixer{border-top:1px solid var(--line);margin-top:14px;padding-top:8px}
+.mixer label{min-height:46px}
+.track{display:grid;grid-template-columns:55px 1fr 56px;gap:12px;align-items:center}
+.track button{font-size:12px;padding:0;min-height:38px}
+details{font-size:13px;line-height:1.65;color:var(--sub);margin-top:12px;border-top:1px solid var(--line);padding:15px 0}
+summary{cursor:pointer}
+details p{font-size:13px;margin-top:10px}
+@media(max-width:355px){section{margin-top:12px} #pulse{gap:4px} select{font-size:12px} .track{gap:8px} .cell{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<b><svg aria-hidden="true" width="26" height="25" viewBox="0 0 26 25" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 9v8m6-13v17m6-20v23m6-18v13" /></svg>Interval</b>
+<small>Sessions &nbsp;02</small>
+</header>
+<div class="line"><h1>Pocket in E</h1><div id="pulse" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+<p>Finger bass &amp; drums · E Dorian · 4/4</p>
+<section>
+<button id="play" disabled>Play</button>
+<button id="click" aria-pressed="false">Click off</button>
+</section>
+<label for="bpm">Tempo <input id="bpm" type="range" min="76" max="124" value="100"><output for="bpm" id="tempo">100 bpm</output></label>
+<div id="chart" class="grid" aria-label="Chord chart"></div>
+<div class="line">
+<select id="loop" aria-label="Loop region">
+<option value="0">All 16 bars</option>
+<option value="1">1–4 · Call</option>
+<option value="2">5–8 · Answer</option>
+<option value="3">9–12 · Side stick</option>
+<option value="4">13–16 · Return</option>
+</select>
+<span id="position">Bar 1 of 16</span>
+</div>
+<div id="pending" role="status"></div>
+<div class="mixer">
+<div class="track"><label for="bass">Bass</label><label><input id="bass" aria-label="Bass level" type="range" value="100"><output for="bass">100%</output></label><button id="muteBass" aria-label="Mute bass" aria-pressed="false">Mute</button></div>
+<div class="track"><label for="kit">Drums</label><label><input id="kit" aria-label="Drum level" type="range" value="100"><output for="kit">100%</output></label><button id="muteKit" aria-label="Mute drums" aria-pressed="false">Mute</button></div>
+<label for="volume">Volume <input id="volume" type="range" value="78"><output for="volume">78%</output></label>
+</div>
+<details>
+<summary>Playing notes &amp; credits</summary>
+<p>Try a short chord on beat four of bar one, where the bass leaves a gap. Let it ring when the side stick comes in at bar nine. Tempo and loop changes take effect at the next bar. Stop returns to the start of the selected section.</p>
+<p>Karoryfer Samples, Black And Blue Basses, darkblack finger bass (CC0). Ghost notes use shortened soft plucks. DRSKit by Lars Muldjord, Bent Bisballe Nyeng and Jes Eiler of DRSDrums, mixed and trimmed for Interval (CC BY 4.0).</p>
+<p>Dixon Studio Theatre, University of York. Ben Lavin, Darren Robinson and Ya-Hsin Chou, Audiolab / OpenAIR. Stereo room response with adjusted decay (CC BY 4.0). Licence at creativecommons.org/licenses/by/4.0/</p>
+<p>Development session · self-contained · no microphone or account needed.</p>
+</details>
+</main>
+<script type="application/json" id="data">BANK_JSON</script>
+<script>
+BAND_CODE
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+"""Local P3 pair validation. No network, profile fitting or archive path extraction."""
+import hashlib
+import io
+import json
+from pathlib import Path
+import wave
+import zipfile
+import numpy as np
+
+root = Path("dev/sound-lab/out/06/source-study")
+source = root / "P3_music.zip"
+assert hashlib.sha256(source.read_bytes()).hexdigest() == "033489e22600751fb5a1633e7d856b901c6782e0486fa02135e830780d9dbfe2"
+sr = 48000
+
+def channel(z, key, width):
+    data = z.read("P3_music/audio/" + key + "/" + key + "_" + tag + ".wav")
+    with wave.open(io.BytesIO(data)) as w:
+        assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (sr, 2, width)
+        a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.uint8).reshape(-1, 2, width)
+        assert np.array_equal(a[:, 0], a[:, 1])
+        b = a[:, 0].astype(np.int32)
+        if width == 3:
+            x = ((b[:, 2] << 24) | (b[:, 1] << 16) | (b[:, 0] << 8)) / 2147483648
+        else:
+            x = ((b[:, 1] << 24) | (b[:, 0] << 16)) / 2147483648
+    assert .00001 < np.std(x) and np.all(np.isfinite(x))
+    x.astype('<f4').tofile(root / (tag + '-' + key + '.f32'))
+    return x
+
+def delay(x, y):
+    # Whiten the cross spectrum to reduce false peaks one period away.
+    n = 65536
+    a = np.fft.rfft(x[:n])
+    b = np.fft.rfft(y[:n])
+    xy = b * a.conjugate()
+    f = np.fft.rfftfreq(n, 1/sr)
+    xy *= (f > 95) & (f < 7500)
+    c = np.fft.irfft(xy / (abs(xy) + abs(xy).max()*.000002 + 1e-15))
+    lag = np.argmax(abs(np.roll(c, 2400)[:4801])) - 2400
+    return int(lag)
+
+def inspect(j, z):
+    x = channel(z, "directinput", 3)
+    y = channel(z, "micamp", 2)
+    n = min(len(x), len(y))
+    starts = np.arange(0, n-65536, sr//2)
+    levels = np.array([np.std(x[i:i+65536]) for i in starts])
+    loud = starts[levels > .25*max(levels)]
+    delays = [delay(x[i:], y[i:]) for i in loud]
+    lag = int(np.median(delays))
+    u = x[max(0,-lag):n-max(0,lag)]
+    v = y[max(0,lag):n-max(0,-lag)]
+    corr = float(np.corrcoef(u,v)[0,1])
+    rms = np.sqrt(np.mean(x[:len(x)//480*480].reshape(-1,480)**2,axis=1))
+    at = int(np.argmax(rms > .1*rms.max()))*480
+    assert np.isfinite(corr)
+    print(tag, 'seconds',round(len(x)/sr,2),'extra',len(y)-len(x),'delays',np.percentile(delays,[10,50,90]),'r',round(corr,2))
+    return dict(tag=tag, frames=len(x), micFrames=len(y), lags=delays,
+                lag=lag, corr=corr, at=at, peak=float(max(abs(x).max(),abs(y).max())))
+
+rows = []
+with zipfile.ZipFile(source) as z:
+    assert z.testzip() is None
+    for j in range(1,13):
+        tag = str(j).zfill(2)
+        rows.append(inspect(j,z))
+(root / 'pairs.json').write_text(json.dumps(rows,indent=2))

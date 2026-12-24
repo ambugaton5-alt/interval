@@ -1,0 +1,10 @@
+@layer overrides {
+  html[data-folio] .udf-board[data-porcelain] .udf-n.fo-lit[data-glaze] > .udf-n-split,
+  html[data-folio] .udf-board[data-porcelain] .udf-n.fb-recall-peek.fo-lit[data-glaze] > .udf-n-label{filter:opacity(0)}
+  :is(.iv-jam-neck[data-porcelain],.udf-board[data-porcelain] + *) .mk-sym.is-root .mk-shape{fill:#265c37;stroke:none}
+  :is(.iv-jam-neck[data-porcelain],.udf-board[data-porcelain] + *) .mk-sym.is-home .mk-shape{fill:#bf3f29;stroke:none}
+  :is(.iv-jam-neck[data-porcelain],.udf-board[data-porcelain] + *) .mk-sym.is-colour .mk-shape{fill:#244889;stroke:none}
+  :is(.iv-jam-neck[data-porcelain],.udf-board[data-porcelain] + *) .mk-sym.is-tone .mk-shape,
+  :is(.iv-jam-neck[data-porcelain="black"],.udf-board[data-porcelain="black"] + *) .mk-sym:is(.is-root,.is-home,.is-colour) .mk-shape{fill:#1f1916;stroke:#836e5c;stroke-width:1}
+  :is(.iv-jam-neck[data-porcelain="ivory"],.udf-board[data-porcelain="ivory"] + *) .mk-sym.is-tone .mk-shape{fill:#ead7bd;stroke:#8e7962;stroke-width:1}
+}

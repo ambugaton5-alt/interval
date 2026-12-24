@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icons · Interval</title>
+<link rel="icon" href="../../../icon.svg">
+<style>
+@font-face{font-family:Instrument;src:url(../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+@font-face{font-family:Newsreader;src:url(../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+:root{--sheet:#f4f1ea;--ink:#1f1e1c;--pencil:#57534c;--rule:#ddd7cc;--accent:#cf4326;--size:24px;color-scheme:light}
+:root.night{--sheet:#161513;--ink:#f1ede4;--pencil:#c5bfb4;--rule:#302e2a;--accent:#f0694a;color-scheme:dark}
+body{margin:0 auto;max-width:1080px;padding:0 clamp(12px,4vw,48px) 4rem;background:var(--sheet);color:var(--ink);font:16px/1.3 Instrument,system-ui,sans-serif}
+header{display:flex;gap:14px;align-items:center;margin:2rem 0 1rem}
+h1,h2{font:500 2.6rem/1.1 Newsreader,Georgia,serif;margin:0}
+h1{flex:1}h2{font-size:1.65rem;margin:2rem 0 .5rem}
+small{font-size:.9rem;color:var(--pencil);font-variant-numeric:tabular-nums}
+nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--sheet);position:sticky;top:0;z-index:1;padding:.45rem 0;border-block:1px solid var(--rule)}
+nav div{display:flex;align-items:center;flex-wrap:wrap}
+nav div:last-child{margin-left:auto}
+button{border:none;border-radius:7px;min-width:44px;min-height:44px;background:transparent;color:inherit;font:inherit;font-weight:550;padding:.4rem .65rem;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,106px),1fr));gap:0;padding:0;margin:0}
+li{display:flex;flex-direction:column;align-items:center;gap:.62rem;text-align:center;font-size:.84rem;line-height:1.15;padding:1.15rem .2rem .9rem;overflow-wrap:anywhere;border-top:1px solid var(--rule)}
+li svg{height:var(--size);width:var(--size);flex:none}
+.selected{--g-fill:currentColor;--g-cut:var(--sheet);--g-door:var(--sheet);--star-fill:currentColor}
+.selected .iv-pin-head{fill:currentColor}
+@media(max-width:480px){header{margin-top:1.1rem}h1{font-size:2.2rem}ul{grid-template-columns:repeat(3,minmax(0,1fr))}nav{font-size:.92rem}button{padding:.32rem .52rem}}
+@media(forced-colors:active){:root{--sheet:Canvas}button[aria-pressed=true]{outline:2px solid Highlight}}
+</style>
+<header><img src="../../../icon.svg" alt="" width="42" height="42"><h1>Icons</h1><small id="count"></small></header>
+<nav aria-label="Preview">
+  <div role="group" aria-label="Theme">
+    <button aria-pressed="true">Paper</button><button aria-pressed="false">Night</button>
+  </div>
+  <div role="group" aria-label="Size in pixels">
+    <button aria-pressed="false">18</button><button aria-pressed="true">24</button><button aria-pressed="false">48</button>
+  </div>
+</nav>
+<main></main>
+<script src="../../src/page/blocks/15-fw-icons.js"></script>
+<script>
+const {all,render} = window.IntervalIcons;
+const headings = {
+  fretboard:'Places', gear:'Settings and favourites', play:'Playback and listening',
+  back:'Navigation', undo:'Editing and views', changes:'Practice and harmony',
+  'tone-rack':'Band tools', 'area-geo':'Lessons and reference', drums:'Instruments', 'rig-gate':'Signal chain'
+};
+const labels = {
+  gear:'Settings', sliders:'Options', star:'Favourite', start:'Beginning', 'loop-one':'Loop chord',
+  'loop-song':'Loop song', loop:'Loop section', metronome:'Pulse', 'listen-midi':'MIDI',
+  ear:'Tune by ear', arrow:'Forward', prev:'Previous', fit:'Expand', eye:'Show', sun:'Paper',
+  moon:'Night', changes:'Compare chords', common:'Common tones', 'note-map':'Note map',
+  'area-geo':'Fretboard', 'area-scales':'Scales', 'area-chords':'Chords', 'area-rhythm':'Rhythm',
+  'area-ears':'Ear training', 'area-improv':'Improvisation', 'fifths-compass':'Circle of Fifths',
+  'mode-rule':'Mode ruler', 'chord-xray':'Chord X-ray', 'prog-xray':'Progression X-ray',
+  'behind-song':'Behind the song', caged:'CAGED', 'rig-comp':'Compressor', 'rig-eq':'EQ', 'rig-cab':'Cabinet'
+};
+const names = Object.keys(all).filter(k=>k!=='settings' && k!=='chevron');
+document.getElementById('count').textContent = names.length+' drawings';
+const main = document.querySelector('main');
+function section(title) {
+  const h = document.createElement('h2'), list = document.createElement('ul');
+  h.textContent = title;
+  main.append(h,list);
+  return list;
+}
+function sample(list,key,drawing,label) {
+  const item = document.createElement('li');
+  item.dataset.icon = key;
+  item.innerHTML = drawing;
+  const name = label || labels[key] || key.replace(/^rig-/,'').replaceAll('-',' ');
+  item.append(name[0].toUpperCase()+name.slice(1));
+  list.append(item);
+}
+let list;
+for (const name of names) {
+  if (headings[name]) list = section(headings[name]);
+  sample(list,name,render(name));
+}
+list = section('Selected');
+list.className = 'selected';
+for (const name of ['fretboard','library','home','tools','jam','pin','star']) sample(list,name,render(name));
+for (const group of document.querySelectorAll('[role=group]')) {
+  group.addEventListener('click',e=>{
+    if (!e.target.matches('button')) return;
+    for (const b of group.children) b.setAttribute('aria-pressed', String(b===e.target));
+    const value = e.target.textContent;
+    if (Number(value)) document.documentElement.style.setProperty('--size', value+'px');
+    else document.documentElement.classList.toggle('night',value==='Night');
+  });
+}
+</script>
+</html>

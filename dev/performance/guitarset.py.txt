@@ -1,0 +1,85 @@
+"""Read annotated GuitarSet SS3 C accompaniment by byte range. No archive extraction."""
+import io, json, re, subprocess, tempfile, zipfile
+from pathlib import Path
+
+# Xi, Bittner, Pauwels, Ye and Bello, GuitarSet, CC BY 4.0.
+# https://zenodo.org/records/3371780
+class Remote(io.RawIOBase):
+    budget = 9_000_000
+    def __init__(self, archive):
+        self.url = "https://zenodo.org/records/3371780/files/" + archive + ".zip"
+        self.pos = 0
+        self.base = -1
+        self.buffer = b""
+        self.size = int(self.curl("-I").decode().lower().split("content-length: ")[1].split()[0])
+    def curl(self, *args):
+        return subprocess.check_output(["curl.exe", "-fsS", "--max-time", "45", *args, self.url])
+    def tell(self): return self.pos
+    def seekable(self): return True
+    def seek(self, n, whence=0):
+        self.pos = [0,self.pos,self.size][whence] + n
+        if self.pos<0: raise OSError("Negative seek")
+        return self.pos
+    def read(self, n=-1):
+        if n<0: n=self.size-self.pos
+        n=min(n,self.size-self.pos)
+        if n<=0: return b""
+        if not self.base<=self.pos<=self.base+len(self.buffer)-n:
+            start=max(0,self.size-90000) if self.pos>=self.size-90000 else self.pos
+            size=min(self.size-start,max(n,128000))
+            if size>Remote.budget: raise ValueError("Transfer limit reached")
+            Remote.budget-=size
+            self.buffer=self.curl("-r",f"{start}-{start+size-1}","--max-filesize",str(size))
+            if len(self.buffer)!=size: raise ValueError("Incomplete range")
+            self.base=start
+        i=self.pos-self.base
+        self.pos+=n
+        return self.buffer[i:i+n]
+    def member(self,z,name):
+        info=z.getinfo(name)
+        self.seek(info.header_offset)
+        self.read(min(self.size-self.pos,info.compress_size+512))
+        return z.read(name)
+
+dest=Path(tempfile.mkdtemp(prefix="interval-guitarset-"))
+print(dest,flush=True)
+def rows(a):
+    d=a['data']
+    return list(zip(d['time'],d['duration'],d['value'])) if isinstance(d,dict) else [(e['time'],e['duration'],e['value']) for e in d]
+choices=[]
+src=Remote("annotation")
+with zipfile.ZipFile(src) as z:
+    for name in sorted(z.namelist()):
+        if not re.fullmatch(r'([0-5][0-5])_SS3-98-C_comp\.jams',Path(name).name) or '__MACOSX' in name: continue
+        raw=src.member(z,name)
+        j=json.loads(raw)
+        notes=[]; beats=[]
+        for a in j['annotations']:
+            ns=a['namespace']
+            if ns=='note_midi': notes+=rows(a)
+            if ns=='beat_position': beats=rows(a)
+        notes.sort()
+        # Count multi-string attacks in the C G Am and F bars.
+        if len(beats)<62: continue
+        times=[b[0] for b in beats]
+        attacks=[]
+        for t,d,p in notes:
+            if not attacks or t>attacks[-1][0]+.08: attacks.append([t,0])
+            attacks[-1][1]+=1
+        for start in [0,32]:
+            bars=[sum(n>=3 and times[i]-.09<=t<times[i+4]-.09 for t,n in attacks)
+                  for i in [start,start+4,start+8,start+16]]
+            print(Path(name).stem,start,bars,[round(t,2) for t in times[start:start+21:4]],flush=True)
+            choices.append((min(bars),sum(bars),name,start))
+        (dest/Path(name).name).write_bytes(raw)
+if not choices: raise ValueError("No C accompaniment annotations")
+best=max(choices)
+name=Path(best[2]).stem
+print("Selected",name,best[3],flush=True)
+src=Remote("audio_mono-mic")
+with zipfile.ZipFile(src) as z:
+    member=next(s for s in z.namelist() if Path(s).name==name+"_mic.wav")
+    data=src.member(z,member)
+    if not data.startswith(b'RIFF'): raise ValueError("Expected WAV")
+    (dest/(name+"_mic.wav")).write_bytes(data)
+print("Bytes",9000000-Remote.budget)

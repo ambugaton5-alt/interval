@@ -1,0 +1,3848 @@
+{
+  "views": [
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "stand",
+      "hash": "#/stand",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 22,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Start Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Chang",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice",
+      "hash": "#/practice",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 25,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Today’s set Start Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Change 2 Tonal Gravity 1–2–3 gravity · Not tried yet Change 3 Echo & Play Back Two notes · To end on music Change GUIDED PATH The Unmapped Neck → Instant La",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/today",
+      "hash": "#/practice/find-note?level=1&today=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 38,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Note Finder Pin 1 Name the note 2 One string 3 Find every note 4 Same pitch 5 Octaves 6 Against the clock TODAY’S SET · 0 OF 3 Note Finder Tonal Gravity Echo & Play Back What note is this? String 6, fret 8. E A D G B",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/area/geo",
+      "hash": "#/practice/area/geo",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 22,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 8 STEPS COMPLETE Fretboard Geography Pin GUIDED COURSE The Unmapped Neck → Instant Landmarks 0 / 8 DONE Stop counting from the nut. Anchor natural landmarks, trace one string end to end, then jump across unisons and octaves anywhere.",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/area/scales",
+      "hash": "#/practice/area/scales",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 24,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 10 STEPS COMPLETE Scales, Shapes & Modes Pin GUIDED COURSE Breaking Out of Box 1 0 / 10 DONE Grow from a single memorised box to five connected shapes, chord skeletons inside every box, and smooth doorways up the neck. 1 2 3 4 5 6 7 ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/area/chords",
+      "hash": "#/practice/area/chords",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 24,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 10 STEPS COMPLETE Chords & Voice Leading Pin GUIDED COURSE Open Grips to Effortless Voice Leading 0 / 10 DONE Clean up every open grip, learn movable 3-string triads with common-tone voice leading, and internalise whole charts by ear",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/area/rhythm",
+      "hash": "#/practice/area/rhythm",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 23,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 9 STEPS COMPLETE Rhythm, Groove & Picking Pin GUIDED COURSE Internalizing the Pocket 0 / 9 DONE Stop relying on every beat being spoon-fed. Feel 2 & 4 in your body, clean up right-hand picking sync, and survive four-bar gaps. 1 2 3 4",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/area/ears",
+      "hash": "#/practice/area/ears",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 24,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 10 STEPS COMPLETE Functional Ear Training Pin GUIDED COURSE From Guessing to Hearing Home 0 / 10 DONE Replace isolated interval guessing with Max Benbassat functional tonal gravity: hear every note by how it wants to resolve home to ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/area/improv",
+      "hash": "#/practice/area/improv",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 23,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 8 STEPS COMPLETE Improvisation & Changes Pin GUIDED COURSE Playing the Changes Like a Musician 0 / 8 DONE Stop running scales up and down over changes. Land chord tones on bar 1, phrase with rhythm first, and hold musical conversatio",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/find-note?level=1",
+      "hash": "#/practice/find-note?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 39,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Note Finder Pin 1 Name the note 2 One string 3 Find every note 4 Same pitch 5 Octaves 6 Against the clock What note is this? String 5, fret 2. E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 ? C D♭ D E♭ E F F♯ G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/build?level=1",
+      "hash": "#/practice/build?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 34,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Formula Builder Pin 1 Spell it 2 One string 3 One position 4 From any note 5 Find a degree 6 Anywhere Choose the seven notes of C major. C D♭ D E♭ E F F♯ G A♭ A B♭ B Check Choose the notes that belong. No neck, no co",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/shapes?level=1",
+      "hash": "#/practice/shapes?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 27,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SCALES, SHAPES & MODES · LEVEL 1 OF 7 Scale Shapes Pin 1 Play along 2 Rebuild the box 3 Play it from memory 4 The doorway 5 Out and back 6 Out and back, blank 7 Another key E shape · up and back 72 bpm Play E shape, frets 7–10 in C major. The first pa",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/arpeggios?level=1",
+      "hash": "#/practice/arpeggios?level=1&chord=Cmaj7&pair=C7&bpm=60",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 27,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SCALES, SHAPES & MODES · LEVEL 1 OF 6 Arpeggio Outlines Pin 1 Hear it 2 With the route 3 Landmarks 4 From memory 5 By ear 6 Carry it Cmaj7 · vs C7 60 bpm Play Cmaj7 from string 6, fret 8. Listen once. Every bar starts on C. E A D G B E 6 5 4 3 2 1 6 7",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/triads?level=1",
+      "hash": "#/practice/triads?level=1&loop=key&strings=top&bpm=70",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 27,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice CHORDS & VOICE LEADING · LEVEL 1 OF 6 Triad Chains Pin 1 Hear it 2 With the grips 3 Held notes 4 From memory 5 A new loop 6 New strings C–G–Am–F (key) · strings 3-2-1 70 bpm Start C–G–Am–F (key) on strings 3-2-1. Before each change, say which strings ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/caged?level=1",
+      "hash": "#/practice/caged?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 31,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SCALES, SHAPES & MODES · LEVEL 1 OF 6 Shape Connections Pin 1 Five places 2 Roots 3 Grow the scale 4 The join 5 Name it anywhere 6 One area C · C major Change key Degrees Notes C in the C shape, frets 0 to 3. Strum it, then pick it low to high. Hear i",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/changes?level=1",
+      "hash": "#/practice/changes?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 29,
+      "small": [
+        [
+          "D",
+          21,
+          27
+        ],
+        [
+          "A",
+          20,
+          27
+        ]
+      ],
+      "smallCount": 2,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice CHORDS & VOICE LEADING · LEVEL 1 OF 6 Chord Changes Pin 1 Grip check 2 What stays 3 One minute 4 Strum along 5 A loop of four 6 Next chord hidden PAIR D ⇄ A Choose chords D 1 3 2 R 5 R 3 4 · D D3 Rang Buzzed 3 · G A3 Rang Buzzed 2 · B D4 Rang Buzzed 1",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/strum?level=1",
+      "hash": "#/practice/strum?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 23,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice RHYTHM, GROOVE & PICKING · LEVEL 1 OF 7 Strum Lab Pin 1 Down and up 2 The missed strum 3 Pushes 4 Sixteenths 5 Shuffle 6 Gears 7 Ukulele strokes Quarters Eighths Backbeat Four bars with Interval strumming, four with only the drums: you carry the patte",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/keep-time?level=1",
+      "hash": "#/practice/keep-time?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 22,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice RHYTHM, GROOVE & PICKING · LEVEL 1 OF 6 Gap Click Pin 1 With the click 2 Two and four 3 One bar silent 4 Two bars silent 5 Four bars silent 6 Eight bars silent Eight bars. Strum on every beat with the click. 92 bpm Start When you are right on it, the ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/hear-rhythm?level=1",
+      "hash": "#/practice/hear-rhythm?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 18,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 6 Rhythm Dictation Pin 1 Quarters and eighths 2 Rests 3 Sixteenths 4 Off the beat 5 Triplets 6 Two bars Eight rhythms, one bar each, strummed after a bar of clicks. For each, pick the one you heard from three writt",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/fade-carry?level=1",
+      "hash": "#/practice/fade-carry?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 27,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice CHORDS & VOICE LEADING · LEVEL 1 OF 4 Fade & Carry Pin 1 With the chart 2 Names only 3 Chart hidden 4 You carry it I–V–vi–IV i–♭VI–♭III–♭VII ii–V–I I–vi–IV–V i–♭VII–♭VI–V ii–v–i I–III–IV–iv (Creep) Names Numerals 84 bpm Play 2 passes C I · C–E–G G V ·",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/picking?level=1",
+      "hash": "#/practice/picking?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 26,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice RHYTHM, GROOVE & PICKING · LEVEL 1 OF 4 Clean Picking Pin 1 String crossing 2 Two-hand sync 3 Gallop & reverse 4 Clean fretting & barre Alternate string crossing (↓ ↑ ↓ ↑) 76 bpm Play 4 bars Keep pick excursion tight between the two strings — avoid ho",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/hear-degree?level=1",
+      "hash": "#/practice/hear-degree?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 6 Tonal Gravity Pin 1 1–2–3 gravity 2 Where’s home 3 Root, third or fifth 4 Any degree 5 In or out 6 Two notes Listen: after the cadence in C major, is that 1, 2 or 3? Hear it again 1 2 3 A cadence sets home, then ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/hear-interval?level=1",
+      "hash": "#/practice/hear-interval?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 5 Interval Ear Pin 1 Four landmarks 2 Thirds and sixths 3 Every interval 4 Up or down 5 Together Listen: which interval is this? Hear it again minor 3rd major 3rd perfect 5th octave The four landmarks: minor third,",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/hear-chords?level=1",
+      "hash": "#/practice/hear-chords?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 24,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 5 Chord Ear Pin 1 Major or minor 2 Four triads 3 Sevenths 4 Any of eight 5 Name the changes Listen: major or minor? Hear it again Major Minor Major or minor? Listen to the third. Choose your own set See Chords Read",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/play-back?level=1",
+      "hash": "#/practice/play-back?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 5 Echo & Play Back Pin 1 Two notes 2 Three with a start 3 Three notes 4 Four notes 5 Five notes Listen, then play the two notes back. The first is marked. E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 A Hear",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/land?level=1",
+      "hash": "#/practice/land?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 29,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice IMPROVISATION & CHANGES · LEVEL 1 OF 4 Target the Chord Pin 1 Chord tones lit 2 Nothing lit 3 Aim for the third 4 What stays Eight bars of C – F. In each bar, tap a note that belongs to the chord shown. Your score counts the bars where you found one. ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "practice/call-answer?level=1",
+      "hash": "#/practice/call-answer?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 25,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice IMPROVISATION & CHANGES · LEVEL 1 OF 4 Call & Answer Pin 1 Free 2 Two notes only 3 Copy the rhythm 4 Land on the root Twelve-bar blues C major · 96 bpm · blues shuffle Start It plays Your turn C7 C7 C7 C7 IDEA 1 OF 8 Keep Another Answer with the same ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "library",
+      "hash": "#/library",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Library"
+      ],
+      "overflowX": 0,
+      "controls": 18,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library / Behind the Song Interactive song studies: open the chords, follow the moving voices on the neck, and make the ideas your own. BEHIND THE SONG · RADIOHEAD · 18 MIN Creep: Inside the four chords Open the four chords into individual voices: trace D → D♯",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "library/B03",
+      "hash": "#/library/B03",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Play your first two chords"
+      ],
+      "overflowX": 0,
+      "controls": 26,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"fig-sel-b03-bal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:1",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:2",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:3"
+      ],
+      "unlabeledCount": 4,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library CHORDS & HARMONY 5 MIN Pin Play your first two chords Hear six strings make Em from just three note names, then keep one finger still to find Am, and play the two as a slow ballad. Press Play. That sound costs two fingers. Guess how many different note",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "library/B04",
+      "hash": "#/library/B04",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Change chords on the beat"
+      ],
+      "overflowX": 0,
+      "controls": 18,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library TECHNIQUE 5 MIN Pin Change chords on the beat Plan the move, buy yourself preparation time, and let Em and Am land on beat 1. You can play Em and Am, one at a time. Now they have to join up, in time. CHORD BOOK Em and Am on your guitar Press each chart",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "library/BTS-CREEP",
+      "hash": "#/library/BTS-CREEP",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Creep: Inside the four chords"
+      ],
+      "overflowX": 0,
+      "controls": 23,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library BEHIND THE SONG · RADIOHEAD 18 MIN Pin Creep: Inside the four chords Open the four chords into individual voices: trace D → D♯ → E → E♭ across G – B – C – Cm, hear why B major and C minor belong, find the same music in new shapes and band arrangements,",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "library/chords",
+      "hash": "#/library/chords",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Library"
+      ],
+      "overflowX": 0,
+      "controls": 38,
+      "small": [
+        [
+          "F",
+          22,
+          32
+        ]
+      ],
+      "smallCount": 1,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library / Every grip worked out for Guitar · standard tuning. Press a chart to hear it; tap a name for every way to hold it. The chords you’ll use most Open grips first 3 2 1 R 3 5 R 3 C 2 1 3 R 3 5 R 3 R G 1 3 2 R 5 R 3 D 1 2 3 R 5 R 3 5 A 2 3 1 R 5 R 3 5 R E",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "library/chords/C",
+      "hash": "#/library/chords/C",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "C",
+        "C"
+      ],
+      "overflowX": 0,
+      "controls": 26,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Chord book C C major · also written CM, Cmaj C 1 E 3 G 5 Hear it 22 grips on Guitar · standard tuning Open 3 Barre & CAGED 4 Triads 15 Open strings ring for free. These are the grips most players learn first. Open 3 2 1 R 3 5 R 3 C/G 5 in the bass 3 4 2 1 5 R ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "library/terms",
+      "hash": "#/library/terms",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Library"
+      ],
+      "overflowX": 0,
+      "controls": 49,
+      "small": [
+        [
+          "Terms starting with A",
+          26,
+          21
+        ],
+        [
+          "Terms starting with B",
+          26,
+          21
+        ],
+        [
+          "Terms starting with C",
+          26,
+          21
+        ],
+        [
+          "Terms starting with D",
+          26,
+          21
+        ],
+        [
+          "Terms starting with E",
+          26,
+          21
+        ],
+        [
+          "Terms starting with F",
+          26,
+          21
+        ],
+        [
+          "Terms starting with G",
+          26,
+          21
+        ],
+        [
+          "Terms starting with H",
+          26,
+          21
+        ],
+        [
+          "Terms starting with I",
+          26,
+          21
+        ],
+        [
+          "Terms starting with K",
+          26,
+          21
+        ],
+        [
+          "Terms starting with L",
+          26,
+          21
+        ],
+        [
+          "Terms starting with M",
+          26,
+          21
+        ]
+      ],
+      "smallCount": 23,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library / 320 terms. A dotted word anywhere in Interval opens the same card, with a sound to hear and a way to go deeper. A to Z By topic All Notes and pitch The neck Bass, ukulele and banjo Technique Rhythm and time Intervals Scales and modes Keys Chords Harm",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard",
+      "hash": "#/fretboard",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 46,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-show:scal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:schord\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-boxes:non",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"at-nb-more:fb-sys-caged\"><span class=\"iv-menu-",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"at-nb-more:fb-sys-3nps\"><span class=\"iv-menu-t"
+      ],
+      "unlabeledCount": 8,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D E F G A B C D E F G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/shapes",
+      "hash": "#/fretboard/shapes",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 46,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-show:scal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:schord\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-boxes:non",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"at-nb-more:fb-sys-caged\"><span class=\"iv-menu-",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"at-nb-more:fb-sys-3nps\"><span class=\"iv-menu-t"
+      ],
+      "unlabeledCount": 8,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D E F G A B C D E F G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/boxes",
+      "hash": "#/fretboard/boxes",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 23,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Stack Close-ups Joins 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 C open o 1 3 o 2 3 o 2 3 o 2 o 1 3 o 1 3 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 A fr 2 2 4 1 2 4 1 2 4 1 3 4 1 3 4 2 4 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 G fr 5 1 3 4 1 3 4 1 3 4 1 3 1 2 4 1 3 4 0 1",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/intervals",
+      "hash": "#/fretboard/intervals",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 47,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ig-nb-show:from",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ig-nb-show:every\"><s",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ig-nb-more:oct\"><span class=\"iv-menu-t\">Compou"
+      ],
+      "unlabeledCount": 3,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "How far apart? ? Pin Intervals · from C3 Tap a second note to measure the distance from the square. × m2 1 M2 2 m3 3 M3 4 P4 5 A4 6 d5 6 P5 7 m6 8 M6 9 m7 10 M7 11 P8 12 Show From this note Compare Calliper Listen ⋯ E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/chords",
+      "hash": "#/fretboard/chords",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 50,
+      "small": [
+        [
+          "chord root",
+          86,
+          18
+        ],
+        [
+          "chord tone",
+          89,
+          18
+        ],
+        [
+          "rest of C major",
+          111,
+          18
+        ]
+      ],
+      "smallCount": 3,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 C A G E D C A G E F A B D F A B D A B D F A B D F D F A B D F A B A B D F A B D F B D F A B D F A F A B D F A B D E 3 G 5 C R E 3 G 5 C R C R E 3 G 5 C R E 3 G 5 E 3 G 5 C R E 3",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/modes",
+      "hash": "#/fretboard/modes",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 40,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" class=\"iv-btn is-primary ivsr-hear\" data-act=\"hear\" data-r=\"hear\"><span class=\"ivsr-i iv"
+      ],
+      "unlabeledCount": 1,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Modes Circle How do modes relate? ? Modes · C Each row is a mode. Same root keeps the home and changes the notes; Same notes keeps the notes and moves the home. × C C Ionian C D E F G A B Same root Same notes Chords Penta + 2 Filter notes Recall Tonic Drone DE",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/keys",
+      "hash": "#/fretboard/keys",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" class=\"iv-btn is-small is-quiet\" aria-pressed=\"false\" data-cf-capo=\"1\">Capo ring</button",
+        "<button type=\"button\" class=\"iv-btn is-small is-quiet\" aria-pressed=\"false\" data-cf-guide=\"1\">Guide-tone axis ",
+        "<button type=\"button\" class=\"iv-btn is-small is-quiet\" aria-pressed=\"false\" data-cf-recall=\"1\">Recall quiz (SR",
+        "<button type=\"button\" class=\"iv-btn is-small is-quiet\" data-cf-tour=\"1\">Guided tour (E07)</button>"
+      ],
+      "unlabeledCount": 4,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Modes Circle Fifths Compass · C Ionian Circle of Fifths · Drag or tap the 7-wedge keyhole to transpose, or switch to Sketch progression to map chord routes ‹ ♭ Flat Sharp ♯ › Hear Open on Neck Transpose key Sketch progression Tension arrows ⋯ C Am B° G Em F♯° ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/common",
+      "hash": "#/fretboard/common",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 38,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ln-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=compact\"><span class=\"iv-men",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=nps\"><span class=\"iv-menu-t\""
+      ],
+      "unlabeledCount": 6,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "What stays put when the chord changes? ? Pin Chords · C major · open position, frets 0–3 Chord tones Voice leading Labels Notes Compare Calliper Listen Every voice What stays Guide tones ⋯ This position + Next position Route across Whole neck open position, fr",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/string",
+      "hash": "#/fretboard/string",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 35,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ln-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=compact\"><span class=\"iv-men",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=nps\"><span class=\"iv-menu-t\""
+      ],
+      "unlabeledCount": 6,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "How does the scale run along one string? ? Pin Neck · C major · open position, frets 0–3 Whole neck One string Labels Notes Compare Calliper Listen ⋯ This position + Next position Route across Whole neck open position, frets 0–3 E A D G B E 6 5 4 3 2 1 0 1 2 3",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/guide",
+      "hash": "#/fretboard/guide",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 39,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ln-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=compact\"><span class=\"iv-men",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=nps\"><span class=\"iv-menu-t\""
+      ],
+      "unlabeledCount": 6,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Which notes lead from one chord to the next? ? Pin Chords · C major · open position, frets 0–3 Chord tones Voice leading Labels Notes Compare Calliper Listen Every voice What stays Guide tones ⋯ This position + Next position Route across Whole neck open positi",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/build",
+      "hash": "#/fretboard/build",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 52,
+      "small": [
+        [
+          "Introduction",
+          20,
+          44
+        ],
+        [
+          "String 1",
+          20,
+          44
+        ],
+        [
+          "String 2",
+          20,
+          44
+        ],
+        [
+          "String 3",
+          20,
+          44
+        ],
+        [
+          "String 4",
+          20,
+          44
+        ],
+        [
+          "String 5",
+          20,
+          44
+        ],
+        [
+          "String 6",
+          20,
+          44
+        ],
+        [
+          "Complete",
+          20,
+          44
+        ]
+      ],
+      "smallCount": 8,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"b-speed:0.5\"><span c",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-ghost\"><span class=\"iv-menu-t\">G",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-ribbon\"><span class=\"iv-menu-t\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-triads\"><span class=\"iv-menu-t\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-oct\"><span class=\"iv-menu-t\">Oct",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"fb-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fb-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fb-nb-labels:both\"><"
+      ],
+      "unlabeledCount": 13,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "X X X Y Y Z Z X E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 C Describe this diagram How is it built? Construction after Michael Pillitiere’s three-fragment method. INTRODUCTION Three notes on every string Each string take",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "fretboard/explain",
+      "hash": "#/fretboard/explain",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 39,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ln-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=compact\"><span class=\"iv-men",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=nps\"><span class=\"iv-menu-t\""
+      ],
+      "unlabeledCount": 6,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Voice-leading lines ? Pin Neck · C major · open position, frets 0–3 Chord tones Voice leading Labels Notes Compare Calliper Listen Every voice What stays Guide tones ⋯ This position + Next position Route across Whole neck open position, frets 0–3 E A D G B E 6",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "jam",
+      "hash": "#/jam",
+      "place": "jam",
+      "title": "Interval",
+      "h1": [
+        "Jam"
+      ],
+      "overflowX": 0,
+      "controls": 39,
+      "small": [
+        [
+          "C root",
+          61,
+          18
+        ],
+        [
+          "C tone",
+          63,
+          18
+        ],
+        [
+          "also fits",
+          69,
+          18
+        ],
+        [
+          "in G, coming next",
+          128,
+          18
+        ]
+      ],
+      "smallCount": 4,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-show:key\"",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-labels:no",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"jg-nb-more:sys=caged\"><span class=\"iv-menu-t\">"
+      ],
+      "unlabeledCount": 3,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Four-chord loop Change Play Write C I G V Am vi F IV E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 G A B C D E F G A B C D E F G A Hand: frets 2–6 C root C tone also fits in G, coming next C I · C major Aim for E and C. Next: G. G stays put. C ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "jam/song",
+      "hash": "#/jam",
+      "place": "jam",
+      "title": "Interval",
+      "h1": [
+        "Jam"
+      ],
+      "overflowX": 0,
+      "controls": 50,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ],
+        [
+          "Energy 1: Sparse",
+          22,
+          15
+        ],
+        [
+          "Energy 2: Light",
+          22,
+          20
+        ],
+        [
+          "Energy 3: Groove",
+          22,
+          24
+        ],
+        [
+          "Energy 4: Big",
+          22,
+          29
+        ],
+        [
+          "Energy 5: Full",
+          22,
+          34
+        ]
+      ],
+      "smallCount": 11,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Four-chord loop Change Play Write C I G V Am vi F IV E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 G A B C D E F G A B C D E F G A Chords Section Band Drums Undo Pop Rock style 4/4 time Natural timing Verse 4 bars 1 section, 4 bars, about 0:10.",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "jam/ii-v-i",
+      "hash": "#/jam/ii-v-i",
+      "place": "jam",
+      "title": "Interval",
+      "h1": [
+        "Jam"
+      ],
+      "overflowX": 0,
+      "controls": 40,
+      "small": [
+        [
+          "Dm7 root",
+          79,
+          18
+        ],
+        [
+          "Dm7 tone",
+          81,
+          18
+        ],
+        [
+          "also fits",
+          69,
+          18
+        ],
+        [
+          "in G7, coming next",
+          133,
+          18
+        ]
+      ],
+      "smallCount": 4,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-show:key\"",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-labels:no"
+      ],
+      "unlabeledCount": 2,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "ii–V–I Change Play Write Dm7 ii7 G7 V7 Cmaj7 Imaj7 Cmaj7 Imaj7 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 G A B C D E F G A B C D E F G A Hand: frets 2–6 Dm7 root Dm7 tone also fits in G7, coming next Dm7 ii7 · C major Aim for F and C. Next:",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "tuner",
+      "hash": "#/stand",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 35,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Resume Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet 2 To",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "settings",
+      "hash": "#/settings",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 21,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Resume Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet 2 To",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "light",
+      "route": "nowhere-at-all",
+      "hash": "#/nowhere-at-all",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 21,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Resume Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet 2 To",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "stand",
+      "hash": "#/stand",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 22,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Start Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Chang",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "practice",
+      "hash": "#/practice",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 25,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Today’s set Start Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Change 2 Tonal Gravity 1–2–3 gravity · Not tried yet Change 3 Echo & Play Back Two notes · To end on music Change GUIDED PATH The Unmapped Neck → Instant La",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "practice/find-note?level=1",
+      "hash": "#/practice/find-note?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 38,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Note Finder Pin 1 Name the note 2 One string 3 Find every note 4 Same pitch 5 Octaves 6 Against the clock What note is this? String 6, fret 1. E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 ? C D♭ D E♭ E F F♯ G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "library",
+      "hash": "#/library",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Library"
+      ],
+      "overflowX": 0,
+      "controls": 18,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library / Behind the Song Interactive song studies: open the chords, follow the moving voices on the neck, and make the ideas your own. BEHIND THE SONG · RADIOHEAD · 18 MIN Creep: Inside the four chords Open the four chords into individual voices: trace D → D♯",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "library/B03",
+      "hash": "#/library/B03",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Play your first two chords"
+      ],
+      "overflowX": 0,
+      "controls": 26,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"fig-sel-b03-bal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:1",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:2",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:3"
+      ],
+      "unlabeledCount": 4,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library CHORDS & HARMONY 5 MIN Pin Play your first two chords Hear six strings make Em from just three note names, then keep one finger still to find Am, and play the two as a slow ballad. Press Play. That sound costs two fingers. Guess how many different note",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "fretboard",
+      "hash": "#/fretboard",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 46,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-show:scal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:schord\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-boxes:non",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"at-nb-more:fb-sys-caged\"><span class=\"iv-menu-",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"at-nb-more:fb-sys-3nps\"><span class=\"iv-menu-t"
+      ],
+      "unlabeledCount": 8,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D E F G A B C D E F G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "fretboard/shapes",
+      "hash": "#/fretboard/shapes",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 46,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-show:scal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:schord\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-boxes:non",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"at-nb-more:fb-sys-caged\"><span class=\"iv-menu-",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"at-nb-more:fb-sys-3nps\"><span class=\"iv-menu-t"
+      ],
+      "unlabeledCount": 8,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D E F G A B C D E F G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "jam",
+      "hash": "#/jam",
+      "place": "jam",
+      "title": "Interval",
+      "h1": [
+        "Jam"
+      ],
+      "overflowX": 0,
+      "controls": 39,
+      "small": [
+        [
+          "C root",
+          61,
+          18
+        ],
+        [
+          "C tone",
+          63,
+          18
+        ],
+        [
+          "also fits",
+          69,
+          18
+        ],
+        [
+          "in G, coming next",
+          128,
+          18
+        ]
+      ],
+      "smallCount": 4,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-show:key\"",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-labels:no",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"jg-nb-more:sys=caged\"><span class=\"iv-menu-t\">"
+      ],
+      "unlabeledCount": 3,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Four-chord loop Change Play Write C I G V Am vi F IV E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 G A B C D E F G A B C D E F G A Hand: frets 2–6 C root C tone also fits in G, coming next C I · C major Aim for E and C. Next: G. G stays put. C ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "tuner",
+      "hash": "#/stand",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 36,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Start Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Chang",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "phone",
+      "theme": "dark",
+      "route": "settings",
+      "hash": "#/settings",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 22,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Start Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Chang",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "stand",
+      "hash": "#/stand",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Start Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Chang",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice",
+      "hash": "#/practice",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 37,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Today’s set Start Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Change 2 Tonal Gravity 1–2–3 gravity · Not tried yet Change 3 Echo & Play Back Two notes · To end on music Change GUIDED PATH The Unmapped Neck → Instant La",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/today",
+      "hash": "#/practice/find-note?level=1&today=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 43,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Note Finder Pin 1 Name the note 2 One string 3 Find every note 4 Same pitch 5 Octaves 6 Against the clock TODAY’S SET · 0 OF 3 Note Finder Tonal Gravity Echo & Play Back What note is this? String 6, fret 1. E A D G B",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/area/geo",
+      "hash": "#/practice/area/geo",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 30,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 8 STEPS COMPLETE Fretboard Geography Pin GUIDED COURSE The Unmapped Neck → Instant Landmarks 0 / 8 DONE Stop counting from the nut. Anchor natural landmarks, trace one string end to end, then jump across unisons and octaves anywhere.",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/area/scales",
+      "hash": "#/practice/area/scales",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 10 STEPS COMPLETE Scales, Shapes & Modes Pin GUIDED COURSE Breaking Out of Box 1 0 / 10 DONE Grow from a single memorised box to five connected shapes, chord skeletons inside every box, and smooth doorways up the neck. 1 2 3 4 5 6 7 ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/area/chords",
+      "hash": "#/practice/area/chords",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 10 STEPS COMPLETE Chords & Voice Leading Pin GUIDED COURSE Open Grips to Effortless Voice Leading 0 / 10 DONE Clean up every open grip, learn movable 3-string triads with common-tone voice leading, and internalise whole charts by ear",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/area/rhythm",
+      "hash": "#/practice/area/rhythm",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 27,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 9 STEPS COMPLETE Rhythm, Groove & Picking Pin GUIDED COURSE Internalizing the Pocket 0 / 9 DONE Stop relying on every beat being spoon-fed. Feel 2 & 4 in your body, clean up right-hand picking sync, and survive four-bar gaps. 1 2 3 4",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/area/ears",
+      "hash": "#/practice/area/ears",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 10 STEPS COMPLETE Functional Ear Training Pin GUIDED COURSE From Guessing to Hearing Home 0 / 10 DONE Replace isolated interval guessing with Max Benbassat functional tonal gravity: hear every note by how it wants to resolve home to ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/area/improv",
+      "hash": "#/practice/area/improv",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 30,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SKILL AREA · 0 OF 8 STEPS COMPLETE Improvisation & Changes Pin GUIDED COURSE Playing the Changes Like a Musician 0 / 8 DONE Stop running scales up and down over changes. Land chord tones on bar 1, phrase with rhythm first, and hold musical conversatio",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/find-note?level=1",
+      "hash": "#/practice/find-note?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 43,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Note Finder Pin 1 Name the note 2 One string 3 Find every note 4 Same pitch 5 Octaves 6 Against the clock What note is this? String 5, fret 5. E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 ? C D♭ D E♭ E F F♯ G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/build?level=1",
+      "hash": "#/practice/build?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 39,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Formula Builder Pin 1 Spell it 2 One string 3 One position 4 From any note 5 Find a degree 6 Anywhere Choose the seven notes of C major. C D♭ D E♭ E F F♯ G A♭ A B♭ B Check Choose the notes that belong. No neck, no co",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/shapes?level=1",
+      "hash": "#/practice/shapes?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 34,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SCALES, SHAPES & MODES · LEVEL 1 OF 7 Scale Shapes Pin 1 Play along 2 Rebuild the box 3 Play it from memory 4 The doorway 5 Out and back 6 Out and back, blank 7 Another key E shape · up and back 72 bpm Play E shape, frets 7–10 in C major. The first pa",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/arpeggios?level=1",
+      "hash": "#/practice/arpeggios?level=1&chord=Cmaj7&pair=C7&bpm=60",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 35,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SCALES, SHAPES & MODES · LEVEL 1 OF 6 Arpeggio Outlines Pin 1 Hear it 2 With the route 3 Landmarks 4 From memory 5 By ear 6 Carry it Cmaj7 · vs C7 60 bpm Play Cmaj7 from string 6, fret 8. Listen once. Every bar starts on C. E A D G B E 6 5 4 3 2 1 6 7",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/triads?level=1",
+      "hash": "#/practice/triads?level=1&loop=key&strings=top&bpm=70",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 35,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice CHORDS & VOICE LEADING · LEVEL 1 OF 6 Triad Chains Pin 1 Hear it 2 With the grips 3 Held notes 4 From memory 5 A new loop 6 New strings C–G–Am–F (key) · strings 3-2-1 70 bpm Start C–G–Am–F (key) on strings 3-2-1. Before each change, say which strings ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/caged?level=1",
+      "hash": "#/practice/caged?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 39,
+      "small": [
+        [
+          "E string (6)",
+          23,
+          18
+        ],
+        [
+          "A string (5)",
+          23,
+          18
+        ],
+        [
+          "D string (4)",
+          23,
+          18
+        ],
+        [
+          "G string (3)",
+          23,
+          18
+        ],
+        [
+          "B string (2)",
+          23,
+          18
+        ],
+        [
+          "E string (1)",
+          23,
+          18
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice SCALES, SHAPES & MODES · LEVEL 1 OF 6 Shape Connections Pin 1 Five places 2 Roots 3 Grow the scale 4 The join 5 Name it anywhere 6 One area C · C major Change key Degrees Notes C in the C shape, frets 0 to 3. Strum it, then pick it low to high. Hear i",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/changes?level=1",
+      "hash": "#/practice/changes?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 39,
+      "small": [
+        [
+          "D",
+          22,
+          28
+        ],
+        [
+          "A",
+          21,
+          28
+        ]
+      ],
+      "smallCount": 2,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice CHORDS & VOICE LEADING · LEVEL 1 OF 6 Chord Changes Pin 1 Grip check 2 What stays 3 One minute 4 Strum along 5 A loop of four 6 Next chord hidden PAIR D ⇄ A Choose chords D 1 3 2 R 5 R 3 4 · D open D3 Rang Buzzed 3 · G fret 2 A3 Rang Buzzed 2 · B fret",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/strum?level=1",
+      "hash": "#/practice/strum?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 29,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice RHYTHM, GROOVE & PICKING · LEVEL 1 OF 7 Strum Lab Pin 1 Down and up 2 The missed strum 3 Pushes 4 Sixteenths 5 Shuffle 6 Gears 7 Ukulele strokes Quarters Eighths Backbeat Four bars with Interval strumming, four with only the drums: you carry the patte",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/keep-time?level=1",
+      "hash": "#/practice/keep-time?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 27,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice RHYTHM, GROOVE & PICKING · LEVEL 1 OF 6 Gap Click Pin 1 With the click 2 Two and four 3 One bar silent 4 Two bars silent 5 Four bars silent 6 Eight bars silent Eight bars. Strum on every beat with the click. 92 bpm Start When you are right on it, the ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/hear-rhythm?level=1",
+      "hash": "#/practice/hear-rhythm?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 23,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 6 Rhythm Dictation Pin 1 Quarters and eighths 2 Rests 3 Sixteenths 4 Off the beat 5 Triplets 6 Two bars Eight rhythms, one bar each, strummed after a bar of clicks. For each, pick the one you heard from three writt",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/fade-carry?level=1",
+      "hash": "#/practice/fade-carry?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 33,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice CHORDS & VOICE LEADING · LEVEL 1 OF 4 Fade & Carry Pin 1 With the chart 2 Names only 3 Chart hidden 4 You carry it I–V–vi–IV i–♭VI–♭III–♭VII ii–V–I I–vi–IV–V i–♭VII–♭VI–V ii–v–i I–III–IV–iv (Creep) Names Numerals 84 bpm Play 2 passes C I · C–E–G G V ·",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/picking?level=1",
+      "hash": "#/practice/picking?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 30,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice RHYTHM, GROOVE & PICKING · LEVEL 1 OF 4 Clean Picking Pin 1 String crossing 2 Two-hand sync 3 Gallop & reverse 4 Clean fretting & barre Alternate string crossing (↓ ↑ ↓ ↑) 76 bpm Play 4 bars Keep pick excursion tight between the two strings — avoid ho",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/hear-degree?level=1",
+      "hash": "#/practice/hear-degree?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 33,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 6 Tonal Gravity Pin 1 1–2–3 gravity 2 Where’s home 3 Root, third or fifth 4 Any degree 5 In or out 6 Two notes Listen: after the cadence in C major, is that 1, 2 or 3? Hear it again 1 2 3 A cadence sets home, then ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/hear-interval?level=1",
+      "hash": "#/practice/hear-interval?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 32,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 5 Interval Ear Pin 1 Four landmarks 2 Thirds and sixths 3 Every interval 4 Up or down 5 Together Listen: which interval is this? Hear it again minor 3rd major 3rd perfect 5th octave The four landmarks: minor third,",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/hear-chords?level=1",
+      "hash": "#/practice/hear-chords?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 5 Chord Ear Pin 1 Major or minor 2 Four triads 3 Sevenths 4 Any of eight 5 Name the changes Listen: major or minor? Hear it again Major Minor Major or minor? Listen to the third. Choose your own set See Chords Read",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/play-back?level=1",
+      "hash": "#/practice/play-back?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 32,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FUNCTIONAL EAR TRAINING · LEVEL 1 OF 5 Echo & Play Back Pin 1 Two notes 2 Three with a start 3 Three notes 4 Four notes 5 Five notes Listen, then play the two notes back. The first is marked. E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 E Hear",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/land?level=1",
+      "hash": "#/practice/land?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 32,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice IMPROVISATION & CHANGES · LEVEL 1 OF 4 Target the Chord Pin 1 Chord tones lit 2 Nothing lit 3 Aim for the third 4 What stays Eight bars of C – F. In each bar, tap a note that belongs to the chord shown. Your score counts the bars where you found one. ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "practice/call-answer?level=1",
+      "hash": "#/practice/call-answer?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 62,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"pa-inst:real\"><span ",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"pa-inst:clean\"><span",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"pa-inst:twang\"><span",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"pa-inst:crunch\"",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"pa-inst:lead\"><span ",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"pa-inst:nylon\"><span",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"pa-inst:acoustic\"><s"
+      ],
+      "unlabeledCount": 7,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice IMPROVISATION & CHANGES · LEVEL 1 OF 4 Call & Answer Pin 1 Free 2 Two notes only 3 Copy the rhythm 4 Land on the root Twelve-bar blues C major · 96 bpm · blues shuffle Start It plays Your turn C7 C7 C7 C7 Keep Another Answer with the same rhythm. Keep",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "library",
+      "hash": "#/library",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Library"
+      ],
+      "overflowX": 0,
+      "controls": 40,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library / Behind the Song Interactive song studies: open the chords, follow the moving voices on the neck, and make the ideas your own. BEHIND THE SONG · RADIOHEAD · 18 MIN Creep: Inside the four chords Open the four chords into individual voices: trace D → D♯",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "library/B03",
+      "hash": "#/library/B03",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Play your first two chords"
+      ],
+      "overflowX": 0,
+      "controls": 30,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"fig-sel-b03-bal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:1",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:2",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:3"
+      ],
+      "unlabeledCount": 4,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library CHORDS & HARMONY 5 MIN Pin Play your first two chords Hear six strings make Em from just three note names, then keep one finger still to find Am, and play the two as a slow ballad. Press Play. That sound costs two fingers. Guess how many different note",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "library/B04",
+      "hash": "#/library/B04",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Change chords on the beat"
+      ],
+      "overflowX": 0,
+      "controls": 21,
+      "small": [
+        [
+          "chord",
+          49,
+          20
+        ]
+      ],
+      "smallCount": 1,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library TECHNIQUE 5 MIN Pin Change chords on the beat Plan the move, buy yourself preparation time, and let Em and Am land on beat 1. You can play Em and Am, one at a time. Now they have to join up, in time. CHORD BOOK Em and Am on your guitar Press each chart",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "library/BTS-CREEP",
+      "hash": "#/library/BTS-CREEP",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Creep: Inside the four chords"
+      ],
+      "overflowX": 0,
+      "controls": 31,
+      "small": [
+        [
+          "chord names",
+          107,
+          20
+        ],
+        [
+          "fret",
+          30,
+          20
+        ],
+        [
+          "progression",
+          98,
+          20
+        ],
+        [
+          "melody",
+          62,
+          20
+        ]
+      ],
+      "smallCount": 4,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library BEHIND THE SONG · RADIOHEAD 18 MIN Pin Creep: Inside the four chords Open the four chords into individual voices: trace D → D♯ → E → E♭ across G – B – C – Cm, hear why B major and C minor belong, find the same music in new shapes and band arrangements,",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "library/chords",
+      "hash": "#/library/chords",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Library"
+      ],
+      "overflowX": 0,
+      "controls": 60,
+      "small": [
+        [
+          "E",
+          23,
+          36
+        ],
+        [
+          "F",
+          23,
+          36
+        ],
+        [
+          "F",
+          22,
+          32
+        ]
+      ],
+      "smallCount": 3,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library / Every grip worked out for Guitar · standard tuning. Press a chart to hear it; tap a name for every way to hold it. The chords you’ll use most Open grips first 3 2 1 R 3 5 R 3 C 2 1 3 R 3 5 R 3 R G 1 3 2 R 5 R 3 D 1 2 3 R 5 R 3 5 A 2 3 1 R 5 R 3 5 R E",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "library/chords/C",
+      "hash": "#/library/chords/C",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "C",
+        "C"
+      ],
+      "overflowX": 0,
+      "controls": 38,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Chord book C C major · also written CM, Cmaj C 1 E 3 G 5 Hear it 22 grips on Guitar · standard tuning Open 3 Barre & CAGED 4 Triads 15 Open strings ring for free. These are the grips most players learn first. Open 3 2 1 R 3 5 R 3 C/G 5 in the bass 3 4 2 1 5 R ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "library/terms",
+      "hash": "#/library/terms",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Library"
+      ],
+      "overflowX": 0,
+      "controls": 64,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library / 320 terms. A dotted word anywhere in Interval opens the same card, with a sound to hear and a way to go deeper. A to Z By topic All Notes and pitch The neck Bass, ukulele and banjo Technique Rhythm and time Intervals Scales and modes Keys Chords Harm",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard",
+      "hash": "#/fretboard",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 58,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-show:scal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:schord\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:spenta\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:roles\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:both\"><"
+      ],
+      "unlabeledCount": 16,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D E F G A B C D E F G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/shapes",
+      "hash": "#/fretboard/shapes",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 58,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-show:scal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:schord\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:spenta\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:roles\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:both\"><"
+      ],
+      "unlabeledCount": 16,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D E F G A B C D E F G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/boxes",
+      "hash": "#/fretboard/boxes",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Stack Close-ups Joins 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 C open o 1 3 6 7 1 2 3 4 5 o 2 3 2 3 4 5 6 7 1 o 2 3 5 6 7 1 2 3 4 o 2 7 1 2 3 4 5 6 o 1 3 3 4 5 6 7 1 2 o 1 3 6 7 1 2 3 4 5 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 A fr 2 3 4 2 4 7 1 2 3 4 5 6 1 2 4 3 ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/intervals",
+      "hash": "#/fretboard/intervals",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 58,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ig-nb-show:from",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ig-nb-show:every\"><s",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ig-nb-more:oct\"><span class=\"iv-menu-t\">Compou",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ig-nb-more:inv\"><span class=\"iv-menu-t\">Hear t",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ig-nb-more:fb-sys-caged\"><span class=\"iv-menu-",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ig-nb-more:fb-sys-3nps\"><span class=\"iv-menu-t",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ig-nb-more:fb-sys-rect\"><span class=\"iv-menu-t",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ig-nb-more:fb-rect-colour\"><span class=\"iv-men"
+      ],
+      "unlabeledCount": 11,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "How far apart? ? Pin Intervals · from C3 Tap a second note to measure the distance from the square. × m2 1 M2 2 m3 3 M3 4 P4 5 A4 6 d5 6 P5 7 m6 8 M6 9 m7 10 M7 11 P8 12 Show From this note Compare Calliper Listen ⋯ E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/chords",
+      "hash": "#/fretboard/chords",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 87,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-ghost\"><span class=\"iv-menu-t\">G",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-ribbon\"><span class=\"iv-menu-t\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-triads\"><span class=\"iv-menu-t\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-oct\"><span class=\"iv-menu-t\">Oct",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"fb-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fb-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fb-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fb-nb-labels:blank\">"
+      ],
+      "unlabeledCount": 21,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 C A G E D C A G E F A B D F A B D A B D F A B D F D F A B D F A B A B D F A B D F B D F A B D F A F A B D F A B D E 3 G 5 C R E 3 G 5 C R C R E 3 G 5 C R E 3 G 5 E 3 G 5 C R E 3",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/modes",
+      "hash": "#/fretboard/modes",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 70,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Modes Circle How do modes relate? ? Modes · C Each row is a mode. Same root keeps the home and changes the notes; Same notes keeps the notes and moves the home. × C C Ionian C D E F G A B Same root Same notes Chords Penta + 2 Filter notes Recall Tonic Drone He",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/keys",
+      "hash": "#/fretboard/keys",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 44,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" class=\"iv-btn is-small is-quiet\" aria-pressed=\"false\" data-cf-capo=\"1\">Capo ring</button",
+        "<button type=\"button\" class=\"iv-btn is-small is-quiet\" aria-pressed=\"false\" data-cf-guide=\"1\">Guide-tone axis ",
+        "<button type=\"button\" class=\"iv-btn is-small is-quiet\" aria-pressed=\"false\" data-cf-recall=\"1\">Recall quiz (SR",
+        "<button type=\"button\" class=\"iv-btn is-small is-quiet\" data-cf-tour=\"1\">Guided tour (E07)</button>"
+      ],
+      "unlabeledCount": 4,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Modes Circle Fifths Compass · C Ionian Circle of Fifths · Drag or tap the 7-wedge keyhole to transpose, or switch to Sketch progression to map chord routes ‹ ♭ Flat Sharp ♯ › Hear Open on Neck Transpose key Sketch progression Tension arrows ⋯ C Am B° G Em F♯° ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/common",
+      "hash": "#/fretboard/common",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 49,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ln-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:blank\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=compact\"><span class=\"iv-men",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=nps\"><span class=\"iv-menu-t\"",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fb-sys-caged\"><span class=\"iv-menu-"
+      ],
+      "unlabeledCount": 9,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "What stays put when the chord changes? ? Pin Chords · C major · open position, frets 0–3 Chord tones Voice leading Labels Notes Compare Calliper Listen Every voice What stays Guide tones ⋯ RANGE This position + Next position Route across Whole neck HAND POSITI",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/string",
+      "hash": "#/fretboard/string",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 48,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ln-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:blank\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=compact\"><span class=\"iv-men",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=nps\"><span class=\"iv-menu-t\"",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fb-sys-caged\"><span class=\"iv-menu-"
+      ],
+      "unlabeledCount": 9,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "How does the scale run along one string? ? Pin Neck · C major · open position, frets 0–3 Whole neck One string Labels Notes Compare Calliper Listen ⋯ RANGE This position + Next position Route across Whole neck HAND POSITION open position, frets 0–3 E A D G B E",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/guide",
+      "hash": "#/fretboard/guide",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 47,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ln-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:blank\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=compact\"><span class=\"iv-men",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=nps\"><span class=\"iv-menu-t\"",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fb-sys-caged\"><span class=\"iv-menu-"
+      ],
+      "unlabeledCount": 9,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Which notes lead from one chord to the next? ? Pin Chords · C major · open position, frets 0–3 Chord tones Voice leading Labels Notes Compare Calliper Listen Every voice What stays Guide tones ⋯ RANGE This position + Next position Route across Whole neck HAND ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/build",
+      "hash": "#/fretboard/build",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 62,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-ghost\"><span class=\"iv-menu-t\">G",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-ribbon\"><span class=\"iv-menu-t\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-triads\"><span class=\"iv-menu-t\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"fb-nb-show:sh-oct\"><span class=\"iv-menu-t\">Oct",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"fb-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fb-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fb-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fb-nb-labels:blank\">"
+      ],
+      "unlabeledCount": 21,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "X X X Y Y Z Z X E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 C Describe this diagram How is it built? Construction after Michael Pillitiere’s three-fragment method. INTRODUCTION Three notes on every string Each string take",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "fretboard/explain",
+      "hash": "#/fretboard/explain",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 47,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"ln-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"ln-nb-labels:blank\">",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=compact\"><span class=\"iv-men",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fgkind=nps\"><span class=\"iv-menu-t\"",
+        "<button type=\"button\" role=\"menuitem\" class=\"iv-menu-i\" data-k=\"ln-nb-more:fb-sys-caged\"><span class=\"iv-menu-"
+      ],
+      "unlabeledCount": 9,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Voice-leading lines ? Pin Neck · C major · open position, frets 0–3 Chord tones Voice leading Labels Notes Compare Calliper Listen Every voice What stays Guide tones ⋯ RANGE This position + Next position Route across Whole neck HAND POSITION open position, fre",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "jam",
+      "hash": "#/jam",
+      "place": "jam",
+      "title": "Interval",
+      "h1": [
+        "Jam"
+      ],
+      "overflowX": 0,
+      "controls": 60,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-show:key\"",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:chord\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:tones\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:pent\"><sp",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:fingers"
+      ],
+      "unlabeledCount": 20,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Four-chord loop Loop · C major · 92 bpm · 4/4 Change Play Write Shapes Pin 1 C I home 2 G V tension 3 Am vi home 4 F IV away C I · C major — C Ionian from the chord’s root Aim for E and C. Next: G. G stays put. C and E sink to B and D. Show Scale Labels Notes ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "jam/song",
+      "hash": "#/jam",
+      "place": "jam",
+      "title": "Interval",
+      "h1": [
+        "Jam"
+      ],
+      "overflowX": 0,
+      "controls": 67,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-show:key\"",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:chord\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:tones\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:pent\"><sp",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:fingers"
+      ],
+      "unlabeledCount": 17,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Four-chord loop Loop · C major · 92 bpm · 4/4 Change Play Write Shapes Pin 1 C I home 2 G V tension 3 Am vi home 4 F IV away C I · C major — C Ionian from the chord’s root Aim for E and C. Next: G. G stays put. C and E sink to B and D. Show Scale Labels Notes ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "jam/ii-v-i",
+      "hash": "#/jam/ii-v-i",
+      "place": "jam",
+      "title": "Interval",
+      "h1": [
+        "Jam"
+      ],
+      "overflowX": 0,
+      "controls": 64,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-show:key\"",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:chord\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:tones\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:pent\"><sp",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:fingers"
+      ],
+      "unlabeledCount": 21,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "ii–V–I Loop · C major · 92 bpm · 4/4 Change Play Write Undo Shapes Pin 1 Dm7 ii7 away 2 G7 V7 tension 3 Cmaj7 Imaj7 home 4 Cmaj7 Imaj7 home Dm7 ii7 · C major — D Dorian from the chord’s root Aim for F and C. Next: G7. D and F stay put. A and C sink to G and B.",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "tuner",
+      "hash": "#/stand",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 43,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Resume Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet 2 To",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "settings",
+      "hash": "#/settings",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 27,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Resume Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet 2 To",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "light",
+      "route": "nowhere-at-all",
+      "hash": "#/nowhere-at-all",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 27,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Resume Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet 2 To",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "stand",
+      "hash": "#/stand",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Start Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Chang",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "practice",
+      "hash": "#/practice",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 37,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Today’s set Start Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Change 2 Tonal Gravity 1–2–3 gravity · Not tried yet Change 3 Echo & Play Back Two notes · To end on music Change GUIDED PATH The Unmapped Neck → Instant La",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "practice/find-note?level=1",
+      "hash": "#/practice/find-note?level=1",
+      "place": "practice",
+      "title": "Interval",
+      "h1": [
+        "Practice"
+      ],
+      "overflowX": 0,
+      "controls": 42,
+      "small": [
+        [
+          "E string (6)",
+          26,
+          19
+        ],
+        [
+          "A string (5)",
+          26,
+          19
+        ],
+        [
+          "D string (4)",
+          26,
+          19
+        ],
+        [
+          "G string (3)",
+          26,
+          19
+        ],
+        [
+          "B string (2)",
+          26,
+          19
+        ],
+        [
+          "E string (1)",
+          26,
+          19
+        ]
+      ],
+      "smallCount": 6,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Note Finder Pin 1 Name the note 2 One string 3 Find every note 4 Same pitch 5 Octaves 6 Against the clock What note is this? String 6, fret 10. E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 ? C D♭ D E♭ E F F♯ ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "library",
+      "hash": "#/library",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Library"
+      ],
+      "overflowX": 0,
+      "controls": 40,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library / Behind the Song Interactive song studies: open the chords, follow the moving voices on the neck, and make the ideas your own. BEHIND THE SONG · RADIOHEAD · 18 MIN Creep: Inside the four chords Open the four chords into individual voices: trace D → D♯",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "library/B03",
+      "hash": "#/library/B03",
+      "place": "library",
+      "title": "Interval",
+      "h1": [
+        "Library",
+        "Play your first two chords"
+      ],
+      "overflowX": 0,
+      "controls": 30,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"fig-sel-b03-bal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:1",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:2",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"fig-sel-b03-ballad:3"
+      ],
+      "unlabeledCount": 4,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Library CHORDS & HARMONY 5 MIN Pin Play your first two chords Hear six strings make Em from just three note names, then keep one finger still to find Am, and play the two as a slow ballad. Press Play. That sound costs two fingers. Guess how many different note",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "fretboard",
+      "hash": "#/fretboard",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 58,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-show:scal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:schord\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:spenta\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:roles\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:both\"><"
+      ],
+      "unlabeledCount": 16,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D E F G A B C D E F G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "fretboard/shapes",
+      "hash": "#/fretboard/shapes",
+      "place": "fretboard",
+      "title": "Interval",
+      "h1": [
+        "Fretboard"
+      ],
+      "overflowX": 0,
+      "controls": 58,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-show:scal",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:schord\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:spenta\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-show:roles\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:fingers",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"at-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"at-nb-labels:both\"><"
+      ],
+      "unlabeledCount": 16,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D E F G A B C D E F G",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "jam",
+      "hash": "#/jam",
+      "place": "jam",
+      "title": "Interval",
+      "h1": [
+        "Jam"
+      ],
+      "overflowX": 0,
+      "controls": 60,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-show:key\"",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:chord\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:tones\"><s",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-show:pent\"><sp",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"true\" class=\"iv-menu-i is-on\" data-k=\"jg-nb-labels:no",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:degrees",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:both\"><",
+        "<button type=\"button\" role=\"menuitemradio\" aria-checked=\"false\" class=\"iv-menu-i\" data-k=\"jg-nb-labels:fingers"
+      ],
+      "unlabeledCount": 20,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Four-chord loop Loop · C major · 92 bpm · 4/4 Change Play Write Shapes Pin 1 C I home 2 G V tension 3 Am vi home 4 F IV away C I · C major — C Ionian from the chord’s root Aim for E and C. Next: G. G stays put. C and E sink to B and D. Show Scale Labels Notes ",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "tuner",
+      "hash": "#/stand",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 44,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Start Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Chang",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "size": "desk",
+      "theme": "dark",
+      "route": "settings",
+      "hash": "#/settings",
+      "place": "stand",
+      "title": "Interval",
+      "h1": [
+        "Stand"
+      ],
+      "overflowX": 0,
+      "controls": 28,
+      "small": [],
+      "smallCount": 0,
+      "unlabeled": [],
+      "unlabeledCount": 0,
+      "sus": [],
+      "dupIds": [],
+      "imgsNoAlt": 0,
+      "lead": "Saturday 12 December · no playing time yet this week PRACTICE · NEXT IN TODAY’S SET Note Finder Name the note Guitar · Standard C major 92 bpm Start Hear it Today’s set Three short rounds · about 8 min · 92 bpm 1 Note Finder Name the note · Not tried yet Chang",
+      "errors": [],
+      "failed": []
+    }
+  ],
+  "growth": [
+    {
+      "size": "phone",
+      "cycle": 0,
+      "Documents": 2,
+      "JSEventListeners": 828,
+      "LayoutObjects": 1636,
+      "Nodes": 7507,
+      "JSHeapUsedSize": 12582748
+    },
+    {
+      "size": "phone",
+      "cycle": 1,
+      "Documents": 2,
+      "JSEventListeners": 962,
+      "LayoutObjects": 1636,
+      "Nodes": 10499,
+      "JSHeapUsedSize": 13113020
+    },
+    {
+      "size": "phone",
+      "cycle": 2,
+      "Documents": 2,
+      "JSEventListeners": 1096,
+      "LayoutObjects": 1636,
+      "Nodes": 13491,
+      "JSHeapUsedSize": 13726832
+    },
+    {
+      "size": "phone",
+      "cycle": 3,
+      "Documents": 2,
+      "JSEventListeners": 1230,
+      "LayoutObjects": 1636,
+      "Nodes": 16483,
+      "JSHeapUsedSize": 14102080
+    },
+    {
+      "size": "phone",
+      "cycle": 4,
+      "Documents": 2,
+      "JSEventListeners": 1364,
+      "LayoutObjects": 1636,
+      "Nodes": 19475,
+      "JSHeapUsedSize": 14579504
+    },
+    {
+      "size": "desk",
+      "cycle": 0,
+      "Documents": 2,
+      "JSEventListeners": 820,
+      "LayoutObjects": 1539,
+      "Nodes": 7468,
+      "JSHeapUsedSize": 12405876
+    },
+    {
+      "size": "desk",
+      "cycle": 1,
+      "Documents": 2,
+      "JSEventListeners": 953,
+      "LayoutObjects": 1539,
+      "Nodes": 10460,
+      "JSHeapUsedSize": 12873328
+    },
+    {
+      "size": "desk",
+      "cycle": 2,
+      "Documents": 2,
+      "JSEventListeners": 1086,
+      "LayoutObjects": 1539,
+      "Nodes": 13452,
+      "JSHeapUsedSize": 13578568
+    },
+    {
+      "size": "desk",
+      "cycle": 3,
+      "Documents": 2,
+      "JSEventListeners": 1219,
+      "LayoutObjects": 1539,
+      "Nodes": 16444,
+      "JSHeapUsedSize": 13909932
+    },
+    {
+      "size": "desk",
+      "cycle": 4,
+      "Documents": 2,
+      "JSEventListeners": 1352,
+      "LayoutObjects": 1539,
+      "Nodes": 19436,
+      "JSHeapUsedSize": 14461440
+    }
+  ],
+  "growthErrors": []
+}

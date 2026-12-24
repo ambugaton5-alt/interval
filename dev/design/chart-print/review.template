@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luminous ink · Interval</title>
+<style>
+*{box-sizing:border-box}
+body{--page:#191816;--ink:#f2efe8;--soft:#c8c1b6;--line:#514d48;--cue:#ff9476;
+margin:0;background:var(--page);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+body.day{--page:#f2efe8;--ink:#292b2e;--soft:#665f56;--line:#c9bfae;--cue:#9d2817}
+main{width:min(960px,100% - 32px);margin:auto;padding:20px 0 42px}
+header,nav,.row,.switch,.caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,nav,.caption{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(23px,3.9vw,32px);line-height:1.15;letter-spacing:-.045em}
+h2{font-size:20px;letter-spacing:-.025em}
+em{font-style:normal;color:var(--cue)}
+p,small,output{color:var(--soft);font-size:14px}
+p{max-width:66ch}
+button{font:inherit;font-size:14px;font-weight:600;background:transparent;border:1px solid var(--line);color:inherit;cursor:pointer;padding:0 14px;min-height:42px;border-radius:8px}
+button:hover{border-color:var(--cue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cue);outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+button#play{background:var(--cue);color:var(--page);border:0;min-width:94px}
+.switch{gap:5px}
+nav{margin:18px 0}
+.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0 auto;max-width:684px}
+.samples figure{display:grid;justify-items:center;gap:9px}
+.samples img{width:100%;max-width:282px;aspect-ratio:564/782;border-radius:12px}
+@media(min-width:850px){
+ body.large main{width:min(1148px,100% - 32px)}
+ body.large .samples{max-width:1148px}
+ body.large .samples img{max-width:564px}
+}
+@media(max-width:849px){#size{display:none}}
+figcaption{font-size:15px;font-weight:600}
+#transport{width:min(100%,630px);margin:20px auto;display:grid;grid-template-columns:auto 1fr 68px;align-items:center;gap:14px}
+input{width:100%;min-width:0;accent-color:var(--cue);cursor:pointer}
+output{text-align:right;font-variant-numeric:tabular-nums}
+#note{text-align:center;margin:0 auto;padding:0 0 20px}
+section{padding-top:20px;border-top:1px solid var(--line)}
+section img{display:block;width:100%;height:auto;border-radius:10px;margin-top:14px}
+#phone{max-width:390px;margin-inline:auto}
+#views{display:none}
+footer{padding-top:18px;line-height:1.5}
+[hidden]{display:none!important}
+@media(max-width:640px){
+ main{width:calc(100% - 24px);padding-top:14px}
+ header,nav{gap:12px}
+ nav{margin:12px 0;justify-content:center}
+ button{padding:0 11px}
+ .samples{grid-template-columns:1fr}
+ #views{display:flex}
+ .samples figcaption{display:none}
+ .samples figure:first-child,body.old .samples figure:last-child{display:none}
+ body.old .samples figure:first-child{display:grid}
+ #transport{grid-template-columns:auto 1fr 56px;gap:9px;margin:12px auto}
+ #play{min-width:78px!important}
+}
+</style>
+<main>
+<header><h1>Interval <em>·</em> Luminous ink</h1>
+<div class="switch" aria-label="Light"><button data-room="light">Day</button><button data-room="dark">Night</button></div></header>
+<nav aria-label="Chart view">
+<div class="switch"><button data-tier="high">PC High</button><button data-tier="standard">Standard</button></div>
+<button id="size" aria-pressed="false">Enlarge</button>
+<div id="views" class="switch"><button data-view="old">Previous</button><button data-view="ink">Vermilion</button></div>
+<div class="switch"><button data-time="0">Rest</button><button data-time="120">Strike</button><button data-time="1400">Release</button></div>
+</nav>
+<div class="samples">
+<figure><figcaption>Previous <em>·</em> Carmine</figcaption><img id="old" alt="Previous G major print in carmine"></figure>
+<figure><figcaption>Fretboard ink <em>·</em> Vermilion</figcaption><img id="current" alt="G major with the fretboard’s vermilion roots"></figure>
+</div>
+<div id="transport"><button id="play">Strum</button><input id="scrub" type="range" min="0" max="18" value="7" aria-label="Strum frame"><output id="time"></output></div>
+<p id="note"></p>
+<section><div class="caption"><h2>In Jam</h2><div class="switch"><button data-shot="jam">C at rest</button><button data-shot="markers">C lit</button><button data-shot="rail">Charts</button><button data-shot="phone">Phone</button></div></div>
+<img id="context" alt="Jam chord charts alongside the fretboard"><img hidden id="phone" alt="Compact Jam chords on a phone">
+</section>
+<footer><p>Silent replay of G in the Chord book with Large charts on. Drag to compare 18 moments captured in Chrome at 1280 × 900. Both charts follow the same clock. Natural lets the light fade for a fraction of a second after each string stops.</p><p id="details"></p></footer>
+</main>
+<script>
+const times=/*TIMES*/,data=/*CAPTURES*/;
+const el=id=>document.getElementById(id);
+let room='dark',tier='high',view='ink',shot='markers',i=7,raf=0,run=0;
+function select(key,value){
+ document.querySelectorAll('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===value)));
+}
+function frame(n){
+ i=n;
+ const current=data[room][tier];
+ el('current').src=current.frames[i];
+ el('old').src=current.before[i];
+ el('time').textContent=times[i]+' ms';
+ el('scrub').value=i;
+ el('scrub').setAttribute('aria-valuetext',times[i]+' milliseconds');
+ select('time',String(times[i]));
+}
+function render(){
+ document.body.classList.toggle('day',room==='light');
+ document.body.classList.toggle('old',view==='old');
+ select('room',room);select('tier',tier);select('view',view);select('shot',shot);
+ el('context').hidden=shot==='phone';el('phone').hidden=shot!=='phone';
+ el('context').src=data[room][shot==='phone'?'rail':shot];
+ el('phone').src=data[room].phone;
+ el('note').textContent='Switch between Rest and Strike to see how the open diamond and the two fretted roots catch the light.';
+ el('details').textContent='Jam shows PC High at 1280 px and Standard at '+(room==='dark'?390:320)+' px. C lit shows the chart and both fretboard roots 120 ms into the same visual strike.';
+ frame(i);
+}
+function stop(){run++;cancelAnimationFrame(raf);raf=0;el('play').textContent='Strum'}
+document.querySelectorAll('button[data-room],button[data-tier],button[data-view],button[data-shot],button[data-time]').forEach(b=>b.onclick=()=>{
+ stop();const d=b.dataset;
+ room=d.room||room;tier=d.tier||tier;view=d.view||view;shot=d.shot||shot;
+ if(d.time!==undefined)i=times.indexOf(Number(d.time));
+ render();
+});
+el('size').onclick=()=>el('size').setAttribute('aria-pressed',String(document.body.classList.toggle('large')));
+el('scrub').oninput=()=>{stop();frame(+el('scrub').value)};
+el('play').onclick=async()=>{
+ if(raf){stop();return}
+ i=0;render();el('play').textContent='Pause';
+ const id=++run;
+ const pair=data[room][tier];
+ const frames=[...pair.frames,...pair.before].map(src=>{const f=new Image();f.src=src;return f});
+ await Promise.all(frames.map(f=>f.decode()));
+ if(id!==run)return;
+ const start=performance.now();
+ function tick(t){
+   const ms=t-start;
+   if(ms>=times.at(-1)+240){stop();frame(0);return}
+   let n=i;while(n+1<times.length&&times[n+1]<=ms)n++;
+   if(n!==i)frame(n);
+   raf=requestAnimationFrame(tick);
+ }
+ raf=requestAnimationFrame(tick);
+};
+if(matchMedia('(max-width:640px)').matches)shot='phone';
+render();
+</script>
+</html>

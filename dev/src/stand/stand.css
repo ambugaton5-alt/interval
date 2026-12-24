@@ -1,0 +1,184 @@
+@layer theme.chrome {
+/* Home. Player-controlled pitches on one raised sheet, reference and music on the page. */
+.iv .iv-st-keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.iv .iv-st-keys > li { display: grid; gap: 6px; min-width: 0; }
+.iv .iv-st-keys .iv-st-key small { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.iv .iv-st-key.iv-st-key {
+  position: relative; display: grid; align-content: start; gap: 2px; box-sizing: border-box; min-height: 64px; min-width: 0; margin: 0;
+  padding: 10px 12px; color: var(--c-ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  background-color: var(--c-raised); border: 1px solid var(--c-rule); border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--cp-dur-out, 90ms) ease-out, border-color .15s;
+}
+@media (hover: hover) and (pointer: fine) { .iv .iv-st-key.iv-st-key:hover { border-color: var(--c-ink-3); } }
+.iv .iv-st-key.iv-st-key:active { box-shadow: var(--cp-press); transform: translate(.5px, .7px); }
+.iv .iv-st-key:focus-visible, .iv .iv-st-card :is(a, button):focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
+.iv .iv-st-place { font-size: var(--iv-t-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c-ink-3); }
+.iv .iv-st-key strong { display: block; font-family: var(--iv-title, var(--iv-serif)); font-size: var(--iv-t-m); font-weight: 560; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+.iv .iv-st-key small { display: block; font-size: var(--iv-t-s); font-weight: 400; color: var(--c-ink-2); line-height: 1.3; }
+.iv .iv-st-key-cue { display: block; margin-top: 4px; font-family: var(--iv-read, var(--iv-serif)); font-style: italic; font-size: var(--iv-t-s); color: var(--iv-b); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.iv .iv-st-note { margin: 10px 0 0; font-size: var(--iv-t-s); color: var(--c-ink-2); max-width: 48ch; }
+.iv .iv-st-edit { display: flex; gap: 6px; }
+.iv .iv-st-edit button { flex: 1 1 0; min-height: 44px; }
+
+/* The strip in Tools and Library */
+.iv .iv-stand-slot:empty { display: none; }
+.iv .iv-st-strip { display: flex; gap: 12px; margin: 0 -14px var(--iv-5, 20px); padding: 4px 14px 14px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.iv .iv-st-strip::-webkit-scrollbar { display: none; }
+.iv .iv-st-strip > .iv-st-key { flex: 0 0 auto; min-width: 132px; max-width: 210px; scroll-snap-align: start; }
+.iv .iv-st-strip > .iv-st-key.is-stand { min-width: 0; grid-template-columns: auto auto; align-items: center; column-gap: 8px; }
+.iv .iv-st-strip > .iv-st-key.is-stand strong { font-family: var(--iv-sans); font-weight: 600; margin-top: 0; }
+.iv .iv-st-strip > .iv-st-key.is-lately small:not(.iv-st-place)::before { content: "Lately \00B7 "; }
+
+/* universal Pin button in ivToolHead beside ? and deep room heads */
+.iv .iv-st-pinbtn { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--c-rule); background: transparent; color: var(--c-ink-2); font: 600 var(--iv-t-s)/1 var(--iv-sans); cursor: pointer; flex: none; -webkit-tap-highlight-color: transparent; }
+.iv .iv-st-pinbtn:hover { border-color: var(--c-ink-3); color: var(--c-ink); }
+.iv .iv-st-pinbtn[aria-pressed=true] { color: var(--iv-accent); border-color: var(--iv-accent); background: color-mix(in srgb, var(--iv-accent) 7%, transparent); }
+.iv .iv-st-pinbtn:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+
+/* the fact card: flat printed under hairline rule with subtle paper tooth */
+.iv .iv-st-card {
+  position: relative; margin: 4px 0 0; padding: 4px 0 0; color: var(--c-ink);
+}
+.iv .iv-st-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0;
+  border-top: 1px solid var(--c-ink); border-bottom: 1px solid var(--c-rule);
+  font-size: var(--iv-t-xs); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--c-ink-3); }
+.iv .iv-st-card-top b { font-weight: 600; color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+.iv .iv-st-fact { margin: 12px 0 10px; max-width: 38em; font-family: var(--iv-read, var(--iv-serif)); font-size: var(--iv-t-m); line-height: 1.48; font-weight: 400; color: var(--c-ink); text-wrap: pretty; }
+.iv .iv-st-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.iv .iv-st-card-foot :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--c-rule); background: var(--c-raised); color: var(--c-ink);
+  font: 600 var(--iv-t-s)/1 var(--iv-sans); text-decoration: none; cursor: pointer; border-radius: 8px; }
+.iv .iv-st-card-foot .iv-st-hide { background: transparent; border-color: transparent; color: var(--c-ink-3); font-weight: 500; padding: 0 8px; }
+.iv .iv-st-card-foot .iv-st-hide:hover { color: var(--c-ink); }
+.iv .iv-st-card.is-in { animation: iv-st-land 220ms cubic-bezier(.2, .7, .2, 1); }
+@keyframes iv-st-land { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.iv[data-motion=reduce] .iv-st-card.is-in { animation: none; }
+.iv[data-motion=reduce] .iv-st-key.iv-st-key { transition: none; }
+
+/* The main sheet and the shelf of saved music. */
+.iv .iv-sth { max-width: 1120px; margin: 0 auto; padding: 14px var(--iv-pad, 16px) 44px; box-sizing: border-box; }
+.iv .iv-sth-grid { display: flex; flex-direction: column; gap: 24px; }
+.iv .iv-sth-col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.iv .iv-sth-sec { min-width: 0; }
+.iv .iv-sth-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--c-ink); margin: 0; }
+.iv .iv-sth-sh .iv-h { margin: 0; font-family: var(--iv-title, var(--iv-serif)); font-size: var(--iv-t-l); font-weight: 560; }
+.iv .iv-sth-sh small { font-size: var(--iv-t-s); color: var(--c-ink-3); font-variant-numeric: tabular-nums; }
+.iv .iv-sth-flat { padding-top: 8px; }
+
+.iv .iv-sth-now {
+  display: grid; gap: 8px; padding: clamp(12px, 2vw, 24px);
+  color: var(--c-ink); background: var(--c-raised);
+  border: 1px solid var(--c-rule); border-radius: 12px; box-shadow: var(--cp-laid);
+}
+.iv .iv-sth :is(button, a):focus-visible { outline: 2px solid var(--iv-focus, var(--c-ink)); outline-offset: 3px; }
+.iv .iv-sth-kick, .iv .iv-sth-last small {
+  display: flex; align-items: center; gap: 6px; font: 600 var(--iv-t-xs)/1.2 var(--iv-sans);
+  letter-spacing: .08em; text-transform: uppercase; color: var(--iv-accent);
+}
+.iv .iv-sth :where(.iv-sth-instrument, .iv-sth-setbtn, .iv-sth-string, .iv-sth-guide, .iv-sth-last button, .iv-sth-last a, .iv-sth-shortcuts a) {
+  box-sizing: border-box; background: none; color: inherit; border: 0; cursor: pointer; min-height: 44px;
+  padding: 0; margin: 0; font: inherit; text-align: left; line-height: 1.25;
+}
+.iv .iv-sth .iv-sth-instrument, .iv .iv-sth-last :is(button, a) {
+  width: 100%; display: flex; align-items: center; gap: 12px; justify-content: space-between;
+}
+.iv .iv-sth .iv-sth-instrument, .iv .iv-sth-last strong, .iv .iv-sth-lead strong {
+  font: 560 var(--iv-t-xl)/1.12 var(--iv-title, var(--iv-serif)); letter-spacing: -.015em; overflow-wrap: anywhere;
+}
+.iv .iv-sth-now svg, .iv .iv-sth-shortcuts svg, .iv .iv-sth-last svg { flex-shrink: 0; width: 1.15rem; height: 1.15rem; }
+.iv .iv-sth-strings { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+.iv .iv-sth .iv-sth-string {
+  display: grid; justify-content: center; gap: 3px; padding: 8px 0; flex: 1 0 44px; min-width: 44px;
+  text-align: center; font-variant-numeric: tabular-nums; border-radius: 6px;
+}
+.iv .iv-sth-string small { font-size: var(--iv-t-xs); font-weight: 500; color: var(--c-ink-3); text-align: center; }
+.iv .iv-sth-string b { font-size: var(--iv-t-l); font-weight: 550; text-align: center; }
+.iv .iv-sth-string:active small { color: inherit; }
+.iv .iv-sth-setup { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; justify-content: space-between; border-top: 1px solid var(--c-rule); padding-top: 4px; }
+.iv .iv-sth .iv-sth-setbtn, .iv .iv-sth .iv-sth-guide {
+  display: flex; align-items: center; gap: 5px; color: var(--c-ink-2); font: 600 var(--iv-t-s)/1.25 var(--iv-sans); min-width: 44px;
+}
+.iv .iv-sth .iv-sth-setup-row { display: flex; align-items: stretch; gap: 6px; }
+.iv .iv-sth .iv-sth-setup-go { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+.iv .iv-sth .iv-sth-setup-del {
+  flex: 0 0 auto; min-width: 56px; min-height: 44px; padding: 0 8px;
+  border: 1px solid var(--c-rule); border-radius: 10px; background: none; color: var(--c-ink-2);
+  font: 550 var(--iv-t-s)/1 var(--iv-sans); cursor: pointer;
+}
+.iv .iv-sth .iv-sth-guide { color: var(--iv-b); }
+.iv .iv-sth-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6%; }
+.iv .iv-sth .iv-sth-shortcuts a {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0; min-height: 56px;
+  font-size: var(--iv-t-m); font-weight: 550; text-decoration: none; border-bottom: 1px solid var(--c-rule);
+}
+.iv .iv-sth-shortcuts svg { color: var(--c-ink-2); }
+.iv .iv-sth-last strong { display: block; margin-top: 6px; font-size: var(--iv-t-l); }
+.iv .iv-sth .iv-sth-last :is(button, a) { padding: 4px 0 8px; text-decoration: none; }
+/* Play. The lead is a sheet of its own. The other two are printed beside it. */
+.iv .iv-sth-play { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px 28px; }
+.iv .iv-sth-play, .iv .iv-sth-pins { padding-top: 12px; }
+.iv .iv-sth-lead { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.iv .iv-sth-lead > span:first-child { display: grid; gap: 6px; }
+.iv .iv-sth-lead small { font: 400 var(--iv-t-m)/1.3 var(--iv-sans); color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+.iv .iv-sth-lead:active { box-shadow: var(--cp-press); transform: translate(.5px, .7px); }
+.iv .iv-sth-pair { grid-area: 1 / 2; display: grid; }
+.iv .iv-sth-pair > * { display: grid; align-items: center; }
+.iv .iv-sth-pair > * + * { border-top: 1px solid var(--c-rule); }
+.iv .iv-sth .iv-sth-pair a { padding: 6px 0; }
+.iv .iv-sth-play > .iv-sth-cue { grid-column: 1 / -1; }
+.iv .iv-sth-shortcuts a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.iv .iv-sth .iv-sth-string:active { color: var(--c-raised); background: var(--c-ink); }
+@media (hover:hover) {
+  .iv .iv-sth :is(.iv-sth-setbtn, .iv-sth-instrument, .iv-sth-last button, .iv-sth-last a, .iv-sth-shortcuts a, .iv-sth-lead):hover { color: var(--iv-accent); }
+  .iv .iv-sth .iv-sth-string:hover:not(:active) { background: var(--c-paper); }
+}
+
+/* user cue in italic pencil blue (--iv-b) */
+.iv .iv-sth-cue {
+  margin: 0; padding: 2px 0 2px 11px;
+  border-left: 2px solid color-mix(in srgb, var(--iv-b) 42%, transparent);
+  font-family: var(--iv-read, var(--iv-serif)); font-style: italic; font-size: var(--iv-t-m); line-height: 1.38;
+  color: var(--iv-b);
+}
+@media (max-width: 440px) {
+  .iv .iv-sth { padding: 6px 12px 32px; }
+  .iv .iv-sth-now { gap: 3px; }
+  .iv .iv-sth .iv-sth-instrument { font-size: var(--iv-t-l); }
+  .iv .iv-sth .iv-sth-shortcuts a { min-height: 48px; font-size: var(--iv-t-s); gap: 6px; }
+  .iv .iv-sth-shortcuts { column-gap: 12px; }
+  .iv .iv-sth-col.is-lead { gap: 12px; }
+}
+@media (max-width: 560px), (orientation:landscape) and (max-height:520px) {
+  .iv .iv-sth-play { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .iv .iv-sth-pair { grid-area: auto; }
+}
+@media (orientation:landscape) and (min-width:700px) and (max-height:520px) {
+  .iv .iv-sth-col.is-lead { display:grid; grid-template-columns:minmax(300px, .9fr) minmax(0, 1.1fr); align-items:start; gap:20px; }
+  .iv .iv-sth-sec.is-tools { grid-column: 1 / -1; }
+  .iv .iv-sth .iv-sth-shortcuts a { font-size: var(--iv-t-s); min-height: 44px; }
+}
+.iv .iv-sth-grid { padding-top:8px; }
+.iv .iv-sth-sec.is-backup .iv-btn { margin:8px 8px 0 0; }
+/* Personal notes in Jam */
+.iv .iv-st-cuebox { margin: 16px 0 8px; padding: 14px 16px; border: 1px solid var(--c-rule); border-radius: 10px; background: var(--c-raised); display: grid; gap: 8px; max-width: 560px; }
+.iv .iv-st-cue-lbl { font-family: var(--iv-title, var(--iv-serif)); font-size: var(--iv-t-m); font-weight: 560; color: var(--c-ink); }
+.iv .iv-st-cue-in { width: 100%; box-sizing: border-box; padding: 8px 2px; border: 0; border-bottom: 1.5px solid var(--iv-b); background: transparent; color: var(--iv-b); font: italic 400 var(--iv-t-m)/1.4 var(--iv-read, var(--iv-serif)); }
+.iv .iv-st-cue-in::placeholder { color: var(--c-ink-3); opacity: .75; }
+.iv .iv-st-cue-in:focus-visible { outline: 2px solid var(--iv-focus, var(--c-ink)); outline-offset: 3px; border-bottom-width: 2px; }
+.iv .iv-st-cue-hint { margin: 0; font-size: var(--iv-t-xs); color: var(--c-ink-3); }
+.iv .iv-st-cue-acts { display: flex; gap: 8px; align-items: center; }
+.iv .iv-st-cue-saved { margin: 0; font-size: var(--iv-t-s); color: var(--iv-b); font-weight: 600; }
+
+@media (min-width: 900px) {
+  .iv .iv-sth { padding: 20px 28px 48px; }
+  .iv .iv-sth-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); align-items: start; column-gap: clamp(28px, 4vw, 56px); }
+}
+@media (min-width: 1200px) {
+  .iv .iv-sth { max-width: 1280px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv .iv-st-strip { margin-bottom: 12px; padding-bottom: 12px; }
+  .iv .iv-st-strip > .iv-st-key { min-height: 48px; }
+}
+}

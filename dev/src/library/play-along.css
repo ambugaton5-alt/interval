@@ -1,0 +1,138 @@
+/* Play along. Recording, chords and neck share one screen at a desk; on a phone the recording stays put
+   and the rest moves under it. The neck keeps the page's full width. */
+.iv .iv-along {
+  display:grid; gap:10px 20px; box-sizing:border-box; width:100%; max-width:1848px; margin-inline:auto; padding:6px 24px 10px;
+  font-family:var(--iv-sans); color:var(--iv-ink);
+
+  & .pa-top {display:flex; align-items:center; gap:4px 12px; min-width:0}
+  & .pa-top .iv-st-pinbtn {margin-left:auto; min-height:44px; flex:none}
+  & .pa-top .iv-btn {min-height:44px; flex:none}
+  & .iv-h {margin:0; font:560 var(--iv-t-xl)/1.1 "Newsreader",var(--iv-serif); letter-spacing:-.015em; min-width:0; text-wrap:balance}
+  & .pa-title {display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; min-width:0}
+  & .pa-title span {color:var(--iv-ink-2); font-size:var(--iv-t-m)}
+
+  /* the recording */
+  & .pa-stage {position:relative; min-width:200px; min-height:200px; border-radius:12px; overflow:hidden; background:var(--iv-sunken); box-shadow:inset 0 0 0 1px var(--iv-rule)}
+  & .pa-video, & .pa-video iframe {position:absolute; inset:0; width:100%; height:100%; border:0}
+  & .pa-poster {position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; width:100%; border:0; border-radius:12px; background:transparent; color:var(--iv-ink); font:600 var(--iv-t-m)/1.2 var(--iv-sans); cursor:pointer}
+  & .pa-poster[hidden] {display:none}
+  & .pa-disc {display:grid; place-items:center; width:64px; height:64px; border-radius:50%; background:var(--iv-ink); color:var(--iv-paper); transition:transform .12s ease}
+  & .pa-disc .iv-ico, & .pa-disc svg {width:28px; height:28px}
+  & .pa-poster:hover .pa-disc {transform:scale(1.05)}
+
+  /* the chords */
+  & .pa-chords {display:grid; grid-template-columns:fit-content(100%) auto; justify-content:start; grid-template-rows:auto minmax(0,1fr); gap:6px 12px; min-width:0}
+  & .pa-part {grid-column:1 / -1; margin:0; color:var(--iv-ink-2); font-size:var(--iv-t-k); line-height:1.35}
+  & .pa-part b {margin-right:10px; color:var(--iv-ink); font-weight:650}
+  & .pa-row {position:relative; display:grid; grid-template-columns:repeat(var(--n),minmax(0,146px)); gap:8px; min-width:0; margin-inline:-2px; padding:2px 2px 4px; overflow-x:auto; scrollbar-width:none}
+  & .pa-chord {display:grid; grid-template-rows:auto minmax(0,1fr); justify-items:center; align-content:start; min-width:0; min-height:56px; padding:0 4px 4px; border:0; border-radius:12px; overflow:hidden; background:var(--iv-surface); color:var(--iv-ink); font:inherit; cursor:pointer; box-shadow:inset 0 0 0 1px var(--iv-rule)}
+  & .pa-chord strong {justify-self:stretch; margin-inline:-4px; padding:5px 4px 4px; font:600 var(--iv-t-l)/1.2 var(--iv-sans); text-align:center; font-feature-settings:"case" 1}
+  & .pa-chord .fw-chart {display:grid; place-items:center; width:100%; min-height:0; padding:4px 0 0; background:transparent; box-shadow:none; pointer-events:none}
+  & .pa-chord .fw-chart-svg {display:block; width:auto; max-width:100%; height:98px}
+  & .pa-chord:hover {background:var(--iv-raised)}
+  & .pa-chord[aria-current] {box-shadow:inset 0 0 0 2px var(--iv-ink)}
+  & .pa-chord[aria-current] strong {background:var(--iv-ink); color:var(--iv-paper)}
+  & .pa-chord.is-bare {padding-bottom:0; grid-template-rows:minmax(0,1fr)}
+  & .pa-chord.is-bare strong {display:grid; place-items:center; align-self:stretch; font-size:var(--iv-t-xl)}
+  & .iv-btn[data-k=pa-next] {align-self:stretch; display:grid; place-content:center; justify-items:center; gap:2px; min-width:168px; margin:2px 0 4px; font-size:var(--iv-t-l)}
+  & .iv-btn[data-k=pa-next] small {font-size:var(--iv-t-k); font-weight:500; opacity:.78}
+
+  /* the recording's controls */
+  & .pa-ctl {display:flex; flex-wrap:wrap; align-items:center; gap:8px 22px; min-width:0}
+  & .pa-ctl .iv-btn, & .pa-ctl .iv-seg button, & .pa-bar .iv-btn, & .pa-bar .iv-seg button, & .pa-info .iv-btn {min-height:44px}
+  & .pa-slot {display:inline-grid}
+  & .pa-move, & .pa-loop, & .pa-speed {display:flex; align-items:center; gap:10px}
+  & [data-k=pa-play] {min-width:104px}
+  & [data-k=pa-loop] {min-width:150px}
+  & .pa-clock {min-width:4ch; font:600 var(--iv-t-m)/1 var(--iv-sans); font-variant-numeric:tabular-nums}
+  & .pa-label {color:var(--iv-ink-2); font-size:var(--iv-t-k)}
+  & .pa-speed .iv-seg button {min-width:50px; padding-inline:8px; font-variant-numeric:tabular-nums}
+  & .pa-set {display:flex; gap:3px; padding:3px; border-radius:14px; background:var(--iv-sunken)}
+  & .pa-set > .iv-btn {min-width:44px; padding:0 6px; border-radius:11px}
+  & .pa-set > .pa-time {display:grid; gap:1px; justify-items:center; align-content:center; min-width:92px}
+  & .pa-time small {font-size:var(--iv-t-xs); line-height:1.15; color:var(--iv-ink-2); font-weight:500}
+  & .pa-time b {font-size:var(--iv-t-k); line-height:1.15; font-weight:650; font-variant-numeric:tabular-nums}
+
+  & .pa-info {display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; min-width:0}
+  & .pa-say {flex:1 0 100%; margin:0; color:var(--iv-ink-2); font-size:var(--iv-t-k); line-height:1.35}
+  & .pa-tune {flex:1 0 100%; margin:0; color:var(--iv-ink); font-size:var(--iv-t-k); line-height:1.35}
+  & .pa-say.is-lost {color:var(--iv-ink); font-weight:600}
+  & .pa-info .iv-textlink {display:inline-flex; align-items:center; min-height:44px; font-size:var(--iv-t-k)}
+  & .pa-info [hidden] {display:none}
+
+  /* the neck */
+  & .pa-neck {min-width:0}
+  /* Reduced motion gives every element a tiny transition. It holds the drawing's width back a frame, and a left-handed neck then stops short. */
+  & .pa-board .udf-neck {transition:none}
+  & .pa-bar {display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-bottom:6px}
+  & .pa-name {min-width:104px; margin:0; font:600 var(--iv-t-h2)/1 var(--iv-sans); font-style:normal; letter-spacing:-.01em}
+  & .pa-shape {color:var(--iv-ink-2); font-size:var(--iv-t-k)}
+  & .pa-bar .iv-mk-legend {margin:0 0 0 auto}
+  & .pa-x {overflow:visible} & .pa-x path {fill:none; stroke:var(--iv-ink-2); stroke-width:1.8; stroke-linecap:round}
+  & .udf-mark.k-mute path {stroke:var(--iv-ink-2)}
+
+  /* the songs */
+  &.is-list {max-width:768px; gap:8px}
+  &.is-list > .iv-h {margin-top:8px; font-size:clamp(28px,4.5vw,42px)}
+  &.is-list .iv-note {margin:4px 0}
+  & ul {list-style:none; margin:12px 0; padding:0; border-top:1px solid var(--iv-rule)}
+  & li {border-bottom:1px solid var(--iv-rule)}
+  & li a {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:2px 18px; min-height:44px; padding:12px 0; color:var(--iv-ink); text-decoration:none}
+  & li a strong {font:560 var(--iv-t-h3)/1.2 "Newsreader",var(--iv-serif)}
+  & li a span {grid-column:1; color:var(--iv-ink-2); font-size:var(--iv-t-k)}
+  & li a small {grid-area:1 / 2 / span 2 / auto; align-self:center; font:600 var(--iv-t-m)/1.3 var(--iv-sans); color:var(--iv-ink-2)}
+  & li a:hover strong {text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px}
+  & .iv-note .iv-textlink {display:inline}
+  & :is(.pa-poster,.pa-chord,li a):focus-visible {outline:2.5px solid var(--iv-focus); outline-offset:-3px}
+}
+
+/* The script names the room the page has, because the app scales itself on a big window and media queries can't see that. */
+.iv .iv-along {
+  &:is([data-room=wide],[data-room=desk]) {
+    & .pa-top {grid-area:top}
+    & .pa-stage {grid-area:stage; align-self:start; aspect-ratio:16/9}
+    & .pa-chords {grid-area:chords}
+    & .pa-ctl {grid-area:ctl; align-self:start}
+    & .pa-info {grid-area:info; align-self:start}
+    & .pa-neck {grid-area:neck}
+  }
+  &[data-room=wide] {
+    grid-template:"stage top top" auto "stage chords info" minmax(0,1fr) "stage ctl ctl" auto "neck neck neck" auto / 440px minmax(0,1fr) 340px;
+    & .pa-info {align-self:center}
+  }
+  &[data-room=desk] {grid-template:"stage top" auto "stage chords" auto "stage ctl" 0 "info ctl" 1fr "neck neck" auto / 440px minmax(0,1fr)}
+
+  &:is([data-room=stack],[data-room=side]) {
+    padding-inline:12px;
+    & .pa-title {flex:1}
+    & .pa-stage {position:sticky; top:0; z-index:calc(var(--z-base,1) + 4)}
+    & .pa-chords {grid-template-columns:minmax(0,1fr)}
+    & .pa-row {grid-template-columns:repeat(var(--n),minmax(54px,1fr)); gap:6px}
+    & :is(.pa-part,.pa-title span,.pa-shape,.pa-say,.pa-label,.iv-mk-legend,.pa-top .iv-btn,.pa-top .iv-st-pinbtn) {color:var(--iv-ink)}
+    & .iv-btn[data-k=pa-next] {display:flex; align-items:center; justify-content:center; min-height:56px; gap:10px}
+    & .pa-neck {order:1}
+    & .pa-ctl {order:2}
+    & .pa-info {order:3}
+    & .pa-loop {flex-wrap:wrap}
+    & .pa-bar .iv-mk-legend {margin-left:0}
+    & :is(.pa-name,.pa-shape,.iv-mk-legend) {order:1}
+    & .pa-name {min-width:66px; font-size:var(--iv-t-h3)}
+  }
+  /* no room for charts here; One shape brings them back when the row is short enough to read them */
+  &:is([data-room=stack],[data-room=side]):is(:not([data-view=shape]),.is-many) .pa-chord {
+    padding-bottom:0; grid-template-rows:minmax(0,1fr);
+    & .fw-chart {display:none}
+    & strong {display:grid; place-items:center; align-self:stretch}
+  }
+  &[data-room=stack] .pa-stage {height:max(200px,min(56.25vw,calc(27 * var(--iv-vh,1vh))))}
+  /* a phone on its side: the recording keeps the left, the rest moves beside it */
+  &[data-room=side] {
+    grid-template-columns:minmax(200px,38%) minmax(0,1fr); align-items:start; column-gap:14px;
+    & > * {grid-column:2}
+    & .pa-stage {grid-column:1; grid-row:1 / span 6; height:200px}
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .iv .iv-along .pa-disc {transition:none}
+}

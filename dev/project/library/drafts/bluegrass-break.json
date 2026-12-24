@@ -1,0 +1,234 @@
+{
+  "$draft": "S-M batch 1 · research/bluegrass.md",
+  "id": "v2:bluegrass-break",
+  "subtitle": "G breakdown, AABB · boom-chuck guitar and upright bass, three passes, your break on the second",
+  "seed": 4417,
+  "arc": "flat",
+  "previewSection": 3,
+  "altPreviewSection": 5,
+  "sections": [
+    {
+      "name": "Kick-off",
+      "bars": 2,
+      "energy": 3,
+      "roman": "I I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 1 · A",
+      "bars": 8,
+      "energy": 3,
+      "roman": "I I IV I I I V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 1 · A again",
+      "bars": 8,
+      "energy": 3,
+      "roman": "I I IV I I IV,I V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 1 · B",
+      "bars": 8,
+      "energy": 4,
+      "roman": "IV IV I I II7 II7 V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 1 · B again",
+      "bars": 8,
+      "energy": 4,
+      "roman": "IV IV I I II7 II7 V7 V7",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 2 (your break) · A",
+      "bars": 8,
+      "energy": 2,
+      "roman": "I I IV I I I V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 2 · A again",
+      "bars": 8,
+      "energy": 2,
+      "roman": "I I IV I I IV,I V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 2 · B",
+      "bars": 8,
+      "energy": 2,
+      "roman": "IV IV I I II7 II7 V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 2 · B again",
+      "bars": 6,
+      "energy": 2,
+      "roman": "IV IV I I II7 II7",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Bass walks in",
+      "bars": 2,
+      "energy": 3,
+      "roman": "V7 V7",
+      "mute": {
+        "drums": true,
+        "gtr": true
+      }
+    },
+    {
+      "name": "Pass 3 · A",
+      "bars": 8,
+      "energy": 4,
+      "roman": "I I IV I I I V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 3 · A again",
+      "bars": 8,
+      "energy": 4,
+      "roman": "I I IV I I IV,I V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 3 · B",
+      "bars": 8,
+      "energy": 5,
+      "roman": "IV IV I I II7 II7 V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Pass 3 · B again",
+      "bars": 8,
+      "energy": 5,
+      "roman": "IV IV I I II7 II7 V7 I",
+      "mute": {
+        "drums": true
+      }
+    },
+    {
+      "name": "Tag",
+      "bars": 4,
+      "energy": 4,
+      "roman": "II7 V7 I,V7 I",
+      "mute": {
+        "drums": true
+      },
+      "loopable": false
+    }
+  ],
+  "parts": {
+    "drums": {
+      "on": false,
+      "kit": "vintage",
+      "vol": 0
+    },
+    "bass": {
+      "on": true,
+      "voice": "upright",
+      "vol": 0.74
+    },
+    "gtr": {
+      "on": true,
+      "voice": "acoustic",
+      "part": "strum",
+      "vol": 0.72,
+      "pan": -0.1
+    },
+    "keys": {
+      "on": false,
+      "voice": "piano",
+      "part": "none",
+      "vol": 0
+    },
+    "synth": {
+      "on": false,
+      "voice": "p_air",
+      "part": "none",
+      "vol": 0
+    }
+  },
+  "invitation": {
+    "template": "No drums, so the upright bass is the clock on 1 and 3. Each pass is A A B B. Take your break on the second pass, where the guitar backs off: {c34}, up to {c36}, back to {c38}, and {c40} turns you for home.",
+    "barRefs": [
+      34,
+      36,
+      38,
+      40
+    ]
+  },
+  "mixChain": {
+    "rigId": "spanky_twang_country",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "room",
+    "room": 0.2,
+    "bleed": 0.1,
+    "targetLufs": -18,
+    "truePeakMaxDbTP": -1,
+    "notes": "One-microphone balance: guitar and bass about equal, a small dry room. The strum stands in for the mandolin chop on 2 and 4; nothing imitates a banjo or fiddle."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/bluegrass.md",
+    "heard": false,
+    "assetNote": "Recorded steel acoustic (boom-chuck strum) and upright bass. No drums, banjo, mandolin or fiddle.",
+    "exceptions": {
+      "rest": "A bluegrass rhythm section never stops under a break; the breath is the quieter second pass and the two bars of bass alone."
+    },
+    "traits": [
+      {
+        "claim": "AABB form, 8-bar parts, 32 bars a pass; one pass per break; a tag to end, never a fade",
+        "source": "published",
+        "ref": "Peghead Nation, Blue Grass Stomp; Idaho Bluegrass Association; Wikipedia, Shave and a Haircut"
+      },
+      {
+        "claim": "two-feel: upright root and fifth on 1 and 3, guitar boom-chuck with the strum on 2 and 4 covering the backbeat a mandolin chop would play",
+        "source": "published",
+        "ref": "ArtistWorks (Bryan Sutton), boom-chuck; ArtistWorks, beginner bass tips; Wikipedia, Chop chord"
+      },
+      {
+        "claim": "II7 (A7) as V of V in the B part, turnarounds V–I in bars 7–8",
+        "source": "published",
+        "ref": "Wikipedia, Bluegrass music; research/bluegrass.md §6"
+      },
+      {
+        "claim": "the rhythm backs off under a break and digs in on the last pass, with no fills over the soloist",
+        "source": "published",
+        "ref": "Kansas Prairie Pickers Association, jamming pointers"
+      },
+      {
+        "claim": "a guitar-and-bass rhythm section behind a lead guitar has precedent on banjo-free records such as Tony Rice’s Manzanita",
+        "source": "published",
+        "ref": "Wikipedia, Manzanita (Tony Rice album); NPR (2020)"
+      }
+    ]
+  }
+}

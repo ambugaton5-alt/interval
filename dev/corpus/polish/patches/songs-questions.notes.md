@@ -1,0 +1,55 @@
+# songs-questions: polish notes
+
+Patch: `dev/corpus/polish/patches/songs-questions.json`. Dry run: 80 ok, 0 refused, 0 with a dropped number to read. 80 edits in 17 readings.
+
+Slice: the six "Learning songs" how-tos, three Behind the Song studies, ML10, MINI16 and the 23 question pages. Read in the order given. No string was refused as a duplicate. One string could not be patched for a different reason (BTS-MIAB block 18, below).
+
+## Per reading
+
+- **HLS-TAB** (7 strings, +12%): the opening now points at the odd thing (written music that leaves out *when*); a guess before the first table (one fret number on two lines: same note or not?) that block 7 answers; reasons for reading left to right, for following with a finger and for listening first; the one smile is at TAB's spacing.
+- **HLS-READING** (5, +5%): "we" and "our" out; reason for pointing at the staff; the octave-higher fact is flagged as the odd thing and no longer says "You'll never notice"; a ten-second question before D is found; a reason for short attempts.
+- **HLS-LISTEN** (4, +6%): "We'll use" out, and the tune's repeats are set up as the smile and the thread to section 3; the first four notes are now a question; "You'll be within a few frets in seconds" (a promise) replaced; reason for waiting until tomorrow.
+- **HLS-CHORDS** (5, +8%): "We'll use" out; the chords are counted per bar before **harmonic rhythm** is named; a thing to listen for under the figure; reason for one strum per change; a question at the end of block 18 that block 19 answers.
+- **HLS-PRACTICE** (4, +8%): "We'll use" out; a thing to listen for in **One verse**; the lopsided fact said out loud (the trouble is in the bars with the fewest notes); reason for the run-up into the join.
+- **HLS-RIFF** (4, +6%): opening is less of a definition; a question after the two rhythms, with what actually moved; reason for tapping the rhythm first; a question before the chord-context answer.
+- **BTS-EVERLONG** (8, +10%): every em dash in editable text removed; "fretboard" to "the neck"; "6th string" to "string 6"; the stationary fingers are named as the odd part; a guess before the one-note comparison; a thing to listen for in the pulse lab; the billboard question about the chorus became a real one with its answer; the close gives a listening task. No new claim about the song, the band or the recording. Typo fixed: "sixteen-note pulse" to "sixteenth-note pulse" (block 26), which matches the rest of the study.
+- **BTS-MIAB** (9, +13%): em dashes out; "declaring" (a chord speaking) out; a guess before the route lab, with the reason the G–B crossing is shorter; a question the verse checkpoint answers; a question before the four-roots table; the exclamation mark on a plain fact removed; "the ear has been waiting for" replaced; "save to the Stand" became "pin". One line of Tess as a fan, built only on what the text states (the verse has no thirds, the chorus supplies them).
+- **BTS-CREEP** (21, +4%): all em dashes in editable text removed, all "we / our / us" removed, "Chord Book" to "Chord book" in prose; the first Play now has a question (two of four chords are outside the key: which?); "snaps discretely" became canon verbs (stay put, sink); **arpeggio** is named after the player has played one; a prediction before the power-chord experiment; one of the two exclamation marks removed (block 52), the one at block 77 kept as the reading's single moment; a dry line at theory's naming habits opens chapter 7.
+- **ML10** (3, +3%): two claims about what the player hears turned into a question and "most ears"; a guess before the one-note change. Already in voice otherwise.
+- **MINI16** (2, +2%): a thing to notice in the last bar of each variant, which the ending section then answers; "the top two strings" became "the two thinnest strings" (canon naming). Already in voice otherwise.
+- **Question pages** (9 strings in 6 of 23 pages, none grew more than 2%): these were already written to the canon: answer first, reason, odd thing, a smile where one fits. I changed only wishes and speech given to notes and chords ("makes the chord want to move", "The third says", "tells the ear nothing", "aren't saying anything", "the music asks for") and one "fretboard". Changed: E01.registered-third.1 (1), E03.seventh.1 (1), E29.target.1 (1), E03.shell.1 (3), E12.scale-sound.1 (1), LX-PENTA.boxes.1 (1). The other 17 are untouched.
+
+## Could not fix under the limits
+
+- **BTS-MIAB, block 18.** `apply.mjs` refuses it: "old string is in no layer file as written". In `dev/content/layers/conv04.json` the string is stored as a `p` whose html starts `<em>Check:</em> `, and the build turns it into a `check`. It still says "Why didn't we have to adjust". Replacement I would make: "None. Every note of all four `1–5–9` shapes comes from the seven notes of `C♯ natural minor` (and its relative major, `E major`). So why did no finger have to adjust between the minor chords (`C♯m`, `F♯m`) and the major chords (`A`, `B`)?" The "None." answers the question my edit adds at the end of block 16; the existing text also answers it, so block 16 is safe as patched. BTS-EVERLONG block 12 is probably stored the same way; I did not need to change it.
+- **Locked text with em dashes and old names, all three BTS studies.** Video titles ("Foo Fighters — Everlong"), table cells in BTS-MIAB block 5 ("— names the chord") and block 17 (which also has an exclamation mark), the summaries of BTS-EVERLONG and BTS-MIAB, lab and tool titles in BTS-CREEP ("Chord Book" in the title of block 40). These need a pass by whoever can edit locked blocks.
+- **None of the six HLS how-tos has a close.** Each ends on its "Try it elsewhere" check. A one-line close cannot be added through a patch. What I would add: HLS-TAB "Next, the staff above the TAB, which is where the rhythm has been hiding"; HLS-LISTEN to HLS-CHORDS "Next, the same round with its two chords under it."
+- **HLS-CHORDS, block 1.** It introduces *Frère Jacques* as if new, straight after HLS-LISTEN used it for a whole reading. In path order it could say "the round you found by ear last time". Not changed, as the brief says to report threads.
+- **HLS-TAB, block 21.** "In TAB the six numbers sit in one vertical column", but the table above it has five numbers and a blank for the low E, and the next sentence says so. Suggest "the numbers sit in one vertical column". A count, so not changed.
+- **HLS-TAB, blocks 0 to 9.** Nothing sounds until the figure at block 10; see Tools.
+- **HLS-READING** is 732 words, above the 650 ceiling, and is now about 767. Section 5 ("How to practice reading") could be its own short how-to.
+- **BTS-EVERLONG, block 4.** "one finger can bar low fifths" uses "bar" where blocks 12 and 22 and the checkpoint use "barre". Pick one.
+- **BTS-EVERLONG, blocks 18 and 22; BTS-MIAB, block 21.** Claims about the songs I left exactly as they stood and did not add to: that Dave Grohl "approached the rhythm guitar like a drum kit", the chorus power chords `B5 → G5 → D5 → A5`, and the chorus chords `A – D – E` and `F♯m – D / C♯m`. None is sourced in the text.
+- **BTS-CREEP, block 31 and block 77.** Both are a `p` with a `<ul>` inside it. They work, but are long single strings; block 77 is 130 words in one paragraph and would read better as a paragraph and a list block.
+- **BTS-CREEP, block 68.** "names that vibrant direct relationship" is the one phrase left that reads as filler. I left it because the sentence around it carries two terms and three chord facts.
+- **ML10, block 11.** "the most important single semitone in Western music" is a large claim. It is Tess's opinion and arguably true (major against minor), so I left it.
+- **LX-PENTA.boxes.1, block 0.** "A great many famous ones never leave that much neck" is an unsourced claim about solos. Left.
+- **E12.scale-sound.1, list in block 4.** "One held note says more than eight quick ones" keeps a note "saying". The whole page runs on the phrase-as-speech picture ("Say it twice"), so I left it.
+- **The six HLS readings are `kind: song`** in the dump, though they are how-tos. If kind drives anything in the app (the Behind the Song shelf, the legal notice), check it.
+
+## Tools
+
+- HLS-TAB · after block 5 · move figure hls-ode to after block 5 · bars 1 and 2 are read and played at blocks 6 and 7, and the first sound is at block 10, after two tables.
+- HLS-CHORDS · after block 25 · a `play` card with the same bars in two keys, in words: the Frère Jacques bars of block 14 with `keys=C,D`, so the capo sentence ("sounds D and A7") can be heard · I do not know whether `keys=` can be combined with the bars as written in block 14, so this is a description, not a line.
+- BTS-EVERLONG · after block 13 · a fourth state in the existing lab `everlong-reduction` (A in the bass under the same A3 + C♯4), described in words · the check at blocks 12 and 13 asks what chord those four strings spell and nothing on the page plays the answer.
+- BTS-MIAB · after block 13 · move checkpoint miab-cp-verse (block 12) to after block 13 · block 11 says "Compare" and the lab that does the comparing is one block further down, behind a checkpoint that sends the ear to the recording first.
+- ML10 · after block 7 · move lab ml10-dia-vs-chrom (block 3) to after block 7 · it sits between the first instruction and the figure, before transposition has been played or named, and no sentence introduces it.
+- E07.sharps.1 · after block 2 · the circle tool (`[[tool circle ...]]`), set on C with the sharp keys in view; I do not know its parameters · the page explains a pattern the Circle of fifths draws and has nothing to touch.
+- E28.pressure.1 · after block 3 · Grip check on one chord, as B03 has it: `[[tool chords chords=Em practice=1]]` · the four steps are a listening test for a buzz, and the page has nothing to play or check against.
+- LX-CAGED.use.1 · after block 2 · the Fretboard's CAGED lens as N05 uses it (a `lens` block; I do not know its exact fields) · the page says "five places for every chord" and shows none of them.
+- E03.seventh.1 · block 8 · name **Chord Ear** in bold in place of the link `#/practice/hear-chords?only=maj7,dom7,m7` · the card for that exercise is the next block, so the link sends the reader away from the tool that is already on the page. A patch cannot drop a link.
+- E08.two-five-one.1 · block 8 · the same: "Name the changes" links to `#/practice/hear-chords?level=5` and the card at block 9 is that exercise.
+- E12.scale-sound.1 · block 7 · the same: "Call & Answer" links to `#/practice/call-answer` and the card at block 8 is that exercise.
+- LX-PENTA.boxes.1 · block 6 · the same: "Scale Shapes" links to `#/practice/shapes?level=2&from=library` and the card at block 7 is that exercise.
+- E04.sixteenths.1 · after block 9 · `[[tool practice ex=hear-rhythm level=3]]`, and name **Strumming** and **Rhythm Dictation** in bold at block 8 in place of the two practice links · the Strumming card is already at block 9, and Rhythm Dictation is reached only by a link.
+- E30.strings.1 · none · it only explains, and the rule says a reading that only explains gets no tool.

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181817">
+<title>Copper Line · Heavy · Interval Sessions 06</title>
+<style>
+:root{color-scheme:dark;--metal:#262523;--deep:#161615;--ink:#fff6e7;--muted:#c7beb3;--rule:#4a4741;--hot:#ffac75;--wood:#ffca94;--mono:Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#111110;color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;--pad:clamp(14px,4vw,32px);background:linear-gradient(112deg,#2b2926,#20201e 58%,#252523)}
+h1,h2,p{margin:0}
+header{position:relative;isolation:isolate;overflow:hidden;padding:17px var(--pad);background:radial-gradient(ellipse at 73% 101%,#7e3822,transparent 64%),linear-gradient(111deg,#201717 12%,#38251f 50%,#1c2531);border-bottom:1px solid #8e573a}
+#wires{position:absolute;right:0;top:0;height:100%;width:67%;z-index:-1;mask-image:linear-gradient(to right,transparent 10%,#000 53%)}
+.brand,.row,.controls,.slider,.track{display:flex;align-items:center;gap:8px}
+.row{justify-content:space-between}
+.brand{font:700 21px/1 Georgia,serif;letter-spacing:-.05em}
+.brand svg{color:var(--hot)}
+.brand span,.label,summary{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase}
+.brand span{letter-spacing:.2em;margin-left:6px;color:var(--wood);border-left:1px solid #926647;padding-left:12px}
+h1{font:italic 500 clamp(32px,10vw,74px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.057em;margin:12px 0 6px;text-shadow:0 2px 14px #1b110b}
+h1 span{color:var(--wood)}
+header p{font:600 12px/1.45 system-ui;color:#f0d6bc;word-spacing:.13em}
+.desk{padding:16px var(--pad) 4px;display:grid;grid-template-areas:"transport" "score" "song" "mix";grid-template-columns:minmax(0,1fr);row-gap:14px}
+section{min-width:0}
+button,input,summary{cursor:pointer;touch-action:manipulation;color:inherit}
+button{appearance:auto;min-height:44px;padding:0 9px;border:1px solid #5c5953;border-radius:5px;font:600 14px/1.25 system-ui,sans-serif;background:linear-gradient(#363531,#2a2927);box-shadow:inset 0 1px #ffffff0b,0 2px 2px #0003}
+button[aria-pressed=true],button[aria-current=true]{background:#483125;border-color:#d38c5f;color:var(--wood);box-shadow:inset 0 2px 3px #190e0955}
+button:disabled{opacity:.6;cursor:default}
+button:enabled:active{transform:translateY(1px)}
+button:enabled:hover{border-color:#e8b187}
+:focus-visible{outline:3px solid var(--wood);outline-offset:2px;z-index:2}
+.transport{grid-area:transport}
+#play{display:flex;align-items:center;justify-content:center;gap:10px;flex:1;min-height:48px;font-size:16px;border:1px solid #ffcc9a;background:linear-gradient(#ffd3a6,#faab72);color:#271a11}
+#play:before{content:"";border-left:11px solid;border-block:7px solid transparent}
+#play.running:before{border:0;width:12px;height:12px;background:currentColor;border-radius:2px}
+#click{width:94px}
+#repeat{min-width:82px}
+.slider,.track{min-height:46px;font-size:14px;font-weight:600}
+input{min-width:0;width:0;flex:1;appearance:none;height:44px;margin:0;background:transparent;accent-color:var(--hot)}
+input::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:linear-gradient(to right,#ec9f6e var(--fill),#595751 var(--fill));box-shadow:0 -1px #0b0b0b}
+input::-webkit-slider-thumb{appearance:none;width:19px;height:19px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle at 41% 27%,#fff1d7,#eab380 62%,#c6814c);border:1px solid #ffe0bf;box-shadow:0 1px 4px #000b,0 0 0 3px #211f1e}
+output{font:14px var(--mono);min-width:40px;text-align:right;color:var(--wood)}
+#tempo{min-width:64px}
+.status,.legend,#monitor{font-size:12px;color:var(--muted)}
+.status{min-height:18px}
+#pending{color:var(--wood)}
+#pending:not(:empty)+span{display:none}
+.score{grid-area:score;position:relative;background:linear-gradient(145deg,#171715,#0f100f);border-radius:7px;padding:13px 15px;box-shadow:inset 0 3px 10px #050505c4,0 1px 0 #ffffff18;outline:1px solid #0f0f0f}
+#position{font:13px var(--mono);color:var(--muted)}
+.label{color:var(--wood)}
+.harmony{align-items:baseline;gap:16px;margin:3px 0}
+#chord,#next{font:400 clamp(26px,6vw,38px)/1.1 Georgia,serif;letter-spacing:-.03em}
+#peek{color:var(--muted);font-size:12px;text-align:right}
+#next{font-size:clamp(17px,3vw,23px);margin-left:4px}
+#tab{position:relative;margin:32px 5px 0 23px;height:126px;font:13px var(--mono)}
+.string,.beat,#cursor,.note,.tech,#rest{position:absolute}
+.string{right:0;left:0;height:1px;background:#777169}
+.string.low{height:2px}
+.string small{position:absolute;right:calc(100% + 11px);top:0;transform:translateY(-50%);font-size:13px;color:var(--muted)}
+.beat,#cursor{top:-4px;bottom:11px;border-left:1px dashed #504c46}
+.beat span{position:absolute;top:-21px;transform:translateX(-50%);font-size:13px;color:#b1a99c}
+.beat.on span{color:var(--hot);font-weight:bold}
+#cursor{border-left:2px solid var(--hot);box-shadow:0 0 9px #ef9246b0}
+.note{transform:translate(-50%,-50%);border-radius:3px;min-width:15px;padding:0 1px;background:#151513;text-align:center;font:bold 15px/18px var(--mono)}
+.note.on,.tech.on{color:#13110f;background:var(--wood)}
+.tech{bottom:-7px;transform:translateX(-50%);font:700 11px/1.3 var(--mono);color:var(--hot);border-radius:2px}
+.pick{bottom:-23px;font-size:14px;line-height:16px}
+.gap{position:absolute;top:-4px;height:91%;border-inline:1px solid #e984506e;background:repeating-linear-gradient(120deg,#fa97651f 0 2px,transparent 2px 6px)}
+#rest{left:50%;top:43%;transform:translate(-50%,-50%);background:#121211;color:var(--muted);padding:8px 12px;white-space:nowrap}
+.legend{display:flex;justify-content:space-between;gap:3px 10px;flex-wrap:wrap;margin-top:34px;padding-top:9px;border-top:1px solid #393732}
+.legend b{color:var(--hot);font:700 12px var(--mono)}
+.song{grid-area:song}
+#chart{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cell{position:relative;overflow:hidden;overflow-wrap:anywhere;padding:4px;font-weight:500;font-size:13px;background:#232320;box-shadow:none}
+.cell span{font:12px var(--mono);color:var(--muted);margin-right:6px}
+.cell.here:after{content:"";display:block;position:absolute;bottom:0;left:0;width:var(--played);height:3px;background:var(--hot)}
+.mix{grid-area:mix;border-top:1px solid var(--rule);padding-top:12px}
+.mix h2{margin-right:auto}
+#mono{display:flex;align-items:center;gap:8px;min-width:87px}
+#mono:before{content:"";height:11px;width:11px;border:1px solid currentColor;border-radius:50%;box-shadow:4px 0 0 -1px #333,5px 0 currentColor;margin-right:4px}
+#mono[aria-pressed=true]:before{box-shadow:none;background:currentColor;transform:translateX(2px)}
+.track label small{display:block;color:var(--muted);font:12px/1.3 var(--mono)}
+.track:first-child label small{color:var(--wood)}
+.track:nth-child(2) label small{color:#adcbe6}
+.track:nth-child(2) input::-webkit-slider-runnable-track{background:linear-gradient(to right,#90b5d5 var(--fill),#595751 var(--fill))}
+.track:nth-child(2) input::-webkit-slider-thumb{background:radial-gradient(circle at 41% 27%,#edf7ff,#9abfdc 62%,#759bb9);border-color:#e4f3ff}
+.track>label,.mix .slider span{min-width:51px}
+.track button{font-size:12px;width:46px;padding:0}
+.track.quiet input{opacity:.48}
+.track{margin-top:6px}
+.mix .slider{margin-top:10px;padding-top:5px;border-top:1px solid var(--rule)}
+footer{padding:5px var(--pad) 12px}
+details{border-top:1px solid var(--rule);font-size:13px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+summary{padding:16px 0;color:var(--ink)}
+details p{margin-bottom:9px}
+@media(max-width:759px){
+  #wires{mask-image:linear-gradient(to right,transparent 18%,#0003 68%,#000 94%)}
+}
+@media(max-width:759px) and (min-height:600px){
+  .transport{position:sticky;top:0;z-index:3;margin:-10px calc(-1 * var(--pad));padding:10px var(--pad);background:#252422}
+}
+@media(max-width:370px){
+  .track,.controls{gap:5px}
+  .score{padding:12px}
+  .legend{font-size:11px;gap:4px}
+  .cell{font-size:12px}
+  .cell span{margin-right:4px}
+  .note{font-size:13px;min-width:12px}
+  .tech{font-size:10px}
+  .pick{font-size:13px}
+}
+@media(min-width:720px){
+  #chart{grid-template-columns:repeat(9,minmax(0,1fr))}
+  .cell span{display:block;margin:0 0 3px}
+}
+@media(min-width:760px){
+  main{margin:clamp(14px,3.4vh,48px) auto;border:1px solid #504b43;border-radius:9px;box-shadow:0 12px 38px #0008;max-width:min(1060px,96vw)}
+  header{padding-block:22px 23px;border-radius:8px 8px 0 0}
+  #wires{mask-image:linear-gradient(to right,transparent 14%,#0003 35%,#000 58%)}
+  h1{font-size:clamp(48px,6.5vw,72px);margin:10px 0 8px}
+  header p{font-size:14px}
+  .desk{padding-top:24px;column-gap:var(--pad);row-gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(308px,1fr);grid-template-areas:"transport mix" "score mix" "song song";align-items:start}
+  .score{padding:17px 23px}
+  #tab{height:145px;margin-top:39px}
+  .note{font-size:17px;line-height:21px;min-width:19px}
+  .cell{font-size:14px;padding:7px 3px}
+  .mix{border-top:none;padding:0;align-self:stretch;display:flex;flex-direction:column}
+  .mix .row{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+  #tracks{display:grid;flex:1}
+  .track{min-height:48px}
+  .track button{font-size:13px;width:49px}
+  .mix .slider{padding-top:14px}
+  footer{padding-top:18px}
+}
+@media(min-width:760px) and (max-height:850px){
+  main{margin:10px auto}
+  header{padding-block:14px}
+  h1{font-size:52px;margin-block:6px 4px}
+  .desk{padding-top:16px;row-gap:12px}
+  .score{padding-block:12px}
+  #tab{height:130px;margin-top:30px}
+  .track{min-height:46px}
+  .cell{font-size:13px;padding-block:5px}
+  footer{padding-top:8px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg id="wires" viewBox="0 0 650 220" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
+    <defs>
+      <linearGradient id="copper" x1="0" y1="0" x2="1" y2=".3">
+        <stop stop-color="#a35934"/><stop offset=".28" stop-color="#ffd6a3"/><stop offset=".55" stop-color="#bf6234"/>
+        <stop offset=".74" stop-color="#ffcd9e"/><stop offset="1" stop-color="#af5227"/>
+      </linearGradient>
+      <linearGradient id="steel" x1="0" y1="0" x2=".85" y2=".6">
+        <stop stop-color="#b4d4ee"/><stop offset=".42" stop-color="#6b849d"/><stop offset=".7" stop-color="#d7e6f0"/><stop offset="1" stop-color="#729ab7"/>
+      </linearGradient>
+    </defs>
+    <g id="steelCoil" fill="none" stroke="url(#steel)" stroke-width="1.65"></g>
+    <g id="coil" fill="none" stroke="url(#copper)" stroke-width="1.75"></g>
+  </svg>
+  <div class="brand"><svg width="21" height="23" viewBox="0 0 23 25" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 9v8m6-13v17m6-20v23m6-18v13"/></svg>Interval <span>Sessions 06</span></div>
+  <h1>Copper Line <span>· Heavy</span></h1>
+  <p>Two guitars &nbsp; · &nbsp; E minor &nbsp; · &nbsp; 4/4</p>
+</header>
+<div class="desk">
+  <section class="transport" aria-label="Playback">
+    <div class="controls">
+      <button id="play" disabled>Play</button>
+      <button id="repeat" aria-pressed="false">Repeat</button>
+      <button id="click" aria-pressed="false">Click off</button>
+    </div>
+    <label class="slider" for="bpm">Tempo <input id="bpm" type="range" min="76" max="124" value="100"><output id="tempo" for="bpm"></output></label>
+    <div class="status"><span id="pending" role="status"></span><span id="hint">Choose a starting bar below.</span></div>
+  </section>
+  <section class="score" aria-label="Guitar tab">
+    <div class="row"><h2 class="label">Guitar tab</h2><span id="position"></span></div>
+    <div class="row harmony"><div id="chord"></div><div id="peek">Next <span id="next"></span></div></div>
+    <div id="tab" role="img">
+      <div id="cursor" hidden></div>
+      <div id="notes"></div>
+      <span id="rest" hidden></span>
+    </div>
+    <div class="legend"><span><b>PM</b> Palm mute</span><span><b>↓ ↑</b> Pick direction</span><span><b>///</b> Rest</span></div>
+  </section>
+  <section class="song" aria-label="Bar selection">
+    <div id="chart" role="group" aria-label="Jump to a bar"></div>
+  </section>
+  <section class="mix">
+    <div class="row">
+      <h2 class="label">Mix</h2>
+      <span id="monitor" role="status">Stereo</span>
+      <button id="mono" aria-pressed="false" aria-label="Fold the mix to mono">Mono</button>
+    </div>
+    <div id="tracks"></div>
+    <label class="slider" for="volume"><span>Level</span><input type="range" id="volume" value="78"><output for="volume"></output></label>
+  </section>
+</div>
+<footer>
+  <details>
+    <summary>Playing notes &amp; credits</summary>
+    <p>Solo the Ibanez on the left, then add the SG on the right. Switch on Mono to hear how the two guitars fit together in the centre. Turn off both Solos to bring back the rhythm section.</p>
+    <p>Read the tab from left to right. The thin E is at the top. Zero means an open string. For PM, rest the edge of your picking hand on the strings near the bridge. In bar 7, alternate downstrokes and upstrokes from beat three.</p>
+    <p>Choose a bar to start there. While playing, jumps and tempo changes take effect at the next bar. Bar 9 lets the final chord from bar 8 ring out. Repeat takes you back to bar 1.</p>
+    CREDITS_HTML
+  </details>
+</footer>
+</main>
+<script type="application/json" id="data">BANK_JSON</script>
+<script>
+BAND_CODE
+</script>
+</body>
+</html>

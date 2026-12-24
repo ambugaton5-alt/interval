@@ -1,0 +1,27 @@
+import numpy as np,sys,subprocess
+def read(name):
+    a=subprocess.check_output(['dev/sound-lab/out/relay/ffmpeg.exe','-v','error','-i','dev/sound-lab/out/'+name,'-af','pan=mono|c0=c0','-ar','48000','-f','f32le','-'])
+    return np.frombuffer(a,dtype='<f')
+def db(x):return round(20*np.log10(x+1e-10))
+def stat(name,x,s=0):
+    x=x[int(s*48000):]
+    first=np.argmax(abs(x)>.055*max(abs(x[:6000])))
+    x=x[first:first+12000]
+    print(name,first,'pk',db(max(abs(x))),'early rms',db(np.mean(x[:2880]**2)**.5))
+    for a,b in [(0,18),(18,60),(65,114)]:
+        y=x[a*48:b*48]
+        v=abs(np.fft.rfft(y*np.hanning(len(y)),8192))*2.31/(8192*len(y))**.5
+        f=np.fft.rfftfreq(8192,1/48000)
+        bands=[20,115,205,360,720,1250,2250,3800,6000,9600]
+        peaks=[db(np.linalg.norm(v[(f>=lo)&(f<hi)])) for lo,hi in zip(bands,bands[1:])]
+        pk=np.where((v[1:-1]>v[2:])&(v[1:-1]>=v[:-2]))[0]+1
+        print(a,peaks,[int(f[i]) for i in sorted(pk,key=lambda i:-v[i])[:5]])
+for t in sys.argv[1:]:
+    if '/' in t:
+        x=read(t)
+        stat(t,x,np.argmax(abs(x)>.04*max(abs(x)))/48000)
+    else:
+        for s in ['djent','thrash']:
+            x=read('score-band/'+s+'-'+t+'-di.wav')*8
+            stat(s+'-pm '+t,x,.376 if s=='djent' else .341)
+            stat(s+'-open '+t,x,.751 if s=='djent' else 0)
