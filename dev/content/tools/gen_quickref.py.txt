@@ -1,0 +1,189 @@
+"""Generate the two quick-reference pages (E32 formulas, E33 keys) so every spelling is computed, not typed.
+Run: python3 -I gen_quickref.py.txt [dir]   then build E32 and E33 as usual. With no dir the two pages go into
+readings.md (content pack v1); with a dir (an unpacked src/) they are written there as E32.md and E33.md.
+     python3 -I gen_quickref.py.txt --check   exits 1 if E32 or E33 in readings.md differ from what this writes.
+Edit the pages here, not in readings.md: a hand edit there is lost the next time this runs (--check finds it first).
+The @tools lines were hand edits to the pages (practice v3, 1 Dec 2026) and now live here."""
+import sys, os
+CHECK = sys.argv[1:2] == ['--check']
+OUT = sys.argv[1] if len(sys.argv) > 1 and not CHECK else None
+def put(rid, text):
+    if OUT: open(os.path.join(OUT, rid + '.md'), 'w').write(text); return
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from build import save_reading, readings
+    if CHECK:
+        same = readings().get(rid) == text
+        print(rid, 'matches readings.md' if same else 'DIFFERS from readings.md (a hand edit, or a change here not yet written)')
+        if not same: put.bad = True
+        return
+    save_reading(rid, text)
+LET = 'CDEFGAB'; NAT = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}; MAJ = [0, 2, 4, 5, 7, 9, 11]
+def pc(n): return (NAT[n[0]] + n.count('♯') - n.count('♭')) % 12
+def spell(tonic, formula):
+    out = []
+    for d in formula.split():
+        acc = d.count('♯') - d.count('♭'); n = int(d.strip('♯♭'))
+        letter = LET[(LET.index(tonic[0]) + n - 1) % 7]
+        want = (pc(tonic) + MAJ[(n - 1) % 7] + acc) % 12
+        k = (want - NAT[letter] + 6) % 12 - 6
+        out.append(letter + ('♯' * k if k > 0 else '♭' * -k))
+    return out
+def row(*c): return '| ' + ' | '.join(c) + ' |'
+def table(head, rows, cap):
+    return '\n'.join([row(*head), '|' + '---|' * len(head)] + [row(*r) for r in rows] + ['caption: ' + cap])
+
+# ---------------------------------------------------------------- E32
+IV = [('0', 'unison', 'P1'), ('1', 'minor second', 'm2'), ('2', 'major second', 'M2'), ('3', 'minor third', 'm3'), ('4', 'major third', 'M3'),
+      ('5', 'perfect fourth', 'P4'), ('6', 'tritone', 'A4 or d5'), ('7', 'perfect fifth', 'P5'), ('8', 'minor sixth', 'm6'), ('9', 'major sixth', 'M6'),
+      ('10', 'minor seventh', 'm7'), ('11', 'major seventh', 'M7'), ('12', 'octave', 'P8')]
+IVF = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7', '8']
+iv_rows = []
+for (fr, name, short), f in zip(IV, IVF):
+    note = spell('C', f)[0] + (' or G♭' if f == '♯4' else '')
+    iv_rows.append((fr, name, short, f.replace('♯4', '♯4 or ♭5'), note))
+SC = [('Major', '1 2 3 4 5 6 7'), ('Natural minor', '1 2 ♭3 4 5 ♭6 ♭7'), ('Harmonic minor', '1 2 ♭3 4 5 ♭6 7'), ('Melodic minor, rising', '1 2 ♭3 4 5 6 7'),
+      ('Major pentatonic', '1 2 3 5 6'), ('Minor pentatonic', '1 ♭3 4 5 ♭7'), ('Blues', '1 ♭3 4 ♭5 5 ♭7')]
+MO = [('Lydian', '1 2 3 ♯4 5 6 7', 'major with a raised 4th'), ('Ionian', '1 2 3 4 5 6 7', 'the major scale'), ('Mixolydian', '1 2 3 4 5 6 ♭7', 'major with a lowered 7th'),
+      ('Dorian', '1 2 ♭3 4 5 6 ♭7', 'minor with a raised 6th'), ('Aeolian', '1 2 ♭3 4 5 ♭6 ♭7', 'the natural minor scale'), ('Phrygian', '1 ♭2 ♭3 4 5 ♭6 ♭7', 'minor with a lowered 2nd'),
+      ('Locrian', '1 ♭2 ♭3 4 ♭5 ♭6 ♭7', 'minor with a lowered 2nd and 5th')]
+CH = [('C', 'C', 'major', '1 3 5'), ('Cm', 'Cm', 'minor', '1 ♭3 5'), ('Cdim', 'Cdim', 'diminished', '1 ♭3 ♭5'), ('Caug', 'Caug', 'augmented', '1 3 ♯5'),
+      ('C5', 'C5', 'power chord', '1 5'), ('Csus2', 'Csus2', 'suspended second', '1 2 5'), ('Csus4', 'Csus4', 'suspended fourth', '1 4 5'),
+      ('C6', 'C6', 'sixth', '1 3 5 6'), ('Cm6', 'Cm6', 'minor sixth', '1 ♭3 5 6'), ('Cadd9', 'Cadd9', 'added ninth', '1 3 5 9'),
+      ('C7', 'C7', 'dominant seventh', '1 3 5 ♭7'), ('Cmaj7', 'Cmaj7', 'major seventh', '1 3 5 7'), ('Cm7', 'Cm7', 'minor seventh', '1 ♭3 5 ♭7'),
+      ('Cm7♭5', 'Cm7b5', 'half-diminished', '1 ♭3 ♭5 ♭7'), ('Cdim7', 'Cdim7', 'diminished seventh', '1 ♭3 ♭5 ♭♭7'),
+      ('C9', 'C9', 'dominant ninth', '1 3 5 ♭7 9'), ('Cmaj9', 'Cmaj9', 'major ninth', '1 3 5 7 9'), ('Cm9', 'Cm9', 'minor ninth', '1 ♭3 5 ♭7 9')]
+e32 = f'''@title Formulas at a glance
+@slug formulas-at-a-glance
+@kind reference
+@topic Theory
+@instrument guitar
+@summary Every interval, scale and chord in the Library as a formula, with the notes spelled out. A page for looking things up.
+@kicker Theory · 4 min read
+@minutes 4
+@related E01, E02, E03, E33, LX-MODES, E08
+@keywords formula, interval chart, scale formula, chord formula, cheat sheet, quick reference, semitones, modes, seventh chords, diatonic chords
+@objective Look up the formula for any common interval, scale or chord and spell it from a root.
+@tools [{{"label": "Open Keys", "href": "#/fretboard/keys", "icon": "fretboard"}}, {{"label": "Practice: hear an interval", "href": "#/practice/hear-interval", "icon": "practice"}}]
+---
+Every formula on this page counts from a root and compares with the major scale. A plain number is that note of the root's major scale. A ♭ lowers it by one fret and a ♯ raises it by one.
+
+So "1 ♭3 5" on C means C, then the third note of C major lowered a fret, then the fifth note: C, E♭, G.
+
+## Intervals {{#intervals}}
+
+{table(['Frets', 'Interval', 'Short', 'Number', 'From C'], iv_rows, 'One fret on one string is one semitone.')}
+
+[Intervals](#/library/E01) explains the names, and [Hear an interval](#/practice/hear-interval) trains the ear on them.
+
+## Scales {{#scales}}
+
+{table(['Scale', 'Formula', 'From A'], [(n, f, ' '.join(spell('A', f))) for n, f in SC], 'Seven scales, all built on A so the differences show.')}
+
+[Scales and keys](#/library/E02) has the reasons behind these, [Minor keys in practice](#/library/E31) and [The blues](#/library/E27) put three of them to work, and the [Keys tab of the Fretboard](#/fretboard/keys) draws any of them on the neck.
+
+## Modes {{#modes}}
+
+Brightest at the top, darkest at the bottom. Each row differs from its neighbour by one note.
+
+{table(['Mode', 'Formula', 'From A', 'In a phrase'], [(n, f, ' '.join(spell('A', f)), d) for n, f, d in MO], 'The seven modes on one root.')}
+
+[Modes are a colour, not a starting fret](#/library/LX-MODES) is the place to hear them.
+
+## Chords {{#chords}}
+
+{table(['Symbol', 'Name', 'Formula', 'On C'], [(f'[{sym}](#/library/chords/{href})', n, f, ' '.join(spell('C', f))) for sym, href, n, f in CH], 'Each symbol opens that chord in the Chord book.')}
+
+A 9 is the 2 an octave higher, an 11 is the 4, and a 13 is the 6. The B♭♭ in Cdim7 sounds the same as A. It is written that way because a seventh chord's top note has to be some kind of B. Notation can be stubborn about its paperwork.
+
+[Chords and chord symbols](#/library/E03) explains how to read a symbol, and [Build a triad](#/practice/build?level=1&target=triad) drills the first four rows.
+
+## Chords in a key {{#chords-in-a-key}}
+
+{table(['Key type', '1', '2', '3', '4', '5', '6', '7'], [('Major, triads', 'I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'), ('Major, sevenths', 'Imaj7', 'ii7', 'iii7', 'IVmaj7', 'V7', 'vi7', 'viiø7'), ('Natural minor, triads', 'i', 'ii°', '♭III', 'iv', 'v', '♭VI', '♭VII')], 'Upper case is major, lower case is minor, ° is diminished and ø is half-diminished.')}
+
+Minor keys usually borrow a major V. [Every key at a glance](#/library/E33) spells all of these out in twelve keys, and [Chord progressions and harmonic function](#/library/E08) says what each chord does.
+
+## On the fretboard {{#on-the-fretboard}}
+
+| Move | You get |
+|---|---|
+| One fret up the same string | one semitone higher |
+| Same fret, next string towards the floor | a fourth higher; a major third from string 3 to string 2 |
+| Next string towards the floor, five frets down | the same pitch; four frets down from string 3 to string 2 |
+| Two strings towards the floor, two frets up | an octave higher, starting from string 6 or 5 |
+| Two strings towards the floor, three frets up | an octave higher, starting from string 4 or 3 |
+| Next string towards the floor, two frets up | a fifth higher: the power chord, on strings 6 to 3 |
+caption: Interval arithmetic in standard tuning.
+
+The exceptions all involve string 2, and [Why the B string moves your shapes](#/library/LX-BSTRING) explains them once.
+
+> A formula counts from the root against the major scale. Flats and sharps move a note one fret from where major would put it.
+'''
+put('E32', e32)
+
+# ---------------------------------------------------------------- E33
+KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F']
+def sig(s):
+    sh = sum(n.count('♯') for n in s); fl = sum(n.count('♭') for n in s)
+    return 'none' if not sh + fl else (f'{sh} sharp' + ('s' if sh > 1 else '') if sh else f'{fl} flat' + ('s' if fl > 1 else ''))
+A, B, Cc = [], [], []
+for k in KEYS:
+    s = spell(k, '1 2 3 4 5 6 7')
+    A.append((f'**{k}**', sig(s), ' '.join(s)))
+    B.append((f'**{k}**', s[0], s[1] + 'm', s[2] + 'm', s[3], s[4], s[5] + 'm', s[6] + 'dim'))
+    m = spell(s[5], '1 2 ♭3 4 5 ♭6 ♭7'); raised = spell(s[5], '7')[0]
+    Cc.append((f'**{m[0]}m**', k, m[3] + 'm', m[4] + 'm', m[4] + ' or ' + m[4] + '7', m[2], m[5], m[6], raised))
+CAPO = [('F', 'E shapes, capo 1', 'D shapes, capo 3'), ('B♭', 'A shapes, capo 1', 'G shapes, capo 3'), ('E♭', 'D shapes, capo 1', 'C shapes, capo 3'),
+        ('A♭', 'G shapes, capo 1', 'E shapes, capo 4'), ('D♭', 'C shapes, capo 1', 'A shapes, capo 4'), ('F♯', 'E shapes, capo 2', 'D shapes, capo 4'), ('B', 'A shapes, capo 2', 'G shapes, capo 4')]
+for key, a, b in CAPO:
+    for opt in (a, b):
+        shape, fret = opt.split(' shapes, capo '); assert (pc(shape) + int(fret)) % 12 == pc(key), (key, opt)
+e33 = f'''@title Every key at a glance
+@slug every-key-at-a-glance
+@kind reference
+@topic Theory
+@instrument guitar
+@summary The notes and chords of all twelve major keys and their relative minors, in circle-of-fifths order, with the capo positions that turn the awkward ones into open chords.
+@kicker Theory · 4 min read
+@minutes 4
+@related E07, E02, E08, E31, E25, E32
+@keywords key chart, key signature, chords in a key, relative minor, all keys, sharps, flats, capo chart, transposing, I IV V, quick reference
+@objective Look up the notes and chords of any major or minor key.
+@tools [{{"label": "Open Keys", "href": "#/fretboard/keys", "icon": "fretboard"}}, {{"label": "Practice: name the changes", "href": "#/practice/hear-chords?level=5", "icon": "practice"}}]
+---
+Twelve major keys, each with seven notes and seven chords, in the order of the [circle of fifths](#/library/E07). Each step down the table adds one sharp or takes away one flat.
+
+## The notes {{#the-notes}}
+
+{table(['Key', 'Signature', 'Scale'], A, 'F♯ major could also be written G♭ major, with six flats. On the fretboard they are the same key.')}
+
+Sharps arrive in a fixed order: F♯, C♯, G♯, D♯, A♯, E♯. Flats arrive in the reverse order: B♭, E♭, A♭, D♭, G♭. A key with three sharps always has the first three.
+
+## The chords {{#the-chords}}
+
+{table(['Key', 'I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'], B, 'The seven triads of each major key. I, IV and V are major; ii, iii and vi are minor.')}
+
+Read across a row for a key's chords. Read down the I, IV and V columns and the same letters keep turning up one row apart, because each key's V is the next key's I. That overlap is the circle of fifths doing its work, and [Chord progressions and harmonic function](#/library/E08) explains what each column is for.
+
+Any chord here opens in the [Chord book](#/library/chords/G), and the [Keys tab of the Fretboard](#/fretboard/keys) shows a key's notes and chords on the neck.
+
+## The relative minors {{#the-relative-minors}}
+
+Every major key shares its notes with a minor key that starts on its sixth note.
+
+{table(['Minor key', 'Shares notes with', 'iv', 'v', 'V', '♭III', '♭VI', '♭VII', 'Raised 7th'], Cc, 'The V column is the borrowed major chord, and the last column is the note that makes it major. F♯♯ and C♯♯ are double sharps, which sound as G and D.')}
+
+[Minor keys in practice](#/library/E31) explains the two fifth chords and when each one is used.
+
+## The awkward keys, with a capo {{#with-a-capo}}
+
+C, G, D, A and E all work in open position. For the others, a capo lets you keep open shapes.
+
+{table(['To sound in', 'Play', 'Or'], CAPO, 'Each capo fret raises the shapes by one semitone.')}
+
+[Capo: same shapes, new key](#/library/E25) has the method, including what to call the chords when you talk to the band.
+
+> Each key's V is the next key's I. Go down a row and you gain a sharp or lose a flat.
+'''
+put('E33', e33)
+print('wrote E32 and E33 to', OUT or 'readings.md') if not CHECK else sys.exit(1 if getattr(put, 'bad', False) else 0)

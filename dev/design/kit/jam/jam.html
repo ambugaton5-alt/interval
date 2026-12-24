@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-folio="on">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Interval · Jam on the kit · prototype</title>
+<!-- A prototype for Owner to react to. The app loads none of this. It makes no sound and stores nothing.
+     States by address: ?mode=write  ?theme=dark  ?side=open|tracks  ?tab=chords|section|band|drums  ?bar=4  ?chord=Fm -->
+<link rel="icon" href="../../../../icon.svg">
+<link rel="stylesheet" href="../../../../folio.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../tokens.snapshot.css">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../button.css">
+<link rel="stylesheet" href="../segment.css">
+<link rel="stylesheet" href="../chip.css">
+<link rel="stylesheet" href="../card.css">
+<link rel="stylesheet" href="../sheet.css">
+<link rel="stylesheet" href="jam.css">
+<link rel="stylesheet" href="neck.css">
+<body class="iv" data-place="jam" data-mode="play">
+<div class="jp-app" id="app">
+  <nav class="jp-rail" id="rail" aria-label="Places"></nav>
+  <header class="jp-top" id="top"></header>
+  <main id="stage">
+    <div class="jp-song" id="song"></div>
+    <div class="jp-chart" id="chart"></div>
+    <div class="jp-mid">
+      <figure class="jp-board" id="board" aria-label="The neck. A stand-in drawing: the app’s own lit neck goes here unchanged."></figure>
+      <div class="jp-cue" id="cue" aria-live="polite"></div>
+    </div>
+    <div class="jp-transport" id="transport" role="group" aria-label="Transport"></div>
+  </main>
+  <aside class="jp-side ik-sheet is-docked" id="side" aria-label="Inspector"></aside>
+</div>
+<script src="../../../src/page/blocks/15-fw-icons.js"></script>
+<script src="jam.js"></script>
+</body>
+</html>

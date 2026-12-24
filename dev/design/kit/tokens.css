@@ -1,0 +1,76 @@
+/* Interval kit · tokens
+   An alias table over variables the app already defines. It adds no colour and no shadow.
+   Kit rules read only --ik-* names, so the app's day, night and place switching carries through unchanged.
+   The measured "before" is dev/design/specimen/before-2026-12-11: 43 type sizes, 16 corners, 42 shadows. */
+.iv{
+  /* Type · 8 sizes. Controls use the first five, reading the last three. */
+  --ik-t-label: var(--iv-t-xs);   /* 12    kickers, counts, facts */
+  --ik-t-small: var(--iv-t-s);    /* 13.5  small controls, captions */
+  --ik-t-body: var(--iv-t-m);     /* 15    controls and interface text */
+  --ik-t-title: var(--iv-t-l);    /* 18    card and sheet titles */
+  --ik-t-figure: var(--iv-t-xl);  /* 23    readouts: a chord name, a tempo */
+  --ik-t-read: var(--iv-t-read);  /* lesson prose */
+  --ik-t-h2: var(--iv-t-h2);
+  --ik-t-h1: var(--iv-t-h1);
+
+  /* Faces */
+  --ik-sans: var(--iv-sans);
+  --ik-serif: var(--iv-title);
+  --ik-title-ls: var(--iv-title-ls);
+
+  /* Weight · 3 for the sans, and the serif title weight Folio already sets. */
+  --ik-w-text: 400;
+  --ik-w-control: 500;
+  --ik-w-strong: 600;
+  --ik-w-title: var(--iv-title-w);
+
+  /* Corners · 4 */
+  --ik-r-tick: 3px;
+  --ik-r-key: var(--iv-radius-s);
+  --ik-r-card: var(--iv-radius);
+  --ik-r-round: 999px;
+
+  /* Height above the desk · 3. Then the two ways of going into it. */
+  --ik-e-laid: var(--cp-edge), var(--cp-laid);
+  --ik-e-lift: var(--cp-edge), var(--cp-lift);
+  --ik-e-float: var(--cp-edge), var(--cp-float);
+  --ik-e-press: var(--cp-edge), var(--cp-press);
+  --ik-e-well: var(--cp-well);
+  /* The same three heights with the edge an inked key needs. */
+  --ik-e-laid-ink: var(--cp-edge-ink), var(--cp-laid);
+  --ik-e-lift-ink: var(--cp-edge-ink), var(--cp-lift);
+  --ik-e-press-ink: var(--cp-edge-ink), var(--cp-press);
+
+  /* Stock */
+  --ik-desk: var(--iv-paper);
+  --ik-stock: var(--iv-surface);
+  --ik-well: var(--iv-sunken);
+  --ik-tooth: var(--cp-tooth);
+  --ik-cloth: var(--fo-cloth-tile);
+
+  /* Ink */
+  --ik-ink: var(--iv-ink);
+  --ik-ink-2: var(--iv-ink-2);
+  --ik-ink-3: var(--iv-ink-3);
+  --ik-rule: var(--iv-rule);
+  --ik-line: var(--iv-line);
+  --ik-scrim: var(--iv-scrim);
+
+  /* One meaning each */
+  --ik-act: var(--iv-ink);          /* filled ink: the one action on a screen that starts something */
+  --ik-act-ink: var(--iv-paper);
+  --ik-here: var(--place-cloth);    /* cloth: where you are and what is selected. Never behind small type. */
+  --ik-focus: var(--iv-focus);      /* the keyboard's position */
+
+  /* Space and touch */
+  --ik-1: var(--iv-1);
+  --ik-2: var(--iv-2);
+  --ik-3: var(--iv-3);
+  --ik-4: var(--iv-4);
+  --ik-5: var(--iv-5);
+  --ik-6: var(--iv-6);
+  --ik-target: var(--iv-target);
+  --ik-z-sheet: var(--z-sheet);
+  --ik-ease: var(--iv-ease);
+  --ik-fast: var(--iv-fast);
+}

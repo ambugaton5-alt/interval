@@ -1,0 +1,909 @@
+{
+  "patches": [
+    {
+      "reading": "ML10",
+      "section": "same-riff-all-new-notes",
+      "at": "lead",
+      "blocks": [
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "ml10-dia-vs-chrom",
+          "kicker": "Controlled comparison",
+          "title": "Diatonic vs. chromatic transposition",
+          "tonic": "G",
+          "scale": "major",
+          "tuning": "standard",
+          "neck": { "from": 5, "to": 13 },
+          "compare": "first",
+          "diff": true,
+          "exact": true,
+          "bpm": 96,
+          "play": "seq",
+          "predict": {
+            "q": "Take the 4-note G major motif G4–A4–B4–D5 and move it up one scale step (A4–B4–C5–E5) vs. up an exact whole tone (+2 semitones: A4–B4–C♯5–E5). <strong>Which one stays in G?</strong>",
+            "cta": "I’ve guessed. Show me.",
+            "a": "The <strong>diatonic</strong> move (A4–B4–C5–E5) stays 100% inside G major because the third note lands on C♮ (scale degree 4). Moving every note by an exact +2 semitones turns C into <strong>C♯</strong>, stepping outside G major. Press <em>Hear C → C♯</em> to compare that single changed note at equal loudness and duration.",
+            "state": "chrom"
+          },
+          "states": [
+            {
+              "id": "orig",
+              "label": "Original (G)",
+              "tonic": "G",
+              "scale": "major",
+              "contacts": [[2, 8, "n1"], [2, 10, "n2"], [1, 7, "n3"], [1, 10, "n4"]],
+              "seq": [[2, 8, 0, 0.5], [2, 10, 0.5, 0.5], [1, 7, 1.0, 0.5], [1, 10, 1.5, 1.0]],
+              "listen": "Four notes in G major: G4–A4–B4–D5 (1–2–3–5). Notice the major-third leap at the top."
+            },
+            {
+              "id": "dia",
+              "label": "Diatonic (+1 step)",
+              "tonic": "G",
+              "scale": "major",
+              "voiceFromPrev": true,
+              "contacts": [[2, 10, "n1"], [1, 7, "n2"], [1, 8, "n3"], [1, 12, "n4"]],
+              "seq": [[2, 10, 0, 0.5], [1, 7, 0.5, 0.5], [1, 8, 1.0, 0.5], [1, 12, 1.5, 1.0]],
+              "changed": "Every note moved up one rung of G major: B→C is a half step, so the shape stays inside the key.",
+              "stayed": "Still in G major — zero outside notes.",
+              "listen": "A4–B4–C5–E5 (2–3–4–6). The contour is the same, but the third note compresses to a minor flavour so the key never breaks."
+            },
+            {
+              "id": "chrom",
+              "label": "Chromatic (+2 frets)",
+              "tonic": "G",
+              "scale": "major",
+              "voiceFromPrev": true,
+              "contacts": [[2, 10, "n1"], [1, 7, "n2"], [1, 9, "n3"], [1, 12, "n4"]],
+              "seq": [[2, 10, 0, 0.5], [1, 7, 0.5, 0.5], [1, 9, 1.0, 0.5], [1, 12, 1.5, 1.0]],
+              "changed": "Every note moved exactly +2 semitones: C5 became C♯5 (outside G major).",
+              "stayed": "The exact physical interval shape (whole, whole, minor third) stayed frozen.",
+              "listen": "A4–B4–C♯5–E5. Hear how C♯ pulls the ear out of G major and tilts toward A major."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "reading": "LX-SHAPES",
+      "section": "caged-or-3nps",
+      "blocks": [
+        {
+          "t": "p",
+          "html": "Before memorizing five or seven isolated patterns, see where all of them come from: <strong>one single 1D step pattern folded onto strings tuned in fourths</strong>, plus one known wrinkle where the G and B strings sit a major third apart."
+        },
+        {
+          "t": "lab",
+          "kind": "fold",
+          "id": "fold",
+          "kicker": "Concept lab · Continuous Scale",
+          "title": "Continuous Scale: fold one step pattern onto the neck",
+          "tonic": "G"
+        }
+      ],
+      "keywords": ["continuous scale", "fold", "3nps chunks", "pillitiere", "drift", "g-b warp"]
+    },
+    {
+      "reading": "N04",
+      "related": ["LX-SHAPES"]
+    },
+    {
+      "reading": "E07",
+      "section": "reading-the-map",
+      "blocks": [
+        {
+          "t": "h3",
+          "id": "circle-session-1",
+          "text": "Session 1 · The Wheel as a Map (Scenes 1–3)"
+        },
+        {
+          "t": "p",
+          "html": "Work through these three short scenes with your ear first, before counting sharps or memorizing key signatures. Every control below is the real interactive Circle of Fifths from <strong>Fretboard › Harmony</strong>."
+        },
+        {
+          "t": "tool",
+          "tool": "circle",
+          "id": "e07-scene-1",
+          "scene": 1,
+          "key": "G",
+          "mode": "major",
+          "lockKeyhole": true,
+          "lockPin": true,
+          "hear": "Hear V → I arrival",
+          "title": "Scene 1 · Hear an arrival",
+          "prompt": "Press Hear V → I arrival. The chord one step clockwise (D) resolves straight home to G — that pull is the spine of the wheel."
+        },
+        {
+          "t": "tool",
+          "tool": "circle",
+          "id": "e07-scene-2",
+          "scene": 2,
+          "key": "G",
+          "mode": "major",
+          "hear": "Hear fifths",
+          "title": "Scene 2 · Find a fifth",
+          "prompt": "Tap neighbouring wedges clockwise (G → D → A → E) and counter-clockwise (G → C → F). Every adjacent wedge is one perfect fifth away."
+        },
+        {
+          "t": "tool",
+          "tool": "circle",
+          "id": "e07-scene-3",
+          "scene": 3,
+          "key": "G",
+          "mode": "major",
+          "title": "Scene 3 · Change one note",
+          "predictCta": "Predict first: stepping G → D changes which single note?",
+          "predict": "Moving one step clockwise from <strong>G</strong> to <strong>D</strong> keeps six notes identical and raises exactly one pitch by a semitone: <strong>C → C♯</strong>. Press <strong>CW ›</strong> below to hear that single-note swap at equal volume and duration.",
+          "prompt": "Step CW › or ‹ CCW. The halo highlights the one entering note and the one departing note."
+        }
+      ]
+    },
+    {
+      "reading": "E07",
+      "section": "finding-chords-without-confusing-them-with-keys",
+      "blocks": [
+        {
+          "t": "h3",
+          "id": "circle-session-2",
+          "text": "Session 2 · Harmony & Voice Leading (Scenes 4–6)"
+        },
+        {
+          "t": "tool",
+          "tool": "circle",
+          "id": "e07-scene-4",
+          "scene": 4,
+          "key": "G",
+          "mode": "major",
+          "title": "Scene 4 · Grow the chord family",
+          "prompt": "Look at the 7-wedge Vellum Keyhole: three major chords on the outer ring (IV, I, V), three minor chords in the middle (ii, vi, iii), and vii° inside — all seven diatonic triads sit together as one contiguous arc."
+        },
+        {
+          "t": "tool",
+          "tool": "circle",
+          "id": "e07-scene-5",
+          "scene": 5,
+          "key": "G",
+          "mode": "major",
+          "lockKeyhole": true,
+          "hear": "Hear 7→1 & 4→3",
+          "title": "Scene 5 · Follow two voices home",
+          "prompt": "Press Hear 7→1 & 4→3. Inside D7 → G, F♯ climbs a half step to G while C drops a half step to B — two opposite edges of the keyhole snapping inward to home."
+        },
+        {
+          "t": "tool",
+          "tool": "circle",
+          "id": "e07-scene-6",
+          "scene": 6,
+          "key": "G",
+          "mode": "major",
+          "lockKeyhole": true,
+          "title": "Scene 6 · Keep the notes; move home",
+          "prompt": "The keyhole is locked on G major’s seven notes. Tap different modes on the vermilion Home pin (Lydian → Ionian → Mixolydian → Dorian → Aeolian → Phrygian → Locrian): zero frets change, yet home rotates across all seven flavours."
+        }
+      ]
+    },
+    {
+      "reading": "E07",
+      "section": "outside-notes-and-temporary-homes",
+      "blocks": [
+        {
+          "t": "h3",
+          "id": "circle-session-3",
+          "text": "Session 3 · Applying It to Your Music (Scenes 7–9)"
+        },
+        {
+          "t": "tool",
+          "tool": "circle",
+          "id": "e07-scene-7",
+          "scene": 7,
+          "key": "G",
+          "mode": "major",
+          "title": "Scene 7 · Move the whole idea",
+          "prompt": "Drag or tap the keyhole to any new key. Every Roman numeral relationship (IV–I–V–vi) rides along intact — transposition shifts the whole window without changing its geometry."
+        },
+        {
+          "t": "tool",
+          "tool": "circle",
+          "id": "e07-scene-8",
+          "scene": 8,
+          "key": "G",
+          "mode": "minor",
+          "harmonicMinor": true,
+          "hear": "Compare v→i vs. V→i",
+          "title": "Scene 8 · Give minor its leading tone",
+          "prompt": "In E minor (relative minor of G), natural minor gives a gentle Bm (v) chord. Press Compare v→i vs. V→i to hear how raising D → D♯ breaks the circle arc to create a B major (V) dominant pull."
+        },
+        {
+          "t": "tool",
+          "tool": "circle",
+          "id": "e07-scene-9",
+          "scene": 9,
+          "key": "G",
+          "mode": "major",
+          "title": "Scene 9 · Make the Circle useful in your own music",
+          "prompt": "Choose any key you are learning right now, audition its 7 diatonic chords, then press Keep exploring in Harmony → to open the full wheel side-by-side with Modes and the Neck."
+        }
+      ]
+    }
+  ],
+  "readings": [
+    {
+      "id": "BTS-EVERLONG",
+      "slug": "everlong-chord-changes-under-your-fingers",
+      "title": "Everlong: the chord changes under your fingers",
+      "kicker": "Behind the Song · Foo Fighters · Drop D",
+      "kind": "song",
+      "topic": "Chords & Harmony",
+      "instrument": "guitar",
+      "minutes": 15,
+      "chapters": 6,
+      "summary": "Drop your low string to D, lock two upper notes stationary on frets 7 and 6, and hear how a fixed A + C♯ dyad transforms from maj7 to 9th to Lydian ♯11 as the bass walks underneath — then widen into the chorus octave shapes.",
+      "keywords": ["everlong", "drop d", "pedal tone", "common tones", "maj7", "bm9", "lydian", "octave chords", "behind the song", "foo fighters", "sixteenth pulse"],
+      "asks": [
+        "how do the chords in Everlong work",
+        "why is Everlong in Drop D",
+        "what chords are in the Everlong verse and chorus",
+        "how to play the sixteenth note strum in Everlong"
+      ],
+      "related": ["BTS-CREEP", "BTS-MIAB", "E22", "E26"],
+      "sections": [
+        { "id": "drop-d-setup", "title": "1. Drop the low string and lock the top two notes" },
+        { "id": "everlong-three-jobs", "title": "2. One fixed dyad, three harmonic jobs" },
+        { "id": "everlong-control", "title": "3. What the single C♯4 colour note buys" },
+        { "id": "everlong-pulse", "title": "4. The sixteenth-note motor & accent wave" },
+        { "id": "everlong-octaves", "title": "5. Chorus lift: sliding octaves over the same bones" },
+        { "id": "everlong-own", "title": "6. Make the pedal-dyad engine yours" }
+      ],
+      "tools": [
+        { "label": "Open Neck in Drop D", "href": "#/fretboard/shapes?key=D&scale=major&from=library", "icon": "fretboard" },
+        { "label": "Inspect Dmaj7 → Bm9 in Chord X-Ray", "href": "#/fretboard/chords?key=D&scale=major&from=library", "icon": "chord-xray" },
+        { "label": "Internalise in Fade & Carry", "href": "#/practice/fade-carry?level=1&from=library", "icon": "fade-carry" },
+        { "label": "Jam this Drop D walk", "href": "#/jam?key=D&mode=major&bars=I%20vi%20IV%20V&tempo=154&meter=4/4&style=rock&ret=BTS-EVERLONG%23everlong-jam&from=library", "icon": "jam" }
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "html": "Put on the official recording of <strong>Everlong</strong> (Dave Grohl / Foo Fighters, 1997) and listen to the opening guitar figure. The energy sounds like a rush of bright, yearning chords — yet your upper fingers barely move at all. The harmonic story happens because <strong>stationary upper notes change their job every time the bass note moves underneath them</strong>."
+        },
+        {
+          "t": "video",
+          "id": "everlong-video",
+          "youtube": "eBG7P-K-r1Y",
+          "title": "Official recording · Foo Fighters — Everlong (1997)",
+          "lead": "Use the official recording to hear how the steady sixteenth-note right-hand motor and the stationary upper dyad interact across the verse, pre-chorus octaves, and chorus.",
+          "credit": "Official Foo Fighters upload via YouTube privacy-enhanced player (youtube-nocookie.com).",
+          "checkpoints": [
+            { "sec": 0, "label": "Opening Drop D pulse (Dmaj7)", "note": "0:00 — Soft sixteenth-note murmur over open D2 with A3 and C♯4 ringing on top." },
+            { "sec": 14, "label": "Bass climb to B2 (Bm9) & G2 (♯11)", "note": "0:14 — Low string moves while upper A3 + C♯4 hold steady, re-colouring the dyad on every change." },
+            { "sec": 42, "label": "Rising octave climb", "note": "0:42 — Muted two-string octave dyads climb step-by-step up strings 5 and 3 toward the chorus." },
+            { "sec": 52, "label": "Full-band chorus lift", "note": "0:52 — Drums and wide Drop D barres open up while preserving the key’s D major melodic core." }
+          ]
+        },
+        {
+          "t": "quote",
+          "html": "<strong>Teaching reduction notice:</strong> This study uses an original analytical reduction (isolated voicings, a controlled single-variable comparison, rhythmic pulse analysis, and an open variation prompt) for private study — never a full tablature, score, or lyric transcription."
+        },
+        {
+          "t": "h2",
+          "id": "drop-d-setup",
+          "text": "1. Drop the low string and lock the top two notes"
+        },
+        {
+          "t": "p",
+          "html": "Drop D tuning (<code>D2–A2–D3–G3–B3–E4</code>) lowers string 6 by one whole tone so one finger can bar low fifths on strings 6 and 5 while your upper fingers stay parked around frets 6 and 7. Tune your 6th string down right here if a guitar is in your hands, then find the two held upper pitches: <strong>A3</strong> (string 4, fret 7) and <strong>C♯4</strong> (string 3, fret 6)."
+        },
+        {
+          "t": "tool",
+          "tool": "tuner",
+          "id": "everlong-tuner",
+          "inst": "guitar",
+          "tuning": "dropD",
+          "title": "Drop your 6th string from E2 down to D2",
+          "lead": "Match your low 6th string an octave below your open 4th (D) string."
+        },
+        {
+          "t": "checkpoint",
+          "id": "everlong-cp-open",
+          "youtube": "eBG7P-K-r1Y",
+          "sec": 0,
+          "title": "Hear the opening Drop D murmur (0:00)",
+          "listen": "Listen to the first four bars: open D2 sits at the floor while A3 and C♯4 shimmer above it without moving."
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "everlong-reduction",
+          "kicker": "Chapter 1 · Drop D voicing map",
+          "title": "Same upper dyad (A3 + C♯4), three bass roots",
+          "tonic": "D",
+          "scale": "major",
+          "tuning": "dropD",
+          "neck": { "from": 0, "to": 10 },
+          "compare": "prev",
+          "shared": "prev",
+          "exact": true,
+          "through": true,
+          "throughLabel": "Play all 3 chords",
+          "bpm": 108,
+          "play": "chord",
+          "keep": { "label": "Keep Drop D pedal-dyad grips" },
+          "predict": {
+            "q": "Keep <strong>A3</strong> (string 4, fret 7) and <strong>C♯4</strong> (string 3, fret 6) pinned down. When the bass climbs from open D2 to B2 (fret 9) and then drops to G2 (fret 5), what harmonic degree does C♯4 become over G?",
+            "cta": "I’ve guessed. Show me.",
+            "a": "Over D, C♯4 is the <strong>major 7th</strong>. Over B, C♯4 becomes the warm <strong>9th</strong> of Bm9. Over G, that exact same C♯4 turns into the bright Lydian <strong>♯11</strong> — one unmoved note, three distinct harmonic jobs.",
+            "state": "gadd9"
+          },
+          "states": [
+            {
+              "id": "dmaj7",
+              "label": "Over D (Dmaj7)",
+              "root": "D",
+              "contacts": [[6, 0, "bass"], [5, 9, "mid"], [4, 7, "u1"], [3, 6, "u2"]],
+              "held": [3, 6, "u2"],
+              "role": "maj7",
+              "refs": [["Home", "D major (Drop D)"], ["Bass", "Open D2"], ["C♯4’s job", "Major 7th of Dmaj7"]],
+              "listen": "Open low D2 anchors the chord while A3 (5th) and C♯4 (maj7) ring out on strings 4 and 3."
+            },
+            {
+              "id": "bm9",
+              "label": "Over B (Bm9)",
+              "root": "B",
+              "frameScale": "minor",
+              "voiceFromPrev": true,
+              "contacts": [[6, 9, "bass"], [5, 9, "mid"], [4, 7, "u1"], [3, 6, "u2"]],
+              "held": [3, 6, "u2"],
+              "role": "9",
+              "refs": [["Home", "D major"], ["Bass", "B2 (string 6 fret 9)"], ["C♯4’s job", "9th of Bm9 (A3 becomes ♭7)"]],
+              "changed": "Only string 6 moved (open D2 → fret 9 B2).",
+              "stayed": "F♯3, A3, and C♯4 did not move a single fret — yet Dmaj7 turned into Bm9.",
+              "listen": "Hear how C♯4 softens from a major 7th into the 9th of B minor."
+            },
+            {
+              "id": "gadd9",
+              "label": "Over G (Gmaj7♯11)",
+              "root": "G",
+              "voiceFromPrev": true,
+              "contacts": [[6, 5, "bass"], [5, 5, "mid"], [4, 7, "u1"], [3, 6, "u2"]],
+              "held": [3, 6, "u2"],
+              "role": "♯11",
+              "refs": [["Home", "D major"], ["Bass", "G2 + D3 (fret 5 barre)"], ["C♯4’s job", "Lydian ♯11 above G (A3 = 9th)"]],
+              "changed": "Strings 6 and 5 drop to fret 5 (G2 + D3).",
+              "stayed": "A3 (9th) and C♯4 (♯11) stay parked on frets 7 and 6.",
+              "listen": "Over G, the unmoved C♯4 creates the lifted Lydian ♯11 tension that leans back toward B or D."
+            }
+          ]
+        },
+        {
+          "t": "h2",
+          "id": "everlong-three-jobs",
+          "text": "2. One fixed dyad, three harmonic jobs"
+        },
+        {
+          "t": "p",
+          "html": "On paper, <code>Dmaj7</code>, <code>Bm9</code>, and <code>G(♯11)</code> look like advanced jazz symbols. On the fretboard, they are one two-finger ceiling over three bass floors:"
+        },
+        {
+          "t": "table",
+          "caption": "How the stationary upper dyad (<code>A3</code> + <code>C♯4</code>) changes meaning as the Drop D bass moves.",
+          "head": ["Drop D grip (6→1)", "Bass floor", "What A3 (fret 7) becomes", "What C♯4 (fret 6) becomes", "Resulting sound"],
+          "rows": [
+            ["<code>0–9–7–6–x–x</code>", "<strong>D2</strong> (open 6th)", "Perfect 5th (<code>5</code>)", "Major 7th (<code>7</code>)", "<strong>Dmaj7</strong> (no 3rd or with F♯3)"],
+            ["<code>9–9–7–6–x–x</code>", "<strong>B2 + F♯3</strong> (fret 9)", "Minor 7th (<code>♭7</code>)", "Major 9th (<code>9</code>)", "<strong>Bm9</strong> (warm, suspended minor)"],
+            ["<code>5–5–7–6–x–x</code>", "<strong>G2 + D3</strong> (fret 5)", "Major 9th (<code>9</code>)", "Raised 11th (<code>♯11</code>)", "<strong>Gadd9(♯11)</strong> (Lydian float)"]
+          ]
+        },
+        {
+          "t": "checkpoint",
+          "id": "everlong-cp-walk",
+          "youtube": "eBG7P-K-r1Y",
+          "sec": 14,
+          "title": "Hear the bass step under the held dyad (0:14)",
+          "listen": "Focus exclusively on the highest guitar note (C♯4): notice that its pitch never moves at 0:14, even though the chord mood shifts from open rest to wistful minor."
+        },
+        {
+          "t": "p",
+          "html": "<em>Check:</em> If you slide the low Drop D barre two frets up from <code>G</code> (fret 5) to <code>A</code> (fret 7) while still holding <code>A3</code> (string 4, fret 7) and <code>C♯4</code> (string 3, fret 6), what chord do those four strings spell?"
+        },
+        {
+          "t": "check",
+          "html": "<strong>A major</strong> (<code>A2 – E3 – A3 – C♯4</code>): root, fifth, octave root, and major third. The exact same <code>A3 + C♯4</code> ceiling becomes a pure major triad the instant A arrives in the bass."
+        },
+        {
+          "t": "h2",
+          "id": "everlong-control",
+          "text": "3. What the single C♯4 colour note buys"
+        },
+        {
+          "t": "p",
+          "html": "To prove how much weight that one colour voice carries, hold everything else identical (same Drop D bass, same A3 fifth, matched loudness and duration) and swap <strong>only C♯4 → D4</strong>."
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "everlong-compare",
+          "kicker": "Chapter 3 · Controlled 1-note comparison",
+          "title": "Dmaj7 colour (C♯4) vs. plain D5 octave (D4)",
+          "tonic": "D",
+          "scale": "major",
+          "tuning": "dropD",
+          "neck": { "from": 0, "to": 10 },
+          "compare": "first",
+          "diff": true,
+          "exact": true,
+          "bpm": 100,
+          "play": "chord",
+          "states": [
+            {
+              "id": "with-c-sharp",
+              "label": "With C♯4 (maj7)",
+              "root": "D",
+              "contacts": [[6, 0, "bass"], [4, 7, "u1"], [3, 6, "u2"]],
+              "listen": "C♯4 rubs gently against the D root one semitone below the octave — creating the open, luminous lift."
+            },
+            {
+              "id": "plain-d",
+              "label": "Plain D4 (D5)",
+              "root": "D",
+              "voiceFromPrev": true,
+              "contacts": [[6, 0, "bass"], [4, 7, "u1"], [3, 7, "u2"]],
+              "changed": "Only string 3 moved +1 fret (C♯4 → D4).",
+              "stayed": "Bass D2 and fifth A3 stayed fixed.",
+              "listen": "Solid rock power chord — strong, yet the bittersweet harmonic signature vanishes at once."
+            }
+          ]
+        },
+        {
+          "t": "h2",
+          "id": "everlong-pulse",
+          "text": "4. The sixteenth-note motor & accent wave"
+        },
+        {
+          "t": "p",
+          "html": "Dave Grohl approached the rhythm guitar like a drum kit: low Drop D strings act like kick hits while accented upper-dyad strokes act like snare ghosts inside an unbroken sixteenth-note down-up motion. Compare a flat sixteenth stream against accented <code>3 + 3 + 3 + 3 + 4</code> waves below:"
+        },
+        {
+          "t": "lab",
+          "kind": "pulse",
+          "id": "everlong-pulse-lab",
+          "kicker": "Chapter 4 · Rhythm & groove",
+          "title": "Continuous 16th-note motor with cross-rhythm upper accents",
+          "bpm": 124,
+          "stepsPerBeat": 4,
+          "states": [
+            {
+              "id": "accent-wave",
+              "label": "3+3+3+3+4 upper-dyad accents over 4/4 kick",
+              "steps": 16,
+              "count": "1 e & a 2 e & a 3 e & a 4 e & a",
+              "layers": [
+                { "name": "Guitar 16th motor (upper dyad accents every 3rd 16th)", "hits": [1, 2, 4, 5, 7, 8, 10, 11, 13, 14, 15], "accents": [0, 3, 6, 9, 12], "sound": "click" },
+                { "name": "4/4 Kick & Snare anchor", "hits": [0, 8], "accents": [4, 12], "sound": "low" }
+              ],
+              "listen": "The wrist keeps one steady 16th-note pendulum; dynamic accents create forward surge across the 4/4 backbeat."
+            },
+            {
+              "id": "flat-16ths",
+              "label": "Flat unaccented 16ths (control)",
+              "steps": 16,
+              "count": "1 e & a 2 e & a 3 e & a 4 e & a",
+              "layers": [
+                { "name": "Unaccented 16ths", "hits": [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15], "accents": [0, 4, 8, 12], "sound": "click" },
+                { "name": "4/4 Kick & Snare anchor", "hits": [0, 8], "accents": [4, 12], "sound": "low" }
+              ],
+              "listen": "Without the grouped 3-sixteenth accents, the chord feels flat instead of surging."
+            }
+          ]
+        },
+        {
+          "t": "tool",
+          "tool": "practice",
+          "id": "everlong-pick-prac",
+          "ex": "picking",
+          "level": 3,
+          "title": "Lock your right-hand 16th motor in Clean Picking",
+          "lead": "Train a relaxed sixteenth-note wrist pendulum while selectively accenting and skipping subdivisions."
+        },
+        {
+          "t": "h2",
+          "id": "everlong-octaves",
+          "text": "5. Chorus lift: sliding octaves over the same bones"
+        },
+        {
+          "t": "p",
+          "html": "How do you make a chorus explode after a dense verse without muddying the mix? Before the chorus hits, the guitar switches to a two-note <strong>octave grip</strong> on strings 5 and 3 (muting strings 6, 4, 2, and 1 with the side of the index finger), climbing up the D major scale one grip at a time before landing on wide one-finger Drop D power chords (<code>B5 → G5 → D5 → A5</code>)."
+        },
+        {
+          "t": "checkpoint",
+          "id": "everlong-cp-chorus",
+          "youtube": "eBG7P-K-r1Y",
+          "sec": 42,
+          "title": "Hear the octave climb into the chorus (0:42 → 0:52)",
+          "listen": "At 0:42, hear the two-string octave climb cut cleanly through the drums because every unused string is flesh-muted, then open into full Drop D barres at 0:52."
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "everlong-octaves-lab",
+          "kicker": "Chapter 5 · Muted octave climb",
+          "title": "Two-string octave shapes climbing D major (strings 5 & 3)",
+          "tonic": "D",
+          "scale": "major",
+          "tuning": "dropD",
+          "neck": { "from": 2, "to": 13 },
+          "exact": true,
+          "bpm": 112,
+          "play": "chord",
+          "through": true,
+          "throughLabel": "Hear octave climb",
+          "states": [
+            {
+              "id": "oct-c-sharp",
+              "label": "C♯3 + C♯4 (frets 4 & 6)",
+              "root": "C#",
+              "contacts": [[5, 4, "lo"], [3, 6, "hi"]],
+              "refs": [["Shape", "x–4–x–6–x–x"], ["Scale degree", "7 (leading tone)"]],
+              "listen": "Index on string 5 fret 4, ring/pinky on string 3 fret 6; index flesh damps strings 4, 2, and 1 so you can strum all six strings fearlessly."
+            },
+            {
+              "id": "oct-d",
+              "label": "D3 + D4 (frets 5 & 7)",
+              "root": "D",
+              "voiceFromPrev": true,
+              "contacts": [[5, 5, "lo"], [3, 7, "hi"]],
+              "refs": [["Shape", "x–5–x–7–x–x"], ["Scale degree", "1 (home)"]],
+              "listen": "Slide the frozen two-fret shape up one fret: C♯ resolves to D in two octaves at once."
+            },
+            {
+              "id": "oct-e",
+              "label": "E3 + E4 (frets 7 & 9)",
+              "root": "E",
+              "voiceFromPrev": true,
+              "contacts": [[5, 7, "lo"], [3, 9, "hi"]],
+              "refs": [["Shape", "x–7–x–9–x–x"], ["Scale degree", "2"]],
+              "listen": "Two frets higher: same hand geometry, zero third, pure melodic contour with rock weight."
+            },
+            {
+              "id": "oct-f-sharp",
+              "label": "F♯3 + F♯4 (frets 9 & 11)",
+              "root": "F#",
+              "voiceFromPrev": true,
+              "contacts": [[5, 9, "lo"], [3, 11, "hi"]],
+              "refs": [["Shape", "x–9–x–11–x–x"], ["Scale degree", "3 (crests into chorus)"]],
+              "listen": "Cresting on degree 3 (F♯) sets up the drop into the chorus B5 (fret 9 barre on strings 6–5–4)."
+            }
+          ]
+        },
+        {
+          "t": "h2",
+          "id": "everlong-own",
+          "text": "6. Make the pedal-dyad engine yours"
+        },
+        {
+          "t": "p",
+          "html": "Now build your own arrangement over the D major frame. Keep <code>A3 + C♯4</code> pinned while walking the low D string through a new bass order (<code>D → G → B → A</code>), silence the band guitar to carry the sixteen-note pulse yourself, or pin the study to your Stand."
+        },
+        {
+          "t": "tool",
+          "tool": "play",
+          "id": "everlong-jam",
+          "name": "Drop D stationary-dyad progression (D major)",
+          "key": "D",
+          "mode": "major",
+          "bars": "I vi IV V",
+          "tempo": 128,
+          "meter": "4/4",
+          "style": "rock",
+          "grips": "no",
+          "carryGuitar": true,
+          "keep": { "label": "Keep Drop D study on Stand" },
+          "vars": [
+            { "id": "orig-dir", "label": "I – vi – IV – V (128 bpm study)", "bars": "I vi IV V", "tempo": 128, "style": "rock", "note": "Study tempo: keep A3 + C♯4 anchored while moving the low D bass." },
+            { "id": "alt-walk", "label": "Variation: I – IV – vi – V", "bars": "I IV vi V", "tempo": 132, "style": "indie", "note": "Swap the bass order so the Lydian ♯11 over G arrives in Bar 2 before settling into Bm9." },
+            { "id": "perf-tempo", "label": "Full-speed drive (154 bpm)", "bars": "I vi IV V", "tempo": 154, "style": "rock", "note": "Near-recording tempo — relax your picking wrist and let the accents carry the bar." }
+          ],
+          "lead": "Start at 128 bpm while locking frets 7 and 6, silence the band guitar to test your own right-hand pulse, or press Open in Jam."
+        }
+      ]
+    },
+    {
+      "id": "BTS-MIAB",
+      "slug": "message-in-a-bottle-stacked-fifths",
+      "title": "Message in a Bottle: two routes for the same stacked fifths",
+      "kicker": "Behind the Song · The Police · Standard",
+      "kind": "song",
+      "topic": "Fretboard",
+      "instrument": "guitar",
+      "minutes": 15,
+      "chapters": 6,
+      "summary": "Stack two perfect fifths (1–5–9) into a wide add9 shell with no third, compare three physical routes for the exact same MIDI pitches across the G–B tuning seam, shape the groove with note release, and hear how the chorus supplies the missing thirds.",
+      "keywords": ["message in a bottle", "add9", "stacked fifths", "two routes", "voice tracking", "ergonomics", "g-b warp", "b-string shift", "behind the song", "police", "andy summers"],
+      "asks": [
+        "how to play stacked fifths without stretching",
+        "what chords are in Message in a Bottle",
+        "why does Message in a Bottle sound so open",
+        "easier fingering for Message in a Bottle add9"
+      ],
+      "related": ["BTS-CREEP", "BTS-EVERLONG", "LX-BSTRING", "LX-SHAPES"],
+      "sections": [
+        { "id": "miab-stacked-shell", "title": "1. Stack two fifths, leave out the third" },
+        { "id": "miab-two-routes", "title": "2. Same three pitches, three fretboard routes" },
+        { "id": "miab-gate", "title": "3. Articulation: harp-like overlap vs. crisp gate" },
+        { "id": "miab-four-roots", "title": "4. Four roots in C♯ minor: one shape, four colours" },
+        { "id": "miab-chorus-thirds", "title": "5. When the chorus supplies the missing thirds" },
+        { "id": "miab-progression", "title": "6. Move the stacked-fifths engine into your own music" }
+      ],
+      "tools": [
+        { "label": "Open Neck in C♯ minor", "href": "#/fretboard/shapes?key=C%23&scale=minor&from=library", "icon": "fretboard" },
+        { "label": "Measure fifths on Interval Calliper", "href": "#/fretboard/intervals?iv=P5&from=library", "icon": "fretboard" },
+        { "label": "Practice cross-string accuracy", "href": "#/practice/picking?level=1&from=library", "icon": "practice" },
+        { "label": "Jam this progression", "href": "#/jam?key=E&mode=major&bars=vi%20IV%20V%20ii&tempo=130&meter=4/4&style=rock&ret=BTS-MIAB%23miab-jam&from=library", "icon": "jam" }
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "html": "Listen to the opening guitar arpeggio of <strong>Message in a Bottle</strong> (Sting &amp; Andy Summers / The Police, 1979). What gives it that wide, glassy ring is one harmonic building block: <strong>two perfect fifths stacked one on top of the other</strong> (root → fifth → ninth, an <code>add9</code> shell with no third). On guitar, those exact three pitches live on more than one string set — and choosing your route changes both hand span and string timbre."
+        },
+        {
+          "t": "video",
+          "id": "miab-video",
+          "youtube": "MbXWrmQW-OE",
+          "title": "Official recording · The Police — Message in a Bottle (1979)",
+          "lead": "Listen to Andy Summers’s clean electric guitar in the opening bars, then use the checkpoints to hear how bass, drums, and chorus triads re-frame the stacked-fifths motif.",
+          "credit": "Official The Police upload via YouTube privacy-enhanced player (youtube-nocookie.com).",
+          "checkpoints": [
+            { "sec": 0, "label": "Solo stacked-fifths arpeggio", "note": "0:00 — Four roots (C♯ – A – B – F♯), each carrying the exact same 1–5–9 stacked-fifths geometry." },
+            { "sec": 34, "label": "Verse groove & tight articulation", "note": "0:34 — Stewart Copeland’s drums and Sting’s bass lock around the clipped eighth-note pulse." },
+            { "sec": 51, "label": "Chorus chordal expansion", "note": "0:51 — Full triads (A – D/E – C♯m) supply the warm thirds that the verse’s open 1–5–9 shells held back." }
+          ]
+        },
+        {
+          "t": "quote",
+          "html": "<strong>Teaching reduction notice:</strong> This study presents an original analytical reduction of the stacked-fifths <code>1–5–9</code> cell, a controlled multi-route comparison of identical MIDI pitches, an articulation gate study, and a creative variation prompt — never a full tab, score, or lyric copy."
+        },
+        {
+          "t": "h2",
+          "id": "miab-stacked-shell",
+          "text": "1. Stack two fifths, leave out the third"
+        },
+        {
+          "t": "p",
+          "html": "A normal triad stacks thirds (<code>1 – 3 – 5</code> or <code>1 – ♭3 – 5</code>), declaring major or minor right away. Take <code>C♯</code>, jump up a perfect fifth (+7 semitones) to <code>G♯</code>, and jump up a second perfect fifth (+7 semitones more) to <code>D♯</code>. Together they span fourteen semitones — a major ninth — without a single third:"
+        },
+        {
+          "t": "table",
+          "caption": "Building a <code>1–5–9</code> stacked-fifths shell from <code>C♯3</code>.",
+          "head": ["Voice", "Pitch", "Distance from root", "Harmonic role"],
+          "rows": [
+            ["<strong>Bottom</strong>", "<code>C♯3</code>", "0 semitones", "<strong>Root (1)</strong> — names the chord"],
+            ["<strong>Middle</strong>", "<code>G♯3</code>", "+7 semitones (perfect 5th)", "<strong>Fifth (5)</strong> — stabilises the root"],
+            ["<strong>Top</strong>", "<code>D♯4</code>", "+14 semitones (two 5ths = major 9th)", "<strong>Ninth (9)</strong> — wide, glassy colour with no major/minor 3rd"]
+          ]
+        },
+        {
+          "t": "checkpoint",
+          "id": "miab-cp-intro",
+          "youtube": "MbXWrmQW-OE",
+          "sec": 0,
+          "title": "Hear the bare stacked fifths in the intro (0:00)",
+          "listen": "Notice how open and unsentimental each three-note group sounds at 0:00 — because no 3rd is played, your ear hears pure fifths until the four roots sketch C♯ minor."
+        },
+        {
+          "t": "h2",
+          "id": "miab-two-routes",
+          "text": "2. Same three pitches, three fretboard routes"
+        },
+        {
+          "t": "p",
+          "html": "Every route below sounds the <strong>exact same three MIDI pitches</strong>: <strong>C♯3 (49) → G♯3 (56) → D♯4 (63)</strong>. Switch between routes and watch the cross-string voice arrows show how the G–B major-third seam trades a 5-fret stretch for a compact 3-fret string skip."
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "miab-routes",
+          "kicker": "Chapter 2 · Controlled route comparison",
+          "title": "C♯5(add9) stacked fifths (C♯3–G♯3–D♯4): identical pitches, three geometries",
+          "tonic": "C#",
+          "scale": "minor",
+          "tuning": "standard",
+          "neck": { "from": 2, "to": 14 },
+          "compare": "prev",
+          "exact": true,
+          "bpm": 112,
+          "play": "seq",
+          "keep": { "label": "Keep preferred stacked-fifths route" },
+          "predict": {
+            "q": "In the 3-string stretch (strings 5–4–3 at frets 4–6–8), the top note D♯4 sits 4 frets above the root. Where does that exact same D♯4 pitch live on string 2 (B string), and what happens to your hand span?",
+            "cta": "I’ve guessed. Show me.",
+            "a": "Because the B string is tuned a major third (4 semitones) above G, D♯4 lands at <strong>string 2, fret 4</strong> — collapsing a 5-fret span (frets 4–8) into a compact <strong>3-fret grip (frets 4–6)</strong> while keeping every pitch identical.",
+            "state": "compact-warp"
+          },
+          "states": [
+            {
+              "id": "classic-stretch",
+              "label": "Route 1 · Stretch (4–6–8)",
+              "root": "C#",
+              "contacts": [[5, 4, "r"], [4, 6, "p5"], [3, 8, "m9"]],
+              "refs": [["Pitches", "C♯3 · G♯3 · D♯4"], ["Hand span", "5 frets (frets 4–8 on strings 5–4–3)"]],
+              "seq": [[5, 4, 0, 0.5], [4, 6, 0.5, 0.5], [3, 8, 1.0, 0.5], [4, 6, 1.5, 0.5]],
+              "listen": "Three adjacent strings (5–4–3): consecutive down-down-up picking with zero string skip, at the cost of a 5-fret reach."
+            },
+            {
+              "id": "compact-warp",
+              "label": "Route 2 · G–B shortcut (4–6–4)",
+              "root": "C#",
+              "voiceFromPrev": true,
+              "contacts": [[5, 4, "r"], [4, 6, "p5"], [2, 4, "m9"]],
+              "refs": [["Pitches", "C♯3 · G♯3 · D♯4 (identical)"], ["Hand span", "3 frets (frets 4–6 via string skip 5–4–2)"]],
+              "changed": "Voice m9 (D♯4) crosses from string 3 fret 8 to string 2 fret 4 — zero change in pitch, 2 frets less stretch.",
+              "stayed": "Identical MIDI pitches (49, 56, 63) and root/fifth anchors on strings 5 and 4.",
+              "listen": "Same pitches, brighter plain-B string attack on the top 9th, and far easier on cold or smaller hands — in exchange for skipping over string 3."
+            },
+            {
+              "id": "upper-neck",
+              "label": "Route 3 · Upper neck (9–11–13)",
+              "root": "C#",
+              "voiceFromPrev": true,
+              "contacts": [[6, 9, "r"], [5, 11, "p5"], [4, 13, "m9"]],
+              "refs": [["Pitches", "C♯3 · G♯3 · D♯4 (identical)"], ["Hand span", "Frets 9–13 (~28% narrower physical spacing)"]],
+              "changed": "All three voices shift onto wound strings 6–5–4 (frets 9–11–13).",
+              "stayed": "Identical MIDI pitches (49, 56, 63) and adjacent-string picking — physically narrower frets higher up the neck.",
+              "listen": "Warmer wound-string tone on the exact same notes, and noticeably closer frets than down at fret 4."
+            }
+          ]
+        },
+        {
+          "t": "h2",
+          "id": "miab-gate",
+          "text": "3. Articulation: harp-like overlap vs. crisp gate"
+        },
+        {
+          "t": "p",
+          "html": "Pitches are only half the signature. Compare the exact same <code>4–6–8</code> cell when all three strings are held down so they ring across one another versus when each fretting finger releases right after picking to create a clipped New Wave gate:"
+        },
+        {
+          "t": "checkpoint",
+          "id": "miab-cp-verse",
+          "youtube": "MbXWrmQW-OE",
+          "sec": 34,
+          "title": "Hear the clipped verse pocket with drums & bass (0:34)",
+          "listen": "At 0:34, listen to how short each eighth note is: the notes separate cleanly instead of blurring into a wash, leaving room for Stewart Copeland’s hi-hat."
+        },
+        {
+          "t": "lab",
+          "kind": "neck",
+          "id": "miab-gate-lab",
+          "kicker": "Chapter 3 · Note duration control",
+          "title": "Clipped 8th-note gate vs. overlapping sustain (identical pitches & tempo)",
+          "tonic": "C#",
+          "scale": "minor",
+          "tuning": "standard",
+          "neck": { "from": 2, "to": 10 },
+          "exact": true,
+          "bpm": 116,
+          "play": "seq",
+          "states": [
+            {
+              "id": "clipped-gate",
+              "label": "Clipped 8th-note gate (0.28 beat)",
+              "root": "C#",
+              "contacts": [[5, 4], [4, 6], [3, 8]],
+              "seq": [[5, 4, 0, 0.28, 0.85], [4, 6, 0.5, 0.28, 0.84], [3, 8, 1.0, 0.34, 0.9], [4, 6, 1.5, 0.26, 0.8]],
+              "beats": 2.4,
+              "listen": "Releasing finger pressure right after picking leaves air between the fifths — locking tightly to an eighth-note drum groove."
+            },
+            {
+              "id": "let-ring",
+              "label": "Overlapping harp ring (1.8 beats)",
+              "root": "C#",
+              "contacts": [[5, 4], [4, 6], [3, 8]],
+              "seq": [[5, 4, 0, 1.9, 0.85], [4, 6, 0.5, 1.5, 0.84], [3, 8, 1.0, 1.2, 0.9], [4, 6, 1.5, 0.9, 0.8]],
+              "beats": 2.8,
+              "listen": "Holding all three fingers down turns the arpeggio into a sustaining simultaneous add9 chord — lovely for ambient intros, too blurry for a fast verse."
+            }
+          ]
+        },
+        {
+          "t": "tool",
+          "tool": "practice",
+          "id": "miab-pick-prac",
+          "ex": "picking",
+          "level": 1,
+          "title": "Clean up cross-string arpeggio accuracy in Clean Picking",
+          "lead": "Train compact inside/outside pick motion across strings so wide arpeggios speak cleanly at tempo."
+        },
+        {
+          "t": "h2",
+          "id": "miab-four-roots",
+          "text": "4. Four roots in C♯ minor: one shape, four colours"
+        },
+        {
+          "t": "p",
+          "html": "Slide that exact frozen <code>1–5–9</code> shape across four roots — <code>C♯ → A → B → F♯</code> — and look at the twelve pitches it generates against the seven notes of <strong>C♯ natural minor</strong> (<code>C♯ – D♯ – E – F♯ – G♯ – A – B</code>):"
+        },
+        {
+          "t": "table",
+          "caption": "Moving one frozen <code>1–5–9</code> stacked-fifths shape across four roots.",
+          "head": ["Root & fret", "1 – 5 – 9 pitches", "Implied harmony in C♯ minor", "Why it fits"],
+          "rows": [
+            ["<strong>C♯</strong> (str 5, fret 4)", "<code>C♯ – G♯ – D♯</code>", "<strong>i(add9)</strong>", "All three notes belong to C♯ natural minor"],
+            ["<strong>A</strong> (str 6, fret 5)", "<code>A – E – B</code>", "<strong>♭VI(add9)</strong>", "All three notes belong to C♯ natural minor"],
+            ["<strong>B</strong> (str 6, fret 7)", "<code>B – F♯ – C♯</code>", "<strong>♭VII(add9)</strong>", "All three notes belong to C♯ natural minor (C♯ tonic rings on top!)"],
+            ["<strong>F♯</strong> (str 6, fret 2)", "<code>F♯ – C♯ – G♯</code>", "<strong>iv(add9)</strong>", "All three notes belong to C♯ natural minor (F♯–G♯–A sits right inside the key)"]
+          ]
+        },
+        {
+          "t": "p",
+          "html": "<em>Check:</em> Every single note of all four <code>1–5–9</code> shapes comes strictly from the seven notes of <code>C♯ natural minor</code> (and its relative major, <code>E major</code>). Why didn’t we have to adjust a single finger when moving between minor chords (<code>C♯m</code>, <code>F♯m</code>) and major chords (<code>A</code>, <code>B</code>)?"
+        },
+        {
+          "t": "check",
+          "html": "Because major and minor triads differ <strong>only in their third</strong>, and a <code>1–5–9</code> shell omits the third completely. And in C♯ natural minor, <code>i</code> (C♯m), <code>iv</code> (F♯m), <code>♭VI</code> (A), and <code>♭VII</code> (B) all naturally have a <strong>perfect fifth</strong> (+7) and a <strong>major ninth</strong> (+2) inside the scale!"
+        },
+        {
+          "t": "h2",
+          "id": "miab-chorus-thirds",
+          "text": "5. When the chorus supplies the missing thirds"
+        },
+        {
+          "t": "p",
+          "html": "Withholding thirds for the entire verse sets up a classic arrangement payoff: when the chorus arrives on <code>A – D – E</code> and <code>F♯m – D</code> / <code>C♯m</code>, full strummed chords finally deliver the warm major and minor thirds the ear has been waiting for."
+        },
+        {
+          "t": "checkpoint",
+          "id": "miab-cp-chorus",
+          "youtube": "MbXWrmQW-OE",
+          "sec": 51,
+          "title": "Hear full triads arrive in the chorus (0:51)",
+          "listen": "Compare 0:34 (hollow 1–5–9 shells) against 0:51 (full chords with thirds): the harmony instantly feels warmer and wider."
+        },
+        {
+          "t": "tool",
+          "tool": "chords",
+          "id": "miab-chorus-chords",
+          "title": "Full triads that resolve the verse’s open fifths",
+          "chords": "C#m,A,B,F#m",
+          "lead": "Tap each grip to hear what happens when the missing 3rds (<code>E</code> in C♯m, <code>C♯</code> in A, <code>D♯</code> in B, <code>A</code> in F♯m) step into the middle of each fifth."
+        },
+        {
+          "t": "h2",
+          "id": "miab-progression",
+          "text": "6. Move the stacked-fifths engine into your own music"
+        },
+        {
+          "t": "p",
+          "html": "Test your favourite route (<code>4–6–8</code> stretch, <code>4–6–4</code> G–B shortcut, or <code>9–11–13</code> upper neck) over the band below, silence the guitar to carry the arpeggio yourself, or save your variation to the Stand."
+        },
+        {
+          "t": "tool",
+          "tool": "play",
+          "id": "miab-jam",
+          "name": "Stacked-fifths rock cycle (C♯ minor / E major)",
+          "key": "E",
+          "mode": "major",
+          "bars": "vi IV V ii",
+          "tempo": 120,
+          "meter": "4/4",
+          "style": "rock",
+          "grips": "no",
+          "carryGuitar": true,
+          "keep": { "label": "Keep stacked-fifths study on Stand" },
+          "vars": [
+            { "id": "miab-study", "label": "vi – IV – V – ii (120 bpm study)", "bars": "vi IV V ii", "tempo": 120, "style": "rock", "note": "Comfort tempo: compare Route 1 (4–6–8) against Route 2 (G–B shortcut 4–6–4) across all four roots." },
+            { "id": "miab-own", "label": "Variation: vi – V – IV – V", "bars": "vi V IV V", "tempo": 126, "style": "indie", "note": "Keep the 1–5–9 stacked-fifths grip while reversing the root walk." },
+            { "id": "miab-fast", "label": "Performance drive (144 bpm)", "bars": "vi IV V ii", "tempo": 144, "style": "rock", "note": "Fast New Wave pulse — use clipped note releases so the changes stay crisp." }
+          ],
+          "lead": "Play one stacked-fifths cell per bar using Route 1, Route 2, or Route 3 — silence the band guitar to carry the part, or press Open in Jam."
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "id": "songs",
+      "add": [
+        { "id": "BTS-EVERLONG" },
+        { "id": "BTS-MIAB", "after": "BTS-EVERLONG" }
+      ]
+    }
+  ]
+}

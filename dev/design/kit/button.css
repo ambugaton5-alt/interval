@@ -1,0 +1,41 @@
+/* Interval kit · button
+   Three kinds and two sizes. map.json lists the measured treatments that land here.
+     .ik-btn              a key of card stock, laid on the desk. The ordinary choice.
+     .ik-btn.is-primary   filled ink. One per screen: the action that starts something.
+     .ik-btn.is-quiet     no stock. Aids and tools that sit beside the work.
+     .is-small            36 high to the eye, still 44 to the finger.
+     .is-icon             a square key holding one pen icon. Needs an aria-label.
+   A toggle is the same key with aria-pressed. Pressed, it stays down and shows cloth. */
+.ik-btn{
+  appearance:none;position:relative;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--ik-2);
+  min-height:var(--ik-target);min-width:var(--ik-target);padding:0 var(--ik-4);margin:0;
+  border:0;border-radius:var(--ik-r-key);
+  background-color:var(--ik-stock);background-image:var(--ik-tooth);background-blend-mode:soft-light;background-size:240px;
+  color:var(--ik-ink);font:var(--ik-w-control) var(--ik-t-body)/1.2 var(--ik-sans);text-align:center;text-decoration:none;
+  box-shadow:var(--ik-e-laid);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:box-shadow var(--ik-fast) var(--ik-ease),transform var(--ik-fast) var(--ik-ease);
+}
+.ik-btn svg{width:20px;height:20px;flex:none}
+.ik-btn:hover,.ik-btn.is-hover{box-shadow:var(--ik-e-lift)}
+.ik-btn:active,.ik-btn.is-active{box-shadow:var(--ik-e-press);transform:translateY(.5px)}
+
+.ik-btn.is-primary{background-color:var(--ik-act);background-image:var(--ik-cloth);background-blend-mode:soft-light;color:var(--ik-act-ink);font-weight:var(--ik-w-strong);box-shadow:var(--ik-e-laid-ink)}
+.ik-btn.is-primary:hover,.ik-btn.is-primary.is-hover{box-shadow:var(--ik-e-lift-ink)}
+.ik-btn.is-primary:active,.ik-btn.is-primary.is-active{box-shadow:var(--ik-e-press-ink)}
+
+.ik-btn.is-quiet{background:none;box-shadow:none;color:var(--ik-ink-2)}
+.ik-btn.is-quiet:hover,.ik-btn.is-quiet.is-hover{background-color:var(--ik-well);box-shadow:none;color:var(--ik-ink)}
+.ik-btn.is-quiet:active,.ik-btn.is-quiet.is-active{box-shadow:var(--ik-e-well)}
+
+.ik-btn.is-small{min-height:36px;padding:0 var(--ik-3);font-size:var(--ik-t-small)}
+.ik-btn.is-small::after{content:"";position:absolute;inset:-4px 0}
+.ik-btn.is-icon{padding:0;width:var(--ik-target)}
+.ik-btn.is-icon.is-small{width:36px;min-width:36px}
+.ik-btn.is-icon.is-small::after{inset:-4px}
+.ik-btn.is-wide{width:100%}
+
+/* A toggle that is on: down in the desk, cloth along its foot. The label stays ink. */
+.ik-btn[aria-pressed=true]{background-color:var(--ik-well);background-image:none;color:var(--ik-ink);font-weight:var(--ik-w-strong);box-shadow:var(--ik-e-well),inset 0 -3px 0 var(--ik-here)}
+
+.ik-btn:disabled,.ik-btn[aria-disabled=true]{background:none;box-shadow:inset 0 0 0 1px var(--ik-rule);color:var(--ik-ink-3);cursor:default;transform:none}

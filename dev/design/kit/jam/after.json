@@ -1,0 +1,404 @@
+{
+ "made": "2026-12-12T06:50:47.798Z",
+ "states": {
+  "desk-play": {
+   "screen": [
+    1366,
+    768
+   ],
+   "query": "",
+   "neck": {
+    "top": 206,
+    "width": 906,
+    "height": 378,
+    "share": 0.326,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 54,
+   "aboveNeck": 16,
+   "standins": 0,
+   "night": false
+  },
+  "desk-write": {
+   "screen": [
+    1366,
+    768
+   ],
+   "query": "mode=write&bar=4&chord=Fm",
+   "neck": {
+    "top": 206,
+    "width": 906,
+    "height": 378,
+    "share": 0.326,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 20,
+    "clipped": 0
+   },
+   "controls": 64,
+   "aboveNeck": 19,
+   "standins": 0,
+   "night": false
+  },
+  "desk-band": {
+   "screen": [
+    1366,
+    768
+   ],
+   "query": "mode=write&tab=band",
+   "neck": {
+    "top": 206,
+    "width": 906,
+    "height": 378,
+    "share": 0.326,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 58,
+   "aboveNeck": 19,
+   "standins": 5,
+   "night": false
+  },
+  "desk-tracks": {
+   "screen": [
+    1366,
+    768
+   ],
+   "query": "side=tracks",
+   "neck": {
+    "top": 206,
+    "width": 906,
+    "height": 378,
+    "share": 0.326,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 57,
+   "aboveNeck": 16,
+   "standins": 1,
+   "night": false
+  },
+  "desk-tempo": {
+   "screen": [
+    1366,
+    768
+   ],
+   "query": "side=tempo",
+   "neck": {
+    "top": 206,
+    "width": 906,
+    "height": 378,
+    "share": 0.326,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 46,
+   "aboveNeck": 18,
+   "standins": 0,
+   "night": false
+  },
+  "desk-play-night": {
+   "screen": [
+    1366,
+    768
+   ],
+   "query": "theme=dark",
+   "neck": {
+    "top": 206,
+    "width": 906,
+    "height": 378,
+    "share": 0.326,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 54,
+   "aboveNeck": 16,
+   "standins": 0,
+   "night": true
+  },
+  "desk-write-night": {
+   "screen": [
+    1366,
+    768
+   ],
+   "query": "mode=write&bar=4&chord=Fm&theme=dark",
+   "neck": {
+    "top": 206,
+    "width": 906,
+    "height": 378,
+    "share": 0.326,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 20,
+    "clipped": 0
+   },
+   "controls": 64,
+   "aboveNeck": 19,
+   "standins": 0,
+   "night": true
+  },
+  "wide-play": {
+   "screen": [
+    1440,
+    900
+   ],
+   "query": "",
+   "neck": {
+    "top": 206,
+    "width": 980,
+    "height": 446,
+    "share": 0.337,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 54,
+   "aboveNeck": 16,
+   "standins": 0,
+   "night": false
+  },
+  "wide-write": {
+   "screen": [
+    1440,
+    900
+   ],
+   "query": "mode=write&bar=4&chord=Fm",
+   "neck": {
+    "top": 206,
+    "width": 980,
+    "height": 446,
+    "share": 0.337,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 20,
+    "clipped": 0
+   },
+   "controls": 64,
+   "aboveNeck": 19,
+   "standins": 0,
+   "night": false
+  },
+  "phone-play": {
+   "screen": [
+    390,
+    844
+   ],
+   "query": "",
+   "neck": {
+    "top": 178,
+    "width": 366,
+    "height": 393,
+    "share": 0.436,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 29,
+   "aboveNeck": 12,
+   "standins": 0,
+   "night": false
+  },
+  "phone-options": {
+   "screen": [
+    390,
+    844
+   ],
+   "query": "side=open",
+   "neck": {
+    "top": 178,
+    "width": 366,
+    "height": 184,
+    "share": 0.205,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 46,
+   "aboveNeck": 12,
+   "standins": 0,
+   "night": false
+  },
+  "phone-write": {
+   "screen": [
+    390,
+    844
+   ],
+   "query": "mode=write&bar=4&chord=Fm",
+   "neck": {
+    "top": 178,
+    "width": 366,
+    "height": 184,
+    "share": 0.205,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 20,
+    "clipped": 0
+   },
+   "controls": 53,
+   "aboveNeck": 12,
+   "standins": 0,
+   "night": false
+  },
+  "phone-band": {
+   "screen": [
+    390,
+    844
+   ],
+   "query": "mode=write&tab=band",
+   "neck": {
+    "top": 178,
+    "width": 366,
+    "height": 184,
+    "share": 0.205,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 47,
+   "aboveNeck": 12,
+   "standins": 5,
+   "night": false
+  },
+  "phone-tracks": {
+   "screen": [
+    390,
+    844
+   ],
+   "query": "side=tracks",
+   "neck": {
+    "top": 178,
+    "width": 366,
+    "height": 184,
+    "share": 0.205,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 48,
+   "aboveNeck": 12,
+   "standins": 1,
+   "night": false
+  },
+  "phone-tempo": {
+   "screen": [
+    390,
+    844
+   ],
+   "query": "side=tempo",
+   "neck": {
+    "top": 178,
+    "width": 366,
+    "height": 184,
+    "share": 0.205,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 37,
+   "aboveNeck": 12,
+   "standins": 0,
+   "night": false
+  },
+  "phone-play-night": {
+   "screen": [
+    390,
+    844
+   ],
+   "query": "theme=dark",
+   "neck": {
+    "top": 178,
+    "width": 366,
+    "height": 393,
+    "share": 0.436,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 29,
+   "aboveNeck": 12,
+   "standins": 0,
+   "night": true
+  },
+  "phone-write-night": {
+   "screen": [
+    390,
+    844
+   ],
+   "query": "mode=write&bar=4&chord=Fm&theme=dark",
+   "neck": {
+    "top": 178,
+    "width": 366,
+    "height": 184,
+    "share": 0.205,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 20,
+    "clipped": 0
+   },
+   "controls": 53,
+   "aboveNeck": 12,
+   "standins": 0,
+   "night": true
+  },
+  "small-play": {
+   "screen": [
+    375,
+    812
+   ],
+   "query": "",
+   "neck": {
+    "top": 178,
+    "width": 351,
+    "height": 361,
+    "share": 0.416,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 17,
+    "clipped": 0
+   },
+   "controls": 29,
+   "aboveNeck": 12,
+   "standins": 0,
+   "night": false
+  },
+  "small-write": {
+   "screen": [
+    375,
+    812
+   ],
+   "query": "mode=write&bar=4&chord=Fm",
+   "neck": {
+    "top": 178,
+    "width": 351,
+    "height": 184,
+    "share": 0.212,
+    "reachable": 1,
+    "onScreen": true,
+    "markers": 20,
+    "clipped": 0
+   },
+   "controls": 53,
+   "aboveNeck": 12,
+   "standins": 0,
+   "night": false
+  }
+ }
+}

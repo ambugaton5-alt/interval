@@ -1,0 +1,141 @@
+/* Jam on the kit · layout only.
+   Every control here is one of the five kit primitives. This file places them; it draws none.
+   It reads --ik-* names only (check.mjs refuses anything else).
+   Two things the kit does not have yet are marked "next pass": the text field and the slider. */
+*{box-sizing:border-box}
+html,body{height:100%}
+body.iv{margin:0;overflow:hidden;color:var(--ik-ink);font:var(--ik-w-text) var(--ik-t-body)/1.45 var(--ik-sans)}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+main{display:contents}
+
+/* ---- the frame. One grid: places, top bar, then song, chart, neck and transport beside the inspector. ---- */
+.jp-app{
+  display:grid;height:100dvh;min-height:0;
+  grid-template-columns:84px minmax(0,1fr) 336px;
+  grid-template-rows:56px auto auto minmax(0,1fr) auto;
+  grid-template-areas:"rail top top" "rail song side" "rail chart side" "rail mid side" "rail transport side";
+}
+.jp-rail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:var(--ik-3);padding:var(--ik-3) 0;box-shadow:inset -1px 0 0 var(--ik-rule);min-height:0}
+.jp-brand{display:flex;flex-direction:column;align-items:center;gap:var(--ik-1);color:var(--ik-ink);font:var(--ik-w-strong) var(--ik-t-body)/1 var(--ik-sans);text-decoration:none;padding-bottom:var(--ik-2)}
+.jp-brand img{width:32px;height:32px;display:block}
+.jp-grow{flex:1}
+.jp-top{grid-area:top;display:flex;align-items:center;gap:var(--ik-2);padding:0 var(--ik-4) 0 var(--ik-5);box-shadow:inset 0 -1px 0 var(--ik-rule);min-width:0}
+.jp-top h1{font:var(--ik-w-title) var(--ik-t-title)/1 var(--ik-serif);letter-spacing:var(--ik-title-ls);margin-right:auto}
+.jp-song,.jp-chart,.jp-mid,.jp-transport{margin:var(--ik-3) var(--ik-4) 0 var(--ik-5);min-width:0}
+.jp-transport{margin-bottom:var(--ik-3)}
+.jp-side{grid-area:side;margin:var(--ik-3) var(--ik-4) var(--ik-3) 0;min-height:0;max-height:none;overflow:hidden}
+.jp-side .ik-sheet-body{flex:1;min-height:0;overflow:auto;gap:var(--ik-4);padding-top:var(--ik-2)}
+.jp-side .ik-sheet-head{min-height:48px;padding-bottom:0}
+.jp-side .ik-sheet-foot{align-items:center;flex-wrap:nowrap;padding:var(--ik-2) var(--ik-3) var(--ik-2) var(--ik-4)}
+.jp-side .ik-sheet-foot .ik-note{margin-right:auto}
+.jp-side .jp-close{display:none}
+.jp-tabs{padding:0 var(--ik-4) var(--ik-2)}
+.jp-tabs .ik-seg > *{flex:1 1 0;padding:0 var(--ik-1)}
+
+/* ---- song line ---- */
+.jp-song{grid-area:song;display:flex;align-items:center;gap:var(--ik-3)}
+.jp-songkey{flex:0 1 auto;min-width:0;justify-content:flex-start;text-align:left;padding:0 var(--ik-3) 0 var(--ik-4);gap:var(--ik-3)}
+.jp-songkey > span{display:flex;flex-direction:column;min-width:0}
+.jp-songkey b{font:var(--ik-w-title) var(--ik-t-title)/1.15 var(--ik-serif);letter-spacing:var(--ik-title-ls);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jp-songkey small{font:var(--ik-w-text) var(--ik-t-label)/1.2 var(--ik-sans);color:var(--ik-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- chart: the section key, then one card a bar ---- */
+.jp-chart{grid-area:chart;display:flex;align-items:stretch;gap:var(--ik-2);overflow-x:auto;padding:2px 2px var(--ik-1);scrollbar-width:none}
+.jp-chart::-webkit-scrollbar{display:none}
+.jp-chart > .is-icon{align-self:center}
+.jp-section{flex:0 0 auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 var(--ik-3);min-height:64px}
+.jp-section small{font:var(--ik-w-text) var(--ik-t-label)/1.2 var(--ik-sans);color:var(--ik-ink-2)}
+.jp-bars{display:flex;flex:1 0 auto;gap:var(--ik-2)}
+.jp-bars li{display:contents}
+.jp-bar{flex:1 1 0;min-width:76px;min-height:64px;padding:var(--ik-2) var(--ik-3) var(--ik-2) var(--ik-4);gap:0;justify-content:center}
+.jp-bar .ik-figure,.jp-bar .ik-note{white-space:nowrap}
+.jp-bar .jp-num{position:absolute;top:var(--ik-2);right:var(--ik-3);font:var(--ik-w-control) var(--ik-t-label)/1 var(--ik-sans);color:var(--ik-ink-3)}
+.jp-bar .jp-now{position:absolute;left:var(--ik-4);right:var(--ik-3);bottom:5px;height:3px;border-radius:var(--ik-r-tick);background-color:var(--ik-here)}
+
+/* ---- the neck and its cue. As wide as the stage, never taller than a neck should be; the cue sits against it. ---- */
+.jp-mid{grid-area:mid;container-type:size;display:flex;flex-direction:column;gap:var(--ik-3);min-height:0}
+.jp-board{flex:0 0 auto;width:100%;height:min(100cqh - 60px,100cqw / 2);display:flex;flex-direction:column;border-radius:var(--ik-r-card);background-color:var(--ik-well);box-shadow:var(--ik-e-well);overflow:hidden}
+.jp-cue{display:flex;flex-direction:column;gap:var(--ik-1);min-width:0;min-height:0}
+.jp-cue .ik-text{max-height:2.9em;overflow:hidden}
+.jp-cue b{font-weight:var(--ik-w-strong)}
+
+/* ---- transport ---- */
+.jp-transport{grid-area:transport;display:flex;align-items:center;gap:var(--ik-2);padding-top:var(--ik-3);box-shadow:inset 0 1px 0 var(--ik-rule)}
+.jp-tempo{display:flex;align-items:center;gap:2px}
+.jp-tempo .jp-bpm{min-width:84px}
+.jp-only-phone{display:none}
+
+/* ---- inspector contents ---- */
+.jp-group{display:flex;flex-direction:column;gap:var(--ik-2);min-width:0}
+.jp-fill{display:flex;width:100%}
+.jp-fill > *{padding:0 var(--ik-2)}
+.jp-two{display:grid;grid-template-columns:1fr 1fr;row-gap:6px;width:100%}
+.jp-three{display:grid;grid-template-columns:1fr 1fr 1fr;row-gap:6px;width:100%}
+.jp-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ik-2)}
+.jp-links{display:flex;flex-direction:column}
+.jp-links .ik-link{display:flex;align-items:center;min-height:var(--ik-target)}
+.jp-step{min-width:72px;text-align:center;font-weight:var(--ik-w-strong)}
+.jp-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ik-2)}
+.jp-keys .ik-btn{flex-direction:column;gap:0;padding:var(--ik-1)}
+.jp-keys small{font:var(--ik-w-text) var(--ik-t-label)/1.2 var(--ik-sans);color:var(--ik-ink-2)}
+.jp-part{display:flex;flex-direction:column;gap:var(--ik-2);padding-bottom:var(--ik-3);box-shadow:inset 0 -1px 0 var(--ik-rule)}
+.jp-part:last-child{box-shadow:none}
+.jp-part h3{font:var(--ik-w-strong) var(--ik-t-body)/1.2 var(--ik-sans)}
+.jp-track{gap:var(--ik-1);padding:var(--ik-3) var(--ik-3) var(--ik-3) var(--ik-4)}
+.jp-track b{font-weight:var(--ik-w-strong)}
+.jp-track .ik-card-foot{margin-top:0}
+/* next pass: the kit has no field and no slider yet. These two stand in, drawn from the same tokens. */
+.jp-field{appearance:none;width:100%;min-height:var(--ik-target);padding:0 var(--ik-3);border:0;border-radius:var(--ik-r-key);background-color:var(--ik-well);box-shadow:var(--ik-e-well);color:var(--ik-ink);font:var(--ik-w-text) var(--ik-t-body)/1.2 var(--ik-sans)}
+.jp-field:focus-visible{outline:2px solid var(--ik-focus);outline-offset:2px}
+.jp-level{display:flex;align-items:center;gap:var(--ik-3);min-height:var(--ik-target)}
+.jp-level input{flex:1;min-width:0;height:var(--ik-target);margin:0;accent-color:var(--ik-ink)}
+
+/* ---- a desk short on width keeps the neck and narrows the inspector ---- */
+@media (max-width:1180px) and (min-width:900px){
+  .jp-app{grid-template-columns:76px minmax(0,1fr) 312px}
+}
+
+/* ---- phone: one column. The inspector docks under the neck; it never covers it. ---- */
+@media (max-width:899px){
+  .jp-app{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:48px auto auto minmax(0,1fr) auto auto;
+    grid-template-areas:"top" "song" "chart" "mid" "transport" "rail";
+  }
+  .jp-top{padding:0 var(--ik-2) 0 var(--ik-4)}
+  .jp-rail{flex-direction:row;padding:0;box-shadow:inset 0 1px 0 var(--ik-rule)}
+  .jp-rail .ik-seg{flex:1}
+  .jp-rail .jp-brand,.jp-rail .jp-grow,.jp-rail .jp-set{display:none}
+  .jp-song,.jp-chart,.jp-mid,.jp-transport{margin:var(--ik-2) var(--ik-3) 0}
+  .jp-transport{margin-bottom:var(--ik-2);padding-top:var(--ik-2);gap:var(--ik-1)}
+  .jp-transport .ik-btn:not(.is-primary){padding:0 var(--ik-2)}
+  .jp-tempo{gap:0}
+  .jp-chart > .is-icon{display:none}
+  .jp-song{gap:var(--ik-2)}
+  .jp-song .jp-pin,.jp-song .jp-grow{display:none}
+  .jp-songkey{flex:1 1 0;padding:0 var(--ik-2) 0 var(--ik-3)}
+  .jp-songkey b{font:var(--ik-w-strong) var(--ik-t-body)/1.2 var(--ik-sans);letter-spacing:0}
+  .jp-section{min-height:56px;padding:0 var(--ik-2)}
+  .jp-bar{min-width:60px;min-height:56px;padding:var(--ik-1) var(--ik-2) var(--ik-1) var(--ik-3)}
+  .jp-bar .jp-num,.jp-bar .jp-fn{display:none}
+  .jp-mid{container-type:normal;gap:var(--ik-2)}
+  .jp-board{flex:1 1 auto;height:auto;min-height:200px;max-height:440px}
+  .jp-cue{flex:0 0 auto}
+  .jp-cue .ik-text{max-height:none}
+  .jp-only-desk{display:none}
+  .jp-only-phone{display:inline-flex}
+  p.jp-only-phone{display:block}
+  .jp-tempo .jp-bpm{min-width:52px}
+  .jp-side{display:none;margin:var(--ik-2) var(--ik-3) 0}
+  .jp-side .jp-close{display:inline-flex}
+
+  /* Inspector open (always, in Write): the neck stays, shorter; the sheet takes the cue's room and the places step aside. */
+  body:is([data-mode=write],[data-side=open],[data-side=tracks],[data-side=tempo]) .jp-app{grid-template-rows:48px auto auto auto minmax(0,1fr) auto;grid-template-areas:"top" "song" "chart" "mid" "side" "transport"}
+  body:is([data-mode=write],[data-side=open],[data-side=tracks],[data-side=tempo]) .jp-rail,
+  body:is([data-mode=write],[data-side=open],[data-side=tracks],[data-side=tempo]) .jp-cue{display:none}
+  body:is([data-mode=write],[data-side=open],[data-side=tracks],[data-side=tempo]) .jp-board{flex:0 0 228px;min-height:0}
+  body:is([data-mode=write],[data-side=open],[data-side=tracks],[data-side=tempo]) .jp-side{display:flex}
+  body[data-mode=write]:not([data-side=tracks],[data-side=tempo]) .jp-side .ik-sheet-head{display:none}
+  body[data-mode=write]:not([data-side=tracks],[data-side=tempo]) .jp-tabs{padding-top:var(--ik-2)}
+}

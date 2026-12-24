@@ -1,0 +1,24 @@
+# amp bench, step 3: what can be measured of a guitar sound: octave balance, how much the timbre moves, how much the
+# level moves inside the playing, crest, pick attack, how alike the two speakers are.  python3 -I feat.py a.wav b.wav ...
+import sys, subprocess, numpy as np
+from scipy.signal import butter, sosfilt
+sr=48000
+def load(p):
+    raw=subprocess.run(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac','2','-ar','48000','-'],capture_output=True,check=True).stdout
+    return np.frombuffer(raw,np.float32).reshape(-1,2).astype(float)
+BANDS=[(80,160),(160,320),(320,640),(640,1250),(1250,2500),(2500,5000),(5000,10000),(10000,20000)]
+def feats(p):
+    x=load(p); L=x[:,0]; R=x[:,1]
+    n=4096; hop=1024; w=np.hanning(n); fr=[np.abs(np.fft.rfft(L[i:i+n]*w)) for i in range(0,len(L)-n,hop)]; S=np.array(fr); f=np.fft.rfftfreq(n,1/sr)
+    P=(S**2).mean(axis=0); sp=[10*np.log10(P[(f>=lo)&(f<hi)].sum()+1e-20) for lo,hi in BANDS]; sp=[v-max(sp) for v in sp]
+    e=np.sqrt((S**2).sum(axis=1)); act=e>0.1*np.median(e[e>0.05*e.max()])
+    Sn=S/(np.linalg.norm(S,axis=1,keepdims=True)+1e-12); flux=np.linalg.norm(np.diff(Sn,axis=0),axis=1)   # timbre change frame to frame, level removed
+    # short-term level spread while playing (5 ms windows): how much the level moves inside the notes
+    k=240; r=np.sqrt((L[:len(L)//k*k].reshape(-1,k)**2).mean(axis=1)); rd=20*np.log10(r+1e-9); on=rd>rd.max()-30
+    # crest of 50 ms windows while playing: a square wave is 0 dB, a real cab'd guitar several dB
+    k2=2400; q=L[:len(L)//k2*k2].reshape(-1,k2); cr=20*np.log10(np.abs(q).max(axis=1)/(np.sqrt((q**2).mean(axis=1))+1e-9)); a2=np.sqrt((q**2).mean(axis=1))>0.2*np.sqrt((q**2).mean())
+    hp=sosfilt(butter(4,3000,'hp',fs=sr,output='sos'),L); eh=np.sqrt((hp[:len(hp)//k*k].reshape(-1,k)**2).mean(axis=1)); ehd=20*np.log10(eh+1e-9)
+    return dict(spec=' '.join('%5.1f'%v for v in sp), flux=np.median(flux[act[1:]]), lvl_spread=np.percentile(rd[on],90)-np.percentile(rd[on],10), crest=np.median(cr[a2]), pick=np.percentile(ehd[on],98)-np.median(ehd[on]), corr=np.corrcoef(L,R)[0,1], rms=10*np.log10((L**2).mean()))
+print('%-28s %s | timbre flux | level spread 10-90 | crest 50ms | pick>3k 98th-median | L/R corr | rms'%('', ' '.join('%5d'%lo for lo,hi in BANDS)))
+for p in sys.argv[1:]:
+    d=feats(p); print('%-28s %s |    %.3f    |     %5.1f dB       |  %5.1f dB  |      %5.1f dB       |  %5.2f   | %5.1f'%(p.split('/')[-1][:28], d['spec'], d['flux'], d['lvl_spread'], d['crest'], d['pick'], d['corr'], d['rms']))
