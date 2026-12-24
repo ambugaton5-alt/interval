@@ -1,0 +1,185 @@
+// rhythm slice 1 (5 Dec 2026): the band's drummer plays a measured template (feel.json). Node, no browser.
+// usage: node feel_template.js <feel.json> <groove.js> <09-iv-band.js>
+//   before it loads   with the switch on and no feel.json yet, Natural plays every drum of a measured style on the
+//                     grid, as Tight does (a written laid-back backbeat too)
+//   natural           every drum hit of a measured style sits exactly its drummer's offset (family, position) off the
+//                     grid, capped at a tenth of a step; lanes nobody measured (pedal, clap, shaker) stay on it
+//   tight             with feel.json loaded, Tight is the written rhythm exactly
+//   loose             Loose plays the style's most laid-back drummer, not the Natural one
+//   the cap           an offset never passes a tenth of a step, at any tempo, even from a template that asks for more
+//   the bass          every bass note sits with the drummer's kick at its position (the kick moves, the bass with it)
+//   the swing         where the style's swing already moves a sixteenth the drummer's way, it counts as his habit
+//   triplets          a jazz ride's let sits its drummer's offset from where the swing curve puts it
+//   fills             a fill plays as written
+//   the hats          the hat's loudness across the beat follows the drummer's shape
+//   grooves           a section playing a library groove takes the groove's genre; Practice grooves stay exact
+//   untouched         a style with no measured drummer arranges the same with feel.json loaded or not
+const fs = require('fs'), path = require('path');
+const [feelP, grooveP, bandP] = process.argv.slice(2);
+const GV = require(path.resolve(grooveP)); // the score: bandFeel, the maps (it sets globalThis.IntervalGroove)
+const FEEL = JSON.parse(fs.readFileSync(feelP, 'utf8'));
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 700))); if (!ok) fails++; };
+
+const src = fs.readFileSync(bandP, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.setTimeout = () => 0; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+(0, eval)(src);
+const mods = g.__MODS, S = mods.songs, A = mods.arranger, ST = mods.styles.STYLES, FM = { FEEL_FAM: GV.FEEL_FAM };
+g.IntervalGroove = GV;
+
+const song = (style, o = {}) => {
+  const sec = S.section('Jam', { bars: S.rn('I IV V I') }, o.bars || 8, o.energy || 3); sec.fill = !!o.fill;
+  const s = S.normalizeSong({ title: 'x', tonic: 'C', mode: 'major', style, meter: '4/4', sections: [sec], tempo: o.tempo || ST[style].tempo, seed: 11 });
+  if (o.feel) s.feel = o.feel;
+  if (o.swing != null) s.swing = o.swing;
+  if (o.edit) o.edit(s);
+  return s;
+};
+const arr = (s) => A.arrange(JSON.parse(JSON.stringify(s)), { only: 0, countIn: 0 });
+const on = (feel) => { g.IntervalRhythm = { on: true }; GV.setFeel(feel || null); };
+const tplOf = (ds, who, F = FEEL) => F.d[ds + '/' + F.pick[ds][who]];
+const fam = (lane) => FM.FEEL_FAM[lane] || null;
+// a drum hit's step and offset from the straight grid (offsets are capped well under half a step)
+const placed = (s, a, inst = 'drums') => {
+  const sub = ST[s.style].sub, stepSec = 60 / s.tempo / sub;
+  return a.events.filter((e) => e.inst === inst && (inst !== 'bass' || e.k === 'on')).map((e) => { const k = Math.round(e.t / stepSec); return { e, k, pos: k % sub, off: e.t - k * stepSec, stepSec }; });
+};
+// the offset a template asks for at a straight sixteenth (no swing), capped at a tenth of a step
+const want = (tpl, f, pos, stepSec) => { const F = tpl && f && tpl[f], x = F ? F.ms[pos] : null; if (x == null) return 0; const cap = 0.1 * stepSec; return Math.max(-cap, Math.min(cap, x / 1000)); };
+
+// ---- before it loads
+{
+  on(null);
+  const n = placed(song('rock'), arr(song('rock', { feel: 'natural' }))), t = placed(song('rock'), arr(song('rock', { feel: 'tight' })));
+  check('before feel.json: Natural puts every drum on the grid, as Tight does', n.length > 50 && n.every((h) => Math.abs(h.off) < 1e-9) && t.every((h) => Math.abs(h.off) < 1e-9), n.filter((h) => Math.abs(h.off) >= 1e-9).slice(0, 3).map((h) => [h.e.p, h.k, h.off]));
+  const bl = placed(song('ballad'), arr(song('ballad', { feel: 'natural' })));
+  check('before feel.json: even a Ballad, whose backbeat is written 5 ms late, plays Natural as Tight', bl.length > 20 && bl.every((h) => Math.abs(h.off) < 1e-9), bl.filter((h) => Math.abs(h.off) >= 1e-9).slice(0, 3).map((h) => [h.e.p, h.off]));
+}
+
+// ---- natural, tight, loose (rock: straight sixteenths, no swing)
+{
+  on(FEEL);
+  const s = song('rock', { feel: 'natural' }), hits = placed(s, arr(s)), tpl = tplOf('rock', 'natural');
+  let bad = [], moved = 0;
+  for (const h of hits) { const w = want(tpl, fam(h.e.p), h.pos, h.stepSec); if (Math.abs(h.off - w) > 1e-9) bad.push([h.e.p, h.k, h.off, w]); if (Math.abs(w) > 1e-6) moved++; }
+  check(`natural: every Hard Rock drum hit sits its drummer's (${FEEL.pick.rock.natural}) offset off the grid, and nothing else moves it`, hits.length > 50 && moved > 10 && bad.length === 0, { bad: bad.slice(0, 4), moved, n: hits.length });
+  const t = placed(s, arr(song('rock', { feel: 'tight' })));
+  check('tight: with feel.json loaded, every drum hit is on the grid exactly', t.length > 50 && t.every((h) => Math.abs(h.off) < 1e-9), t.filter((h) => Math.abs(h.off) >= 1e-9).slice(0, 3).map((h) => [h.e.p, h.off]));
+  const lo = song('rock', { feel: 'loose' }), lh = placed(lo, arr(lo)), ltpl = tplOf('rock', 'loose');
+  const lbad = lh.filter((h) => Math.abs(h.off - want(ltpl, fam(h.e.p), h.pos, h.stepSec)) > 1e-9);
+  check(`loose: Hard Rock plays its most laid-back drummer (${FEEL.pick.rock.loose}), not the Natural one`, FEEL.pick.rock.loose !== FEEL.pick.rock.natural && lbad.length === 0 && lh.some((h, i) => Math.abs(h.off - hits[i].off) > 1e-4), lbad.slice(0, 3).map((h) => [h.e.p, h.off]));
+  const af = (feel) => arr(song('afrobeat', { feel })).hash;
+  check(`loose: where the style's most laid-back drummer is its Natural one (Afrobeat: ${FEEL.pick.afrobeat.natural}), Loose plays exactly as Natural (another drummer, never more randomness)`, FEEL.pick.afrobeat.loose === FEEL.pick.afrobeat.natural && af('loose') === af('natural'), [af('loose'), af('natural')]);
+  const unmeasured = hits.filter((h) => !fam(h.e.p));
+  check('natural: lanes nobody measured (pedal hat, clap, tambourine, shaker) stay on the grid', unmeasured.every((h) => Math.abs(h.off) < 1e-9), unmeasured.slice(0, 3).map((h) => [h.e.p, h.off]));
+}
+
+// ---- the cap: a template asking for 60 ms everywhere, at several tempi
+{
+  const big = JSON.parse(JSON.stringify(FEEL)), e = tplOf('punk', 'natural', big);
+  for (const f of ['kick', 'snare', 'cymbal', 'tom']) if (e[f]) e[f].ms = e[f].ms.map((x, i) => (i % 2 ? 60 : -60));
+  on(big);
+  let worst = 0, okAll = true;
+  for (const bpm of [100, 176, 240]) {
+    const s = song('punk', { tempo: bpm, feel: 'natural' }), hits = placed(s, arr(s)); // slice 3: punk's default is Tight (unheard)
+    for (const h of hits) { const r = Math.abs(h.off) / h.stepSec; worst = Math.max(worst, r); if (r > 0.1 + 1e-9) okAll = false; }
+  }
+  check('the cap: no drum hit moves more than a tenth of a step, even from a template asking for 60 ms (punk at 100, 176, 240 bpm)', okAll && worst > 0.099, worst);
+}
+
+// ---- the bass locks to the kick
+{
+  on(FEEL);
+  const s = song('rock', { feel: 'natural' }), a = arr(s), tpl = tplOf('rock', 'natural'); // a straight style: its grid is the bass's
+  const kicks = placed(s, a).filter((h) => h.e.p === 'K'), bass = placed(s, a, 'bass');
+  const kickAt = new Map(kicks.map((h) => [h.k, h.e.t]));
+  const shared = bass.filter((h) => kickAt.has(h.k));
+  const bbad = bass.filter((h) => Math.abs(h.off - want(tpl, 'kick', h.pos, h.stepSec)) > 1e-9);
+  check('the bass: every Hard Rock bass note sits the drummer\'s kick offset for its position off the grid', bass.length > 10 && bbad.length === 0, bbad.slice(0, 3).map((h) => [h.k, h.off]));
+  check('the bass: where bass and kick share a step they start together', shared.length > 4 && shared.every((h) => Math.abs(h.e.t - kickAt.get(h.k)) < 1e-9), shared.slice(0, 3).map((h) => [h.e.t, kickAt.get(h.k)]));
+}
+
+// ---- the swing: Boom Bap swings its sixteenths; a fake template late on every position
+{
+  const fake = JSON.parse(JSON.stringify(FEEL)), e = tplOf('hiphop', 'natural', fake);
+  e.cymbal = { ms: [3, 25, 3, 25], vel: [1, 1, 1, 1], n: [99, 99, 99, 99] };
+  on(fake);
+  const s = song('hiphop', { feel: 'natural' }), sub = 4, spb = 60 / s.tempo, stepSec = spb / sub, sw = ST.hiphop.swing;
+  const a = arr(s), hats = a.events.filter((ev) => ev.inst === 'drums' && (ev.p === 'H' || ev.p === 'R' || ev.p === 'O'));
+  // where the band's swing puts each sixteenth (blocks/09 swingWarp, unit 16, the ride's amount at the style's tempo)
+  const warp = (y, m) => (y <= 0.5 ? (y / 0.5) * m : m + ((y - 0.5) / 0.5) * (1 - m));
+  const swungAt = (k) => { const pos = k % 4, frac = pos / 4, half = frac < 0.5 ? 0 : 0.5; return (half + warp((frac - half) * 2, 0.5 + sw / 6) / 2) * spb; };
+  const cap = 0.1 * stepSec;
+  let bad = [];
+  for (const h of hats) {
+    const k = Math.round(h.t / stepSec), beat = Math.floor(k / 4), pos = k % 4, swung = beat * spb + swungAt(k), S = swung - (beat * spb + (pos / 4) * spb);
+    const x = [3, 25, 3, 25][pos] / 1000, w = Math.max(-cap, Math.min(cap, S > 0 ? Math.max(0, x - S) : x));
+    if (Math.abs(h.t - swung - w) > 1e-9) bad.push([k, pos, h.t - swung, w, S]);
+  }
+  check('the swing: on a sixteenth Boom Bap\'s swing already makes late, the drummer adds only the lateness it does not cover', hats.length > 20 && bad.length === 0, bad.slice(0, 4));
+}
+
+// ---- triplets: the jazz ride's let, from the curve
+{
+  on(FEEL);
+  const s = song('jazz', { feel: 'natural', tempo: 150 }), a = arr(s), tpl = tplOf('jazz', 'natural'), spb = 60 / 150, stepSec = spb / 3;
+  const r = A.swingCurve(150, 'ride'), m = r / (1 + r), cap = 0.1 * stepSec;
+  const x = tpl.cymbal.ms[2], w = x == null ? 0 : Math.max(-cap, Math.min(cap, x / 1000));
+  const lets = a.events.filter((e) => e.inst === 'drums' && e.p === 'R').map((e) => e.t / spb - Math.floor(e.t / spb + 1e-9)).filter((f) => f > 0.5);
+  check(`triplets: Jazz Swing's ride let sits ${(w * 1000).toFixed(1)} ms from where the curve puts it at 150 bpm`, lets.length > 4 && lets.every((f) => Math.abs(f * spb - (m * spb + w)) < 1e-9), [lets.slice(0, 3), m, w]);
+}
+
+// ---- fills
+{
+  on(FEEL);
+  // a fill comes in the last bar of a section that leads into another
+  const s = song('rock', { feel: 'natural', fill: true, bars: 4, edit: (x) => { const b = S.section('Next', { bars: S.rn('I IV V I') }, 4, 3); b.fill = false; x.sections.push(b); } });
+  const a = A.arrange(JSON.parse(JSON.stringify(s)), { countIn: 0 }), sub = 4, stepSec = 60 / s.tempo / sub;
+  const last = a.events.filter((e) => e.inst === 'drums' && e.t >= (3 * 16 + 8) * stepSec - 1e-6 && e.t < 4 * 16 * stepSec);
+  const kicks = a.events.filter((e) => e.inst === 'drums' && e.t >= 0 && e.t < (3 * 16 + 8) * stepSec - 1e-3);
+  check('fills: the fill\'s half of the last bar plays exactly as written; the bars before keep the template', last.length > 2 && last.every((e) => Math.abs(e.t / stepSec - Math.round(e.t / stepSec)) < 1e-9) && kicks.some((e) => Math.abs(e.t / stepSec - Math.round(e.t / stepSec)) > 1e-6), last.slice(0, 4).map((e) => [e.p, e.t / stepSec]));
+}
+
+// ---- the hats' loudness: & against the beat, as the drummer's shape says
+{
+  on(FEEL);
+  const s = song('rock', { feel: 'natural', bars: 16 }), a = arr(s), stepSec = 60 / s.tempo / 4, tpl = tplOf('rock', 'natural');
+  const hats = a.events.filter((e) => e.inst === 'drums' && e.p === 'H').map((e) => ({ k: Math.round(e.t / stepSec), v: e.v }));
+  const mean = (xs) => xs.reduce((p, x) => p + x, 0) / xs.length;
+  const on24 = mean(hats.filter((h) => h.k % 8 === 4).map((h) => h.v)), and = mean(hats.filter((h) => h.k % 4 === 2).map((h) => h.v));
+  const v = tpl.cymbal.vel, top = Math.max(...v.filter((x) => x != null)), wantR = (v[2] / top) / (v[0] / top);
+  check(`the hats: Hard Rock's & hat sits at about ${wantR.toFixed(2)} of the backbeat's, the drummer's shape (written accent: 0.92)`, hats.length > 40 && Math.abs(and / on24 - wantR) < 0.06, { got: and / on24, want: wantR });
+}
+
+// ---- grooves: a section playing a library groove
+{
+  on(FEEL);
+  const useGroove = (id) => (s) => { const r = mods.rhythms.rhythmById(id); s.patterns = { b: { from: id, bars: 1, lanes: Object.fromEntries(Object.entries(r.lanes).map(([k, v]) => [k, { s: typeof v === 'string' ? v : v.s }])) } }; s.sections[0].beat = 'b'; };
+  const m = song('metal', { feel: 'natural', edit: useGroove('rock8') }), mh = placed(m, arr(m)), rtpl = tplOf('rock', 'natural');
+  const mbad = mh.filter((h) => Math.abs(h.off - want(rtpl, fam(h.e.p), h.pos, h.stepSec)) > 1e-9);
+  check('grooves: Metal playing the library\'s Straight rock takes the rock drummer (the groove\'s genre)', mh.length > 20 && mbad.length === 0 && mh.some((h) => Math.abs(h.off) > 1e-6), mbad.slice(0, 3).map((h) => [h.e.p, h.off]));
+  const p = song('rock', { feel: 'natural', edit: useGroove('pulse8') }), ph = placed(p, arr(p));
+  check('grooves: a Practice groove stays exact, even in a measured style', ph.length > 10 && ph.every((h) => Math.abs(h.off) < 1e-9), ph.filter((h) => Math.abs(h.off) >= 1e-9).slice(0, 3).map((h) => [h.e.p, h.off]));
+}
+
+// ---- untouched: styles with no measured drummer
+{
+  const styles = Object.keys(ST).filter((id) => !GV.feelFor(id));
+  let same = 0, diff = [];
+  for (const id of styles) {
+    const s = song(id, { feel: 'natural', edit: (x) => { x.meter = ST[id].meters[0]; } });
+    on(null); const a = arr(s).hash; on(FEEL); const b = arr(s).hash;
+    if (a === b) same++; else diff.push(id);
+  }
+  check(`untouched: the ${styles.length} styles with no measured drummer arrange the same with feel.json loaded or not`, diff.length === 0 && same === styles.length, diff);
+  // and a measured style outside 4/4 (Folk in 3/4) stays as written
+  on(FEEL);
+  const w = song('folk', { feel: 'natural', edit: (x) => { x.meter = '3/4'; } }), wh = placed(w, arr(w));
+  check('untouched: a measured style played in 3/4 (Folk) keeps every hit on the grid', wh.length > 10 && wh.every((h) => Math.abs(h.off) < 1e-9), wh.filter((h) => Math.abs(h.off) >= 1e-9).slice(0, 3).map((h) => [h.e.p, h.off]));
+}
+
+g.IntervalRhythm = undefined;
+console.log(fails ? `FEEL_TEMPLATE FAIL (${fails})` : 'FEEL_TEMPLATE PASS');
+process.exit(fails ? 1 : 0);

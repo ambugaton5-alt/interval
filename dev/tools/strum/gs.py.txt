@@ -1,0 +1,53 @@
+"""GuitarSet helpers for experiment E1: read a comping take's notes, chords and beats; group notes into strokes."""
+import json, os, re
+import numpy as np
+
+def rows(a):
+    d = a['data']
+    if isinstance(d, dict):
+        return list(zip(d['time'], d['duration'], d['value']))
+    return [(x['time'], x['duration'], x['value']) for x in d]
+
+def load(path):
+    j = json.load(open(path))
+    notes, chords, beats, tempo, key = [], [], [], None, None
+    for a in j['annotations']:
+        ns, src = a['namespace'], a['annotation_metadata'].get('data_source')
+        if ns == 'note_midi':
+            for t, d, v in rows(a): notes.append((float(t), float(d), float(v), int(src)))
+        elif ns == 'chord':
+            chords.append([(float(t), float(d), v) for t, d, v in rows(a)])
+        elif ns == 'beat_position':
+            beats = [(float(t), v) for t, d, v in rows(a)]
+        elif ns == 'tempo':
+            tempo = rows(a)[0][2]
+        elif ns == 'key_mode':
+            key = rows(a)[0][2]
+    notes.sort()
+    return dict(notes=notes, chords=chords, beats=beats, tempo=tempo, key=key, dur=j['file_metadata']['duration'])
+
+def strokes(notes, win=0.075):
+    """Notes whose onsets fall within `win` of the first one are one stroke of the hand."""
+    out, i = [], 0
+    while i < len(notes):
+        j = i + 1
+        while j < len(notes) and notes[j][0] - notes[i][0] <= win: j += 1
+        g = notes[i:j]
+        strs = [n[3] for n in g]; ts = [n[0] for n in g]
+        d = 0.0
+        if len(set(strs)) >= 3 and np.std(ts) > 0:
+            d = float(np.corrcoef(strs, ts)[0, 1])      # +1: low string first (a downstroke)
+        out.append(dict(t=ts[0], span=ts[-1] - ts[0], n=len(set(strs)), strings=sorted(set(strs)), dir=d, notes=g))
+        i = j
+    for k, s in enumerate(out):
+        s['ioi'] = (out[k + 1]['t'] - s['t']) if k + 1 < len(out) else None
+    return out
+
+def chord_at(chords, t):
+    for c0, d, v in chords:
+        if c0 <= t < c0 + d: return v
+    return None
+
+def name(path):
+    m = re.match(r'(\d\d)_([A-Za-z]+)(\d)-(\d+)-([A-G][b#]?)_comp', os.path.basename(path))
+    return dict(player=int(m[1]), style=m[2], prog=int(m[3]), bpm=int(m[4]), key=m[5])
