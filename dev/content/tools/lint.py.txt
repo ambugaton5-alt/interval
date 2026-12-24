@@ -1,0 +1,33 @@
+"""Voice and template lint over exported readings. Usage: lint.py <export dir>"""
+import re, sys, os, collections
+D = sys.argv[1]
+PAT = {
+ 'not-X-but-Y': r"\b(isn['’]t|aren['’]t|not|wasn['’]t)\b[^.?!]{1,60}[,;:]\s*(it['’]s|they['’]re|but|it is)\b",
+ 'here-is-the-thing': r"\b(here['’]s (the|where|what|why|how)|the (real )?trick is|the (whole )?point is|the secret|turns out)\b",
+ 'personified-adverb': r"\b(cheerfully|happily|politely|quietly|stubbornly|patiently|cheerful(ly)? happy|lovingly|smugly)\b",
+ 'list-of-requirements': r"full list of|nothing to recap|requirements",
+ 'hype': r"\b(magic(al)?|journey|dive in|deep dive|unlock|level up|superpower|game[- ]changer|delve|seamless|powerful|crucial|essential|vital)\b",
+ 'you-just': r"\byou['’]ve just\b|\byou just (made|played|did|heard)\b",
+ 'feel-claims': r"\byou(['’]ll)? (feel|felt|notice(d)?)\b",
+ 'recap-opener': r"^(Previously|Last time|Last lesson|So far)\b",
+ 'teaser': r"^\*?(Next|Coming up|Up next|Next in the library|Next time)\b",
+ 'keep-this': r"Keep this",
+ 'colon-reveal': r":\s+(that['’]s|it['’]s|the)\b",
+ 'that-is-it': r"\b(that['’]s it|that['’]s all|that['’]s the whole)\b",
+ 'lets': r"\blet['’]s\b",
+ 'emdash': r"—",
+ 'exclaim': r"!",
+ 'I-voice': r"\b(I|I['’]m|I['’]ve|I['’]d|my|me)\b",
+ 'straight-apos': r"\w'\w",
+}
+tot = collections.Counter(); per = {}
+for f in sorted(os.listdir(D)):
+    t = open(os.path.join(D, f)).read()
+    body = '\n'.join(l for l in t.split('\n') if not l.startswith(('summary:', 'kicker:', 'sources:', '# ')))
+    c = {}
+    for k, p in PAT.items():
+        n = len(re.findall(p, body, flags=re.I | re.M)) if k not in ('I-voice',) else len(re.findall(p, re.sub(r'\[[a-z0-9]+\].*', '', body)))
+        if n: c[k] = n; tot[k] += n
+    per[f] = c
+print('TOTALS', dict(tot.most_common()))
+for f, c in per.items(): print(f'{f:28}', c)

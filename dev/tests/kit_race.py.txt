@@ -1,0 +1,22 @@
+"""A kit dropped while it is still decoding must never reach the engine: switch kits 4 times 60 ms apart, then list
+what the engine was sent (kit / kitDrop, in order) and what the page thinks is loaded."""
+import sys
+from playwright.sync_api import sync_playwright
+port=sys.argv[1]
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    pg=b.new_page(); pg.add_init_script("try{localStorage.setItem('interval.tour.v1','done')}catch(e){}")
+    pg.goto(f"http://127.0.0.1:{port}/index.html#/jam"); pg.wait_for_timeout(3000)
+    pg.evaluate("""()=>{ window.__seq=[]; const wrap=(port)=>{ if(!port||port.__w) return; port.__w=1; const pm=port.postMessage.bind(port); port.postMessage=(m,tr)=>{ if(m&&(m.type==='kit'||m.type==='kitDrop')) window.__seq.push(m.type+':'+m.id); return pm(m,tr); }; };
+      const T=window.IntervalBand.transport; const at=T.attach.bind(T); T.attach=(n)=>{wrap(n.port); return at(n)}; if(T.node) wrap(T.node.port); }""")
+    pg.evaluate("""()=>{const b=[...document.querySelectorAll('button')].find(x=>/^\\s*Play\\s*$/i.test(x.textContent)||x.getAttribute('aria-label')==='Play'); b&&b.click()}"""); pg.wait_for_timeout(6000)
+    for k in ['jazz','vintage','tight','rock']:
+        pg.evaluate(f"window.IntervalBand.setPlayer('drums', {{kit: '{k}'}}); window.IntervalBand.refreshVoice()"); pg.wait_for_timeout(60)
+    pg.wait_for_timeout(15000)
+    seq=pg.evaluate("window.__seq"); st=pg.evaluate("JSON.stringify(window.IntervalBand.kitState)")
+    b.close()
+print(port, seq); print("   kitState", st)
+live=set()
+for s in seq:
+    t,i=s.split(':'); live.add(i) if t=='kit' else live.discard(i)
+print("   engine holds:", sorted(live))

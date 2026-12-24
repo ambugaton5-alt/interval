@@ -1,0 +1,94 @@
+"""Check the rendered original and the two LOCAL comparisons separately."""
+from pathlib import Path
+import hashlib
+import json
+import wave
+import numpy as np
+
+root=Path('dev/sound-lab/out/06/connected')
+rate=48000
+
+def digest(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def ledger(name):
+    return json.loads((root/(name+'.json')).read_text())
+
+def audio(path):
+    with wave.open(str(path),'rb') as w:
+        assert w.getframerate()==rate and w.getnchannels()==2 and w.getsampwidth()==3
+        b=np.frombuffer(w.readframes(w.getnframes()),np.uint8).reshape(-1,2,3)[:,0].astype(np.int32)
+    return ((b[:,2]<<24)|(b[:,1]<<16)|(b[:,0]<<8))/2147483648
+
+def check_notes(rows):
+    active={}
+    for e in rows:
+        assert e['root']==[40,45,50,55,59,64][e['s']]+e['f']
+        assert e['start']<=e['at']<e['off']<=e['end']
+        # Approach noise can precede release. A new vibrating note cannot.
+        assert active.get(e['s'],0)<=e['at']
+        active[e['s']]=e['end']
+
+session=ledger('session')
+for name,sha in session['inputs'].items():
+    assert name.startswith(('inst/','rooms/')) or name=='dev/sound-lab/out/06/eg/6-0-palm.wav'
+    assert digest(Path(name))==sha
+for ext,key in [('mp3','phone'),('wav','master')]:
+    assert digest(root/('03-Night-Shift.'+ext))==session[key]['sha']
+notes=session['notes']
+check_notes(notes)
+assert len(notes)==155
+palms=[e for e in notes if e.get('palm')]
+assert len(palms)==13 and all(a['id']!=b['id'] for a,b in zip(palms,palms[1:]))
+assert len(set(e['id'] for e in palms))>=5
+assert all(e['root']==40 for e in palms)
+assert all(e['root']>=40 for e in notes)
+assert all(row['phone']['monoDeltaLU']>-1.5 for row in session['sections'])
+assert min(session['phone']['correlation'])>.995
+print('Night Shift verified. Palm sources',len(set(e['id'] for e in palms)))
+
+def bands(x):
+    # 50 ms Hann windows, 10 ms step. Compare amplitudes, not power.
+    u=np.lib.stride_tricks.sliding_window_view(x,2400)[::480]
+    h=np.abs(np.fft.rfft(u*np.hanning(2400)))**2
+    edges=[4,9,12,17,26,45,70,120,200,375]
+    return np.sqrt(np.stack([np.sum(h[:,a:b],axis=1) for a,b in zip(edges,edges[1:])],axis=1))
+
+def compare(x,y):
+    ref=bands(x[:504000])
+    test=bands(y[:504000])
+    e=np.linalg.norm(ref,axis=1)
+    f=np.linalg.norm(test,axis=1)
+    return dict(level_correlation=float(np.corrcoef(e,f)[0,1]),
+                band_error=float(np.sum(abs(ref-test))/np.sum(ref)),
+                envelope_error=float(np.sum(abs(e-f))/np.sum(e)))
+
+if __name__=='__main__':
+    # The first passage informed development. The second is a separate
+    # musical check, manually interpreted, not an unseen benchmark.
+    low=ledger('02')['notes']
+    check_notes(low)
+    g=[e['id'] for e in low if e['s']==3 and e['f']==0]
+    assert len(g)==23 and len(set(g))==8 and all(i!=j for i,j in zip(g,g[1:]))
+    assert sum(len(e['move']) for e in low)==5
+    first=audio(root.parent/'source-study/Playing.wav').reshape(4,-1)
+    new=audio(root/'02.wav').reshape(4,-1)
+    result={}
+    for label,i in [('direct',0),('drive',2)]:
+        assert np.corrcoef(first[i],new[i])[0,1]>.9999
+        rows={name:compare(new[i],x) for name,x in [
+            ('original',first[i+1]),('earlier_29ms',first[i+1,1392:]),('current',new[i+1])]}
+        for name,row in rows.items():
+            print(label,name,{k:round(v,3) for k,v in row.items()})
+        result[label]=rows
+    stop=ledger('11')['notes']
+    check_notes(stop)
+    assert any(e['root']==59 and e['at']<1.49*rate and e['off']>1.6*rate for e in stop)
+    y=audio(root/'11.wav').reshape(4,-1)
+    for i in (1,3):
+        for a,b in [(2.38,3.02),(3.58,3.69),(6.9,7.06)]:
+            assert np.std(y[i,round(a*rate):round(b*rate)])<.0001
+        for t in (2.153,6.602):
+            assert np.std(y[i,round(t*rate):round((t+.045)*rate)])>.005
+    print('Open G, held B, hand contacts and quiet gaps passed.')
+    (root/'comparison.json').write_text(json.dumps(result,indent=2))

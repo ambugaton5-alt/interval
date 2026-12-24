@@ -1,0 +1,12 @@
+{
+  "version": "1121-transfer-1",
+  "noteStops": 2.25,
+  "nightBoost": 0.32,
+  "paperGain": [0.126, 0.29],
+  "roles": {
+    "home":   { "type": 0,    "shape": "square",  "pigment": [0.517, 0.046, 0.018], "extinction": [2.13, 6.75, 9.21], "lamp": [1, 0.177, 0.053] },
+    "root":   { "type": 2,    "shape": "diamond", "pigment": [0.011, 0.157, 0.099], "extinction": [8.85, 3.63, 5.03], "lamp": [0.125, 0.935, 0.56] },
+    "tone":   { "type": 1,    "shape": "circle",  "pigment": [0.877, 0.719, 0.556], "extinction": [0.76, 2.24, 5.26], "lamp": [1, 0.523, 0.208] },
+    "colour": { "type": 1.25, "shape": "hex",     "pigment": [0.014, 0.061, 0.284], "extinction": [9.37, 6.02, 2.89], "lamp": [0.163, 0.365, 1] }
+  }
+}

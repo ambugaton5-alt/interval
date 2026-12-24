@@ -1,0 +1,191 @@
+"""Recorded rooms for Studio sound (quality v5): rooms/room.wav, rooms/hall.wav and rooms/rooms.json.
+
+    python3 -I dev/tools/make_rooms.py.txt <openair folder> <app dir>
+
+<openair folder> holds the OpenAIR downloads unpacked (each a folder named as on openairlib.net, b-format/ inside):
+  dixon-studio-theatre-university-york     room   seats r1 (6.4 m from the stage) and r2 (second tier)
+  jack-lyons-concert-hall-university-york  hall   seats lp2 (D22, centre) and lp4 (D5, right block)
+Both CC BY 4.0, www.openairlib.net (credits in rooms.json, Settings › Credits, studio-room.js).
+
+Each is first-order B-format (FuMa: W at -3 dB, X front, Y left, Z up) at 96 kHz. Per room:
+  1. 48 kHz; each seat starts at its direct sound, which is taken out (the first 2 ms; the dry band is the direct sound).
+  2. Two virtual microphones per seat at +/-angle, pattern p (p*sqrt2*W + (1-p)*(cos X + sin Y)): chosen so the two
+     sides' tails correlate about 0.15-0.2 (wide, still whole in mono).
+  3. True stereo: left in -> (seat A left mic, seat A right mic); right in -> (seat B left mic, seat B right mic).
+     Channel order is the Web Audio ConvolverNode's: LL, LR, RL, RR.
+  4. The engine's send filters for the type (REVERBS hp, lp: the same biquads), then the engine room's tone: one
+     minimum-phase filter brings the recording's third-octave balance to the engine room's (at amount 0.5, -12 to
+     +6 dB; rooms.json toneDb). A real hall keeps far more low end than the engine's; left so, it would be muddier
+     in the mix and its level would depend on the music (a kick-heavy song would hear it louder than a bright one).
+     What the recording brings is its shape in time: its early reflections, how fast it fills in, how it decays.
+  5. The measurement's noise floor: each seat is cut where its decay meets the floor (+6 dB), with a 150 ms fade.
+  6. One gain for the file (its peak at -1 dBFS), 16-bit.
+Then rooms.json: the room's own decay (T30 from the Schroeder curve), the decay span the room amount covers (the
+engine's span for the type, but no more than 15% past the room's own), and per amount 0, 0.1 .. 1 the gain in dB that
+makes the shaped room (studio-room.js shape) as loud as the engine's room at that amount: K-weighted energy of each
+one's answer to an impulse on one side, the engine's Fdn run in Node with Studio's diffusion on and its wet gain.
+"""
+import json, os, re, subprocess, sys, tempfile, wave
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import resample_poly, lfilter, firwin2, minimum_phase
+
+SRC, APP = sys.argv[1], sys.argv[2]
+SR = 48000
+ROOMS = {
+    'room': dict(dir='dixon-studio-theatre-university-york', a='r1_rir_bformat.wav', b='r2_rir_bformat.wav', p=0.37, deg=60,
+                 name='The Dixon Studio Theatre, University of York', who='Ben Lavin, Darren Robinson, Ya-Hsin Chou',
+                 url='https://www.openair.hosted.york.ac.uk/?page_id=452'),
+    'hall': dict(dir='jack-lyons-concert-hall-university-york', a='rir_jack_lyons_lp2_96k.wav', b='rir_jack_lyons_lp4_96k.wav', p=0.5, deg=45,
+                 name='The Jack Lyons Concert Hall, University of York', who='Alex Duffell, Aishwarya Sridhar, Zhong Li',
+                 url='https://www.openair.hosted.york.ac.uk/?p=571'),
+}
+eng = open(os.path.join(APP, 'dev/src/page/blocks/08-iv-band-engine.js'), encoding='utf-8').read()
+REV = {}
+for k, body in re.findall(r"^  (room|plate|hall): \{([^}]*)\}", eng[eng.index('const REVERBS = {'):], re.M):
+    REV[k] = {m[0]: [float(x) for x in re.findall(r'[\d.]+', m[1])] for m in re.findall(r'(\w+): (\[[^\]]*\]|[\d.]+)', body)}
+
+
+def bq(kind, f, q=0.7):
+    """The engine's Biquad.set for lp/hp (RBJ), as (b, a)."""
+    w = 2 * np.pi * min(max(f, 10), SR * 0.49) / SR
+    cw, al = np.cos(w), np.sin(w) / (2 * q)
+    b = [(1 - cw) / 2, 1 - cw, (1 - cw) / 2] if kind == 'lp' else [(1 + cw) / 2, -(1 + cw), (1 + cw) / 2]
+    a = [1 + al, -2 * cw, 1 - al]
+    return np.array(b) / a[0], np.array(a) / a[0]
+
+
+def seat(path, p, deg, rv):
+    sr, x = wavfile.read(path)
+    x = x.astype(np.float64)
+    if sr != SR:
+        x = resample_poly(x, SR, sr, axis=0)
+    W = x[:, 0]
+    pk = int(np.argmax(np.abs(W)))
+    x = x[max(0, pk - int(0.0005 * SR)):]
+    # the direct sound out: silence through 2 ms after it, a 1 ms rise back in
+    d0, d1 = int(0.0025 * SR), int(0.0035 * SR)
+    ramp = np.ones(len(x)); ramp[:d0] = 0; ramp[d0:d1] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, d1 - d0))
+    x = x * ramp[:, None]
+    # where the decay meets the noise floor
+    e = np.convolve(x[:, 0] ** 2, np.ones(int(0.02 * SR)) / int(0.02 * SR), mode='same')
+    floor = np.median(e[-int(0.3 * SR):])
+    after = np.nonzero(e[int(0.05 * SR):] < floor * 10 ** 0.6)[0]
+    knee = int(0.05 * SR) + (after[0] if len(after) else len(e) - int(0.05 * SR) - 1)
+    th = np.radians(deg)
+    mic = lambda s: p * np.sqrt(2) * x[:, 0] + (1 - p) * (np.cos(th) * x[:, 1] + s * np.sin(th) * x[:, 2])
+    out = []
+    for s in (1, -1):  # left mic (Y is left), right mic
+        y = mic(s)[:knee].copy()
+        f = int(0.15 * SR); y[-f:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, f))
+        for kind in ('hp', 'lp'):
+            b, a = bq(kind, rv[kind][0]); y = lfilter(b, a, y)
+        out.append(y)
+    return out, knee / SR, 10 * np.log10(floor / np.max(e))
+
+
+def t30(chs):
+    e = sum(c ** 2 for c in chs)
+    edc = np.cumsum(e[::-1])[::-1]; edc = 10 * np.log10(edc / edc[0] + 1e-30)
+    i5, i35 = np.argmax(edc < -5), np.argmax(edc < -35)
+    t = np.arange(i5, i35) / SR
+    slope = np.polyfit(t, edc[i5:i35], 1)[0]
+    return -60 / slope
+
+
+def write_wav(path, chs):
+    n = max(len(c) for c in chs)
+    m = np.zeros((n, len(chs)))
+    for i, c in enumerate(chs): m[:len(c), i] = c
+    pcm = np.round(np.clip(m, -1, 1) * 32767).astype('<i2')
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(len(chs)); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+    return pcm.astype(np.float64) / 32767
+
+
+os.makedirs(os.path.join(APP, 'rooms'), exist_ok=True)
+tmp = tempfile.mkdtemp(prefix='ivrooms-')
+a = eng.index('window.__makeBandProcessor = function (sampleRate) {'); a = eng.index('{', a) + 1
+b = eng.index('\nreturn globalThis.__BandProcessor;', a) + 1
+open(os.path.join(tmp, 'engine.js'), 'w', encoding='utf-8').write(eng[a:b])
+FDN = r'''
+globalThis.sampleRate = 48000; globalThis.currentFrame = 0;
+class AWP { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }
+globalThis.AudioWorkletProcessor = AWP; globalThis.registerProcessor = () => {};
+const fs = require('fs'), { BandProcessor } = require(process.argv[2]);
+for (const type of ['room', 'hall']) {
+  const e = new BandProcessor(), F = e.fdn; F.setDense(true); F.setType(type, 0.5);
+  const n = 48000 * 4, L = new Float32Array(n), R = new Float32Array(n), i0 = new Float32Array(128), z = new Float32Array(128), oL = new Float32Array(128), oR = new Float32Array(128);
+  for (let i = 0; i < n; i += 128) { i0.fill(0); if (!i) i0[0] = 1; oL.fill(0); oR.fill(0); F.process(i0, z, oL, oR, 128, 1); L.set(oL, i); R.set(oR, i); }
+  fs.writeFileSync(process.argv[3] + '/fdn-' + type + '.f32', Buffer.from(new Float32Array([...L, ...R]).buffer));
+}
+'''
+subprocess.run(['node', '-e', FDN, 'x', os.path.join(tmp, 'engine.js'), tmp], check=True, timeout=300)
+
+
+def third_octave_power(x):
+    """Energy per third-octave band, 25 Hz to 20 kHz (the bands' centres, their energies)."""
+    X = np.abs(np.fft.rfft(x, 1 << 19)) ** 2
+    f = np.fft.rfftfreq(1 << 19, 1 / SR)
+    c = 1000 * 2 ** (np.arange(-16, 14) / 3)
+    e = np.array([X[(f >= fc * 2 ** (-1 / 6)) & (f < fc * 2 ** (1 / 6))].sum() for fc in c])
+    return c, e
+
+
+def tone_match(chs, typ):
+    """The recording's tone onto the engine room's (third-octave energy, the engine's at amount 0.5): one minimum-phase
+    filter for all four channels, -12 to +6 dB (no boost under 60 Hz or over 12 kHz). Returns the filtered channels and the correction per band (dB)."""
+    fd = np.fromfile(os.path.join(tmp, 'fdn-%s.f32' % typ), '<f4').reshape(2, -1)
+    c, ef = third_octave_power(fd[0]); ef = ef + third_octave_power(fd[1])[1]
+    er = sum(third_octave_power(x)[1] for x in chs)
+    corr = 10 * np.log10((ef / ef.sum()) / (er / er.sum()))
+    corr = corr - np.average(corr, weights=ef)
+    # no boosts where both are filtered away (under 60 Hz, over 12 kHz: it would lift the measurement's noise)
+    corr = np.clip(np.where(((c < 60) | (c > 12000)) & (corr > 0), 0, corr), -12, 6)
+    # gains on a frequency grid (log-interpolated between band centres), squared: minimum_phase halves the magnitude in dB
+    grid = np.concatenate([[0], c, [SR / 2]]); gdb = np.concatenate([[corr[0]], corr, [corr[-1]]])
+    fir = firwin2(4095, grid / (SR / 2), 10 ** (gdb / 10))
+    mp = minimum_phase(fir, method='homomorphic')
+    return [np.convolve(x, mp)[:len(x)] for x in chs], dict(zip([int(round(v)) for v in c], [round(float(v), 1) for v in corr]))
+
+
+specs, raws = {}, {}
+for typ, R in ROOMS.items():
+    rv = REV[typ]
+    (al, ar), ka, fa = seat(os.path.join(SRC, R['dir'], 'b-format', R['a']), R['p'], R['deg'], rv)
+    (bl, br), kb, fb = seat(os.path.join(SRC, R['dir'], 'b-format', R['b']), R['p'], R['deg'], rv)
+    chs = [al, ar, bl, br]  # LL, LR, RL, RR
+    chs, corr = tone_match(chs, typ)
+    peak = max(np.max(np.abs(c)) for c in chs)
+    chs = [c * (10 ** (-1 / 20) / peak) for c in chs]
+    q = write_wav(os.path.join(APP, 'rooms', typ + '.wav'), chs)
+    native = (t30([q[:, 0], q[:, 1]]) + t30([q[:, 2], q[:, 3]])) / 2
+    tail = lambda u, v: float(np.sum(u * v) / np.sqrt(np.sum(u * u) * np.sum(v * v)))
+    s0 = slice(int(0.08 * SR), int(0.6 * SR))
+    span = [rv['t60'][0], round(min(rv['t60'][1], native * 1.15), 3)]
+    specs[typ] = {'file': typ + '.wav', 'sr': SR, 'native': round(native, 3), 't60': span, 'gains': [0] * 11,
+                  'name': R['name'], 'source': R['url'], 'license': 'CC BY 4.0',
+                  'attribution': 'www.openairlib.net; Audiolab, University of York; ' + R['who'],
+                  'seats': [R['a'], R['b']], 'mics': {'pattern': R['p'], 'angle': R['deg']}, 'toneDb': corr}
+    np.save(os.path.join(tmp, typ + '.npy'), q.T.astype(np.float32))
+    print(f"{typ}: native T30 {native:.2f} s, span {span}, cut at {ka:.2f}/{kb:.2f} s (floor {fa:.0f}/{fb:.0f} dB), "
+          f"tail corr L/R {tail(q[s0, 0], q[s0, 1]):.2f} / {tail(q[s0, 2], q[s0, 3]):.2f}, A/B {tail(q[s0, 0], q[s0, 2]):.2f}, "
+          f"{os.path.getsize(os.path.join(APP, 'rooms', typ + '.wav')) / 1e6:.2f} MB")
+
+# per amount: the engine's room against the shaped recording, K-weighted energy from an impulse on one side
+open(os.path.join(tmp, 'room.mjs'), 'w', encoding='utf-8').write(open(os.path.join(APP, 'studio-room.js'), encoding='utf-8').read())
+for typ in specs:
+    open(os.path.join(tmp, typ + '.json'), 'w').write(json.dumps(specs[typ]))
+    for i in range(4):
+        np.load(os.path.join(tmp, typ + '.npy'))[i].astype('<f4').tofile(os.path.join(tmp, f'{typ}.{i}.f32'))
+NODE = open(os.path.join(APP, 'dev/tests/rooms_match.mjs.txt'), encoding='utf-8').read()
+open(os.path.join(tmp, 'match.mjs'), 'w').write(NODE)
+p = subprocess.run(['node', os.path.join(tmp, 'match.mjs'), tmp, *specs], capture_output=True, text=True, timeout=900)
+if p.returncode:
+    sys.exit(p.stderr[-3000:])
+res = json.loads(p.stdout.strip().split('\n')[-1])
+for typ in specs:
+    specs[typ]['gains'] = [round(g, 2) for g in res[typ]['gain']]
+    print(typ, 'gains dB', specs[typ]['gains'])
+json.dump(specs, open(os.path.join(APP, 'rooms', 'rooms.json'), 'w'), indent=1)
+print('wrote rooms/rooms.json')

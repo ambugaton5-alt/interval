@@ -1,0 +1,10 @@
+@layer views {
+/* iv-audit-polish v1 */
+.udf.is-present .udf-q{display:none}
+@media (max-width: 899px) {.iv-fb-nav .iv-fb-read{display:none}}
+.iv a[data-k^="lib-"]:has(> b + span){min-height:44px;box-sizing:border-box;display:flex;align-items:center}
+.iv li > a[href*="?s="]{align-items:center;min-height:44px}
+.iv .iv-lab-predict,.iv .iv-ln-fig-predict{border-left-color:var(--c-ink)}
+.iv .iv-pr-drill .iv-ico{color:var(--c-ink-2);--ico-accent:var(--c-ink)}
+.iv .iv-lab-tabs.iv-more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+}

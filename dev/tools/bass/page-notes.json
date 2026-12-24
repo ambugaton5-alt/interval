@@ -1,0 +1,13 @@
+{"modern": "Split at 250 Hz: the low band clean on its own compressor, the top driven into a cabinet. Mud down 2 dB, clank up 2.5, a steadier bottom.",
+ "djent": "Split at 300 Hz, the top driven harder, the low band clamped 6:1. Clank up 4 dB, mud down 2.5.",
+ "thrash": "Split at 220 Hz with the 900 Hz bite pushed before the drive: a picked, mid-forward bass.",
+ "doom": "A fuzz into a dark cabinet over a clean, compressed bottom. The top falls away; the bottom grows.",
+ "classic": "One band, an SVT and an 8x10 in spirit: a 4:1 compressor, a little tube, the 800 Hz growl, a 5 kHz cabinet. More of the pick kept.",
+ "punk": "Split at 200 Hz with the 1 kHz bite before a gritty drive on the top only.",
+ "prog": "A little drive blended under a clean, compressed low band, the strings' top kept: articulate.",
+ "motown": "Jamerson's way: a slow 3:1 compressor and a tube DI's touch of drive; the top down (flatwounds, a foam mute), the weight held.",
+ "funk": "An 1176 with a slow attack to keep the pluck, and the smile: attack and snap up, the 400 Hz box down. The fingered set is dark at the source, so the snap has a ceiling.",
+ "reggae": "Deep and dark: a slow 6:1 compressor, tube, a 1.4 kHz cabinet. Attack down 6 dB, the bottom up.",
+ "jazz": "The upright left mostly alone: a gentle compressor and the 300 Hz box cut. Every band within about 1 dB of today.",
+ "pop": "A 3:1 compressor and a touch of tube; attack and definition up a little.",
+ "blues": "A warm, tube-driven fingered bass into a 4 kHz cabinet: a little more attack, the fizz gone."}

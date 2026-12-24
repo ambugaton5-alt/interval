@@ -1,0 +1,74 @@
+// Earlier Circle lighting study from 19-fw-script.js. The active Circle
+// renderer has its own module. This class had no callers in discovery.
+  // ---------------------------------------------------------------- circle of fifths: the key's family lit from beneath
+  const ROLE = { 'I': 0.62, 'i': 0.62, 'V': 0.42, 'v': 0.42, 'IV': 0.42, 'iv': 0.42, 'vi': 0.34, 'VI': 0.3, 'III': 0.34, 'ii': 0.26, 'iii': 0.22, 'VII': 0.22, 'ii°': 0.0, 'vii°': 0.0 };
+  const TRIADS = [[0, 4, 7, 'M'], [0, 3, 7, 'm']];
+  function chordOf(midis) {
+    const pcs = [...new Set(midis.map((m) => ((m % 12) + 12) % 12))];
+    if (pcs.length < 3) return null;
+    const bass = ((Math.min(...midis) % 12) + 12) % 12;
+    let best = null;
+    for (const r of pcs) for (const [a, b, c, q] of TRIADS) {
+      const want = [a, b, c].map((x) => (r + x) % 12);
+      const hit = want.filter((x) => pcs.includes(x)).length;
+      if (hit < 3) continue;
+      const score = hit * 10 + (r === bass ? 3 : 0) - (pcs.length - hit);
+      if (!best || score > best.score) best = { root: r, q, score };
+    }
+    return best;
+  }
+  let circleEcho = null; // a touched plate keeps its light when the app redraws the circle
+  class Circle extends Surface {
+    constructor(svg) { super(svg, svg, svg); this.baseVar = '--iv-paper'; this.overMode = 1; this.occl = 0; this.gainDay = 11; this.gainNight = 5; this.defaultM = 12; this.tooth = 0.8; }
+    measure() {
+      const marks = [], cards = [];
+      for (const c of this.svg.querySelectorAll('.iv-coc-cell')) {
+        const p = c.querySelector('path'), t = c.querySelector('text'); if (!p || !t) continue;
+        const m = this.xf(p); if (!m) continue;
+        cards.push({ path: new Path2D(p.getAttribute('d')), m, trans: true });
+        const tx = +t.getAttribute('x'), ty = +t.getAttribute('y') - 6;
+        const at = m.transformPoint(new DOMPoint(160 + (tx - 160) * 1.02, 160 + (ty - 160) * 1.02));
+        const role = (/, ([ivIV°]+) of /.exec(c.getAttribute('aria-label') || '') || [])[1] || '';
+        marks.push({ id: c.dataset.k, x: at.x, y: at.y, M: 30, type: 3, tone: c.classList.contains('is-on') ? 'tonic' : 'note', sounding: false, chord: true,
+          near: c.classList.contains('is-near'), on: c.classList.contains('is-on'), role });
+      }
+      const hub = this.svg.querySelector('.iv-coc-hub');
+      if (hub) { const m = this.xf(hub); if (m) { const p = new Path2D(); p.arc(+hub.getAttribute('cx'), +hub.getAttribute('cy'), +hub.getAttribute('r'), 0, Math.PI * 2); cards.push({ path: p, m }); } }
+      return { marks, lines: [], cards, sig: marks.filter((k) => k.near).map((k) => k.id + k.role).join(',') };
+    }
+    tick(now) {
+      const e = circleEcho;
+      if (e && now - e.t < 1500 && this.marks && !this.t0.has(e.k) && this.echoT !== e.t && this.marks.find((k) => k.id === e.k)) {
+        this.echoT = e.t; this.t0.set(e.k, e.t); this.amp.set(e.k, 2.6); this.tau.set(e.k, 1.1);
+      }
+    }
+    // a chord that sounds lights its own plate, so a progression is seen travelling round the circle
+    hear(midis, vel, dur) {
+      const lat = window.IntervalFeel ? window.IntervalFeel.lastLatency || 0 : 0;
+      if (lat > 0.005) { setTimeout(() => this.hear0(midis, vel, dur), lat * 1000); return; }
+      this.hear0(midis, vel, dur);
+    }
+    hear0(midis, vel, dur) {
+      const c = chordOf(midis); if (!c || !this.marks) return;
+      const i = c.q === 'M' ? (c.root * 7) % 12 : (((c.root + 3) % 12) * 7) % 12;
+      const id = 'coc-' + i + (c.q === 'm' ? 'm' : '');
+      if (!this.marks.find((k) => k.id === id)) return;
+      this.strike([id], { amp: Math.max(1.6, Math.min(3, 2.6 * vel / 0.8)), tau: Math.max(0.5, Math.min(1.4, dur * 0.7)), gap: 0 });
+      circleEcho = { k: id, t: performance.now() };
+    }
+    down(ev) {
+      const cell = ev.target.closest && ev.target.closest('.iv-coc-cell');
+      if (!cell) return;
+      const t = performance.now(), k = cell.dataset.k || '';
+      const m = /^coc-(\d+)(m?)$/.exec(k); if (!m) return;
+      // the major ring runs in fifths from C; a minor plate is its relative major's sixth
+      const majorPc = (+m[1] * 7) % 12, root = m[2] ? (majorPc + 9) % 12 : majorPc;
+      const triad = [0, m[2] ? 3 : 4, 7].map((x) => 48 + ((root + x) % 12) + (root + x >= 12 ? 0 : 0));
+      const voiced = triad.map((x, j) => (j && x < triad[0] ? x + 12 : x));
+      setTimeout(() => {
+        if (lastAppSound >= t - 5) return; // the app sounded it; hear() has lit the plate
+        Pluck.play(voiced, { strum: 0.03 });
+        setTimeout(() => { this.strike([k], { amp: 2.6, tau: 1.1, gap: 0 }); circleEcho = { k, t: performance.now() }; }, Pluck.lat() * 1000);
+      }, 110);
+    }
+  }

@@ -1,0 +1,1229 @@
+{
+  "generatedAt": "2026-12-18T22:15:01.162Z",
+  "sr": 48000,
+  "kits": [
+    {
+      "id": "punch",
+      "name": "Punch kit (recorded)",
+      "category": "drums",
+      "srcSr": 48000,
+      "channels": 2,
+      "zoneCount": 140,
+      "deadZones": 0,
+      "clipZones": 0,
+      "missingLanes": [],
+      "coreLayers": {
+        "K": 16,
+        "S": 28,
+        "H": 22,
+        "R": 9
+      },
+      "lufs": -16,
+      "truePeakDBTP": -1.69,
+      "monoChangeLU": 0.06,
+      "crestDb": 17,
+      "hatVsSnareDb": -15.7,
+      "license": "CC-BY-4.0",
+      "attribution": "DRSKit by the DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng) and Jes Eiler of DRSDrums. Interval combined the studio, close and room mixes of each stroke, tuned the kick and s",
+      "auditionUrl": "audio/vet-kit-punch.wav",
+      "notes": "Flagship blues/rock kit: tightest chest kick, woody cracking snare, focused tom fills, silky tucked-back ride (48 kHz native).",
+      "tier": "A"
+    },
+    {
+      "id": "rock",
+      "name": "Rock room kit (recorded)",
+      "category": "drums",
+      "srcSr": 44100,
+      "channels": 2,
+      "zoneCount": 140,
+      "deadZones": 0,
+      "clipZones": 0,
+      "missingLanes": [],
+      "coreLayers": {
+        "K": 16,
+        "S": 28,
+        "H": 22,
+        "R": 9
+      },
+      "lufs": -16,
+      "truePeakDBTP": -2.66,
+      "monoChangeLU": -0.49,
+      "crestDb": 16.8,
+      "hatVsSnareDb": -14.7,
+      "license": "CC-BY-4.0",
+      "attribution": "DRSKit by the DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng) and Jes Eiler of DRSDrums; room mix for Interval Band.",
+      "auditionUrl": "audio/vet-kit-rock.wav",
+      "notes": "Natural roomy DRSKit; slightly looser and warmer snare tail than punch. Great for classic rock.",
+      "tier": "A"
+    },
+    {
+      "id": "tight",
+      "name": "Tight kit (recorded)",
+      "category": "drums",
+      "srcSr": 44100,
+      "channels": 2,
+      "zoneCount": 142,
+      "deadZones": 0,
+      "clipZones": 0,
+      "missingLanes": [],
+      "coreLayers": {
+        "K": 16,
+        "S": 28,
+        "H": 22,
+        "R": 9
+      },
+      "lufs": -16,
+      "truePeakDBTP": -1.67,
+      "monoChangeLU": -0.05,
+      "crestDb": 17.5,
+      "hatVsSnareDb": -15.4,
+      "license": "CC-BY-4.0",
+      "attribution": "DRSKit by the DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng) and Jes Eiler of DRSDrums; close-mic mix for Interval Band.",
+      "auditionUrl": "audio/vet-kit-tight.wav",
+      "notes": "Close-mic dry DRSKit; crisp controlled kick/snare, zero bloat. Ideal for funk, pop, and tight studio grooves.",
+      "tier": "A"
+    },
+    {
+      "id": "drs",
+      "name": "Studio kit (recorded)",
+      "category": "drums",
+      "srcSr": 44100,
+      "channels": 2,
+      "zoneCount": 140,
+      "deadZones": 0,
+      "clipZones": 0,
+      "missingLanes": [],
+      "coreLayers": {
+        "K": 16,
+        "S": 28,
+        "H": 22,
+        "R": 9
+      },
+      "lufs": -16,
+      "truePeakDBTP": -1.61,
+      "monoChangeLU": -0.17,
+      "crestDb": 17.3,
+      "hatVsSnareDb": -15,
+      "license": "CC-BY-4.0",
+      "attribution": "DRSKit by the DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng) and Jes Eiler of DRSDrums; mixed for Interval Band.",
+      "auditionUrl": "audio/vet-kit-drs.wav",
+      "notes": "Balanced studio DRSKit mix, slightly thinner/papery on blues shuffle vs punch.",
+      "tier": "A"
+    },
+    {
+      "id": "virtuosity",
+      "name": "Virtuosity kit (recorded)",
+      "category": "drums",
+      "srcSr": 44100,
+      "channels": 2,
+      "zoneCount": 197,
+      "deadZones": 0,
+      "clipZones": 0,
+      "missingLanes": [],
+      "coreLayers": {
+        "K": 16,
+        "S": 24,
+        "H": 32,
+        "R": 12
+      },
+      "lufs": -16,
+      "truePeakDBTP": -1.63,
+      "monoChangeLU": -0.34,
+      "crestDb": 17,
+      "hatVsSnareDb": -12.2,
+      "license": "CC0-1.0",
+      "attribution": "Virtuosity Drums by Versilian Studios and Karoryfer Samples (KVR Developer Challenge 2021), CC0; kick, snare and overhead mics as the library's full-kit program mixes them. The mid",
+      "auditionUrl": "audio/vet-kit-virtuosity.wav",
+      "notes": "Rich 197-zone CC0 kit (16–32 velocity layers); warm jazz/vintage character, brighter ride than punch.",
+      "tier": "A"
+    },
+    {
+      "id": "vintage",
+      "name": "Vintage kit (recorded)",
+      "category": "drums",
+      "srcSr": 44100,
+      "channels": 2,
+      "zoneCount": 159,
+      "deadZones": 0,
+      "clipZones": 0,
+      "missingLanes": [],
+      "coreLayers": {
+        "K": 18,
+        "S": 24,
+        "H": 32,
+        "R": 8
+      },
+      "lufs": -16,
+      "truePeakDBTP": -2.64,
+      "monoChangeLU": -0.17,
+      "crestDb": 17.1,
+      "hatVsSnareDb": -16.4,
+      "license": "CC0-1.0 + CC-BY-4.0",
+      "attribution": "Shells and hats: Gogodze Phu Vol II by Karoryfer Lecolds (CC0). Ride and crashes: DRSKit by the DrumGizmo team and DRSDrums (CC-BY-4.0). Mixed for Interval Band.",
+      "auditionUrl": "audio/vet-kit-vintage.wav",
+      "notes": "Earthy dry retro 70s shells (Gogodze Phu Vol II); cool motown/indie/retro-soul character.",
+      "tier": "A"
+    },
+    {
+      "id": "jazz",
+      "name": "Brush kit (recorded)",
+      "category": "drums",
+      "srcSr": 44100,
+      "channels": 2,
+      "zoneCount": 130,
+      "deadZones": 0,
+      "clipZones": 0,
+      "missingLanes": [],
+      "coreLayers": {
+        "K": 14,
+        "S": 15,
+        "H": 11,
+        "R": 9
+      },
+      "lufs": -16,
+      "truePeakDBTP": -2.66,
+      "monoChangeLU": -0.4,
+      "crestDb": 16.4,
+      "hatVsSnareDb": -13.2,
+      "license": "CC-BY-4.0",
+      "attribution": "DRSKit by the DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng) and Jes Eiler of DRSDrums; brushes, mixed for Interval Band.",
+      "auditionUrl": "audio/vet-kit-jazz.wav",
+      "notes": "Authentic soft brush snare & warm kick; specialized intimate jazz trio kit (softer hats/toms).",
+      "tier": "B"
+    },
+    {
+      "id": "metal",
+      "name": "Metal kit (recorded)",
+      "category": "drums",
+      "srcSr": 44100,
+      "channels": 2,
+      "zoneCount": 142,
+      "deadZones": 0,
+      "clipZones": 0,
+      "missingLanes": [],
+      "coreLayers": {
+        "K": 16,
+        "S": 28,
+        "H": 22,
+        "R": 9
+      },
+      "lufs": -16,
+      "truePeakDBTP": -1.72,
+      "monoChangeLU": -0.37,
+      "crestDb": 17.5,
+      "hatVsSnareDb": -14.5,
+      "license": "CC-BY-4.0",
+      "attribution": "MuldjordKit by Lars Muldjord and the DrumGizmo team (sfz port mapped by kinwie); close-microphone mix for Interval Band.",
+      "auditionUrl": "audio/vet-kit-metal.wav",
+      "notes": "Huge, aggressive, ultra-tight attack with snappy kick and biting snare. Flagship heavy/metal kit.",
+      "tier": "A"
+    },
+    {
+      "id": "lofi",
+      "name": "Lo-fi kit (recorded)",
+      "category": "drums",
+      "srcSr": 44100,
+      "channels": 1,
+      "zoneCount": 197,
+      "deadZones": 0,
+      "clipZones": 0,
+      "missingLanes": [],
+      "coreLayers": {
+        "K": 16,
+        "S": 24,
+        "H": 32,
+        "R": 12
+      },
+      "lufs": -16,
+      "truePeakDBTP": -4.59,
+      "monoChangeLU": -0.01,
+      "crestDb": 16.7,
+      "hatVsSnareDb": -12.3,
+      "license": "CC0-1.0",
+      "attribution": "Virtuosity Drums by Versilian Studios and Karoryfer Samples (KVR Developer Challenge 2021), CC0; its vintage microphone alone. The mid tom is the high tom slowed 4 semitones.",
+      "auditionUrl": "audio/vet-kit-lofi.wav",
+      "notes": "Mono (1ch) lo-fi character kit; great for textured hip-hop/lo-fi beats, not flagship stereo.",
+      "tier": "B"
+    }
+  ],
+  "instruments": [
+    {
+      "id": "bass-hd",
+      "category": "bass",
+      "voice": "finger",
+      "genres": [
+        "blues",
+        "soul",
+        "rock",
+        "funk",
+        "jazz"
+      ],
+      "srcSr": 32000,
+      "channels": 1,
+      "zoneCount": 504,
+      "vLayers": 4,
+      "rangeMidi": [
+        23,
+        71
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 2.2,
+      "maxAbsCents": 3,
+      "pitchProbes": [
+        {
+          "targetMidi": 33,
+          "root": 33,
+          "measuredMidi": 33.03,
+          "centsErr": 3,
+          "corr": 0.933
+        },
+        {
+          "targetMidi": 36,
+          "root": 36,
+          "measuredMidi": 36.03,
+          "centsErr": 3,
+          "corr": 0.945
+        },
+        {
+          "targetMidi": 38,
+          "root": 38,
+          "measuredMidi": 38.02,
+          "centsErr": 1.8,
+          "corr": 0.95
+        },
+        {
+          "targetMidi": 40,
+          "root": 40,
+          "measuredMidi": 40.02,
+          "centsErr": 1.8,
+          "corr": 0.955
+        },
+        {
+          "targetMidi": 43,
+          "root": 43,
+          "measuredMidi": 43.01,
+          "centsErr": 1.4,
+          "corr": 0.964
+        }
+      ],
+      "lufs": -16,
+      "truePeakDBTP": -4.41,
+      "monoChangeLU": 0,
+      "license": "CC0-1.0",
+      "attribution": "Black And Blue Basses by Karoryfer Samples (\"darkblack\", fingered), CC0: every note from B0 to E4, four dynamics, up to four takes.",
+      "auditionUrl": "audio/vet-inst-bass-hd.wav",
+      "notes": "Flagship finger bass (CC0, 504 zones, 4 vLayers, 2.2c avg). Warm woody B-15 tone, zero fizz.",
+      "tier": "A"
+    },
+    {
+      "id": "pick-hd",
+      "category": "bass",
+      "voice": "pick",
+      "genres": [
+        "rock",
+        "punk",
+        "metal",
+        "blues"
+      ],
+      "srcSr": 32000,
+      "channels": 1,
+      "zoneCount": 154,
+      "vLayers": 4,
+      "rangeMidi": [
+        23,
+        71
+      ],
+      "deadZones": 0,
+      "clipZones": 1,
+      "meanAbsCents": 2.7,
+      "maxAbsCents": 3.8,
+      "pitchProbes": [
+        {
+          "targetMidi": 33,
+          "root": 33,
+          "measuredMidi": 32.97,
+          "centsErr": -2.7,
+          "corr": 0.849
+        },
+        {
+          "targetMidi": 36,
+          "root": 36,
+          "measuredMidi": 36.02,
+          "centsErr": 2.2,
+          "corr": 0.922
+        },
+        {
+          "targetMidi": 38,
+          "root": 39,
+          "measuredMidi": 38.03,
+          "centsErr": 2.8,
+          "corr": 0.951
+        },
+        {
+          "targetMidi": 40,
+          "root": 39,
+          "measuredMidi": 40.02,
+          "centsErr": 2.2,
+          "corr": 0.955
+        },
+        {
+          "targetMidi": 43,
+          "root": 42,
+          "measuredMidi": 43.04,
+          "centsErr": 3.8,
+          "corr": 0.962
+        }
+      ],
+      "lufs": -16.08,
+      "truePeakDBTP": -1.92,
+      "monoChangeLU": 0,
+      "license": "CC0-1.0",
+      "attribution": "Growlybass by Karoryfer Samples (a Squier Jazz Bass, roundwound strings, recorded direct), CC0: every third semitone from C sharp 1 to E flat 4, four dynamics, up to four takes.",
+      "auditionUrl": "audio/vet-inst-pick-hd.wav",
+      "notes": "Snarling, tight picked Jazz Bass (CC0, 154 zones, 4 vLayers, 2.7c avg). Ideal for rock/punk/metal.",
+      "tier": "A"
+    },
+    {
+      "id": "upright-hd",
+      "category": "bass",
+      "voice": "upright",
+      "genres": [
+        "jazz",
+        "blues",
+        "acoustic"
+      ],
+      "srcSr": 32000,
+      "channels": 1,
+      "zoneCount": 129,
+      "vLayers": 3,
+      "rangeMidi": [
+        23,
+        71
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 12.6,
+      "maxAbsCents": 24.5,
+      "pitchProbes": [
+        {
+          "targetMidi": 33,
+          "root": 34,
+          "measuredMidi": 33.24,
+          "centsErr": 24.5,
+          "corr": 0.857
+        },
+        {
+          "targetMidi": 36,
+          "root": 34,
+          "measuredMidi": 36.21,
+          "centsErr": 21.4,
+          "corr": 0.908
+        },
+        {
+          "targetMidi": 38,
+          "root": 38,
+          "measuredMidi": 38.07,
+          "centsErr": 7.3,
+          "corr": 0.938
+        },
+        {
+          "targetMidi": 40,
+          "root": 41,
+          "measuredMidi": 40.05,
+          "centsErr": 5,
+          "corr": 0.885
+        },
+        {
+          "targetMidi": 43,
+          "root": 41,
+          "measuredMidi": 43.05,
+          "centsErr": 4.8,
+          "corr": 0.928
+        }
+      ],
+      "lufs": -16.05,
+      "truePeakDBTP": -1.94,
+      "monoChangeLU": 0,
+      "license": "CC0-1.0",
+      "attribution": "Double bass by D. Smolken (a 1958 Otto Rubner, pizzicato), CC0: eleven notes from C1 to A3, three dynamics, up to four takes.",
+      "auditionUrl": "audio/vet-inst-upright-hd.wav",
+      "notes": "Warm, organic 1958 Otto Rubner pizzicato double bass. 12.6c readout is natural pluck pitch bloom; sounds authentic.",
+      "tier": "B"
+    },
+    {
+      "id": "ep-hd",
+      "category": "keys",
+      "voice": null,
+      "genres": [
+        "blues",
+        "neo-soul",
+        "funk",
+        "jazz"
+      ],
+      "srcSr": 44100,
+      "channels": 1,
+      "zoneCount": 65,
+      "vLayers": 5,
+      "rangeMidi": [
+        21,
+        108
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 0.7,
+      "maxAbsCents": 1,
+      "pitchProbes": [
+        {
+          "targetMidi": 48,
+          "root": 50,
+          "measuredMidi": 48.01,
+          "centsErr": 0.7,
+          "corr": 0.973
+        },
+        {
+          "targetMidi": 55,
+          "root": 55,
+          "measuredMidi": 55.01,
+          "centsErr": 0.7,
+          "corr": 0.982
+        },
+        {
+          "targetMidi": 60,
+          "root": 59,
+          "measuredMidi": 59.99,
+          "centsErr": -1,
+          "corr": 0.988
+        },
+        {
+          "targetMidi": 64,
+          "root": 65,
+          "measuredMidi": 64,
+          "centsErr": 0.5,
+          "corr": 0.989
+        },
+        {
+          "targetMidi": 72,
+          "root": 71,
+          "measuredMidi": 72.01,
+          "centsErr": 0.7,
+          "corr": 0.993
+        }
+      ],
+      "lufs": -16.07,
+      "truePeakDBTP": -1.94,
+      "monoChangeLU": -0.03,
+      "license": "CC-BY-4.0",
+      "attribution": "jRhodes3d by Jeff Learman (1977 Rhodes Mark I Stage 73), CC BY 4.0 (the samples): full-length recordings, five dynamics. https://github.com/sfzinstruments/jlearman.jRhodes3d",
+      "auditionUrl": "audio/vet-inst-ep-hd.wav",
+      "notes": "Flagship blues/neo-soul keys: 1977 Rhodes Mark I Stage 73. Gorgeous bell tines + suitcase tremolo (0.7c avg, -0.03 LU mono!).",
+      "tier": "A"
+    },
+    {
+      "id": "piano-hd",
+      "category": "keys",
+      "voice": null,
+      "genres": [
+        "jazz",
+        "blues",
+        "ballad",
+        "rock"
+      ],
+      "srcSr": 44100,
+      "channels": 2,
+      "zoneCount": 180,
+      "vLayers": 6,
+      "rangeMidi": [
+        0,
+        127
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 3.2,
+      "maxAbsCents": 5.8,
+      "pitchProbes": [
+        {
+          "targetMidi": 48,
+          "root": 48,
+          "measuredMidi": 47.97,
+          "centsErr": -3.4,
+          "corr": 0.966
+        },
+        {
+          "targetMidi": 55,
+          "root": 54,
+          "measuredMidi": 54.99,
+          "centsErr": -0.9,
+          "corr": 0.975
+        },
+        {
+          "targetMidi": 60,
+          "root": 60,
+          "measuredMidi": 60.01,
+          "centsErr": 0.9,
+          "corr": 0.984
+        },
+        {
+          "targetMidi": 64,
+          "root": 63,
+          "measuredMidi": 64.05,
+          "centsErr": 4.8,
+          "corr": 0.984
+        },
+        {
+          "targetMidi": 72,
+          "root": 72,
+          "measuredMidi": 72.06,
+          "centsErr": 5.8,
+          "corr": 0.993
+        }
+      ],
+      "lufs": -16.05,
+      "truePeakDBTP": -1.92,
+      "monoChangeLU": -1.34,
+      "license": "CC-BY-3.0",
+      "attribution": "Salamander Grand Piano V3 by Alexander Holm (Yamaha C5), CC BY 3.0: every third semitone, six of its 16 dynamics, stereo, from the 48 kHz 24-bit masters.",
+      "auditionUrl": "audio/vet-inst-piano-hd.wav",
+      "notes": "Salamander Grand V3: lush stereo, 6 vLayers, but wider phase cancels -1.46 LU on mono fold.",
+      "tier": "A"
+    },
+    {
+      "id": "moonlight",
+      "category": "keys",
+      "voice": null,
+      "genres": [
+        "ballad",
+        "jazz",
+        "classical"
+      ],
+      "srcSr": 32000,
+      "channels": 2,
+      "zoneCount": 126,
+      "vLayers": 6,
+      "rangeMidi": [
+        0,
+        127
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 2.5,
+      "maxAbsCents": 4,
+      "pitchProbes": [
+        {
+          "targetMidi": 48,
+          "root": 48,
+          "measuredMidi": 47.96,
+          "centsErr": -3.8,
+          "corr": 0.972
+        },
+        {
+          "targetMidi": 55,
+          "root": 54,
+          "measuredMidi": 54.96,
+          "centsErr": -4,
+          "corr": 0.973
+        },
+        {
+          "targetMidi": 60,
+          "root": 60,
+          "measuredMidi": 59.98,
+          "centsErr": -1.8,
+          "corr": 0.978
+        },
+        {
+          "targetMidi": 64,
+          "root": 63,
+          "measuredMidi": 64.01,
+          "centsErr": 0.6,
+          "corr": 0.985
+        },
+        {
+          "targetMidi": 72,
+          "root": 72,
+          "measuredMidi": 72.02,
+          "centsErr": 2.1,
+          "corr": 0.989
+        }
+      ],
+      "lufs": -16.14,
+      "truePeakDBTP": -1.91,
+      "monoChangeLU": -0.16,
+      "license": "CC-BY-3.0",
+      "attribution": "Moonlight Salamander Grand Piano 6.3 by Chisato Yamauchi, retuned by Hiroharu Narikawa, from Salamander Grand Piano V3 by Alexander Holm.",
+      "auditionUrl": "audio/vet-inst-moonlight.wav",
+      "notes": "Best acoustic grand: rich, sparkling, tight mono fold (-0.17 LU vs piano-hd -1.46 LU), 2.5c avg.",
+      "tier": "A"
+    },
+    {
+      "id": "meta",
+      "category": "keys",
+      "voice": null,
+      "genres": [
+        "pop",
+        "rock",
+        "jazz"
+      ],
+      "srcSr": 32000,
+      "channels": 2,
+      "zoneCount": 124,
+      "vLayers": 4,
+      "rangeMidi": [
+        0,
+        127
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 3,
+      "maxAbsCents": 5.8,
+      "pitchProbes": [
+        {
+          "targetMidi": 48,
+          "root": 47,
+          "measuredMidi": 47.97,
+          "centsErr": -3,
+          "corr": 0.954
+        },
+        {
+          "targetMidi": 55,
+          "root": 55,
+          "measuredMidi": 54.94,
+          "centsErr": -5.8,
+          "corr": 0.961
+        },
+        {
+          "targetMidi": 60,
+          "root": 59,
+          "measuredMidi": 59.98,
+          "centsErr": -1.7,
+          "corr": 0.965
+        },
+        {
+          "targetMidi": 64,
+          "root": 63,
+          "measuredMidi": 63.98,
+          "centsErr": -2,
+          "corr": 0.984
+        },
+        {
+          "targetMidi": 72,
+          "root": 71,
+          "measuredMidi": 72.02,
+          "centsErr": 2.5,
+          "corr": 0.934
+        }
+      ],
+      "lufs": -16.15,
+      "truePeakDBTP": -1.93,
+      "monoChangeLU": -0.23,
+      "license": "CC0-1.0",
+      "attribution": "Meta Piano v1.0.0 by Meta Creative Audio.",
+      "auditionUrl": "audio/vet-inst-meta.wav",
+      "notes": "Intimate, woody studio piano (-0.21 LU mono, 3.0c avg). Great for pop/indie chords.",
+      "tier": "A"
+    },
+    {
+      "id": "electric-hd",
+      "category": "guitar",
+      "voice": null,
+      "genres": [
+        "blues",
+        "funk",
+        "rock",
+        "jazz"
+      ],
+      "srcSr": 48000,
+      "channels": 1,
+      "zoneCount": 122,
+      "vLayers": 3,
+      "rangeMidi": [
+        32,
+        88
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 2.5,
+      "maxAbsCents": 4.5,
+      "pitchProbes": [
+        {
+          "targetMidi": 45,
+          "root": 45,
+          "measuredMidi": 45.04,
+          "centsErr": 4.5,
+          "corr": 0.966
+        },
+        {
+          "targetMidi": 50,
+          "root": 50,
+          "measuredMidi": 50.02,
+          "centsErr": 1.9,
+          "corr": 0.975
+        },
+        {
+          "targetMidi": 55,
+          "root": 55,
+          "measuredMidi": 55.04,
+          "centsErr": 4.3,
+          "corr": 0.981
+        },
+        {
+          "targetMidi": 59,
+          "root": 59,
+          "measuredMidi": 59.01,
+          "centsErr": 1.4,
+          "corr": 0.985
+        },
+        {
+          "targetMidi": 64,
+          "root": 64,
+          "measuredMidi": 64,
+          "centsErr": 0.5,
+          "corr": 0.988
+        }
+      ],
+      "lufs": -16.02,
+      "truePeakDBTP": -1.94,
+      "monoChangeLU": 0,
+      "license": "CC0-1.0",
+      "attribution": "FreePats FSBS Electric Guitar Direct (bridge pickup, DI), CC0. Studio set: all 19 recorded notes (C2 to C#6, none derived), every take of each (four of most), up to 6 s of ring.",
+      "auditionUrl": "audio/vet-inst-electric-hd.wav",
+      "notes": "Virtual Guitar Engine (connected/hand.mjs + contact.mjs + lead-takes + NAM Clean @ -17 dBFS DI). Uses exact string-matched FreePats takes where available and exact (str, fret) Ibanez PF300 / lead-takes on middle-string grips.",
+      "tier": "A"
+    },
+    {
+      "id": "lead",
+      "category": "guitar",
+      "voice": null,
+      "genres": [
+        "blues",
+        "rock",
+        "metal",
+        "jazz"
+      ],
+      "srcSr": 48000,
+      "channels": 1,
+      "zoneCount": 275,
+      "vLayers": 1,
+      "rangeMidi": [
+        36,
+        90
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 2.1,
+      "maxAbsCents": 6.4,
+      "pitchProbes": [
+        {
+          "targetMidi": 45,
+          "root": 45,
+          "measuredMidi": 45.01,
+          "centsErr": 0.9,
+          "corr": 0.958
+        },
+        {
+          "targetMidi": 50,
+          "root": 50,
+          "measuredMidi": 50.01,
+          "centsErr": 0.9,
+          "corr": 0.966
+        },
+        {
+          "targetMidi": 55,
+          "root": 55,
+          "measuredMidi": 55.01,
+          "centsErr": 1.1,
+          "corr": 0.97
+        },
+        {
+          "targetMidi": 59,
+          "root": 59,
+          "measuredMidi": 59.06,
+          "centsErr": 6.4,
+          "corr": 0.961
+        },
+        {
+          "targetMidi": 64,
+          "root": 64,
+          "measuredMidi": 64.01,
+          "centsErr": 1,
+          "corr": 0.986
+        }
+      ],
+      "lufs": -16.02,
+      "truePeakDBTP": -1.94,
+      "monoChangeLU": 0,
+      "license": "CC-BY-4.0",
+      "attribution": "Guitar-TECHS, player 1 (Ibanez PF300, bridge pickup, direct input): Pedroza, Abreu, Corey and Roman, ICASSP 2025. Every string-and-fret position as a plain note and a palm mute, on",
+      "auditionUrl": "audio/vet-inst-lead.wav",
+      "notes": "Virtual Guitar Engine preferring Ibanez PF300 exact (str, fret) takes, palm mutes, and lead-takes runs/vibrato through NAM RiffSmith Clean.",
+      "tier": "A"
+    },
+    {
+      "id": "acoustic-hd",
+      "category": "guitar",
+      "voice": null,
+      "genres": [
+        "folk",
+        "blues",
+        "rock",
+        "pop"
+      ],
+      "srcSr": 48000,
+      "channels": 1,
+      "zoneCount": 375,
+      "vLayers": 3,
+      "rangeMidi": [
+        38,
+        88
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 3.4,
+      "maxAbsCents": 10.2,
+      "pitchProbes": [
+        {
+          "targetMidi": 45,
+          "root": 45,
+          "measuredMidi": 45.01,
+          "centsErr": 0.8,
+          "corr": 0.952
+        },
+        {
+          "targetMidi": 50,
+          "root": 50,
+          "measuredMidi": 50,
+          "centsErr": -0.4,
+          "corr": 0.962
+        },
+        {
+          "targetMidi": 55,
+          "root": 55,
+          "measuredMidi": 55.1,
+          "centsErr": 10.2,
+          "corr": 0.942
+        },
+        {
+          "targetMidi": 59,
+          "root": 59,
+          "measuredMidi": 59.01,
+          "centsErr": 1,
+          "corr": 0.94
+        },
+        {
+          "targetMidi": 64,
+          "root": 64,
+          "measuredMidi": 64.05,
+          "centsErr": 4.7,
+          "corr": 0.918
+        }
+      ],
+      "lufs": -16.04,
+      "truePeakDBTP": -1.88,
+      "monoChangeLU": 0,
+      "license": "CC0-1.0",
+      "attribution": "Meta Open Sound steel-string guitar (Meta Platforms), CC0: six strings, three dynamics, string by string. Studio set: every fret of every string has its own recording.",
+      "auditionUrl": "audio/vet-inst-acoustic-hd.wav",
+      "notes": "Crisp woody steel-string (CC0, 375 zones, 3 vLayers, 3.4c avg). Natural studio acoustic sparkle.",
+      "tier": "A"
+    },
+    {
+      "id": "nylon-hd",
+      "category": "guitar",
+      "voice": null,
+      "genres": [
+        "bossa",
+        "jazz",
+        "ballad",
+        "folk"
+      ],
+      "srcSr": 48000,
+      "channels": 1,
+      "zoneCount": 348,
+      "vLayers": 3,
+      "rangeMidi": [
+        38,
+        88
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 3.2,
+      "maxAbsCents": 8.9,
+      "pitchProbes": [
+        {
+          "targetMidi": 45,
+          "root": 45,
+          "measuredMidi": 44.95,
+          "centsErr": -5.1,
+          "corr": 0.956
+        },
+        {
+          "targetMidi": 50,
+          "root": 50,
+          "measuredMidi": 49.99,
+          "centsErr": -1.5,
+          "corr": 0.953
+        },
+        {
+          "targetMidi": 55,
+          "root": 55,
+          "measuredMidi": 55.09,
+          "centsErr": 8.9,
+          "corr": 0.948
+        },
+        {
+          "targetMidi": 59,
+          "root": 59,
+          "measuredMidi": 59,
+          "centsErr": 0.1,
+          "corr": 0.929
+        },
+        {
+          "targetMidi": 64,
+          "root": 64,
+          "measuredMidi": 64.01,
+          "centsErr": 0.5,
+          "corr": 0.976
+        }
+      ],
+      "lufs": -16.11,
+      "truePeakDBTP": -1.93,
+      "monoChangeLU": 0,
+      "license": "CC0-1.0",
+      "attribution": "Meta Open Sound nylon-string guitar (Meta Platforms), CC0: six strings, three dynamics, string by string. Studio set: every fret of every string has its own recording.",
+      "auditionUrl": "audio/vet-inst-nylon-hd.wav",
+      "notes": "Lush silky nylon-string (CC0, 348 zones, 3 vLayers, 3.2c avg). Ideal for bossa, jazz, ballads.",
+      "tier": "A"
+    },
+    {
+      "id": "chug",
+      "category": "guitar",
+      "voice": null,
+      "genres": [
+        "metal",
+        "rock",
+        "punk"
+      ],
+      "srcSr": 32000,
+      "channels": 1,
+      "zoneCount": 128,
+      "vLayers": 1,
+      "rangeMidi": [
+        40,
+        70
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 2.6,
+      "maxAbsCents": 9.9,
+      "pitchProbes": [
+        {
+          "targetMidi": 40,
+          "root": 40,
+          "measuredMidi": 40,
+          "centsErr": 0.3,
+          "corr": 0.949
+        },
+        {
+          "targetMidi": 45,
+          "root": 45,
+          "measuredMidi": 45.01,
+          "centsErr": 0.9,
+          "corr": 0.958
+        },
+        {
+          "targetMidi": 48,
+          "root": 48,
+          "measuredMidi": 48.01,
+          "centsErr": 1,
+          "corr": 0.959
+        },
+        {
+          "targetMidi": 52,
+          "root": 52,
+          "measuredMidi": 52.01,
+          "centsErr": 0.8,
+          "corr": 0.968
+        },
+        {
+          "targetMidi": 57,
+          "root": 57,
+          "measuredMidi": 57.1,
+          "centsErr": 9.9,
+          "corr": 0.973
+        }
+      ],
+      "lufs": -16,
+      "truePeakDBTP": -4.89,
+      "monoChangeLU": 0,
+      "license": "CC-BY-4.0",
+      "attribution": "Guitar-TECHS, player 1 (Ibanez PF300, bridge pickup, direct input): Pedroza, Abreu, Corey and Roman, ICASSP 2025. The four low strings, frets 0 to 15, each position as a ringing no",
+      "auditionUrl": "audio/vet-inst-chug.wav",
+      "notes": "Guitar-TECHS palm-muted metal chug DI (2.6c avg) through NAM RiffSmith Distorted (1 vLayer).",
+      "tier": "A"
+    },
+    {
+      "id": "strokes",
+      "category": "guitar",
+      "voice": null,
+      "genres": [
+        "metal",
+        "rock",
+        "blues-chucks"
+      ],
+      "srcSr": 32000,
+      "channels": 1,
+      "zoneCount": 90,
+      "vLayers": 1,
+      "rangeMidi": [
+        28,
+        47
+      ],
+      "deadZones": 0,
+      "clipZones": 0,
+      "meanAbsCents": 1,
+      "maxAbsCents": 2.6,
+      "pitchProbes": [
+        {
+          "targetMidi": 28,
+          "root": 28,
+          "measuredMidi": 27.97,
+          "centsErr": -2.6,
+          "corr": 0.89
+        },
+        {
+          "targetMidi": 33,
+          "root": 33,
+          "measuredMidi": 33.01,
+          "centsErr": 0.6,
+          "corr": 0.915
+        },
+        {
+          "targetMidi": 36,
+          "root": 36,
+          "measuredMidi": 36,
+          "centsErr": 0.1,
+          "corr": 0.912
+        },
+        {
+          "targetMidi": 40,
+          "root": 40,
+          "measuredMidi": 40,
+          "centsErr": 0.2,
+          "corr": 0.919
+        },
+        {
+          "targetMidi": 45,
+          "root": 45,
+          "measuredMidi": 45.01,
+          "centsErr": 1.3,
+          "corr": 0.926
+        }
+      ],
+      "lufs": -16,
+      "truePeakDBTP": -2.86,
+      "monoChangeLU": 0,
+      "license": "CC-BY-4.0 AND CC0-1.0",
+      "attribution": "EG-IPT (Marco Fiorini, Nicolas Brochec, Joakim Borg, Riccardo Pasini), CC BY 4.0. FreePats FSBS, cabled_mess and minus_28_and_falling, CC0. Excerpted, levelled, filtered, faded and",
+      "auditionUrl": "audio/vet-inst-strokes.wav",
+      "notes": "EG-IPT articulation/chuck bank (1.0c avg). Best reserved for low-string chugs/metal (pitch-shifting up causes synthetic chirps).",
+      "tier": "A"
+    }
+  ],
+  "auxiliary": [
+    {
+      "id": "click",
+      "kind": "kit",
+      "note": "Metronome clicks (lanes V, W)."
+    },
+    {
+      "id": "perc",
+      "kind": "kit",
+      "note": "Auxiliary percussion & brushes (lanes Q, Y, Z)."
+    },
+    {
+      "id": "lowgtr",
+      "kind": "inst",
+      "note": "Extended low guitar (MIDI 30..39) for drop tunings."
+    },
+    {
+      "id": "lowpick",
+      "kind": "inst",
+      "note": "Picked low bass extension (MIDI 23..34)."
+    },
+    {
+      "id": "lead-takes",
+      "kind": "inst",
+      "note": "Guitar-TECHS runs/vibrato/bends (577 phrase zones, decoded & active inside virtual-guitar.mjs)."
+    },
+    {
+      "id": "uke",
+      "kind": "inst",
+      "note": "Ukulele sample bank (MIDI 55..84, Meta Open Sound nylon)."
+    },
+    {
+      "id": "sax",
+      "kind": "inst",
+      "note": "Alto saxophone (Weresax CC0)."
+    },
+    {
+      "id": "strings",
+      "kind": "inst",
+      "note": "VSCO-2-CE chamber strings (violin/viola/cello, CC0)."
+    },
+    {
+      "id": "gs-bossa",
+      "kind": "loop-bank",
+      "note": "GuitarSet bossa reference stem excerpts (zones=0)."
+    },
+    {
+      "id": "gs-funk",
+      "kind": "loop-bank",
+      "note": "GuitarSet funk reference stem excerpts (zones=0)."
+    },
+    {
+      "id": "gs-jazz",
+      "kind": "loop-bank",
+      "note": "GuitarSet jazz reference stem excerpts (zones=0)."
+    },
+    {
+      "id": "gs-rock",
+      "kind": "loop-bank",
+      "note": "GuitarSet rock reference stem excerpts (zones=0)."
+    },
+    {
+      "id": "gs-songwriter",
+      "kind": "loop-bank",
+      "note": "GuitarSet songwriter reference stem excerpts (zones=0)."
+    },
+    {
+      "id": "gsd-rock",
+      "kind": "loop-bank",
+      "note": "GuitarSet rock distorted reference stem excerpts (zones=0)."
+    }
+  ],
+  "recommendedLineup": {
+    "bluesShuffle": {
+      "drums": "punch",
+      "bass": "finger",
+      "guitar": "electric-hd",
+      "keys": "ep-hd"
+    },
+    "jazzTrio": {
+      "drums": "jazz",
+      "bass": "upright",
+      "guitar": "nylon-hd",
+      "keys": "moonlight"
+    },
+    "modernRock": {
+      "drums": "rock",
+      "bass": "pick",
+      "guitar": "lead",
+      "keys": "meta"
+    },
+    "heavyMetal": {
+      "drums": "metal",
+      "bass": "pick",
+      "guitar": "chug",
+      "keys": null
+    }
+  }
+}

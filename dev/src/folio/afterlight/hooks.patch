@@ -1,0 +1,216 @@
+diff --git a/dev/src/folio/folio-lit.js b/dev/src/folio/folio-lit.js
+--- a/dev/src/folio/folio-lit.js
++++ b/dev/src/folio/folio-lit.js
+@@ -157,7 +157,7 @@
+     const {selected,active}=s.clay, pose=s.livePrev;
+     let bits=0;
+     for (let j=0;j<lamps.length;j++) {
+-      const src=lamps[j],k=src.k;
++      const src=lamps[j],k=src.k,centre=Studio.point(s,k);
+       if(k===receiver || !selected.has(k) || !src.I) continue;
+-      const dx=k.x-x,dy=k.y-y,d2=dx*dx+dy*dy;
++      const dx=centre.x-x,dy=centre.y-y,d2=dx*dx+dy*dy;
+       if(d2<.001 || d2>36*Math.max(k.M,receiver.M)**2) continue;
+@@ -1027,7 +1027,7 @@
+   cardsInit(gl, sh) {
+     clayReady = false;
+     if (Porcelain.enabled) try {
+-      const cards = this.cardsProg(gl, sh, '#define PORCELAIN 1\n');
++      const cards = this.cardsProg(gl, sh, Studio.prefix(gl));
+       clayReady = true;
+       return cards;
+     } catch (e) { console.warn('[interval lit] porcelain unavailable:', e.message); }
+@@ -1118,7 +1118,7 @@
+     if (n) {
+       gl.useProgram(C.p); const u = C.u;
+       gl.uniform1i(u.u_clay, s.clay ? 1 : 0);
+-      if (s.clay) Finish.bind(gl,C);
++      if (s.clay) { Finish.bind(gl,C); Afterlight.bind(gl,C,s); }
+       gl.uniform2f(u.u_res, s.cw, s.ch); gl.uniform2f(u.u_size, s.W, s.H); gl.uniform1f(u.u_dpr, s.dpr); gl.uniform1f(u.u_unit, s.unit);
+       gl.uniform1f(u.u_night, s.night ? 1 : 0); gl.uniform1f(u.u_expo, expo);
+       const vp = s.sheet && s.vp; gl.uniform4f(u.u_vp, vp ? vp[0] : 0, vp ? vp[1] : 0, vp ? vp[2] : 0, vp ? vp[3] : 0);
+@@ -1125,7 +1125,8 @@
+       gl.uniform1i(u.u_mask, 0); gl.uniform1i(u.u_paper, 2);
+       const LA = new Float32Array(24), LC = new Float32Array(18);
+       lamps.forEach((a, j) => {
+-        LA[j * 4] = a.k.x; LA[j * 4 + 1] = s.H - a.k.y; LA[j * 4 + 2] = a.I; LA[j * 4 + 3] = a.lift || 0;
++        const point = Studio.point(s,a.k);
++        LA.set([point.x,s.H-point.y,a.I,a.lift || 0],j*4);
+         const fc = a.k.fill ? lin(s.night ? (NIGHT_DYE[a.k.fill.map(Math.round).join()] || a.k.fill) : a.k.fill) : [1, 0.72, 0.42];
+         const mx = Math.max(fc[0], fc[1], fc[2], 0.05), chroma = (mx - Math.min(fc[0], fc[1], fc[2])) / mx;
+         const mixC = Math.min(1, chroma * 0.65);
+@@ -1147,14 +1148,15 @@
+     s.cvSig = sig;
+     s.clayMarks = s.clay && s.marks;
+     s.clayDrawn = porcelain;
+-    if (Porcelain.enabled) Porcelain.legend(s, !!porcelain?.size);
++    if (Porcelain.enabled) Afterlight.legend(s, !!porcelain?.size);
+     return porcelain;
+   },
+-  clayLight: Porcelain.light,
++  clayLight: Studio.light, room: Studio.room,
+   clayEnabled(s) { return clayReady && !s.clayFailed && Porcelain.neck(s); },
+   cardsOff(s) {
+     s.clay = s.clayDrawn = s.clayMarks = null;
+-    if (Porcelain.enabled) Porcelain.legend(s, false);
++    Afterlight.release(s);
++    if (Porcelain.enabled) Afterlight.legend(s, false);
+     if (s.svg) for (const el of s.svg.querySelectorAll('.udf-n.fo-lit, .fw-visit.fo-lit')) el.classList.remove('fo-lit');
+     if (s.cv) { s.cv.remove(); s.cv = null; s.cvSig = ''; }
+   },
+@@ -1305,11 +1307,7 @@
+       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 40, 24);
+       gl.uniform2f(L.u.u_wh, s.W * un, s.H * un); gl.uniform2f(L.u.u_ko, ko[0], ko[1]);
+       if (s.clay) {
+-        const sheet = s.sheet && s.vp || [0, 0, s.W, s.H];
+-        const h = Math.max(245, 3.1 * Math.max(sheet[2], sheet[3]));
+-        gl.uniform4f(L.u.u_panel || (L.u.u_panel = gl.getUniformLocation(L.p, 'u_panel')),
+-          (.5 * sheet[2] - sheet[0] - (night ? .95 : .74) * h) * un,
+-          (s.H - .5 * sheet[3] + sheet[1] + (night ? .71 : .83) * h) * un, h * un, night ? .28 : .39);
++        Studio.cast(gl,L,s,un,night);
+       }
+       gl.uniform4fv(L.u.u_lp || (L.u.u_lp = gl.getUniformLocation(L.p, 'u_lp')), lp);
+       gl.bindFramebuffer(gl.FRAMEBUFFER, P.fb); gl.disable(gl.SCISSOR_TEST);
+@@ -1331,7 +1329,7 @@
+   // anything is still moving (another frame is wanted).
+   liveStep(Engine, TH_CARD) {
+-      this.clay = clayReady ? Porcelain.begin(this) : null;
++      this.clay = clayReady ? Afterlight.begin(this) : null;
+       const marks = this.marks || [], hot = new Map();
+       let busy = false;
+       try {
+         for (const a of document.getAnimations()) {
+@@ -1371,6 +1369,7 @@
+         (this.clay ? '|' + [this.unit, this.dpr, this.vpSig].join('|') : ''), was = this.livePrev;
+       let same = sig === this.liveSig && !!was;
+       for (let i = 0; same && i < n * 10; i++) if (out[i] !== was[i]) same = false;
++      if(this.clay) Studio.pose(this,out);
+       if (!same) { this.liveSig = sig; this.livePrev = out; Engine.live(this, out, n); this.valid = null; }
+       return busy;
+     },
+diff --git a/dev/src/page/blocks/19-fw-script.js b/dev/src/page/blocks/19-fw-script.js
+--- a/dev/src/page/blocks/19-fw-script.js
++++ b/dev/src/page/blocks/19-fw-script.js
+@@ -1040,6 +1040,10 @@
+   // Photographic per-channel filmic shoulder on the paper sheet (preserves crisp shadow grain and natural amber->gold->white pools!)
+   vec3 kn = vec3(0.86);
+   vec3 col = mix(rad, kn + (1.0 - kn) * (1.0 - exp(-(rad - kn) / (1.0 - kn))), step(kn, rad));
++#ifdef LIVE
++  if(u_room.x>.5) col=afterlightDisplay(rad,u_vnight);
++  else
++#endif
+   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+ #ifdef LIVE
+ //@F5
+@@ -1628,6 +1632,7 @@
+         canvas.width = 2; canvas.height = 2;
+         gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
+         if (!gl) throw new Error('WebGL unavailable');
++        canvas.addEventListener('webglcontextrestored', retry);
+         canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); failed = true; gl = null; lost = true; status('off', 'the graphics context was lost; it comes back when you return'); for (const s of surfaces.values()) if (s) s.drop(); });
+         const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) || 'compile'); return x; };
+         lod = !!gl.getExtension('EXT_shader_texture_lod');
+@@ -1739,7 +1744,7 @@
+           G[j * 4 + 3] = gl3.pass + (inkL > 0.3 && litL > 0.45 * inkL ? 2 : 0);
+         }
+         F[j * 4 + 3] = a.swell || 1;
+-        if (s.clay) FL.clayLight(s, a, j, T, C, G);
++        if (s.clay) FL.clayLight(s, a, j, T, C, G, L);
+       });
+       for (let j = act.length; j < NL; j++) F[j * 4 + 3] = 1;
+       for (let j = act.length; j < NL; j++) T[j * 4 + 1] = 1;
+@@ -1938,6 +1943,7 @@
+         gl.uniform1i(P.under.u.u_sun, 4); gl.uniform1f(P.under.u.u_live, lv ? 1 : 0);
+         // one surface v1: a strip of the desk's own stock, under the page's light
+         const vp = s.sheet && s.vp; gl.uniform4f(P.under.u.u_vp, vp ? vp[0] : 0, vp ? vp[1] : 0, vp ? vp[2] : 0, vp ? vp[3] : 0);
++        FL.room(gl,P.under,s);
+         gl.uniform1f(P.under.u.u_expo, vp && s.night ? SHEET_NIGHT : 0.84); gl.uniform1f(P.under.u.u_vnight, s.night ? 1 : 0);
+       }
+       { const D = s.dipU; gl.uniform4f(P.under.u.u_D, D ? D[0] : 0, D ? D[1] : 0, D ? D[2] : 1, D ? D[3] : 1); gl.uniform1f(P.under.u.u_Dd, D ? D[4] : 0); } // press v1
+@@ -2108,7 +2114,7 @@
+         const vr = this.visX(), veil = this.veilMs; this.veilMs = 0;
+         if (vr && !(this.valid && this.valid[0] <= vr[0] && this.valid[1] >= vr[1])) {
+           const t1 = performance.now();
+-          if (veil) this.veil(veil); // morph v1
++          if (veil && !this.clay) this.veil(veil);
+           Engine.render(this, act, [vr[0], 0, vr[1] - vr[0], this.ch]);
+           LitMeter.add(performance.now() - t1, (vr[1] - vr[0]) * this.ch, act.length); // lit-meter v1
+           this.valid = this.valid && vr[0] <= this.valid[1] && vr[1] >= this.valid[0] ? [Math.min(this.valid[0], vr[0]), Math.max(this.valid[1], vr[1])] : vr;
+@@ -2444,6 +2450,7 @@
+ // Included inside 19-fw-script, next to Board. Only this surface uses the new
+ // records. The SVG remains the geometry used for picking, the page and export.
+ const guideInk = [
++  ':is(.udf-l-badges,.udf-l-marks,.udf-l-annos,.udf-l-ribbons) :is(rect,line,text,path,polygon,circle):not(.udf-ribbon-hit)',
+   INK_SEL,
+   ':is(.fb-fb2-layer,.fb-calliper-layer,.udf-l-links,.udf-l-barres,.udf-l-hulls,.udf-l-lanes,.udf-l-steps,.udf-l-cursor) :is(line,rect,circle,ellipse,path,polygon,polyline,text)',
+   '.udf-n:not(.m-was) > .udf-n-ring > :is(circle,path)',
+@@ -2454,8 +2461,7 @@
+   const n = attr => +el.getAttribute(attr) || 0;
+   switch(el.localName) {
+     case 'text':
+-      if (el.childElementCount || !el.textContent || el.hasAttribute('dy') || el.hasAttribute('dx')) return;
+-      return [n('x'),n('y'),el.textContent];
++      return printText(el);
+     case 'path': {
+       const d = el.getAttribute('d');
+       if (d?.trim()) return [d];
+@@ -2779,7 +2785,8 @@
+         const r0 = (parseFloat(getComputedStyle(el).r) || +el.getAttribute('r') || 5.8) * Math.hypot(m.a, m.b);
+         if (r0 > 0.5) inlays.push({ x: p0.x, y: p0.y, r: r0 });
+       }
+-      return { marks, lines, cards: [], regions, inlays, sig: inkSig, sigMask: maskSig };
++      // The region is pigment. A second, darkened window outside it would double the edge.
++      return { marks, lines, cards: [], regions: [], inlays, sig: inkSig, sigMask: maskSig };
+     }
+     tick(now) {
+       if (this.jam && !this.jam.classList.contains('is-playing')) for (const id of this.t0.keys()) if (!this.tOff.has(id) && this.amp.has(id) && !(this.tapIds && this.tapIds.has(id))) this.tOff.set(id, now); // even light v1: a tap's light is not the band's
+diff --git a/dev/src/page/module/03-neck-board.js b/dev/src/page/module/03-neck-board.js
+--- a/dev/src/page/module/03-neck-board.js
++++ b/dev/src/page/module/03-neck-board.js
+@@ -1844,7 +1844,12 @@
+       M && e.onString?.(Number(M.dataset.string));
+     }));
++  let announcement=0;
+   function $t(g) {
+-    ((r.textContent = ""), requestAnimationFrame(() => (r.textContent = g)));
++    const seq=++announcement;
++    r.textContent="";
++    requestAnimationFrame(() => {
++      if (announcement===seq && !r.textContent) r.textContent=g;
++    });
+   }
+   function ct() {
+     if (!v && h) {
+@@ -1988,7 +1993,8 @@
+         I = M.vert ? Math.max(A, ke) : A + ke,
+         R = M.vert ? P + xe : Math.max(P, xe),
+         S = i.cloneNode(!0);
+-      (S.querySelector(".udf-l-cells")?.remove(), S.querySelector(".udf-l-cursor")?.remove());
++      window.IntervalStaticInk?.(i,S);
++      (S.querySelector(".udf-l-cells")?.remove(), S.querySelector(".udf-l-cursor")?.remove());
+       let j = o.cloneNode(!0),
+         H = M.vert ? 0 : M.lh ? ke : 0,
+         X = M.vert || M.lh ? 0 : A,
+diff --git a/dev/src/interaction/gesture.js b/dev/src/interaction/gesture.js
+--- a/dev/src/interaction/gesture.js
++++ b/dev/src/interaction/gesture.js
+@@ -508,7 +508,7 @@
+     tip.className = 'fw-panhint'; tip.setAttribute('role', 'status');
+     tip.style.left = (r.left + r.width / 2) + 'px'; tip.style.top = Math.max(8, r.bottom - 52) + 'px';
+     tip.textContent = 'Drag to move along the neck. To slide a note, hold it a moment, then slide.';
+-    document.body.appendChild(tip);
++    board.after(tip);
+     setTimeout(() => tip.classList.add('is-out'), 4200); setTimeout(() => tip.remove(), 4800);
+   }
+ 
+diff --git a/dev/src/fretboard/fb-export.js b/dev/src/fretboard/fb-export.js
+--- a/dev/src/fretboard/fb-export.js
++++ b/dev/src/fretboard/fb-export.js
+@@ -152,6 +152,7 @@
+           }
+         }
+       }
++      window.IntervalStaticInk?.(svgEl,clone);
+       innerBody = clone.innerHTML;
+       for (const [k, v] of Object.entries(ARCHIVAL_TOKENS)) {
+         innerBody = innerBody.split(`var(${k})`).join(v);

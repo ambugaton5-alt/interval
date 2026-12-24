@@ -1,0 +1,821 @@
+[
+  {
+    "term": "chord",
+    "field": "x",
+    "value": "Pick a chord you know one string at a time, then strum the same strings together. Same notes both times; listen for the moment a tune becomes one sound.",
+    "check": "no frets named; card: notes sounded together",
+    "why": "hand first: the card's definition as a ten-second contrast"
+  },
+  {
+    "term": "triad",
+    "field": "x[guitar]",
+    "value": "Pick open C one string at a time, strings 5 to 1, naming each note: C, E, G, C, E. Five strings, but only three different notes.",
+    "check": "voicing standard x32010 C: C3 E3 G3 C4 E4",
+    "why": "shows a triad hiding inside a five-string grip"
+  },
+  {
+    "term": "triad",
+    "field": "x[ukulele]",
+    "value": "Strum C (fret 3 on string 1), then pick each string: G, C, E, C. Four strings, but only three different notes, with C doubled.",
+    "check": "voicing ukuleleHighG 0003 C: G4 C4 E4 C5",
+    "why": "same idea on the ukulele"
+  },
+  {
+    "term": "triad",
+    "field": "x[banjo]",
+    "value": "Pick the five open strings from 5 to 1, naming each note: G, D, G, B, D. Five strings, three different notes: a G triad.",
+    "check": "voicing banjoOpenG 00000 G: G4 D3 G3 B3 D4",
+    "why": "the banjo's open tuning is a triad"
+  },
+  {
+    "term": "root",
+    "field": "x[guitar]",
+    "value": "Strum an open A chord, then pick string 5 alone. That open A is the root: the note the chord is named after, and here its lowest.",
+    "check": "voicing standard x02220 A: lowest A2 on string 5, root",
+    "why": "hand first for the root"
+  },
+  {
+    "term": "root",
+    "field": "x[ukulele]",
+    "value": "Strum C (fret 3 on string 1), then pick string 3 alone. That open C is the root, the note the chord is named after.",
+    "check": "voicing ukuleleHighG 0003 C: string 3 C4, root",
+    "why": "hand first for the root"
+  },
+  {
+    "term": "chord-tone",
+    "field": "practice",
+    "value": "Target the Chord | #/practice/land?level=1",
+    "check": "land level 1: at each change play a note of the new chord, notes lit",
+    "why": "drills landing on chord tones"
+  },
+  {
+    "term": "chord-quality",
+    "field": "hear",
+    "value": "C4+E4+G4 | C4+Eb4+G4 | C4+Eb4+Gb4 | C4+E4+G#4",
+    "check": "C major 4+3, minor 3+4, dim 3+3, aug 4+4 semitones",
+    "why": "the four triad qualities on one root"
+  },
+  {
+    "term": "minor-chord",
+    "field": "x[guitar]",
+    "value": "Play open E, then lift the finger from string 3 so it rings open. G♯ sinks one fret to G, and the chord turns minor: Em.",
+    "check": "voicing standard 022100 E (G#3 on string 3) and 022000 Em (G3)",
+    "why": "the card's one-fret difference, played"
+  },
+  {
+    "term": "minor-chord",
+    "field": "x[ukulele]",
+    "value": "Play A (fret 2 on string 4, fret 1 on string 3), then lift the finger from string 3. C♯ sinks to C, and A becomes Am.",
+    "check": "voicing ukuleleHighG 2100 A (C#4) and 2000 Am (C4)",
+    "why": "the card's one-fret difference, played"
+  },
+  {
+    "term": "diminished-chord",
+    "field": "x[guitar]",
+    "value": "Play Bdim at frets 2, 3, 4, 3 on strings 5 to 2, then C. String 5 climbs from fret 2 to fret 3: B leaning up into C.",
+    "check": "voicing standard x2343x Bdim: B2 F3 B3 D4; C x32010 has C3 on string 5 fret 3",
+    "why": "plays the card's lean toward the chord a semitone above"
+  },
+  {
+    "term": "augmented-chord",
+    "field": "x[guitar]",
+    "value": "Play C, then add a finger at fret 1 on string 3. The open G climbs to G♯, and C turns into C augmented.",
+    "check": "voicing standard x32110 Caug: C3 E3 G#3 C4 E4",
+    "why": "one fret makes the chord"
+  },
+  {
+    "term": "augmented-chord",
+    "field": "x[ukulele]",
+    "value": "Play C (fret 3 on string 1), then add fret 1 on string 4. The G climbs to G♯, and C turns into C augmented.",
+    "check": "voicing ukuleleHighG 1003 Caug: G#4 C4 E4 C5",
+    "why": "one fret makes the chord"
+  },
+  {
+    "term": "power-chord",
+    "field": "x[guitar]",
+    "value": "Play strings 6, 5 and 4 only: open, fret 2, fret 2. That's E5: root, fifth, root. Let open string 3 ring too, and its G turns it minor.",
+    "check": "voicing standard 022xxx E5: E2 B2 E3; adding open G3 gives E B E G = Em",
+    "why": "hear what the missing third does"
+  },
+  {
+    "term": "open-chord",
+    "field": "practice",
+    "value": "Chord Changes: G and C | #/practice/changes?level=3&set=G,C",
+    "check": "route used in content; changes level 3 counts clean changes",
+    "why": "drills two open chords"
+  },
+  {
+    "term": "seventh-chord",
+    "field": "x[guitar]",
+    "value": "Play C, then add your little finger at fret 3 on string 3. That B♭, a seventh above C, turns the chord into C7.",
+    "check": "voicing standard x32310 C7: C3 E3 Bb3 C4 E4; C to Bb = 10 semitones",
+    "why": "hand first: one added note"
+  },
+  {
+    "term": "seventh-chord",
+    "field": "x[ukulele]",
+    "value": "Play C (fret 3 on string 1), then move that finger to fret 1. The high C becomes B♭, a seventh above the root: C7.",
+    "check": "voicing ukuleleHighG 0001 C7: G4 C4 E4 Bb4",
+    "why": "hand first: one changed note"
+  },
+  {
+    "term": "dominant-seventh",
+    "field": "x[guitar]",
+    "value": "Play G7 and listen to strings 2 and 1, B and F: the tritone. Then play C and listen for them stepping inward, to C and E.",
+    "check": "voicing standard 320001 G7: B3, F4 on strings 2, 1; C x32010: C4, E4; B-F = 6 semitones",
+    "why": "the card's lean, resolved under the fingers"
+  },
+  {
+    "term": "dominant-seventh",
+    "field": "jam",
+    "value": "Twelve-bar blues | #/jam/lib:blues12?key=A&mode=major",
+    "check": "blues12 roman I7 IV7 V7: every chord a dominant seventh; route used on other cards",
+    "why": "a progression made of dominant sevenths"
+  },
+  {
+    "term": "major-seventh-chord",
+    "field": "x[guitar]",
+    "value": "Play C, then lift the finger from string 2 so it rings open. The C sinks a semitone to B, and the chord becomes Cmaj7.",
+    "check": "voicing standard x32000 Cmaj7: C3 E3 G3 B3 E4",
+    "why": "the card's semitone under the octave, played"
+  },
+  {
+    "term": "major-seventh-chord",
+    "field": "x[ukulele]",
+    "value": "Play C (fret 3 on string 1), then move that finger back to fret 2. The high C sinks a semitone to B: Cmaj7.",
+    "check": "voicing ukuleleHighG 0002 Cmaj7: G4 C4 E4 B4",
+    "why": "the card's semitone under the octave, played"
+  },
+  {
+    "term": "major-seventh-chord",
+    "field": "jam",
+    "value": "ii–V–I | #/jam/lib:iiVI?key=C&mode=major",
+    "check": "iiVI roman ii7 V7 Imaj7 Imaj7: two bars of Cmaj7; route used on ii-v-i card",
+    "why": "a progression that lands on maj7"
+  },
+  {
+    "term": "minor-seventh-chord",
+    "field": "x[guitar]",
+    "value": "Play Am, then lift the finger from string 3 so it rings open. The A sinks to G, a minor seventh above the root, and Am becomes Am7.",
+    "check": "voicing standard x02210 Am and x02010 Am7 (G3 = b7)",
+    "why": "one lifted finger makes the chord"
+  },
+  {
+    "term": "minor-seventh-chord",
+    "field": "x[ukulele]",
+    "value": "Play Am (fret 2 on string 4), then lift that finger. The four open strings, G, C, E and A, are Am7.",
+    "check": "voicing ukuleleHighG 2000 Am; 0000 = G C E A = A C E G, Am7",
+    "why": "the odd thing: the open ukulele is Am7"
+  },
+  {
+    "term": "minor-seventh-chord",
+    "field": "jam",
+    "value": "Dorian vamp | #/jam/lib:dorianvamp?key=A&scale=dorian",
+    "check": "dorianvamp roman i7 IV7: Am7 D7 in A; route used on vamp card",
+    "why": "a progression built on a m7"
+  },
+  {
+    "term": "half-diminished",
+    "field": "x[guitar]",
+    "value": "Play Bm7♭5 at frets 2, 3, 2, 3 on strings 5 to 2, then open E7, then Am. That's a minor key's ii, V and home.",
+    "check": "voicing standard x2323x Bm7b5: B2 F3 A3 D4; E7 020100; Am x02210",
+    "why": "plays the card's ii on the way to minor home"
+  },
+  {
+    "term": "half-diminished",
+    "field": "jam",
+    "value": "Major and minor ii–V–Is | #/jam/lib:autumn?key=G&mode=major",
+    "check": "autumn roman has viiø7 III7 vi7 (F#m7b5 B7 Em in G); route in content-text",
+    "why": "a progression with the half-diminished ii of a minor key"
+  },
+  {
+    "term": "diminished-seventh",
+    "field": "x[guitar]",
+    "value": "Play frets 3, 4, 3, 4 on strings 4 to 1, then slide the grip up three frets. Same four notes in a new order: one chord, another name.",
+    "check": "voicing standard xx3434: F3 B3 D4 G#4; xx6767: G#3 D4 F4 B4; same pitch classes",
+    "why": "plays the card's three-fret symmetry"
+  },
+  {
+    "term": "diminished-seventh",
+    "field": "jam",
+    "value": "Diminished passing chords | #/jam/lib:dimpassing?key=C&mode=major",
+    "check": "dimpassing roman I #i°7 ii7 #ii°7: two dim7 chords; label from passing-chord card",
+    "why": "dim7 chords in use"
+  },
+  {
+    "term": "sus-chord",
+    "field": "x[guitar]",
+    "value": "Play D, then add your little finger at fret 3 on string 1: Dsus4. Lift it and the G settles down onto F♯, the third.",
+    "check": "voicing standard xx0232 D (F#4) and xx0233 Dsus4 (G4)",
+    "why": "the card's sus4 settling onto the third"
+  },
+  {
+    "term": "sus-chord",
+    "field": "x[ukulele]",
+    "value": "Play C (fret 3 on string 1), then add fret 1 on string 2: Csus4. Lift it and the F settles back onto E, the third.",
+    "check": "voicing ukuleleHighG 0013 Csus4: G4 C4 F4 C5; 0003 C has E4",
+    "why": "the card's sus4 settling onto the third"
+  },
+  {
+    "term": "add9",
+    "field": "x[guitar]",
+    "value": "Play C, then move the finger on string 2 from fret 1 to fret 3. Its C becomes D, the 9th; the E stays, so it's still major.",
+    "check": "voicing standard x32030 Cadd9: C3 E3 G3 D4 E4",
+    "why": "hand first; the card's point that the third stays"
+  },
+  {
+    "term": "add9",
+    "field": "x[ukulele]",
+    "value": "Play C (fret 3 on string 1), then add fret 2 on string 3. The open C becomes D, and with E still ringing, that's Cadd9.",
+    "check": "voicing ukuleleHighG 0203 Cadd9: G4 D4 E4 C5",
+    "why": "hand first; the third stays"
+  },
+  {
+    "term": "sixth-chord",
+    "field": "x[guitar]",
+    "value": "Play G, then lift the finger from string 1 so it rings open. The top G becomes E, the 6th, and the chord turns into G6.",
+    "check": "voicing standard 320000 G6: G2 B2 D3 G3 B3 E4; G to E = 9 semitones",
+    "why": "one lifted finger makes the chord"
+  },
+  {
+    "term": "sixth-chord",
+    "field": "x[ukulele]",
+    "value": "Strum the four open strings: G, C, E, A. That's already C6, a C chord with the 6th on top. Add fret 3 on string 1 for plain C.",
+    "check": "voicing ukuleleHighG 0000 C6: G4 C4 E4 A4 = C E G A",
+    "why": "the odd thing: the open ukulele is C6"
+  },
+  {
+    "term": "extension",
+    "field": "x[guitar]",
+    "value": "Play C7, then frets 3, 2, 3, 3 on strings 5 to 2: C9. The D on top is the 9th, and under it the C7 is still there.",
+    "check": "voicing standard x3233x C9: C3 E3 Bb3 D4; C to D = 14 semitones",
+    "why": "hand first; the card's point that the job stays"
+  },
+  {
+    "term": "extension",
+    "field": "jam",
+    "value": "One chord, E9 | #/jam/lib:onechord?key=E&scale=mixolydian",
+    "check": "onechord roman I9 x4; route and label used in content-text",
+    "why": "a ninth chord held for a whole loop"
+  },
+  {
+    "term": "altered-chord",
+    "field": "see",
+    "value": "Chord book: E7♯9 | #/library/chords/E7%239",
+    "check": "chords.js has quality 7#9; href = encodeURIComponent('E7#9'); path #/library/chords used",
+    "why": "the card names the Hendrix chord"
+  },
+  {
+    "term": "altered-chord",
+    "field": "x[guitar]",
+    "value": "Play string 6 open with frets 7, 6, 7, 8 on strings 5 to 2: E7♯9. The G on string 2 rubs against the G♯ on string 4.",
+    "check": "voicing standard 07678x E7#9: E2 E3 G#3 D4 G4",
+    "why": "the card's extra rub, located on the neck"
+  },
+  {
+    "term": "slash-chord",
+    "field": "see",
+    "value": "Chord book: G/B | #/library/chords/G%2FB",
+    "check": "route used in content-text; the card's own example",
+    "why": "shows the card's example"
+  },
+  {
+    "term": "slash-chord",
+    "field": "x[guitar]",
+    "value": "Play G, then lift the finger from string 6 and strum from string 5. Same chord, with B as the lowest note now: G/B.",
+    "check": "voicing standard x20003 G/B: B2 D3 G3 B3 G4",
+    "why": "the card's example, played"
+  },
+  {
+    "term": "bass-note",
+    "field": "hear",
+    "value": "C3+G3+C4+E4 | E2+G3+C4+E4",
+    "check": "C chord over C3, then the same upper notes over E2 (C/E)",
+    "why": "only the lowest note changes"
+  },
+  {
+    "term": "bass-note",
+    "field": "x[guitar]",
+    "value": "Strum C from string 5, then again letting open string 6 ring under it. Only the lowest note changed, E under C; listen for what that does.",
+    "check": "voicing standard 032010 C/E: E2 under C3 E3 G3 C4 E4",
+    "why": "hand first for the card's claim"
+  },
+  {
+    "term": "inversion",
+    "field": "x[guitar]",
+    "value": "On strings 3, 2, 1 play frets 0, 1, 0, then 5, 5, 3, then 9, 8, 8. Each is C, with G, then C, then E lowest.",
+    "check": "voicing standard xxx010 G3 C4 E4; xxx553 C4 E4 G4; xxx988 E4 G4 C5",
+    "why": "three positions of one chord under the fingers"
+  },
+  {
+    "term": "root-position",
+    "field": "hear",
+    "value": "E3+G3+C4 | C3+E3+G3+C4",
+    "check": "first-inversion C (E bass), then C with C3 lowest",
+    "why": "inversion against root position"
+  },
+  {
+    "term": "voicing",
+    "field": "hear",
+    "value": "C3+E3+G3+C4+E4 | C3+G3+C4+E4+G4",
+    "check": "open C x32010 and barred C x35553, both C E G only",
+    "why": "two voicings of C, as the card says"
+  },
+  {
+    "term": "voicing",
+    "field": "x[guitar]",
+    "value": "Play C at the nut, then the barred C at fret 3 (frets 3, 5, 5, 5, 3 on strings 5 to 1). Same notes, C E G, stacked differently.",
+    "check": "voicing standard x35553 C: C3 G3 C4 E4 G4",
+    "why": "hand first for the card's claim"
+  },
+  {
+    "term": "voicing",
+    "field": "x[ukulele]",
+    "value": "Play C at the nut (fret 3 on string 1), then frets 5, 4, 3, 3 on strings 4 to 1. Same notes, C E G, stacked differently.",
+    "check": "voicing ukuleleHighG 5433 C: C5 E4 G4 C5",
+    "why": "hand first for the card's claim"
+  },
+  {
+    "term": "chord-shape",
+    "field": "x[guitar]",
+    "value": "On strings 3, 2 and 1 play frets 5, 5, 3: a C chord. Slide the same grip up two frets, to 7, 7, 5, and it's D.",
+    "check": "voicing standard xxx553 C (C4 E4 G4) and xxx775 D (D4 F#4 A4)",
+    "why": "a moved shape keeps its quality"
+  },
+  {
+    "term": "chord-shape",
+    "field": "x[ukulele]",
+    "value": "Play B♭ (frets 3, 2, 1, 1 on strings 4 to 1), then slide the same grip up two frets. Same shape, and now it's C.",
+    "check": "voicing ukuleleHighG 3211 Bb and 5433 C",
+    "why": "a moved shape keeps its quality"
+  },
+  {
+    "term": "close-voicing",
+    "field": "hear",
+    "value": "C4+E4+G4 | C3+G3+E4",
+    "check": "close: C4 E4 G4 within an octave; open: C3 G3 E4 spans 16 semitones",
+    "why": "the two voicings side by side"
+  },
+  {
+    "term": "drop-2",
+    "field": "hear",
+    "value": "C4+E4+G4+B4 | G3+C4+E4+B4",
+    "check": "close Cmaj7, then second-highest (G4) dropped an octave to G3",
+    "why": "a close chord and its drop 2"
+  },
+  {
+    "term": "dyad",
+    "field": "hear",
+    "value": "E2+B2 | E4+G4",
+    "check": "E-B = 7 semitones (power chord); E-G = 3 (double stop)",
+    "why": "the card's two examples"
+  },
+  {
+    "term": "double-stop",
+    "field": "x[guitar]",
+    "value": "Pick strings 2 and 1 together at frets 5 and 3, then 6 and 5, then 8 and 7: thirds climbing the C major scale.",
+    "check": "E4+G4, F4+A4, G4+B4: string 2 B3 + 5/6/8, string 1 E4 + 3/5/7; matches card's hear",
+    "why": "the card's hear, under the fingers"
+  },
+  {
+    "term": "double-stop",
+    "field": "x[ukulele]",
+    "value": "Pick strings 3 and 2 together open, then at frets 2 and 1, then 4 and 3: thirds climbing the C major scale.",
+    "check": "C4+E4, D4+F4, E4+G4 on strings 3 (C4) and 2 (E4)",
+    "why": "same idea on the ukulele"
+  },
+  {
+    "term": "shell-voicing",
+    "field": "x[guitar]",
+    "value": "Play fret 3 on string 6, fret 3 on string 4 and fret 4 on string 3, muting string 5: G, F and B. Three notes, and still G7.",
+    "check": "voicing standard 3x34xx G7: G2 F3 B3; matches the card's hear",
+    "why": "the card's hear, under the fingers"
+  },
+  {
+    "term": "shell-voicing",
+    "field": "jam",
+    "value": "ii–V–I | #/jam/lib:iiVI?key=C&mode=major",
+    "check": "iiVI: ii7 V7 Imaj7, the shells' home ground; route on ii-v-i card",
+    "why": "somewhere to play shells"
+  },
+  {
+    "term": "arpeggio",
+    "field": "x",
+    "value": "Hold any chord you know and pick its strings one at a time, low to high and back. The same notes as the strum, heard as a line.",
+    "check": "no frets named",
+    "why": "hand first"
+  },
+  {
+    "term": "chord-progression",
+    "field": "hear",
+    "value": "C3+E3+G3 F3+A3+C4 G2+B2+D3 C3+E3+G3",
+    "check": "I IV V I in C: C E G, F A C, G B D",
+    "why": "a short progression to hear"
+  },
+  {
+    "term": "roman-numerals",
+    "field": "x",
+    "value": "Play G, C and D, then A, D and E. Different chords, the same I–IV–V: listen for the move sounding the same in both keys.",
+    "check": "G C D = I IV V in G; A D E = I IV V in A",
+    "why": "the card's point, played in two keys"
+  },
+  {
+    "term": "chord-function",
+    "field": "hear",
+    "value": "C3+E3+G3 F3+A3+C4 G2+B2+D3+F3 C3+E3+G3",
+    "check": "home C, away F, tension G7 (G B D F), home C",
+    "why": "the three jobs in order"
+  },
+  {
+    "term": "cadence",
+    "field": "hear",
+    "value": "G2+B2+D3+F3 C3+E3+G3+C4 | F3+A3+C4 C3+E3+G3+C4 | C3+E3+G3 G2+B2+D3+G3",
+    "check": "V7–I, IV–I, I–V in C, as the card lists",
+    "why": "full stop, amen, question"
+  },
+  {
+    "term": "perfect-cadence",
+    "field": "x[guitar]",
+    "value": "Play G7, then C. On string 2 the open B climbs one fret to C: the leading tone stepping home.",
+    "check": "voicing standard 320001 G7 (B3 open on string 2), x32010 C (C4 at fret 1)",
+    "why": "the card's leading tone, under the fingers"
+  },
+  {
+    "term": "perfect-cadence",
+    "field": "x[ukulele]",
+    "value": "Play G7 (0212, frets on strings 4 to 1), then C (0003). On string 1 the B climbs one fret to C: the leading tone stepping home.",
+    "check": "voicing ukuleleHighG 0212 G7 (B4 on string 1 fret 2), 0003 C (C5 fret 3)",
+    "why": "the card's leading tone, under the fingers"
+  },
+  {
+    "term": "plagal-cadence",
+    "field": "x",
+    "value": "Play C, then G: IV to I in the key of G, the amen. Then D to G, V to I, and compare the two endings.",
+    "check": "in G: C = IV, D = V; chord names only",
+    "why": "the card's comparison with V–I"
+  },
+  {
+    "term": "half-cadence",
+    "field": "x",
+    "value": "Strum G, C, then D, and stop there. Leave it hanging a moment, then play G: the answer to the question D asked.",
+    "check": "in G: I IV V, stop on V; chord names only",
+    "why": "the card's question and answer"
+  },
+  {
+    "term": "deceptive-cadence",
+    "field": "x",
+    "value": "Play D, then G: home. Now play D again and go to Em instead. The ear expects G and gets the relative minor.",
+    "check": "in G: D = V, G = I, Em = vi",
+    "why": "the card's surprise, played"
+  },
+  {
+    "term": "resolution",
+    "field": "practice",
+    "value": "Tonal Gravity | #/practice/hear-degree?level=1",
+    "check": "hear-degree level 1: degree 1, 2 or 3 sounds and resolves stepwise home",
+    "why": "drills hearing tension resolve"
+  },
+  {
+    "term": "ii-v-i",
+    "field": "x[guitar]",
+    "value": "Play Dm7, G7 and Cmaj7 at the nut. Listen to string 1: F holds through the first two chords, then sinks a fret to E.",
+    "check": "voicing standard xx0211 Dm7 (F4), 320001 G7 (F4), x32000 Cmaj7 (E4)",
+    "why": "the card's 'only a note or two moves'"
+  },
+  {
+    "term": "ii-v-i",
+    "field": "x[ukulele]",
+    "value": "Play Dm7 (2213), G7 (0212) and Cmaj7 (0002), frets on strings 4 to 1. On string 2, F holds through two chords, then sinks to E.",
+    "check": "voicing ukuleleHighG 2213 Dm7, 0212 G7 (F4 on string 2 in both), 0002 Cmaj7 (E4)",
+    "why": "the card's 'only a note or two moves'"
+  },
+  {
+    "term": "three-chord-trick",
+    "field": "practice",
+    "value": "Chord Changes: G, C and D | #/practice/changes?level=3&set=G,C,D",
+    "check": "route used in content-text; the card's own three chords in G",
+    "why": "drills the I, IV and V in G"
+  },
+  {
+    "term": "four-chord-loop",
+    "field": "x",
+    "value": "Play C, G, Am, F round twice, then start the same loop on Am: Am, F, C, G. Same four chords; listen for whether it now sounds minor.",
+    "check": "card: start it on vi and it sounds minor; chord names only",
+    "why": "the card's odd thing, played"
+  },
+  {
+    "term": "doo-wop",
+    "field": "x",
+    "value": "Play C, Am, F, G round twice, then swap F for Dm: C, Am, Dm, G. One chord changed, and it's the jazz turnaround.",
+    "check": "card: swap IV for ii gives I–vi–ii–V; Dm = ii in C",
+    "why": "the card's swap, played"
+  },
+  {
+    "term": "vamp",
+    "field": "hear",
+    "value": "A2+E3+G3+C4 D3+A3+C4+F#4 A2+E3+G3+C4 D3+A3+C4+F#4",
+    "check": "Am7 (A C E G) and D7 (D F# A C), as in the Dorian vamp jam",
+    "why": "two chords going round"
+  },
+  {
+    "term": "secondary-dominant",
+    "field": "x[guitar]",
+    "value": "Play C, D7, G, C. The F♯ in D7, on string 1, is the note from outside the key; listen for it climbing one fret to G.",
+    "check": "voicing standard xx0212 D7 (F#4 string 1 fret 2), 320003 G (G4 fret 3)",
+    "why": "the card's outside note, under the fingers"
+  },
+  {
+    "term": "secondary-dominant",
+    "field": "x[ukulele]",
+    "value": "Play C, D7 (2223), G (0232), C. The F♯ in D7, on string 2, is the note from outside the key; listen for it climbing a fret to G.",
+    "check": "voicing ukuleleHighG 2223 D7 (F#4 string 2 fret 2), 0232 G (G4 fret 3)",
+    "why": "the card's outside note, under the fingers"
+  },
+  {
+    "term": "tonicisation",
+    "field": "hear",
+    "value": "C3+E3+G3 A2+C#3+E3+G3 D3+F3+A3",
+    "check": "C, A7 (A C# E G = V7 of Dm), Dm",
+    "why": "ii made home for a moment by its own V"
+  },
+  {
+    "term": "borrowed-chord",
+    "field": "practice",
+    "value": "Chord Changes: F and Fm | #/practice/changes?level=3&set=F,Fm",
+    "check": "route used in content-text; F to Fm is IV to borrowed iv in C",
+    "why": "drills the card's own example"
+  },
+  {
+    "term": "borrowed-chord",
+    "field": "x[guitar]",
+    "value": "Play C, then F on strings 4 to 1 (frets 3, 2, 1, 1), then move string 3 back to fret 1 for Fm, then C. A sinks to A♭.",
+    "check": "voicing standard xx3211 F (A3) and xx3111 Fm (Ab3)",
+    "why": "the card's example, under the fingers"
+  },
+  {
+    "term": "voice-leading",
+    "field": "hear",
+    "value": "C4+E4+G4 C4+E4+A4 C4+F4+A4",
+    "check": "C to Am: G up to A; Am to F: E up to F; one note moves each time",
+    "why": "smooth voice leading to hear"
+  },
+  {
+    "term": "voice-leading",
+    "field": "x[guitar]",
+    "value": "On strings 3, 2, 1 play frets 5, 5, 3 (C), then 5, 5, 5 (Am), then 5, 6, 5 (F). One note moves each time, to its nearest neighbour.",
+    "check": "voicing standard xxx553 C, xxx555 Am (C4 E4 A4), xxx565 F (C4 F4 A4)",
+    "why": "the card's idea under the fingers"
+  },
+  {
+    "term": "common-tone",
+    "field": "practice",
+    "value": "Target the Chord | #/practice/land?level=4",
+    "check": "land level 4: before the chord changes, find the notes that stay",
+    "why": "drills finding shared notes"
+  },
+  {
+    "term": "common-tone",
+    "field": "x[guitar]",
+    "value": "Play C, then Am. The fingers on strings 4 and 2 stay put: E and C, the notes the two chords share.",
+    "check": "voicing standard x32010 C and x02210 Am: E3 string 4 fret 2, C4 string 2 fret 1 in both",
+    "why": "the card's own example, under the fingers"
+  },
+  {
+    "term": "common-tone",
+    "field": "x[ukulele]",
+    "value": "Play C (fret 3 on string 1), then Am (fret 2 on string 4). Strings 3 and 2 ring open through both: C and E, the shared notes.",
+    "check": "voicing ukuleleHighG 0003 C and 2000 Am: C4, E4 open in both",
+    "why": "the card's own example, under the fingers"
+  },
+  {
+    "term": "guide-tones",
+    "field": "hear",
+    "value": "D3+C4+F4 G2+B3+F4 C3+B3+E4",
+    "check": "Dm7 7+3 (C F), G7 3+7 (B F), Cmaj7 7+3 (B E); C-B and F-E semitones",
+    "why": "a guide-tone line over the roots"
+  },
+  {
+    "term": "drone",
+    "field": "hear",
+    "value": "D3+D4 D3+E4 D3+F#4 D3+G4 D3+A4",
+    "check": "D3 under a D major line D E F# G A",
+    "why": "a line over a note that never moves"
+  },
+  {
+    "term": "drone",
+    "field": "x[guitar]",
+    "value": "Let open string 4 ring while you play frets 3, 5 and 7 on string 2: D, E, F♯ over a D that never moves.",
+    "check": "string 4 open D3; string 2 (B3) frets 3, 5, 7 = D4 E4 F#4",
+    "why": "an open-string drone under the fingers"
+  },
+  {
+    "term": "drone",
+    "field": "x[banjo]",
+    "value": "Play a slow tune on string 1 and pick open string 5 after every note. The high G keeps sounding over whatever you play: a drone.",
+    "check": "banjoOpenG string 5 open = G4; card s[banjo]",
+    "why": "the banjo's built-in drone, as the card says"
+  },
+  {
+    "term": "lament-bass",
+    "field": "x[guitar]",
+    "value": "Play open string 5, then string 6 at frets 3, 1 and open: A, G, F, E, falling by step from home to the dominant.",
+    "check": "string 5 open A2; string 6 (E2) frets 3, 1, 0 = G2 F2 E2",
+    "why": "the card's four notes under the fingers"
+  },
+  {
+    "term": "lament-bass",
+    "field": "x[bass]",
+    "value": "Play open string 3, then string 4 at frets 3, 1 and open: A, G, F, E, falling by step from home to the dominant.",
+    "check": "bass string 3 open A1; string 4 (E1) frets 3, 1, 0 = G1 F1 E1",
+    "why": "the card's four notes under the fingers"
+  },
+  {
+    "term": "line-cliche",
+    "field": "x[guitar]",
+    "value": "Play Am, then move the finger on string 3 to fret 1, then lift it. The A creeps down to G♯, then G, while the rest holds still.",
+    "check": "voicing standard x02210 Am, x02110 Am(maj7), x02010 Am7",
+    "why": "three of the card's four chords, one finger"
+  },
+  {
+    "term": "line-cliche",
+    "field": "x[ukulele]",
+    "value": "Play Am (fret 2 on string 4), then move that finger to fret 1, then lift it. A creeps down to G♯, then G, while the rest holds still.",
+    "check": "voicing ukuleleHighG 2000 Am, 1000 Am(maj7), 0000 Am7",
+    "why": "three of the card's four chords, one finger"
+  },
+  {
+    "term": "rhythm-changes",
+    "field": "hear",
+    "value": "C3+E3+G3 A2+E3+G3+C4 D3+F3+A3+C4 G2+F3+B3+D4",
+    "check": "C, Am7 (A C E G), Dm7 (D F A C), G7 (G B D F): I–vi–ii–V",
+    "why": "the card's loop"
+  },
+  {
+    "term": "gospel",
+    "field": "hear",
+    "value": "C3+E3+G3+C4 E3+G3+Bb3+C4 F3+A3+C4+F4 F#3+A3+C4+Eb4 G3+C4+E4 G2+B2+D3+F3 C3+E3+G3+C4",
+    "check": "gospelwalk: I, I7/3 (E G Bb C), IV, #iv°7 (F# A C Eb), I/5, V7, I; bass C E F F# G G C",
+    "why": "the walking bass and sevenths the card names"
+  },
+  {
+    "term": "motif",
+    "field": "hear",
+    "value": "@108 G4:0.5 G4:0.5 G4:0.5 Eb4:3 | F4:0.5 F4:0.5 F4:0.5 D4:3",
+    "check": "Beethoven's Fifth opening, G G G Eb then F F F D (public domain); the card's example",
+    "why": "the card's own example, repeated a step lower"
+  },
+  {
+    "term": "sequence",
+    "field": "hear",
+    "value": "C4 D4 E4 | D4 E4 F4 | E4 F4 G4",
+    "check": "a three-note idea moved up one scale step each time",
+    "why": "same shape, new place"
+  },
+  {
+    "term": "contour",
+    "field": "hear",
+    "value": "C4 D4 E4 G4 A4 G4 E4 D4 C4",
+    "check": "rises to A4 and falls back: an arch",
+    "why": "an arching contour"
+  },
+  {
+    "term": "steps-and-leaps",
+    "field": "hear",
+    "value": "C4 D4 E4 F4 | C4 A4 G4 F4",
+    "check": "steps of 2, 2, 1; then a leap of 9 up and steps back down",
+    "why": "steps, then a leap that steps back"
+  },
+  {
+    "term": "target-note",
+    "field": "practice",
+    "value": "Target the Chord | #/practice/land?level=1",
+    "check": "land level 1: land on a note of each chord as it arrives",
+    "why": "the session that drills targets"
+  },
+  {
+    "term": "non-chord-tone",
+    "field": "hear",
+    "value": "C3+G3+F4 C3+G3+E4",
+    "check": "F over C (a suspension) resolving to E, a chord tone",
+    "why": "tension resolved by a chord tone"
+  },
+  {
+    "term": "approach-note",
+    "field": "x[guitar]",
+    "value": "Play open string 5 (A) for three beats, then fret 4 (C♯) on beat 4, and land on open string 4 (D). The C♯ leads a semitone into D.",
+    "check": "string 5 open A2, fret 4 C#3; string 4 open D3; C#-D = 1 semitone",
+    "why": "the card's bass-line use"
+  },
+  {
+    "term": "approach-note",
+    "field": "x[bass]",
+    "value": "Play open string 3 (A) for three beats, then fret 4 (C♯) on beat 4, and land on open string 2 (D). The C♯ leads a semitone into D.",
+    "check": "bass string 3 open A1, fret 4 C#2; string 2 open D2",
+    "why": "the card's bass-line use"
+  },
+  {
+    "term": "riff",
+    "field": "jam",
+    "value": "Downpicked minor riff | #/jam?band=lib:thrashriff&key=E",
+    "check": "route and name used in content-text; thrashriff is a riff loop",
+    "why": "a riff to play along with"
+  },
+  {
+    "term": "variation",
+    "field": "hear",
+    "value": "C4 D4 E4 G4 | C4 D4 E4 C4",
+    "check": "the same idea with only its last note changed",
+    "why": "change one thing, keep the rest"
+  },
+  {
+    "term": "variation",
+    "field": "practice",
+    "value": "Call & Answer | #/practice/call-answer?level=3",
+    "check": "call-answer level 3: answer with the call's rhythm, your own notes",
+    "why": "drills keeping one thing and changing another"
+  },
+  {
+    "term": "harmonising",
+    "field": "hear",
+    "value": "C4 D4 E4 F4 | C4+E4 D4+F4 E4+G4 F4+A4",
+    "check": "a line, then the same line with a third above in C major",
+    "why": "the card's thirds, heard"
+  },
+  {
+    "term": "playing-over-changes",
+    "field": "practice",
+    "value": "Target the Chord | #/practice/land?level=1",
+    "check": "land level 1: play a note of each new chord as it arrives",
+    "why": "drills choosing notes chord by chord"
+  },
+  {
+    "term": "doubling",
+    "field": "hear",
+    "value": "E3 G3 A3 | E2+E3 G2+G3 A2+A3",
+    "check": "a line, then the same line doubled an octave down",
+    "why": "the card's classic case"
+  },
+  {
+    "term": "ritardando",
+    "field": "hear",
+    "value": "@100 c c c c c:1.25 c:1.5 c:1.75 c:2 C",
+    "check": "clicks whose gaps grow from 1 to 2 beats",
+    "why": "gradual slowing, heard"
+  },
+  {
+    "term": "note-value",
+    "field": "hear",
+    "value": "@80 C4:4 C4:2 C4:2 C4 C4 C4 C4 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5",
+    "check": "four bars of 4 beats: whole, halves, quarters, eighths",
+    "why": "each value half the one before"
+  },
+  {
+    "term": "note-value",
+    "field": "practice",
+    "value": "Rhythm Dictation | #/practice/hear-rhythm?level=1",
+    "check": "hear-rhythm level 1: pick the bar from three written rhythms, quarters and eighths",
+    "why": "drills reading note values"
+  },
+  {
+    "term": "chord-symbol",
+    "field": "see",
+    "value": "Chord book | #/library/chords",
+    "check": "label and route used on chord card",
+    "why": "the Chord book opens any symbol"
+  },
+  {
+    "term": "relative-pitch",
+    "field": "hear",
+    "value": "C4 G4 | F4 C5",
+    "check": "C-G and F-C are both 7 semitones",
+    "why": "same distance, different notes"
+  },
+  {
+    "term": "relative-pitch",
+    "field": "x",
+    "value": "Play an open string, then seven frets up the same string. Try it from another string: new notes, the same distance, and the same sound of the jump.",
+    "check": "seven frets = 7 semitones on any string of any instrument",
+    "why": "the card's distance idea, played"
+  },
+  {
+    "term": "inner-hearing",
+    "field": "x",
+    "value": "Hum the first three notes of a tune you know, then find them on one string, singing each note before you play it.",
+    "check": "no frets named; card: sing a line before looking for it",
+    "why": "the card's advice as a ten-second try"
+  },
+  {
+    "term": "solfege",
+    "field": "hear",
+    "value": "C4 D4 E4 F4 G4 A4 B4 C5",
+    "check": "C major scale, do re mi fa sol la ti do",
+    "why": "the syllables' scale"
+  },
+  {
+    "term": "solfege",
+    "field": "practice",
+    "value": "Tonal Gravity | #/practice/hear-degree?level=4",
+    "check": "hear-degree level 4: any note of the scale, with its pull home",
+    "why": "drills how each degree sounds in a key"
+  }
+]

@@ -1,0 +1,569 @@
+_pen,id,family,name,len,chars,words,avgSent,questions,banned,presume,ascii,straight,personify,we,sSentences,hasHear,hasExercise,textbook,roman,text
+20,chord-diagram,term,Chord box,,177,33,33,0,,,,0,,0,1,0,0,0,,"A picture of a chord on the neck, standing upright: strings are the vertical lines, frets the horizontal ones, dots show fingers, O an open string and X a string you don’t play."
+16,d-beat,term,D-beat,,160,32,32,0,,,,0,,0,1,1,0,0,,"The hardcore punk drum beat named after the band Discharge: snare on two and four, kick on one, the “and” of two and the “and” of three, under a wash of cymbal."
+13,campanella,term,Campanella,,325,62,31,0,,,,0,,0,1,1,1,0,,"Italian for “little bell”: playing consecutive scale notes across different strings instead of along one string, using the high fourth string so each note rings over the next like a small harp.
+ukulele
+Play C D E F as string 3 open, fret 2, then string 2 open, fret 1. Add open string 4, G, and open string 1, A, all ringing."
+13,slash-notation,term,Slash notation,,134,26,26,0,,,,0,,0,1,0,0,0,,"Slashes on the staff with chord symbols above: play the chord in that rhythm, or in your own style if the slashes just mark the beats."
+12,bridge,term,Bridge (song section),,142,25,25,0,,,,0,,0,1,0,0,0,,"A contrasting section, usually heard once, before the last chorus or A section: new chords, often a new key centre, so the return feels fresh."
+11,metre,term,Metre,,133,24,24,0,,,,0,,0,1,0,0,0,,"How beats group into bars, in twos, threes or fours, and whether each beat splits in two (simple metre) or in three (compound metre)."
+11,chord-melody,term,Chord melody,,124,24,24,0,,,,0,,0,1,0,0,0,,"Playing a tune and its harmony together on one guitar: the melody on top, with a bass note and a few chord tones underneath."
+10,beam,term,Beam,,127,23,23,0,,,,0,,0,1,0,0,0,,"The thick line joining eighth and sixteenth notes into groups, usually one beat per group, so you can see where the beats fall."
+9,fill,term,Fill,,126,25,25,0,,,,0,,0,1,1,0,0,,"A short break from the pattern at the end of a phrase, often from the drums, that signals to everyone that a change is coming."
+8,circle-of-fifths,term,Circle of fifths,,182,33,16.5,0,,,,0,,0,2,0,0,1,,"The twelve keys arranged so neighbours are a fifth apart and differ by one sharp or flat. It shows which keys are close, how signatures grow, and where chord progressions tend to go."
+8,pachelbel,term,Pachelbel’s Canon progression,,120,24,24,0,,,,0,,0,1,1,0,0,,"I–V–vi–iii–IV–I–IV–V: the chords of Pachelbel’s Canon, a ground that keeps turning up under ballads and wedding marches."
+8,counter-melody,term,Counter-melody,,111,21,21,0,,,,0,,0,1,0,0,0,,"A second melody played against the main one, with its own shape and rhythm, so the two lines answer each other."
+8,bass-clef,term,Bass clef,,155,30,15,0,,,,0,,0,2,0,0,0,,"The clef that fixes the staff’s fourth line as the F below middle C. Bass guitar parts are written in it, and the bass sounds an octave lower than written."
+7,hook,term,Hook,,94,18,18,0,,,,0,,0,1,0,0,0,,"The catchiest part of a song, the bit people leave humming, usually in the chorus or the riff."
+7,pre-chorus,term,Pre-chorus,,93,16,16,0,,,,0,,0,1,0,0,0,,"A short section between verse and chorus that raises the tension, so the chorus lands harder."
+7,comping,term,Comping,,113,17,17,0,,,,0,,0,1,0,0,0,,"Accompanying with chords, especially in jazz: short, rhythmic chord stabs that leave room for whoever is soloing."
+7,fermata,term,Fermata,,89,17,17,0,,,,0,,0,1,0,0,0,,"A pause sign over a note: hold it longer than written, until whoever is leading moves on."
+6.5,fdcag,term,FDCAG,,229,43,21.5,0,,,,0,,0,2,0,0,0,,"The ukulele’s five linked chord and scale shapes, F, D, C, A and G, marching up the G C E A neck end to end. Because a ukulele’s strings sit a fourth above a guitar’s thinnest four, guitar’s CAGED becomes ukulele’s FDCAG.
+ukulele"
+6,hybrid-picking,term,Hybrid picking,,285,54,13.5,0,,,,0,,0,2,0,1,0,,"Pick and fingers at once: the pick takes the lower strings while the middle and ring fingers pluck the higher ones. Country players use it for snapping double stops.
+Hold a C chord. Pick string 5 with the pick while the middle and ring fingers pluck strings 2 and 1 at the same moment."
+5.5,scale-formula,term,Formula,,186,41,20.5,0,,,,0,,0,2,0,0,0,,"A scale or chord written as degrees of the major scale: natural minor is 1 2 ♭3 4 5 ♭6 ♭7, a minor seventh chord 1 ♭3 5 ♭7. Formulas compare things at a glance and spell them in any key."
+5,natural,term,Natural (♮),,124,25,12.5,0,,,,0,,0,2,0,0,0,,"♮ cancels a sharp or flat for the rest of the bar. The naturals are the seven plain letter names, the white keys of a piano."
+5,accidental,term,Accidental,,118,24,12,0,,,,0,,0,2,0,0,0,,"A sharp, flat or natural written beside a note when it differs from the key signature. It lasts to the end of the bar."
+5,fretboard,term,Fretboard,,132,26,13,0,,,,0,,0,2,0,0,0,,"The front of the neck, where the fingers press the strings. Interval draws it the way TAB does: high string on top, nut on the left."
+5,nut,term,Nut,,305,62,15.5,0,,,,0,,0,2,0,0,0,,"The slotted strip at the top of the neck where the strings start. An open string vibrates from the nut to the bridge; a capo or a barre does the nut’s job further up.
+The slotted strip at the top of the neck where four of the strings start. The short fifth string has its own little nut at the fifth fret."
+5,tuning,term,Tuning,,121,24,12,0,,,,0,,0,2,0,0,0,,"The notes the open strings are set to, and the act of setting them. Change the tuning and every shape lands on new notes."
+5,alternate-tuning,term,Alternate tuning,,139,25,12.5,0,,,,0,,0,2,0,0,0,,"Any tuning other than standard. Drop D, DADGAD and the open tunings retune a few strings so that new chords and ringing drones come easily."
+5,hand-position,term,Hand position,,172,35,17.5,0,,,,0,,0,2,0,0,0,,"Where the hand sits on the neck, named by the fret the first finger covers. In fifth position the first finger is at fret 5 and the hand covers frets 5 to 8 without moving."
+5,fret-marker,term,Fret markers,,405,86,14.3,0,,,,0,,0,2,0,0,0,,"The dots on the neck at frets 3, 5, 7, 9 and 12, then again higher up. Fret 12 has two, because the open strings come back an octave up there.
+The dots on the neck, usually at frets 5, 7, 10 and 12. Fret 12 has two, because the open strings come back an octave up there.
+The markers at frets 3, 5, 7, 10 and 12, then again higher up. Fret 12 has two, because the open strings come back an octave up t"
+5,caged,term,CAGED,,183,40,20,0,,,,0,,0,2,0,0,0,,"Five open chord shapes, C, A, G, E and D, that link end to end up the neck as five ways to play one chord. Know where the root sits in each and any chord can be found anywhere.
+guitar"
+5,scale-shape,term,Scale shape (box),,165,33,16.5,0,,,,0,,0,2,0,0,0,,"A fingering of a scale in one hand position, usually four or five frets wide. Laid end to end, a handful of shapes covers the whole neck and starts again at fret 12."
+5,seams,term,Seams,,198,35,17.5,0,,,,0,,0,2,0,0,0,,"Where two neighbouring scale shapes meet. On Interval’s neck, Split gives every note to exactly one shape and Overlap shows the notes two shapes share, which is where you cross from one to the next."
+5,three-nps,term,3 notes per string,,172,28,14,0,,,,0,,0,2,0,0,0,,"A scale fingering with exactly three notes on every string. The shapes are wider than boxes, but every string’s pattern repeats, which suits fast, even picking.
+guitar,bass"
+5,action,term,Action,,130,24,12,0,,,,0,,0,2,0,0,0,,How high the strings sit above the frets. Low action is easier to press but buzzes sooner; high action is cleaner but harder work.
+5,string-gauge,term,String gauge,,173,32,16,0,,,,0,,0,2,0,0,0,,"How thick the strings are, named by the thinnest in thousandths of an inch: a set of 10s starts at .010. Lighter strings bend easily; heavier ones sound fuller and stay put."
+5,tuning-peg,term,Tuning pegs,,142,27,13.5,0,,,,0,,0,2,0,0,0,,The knobs on the headstock that tighten or slacken each string. Tune up to the note rather than down to it: the string holds its pitch better.
+5,extended-range,term,Extended-range instruments,,202,36,12,0,,,,0,,0,3,0,0,0,,"Instruments with extra strings outside the usual range. A seven-string guitar adds a low B, an eight-string a low F♯ under that, and a five-string bass a low B. The familiar shapes stay where they were."
+5,three-finger-picking,term,Three-finger picking,,161,26,13,0,,,,0,,0,2,0,0,0,,"Bluegrass banjo’s picking style: thumb, index and middle in rolls, usually with fingerpicks. Earl Scruggs made it the sound of the instrument in the 1940s.
+banjo"
+5,fretting-hand,term,Fretting hand and picking hand,,179,31,15.5,0,,,,0,,0,2,0,0,0,,"The hand that presses the strings and the hand that sounds them. Interval says fretting and picking hand rather than left and right, so the words work for left-handed players too."
+5,pick,term,Pick (plectrum),,147,25,12.5,0,,,,0,,0,2,0,0,0,,A small plate held between thumb and index finger to strike the strings. Thin picks flex for strumming; thicker ones give control for single notes.
+5,economy-picking,term,Economy and sweep picking,,177,29,14.5,0,,,,0,,0,2,0,0,0,,"Alternate picking, until the next string lies the way the pick is already moving: then one stroke takes both. Carried across several strings for an arpeggio, it’s sweep picking."
+5,articulation,term,Articulation,,153,26,13,0,,,,0,,0,2,0,0,0,,"How a note starts, lasts and stops: picked or slurred, long or short, accented or plain. The same notes with different articulation are a different part."
+5,vibrato,term,Vibrato,,143,28,14,0,,,,0,,0,2,0,0,0,,"A small, regular wobble in pitch on a held note. On guitar it’s a tiny bend rocked up and back; its width and speed change its whole character."
+5,calluses,term,Calluses,,158,29,14.5,0,,,,0,,0,2,0,0,0,,"The hard skin that forms on fretting fingertips after a few weeks of regular playing. Until it does, several short sessions a day hurt less than one long one."
+5,djent,term,Djent,,190,38,19,0,,,,0,,0,2,0,0,0,,"A word that imitates the sound it names: a tight, bright, heavily muted chug on a very low string. It also names the style built on it, where riffs of odd lengths cycle against a steady 4/4."
+5,downbeat,term,Downbeat,,144,27,13.5,0,,,,0,,0,2,0,0,0,,"The first beat of a bar, where the weight falls and most chord changes land. It also means any beat itself, as against the “ands” between beats."
+5,tie,term,Tie,,118,23,11.5,0,,,,0,,0,2,0,0,0,,A curved line joining two notes of the same pitch into one longer note. Play the first and hold it through the second.
+5,rest,term,Rest,,132,27,13.5,0,,,,0,,0,2,0,0,0,,"A written silence of a set length. Count through it: the silence is part of the rhythm, and the next note still has to land on time."
+5,anticipation,term,Anticipation (push),,143,27,13.5,0,,,,0,,0,2,0,0,0,,"A chord or note that arrives just before the beat it belongs to, usually on the “and” before, and holds through. It makes a change sound eager."
+5,groove,term,Groove,,166,32,16,0,,,,0,,0,2,0,0,0,,"The feel a band locks into: the pattern, plus the small choices of timing and weight that make people move. Two players can hit the same notes and not share a groove."
+5,count-in,term,Count-in,,120,21,21,0,,,,0,,0,1,1,0,0,,"A bar counted aloud before the music starts, “one, two, three, four”, so everyone begins together and at the same tempo."
+5,harmonic-rhythm,term,Harmonic rhythm,,142,28,14,0,,,,0,,0,2,0,0,0,,"How often the chords change: once a bar, twice a bar, every two bars. Changing it is one of the easiest ways to make a section feel different."
+5,parent-scale,term,Parent scale,,112,23,11.5,0,,,,0,,0,2,0,0,0,,"The scale a mode takes its notes from. D Dorian’s parent is C major: the same seven notes, with D heard as home."
+5,scale-degree,term,Scale degree,,164,32,16,0,,,,0,,0,2,0,0,0,,"A note’s number in the scale, counted from home: 1 is the tonic, 3 the third, 5 the fifth. Degrees work in every key, so a pattern learned by degree moves anywhere."
+5,degree-names,term,Degree names,,199,30,15,0,,,,0,,0,2,0,0,0,,"Each degree has a traditional name: tonic, supertonic, mediant, subdominant, dominant, submediant, and leading tone (or subtonic when it’s a whole tone below home). Most players just use the numbers."
+5,key,term,Key,,155,31,10.3,0,,,,0,,0,3,0,0,0,,A scale plus the note it treats as home. “In G” means G major’s notes with G as the resting place. Change the key chip and every place in Interval follows.
+5,key-signature,term,Key signature,,142,28,14,0,,,,0,,0,2,0,0,0,,"The sharps or flats at the start of every line of music, telling you which notes are altered throughout. One sharp, F♯, is G major or E minor."
+5,chord-tone,term,Chord tone,,254,50,16.7,0,,,,0,,0,3,0,0,0,,"One of the notes in the chord that’s playing: its root, third, fifth and any seventh. Land on a chord tone as the chord arrives and your line sits inside it. On Jam’s neck, look for the diamond at the root and the filled circles on the other chord tones."
+5,nashville,term,Nashville number system,,160,30,15,0,,,,0,,0,2,0,0,0,,"Chords written as plain numbers (1, 4, 5, 6m) instead of Roman numerals. Session players use it to change key on the spot: the chart doesn’t change, only the 1."
+5,ostinato,term,Ostinato,,117,24,12,0,,,,0,,0,2,0,0,0,,"A short pattern repeated over and over, in any part. A riff is a rock ostinato; so is a bass line that never changes."
+5,ground,term,Ground bass,,196,37,18.5,0,,,,0,,0,2,0,0,0,,"A bass line and its chords repeated all the way through a piece while new melodies are made over the top. Old dances like the passamezzo and the folia, and the twelve-bar blues, work the same way."
+5,melody,term,Melody,,126,26,13,0,,,,0,,0,2,0,0,0,,"A line of single notes heard as one idea: the part you’d hum. Its shape, its rhythm and where it lands are what make it stick."
+5,phrase,term,Phrase,,157,28,14,0,,,,0,,0,2,0,0,0,,"A musical sentence: a group of notes that starts, goes somewhere and stops, often over two or four bars. The space between phrases is what lets them breathe."
+5,call-and-response,term,Call and response,,169,31,10.3,0,,,,0,,0,3,0,0,0,,"One phrase answered by another: a question, then a reply. In the blues the voice calls and the guitar answers. Improvise the same way: play a question, then reply to it."
+5,target-note,term,Target note,,223,47,11.8,0,,,,0,,0,4,0,0,0,,"The note you aim a line at, usually a chord tone landing on a strong beat as the chord arrives. Choose the target first and the notes leading to it follow. In Jam, a ring marks a note in the next chord. Pick one to aim for."
+5,neighbour-note,term,Neighbour note,,153,33,16.5,0,,,,0,,0,2,1,0,0,,"A note a step above or below a chord tone that comes straight back to it: E, F, E over a C chord. A small decoration that keeps a melody moving in place."
+5,enclosure,term,Enclosure,,135,25,12.5,0,,,,0,,0,2,1,0,0,,"Surrounding a target note from above and below before landing on it: D, B, then C. A jazz habit that makes an arrival sound deliberate."
+5,lick,term,Lick,,138,24,12,0,,,,0,,0,2,0,0,0,,"A short, ready-made phrase you’ve learned and can drop into a solo. Licks are vocabulary; the skill is in varying them, not reciting them."
+5,riff,term,Riff,,128,26,13,0,,,,0,,0,2,0,0,0,,"A short repeated phrase, often low and rhythmic, that a song is built on. Change one note or the rhythm and you have a new riff."
+5,improvisation,term,Improvisation,,166,35,17.5,0,,,,0,,0,2,0,0,0,,"Making up music as you play, inside a key, a set of chords and a style. Most of it is choosing well from what you already know: a scale, a few licks, the chord tones."
+5,playing-over-changes,term,Playing over changes,,145,26,13,0,,,,0,,0,2,0,0,0,,"Improvising chord by chord, choosing notes for each chord as it arrives, rather than one scale for the whole key. The chord tones become the map."
+5,song-form,term,Song form,,140,25,12.5,0,,,,0,,0,2,0,0,0,,"The order of a song’s sections, verse, chorus, bridge, and how they repeat. Knowing the form tells you where you are and what’s coming next."
+5,verse,term,Verse,,111,20,10,0,,,,0,,0,2,0,0,0,,The section that tells the story: the same music with new words each time. It usually builds toward the chorus.
+5,chorus,term,Chorus,,163,31,15.5,0,,,,0,,0,2,0,0,0,,"The section that comes back with the same words, usually the song’s high point and its hook. In blues and jazz a chorus also means one time through the whole form."
+5,intro-outro,term,Intro and outro,,148,28,14,0,,,,0,,0,2,0,0,0,,"The music before the first verse and after the last chorus. Intros often borrow the chorus chords or the riff; outros fade, repeat or stop on a cue."
+5,aaba,term,AABA (32-bar form),,135,27,13.5,0,,,,0,,0,2,0,0,0,,"Four 8-bar sections: A, A again, a contrasting B (the bridge), then A to finish. Most jazz standards and a lot of old pop songs use it."
+5,aab,term,AAB (blues lyric form),,123,23,11.5,0,,,,0,,0,2,0,0,0,,"The blues lyric pattern across twelve bars: a line, the same line again, then a line that answers it. Each takes four bars."
+5,arrangement,term,Arrangement,,171,31,15.5,0,,,,0,,0,2,0,0,0,,"Deciding what each instrument plays and when: who has the melody, who keeps time, where the space is. The same song can be quiet or huge depending only on the arrangement."
+5,texture,term,Texture,,185,32,16,0,,,,0,,0,2,0,0,0,,"How many parts are sounding and how they fit together: one line alone, a melody with chords, or several independent lines. Thinning the texture is often more powerful than adding to it."
+5,accompaniment,term,Accompaniment,,117,21,10.5,0,,,,0,,0,2,0,0,0,,"The part that supports the melody: chords, bass and rhythm. A good one makes the melody easier to follow, not harder."
+5,road-map,term,Road-map signs,,172,35,8.8,0,,,,0,,0,4,0,0,0,,"Signs that tell you where to go next: D.C. (back to the start), D.S. (back to the segno sign) and To Coda (jump to the ending). Follow them like directions, not like notes."
+5,tab,term,TAB (tablature),,508,101,12.6,0,,,,0,,0,2,0,0,0,,"One line per string, high string on top, with fret numbers on the lines. It tells you where to play, and usually not when.
+Four lines, string 1 (A) on top, with fret numbers on the lines. It tells you where to play, and usually not when.
+Four lines, string 1 (G) on top, with fret numbers on the lines. It tells you where to play, and usually not when.
+Five lines, string 1 (D) on top and the short f"
+5,chord-symbol,term,Chord symbol,,106,22,11,0,,,,0,,0,2,0,0,0,,"The shorthand that names a chord: C, Cm, C7, Cmaj7, C/E. It tells you which notes, not how to finger them."
+5,chord-chart,term,Chord chart (lead sheet),,147,30,15,0,,,,0,,0,2,0,0,0,,"A page of chord symbols laid out in bars, with or without the melody and words. It tells you when each chord arrives and leaves the part up to you."
+5,staff,term,Staff (standard notation),,153,29,14.5,0,,,,0,,0,2,0,0,0,,"Five lines on which notes are written: higher on the staff means higher in pitch. Unlike TAB, it shows rhythm exactly, but not where on the neck to play."
+5,treble-clef,term,Treble clef,,176,34,17,0,,,,0,,0,2,0,0,0,,The curly sign at the start of the staff that fixes its second line as G above middle C. Guitar and ukulele parts are written in it; guitar sounds an octave lower than written.
+5,ledger-line,term,Ledger lines,,149,28,14,0,,,,0,,0,2,0,0,0,,Short extra lines above or below the staff for notes outside it. The guitar’s open low E is written just below the third ledger line under the staff.
+5,repeat-sign,term,Repeat sign,,165,33,16.5,0,,,,0,,0,2,0,0,0,,"A double bar with two dots: go back to the matching sign, or the start, and play it again. First and second endings change the last bar or two the second time round."
+5,perfect-pitch,term,Perfect pitch,,126,24,12,0,,,,0,,0,2,0,0,0,,Naming or singing a note with no reference to start from. It’s rare and not needed to play well; relative pitch does the work.
+5,transcription,term,Learning by ear,,152,27,13.5,0,,,,0,,0,2,0,0,0,,"Working music out by listening, then playing or writing it down. Find the first note, follow the contour, and let the repeated phrases do half the work."
+5,chunking,term,Chunking,,172,34,17,0,,,,0,,0,2,0,0,0,,"Learning a group of notes, a grip or a lick as one unit instead of many separate pieces. Once it’s a chunk it costs almost no attention, which frees you for the next thing."
+5,retrieval,term,Retrieval practice,,122,19,9.5,0,,,,0,,0,2,0,0,0,,"Pulling something from memory without looking, which strengthens it far more than reading it again. Try first, then check."
+5,spaced-practice,term,Spaced practice,,124,22,11,0,,,,0,,0,2,0,0,0,,Spreading practice of one thing over several days instead of cramming it into one. It feels slower and it lasts much longer.
+5,interleaving,term,Interleaving,,157,29,14.5,0,,,,0,,0,2,0,0,0,,"Mixing different skills in one session instead of drilling one at a time. Harder in the moment, better for keeping what you learn and using it in real music."
+5,mental-rehearsal,term,Mental rehearsal,,134,22,11,0,,,,0,,0,2,0,0,0,,"Practicing in your head: hearing and feeling a passage without the instrument. It adds to real practice, though it doesn’t replace it."
+4,lydian-dominant,term,Lydian dominant,,648,135,13.5,0,,you hear,,0,,0,2,1,1,0,,"The fourth mode of melodic minor: Mixolydian with a raised 4th. It fits a dominant seventh chord with a ♯11, a sound you hear in jazz and on the Simpsons theme.
+On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian’s raised 4th, fret 10 Mixolydian’s lowered 7th.
+On string 1 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian’s raised 4th, fret 10 Mixolydian’s lowered "
+3,octave-number,term,Octave numbers,,955,200,12.5,0,,,,0,,0,2,0,1,0,,"The number after a note name says which octave it sounds in, with middle C as C4. A guitar’s open low E is E2 and its open high E is E4.
+Play string 6 open, E2, then fret 2 on string 4, E3, then string 1 open, E4. Each number up is one octave higher.
+Play string 4 open, E1, then fret 2 on string 2, E2. Same letter, one number up, one octave higher.
+Play string 3 open, C4, which is middle C. Then f"
+3,timbre,term,Timbre (tone colour),,293,55,11,1,,,,0,,0,2,0,1,0,,"The colour of a sound: what makes the same A sound different on a nylon string, a steel string and a piano. Hands, pick, strings and amp all shape it.
+Pluck one string close to the bridge, then over the end of the neck. Same note, same string: which sounds brighter? That difference is timbre."
+3,fret,term,Fret,,239,44,11,0,,,,0,,0,2,0,1,0,,"The metal strips across the neck, and the spaces between them. Pressing just behind one shortens the string, and each fret up raises the note a semitone.
+Press right behind the fret, not on top of it or halfway back. The buzz usually goes."
+3,open-string,term,Open string,,270,46,11.5,0,,,,0,,0,2,0,1,0,,"A string played without fretting, sounding its tuned note. Open strings ring longest, and they keep sounding while the fretting hand moves somewhere else.
+Pluck one string open and let it ring, then the same string pressed at any fret. Listen for which one lasts longer."
+3,string-numbers,term,String numbers,,910,189,11.8,0,,,,0,,0,2,0,1,0,,"Strings are numbered from the thinnest: string 1 is the high E and string 6 the low E. TAB and chord boxes use the same numbers.
+Pluck string 1, then string 6. The thinnest is number 1 and sounds highest; in TAB it is the top line.
+Pluck string 1, the thin G, then string 4, the low E. The numbers count from the thinnest string, as they do on a guitar.
+Pluck strings 4, 3, 2 and 1 in order. String 4"
+3,open-position,term,Open position,,362,73,12.2,0,,,,0,,0,2,0,1,0,,"The first few frets, where open strings mix with fretted notes. Most first chords and scales live here, and the open strings make them ring.
+Play Em: fret 2 on strings 5 and 4, the rest open. Four of its six notes are open strings; let it ring and count.
+Play C: fret 3 on string 1, the rest open. Three of its four notes are open strings; let it ring and count."
+3,b-string-shift,term,The B-string shift,,284,57,11.4,0,,,,0,,0,3,0,1,0,,"Every pair of neighbouring guitar strings is five frets apart. Except G and B, which are four. Any shape that crosses from string 3 to string 2 moves up one fret to stay the same.
+Fret 5 on string 4 matches string 3 open. Fret 5 on string 3 doesn’t match string 2; fret 4 does.
+guitar"
+3,intonation,term,Intonation,,696,139,13.9,0,,,,0,,0,2,0,1,0,,"How well fretted notes stay in tune as you go up the neck. If the octave at fret 12 is sharp or flat against the open string, the string’s length at the bridge needs adjusting.
+With the tuner on, play string 1 open, then at fret 12. Both should read E, centred; a sharp or flat fret-12 E is the intonation.
+With the tuner on, play string 1 open, then at fret 12. Both should read G, centred; a sharp "
+3,alternate-picking,term,Alternate picking,,293,50,12.5,0,,,,0,,0,2,0,1,0,,"Down, up, down, up, whatever the strings are doing. The hand keeps an even pendulum, so timing stays steady and speed comes with less effort.
+Pick one open string in steady eighths, down-up, down-up. Then cross to the next string without breaking the pattern, whichever way the pick is moving."
+3,downstroke,term,Downstroke and upstroke,,288,50,12.5,0,,,,0,,0,2,0,1,0,,"A downstroke moves toward the floor, an upstroke back up. Strumming patterns are written in them, and the hand keeps swinging even when a stroke misses the strings.
+Strum four downstrokes, one a beat. Then eight strokes: down on each beat, up between, with the hand moving the whole time."
+3,missed-strum,term,Missed strum,,298,55,13.8,0,,,,0,,0,2,0,1,0,,"A stroke where the hand keeps moving but skips the strings, so the pattern stays in time. A missed stroke isn’t a rest: the strings keep ringing and the arm never stops.
+Strum down, down-up, then swing the next down past the strings without touching them. The up after it should still land on time."
+3,chuck,term,Chuck,,294,56,14,0,,,,0,,0,2,1,1,0,,"A strum that sounds as a dry click instead of a chord, usually on the backbeat. The fretting hand eases its pressure, or the strumming hand lands flat, so nothing rings.
+Strum a chord on beat 1, then on beat 2 land the strumming hand flat on the strings: a dry click, no ring. Keep alternating."
+3,free-stroke,term,Free stroke and rest stroke,,291,56,11.2,1,,,,0,,0,2,0,1,0,,"Two ways to pluck. A free stroke lifts the finger clear of the next string; a rest stroke follows through and comes to rest on it, for a fuller, louder note.
+Pluck one string and lift the finger clear. Then pluck it again and let the finger land on the next string. Which note sounds fuller?"
+3,slide,term,Slide,,674,133,13.3,0,,,,0,,0,2,0,1,0,,"Sound a note, then move the finger along the string to another fret without lifting, keeping the string ringing. Every fret in between sounds briefly, which is the point.
+Pick fret 2 on string 3, then slide the same finger up to fret 4 without lifting or easing off. Listen for fret 3 passing by.
+Pick fret 2 on string 1, then slide the same finger up to fret 4 without lifting or easing off. Listen "
+3,bend,term,Bend,,278,59,19.7,0,,,,0,,0,2,0,1,0,,"Pushing a string across the fret to raise its pitch, usually by a semitone or a whole tone. A good bend lands on a note you can name, and you can check it against the fret that plays it.
+Fret 7 on string 3, bend it up, then play fret 9 on the same string: the bend should match."
+3,muting,term,Muting,,342,57,11.4,0,,,,0,,0,3,0,1,0,,"Stopping strings from ringing. The fretting hand mutes by touching strings without pressing; the picking hand by resting on them. Muting what you’re not playing is most of what makes a part sound clean.
+Lay your fretting hand lightly across all the strings, pressing nothing, and strum. A dry click and no notes: that is fretting-hand muting."
+3,ghost-note,term,Ghost note,,319,56,14,0,,,,0,,0,2,0,1,0,,"A muted, pitchless note played for its rhythm: the string damped by the fretting hand and struck anyway. Funk guitar and bass fill the gaps between real notes with them.
+Rest your fretting fingers lightly on the strings and pick steady eighths: dead clicks. Then press down on every fourth one, so real notes stand out."
+3,barre,term,Barre,,570,112,14,0,,,,0,,0,2,0,1,0,,"One finger pressed flat across several strings at the same fret, doing the nut’s job higher up. Most of the pressure should come from the arm’s weight, not from squeezing with the thumb.
+Barre all six strings at fret 5 with your first finger and pick them one at a time. Each should ring; a dull one isn’t pressed.
+Barre all four strings at fret 2 with your first finger and pick them one at a time. "
+3,one-finger-per-fret,term,One finger per fret,,512,108,13.5,0,,,,0,,0,2,0,1,0,,"A fretting habit for scales: each finger takes its own fret, the index on the lowest. The hand stays in one position and the stretches stay small.
+Put fingers 1 to 4 on frets 5 to 8 of string 6 and play them in order. Then each string in turn, without moving the hand.
+Put fingers 1 to 4 on frets 5 to 8 of string 4 and play them in order. Then each string in turn, without moving the hand.
+Put finge"
+3,anchor-finger,term,Anchor finger,,419,87,14.5,0,,,,0,,0,2,0,1,0,,"A finger that stays on the same string and fret through a chord change, so the hand has something to steer by while the others move. Changes with an anchor are the quickest to learn.
+Change from C to Am and back. The fingers on string 4, fret 2 and string 2, fret 1 stay down; only the ring finger moves.
+Change from Am to F and back. The finger on string 4 at fret 2 stays down; only fret 1 on strin"
+3,natural-harmonic,term,Natural harmonics,,757,138,13.8,0,,,,0,,0,2,1,1,0,,"Bell-like notes made by touching a string very lightly right over fret 12, 7 or 5 and plucking, without pressing it down. The harmonic at fret 12 sounds an octave above the open string.
+Touch string 5 lightly, right over fret 12, and pluck without pressing down. Then over fret 7, then fret 5: three bell notes, each one higher.
+Touch string 3 lightly, right over fret 12, and pluck without pressing "
+3,dynamics,term,Dynamics,,272,51,12.8,0,,,,0,,0,2,0,1,0,,"How loud or soft the music is, and how that changes. A part played at one volume all the way through loses half its shape.
+Strum one chord eight times, starting barely audible and finishing at full weight. That steady swell is a crescendo; then try it the other way round."
+3,downpicking,term,Downpicking,,495,88,14.7,0,,,,0,,0,2,0,1,0,,"Playing every note with a downstroke, even where alternate picking would be easier. Each stroke meets the low string first and with the same weight, which is why punk and thrash rhythm parts sound so even.
+Pick string 6 open in steady eighths, every stroke a downstroke, for a bar. Then alternate-pick the same bar and compare how even the two sound.
+Pick string 4 open in steady eighths, every strok"
+3,bar,term,Bar (measure),,270,57,14.3,1,,,,0,,0,2,0,1,0,,"A group of beats, usually four, marked off by bar lines. Counting 1 2 3 4 tells you where you are in the bar; most chord changes land on its first beat.
+Count 1 2 3 4 along with any song you know. Listen for where the chords change: on which number do most of them land?"
+3,accent,term,Accent,,223,41,10.3,0,,,,0,,0,2,0,1,0,,"A note played louder than those around it. Move the accents and the feel changes, even though every note is the same.
+Strum eight even eighth notes, then again with strums 1, 4 and 7 louder. Same strums, a different groove."
+3,chord-shape,term,Chord shape (grip),,381,86,14.3,0,,,,0,,0,2,0,1,0,,"The finger pattern you hold for a chord. Move a shape along the neck and it plays a new chord of the same quality; any chord can be held with several shapes.
+On strings 3, 2 and 1 play frets 5, 5, 3: a C chord. Slide the same grip up two frets, to 7, 7, 5, and it’s D.
+Play B♭ (frets 3, 2, 1, 1 on strings 4 to 1), then slide the same grip up two frets. Same shape, and now it’s C."
+3,roman-numerals,term,Roman numerals,,297,63,15.8,0,,,,0,,0,2,0,1,0,,"Chords named by the degree they’re built on: I, IV and V in a major key. Upper case is major, lower case minor, ° diminished, so I–vi–IV–V describes the same song in every key.
+Play G, C and D, then A, D and E. Different chords, the same I–IV–V: listen for the move sounding the same in both keys."
+3,half-cadence,term,Half cadence,,218,44,11,0,,,,0,,0,2,1,1,0,,"A phrase that stops on V. It sounds unfinished, like a question, and sets up the next phrase to answer it.
+Strum G, C, then D, and stop there. Leave it hanging a moment, then play G: the answer to the question D asked."
+3,common-tone,term,Common tone,,358,79,13.2,0,,,,0,,0,2,0,1,0,,"A note two chords share. Hold it through the change and the move sounds smooth: C and Am share C and E, so only one note has to move.
+Play C, then Am. The fingers on strings 4 and 2 stay put: E and C, the notes the two chords share.
+Play C (fret 3 on string 1), then Am (fret 2 on string 4). Strings 3 and 2 ring open through both: C and E, the shared notes."
+3,inner-hearing,term,Inner hearing (audiation),,243,50,16.7,0,,,,0,,0,2,0,1,0,,"Hearing music in your head before you play it. Singing a line before you look for it on the neck is the quickest way to build it.
+Hum the first three notes of a tune you know, then find them on one string, singing each note before you play it."
+2,frequency,term,Frequency and concert pitch,,158,31,15.5,0,,,,0,,0,2,1,0,0,,"A note’s pitch is its vibrations per second, in hertz. Most music tunes to concert pitch: the A above middle C at 440 Hz, which is what the tuner listens for."
+2,enharmonic,term,Enharmonic,,140,30,15,0,,,,0,,0,2,1,0,0,,"Two names for one pitch, like F♯ and G♭. Which name is right depends on the key: a scale uses each letter once, so D major has F♯, never G♭."
+2,pitch-class,term,Pitch class,,91,19,9.5,0,,,,0,,0,2,1,0,0,,"A note name without its octave. Every C on the neck, high or low, belongs to pitch class C."
+2,register,term,Register,,136,27,13.5,0,,,,0,,0,2,1,0,0,,"How high or low a part sits. The same chord sounds murky low on the neck and clear higher up: the notes didn’t change, the register did."
+2,overtone,term,Overtones,,188,32,16,0,,,,0,,0,2,1,0,0,,"A plucked string sounds its note plus fainter higher ones at two, three, four times its frequency. Their balance is an instrument’s colour, and the reason octaves and fifths blend so well."
+2,dadgad,term,DADGAD,,141,30,15,0,,,,0,,0,2,1,0,0,,"D A D G A D, low to high: a ringing tuning from Celtic and folk guitar. The open strings are neither major nor minor, so they sit under both."
+2,open-tuning,term,Open tuning,,300,70,17.5,0,,,,0,,0,2,1,0,0,,"Tuning the open strings to a chord: open G is D G D G B D, open D is D A D F♯ A D. Strummed open, the guitar plays the chord, and one finger across the strings moves it.
+On banjo, open G is the standard tuning: g D G B D. Strummed open it plays a G chord, which is why so much banjo music lives in G."
+2,baritone-ukulele,term,Baritone ukulele,,131,26,13,0,,,,0,,0,2,1,0,0,,"The largest ukulele, tuned D G B E like the four thinnest strings of a guitar. Guitar chord shapes work on it and keep their names."
+2,tempo,term,Tempo (BPM),,120,25,12.5,0,,,,0,,0,2,1,0,0,,"How fast the beat goes, counted in beats per minute. At 60 BPM a beat lasts one second; at 120 each lasts half a second."
+2,metronome,term,Metronome,,119,26,13,0,,,,0,,0,2,1,0,0,,"A click on every beat at a tempo you set. Practice slowly enough to be clean, then raise the tempo a few BPM at a time."
+2,gap-click,term,Gap click,,174,34,17,1,,,,0,,0,2,1,0,0,,"A metronome that plays for a bar or two and then drops silent while you keep playing. When beat 1 returns, check it against your own pulse: did you rush, drag or hold steady?"
+2,time-signature,term,Time signature,,166,35,17.5,0,,,,0,,0,2,1,0,0,,"The two stacked numbers at the start of a piece. The top says how many beats are in a bar, the bottom what kind of note gets the beat: 4/4 is four quarter-note beats."
+2,four-four,term,4/4 (common time),,119,26,13,0,,,,0,,0,2,1,0,0,,"Four beats in a bar, each a quarter note, counted 1 2 3 4. The default metre of rock, pop and most of what you’ll play."
+2,subdivision,term,Subdivision,,159,25,12.5,0,,,,0,,0,2,1,0,0,,"Splitting each beat into equal smaller parts: two eighth notes, three triplets or four sixteenths. Counting the subdivision out loud keeps the fast notes even."
+2,quarter-note,term,Quarter note,,101,23,11.5,0,,,,0,,0,2,1,0,0,,"A note one beat long in 4/4, counted 1 2 3 4. Two eighth notes or four sixteenths fill the same time."
+2,half-note,term,Half note and whole note,,125,26,13,0,,,,0,,0,2,1,0,0,,"A half note lasts two beats in 4/4, and a whole note lasts four, a whole bar. Count through them: the note is still sounding."
+2,eighth-note,term,Eighth note,,128,26,13,0,,,,0,,0,2,1,0,0,,"Half a beat: two to every quarter note, counted “1 and 2 and”. The strumming hand goes down on the numbers and up on the “ands”."
+2,sixteenth-note,term,Sixteenth note,,118,25,12.5,0,,,,0,,0,2,1,0,0,,"A quarter of a beat: four to each beat, counted “1 e and a”. Strummed down, up, down, up with a hand that never stops."
+2,triplet,term,Triplet,,110,22,11,0,,,,0,,0,2,1,0,0,,"Three equal notes in the time of two: a beat split in three instead of two. Count it “1 trip-let, 2 trip-let”."
+2,dotted-note,term,Dotted note,,145,30,15,0,,,,0,,0,2,1,0,0,,"A dot after a note adds half its length again. A dotted quarter lasts a beat and a half, and usually pairs with an eighth note to fill two beats."
+2,syncopation,term,Syncopation,,128,26,13,0,,,,0,,0,2,1,0,0,,"Putting the weight where the beat isn’t: on an “and”, or on a note held across a strong beat. It’s what gives a rhythm its push."
+2,swing,term,Swing,,144,26,13,0,,,,0,,0,2,1,0,0,,"Eighth notes played long-short, the first of each pair taking about two thirds of the beat. Jazz and blues swing; most rock and pop is straight."
+2,shuffle,term,Shuffle,,131,22,11,0,,,,0,,0,2,1,0,0,,"A heavy, rolling swing: each beat a triplet with its middle note left out, long-short, long-short. The default groove of the blues."
+2,straight-eighths,term,Straight eighths,,116,21,10.5,0,,,,0,,0,2,1,0,0,,"Eighth notes split exactly in half, both the same length. Most rock, pop and folk is straight; jazz and blues swing."
+2,half-time,term,Half-time and double-time,,187,36,18,0,,,,0,,0,2,1,0,0,,"Half-time moves the snare to beat 3, so the music feels half as fast at the same tempo. Double-time is the reverse: the band plays as if the tempo doubled while the chords move as before."
+2,polyrhythm,term,Polyrhythm,,148,27,13.5,0,,,,0,,0,2,1,0,0,,"Two different even divisions of the same span at once, like three against two. Both start together at the bar line; the pulses inside don’t line up."
+2,polymetre,term,Polymetre,,158,27,13.5,0,,,,0,,0,2,1,0,0,,"Two loops of different lengths running over the same pulse, like a three-beat riff over four-beat bars. They drift apart and line up again every twelve beats."
+2,skank-beat,term,Skank beat,,152,29,14.5,0,,,,0,,0,2,1,0,0,,"A rock beat at double speed: kick on every beat, snare on every off-beat. The engine of thrash and fast punk, and the slower ancestor of the blast beat."
+2,blast-beat,term,Blast beat,,177,34,17,0,,,,0,,0,2,1,0,0,,"Kick and snare alternating as fast as the drummer can play them, usually with a cymbal on every kick. At speed it is less a groove than a texture: extreme metal’s wall of drums."
+2,double-kick,term,Double kick,,171,34,17,0,,,,0,,0,2,1,0,0,,"Two bass drums, or one with a pedal for each foot, so the kick can play a steady stream of sixteenth notes. Metal guitar parts are often written to match it note for note."
+2,breakdown,term,Breakdown,,179,36,18,0,,,,0,,0,2,1,0,0,,"The part of a heavy song where the drums drop to half-time and the guitars play only where the kick does, on one or two low notes. The tempo stays the same and the weight doubles."
+2,interval,term,Interval,,199,39,19.5,0,,,,0,,0,2,1,0,0,,"The distance between two notes, named by a number and a quality: C up to E is a major third. Melodies and chords are built from intervals, which is why a tune still sounds like itself in another key."
+2,interval-quality,term,Interval number and quality,,182,32,16,0,,,,0,,0,2,1,0,0,,"An interval’s number counts letter names, both ends included: C to E is a third (C, D, E). Its quality says which size of that number: major, minor, perfect, augmented or diminished."
+2,minor-third,term,Minor third,,107,20,10,0,,,,0,,0,2,1,0,0,,"Three semitones: C to E♭. The interval that makes a minor chord minor, a shade darker than the major third."
+2,major-third,term,Major third,,108,20,10,0,,,,0,,0,2,1,0,0,,"Four semitones: C to E, four frets along one string. The bright interval at the bottom of every major chord."
+2,perfect-fourth,term,Perfect fourth,,522,106,13.3,0,,,,0,,0,2,1,0,0,,"Five semitones: C to F. The distance between most neighbouring guitar strings, which is why fret 5 on one string matches the next string open.
+Five semitones: C to F. On a ukulele the E and A strings are a fourth apart, so fret 5 on the E string matches the open A.
+Five semitones: C to F. Every pair of neighbouring bass strings is a fourth apart, so fret 5 on one string matches the next string ope"
+2,fifth,term,Fifth,,127,26,13,0,,,,0,,0,2,1,0,0,,"Four letter names up: C to G. In a chord the fifth adds body, and it’s the note you can drop without changing the chord’s name."
+2,sixth,term,Sixth,,176,35,11.7,0,,,,0,,0,3,1,0,0,,"Five letter names up. A major sixth (C to A, nine semitones) is sweet and open; a minor sixth (C to A♭, eight) is softer and a little sad. Sixths are thirds turned upside down."
+2,seventh,term,Seventh,,199,43,14.3,0,,,,0,,0,3,1,0,0,,"Six letter names up. A minor seventh (C to B♭) is a whole tone short of the octave; a major seventh (C to B) only a semitone short. Added to a C chord, the minor one makes C7 and the major one Cmaj7."
+2,compound-interval,term,Compound interval,,166,34,17,0,,,,0,,0,2,1,0,0,,"An interval wider than an octave, named by counting on: a ninth is a second an octave up, a tenth a third. In chords the top ones are called extensions: 9, 11 and 13."
+2,interval-inversion,term,Inverting an interval,,188,36,18,0,,,,0,,0,2,1,0,0,,"Turn an interval upside down by moving its lower note up an octave. The numbers always add up to nine and the qualities swap: a major third becomes a minor sixth, a fifth becomes a fourth."
+2,consonance,term,Consonance and dissonance,,191,31,10.3,0,,,,0,,0,3,1,0,0,,"How settled two notes sound together. Octaves, fifths and thirds settle; seconds, sevenths and the tritone rub. Music moves between the two, and the rub is what makes the settling satisfying."
+2,melodic-interval,term,Melodic and harmonic intervals,,170,29,14.5,0,,,,0,,0,2,1,0,0,,"Two notes one after the other make a melodic interval; played together, a harmonic one. Ears usually find melodic intervals easier, because each note is heard on its own."
+2,pentatonic,term,Pentatonic scale,,162,30,15,0,,,,0,,0,2,1,0,0,,"A five-note scale; usually the major or minor pentatonic. It leaves out the two notes of the key that rub, so almost every note sounds safe over the key’s chords."
+2,mode,term,Mode,,173,33,16.5,0,,,,0,,0,2,1,0,0,,"A scale heard from one of its own notes as home. The modes of the major scale share their notes but not their sound, because moving home changes what every other note means."
+2,altered-scale,term,Altered scale,,158,30,15,0,,,,0,,0,2,1,0,0,,"The seventh mode of melodic minor, made for a dominant chord with every tension altered: ♭9, ♯9, ♭5 and ♭13. Jazz players use it on V just before it resolves."
+2,colour-note,term,Colour note,,179,34,17,0,,,,0,,0,2,1,0,0,,"The note that gives a mode or chord its particular flavour beyond plain major or minor: Dorian’s 6, Lydian’s ♯4, the 9 on a chord. On Interval’s neck it’s drawn as a blue hexagon."
+2,tonic,term,Tonic (home),,173,35,17.5,0,,,,0,,0,2,1,0,0,,"The first degree of the scale and the home of the key: the note melodies come to rest on, and the chord built on it. On Interval’s neck the key’s home is a vermilion square."
+2,parallel-key,term,Parallel major and minor,,129,27,13.5,0,,,,0,,0,2,1,0,0,,"A major and a minor key on the same home note, like C major and C minor. Same tonic, three different notes: the 3rd, 6th and 7th."
+2,diatonic,term,Diatonic,,188,34,17,0,,,,0,,0,2,1,0,0,,"Belonging to the key: only the notes of its scale. The seven chords built from those notes are the key’s diatonic chords; on Interval’s neck, notes “also in the key” are the quiet circles."
+2,modulation,term,Modulation (key change),,146,29,14.5,0,,,,0,,0,2,1,0,0,,"Moving to a new key partway through a piece, so a different note becomes home. A last chorus a semitone or a tone higher is the most familiar one."
+2,chord-quality,term,Chord quality,,187,32,16,0,,,,0,,0,2,1,0,0,,"The kind of chord, set by its intervals above the root: major, minor, diminished, augmented, and the sevenths built on them. The letter names the root; the quality is everything after it."
+2,major-chord,term,Major chord,,128,26,13,0,,,,0,,0,2,1,0,0,,"A root, a major third and a perfect fifth: C E G. Bright, settled, and the default: a plain letter name, C, means a major chord."
+2,open-chord,term,Open chord,,138,28,14,0,,,,0,,0,2,1,0,0,,"A chord that uses open strings, held near the nut: C, G, D, Em, Am. The open strings ring freely, which is why these shapes sound so full."
+2,root-position,term,Root position,,124,27,13.5,0,,,,0,,0,2,1,0,0,,"A chord with its root as the lowest note. It’s the most settled way to voice a chord, which is why so many songs end on one."
+2,close-voicing,term,Close and open voicings,,178,31,15.5,0,,,,0,,0,2,1,0,0,,"In a close voicing the notes sit as near together as they can, inside an octave; in an open voicing they’re spread wider. Triads on three neighbouring strings are close voicings."
+2,drop-2,term,Drop 2 and drop 3,,198,34,17,0,,,,0,,0,2,1,0,0,,Four-note voicings made from a close chord by dropping its second- or third-highest note an octave. Drop 2 fits a seventh chord onto four neighbouring strings with no stretch; drop 3 skips a string.
+2,dyad,term,Dyad,,73,15,7.5,0,,,,0,,0,2,1,0,0,,Two notes sounded together. A power chord is a dyad; so is a double stop.
+2,chord-progression,term,Chord progression,,121,22,11,0,,,,0,,0,2,1,0,0,,"A series of chords in order: the harmony a song moves through. Written in Roman numerals, a progression works in any key."
+2,chord-function,term,Chord function,,165,30,15,0,,,,0,,0,2,1,0,0,,"The job a chord does in its key: home (tonic), away (subdominant) or tension (dominant). Jam prints each chord card on sand, sage or mist paper for those three jobs."
+2,cadence,term,Cadence,,128,26,13,0,,,,0,,0,2,1,0,0,,"The chords that end a phrase, like punctuation. V–I is a full stop, IV–I an “amen”, and stopping on V leaves a question hanging."
+2,resolution,term,Resolution,,130,25,12.5,0,,,,0,,0,2,1,0,0,,"Tension moving to rest: a rubbing note stepping to a settled one, or V landing on I. It only works because the tension came first."
+2,three-chord-trick,term,I–IV–V (the three-chord trick),,106,24,12,0,,,,0,,0,2,1,0,0,,"The I, IV and V chords of a key, enough for countless folk, rock and blues songs. In G they’re G, C and D."
+2,twelve-bar-blues,term,Twelve-bar blues,,150,32,16,0,,,,0,,0,2,1,0,0,,"Twelve bars, three chords: four bars of I, two of IV, two of I, then V, IV, I and V to send it round again. Usually every chord is a dominant seventh."
+2,turnaround,term,Turnaround,,165,39,19.5,0,,,,0,,0,2,1,0,0,,"The last bar or two of a progression that leads back to the top, often I–vi–ii–V, or the V in bar 12 of a blues. It is the cue, for the band and the listener: again."
+2,vamp,term,Vamp,,116,22,11,0,,,,0,,0,2,1,0,0,,"One or two chords repeated over and over, leaving room to improvise. Modal jazz, funk and many intros run on a vamp."
+2,tonicisation,term,Tonicisation,,153,30,15,0,,,,0,,0,2,1,0,0,,"Treating a chord other than I as home for a moment, usually by putting its own V in front of it. Shorter than a modulation: the key never really changes."
+2,tritone-substitution,term,Tritone substitution,,167,34,17,0,,,,0,,0,2,1,0,0,,"Swapping a dominant seventh for the one a tritone away: D♭7 for G7. The two share their 3rd and 7th, so the pull to I survives, and the bass slides down by a semitone."
+2,backdoor,term,Backdoor progression,,108,22,11,0,,,,0,,0,2,1,0,0,,"iv7–♭VII7–I: arriving home from the parallel minor’s side instead of through V. Fm7, B♭7, C in the key of C."
+2,guide-tones,term,Guide tones,,184,39,19.5,0,,,,0,,0,2,1,0,0,,"The 3rd and 7th of each chord. They pin down what kind of chord it is, and they often move by a semitone into the next one, so a line made only of guide tones still traces the changes."
+2,pedal-point,term,Pedal point,,140,25,12.5,0,,,,0,,0,2,1,0,0,,"One note held or repeated, usually in the bass, while the chords above it change. The note never moves; its relationship to each chord does."
+2,passing-chord,term,Passing chord,,150,30,15,0,,,,0,,0,2,1,0,0,,"A chord passed through on the way to another, usually on a weak beat, joining two chords by step. A diminished chord between I and ii is a common one."
+2,andalusian,term,Andalusian cadence,,128,27,13.5,0,,,,0,,0,2,1,0,0,,"Four chords stepping down from minor home to a major V: Am, G, F, E. The sound of flamenco, and of plenty of rock and pop since."
+2,circle-progression,term,Circle progression,,158,32,16,0,,,,0,,0,2,1,0,0,,"Chords whose roots fall by fifths, each one step round the circle: I IV vii° iii vi ii V I. Each chord sets up the next, so the whole chain sounds inevitable."
+2,rhythm-changes,term,Rhythm changes,,176,34,17,0,,,,0,,0,2,1,0,0,,"The chords of Gershwin’s “I Got Rhythm”: a fast I–vi–ii–V loop with a bridge of dominant chords round the circle. After the blues, it’s the form jazz players improvise on most."
+2,gospel,term,Gospel harmony,,162,31,15.5,0,,,,0,,0,2,1,0,0,,"A churchy family of moves: IV going to I, a bass walking up through passing chords, and sevenths on almost everything. Much of soul and R&B harmony comes from it."
+2,motif,term,Motif,,155,27,13.5,0,,,,0,,0,2,1,0,0,,"A short, recognisable idea, a few notes and a rhythm, that a piece repeats and develops. The four notes that open Beethoven’s Fifth are the famous example."
+2,sequence,term,Sequence,,126,24,12,0,,,,0,,0,2,1,0,0,,"A short idea repeated at a new pitch, step by step up or down. Same shape, new place: the phrase grows but stays recognisable."
+2,contour,term,Contour,,140,20,10,0,,,,0,,0,2,1,0,0,,"The up-and-down shape of a melody, whatever the exact notes: rising, falling, arching. Ears remember contour before they remember intervals."
+2,steps-and-leaps,term,Steps and leaps,,176,35,17.5,0,,,,0,,0,2,1,0,0,,"A step moves to the next note of the scale; a leap skips over at least one. Melodies are mostly steps, with leaps for emphasis, and a big leap usually steps back the other way."
+2,passing-tone,term,Passing tone,,153,35,17.5,0,,,,0,,0,2,1,0,0,,"A note outside the chord that walks by step between two that are in it: the D in C, D, E over a C chord. It belongs on a weak beat, on the way somewhere."
+2,non-chord-tone,term,Non-chord tone,,145,23,11.5,0,,,,0,,0,2,1,0,0,,"Any melody note outside the chord of the moment: passing tones, neighbour notes, suspensions. They make the tension that the chord tones resolve."
+2,variation,term,Variation and development,,149,29,14.5,0,,,,0,,0,2,1,0,0,,"Changing one thing about an idea, its rhythm, its ending or its register, while keeping the rest. It’s how a motif grows into a solo or a whole tune."
+2,harmonising,term,Harmonising a melody,,163,31,15.5,0,,,,0,,0,2,1,0,0,,"Adding a second line at a fixed distance in the scale, usually a third or a sixth above or below, so two parts move together. Twin-guitar leads are built this way."
+2,doubling,term,Doubling,,144,28,14,0,,,,0,,0,2,1,0,0,,"Two parts playing the same line, in unison or in octaves, to make it stronger. A bass doubling a guitar riff an octave down is the classic case."
+2,ritardando,term,Ritardando,,131,23,11.5,0,,,,0,,0,2,1,0,0,,"Gradually slowing down, usually at the end of a piece, written rit. or rall. Everyone has to slow together, so watch whoever leads."
+2,note-value,term,Note values,,134,24,12,0,,,,0,,0,2,1,0,0,,"How long a written note lasts, shown by its shape: whole, half, quarter, eighth, sixteenth. Each lasts half as long as the one before."
+2,tonal-gravity,term,Tonal gravity,,179,37,18.5,0,,,,0,,0,2,1,0,0,,"The felt pull of each scale degree toward or away from home once a key is in your ear. The tonic feels settled, the 5th poised, and the 7th leans hard upward by a semitone into 1."
+2,solfege,term,Solfège,,160,32,16,0,,,,0,,0,2,1,0,0,,"Singing scale degrees as syllables: do re mi fa sol la ti do. In movable do, “do” is always the tonic, so each syllable trains how its degree sounds in any key."
+1,roll,term,Roll (banjo),,340,63,21,0,,,,0,,0,2,1,1,0,,"A repeating picking pattern for thumb, index and middle, eight even notes to a bar. The forward roll goes thumb, index, middle, round and round, and it keeps going while the chords change.
+banjo
+With the strings open, pluck string 3 with the thumb, 2 with the index, 1 with the middle, then thumb on 5. Keep cycling: eight even notes a bar."
+0.3,double-stop,term,Double stop,,395,81,20.3,0,,,,0,,0,2,1,1,0,,"Two notes played at once on neighbouring strings, often from the scale in thirds or sixths. Somewhere between a melody and a chord, and a quick way to make a line sound fuller.
+Pick strings 2 and 1 together at frets 5 and 3, then 6 and 5, then 8 and 7: thirds climbing the C major scale.
+Pick strings 3 and 2 together open, then at frets 2 and 1, then 4 and 3: thirds climbing the C major scale."
+0,note-name,term,Note names,,638,131,13.1,0,,,,0,,0,2,1,1,0,,"Music gets by on seven letters, A to G, then starts again at A. Most neighbouring letters are two frets apart; B to C and E to F are only one.
+Play string 6 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
+Play string 4 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
+Play stri"
+0,pitch,term,Pitch,,285,55,13.8,0,,,,0,,0,2,1,1,0,,"How high or low a note sounds, set by how fast the string vibrates. Two notes with the same pitch are the same note, wherever on the neck you play them.
+Pluck one string open, then press it at any fret and pluck again. The shorter string vibrates faster; listen for the pitch going up."
+0,octave,term,Octave,,516,100,16.7,0,,,,0,,0,2,1,1,0,,"The distance from a note to the next one with the same name: twelve semitones, twelve frets on one string. The higher note vibrates twice as fast, which is why the two blend so well they share a name.
+Two strings over and two frets up gives the same note an octave higher; three frets if you cross the B string.
+Two strings over and two frets up gives the same note an octave higher.
+Fret 12 on any s"
+0,semitone,term,Semitone (half step),,191,36,7.2,0,,,,0,,0,3,1,1,0,,"The smallest step in most Western music: one fret. Twelve semitones make an octave. As an interval it’s called a minor second.
+Play any fret, then the fret next to it. That rub is a semitone."
+0,whole-tone,term,Whole tone (whole step),,275,54,10.8,0,,,,0,,0,3,1,1,0,,"Two semitones: two frets. Most neighbouring letter names are a whole tone apart; B–C and E–F are the exceptions. As an interval it’s a major second.
+Play any fret, then the fret two above it on the same string: a whole tone. Step back one fret and compare it with a semitone."
+0,sharp,term,Sharp (♯),,543,113,11.3,0,,,,0,,0,2,1,1,0,,"♯ raises a note by a semitone: F♯ is one fret above F. A note played slightly too high is also called sharp, which is what the tuner means.
+Play fret 1 on string 1, an F, then fret 2 on the same string: F♯. Same letter, one semitone higher.
+Play fret 1 on string 4, an F, then fret 2 on the same string: F♯. Same letter, one semitone higher.
+Play fret 1 on string 2, an F, then fret 2 on the same str"
+0,flat,term,Flat (♭),,533,113,11.3,0,,,,0,,0,2,1,1,0,,"♭ lowers a note by a semitone: B♭ is one fret below B. A note played slightly too low is also called flat, which is what the tuner means.
+Play fret 2 on string 5, a B, then fret 1 on the same string: B♭. Same letter, one semitone lower.
+Play fret 2 on string 3, a B, then fret 1 on the same string: B♭. Same letter, one semitone lower.
+Play fret 2 on string 1, a B, then fret 1 on the same string: B♭"
+0,chromatic,term,Chromatic,,559,119,19.8,0,,,,0,,0,2,1,1,0,,"Moving by semitones, or using notes from outside the key. The chromatic scale is all twelve notes in a row, one fret apart.
+Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top.
+Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top.
+Play string 1 from open to fret 12, one fret at a time: al"
+0,unison,term,Unison,,328,68,8.5,0,,,,0,,0,2,1,1,0,,"Two notes at exactly the same pitch. The same E4 lives in several places on the neck, and two of them played together ring in unison.
+Play fret 5 on string 2 with string 1 open. Same E, two strings.
+Play fret 5 on string 2 with string 1 open. Same G, two strings.
+Play fret 3 on string 2 with string 1 open. Same D, two strings."
+0,standard-tuning,term,Standard tuning,,841,181,15.1,0,,,,0,,0,2,1,1,0,,"E A D G B E, low to high: what almost every book and song assumes. Each string is five frets above the next one down, except G to B, which is four.
+Fret 5 on each string matches the next string open, except string 3, where it’s fret 4.
+Fret 5 on each string matches the next string open.
+Fret 4 on string 3 matches string 2 open, and fret 5 on string 2 matches string 1. Fret 7 on string 3 matches st"
+0,drop-d,term,Drop D,,397,82,13.7,0,,,,0,,0,2,1,1,0,,"Standard tuning with the low E lowered a whole tone to D. One finger across the three thickest strings then plays a power chord, and the open D rings underneath songs in D.
+Lower string 6 until its fret 12 matches string 4 open. Then barre strings 6, 5 and 4 at fret 5: a G power chord.
+Lower string 4 until its fret 12 matches string 2 open. Then barre strings 4 and 3 at fret 5: a G power chord."
+0,capo,term,Capo,,497,107,15.3,0,,,,0,,0,2,1,1,0,,"A clamp across all the strings that moves the nut up the neck. Shapes keep their names on the page but sound higher: G shapes with a capo at fret 2 sound in A.
+Play a G chord, then the same shape with a capo at fret 2. Same shape, but the chord sounds a whole tone higher: A.
+Play a G chord, then the same shape with a capo at fret 2. Same shape, but the chord sounds a whole tone higher: A.
+Strum th"
+0,octave-shape,term,Octave shape,,569,119,19.8,0,,,,0,,0,2,1,1,0,,"The two-finger grip that finds the same note an octave up: two strings over and two frets up, or three frets when the shape crosses the B string. It’s the quickest way to find a root anywhere.
+guitar,bass
+Play C at fret 3 on string 5, then fret 5 on string 3, an octave up. Next octave: fret 8 on string 1, three frets across the B string.
+Play fret 3 on string 3, a C, then fret 5 on string 1: the s"
+0,reentrant,term,Re-entrant tuning,,574,120,15,0,,,,0,,0,2,1,1,0,,"A tuning where a string is higher than the one next to it, out of low-to-high order. A standard ukulele’s G string sits above its C, which is why its chords sound so close and bright.
+Play the open strings from 4 to 1, one at a time. The first step goes down, G to C, and the rest climb.
+Play the open strings from 5 to 1, one at a time. The first note, the short G, is higher than every note after i"
+0,high-low-g,term,High G and low G,,286,59,19.7,0,,,,0,,0,2,1,1,0,,"The two ways to string a ukulele’s fourth string. High G (G4) sits above the C and gives the classic re-entrant sound; low G (G3) is an octave down and adds a fifth low note.
+ukulele
+Play string 4 open, then string 3 open. With high G the line steps down to the C; with low G it climbs."
+0,fifth-string,term,Fifth string (banjo),,259,50,16.7,0,,,,0,,0,2,1,1,0,,"The banjo’s short string, starting at the fifth fret and tuned to high G. Plucked open by the thumb, it rings over almost everything you play in G.
+banjo
+Play fret 5 on string 1 against string 5 open. Both are G, so this pair checks the short string’s tuning."
+0,pinch,term,Pinch,,311,57,19,0,,,,0,,0,2,1,1,0,,"Thumb and middle finger pluck at the same moment, a low note and a high one together. Alternate pinches with the thumb alone and you have a steady banjo accompaniment.
+banjo
+Pluck string 3 with the thumb and string 1 with the middle finger at the same moment, then string 4 with the thumb alone. Repeat, evenly."
+0,clawhammer,term,Clawhammer,,310,56,18.7,0,,,,0,,0,2,1,1,0,,"An old-time banjo style: the back of a fingernail strikes down on a string, then the thumb catches the fifth string. The basic rhythm is often said as “bum-ditty”.
+banjo
+Strike string 1 down with the back of a fingernail, brush down across the strings, then catch string 5 with the thumb: bum, dit-ty. Loop it."
+0,root-fifth,term,Root and fifth,,309,68,13.6,0,,,,0,,0,2,1,1,0,,"A bass part that alternates a chord’s root with its fifth, often root on beat 1 and fifth on beat 3. Country, folk and polka stand on it.
+From any root, the fifth is one string over and two frets up.
+Hold C. Pick its root, fret 3 on string 5, on beat 1; on beat 3, move that finger to fret 3 on string 6, a G."
+0,walking-bass,term,Walking bass,,267,60,20,0,,,,0,,0,2,1,1,0,,"A bass line that moves on every beat, mostly by step, using chord tones and approach notes to walk into the next chord’s root. Jazz and blues bass live on it.
+Walk up to G, a note a beat: frets 3 and 5 on string 3 (C, D), then frets 2, 4 and 5 on string 2 (E, F♯, G)."
+0,boogie,term,Boogie pattern,,356,77,19.3,0,,,,0,,0,2,1,1,0,,"Root, third, fifth, sixth, ♭7 and back down, a note on every beat. The walking pattern under countless twelve-bar blues and early rock and roll.
+A note a beat: string 5 open, fret 4, then string 4 at frets 2, 4 and 5, then back down: A, C♯, E, F♯, G.
+A note a beat: string 3 open, fret 4, then string 2 at frets 2, 4 and 5, then back down: A, C♯, E, F♯, G."
+0,strumming-pattern,term,Strumming pattern,,269,50,12.5,0,,,,0,,0,2,1,1,0,,"A repeating rhythm of down and up strums, usually a bar long. The hand swings down on the beats and up between them; the pattern is just which swings touch the strings.
+Down, down-up, up-down-up: one bar of eighths with two strokes missed. Count “1, 2 and, and, 4 and”."
+0,fingerstyle,term,Fingerstyle,,386,78,9.8,0,,,,0,,0,2,1,1,0,,"Plucking with the thumb and fingers instead of a pick. The thumb usually keeps the bass going on the low strings while the fingers take the high ones.
+Hold a C chord. Pluck string 5 with the thumb, then strings 3, 2 and 1 with index, middle and ring, in turn. Loop it.
+Hold a C chord. Pluck string 4 with the thumb, then strings 3, 2 and 1 with index, middle and ring, in turn. Loop it."
+0,travis-picking,term,Travis picking,,332,58,11.6,0,,,,0,,0,2,1,1,0,,"A fingerstyle pattern where the thumb alternates between two bass strings on every beat while the fingers pluck notes in between. Named after Merle Travis; it sounds like two players at once.
+Hold C. The thumb alternates string 5 and string 3, one per beat; between thumb notes, pluck string 1, then string 2. Keep the thumb steady."
+0,hammer-on,term,Hammer-on,,652,118,11.8,0,,,,0,,0,2,1,1,0,,"A note sounded by bringing a fretting finger down hard onto the string, with no new pick stroke. The note before keeps the string moving; the finger just shortens it.
+Pick fret 2 on string 3, then bring another finger down hard on fret 4 without picking again. Both notes should sound clearly.
+Pick fret 2 on string 1, then bring another finger down hard on fret 4 without picking again. Both notes s"
+0,pull-off,term,Pull-off,,665,131,16.4,0,,,,0,,0,2,1,1,0,,"The reverse of a hammer-on: flick a fretting finger off the string so a lower note, already held or open, sounds. A slight sideways pluck keeps it as loud as the first note.
+Fret 2 and fret 4 on string 3, pick, then flick the fret-4 finger off sideways. The fret-2 note should sound as loud as the first.
+Fret 2 and fret 4 on string 1, pick, then flick the fret-4 finger off sideways. The fret-2 note"
+0,legato,term,Legato,,639,123,8.8,0,,,,0,,0,2,1,1,0,,"Notes joined smoothly, each carried into the next. On guitar, hammer-ons, pull-offs and slides let a phrase run legato with few pick strokes.
+Pick fret 2 on string 3, then hammer on fret 4 and fret 5 without picking again. Then pick all three. The first run is legato.
+Pick fret 2 on string 1, then hammer on fret 4 and fret 5 without picking again. Then pick all three. The first run is legato.
+Pick"
+0,staccato,term,Staccato,,291,51,12.8,0,,,,0,,0,2,1,1,0,,"Notes cut short, with silence between them. Stop each one by easing the fretting finger’s pressure, or by touching the string with the picking hand.
+Play four notes up one string, easing off each one right away so silence falls between them. Then play them again, each ringing into the next."
+0,palm-muting,term,Palm muting,,443,85,14.2,0,,,,0,,0,2,1,1,0,,"Resting the edge of the picking hand on the strings just in front of the bridge while you pick. Notes keep their pitch but lose their ring: the chug of rock rhythm guitar.
+Rest the picking hand’s edge on the strings at the bridge and pick string 6 open. Inch forward until the ring goes but the pitch stays.
+Rest the picking hand’s edge on the strings at the bridge and pick string 4 open. Inch forwa"
+0,tremolo-picking,term,Tremolo picking,,270,50,12.5,0,,,,0,,0,2,1,1,0,,"Picking one note as fast and evenly as you can, so it sounds like a shimmering sustained note. Surf rock and mandolin players live on it.
+Pick one open string down-up as fast and evenly as you can, with tiny wrist strokes. Listen for the notes blurring into one shimmer."
+0,chug,term,Chug,,294,59,19.7,0,,,,0,,0,2,1,1,0,,"A palm-muted stroke on a low string or power chord, heard more as a thump with a pitch than as a note. Rows of them are the floor that heavy riffs are built on.
+With the picking hand’s edge on the strings at the bridge, play string 6 open and fret 2 on string 5 together, in steady downstrokes."
+0,gallop,term,Gallop,,401,70,14,0,,,,0,,0,3,1,1,0,,"One eighth note and two sixteenths, over and over: long, short-short, picked down, down-up. Two sixteenths and then an eighth is a reverse gallop. The rhythm of classic heavy metal.
+Palm-mute string 6 open and pick down, down-up, over and over: one long, two short, counted “1, & a, 2, & a”.
+Palm-mute string 4 open and pick down, down-up, over and over: one long, two short, counted “1, & a, 2, & a”"
+0,beat,term,Beat (pulse),,263,52,13,0,,,,0,,0,2,1,1,0,,"The steady pulse you tap your foot to. Everything else hangs on it: chords change on beats, and the gaps between beats hold the faster notes.
+Put on any song and tap your foot along without thinking. Then count the taps out loud, 1 2 3 4: those taps are the beat."
+0,three-four,term,3/4 (waltz time),,210,48,12,0,,,,0,,0,2,1,1,0,,"Three beats in a bar, counted 1 2 3, with the weight on 1. Waltzes, many folk songs and Amazing Grace are in three.
+Strum down on 1 and lighter on 2 and 3, counting out loud, 1 2 3, 1 2 3. Keep the weight on 1."
+0,compound-metre,term,"Compound metre (6/8, 12/8)",,226,53,13.3,0,,,,0,,0,2,1,1,0,,"Metre whose beats each split into three. 6/8 is two beats of three eighth notes, 12/8 is four; it lilts where 4/4 marches.
+Count 1 2 3 4 5 6, tapping your foot only on 1 and 4. Two taps a bar, each split in three: that is 6/8."
+0,odd-metre,term,Odd metre,,242,50,12.5,0,,,,0,,0,2,1,1,0,,"A metre that doesn’t divide into equal twos or threes, like 5/4 or 7/8. Nobody counts to seven: it’s felt as short and long beats, like 2+2+3.
+Count 1-2, 1-2, 1-2-3 over and over, clapping on each 1. That is seven, felt as short, short, long."
+0,offbeat,term,Offbeat,,279,48,12,0,,,,0,,0,2,1,1,0,,"The halfway point between two beats, counted “and”. The strumming hand takes it with an upstroke; accenting it is what gives reggae and ska their lift.
+Tap your foot on the beat and strum only upstrokes, between the taps, saying “and” each time. The downstrokes miss the strings."
+0,backbeat,term,Backbeat,,248,60,15,1,,,,0,,0,2,1,1,0,,"Beats 2 and 4 of a 4/4 bar, where the snare hits in most rock, pop and soul. Clapping on 2 and 4 rather than 1 and 3 is the quickest way to sound in the style.
+Clap along to a pop song on 1 and 3, then on 2 and 4. Which one lines up with the snare?"
+0,pickup,term,Pickup (anacrusis),,240,41,10.3,0,,,,0,,0,2,1,1,0,,"Notes that come before the first full bar and lead into its downbeat. “Happy Birthday” starts with a two-note pickup.
+Sing “Happy Birthday” and clap where the weight falls. The first clap lands on “birth”: “Hap-py” came before the bar line."
+0,tresillo,term,3-3-2 (tresillo),,280,62,15.5,0,,,,0,,0,2,1,1,0,,"A bar of eight eighth notes grouped 3 + 3 + 2, with hits on 1, the “and” of 2, and 4. It sits under a great deal of pop, Latin and rock, and under many kick-drum and bass patterns.
+Count eight eighths, “1 and 2 and 3 and 4 and”, and clap only on 1, the “and” of 2, and 4. Loop it."
+0,third,term,Third,,227,48,12,0,,,,0,,0,2,1,1,0,,"Two letter names up: C to E or E♭. In a chord, the third is the note that decides major or minor.
+Play any fret, then the fret three above it on the same string: a minor third. Back to the start, then four above: a major third."
+0,tritone,term,Tritone,,259,53,13.3,0,,,,0,,0,2,1,1,0,,"Six semitones, exactly half an octave: C to F♯. The restless interval inside a dominant seventh chord, between its 3rd and its ♭7.
+Play fret 2 on string 5 with fret 3 on string 4: B and F, G7’s tritone. Move each one fret, to C and E, and listen to it settle."
+0,perfect-fifth,term,Perfect fifth,,230,47,11.8,0,,,,0,,0,2,1,1,0,,"Seven semitones: C to G. The most stable interval after the octave, and the whole of a power chord.
+One string over and two frets up, on any pair of strings except G and B.
+One string over and two frets up, on any pair of strings."
+0,scale,term,Scale,,281,58,14.5,0,,,,0,,0,2,1,1,0,,"A set of notes in order from a home note to its octave, defined by its pattern of steps. Play the same pattern from another note and you get the same scale in a new key.
+Play a scale up one string from open, then start the same pattern of steps one fret higher. Same tune, new key."
+0,major-scale,term,Major scale,,426,94,15.7,0,,,,0,,0,2,1,1,0,,"Seven notes stepping whole, whole, half, whole, whole, whole, half: C D E F G A B C. It’s the reference everything else is measured against, from interval names to chord numbers.
+On one string, from the open note: frets 0, 2, 4, 5, 7, 9, 11, 12.
+On one string, from the open note: frets 0, 2, 4, 5, 7, 9, 11, 12.
+On string 3 from open C: frets 0, 2, 4, 5, 7, 9, 11, 12.
+On string 3 from open G: frets"
+0,natural-minor,term,Natural minor,,473,109,13.6,3,,,,0,,0,2,1,1,0,,"The major scale with its 3rd, 6th and 7th lowered: 1 2 ♭3 4 5 ♭6 ♭7. A minor uses the same notes as C major, heard from a different home.
+On string 5 from open A: frets 0, 2, 3, 5, 7, 8, 10, 12. The same notes as C major; which one sounds like home?
+On string 3 from open A: frets 0, 2, 3, 5, 7, 8, 10, 12. The same notes as C major; which one sounds like home?
+On string 1 from open A: frets 0, 2, 3"
+0,harmonic-minor,term,Harmonic minor,,470,111,13.9,0,,,,0,,0,2,1,1,0,,"Natural minor with its 7th raised a semitone, so the V chord turns major and pulls hard back home. The wide gap from ♭6 up to 7 is the sound to listen for.
+On string 5 from open A: frets 0, 2, 3, 5, 7, 8, 11, 12. Listen for the wide gap from fret 8 to fret 11.
+On string 3 from open A: frets 0, 2, 3, 5, 7, 8, 11, 12. Listen for the wide gap from fret 8 to fret 11.
+On string 1 from open A: frets 0, "
+0,melodic-minor,term,Melodic minor,,528,120,15,0,,,,0,,0,2,1,1,0,,"Natural minor with its 6th and 7th raised: minor at the bottom, major at the top. Jazz plays it the same both ways; classical melodies lower the two again on the way down.
+On string 5 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major’s top half.
+On string 3 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major’s "
+0,minor-pentatonic,term,Minor pentatonic,,349,85,14.2,0,,,,0,,0,2,1,1,0,,"Five notes: 1 ♭3 4 5 ♭7, or A C D E G from A. Rock and blues solos live here, and its five shapes tile the whole neck.
+At fret 5: frets 5 and 8 on strings 6, 2 and 1; frets 5 and 7 on strings 5, 4 and 3. A minor pentatonic, low to high.
+At fret 5: frets 5 and 8 on string 4, then frets 5 and 7 on strings 3, 2 and 1. A minor pentatonic, low to high."
+0,major-pentatonic,term,Major pentatonic,,299,65,13,0,,,,0,,0,3,1,1,0,,"Five notes: 1 2 3 5 6, or C D E G A from C. Brighter than the minor one, full of country and pop melody. It’s the same five notes as A minor pentatonic, with a different home.
+Play the A minor pentatonic box at fret 5, but start and finish on C, fret 8 on string 6. Same five notes, a brighter home."
+0,blues-scale,term,Blues scale,,254,55,13.8,0,,,,0,,0,2,1,1,0,,"The minor pentatonic plus one note, the ♭5: A C D E♭ E G. The extra note is a passing rub to slide through, not somewhere to stop.
+In the A minor pentatonic box at fret 5, add fret 6 on string 5 and fret 8 on string 3, the E♭s. Slide through; don’t stop."
+0,blue-note,term,Blue note,,272,56,14,0,,,,0,,0,2,1,1,0,,"A note bent or slid between minor and major, most often the third, but also the fifth and seventh. Its clash with the chord is the sound of the blues.
+Over an A chord, bend fret 5 on string 3, a C, a little toward C♯ and stop between. That in-between note is a blue third."
+0,whole-tone-scale,term,Whole-tone scale,,636,137,13.7,0,,,,0,,0,2,1,1,0,,"Six notes, all a whole tone apart: C D E F♯ G♯ A♯. With no semitones there’s no pull toward any one note, so it floats, dreamlike and unresolved.
+On any string, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note’s name comes back.
+On any string, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note’s name comes back.
+On any string,"
+0,diminished-scale,term,Diminished scale,,731,141,14.1,0,,,,0,,0,2,1,1,0,,"Eight notes alternating semitones and whole tones. It repeats every three frets, so one shape moved up three frets gives you the same scale again; it fits diminished chords and some dominant ones.
+On any string: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, tone, over and over; the pattern repeats every three frets.
+On any string: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, t"
+0,dorian,term,Dorian,,513,116,14.5,0,,,,0,,0,2,1,1,0,,"Natural minor with a raised 6th: D E F G A B C from D. Still minor, but brighter, and the major IV chord it brings is the sound of a lot of funk, soul and rock soloing.
+On string 4 from open D: frets 0, 2, 3, 5, 7, 9, 10, 12. Then swap fret 9 for fret 8: plain natural minor, darker.
+On string 2 from open D: frets 0, 2, 3, 5, 7, 9, 10, 12. Then swap fret 9 for fret 8: plain natural minor, darker.
+O"
+0,phrygian,term,Phrygian,,514,111,13.9,0,,,,0,,0,2,1,1,0,,"Natural minor with a lowered 2nd: E F G A B C D from E. That semitone just above home gives flamenco and metal their dark edge.
+On string 6 from open E: frets 0, 1, 3, 5, 7, 8, 10, 12. Then play fret 1 against the open string: the semitone just above home.
+On string 4 from open E: frets 0, 1, 3, 5, 7, 8, 10, 12. Then play fret 1 against the open string: the semitone just above home.
+On string 2 fr"
+0,lydian,term,Lydian,,645,144,14.4,0,,,,0,,0,2,1,1,0,,"The major scale with a raised 4th: F G A B C D E from F. Bright and weightless; film scores reach for it when something wondrous happens.
+On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major.
+On string 1 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major.
+On strin"
+0,mixolydian,term,Mixolydian,,639,146,14.6,0,,,,0,,0,2,1,1,0,,"The major scale with a lowered 7th: G A B C D E F from G. Major and bluesy at once, and the ♭VII chord it brings is all over rock and Celtic tunes.
+On string 3 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major.
+On string 1 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major.
+On str"
+0,locrian,term,Locrian,,408,95,15.8,2,,,,0,,0,2,1,1,0,,"The mode built on the 7th degree: B C D E F G A from B. Its home chord is diminished and barely sounds like home, so it turns up more in theory books than in songs.
+On string 2 from open B: frets 0, 1, 3, 5, 6, 8, 10, 12, which is B Locrian. Stop on the open B: does it sound like home?
+On string 2 from open B: frets 0, 1, 3, 5, 6, 8, 10, 12, which is B Locrian. Stop on the open B: does it sound li"
+0,phrygian-dominant,term,Phrygian dominant,,507,115,14.4,0,,,,0,,0,2,1,1,0,,"The fifth mode of harmonic minor: Phrygian with a major third, E F G♯ A B C D. The flamenco sound over a major chord.
+On string 6 from open E: frets 0, 1, 4, 5, 7, 8, 10, 12. Fret 4 is the major third; play fret 3 instead and it is plain Phrygian.
+On string 4 from open E: frets 0, 1, 4, 5, 7, 8, 10, 12. Fret 4 is the major third; play fret 3 instead and it is plain Phrygian.
+On string 2 from open "
+0,dominant,term,Dominant,,233,50,10,1,,,,0,,0,2,1,1,0,,"The fifth degree of a key and the chord built on it, V. It pulls hardest back home, which is why V to I closes so many phrases.
+Strum G, then C, and stop. Then strum C, then G, and stop. In the key of C, which ending sounds finished?"
+0,subdominant,term,Subdominant,,221,48,9.6,1,,,,0,,0,2,1,1,0,,"The fourth degree and its chord, IV. It moves away from home without V’s tension, which is why IV going to I sounds like an “amen”.
+Strum F, then C, and stop: IV to I in C. Then G to C, V to I. Which ending sounds calmer?"
+0,leading-tone,term,Leading tone,,249,52,13,0,,,,0,,0,2,1,1,0,,"The 7th degree of the major scale, a semitone below the tonic. It’s so close to home that it pulls up into it; minor keys raise their 7th to get one.
+Play the C major scale up to B and stop there. Listen to how unfinished it sounds, then play the C."
+0,relative-key,term,Relative major and minor,,303,62,15.5,1,,,,0,,0,2,1,1,0,,"A major key and a minor key that share every note, like C major and A minor. The relative minor’s home is the major scale’s 6th degree; which key you’re in depends on which note sounds like home.
+Play the C major scale from C to C, then the same notes from A to A. Which note sounds like home each time?"
+0,transposition,term,Transposition,,285,55,13.8,0,,,,0,,0,2,1,1,0,,"Moving music to a new key by shifting every note by the same interval. The intervals stay put, so the tune is still the tune, just higher or lower.
+Play a short tune on one string, then play it again starting two frets higher, moving every note the same. Still the tune, a tone higher."
+0,chord,term,Chord,,283,54,13.5,0,,,,0,,0,2,1,1,0,,"Three or more notes sounded together. Most chords stack thirds on a root and are named for that root and their quality: C, Cm, C7.
+Pick a chord you know one string at a time, then strum the same strings together. Same notes both times; listen for the moment a tune becomes one sound."
+0,triad,term,Triad,,532,104,13,0,,,,0,,0,2,1,1,0,,"A three-note chord: a root, the third above it and the fifth. Major, minor, diminished and augmented triads differ only in the size of those two intervals.
+Pick open C one string at a time, strings 5 to 1, naming each note: C, E, G, C, E. Five strings, but only three different notes.
+Strum C (fret 3 on string 1), then pick each string: G, C, E, C. Four strings, but only three different notes, with"
+0,root,term,Root,,422,88,12.6,0,,,,0,,0,3,1,1,0,,"The note a chord is built on and named after: C in C, Cm and Cmaj7. It’s often the lowest note but doesn’t have to be. On Interval’s neck a chord’s root is a vermilion diamond.
+Strum an open A chord, then pick string 5 alone. That open A is the root: the note the chord is named after, and here its lowest.
+Strum C (fret 3 on string 1), then pick string 3 alone. That open C is the root, the note the"
+0,minor-chord,term,Minor chord,,387,83,13.8,0,,,,0,,0,2,1,1,0,,"A root, a minor third and a perfect fifth: C E♭ G, written Cm. Its third sits one fret lower than a major chord’s, and the whole chord turns darker.
+Play open E, then lift the finger from string 3 so it rings open. G♯ sinks one fret to G, and the chord turns minor: Em.
+Play A (fret 2 on string 4, fret 1 on string 3), then lift the finger from string 3. C♯ sinks to C, and A becomes Am."
+0,diminished-chord,term,Diminished chord,,262,58,14.5,0,,,,0,,0,2,1,1,0,,"A root, a minor third and a diminished fifth: B D F, written B° or Bdim. Tense and unstable, it leans toward the chord a semitone above its root.
+Play Bdim at frets 2, 3, 4, 3 on strings 5 to 2, then C. String 5 climbs from fret 2 to fret 3: B leaning up into C."
+0,augmented-chord,term,Augmented chord,,374,83,13.8,0,,,,0,,0,2,1,1,0,,"A root, a major third and a raised fifth: C E G♯, written C+ or Caug. Every note is four semitones from the next, so it has no clear home and never quite settles.
+Play C, then add a finger at fret 1 on string 3. The open G climbs to G♯, and C turns into C augmented.
+Play C (fret 3 on string 1), then add fret 1 on string 4. The G climbs to G♯, and C turns into C augmented."
+0,power-chord,term,Power chord,,303,60,12,0,,,,0,,0,2,1,1,0,,"Just a root and its fifth, often with the root doubled an octave up, written E5. With no third it’s neither major nor minor, and it stays clear under heavy distortion.
+Play strings 6, 5 and 4 only: open, fret 2, fret 2. That’s E5: root, fifth, root. Let open string 3 ring too, and its G turns it minor."
+0,barre-chord,term,Barre chord,,225,43,14.3,0,,,,0,,0,2,1,1,0,,"A chord with one finger barred across the neck in place of the nut, so an open shape can move anywhere. F is usually the first one, and the hardest.
+If one string buzzes, roll the barring finger slightly toward its bony edge."
+0,seventh-chord,term,Seventh chord,,371,77,12.8,0,,,,0,,0,2,1,1,0,,"A triad with a fourth note stacked on top, a seventh above the root. Which seventh, on which triad, gives the common four: maj7, 7, m7 and m7♭5.
+Play C, then add your little finger at fret 3 on string 3. That B♭, a seventh above C, turns the chord into C7.
+Play C (fret 3 on string 1), then move that finger to fret 1. The high C becomes B♭, a seventh above the root: C7."
+0,dominant-seventh,term,Dominant seventh,,270,57,14.3,0,,,,0,,0,2,1,1,0,,"A major triad plus a minor seventh: C E G B♭, written C7. The tritone between its 3rd and 7th makes it lean, usually toward the chord a fifth below.
+Play G7 and listen to strings 2 and 1, B and F: the tritone. Then play C and listen for them stepping inward, to C and E."
+0,major-seventh-chord,term,Major seventh chord,,365,76,12.7,0,,,,0,,0,2,1,1,0,,"A major triad plus a major seventh: C E G B, written Cmaj7. Soft and unhurried, oddly, with the 7 only a semitone under the root’s octave.
+Play C, then lift the finger from string 2 so it rings open. The C sinks a semitone to B, and the chord becomes Cmaj7.
+Play C (fret 3 on string 1), then move that finger back to fret 2. The high C sinks a semitone to B: Cmaj7."
+0,minor-seventh-chord,term,Minor seventh chord,,333,74,12.3,0,,,,0,,0,2,1,1,0,,"A minor triad plus a minor seventh: C E♭ G B♭, written Cm7. Mellow and open; it’s the ii in a ii–V–I.
+Play Am, then lift the finger from string 3 so it rings open. The A sinks to G, a minor seventh above the root, and Am becomes Am7.
+Play Am (fret 2 on string 4), then lift that finger. The four open strings, G, C, E and A, are Am7."
+0,half-diminished,term,Half-diminished chord,,232,53,13.3,0,,,,0,,0,2,1,1,0,,"A diminished triad plus a minor seventh: B D F A, written Bm7♭5 or Bø. It’s the ii chord on the way to a minor key’s home.
+Play Bm7♭5 at frets 2, 3, 2, 3 on strings 5 to 2, then open E7, then Am. That’s a minor key’s ii, V and home."
+0,diminished-seventh,term,Diminished seventh chord,,322,67,16.8,0,,,,0,,0,2,1,1,0,,"A diminished triad plus a diminished seventh: B D F A♭, written B°7. Every note is three frets from the next, so one shape slid three frets is the same chord, and it answers to four names.
+Play frets 3, 4, 3, 4 on strings 4 to 1, then slide the grip up three frets. Same four notes in a new order: one chord, another name."
+0,sus-chord,term,Suspended chord (sus),,397,83,13.8,0,,,,0,,0,2,1,1,0,,"A chord with its third swapped for the 2nd (sus2) or the 4th (sus4). With no third it’s neither major nor minor, and a sus4 usually settles back down onto the third.
+Play D, then add your little finger at fret 3 on string 1: Dsus4. Lift it and the G settles down onto F♯, the third.
+Play C (fret 3 on string 1), then add fret 1 on string 2: Csus4. Lift it and the F settles back onto E, the third."
+0,add9,term,Added ninth (add9),,391,85,14.2,0,,,,0,,0,2,1,1,0,,"A triad with the 9th (the 2nd, an octave up) added and no 7th: C E G D. It keeps the third, so unlike sus2 it’s still plainly major, just brighter.
+Play C, then move the finger on string 2 from fret 1 to fret 3. Its C becomes D, the 9th; the E stays, so it’s still major.
+Play C (fret 3 on string 1), then add fret 2 on string 3. The open C becomes D, and with E still ringing, that’s Cadd9."
+0,sixth-chord,term,Sixth chord,,395,86,12.3,0,,,,0,,0,2,1,1,0,,"A triad plus the 6th: C E G A, written C6. Sweet and settled, a major chord with a little swing-era colour; Cm6 adds the same note to a minor chord.
+Play G, then lift the finger from string 1 so it rings open. The top G becomes E, the 6th, and the chord turns into G6.
+Strum the four open strings: G, C, E, A. That’s already C6, a C chord with the 6th on top. Add fret 3 on string 1 for plain C."
+0,extension,term,Extensions,,249,53,13.3,0,,,,0,,0,2,1,1,0,,"Notes stacked above the seventh: the 9th, 11th and 13th. They add colour without changing a chord’s job: C9 is still a dominant chord.
+Play C7, then frets 3, 2, 3, 3 on strings 5 to 2: C9. The D on top is the 9th, and under it the C7 is still there."
+0,altered-chord,term,Altered chord,,282,60,12,0,,,,0,,0,3,1,1,0,,"A dominant chord with its 5th or 9th raised or lowered: ♭9, ♯9, ♭5, ♯5. The extra rub makes the pull to the next chord stronger. E7♯9 is nicknamed the Hendrix chord.
+Play string 6 open with frets 7, 6, 7, 8 on strings 5 to 2: E7♯9. The G on string 2 rubs against the G♯ on string 4."
+0,slash-chord,term,Slash chord,,250,56,14,0,,,,0,,0,2,1,1,0,,"A chord with a bass note named after a slash: G/B is a G chord with B as its lowest note. The chord is still G; only the bass changes.
+Play G, then lift the finger from string 6 and strum from string 5. Same chord, with B as the lowest note now: G/B."
+0,bass-note,term,Bass note,,270,52,13,0,,,,0,,0,2,1,1,0,,"The lowest note sounding. It isn’t always the root, and changing it changes how a chord feels far more than changing a note on top.
+Strum C from string 5, then again letting open string 6 ring under it. Only the lowest note changed, E under C; listen for what that does."
+0,inversion,term,Chord inversion,,265,57,14.3,0,,,,0,,0,2,1,1,0,,"A chord with a note other than its root in the bass. First inversion puts the third lowest, second inversion the fifth; the chord keeps its name either way.
+On strings 3, 2, 1 play frets 0, 1, 0, then 5, 5, 3, then 9, 8, 8. Each is C, with G, then C, then E lowest."
+0,voicing,term,Voicing,,408,88,14.7,0,,,,0,,0,2,1,1,0,,"Which notes of a chord you play, in which octaves and in what order from low to high. Two voicings of C share their notes and still sound noticeably different.
+Play C at the nut, then the barred C at fret 3 (frets 3, 5, 5, 5, 3 on strings 5 to 1). Same notes, C E G, stacked differently.
+Play C at the nut (fret 3 on string 1), then frets 5, 4, 3, 3 on strings 4 to 1. Same notes, C E G, stacked diff"
+0,shell-voicing,term,Shell voicing,,278,57,14.3,0,,,,0,,0,2,1,1,0,,"A seventh chord cut down to three notes: root, third and seventh. The fifth adds little, and leaving it out makes the chord small enough to move anywhere.
+Play fret 3 on string 6, fret 3 on string 4 and fret 4 on string 3, muting string 5: G, F and B. Three notes, and still G7."
+0,arpeggio,term,Arpeggio,,278,57,14.3,0,,,,0,,0,2,1,1,0,,"A chord’s notes played one at a time instead of together. Learn where a chord’s arpeggio sits inside the scale and you can find its tones in any solo.
+Hold any chord you know and pick its strings one at a time, low to high and back. The same notes as the strum, heard as a line."
+0,perfect-cadence,term,Perfect cadence (V–I),,354,73,12.2,0,,,,0,,0,2,1,1,0,,"V going to I, the strongest full stop in music. The V chord’s leading tone rises a semitone into home, which is why it sounds final.
+Play G7, then C. On string 2 the open B climbs one fret to C: the leading tone stepping home.
+Play G7 (0212, frets on strings 4 to 1), then C (0003). On string 1 the B climbs one fret to C: the leading tone stepping home."
+0,plagal-cadence,term,Plagal cadence (IV–I),,201,49,12.3,0,,,,0,,0,2,1,1,0,,"IV going to I: the “amen” at the end of a hymn. Softer than V–I because nothing in it leans as hard.
+Play C, then G: IV to I in the key of G, the amen. Then D to G, V to I, and compare the two endings."
+0,deceptive-cadence,term,Deceptive cadence,,231,47,9.4,0,,,,0,,0,2,1,1,0,,"V moving to vi instead of I. The ear expects home and gets the relative minor, which keeps the music going a little longer.
+Play D, then G: home. Now play D again and go to Em instead. The ear expects G and gets the relative minor."
+0,ii-v-i,term,ii–V–I (two-five-one),,420,87,14.5,0,,,,0,,0,2,1,1,0,,"Three chords built on the 2nd, 5th and 1st degrees: Dm7, G7 and Cmaj7 in C. The roots fall in fifths and only a note or two moves each time; it’s the backbone of jazz harmony.
+Play Dm7, G7 and Cmaj7 at the nut. Listen to string 1: F holds through the first two chords, then sinks a fret to E.
+Play Dm7 (2213), G7 (0212) and Cmaj7 (0002), frets on strings 4 to 1. On string 2, F holds through two chor"
+0,four-chord-loop,term,The four-chord loop (I–V–vi–IV),,248,56,14,0,,,,0,,0,2,1,1,0,,"I–V–vi–IV, or C G Am F: the loop under a great many pop songs. Start it on vi and the same four chords sound minor.
+Play C, G, Am, F round twice, then start the same loop on Am: Am, F, C, G. Same four chords; listen for whether it now sounds minor."
+0,doo-wop,term,Doo-wop progression (I–vi–IV–V),,233,53,13.3,0,,,,0,,0,2,1,1,0,,"I–vi–IV–V, or C Am F G: the 1950s ballad loop. Swap IV for ii and it becomes the turnaround jazz players call I–vi–ii–V.
+Play C, Am, F, G round twice, then swap F for Dm: C, Am, Dm, G. One chord changed, and it’s the jazz turnaround."
+0,secondary-dominant,term,Secondary dominant,,446,102,17,0,,,,0,,0,2,1,1,0,,"The V chord of some chord other than I, used for a moment to point at it: D7 going to G in the key of C is “V7 of V”. One note in it sits outside the key, and that note makes the move feel inevitable.
+Play C, D7, G, C. The F♯ in D7, on string 1, is the note from outside the key; listen for it climbing one fret to G.
+Play C, D7 (2223), G (0232), C. The F♯ in D7, on string 2, is the note from outsid"
+0,borrowed-chord,term,Borrowed chord (modal mixture),,245,57,14.3,0,,,,0,,0,2,1,1,0,,"A chord taken from the parallel key, like iv or ♭VII in a major key. Fm in C major adds a moment of shade without leaving home.
+Play C, then F on strings 4 to 1 (frets 3, 2, 1, 1), then move string 3 back to fret 1 for Fm, then C. A sinks to A♭."
+0,voice-leading,term,Voice leading,,302,62,15.5,0,,,,0,,0,2,1,1,0,,"Moving each note of a chord to the nearest note of the next one. Smooth voice leading is why some changes sound effortless, and it’s why shared notes stay where they are.
+On strings 3, 2, 1 play frets 5, 5, 3 (C), then 5, 5, 5 (Am), then 5, 6, 5 (F). One note moves each time, to its nearest neighbour."
+0,drone,term,Drone,,502,99,14.1,0,,,,0,,0,2,1,1,0,,"A note or open string left ringing under everything, like a bagpipe’s. Open-string drones are why D and E keys sound so big on guitar.
+Let open string 4 ring while you play frets 3, 5 and 7 on string 2: D, E, F♯ over a D that never moves.
+Play a slow tune on string 1 and pick open string 5 after every note. The high G keeps sounding over whatever you play: a drone.
+A note left ringing under everyt"
+0,line-cliche,term,Line cliché,,399,83,13.8,0,,,,0,,0,2,1,1,0,,"One voice moving by semitone inside a held chord: Am, Am(maj7), Am7, Am6. The chord stays put while a single line creeps down through it.
+Play Am, then move the finger on string 3 to fret 1, then lift it. The A creeps down to G♯, then G, while the rest holds still.
+Play Am (fret 2 on string 4), then move that finger to fret 1, then lift it. A creeps down to G♯, then G, while the rest holds still."
+0,lament-bass,term,Lament bass,,375,79,19.8,0,,,,0,,0,2,1,1,0,,"A bass line falling by step from the tonic down to the dominant, four notes, in a minor key. Baroque composers used it for grief, and pop still does.
+Play open string 5, then string 6 at frets 3, 1 and open: A, G, F, E, falling by step from home to the dominant.
+Play open string 3, then string 4 at frets 3, 1 and open: A, G, F, E, falling by step from home to the dominant."
+0,approach-note,term,Approach note,,413,88,14.7,0,,,,0,,0,2,1,1,0,,"A note a step or a semitone away that leads straight into a target, usually on the beat before. Bass lines use them to walk into the next chord’s root.
+Play open string 5 (A) for three beats, then fret 4 (C♯) on beat 4, and land on open string 4 (D). The C♯ leads a semitone into D.
+Play open string 3 (A) for three beats, then fret 4 (C♯) on beat 4, and land on open string 2 (D). The C♯ leads a sem"
+0,relative-pitch,term,Relative pitch,,324,59,14.8,0,,,,0,,0,2,1,1,0,,"Hearing notes by their distance from each other or from home, rather than knowing their names outright. It can be trained at any age, and it’s what most musicians actually use.
+Play an open string, then seven frets up the same string. Try it from another string: new notes, the same distance, and the same sound of the jump."

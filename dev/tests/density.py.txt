@@ -1,0 +1,93 @@
+"""R5 (5 Dec 2026): no picture is drawn below the screen's density. On a 3x phone a bitmap shown larger than its own
+pixels, or a canvas with fewer pixels than the screen gives it, blurs while the type and SVG beside it are sharp.
+
+    python3 -I density.py <tests dir> <app dir> [--report]
+
+Crawls the four places, the Stand and Settings on a 3x phone (412 x 915), Folio on and off, day and night, and lists
+every <img>, SVG <image>, CSS background image and <canvas> that is visible and at least 8 css px across, with how many
+screen pixels each of its own pixels covers (its scale). Fails on any scale over 1.05 (a picture stretched past its
+pixels) that is not in KNOWN, and on a KNOWN one that got worse. Background tiles are read at their computed background-size; a tile that sets none is shown at one image
+pixel per css px, which is a scale of 3. Pictures drawn smaller than 1x of the screen are fine and not listed.
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+
+app = sys.argv[2]; REPORT = "--report" in sys.argv; fails = []
+# Known, with an owner: a ratchet. A picture not listed fails at a scale over 1.05; a listed one fails if it gets worse.
+# Lower or remove a line when its picture is re-made at the screen's density.
+KNOWN = {
+    # Fieldwork stays pixel for pixel what it was (R-phase constraint): its lit layer is drawn at 2x and its tooth tiles at 2x
+    ("canvas", "Fieldwork"): 1.5, ("tooth-day-q.png", "Fieldwork"): 1.5, ("bp-tooth-night-q.png", "Fieldwork"): 1.5,
+    # Folio's papers, baked at 2x (240 and 96 css px tiles, a 512 css px sheet stretched over the page): R6 re-bakes or
+    # replaces them (CC0 scans), at 3x, with their grain authored in device px (FOLIO.md, folio-4)
+    ("bristol-day.webp", "Folio"): 1.5, ("card-night.webp", "Folio"): 1.5, ("cloth-day.webp", "Folio"): 1.5,
+    ("cloth-night.webp", "Folio"): 1.5, ("sheet-day.webp", "Folio"): 1.25, ("sheet-night.webp", "Folio"): 1.25,
+}
+def known(r):
+    key = (r.get("src", "").split("/")[-1] if r["kind"] != "canvas" else "canvas", r["look"].split()[0])
+    return KNOWN.get(key)
+ROUTES = ["#/fretboard", "#/jam", "#/practice", "#/library", "#/stand", "#/settings"]
+
+CRAWL = r"""async () => {
+  const dpr = devicePixelRatio, out = [], seen = new Set();
+  const nat = (url) => new Promise((res) => { const im = new Image(); im.onload = () => res([im.naturalWidth, im.naturalHeight]); im.onerror = () => res(null); im.src = url; });
+  const vis = (r) => r.width >= 8 && r.height >= 8 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  const name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+  for (const e of document.querySelectorAll('img')) { const r = e.getBoundingClientRect(); if (!vis(r) || !e.naturalWidth) continue;
+    out.push({ kind: 'img', what: name(e), src: e.currentSrc.slice(-60), scale: r.width * dpr / e.naturalWidth }); }
+  for (const e of document.querySelectorAll('svg image')) { const r = e.getBoundingClientRect(); if (!vis(r)) continue; const u = e.href && e.href.baseVal; if (!u) continue;
+    const n = await nat(u); if (n) out.push({ kind: 'svg image', what: name(e.closest('svg') || e), src: u.slice(-60), scale: r.width * dpr / n[0] }); }
+  for (const e of document.querySelectorAll('canvas')) { const r = e.getBoundingClientRect(); if (!vis(r) || getComputedStyle(e).visibility === 'hidden') continue;
+    out.push({ kind: 'canvas', what: name(e), scale: r.width * dpr / e.width }); }
+  for (const e of document.querySelectorAll('*')) {
+    for (const pseudo of [null, '::before', '::after']) {
+      const cs = getComputedStyle(e, pseudo); const bi = cs.backgroundImage; if (!bi || bi === 'none' || !/url\(/.test(bi)) continue;
+      const r = e.getBoundingClientRect(); if (!vis(r) || cs.visibility === 'hidden' || cs.display === 'none') continue;
+      const urls = [...bi.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:image/svg'));
+      const sizes = cs.backgroundSize.split(',').map((s) => s.trim());
+      for (let i = 0; i < urls.length; i++) {
+        const key = urls[i] + '|' + (sizes[i] || sizes[0]) + '|' + name(e) + (pseudo || ''); if (seen.has(key)) continue; seen.add(key);
+        const n = await nat(urls[i]); if (!n) continue;
+        const sz = (sizes[i] || sizes[0] || 'auto').split(/\s+/); let w = null;
+        if (sz[0].endsWith('px')) w = parseFloat(sz[0]);
+        else if (sz[0] === 'auto' && sz[1] && sz[1].endsWith('px')) w = parseFloat(sz[1]) * n[0] / n[1];
+        else if (sz[0] === 'auto') w = n[0];
+        else if (sz[0].endsWith('%')) w = r.width * parseFloat(sz[0]) / 100;
+        else if (sz[0] === 'cover' || sz[0] === 'contain') w = Math.max(r.width, r.height * n[0] / n[1]);
+        if (w === null) continue;
+        out.push({ kind: 'background', what: name(e) + (pseudo || ''), src: urls[i].slice(-60), size: sizes[i] || sizes[0], scale: w * dpr / n[0] });
+      }
+    }
+  }
+  return out;
+}"""
+
+rows = []
+with sync_playwright() as p:
+    for folio in (True, False):
+        for theme in ("light", "dark"):
+            b = p.chromium.launch(executable_path=H.CHROME)
+            ctx = b.new_context(viewport={"width": 412, "height": 915}, device_scale_factor=3, is_mobile=True, has_touch=True)
+            ctx.route("**/*", H.router(app, None))
+            ctx.add_init_script(H.NO_TOUR + "try{%slocalStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % ("localStorage.setItem('interval.folio','on');" if folio else "localStorage.removeItem('interval.folio');", json.dumps(theme)))
+            page = ctx.new_page(); errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            for route in ROUTES:
+                page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(3500)
+                for r in page.evaluate(CRAWL):
+                    r.update(look=("Folio" if folio else "Fieldwork") + " " + ("day" if theme == "light" else "night"), route=route)
+                    r["scale"] = round(r["scale"], 2); rows.append(r)
+            if not REPORT: ok_ = not errs; print(("PASS " if ok_ else "FAIL ") + f"{rows[-1]['look'] if rows else ''}: no script error")
+            b.close()
+bad = [r for r in rows if r["scale"] > max(1.05, (known(r) or 0) + 0.01)]
+listed = [r for r in rows if r["scale"] > 1.05 and r not in bad]
+seen = set(); uniq = []
+for r in sorted(bad, key=lambda r: -r["scale"]):
+    k = (r["kind"], r["what"], r.get("src"), r["look"])
+    if k in seen: continue
+    seen.add(k); uniq.append(r)
+for r in uniq: print(json.dumps(r))
+print(f"{len(rows)} pictures seen; {len(uniq)} drawn past their pixels and not known; {len(set((known(r), r.get('src'), r['what']) for r in listed))} known and owned (KNOWN)")
+if not REPORT and uniq: fails.append(f"{len(uniq)} pictures drawn past their pixels")
+print("DENSITY", "FAIL: " + "; ".join(fails) if fails else "PASS")
+sys.exit(1 if fails else 0)

@@ -1,0 +1,413 @@
+[
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The 1950s progression: the minor vi softens the trip round to the V, which hands straight back to I.",
+    "new": "The 1950s progression. I to vi keeps two notes and drops the bass a third, vi to IV does the same again, then IV steps up to V and V falls home. Two soft moves, one push, round again.",
+    "why": "doowop (I vi IV V): name the move and what it does",
+    "check": "Spell: C Am F G. I-vi share C E, bass down a third; vi-IV share A C, bass down a third; IV-V no shared notes, bass up a step; V-I bass down a fifth."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Minor start, rising through IV and V to land on I each cycle. A J-pop staple, named after the producer Tetsuya Komuro.",
+    "new": "Named after the producer Tetsuya Komuro, and a J-pop staple. It opens on the minor vi, sinks a third to IV, climbs a step to V, and V falls onto I to close. Every cycle lands home, then reopens on the minor chord.",
+    "why": "komuro (vi IV V I): name the move and what it does",
+    "check": "Spell: Am F G C. vi-IV bass down a third (share A C); IV-V bass up a step; V-I resolves; loop restarts on vi."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Starting on IV keeps the tonic from feeling settled, so a chorus written on this seems to lift off.",
+    "new": "Home arrives second, after IV, so it sounds like a step on the way rather than an ending. The loop then closes with V climbing one step to vi instead of falling home, and that sidestep keeps a chorus written on it in the air.",
+    "why": "lift (IV I V vi): name the move and what it does",
+    "check": "Spell: F C G Am. IV-I share C; I-V share G; V-vi no shared notes, bass G up a step to A (deceptive); vi-IV share A C."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The doo-wop loop with a ii7 in place of IV: more jazz in it, the same pull home.",
+    "new": "The doo-wop loop with ii7 in place of IV. ii7 holds every note of IV plus one, so the colour barely changes, but the bass now falls in fifths from vi to ii to V to I: the same pull home, with more jazz in it.",
+    "why": "motown (I vi ii7 V7): name the move and what it does",
+    "check": "Spell: C Am Dm7(D F A C) G7. Roots C A D G C: after vi, falling fifths A-D-G-C. Dm7 contains F A C, all of IV."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Each chord steps up the scale toward the V, which makes it a natural pre-chorus.",
+    "new": "The bass skips from 1 up to 3, then steps 4, 5 straight up the scale. I and iii share two notes, so the first move barely registers, and the climb ends on V, at the doorstep rather than inside: a natural pre-chorus.",
+    "why": "ascend (I iii IV V): name the move and what it does",
+    "check": "Spell: C Em F G. Bass C E F G = 1 3 4 5. I-iii share E G. Old text said every chord steps up; I to iii is a third.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The pop four with the V in first inversion, so the bass walks down a scale: 1, 7, 6, 4.",
+    "new": "The pop four with V in first inversion, so the bass walks down 1, 7, 6 by step before dropping a third to 4. That 7 in the bass turns the usual leap from I to V into one sinking half step.",
+    "why": "stepdown (I V/7 vi IV): name the move and what it does",
+    "check": "Spell: C, G/B, Am, F. Bass C B A F: half step, whole step, then a third down to 4. Old text called 1 7 6 4 a scale walk; 6 to 4 leaps."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A bass line that falls one scale step per bar under ordinary chords. Baroque composers did it; so did half the ballads of the 60s.",
+    "new": "The bass sinks one scale step a bar, from 1 down to 2, under plain chords inverted to fit; only the last move leaps, up to 5 for the V. Baroque composers did it; so did half the ballads of the 60s.",
+    "why": "descbass (I V/7 vi I/5 IV I/3 ii V): name the move and what it does",
+    "check": "Spell: C, G/B, Am, C/G, F, C/E, Dm, G. Bass C B A G F E D, then up a fourth to G (1 to 2, then 5).",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The textbook authentic cadence, the shape of every hymn and campfire song.",
+    "new": "The textbook authentic cadence, the shape of every hymn and campfire song. IV to V shares no notes, so the music clearly leaves home; then V’s third climbs a half step onto the tonic and the bass falls a fifth with it.",
+    "why": "cadence (I IV V I): name the move and what it does",
+    "check": "Spell: C F G C. I-IV share C; IV-V share nothing; V-I: B up to C, bass G down a fifth to C."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Country and bluegrass form: two bars per chord, with the V held long enough to make the return home feel earned.",
+    "new": "Country and bluegrass form: two bars per chord. The two bars of V keep its third hanging a half step under home, so the drop back to I at the top of the loop lands with weight and the return sounds earned.",
+    "why": "twostep (I I IV IV I I V V): name the move and what it does",
+    "check": "Spell: C C F F C C G G. V = G B D, B a half step under C; returns to I at the top of the loop."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "An eight-bar blues that sits on home for half its length before moving, the shape of early rock-and-roll ballads.",
+    "new": "Four bars on home, two on IV, then a single bar of V7 and straight back. The V7’s third and seventh each sit a half step from home’s root and third, so the tension resolves almost as soon as it appears. Early rock-and-roll ballads sit in this shape.",
+    "why": "heartbreak8 (I I I I IV IV V7 I): name the move and what it does",
+    "check": "Spell: C C C C F F G7 C. G7 = G B D F: B up to C, F down to E.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The other eight-bar blues: shorter than the twelve, with the V arriving already in bar two.",
+    "new": "The other eight-bar blues, shorter than the twelve. V7 arrives already in bar two and sinks a step to IV7, so the tension comes early and drains away; then I7 and V7 trade bars, and the last V7 tips the form round again.",
+    "why": "blues8 (I7 V7 IV7 IV7 I7 V7 I7 V7): name the move and what it does",
+    "check": "Spell: C7 G7 F7 F7 C7 G7 C7 G7. V7 to IV7 is a step down; bars 5 to 8 alternate I7 and V7.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The twelve-bar with a \\\"quick change\\\" to IV in bar 2, so the form moves before it settles.",
+    "new": "The twelve-bar with a “quick change”: IV7 visits in bar 2, then home returns. I7 and IV7 share a note, and I7’s seventh sinks a half step onto IV7’s third, so the form moves before it settles and the move costs almost nothing.",
+    "why": "quickchange (I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7): name the move and what it does",
+    "check": "Spell: C7 (C E G Bb) F7 (F A C Eb). Shared C; Bb down a half step to A, E down a half step to Eb.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The twelve-bar at a crawl in 12/8, quick change included: room for every bend and every held note.",
+    "new": "The quick-change twelve-bar at a crawl in 12/8. Every beat splits in three, so the long gaps between changes leave room for every bend and every held note, and V7 sinking a step to IV7 in bars 9 and 10 starts the walk home.",
+    "why": "slow128 (I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7): name the move and what it does",
+    "check": "Spell as quickchange: C7 F7 C7 C7 F7 F7 C7 C7 G7 F7 C7 G7, in 12/8 (four beats of three eighths). V7 bar 9, IV7 bar 10.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Up through the two major chords and back home: the \\\"aeolian cadence\\\" of rock and game soundtracks.",
+    "new": "From the tonic down to ♭VI, then the bass climbs two whole steps back home through ♭VII. No leading tone, so the arrival is a stride rather than a pull: the “aeolian cadence” of rock and game soundtracks.",
+    "why": "minoranthem (i bVI bVII i): name the move and what it does",
+    "check": "Spell: Am F G Am. Bass A down to F, then F G A by whole steps. No G sharp, so no leading tone."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Two chords a step apart over a minor tonic: the sound of Celtic tunes and modal rock.",
+    "new": "The minor tonic and the major chord a whole step below it, back and forth. They share no notes, so every change swaps the whole chord, yet neither leans on the other: it rocks rather than resolves. The sound of Celtic tunes and modal rock.",
+    "why": "minorswing (i bVII i bVII): name the move and what it does",
+    "check": "Spell: Am (A C E) G (G B D). No shared notes; roots a whole step apart."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The minor-key ii–V–i: a half-diminished ii and a dominant with a flat nine to lean on.",
+    "new": "The minor-key ii–V–i. The half-diminished ii and the V7♭9 share three notes, so the bass moves more than the harmony; then the flat nine sinks a half step onto the tonic’s fifth while the V’s third climbs a half step home.",
+    "why": "minoriiv (iiø7 V7b9 i7 i7): name the move and what it does",
+    "check": "Spell in A minor: Bø7 (B D F A), E7b9 (E G# B D F), Am7 (A C E G). ii and V share B D F; F (b9) down to E; G# up to A.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Bossa nova's favourite opening: the II7 is a brighter, borrowed chord that floats before the ii–V brings it home.",
+    "new": "Bossa nova’s favourite opening. II7 and ii7 share a root and three of their four notes; only the major third sinks a half step to turn one into the other. That one fret is the whole shift from bright to shaded, and the ii–V brings it home.",
+    "why": "bossa (Imaj7 II7 ii7 V7): name the move and what it does",
+    "check": "Spell: Cmaj7 D7 (D F# A C) Dm7 (D F A C) G7. II7 and ii7 share D A C; only F# sinks to F. II7 is V of V, not borrowed; dropped that word."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The turnaround with a secondary dominant on VI pulling into ii, at the heart of samba and bossa.",
+    "new": "The turnaround with VI7 where vi7 would be. The one changed note, its major third, climbs a half step into the root of ii, and from there the roots fall in fifths all the way home. It sits at the heart of samba and bossa.",
+    "why": "sambaturn (Imaj7 VI7 ii7 V7): name the move and what it does",
+    "check": "Spell: Cmaj7 A7 (A C# E G) Dm7 G7. A7 vs Am7 differ only in C#; C# up a half step to D. Roots A D G C fall in fifths.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A sampled-jazz loop: minor seventh, a warm major seventh, and a dominant that pulls it round.",
+    "new": "A sampled-jazz loop where the first moves change one note at a time: i7 to ♭VImaj7 keeps three and lets one sink a step, and ♭VImaj7 to iv7 does the same. Then V7 brings in the raised leading tone, a half step under home, to pull it round.",
+    "why": "boombaploop (i7 bVImaj7 iv7 V7): name the move and what it does",
+    "check": "Spell: Am7 (A C E G) Fmaj7 (F A C E) Dm7 (D F A C) E7 (E G# B D). i7-bVImaj7 share A C E, G down to F; bVImaj7-iv7 share F A C, E down to D; G# up to A.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Harmonic minor gives the major V that leans back into i; the repeated i makes it heavy.",
+    "new": "Two bars on the tonic, then ♭VI to V, where every note of the chord sinks a half step at once. Harmonic minor makes that V major, and its raised third climbs one fret back into i; the repeated i makes it heavy.",
+    "why": "trapdark (i i bVI V): name the move and what it does",
+    "check": "Spell: Am Am F (F A C) E (E G# B). F-E: F to E, A to G#, C to B, all down a half step. G# up to A."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Two minor ninths: the stabs of deep house, all colour and no cadence, with a kick on every beat.",
+    "new": "Two minor ninths a fourth apart that share three notes, so only two voices move and the colour shifts without anything resolving. The stabs of deep house: all colour and no cadence, with a kick on every beat.",
+    "why": "house (i9 iv9): name the move and what it does",
+    "check": "Spell: Am9 (A C E G B) Dm9 (D F A C E). Shared A C E; G and B move. Roots a fourth apart."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The minor trailer progression; the borrowed major V at the end gives it a final push.",
+    "new": "The epic minor loop once, then a second pass that swerves after ♭VI into iv and a major V. Every earlier note came from natural minor, so V’s raised third, a half step under home, is the one sharp note, and it gives the final push.",
+    "why": "epicfilm (i bVI bIII bVII i bVI iv V): name the move and what it does",
+    "check": "Spell: Am F C G | Am F Dm E. First half is the epic loop (all natural minor); E (E G# B) adds the only G#, a half step under A."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The plain hymn: tonic and its two closest neighbours, ending on a full cadence.",
+    "new": "The plain hymn. Every chord shares a note with home: IV holds on to home’s root, V to its fifth. So the line steps out and back without getting lost, until IV, V, I closes it with the bass falling a fifth.",
+    "why": "hymn (I IV I V I IV V I): name the move and what it does",
+    "check": "Spell: C F C G C F G C. IV shares C with I, V shares G with I; ends IV V I, bass G down a fifth to C."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Minor one-drop: tonic and minor iv, plenty of space for the bass to carry the tune.",
+    "new": "Minor one-drop: tonic and minor iv, two seventh chords that share two notes, so the skank barely shifts while the bass moves a fourth. That leaves plenty of space for the bass to carry the tune.",
+    "why": "minorreggae (i7 iv7): name the move and what it does",
+    "check": "Spell: Am7 (A C E G) Dm7 (D F A C). Shared A C; roots a fourth apart."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The jazz turnaround at ska speed, the skank on every off-beat and a walking bass underneath.",
+    "new": "The jazz turnaround at ska speed. After I drops a third to vi, the roots fall in fifths, vi, ii, V, I, each chord leaning into the next, with the skank on every off-beat and a walking bass underneath.",
+    "why": "ska1625 (I vi ii V): name the move and what it does",
+    "check": "Spell: C Am Dm G. I-vi share C E; roots then A D G C, falling fifths."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The son and salsa montuno: three chords cycling under the clave, played as a syncopated piano guajeo with the bass anticipating each change.",
+    "new": "The son and salsa montuno: I, IV and V cycling under the clave, with IV after V so the dominant steps down instead of landing. The bass anticipates each change, arriving before the chord does, and a syncopated piano guajeo rides on top.",
+    "why": "salsamontuno (I IV V IV): name the move and what it does",
+    "check": "Spell: C F G F. V (G B D) steps down to IV instead of resolving, so the loop never closes."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Tonic and dominant, two bars each: the bed of cumbia, where the güiro and the bass carry the excitement.",
+    "new": "Tonic and dominant, two bars each, so the loop resolves every time it turns: V7’s seventh sinks onto home’s third and its third climbs onto home’s root. Harmony this settled is the bed of cumbia, where the güiro and the bass carry the excitement.",
+    "why": "cumbia (I V7 V7 I): name the move and what it does",
+    "check": "Spell: C G7 (G B D F) G7 C. F down to E, B up to C.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Minor tonic, iv and a major V over the güiro: the minor-key frame of a great deal of cumbia.",
+    "new": "Minor tonic, iv, then a major V a step above it, carrying the one note from outside natural minor: a raised third a half step under home, which climbs back into i. The minor-key frame of a great deal of cumbia, over the güiro.",
+    "why": "cumbiamin (i iv V i): name the move and what it does",
+    "check": "Spell: Am Dm E (E G# B) Am. iv-V bass up a step; G# not in natural minor, a half step under A."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The highlife cycle of Ghana and Nigeria: simple chords under interlocking guitar lines that do the real work.",
+    "new": "The highlife cycle of Ghana and Nigeria: home, IV, home, V. Each visit keeps one note of the tonic and comes straight back, so the harmony stays simple and the interlocking guitar lines on top do the real work.",
+    "why": "highlife (I IV I V): name the move and what it does",
+    "check": "Spell: C F C G. IV keeps C, V keeps G; tonic returns between each."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The turnaround in three, swung, with the ride playing the waltz.",
+    "new": "The turnaround in three. Imaj7 to vi7 keeps three notes, then the roots fall in fifths, and each chord’s seventh sinks a step into the next chord’s third all the way home. Swung, with the ride playing the waltz.",
+    "why": "jazzwaltzlib (Imaj7 vi7 ii7 V7): name the move and what it does",
+    "check": "Spell: Cmaj7 (C E G B) Am7 (A C E G) Dm7 (D F A C) G7 (G B D F). I-vi7 share C E G; G to F, C to B, F to E: each seventh down a step to the next third.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A major III where you expect a minor iii, then IV going minor: two borrowed colours in four chords.",
+    "new": "A major III where the key has a minor iii, then IV going minor. III to IV lifts every note a half step, and IV to iv sinks just one, the third: two colours from outside the key in four chords, one bright and one dark.",
+    "why": "creep (I III IV iv): name the move and what it does",
+    "check": "Spell: C, E (E G# B), F (F A C), Fm (F Ab C). E-F: every note up a half step; F-Fm: A down to Ab. III is V of vi, not borrowed; text now says outside the key."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The \\\"Mario cadence\\\": two major chords borrowed from minor, stepping up into a major home.",
+    "new": "The “Mario cadence”: from home down to ♭VI, then up by whole steps through ♭VII to I. The two middle chords are borrowed from minor, so the last stride trades their darker notes for a major home.",
+    "why": "mario (I bVI bVII I): name the move and what it does",
+    "check": "Spell: C Ab (Ab C Eb) Bb (Bb D F) C. Bass C down to Ab, then Ab Bb C by whole steps."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A ♭III borrowed from the blues scale gives a major-key riff its attitude.",
+    "new": "A ♭III borrowed from the blues scale gives a major-key riff its attitude. Its root is the minor third, rubbing against home’s major third, and from there the bass climbs a whole step to IV and drops back to I.",
+    "why": "bluesrock (I bIII IV I): name the move and what it does",
+    "check": "Spell: C, Eb (Eb G Bb), F, C. Eb root against E of home; bass Eb up a whole step to F."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The V promises home and delivers vi instead: the deceptive cadence, a door that opens onto another room.",
+    "new": "V leans hard toward home and lands on vi instead: the deceptive cadence. Its leading tone still climbs to the tonic note, but the bass steps up rather than falling, so the arrival is a door that opens onto another room.",
+    "why": "deceptive (I IV V vi): name the move and what it does",
+    "check": "Spell: C F G (G B D) Am (A C E). No shared notes V-vi; B up to C still; bass G up a step to A."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A major chord a whole step up from home: the raised fourth of Lydian, the sound of flying and dreams.",
+    "new": "A major chord a whole step up from home, with every note climbing a whole step to get there. Its third is the raised fourth of Lydian, a half step above where a major key keeps it: the sound of flying and dreams.",
+    "why": "lydian (I II): name the move and what it does",
+    "check": "Spell: C (C E G) D (D F# A). Each note up a whole step; F# is the raised fourth of C."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A bass line climbing by half steps (1, 3, 4, ♯4, 5) under I, its secondary dominant, IV and a passing diminished seventh.",
+    "new": "The bass leaps from 1 up to 3, then climbs by half steps, 3, 4, ♯4, 5, under I, the I7 that leans into IV, IV itself and a passing diminished seventh. Each half step pulls straight into the next until V7 turns it home.",
+    "why": "gospelwalk (I I7/3 IV #iv°7 I/5 V7 I I): name the move and what it does",
+    "check": "Spell: C, C7/E, F, F#°7, C/G, G7, C, C. Bass C E F F# G: a leap 1 to 3, then half steps 3-4-#4-5. Old text called it all half steps.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A royal-road shape with ninths and a suspended V: colour everywhere, nothing ever fully resolves.",
+    "new": "A royal-road shape with ninths and a suspended V. Every pair of neighbours shares at least two notes, and the V’s suspended fourth is home’s own root, so the dominant never sharpens into a pull and nothing ever fully resolves.",
+    "why": "neosoullift (IVmaj9 iii7 vi9 V7sus4): name the move and what it does",
+    "check": "Spell: Fmaj9 (F A C E G) Em7 (E G B D) Am9 (A C E G B) G7sus4 (G C D F). Neighbours share 2+ notes (E G; E G B; C G; C F G). sus4 of G is C."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Minor ninths and a ♯9 dominant: dusty, jazzy colour for a slow beat.",
+    "new": "Minor ninths, a warm ♭VImaj7, and a ♯9 dominant that holds a minor and a major third at once, the raised one a half step under home. The first three chords share at least three notes each time, so the loop is dusty colour until that rub.",
+    "why": "lofiminor (i9 bVImaj7 iv9 V7#9): name the move and what it does",
+    "check": "Spell: Am9 (A C E G B) Fmaj7 (F A C E) Dm9 (D F A C E) E7#9 (E G# B D G). Shares 3, 4, then E7#9 holds G and G#.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "La Folia, a dance ground in slow three that composers have written variations on for four hundred years.",
+    "new": "La Folia: a dance ground in slow three. It rocks between the tonic and a major V, steps out through ♭VII to the relative major, and comes back to stop on V, left open for the next variation. Composers have written them for four hundred years.",
+    "why": "folia (i V i bVII bIII bVII i V): name the move and what it does",
+    "check": "Spell in A minor: Am E Am G C G Am E, in 3/4. Ends on V (half cadence); bVII-bIII falls a fifth."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A major chord a half step above the minor tonic: Phrygian's ♭2, the sound of doom and desert.",
+    "new": "A major chord a half step above the minor tonic. Its root and fifth sit one fret above home’s, so the ♭II hangs right on top of the tonic and leans back down onto it: Phrygian’s ♭2, the sound of doom and desert.",
+    "why": "phrygianmetal (i bII i bII): name the move and what it does",
+    "check": "Spell: Am (A C E) Bb (Bb D F). A to Bb and E to F one fret each; no shared notes."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Minor with a major V: the harmonic-minor world of neoclassical metal shred.",
+    "new": "Minor tonic, ♭VI, iv, then a major V. Harmonic minor raises one note for that V, the leading tone a half step under home, and leaves a gap of three frets below it: the exotic step that neoclassical metal shred runs straight through.",
+    "why": "neoclassical (i bVI iv V): name the move and what it does",
+    "check": "Spell: Am F Dm E (E G# B). Harmonic minor: F to G# is three frets."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Minor bossa: tonic and iv, with a minor ii–V to bring it round.",
+    "new": "Minor bossa: tonic and iv, two minor sevenths that share two notes, then a minor ii–V squeezed into one bar. The half-diminished ii and the V7♭9 share three notes, and that V’s third climbs a half step to bring it round.",
+    "why": "minorbossa (i7 iv7 i7 iiø7,V7b9): name the move and what it does",
+    "check": "Spell: Am7 Dm7 Am7 | Bø7 (B D F A), E7b9 (E G# B D F). i7-iv7 share A C; ii-V share B D F; G# up to A.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Minor with the major chords lifting it, ending on iv so each repeat restarts with a rush.",
+    "new": "Minor with the major chords lifting it: up to the relative major, down to ♭VII, then iv, which drops back into home the plagal way. Every neighbour shares a note, so the loop rolls rather than jolts and each repeat restarts with a rush.",
+    "why": "minorhouse (i bIII bVII iv): name the move and what it does",
+    "check": "Spell: Am C G Dm. Am-C share C E; C-G share G; G-Dm share D; Dm-Am share A."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Minor, its iv, the warm ♭VI, then a major V that pulls hard for home.",
+    "new": "Minor, its iv, the warm ♭VI, then a major V. iv and ♭VI share two notes, so the music softens before the drop, and ♭VI to V moves every note down a half step at once, leaving V’s raised third pulling hard for home.",
+    "why": "filmlift (i iv bVI V): name the move and what it does",
+    "check": "Spell: Am Dm (D F A) F (F A C) E (E G# B). iv-bVI share F A; bVI-V every note down a half step."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "All major chords with roots from the blues scale: the shape of stadium rock.",
+    "new": "All major chords with roots from the blues scale. ♭III and ♭VII drag its flat notes into a major key, then ♭VII falls a fourth to IV and IV falls a fourth home, a double plagal finish. The shape of stadium rock.",
+    "why": "i3iv (I bIII bVII IV): name the move and what it does",
+    "check": "Spell: C Eb Bb F. Roots C Eb Bb F from C minor pentatonic; Bb down a fourth to F, F down a fourth to C."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Stepwise up and back down the scale: a 6/8 soul ballad's natural rise and fall.",
+    "new": "The bass skips from 1 to 3, steps up through 4 to 5, then walks back down 4, 3, 2 before leaping to 5 again. A 6/8 soul ballad’s natural rise and fall, with V closing each half.",
+    "why": "sixeight (I iii IV V IV iii ii V): name the move and what it does",
+    "check": "Spell: C Em F G F Em Dm G. Bass C E F G F E D G = 1 3 4 5 4 3 2 5. Old text said stepwise; 1 to 3 and 2 to 5 skip.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Dorian with a major ♭III: the string-section lift of late-70s disco.",
+    "new": "Dorian, with IV7 coming back between the others. Its third is the raised sixth that brightens the minor, and ♭IIImaj7 sits a whole step under it, so the loop rocks up and down a step around that bright chord: the string-section lift of late-70s disco.",
+    "why": "discomin (i7 IV7 bIIImaj7 IV7): name the move and what it does",
+    "check": "Spell in A Dorian: Am7 (A C E G) D7 (D F# A C) Cmaj7 (C E G B) D7. F# = raised sixth; C a whole step under D.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The Dorian vamp in five: three beats and two, round and round.",
+    "new": "The Dorian vamp in five, three beats and two. i7 and IV7 share two notes, and IV7’s major third is Dorian’s raised sixth, so each change brightens the minor without leaving it, round and round.",
+    "why": "fivedorian (i7 IV7 i7 IV7): name the move and what it does",
+    "check": "Spell: Am7 (A C E G) D7 (D F# A C), 5/4. Shared A C; F# = raised sixth.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The power-chord tritone, the \\\"devil's interval\\\" built into the riff itself.",
+    "new": "The power-chord tritone, the “devil’s interval” built into the riff itself. The second root sits exactly halfway up the octave, as far from home as a root can get, and with no thirds in either chord nothing softens the clash.",
+    "why": "tritonemetal (i5 bV5 i5 bV5): name the move and what it does",
+    "check": "Spell: A5 (A E) Eb5 (Eb Bb). Roots six half steps apart, halfway up the octave."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A harmonic-minor dance in 7/8, short-short-long, as in a Bulgarian ruchenitsa.",
+    "new": "A harmonic-minor dance in 7/8, short-short-long, as in a Bulgarian ruchenitsa. Tonic, iv, then a major V whose raised third climbs a half step home, so each phrase closes firmly while the lopsided bar trips into the next.",
+    "why": "balkan (i iv V i): name the move and what it does",
+    "check": "Spell: Am Dm E (E G# B) Am, 7/8. G# up a half step to A."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Flamenco in the Phrygian mode with a major tonic: E–F–G–F, the open-position home guitarists call \\\"por arriba\\\".",
+    "new": "Flamenco in the Phrygian mode with a major tonic. The bass climbs a half step to ♭II and a whole step to ♭III, then sinks back, so the loop keeps leaning down onto home from the chord just above it.",
+    "why": "porMedio (I bII bIII bII): name the move and what it does",
+    "check": "Spell: E F G F (in C: C Db Eb Db). Bass up a half step, up a whole step, back. Removed “por arriba” and E–F–G–F: id says por medio, text named por arriba."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The minor-major seventh, the tonic of melodic minor: dark, but with a leading tone that never settles.",
+    "new": "The minor-major seventh, the tonic of melodic minor, holds its leading tone for two bars and then lets it sink: a half step to the minor seventh, another to IV7’s third. One dark line falling a fret at a time.",
+    "why": "minormajor (imaj7 imaj7 i7 IV7): name the move and what it does",
+    "check": "Spell: AmMaj7 (A C E G#) x2, Am7 (A C E G), D7 (D F# A C). G# to G to F#: a line falling a half step each change. Old text said the leading tone never settles.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The minor iv with a sixth: a minor-plagal shimmer that sounds like an old film.",
+    "new": "Home and a minor iv with a sixth, back and forth. Home’s root stays put while its fifth climbs a half step to the iv’s minor third and falls back again: a minor-plagal shimmer that sounds like an old film.",
+    "why": "minorplagal (I iv6 I iv6): name the move and what it does",
+    "check": "Spell: C (C E G) Fm6 (F Ab C D). C stays; G up a half step to Ab."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "The augmented ♭III of harmonic minor between the tonic and the ♭VI: a slow, strange descent.",
+    "new": "The augmented ♭III of harmonic minor between the tonic and ♭VI. Tonic to ♭III+ keeps two notes and lets the root sink to the leading tone; that note climbs back into ♭VI, then sinks again for V7. A slow, strange rocking.",
+    "why": "bIIIaug (i bIII+ bVI V7): name the move and what it does",
+    "check": "Spell: Am (A C E) C+ (C E G#) F (F A C) E7 (E G# B D). A down to G#, G# up to A, A down to G#. Roots A C F E do not descend; dropped “descent”.",
+    "numbers": true
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "A major tonic with Phrygian-dominant neighbours: Spanish and Middle-Eastern colour in a metal riff.",
+    "new": "A major tonic with its Phrygian-dominant neighbours: ♭II a half step above and ♭vii a whole step below. Those two share two notes and both lean back onto home, so the riff circles one fixed point. Spanish and Middle-Eastern colour in a metal riff.",
+    "why": "phrygiandom (I bII bvii I): name the move and what it does",
+    "check": "Spell in E: E F Dm (D F A) E; in C: C Db (Db F Ab) Bbm (Bb Db F) C. bII and bvii share two notes; half step above, whole step below."
+  },
+  {
+    "file": "dev/src/band/progressions.json",
+    "old": "Two bars at home, then IV and V in a hurry. Downstrokes only, and no solo.",
+    "new": "Two bars at home, then IV and V in a hurry: a step apart, no notes shared, and V falls straight back to I at the top. Between them the three chords hold the whole major scale. Downstrokes only, and no solo.",
+    "why": "ramones (I I IV V): name the move and what it does",
+    "check": "Spell: C C F G. IV-V no shared notes, a step apart; I IV V hold the whole major scale."
+  }
+]

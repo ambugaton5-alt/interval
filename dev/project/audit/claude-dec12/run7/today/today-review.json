@@ -1,0 +1,1438 @@
+{
+ "new 412x749 light": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "standChanged": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Swapped in",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Swapped in",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "drill": {
+   "hash": "#/practice/build?level=1&today=1",
+   "bar": "TODAY’S SET · 0 OF 3 Formula Builder Tonal Gravity Echo & Play Back",
+   "items": [
+    "Formula Builder •",
+    "Tonal Gravity",
+    "Echo & Play Back"
+   ],
+   "chip": "92",
+   "prompt": "Choose the seven notes of C major."
+  },
+  "standAfterOpen": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Swapped in",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "errors": []
+ },
+ "returning 412x749 light": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Not tried yet",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Interval Ear Four landmarks · Not tried yet",
+     "href": "#/practice/hear-interval?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Not tried yet",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Interval Ear Four landmarks · Not tried yet",
+     "href": "#/practice/hear-interval?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "drill": {
+   "hash": "#/practice/build?level=1&today=1",
+   "bar": "TODAY’S SET · 0 OF 3 Formula Builder Interval Ear Echo & Play Back",
+   "items": [
+    "Formula Builder •",
+    "Interval Ear",
+    "Echo & Play Back"
+   ],
+   "chip": "92",
+   "prompt": "Choose the seven notes of C major."
+  },
+  "standAfterOpen": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Not tried yet",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Interval Ear Four landmarks · Not tried yet",
+     "href": "#/practice/hear-interval?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "errors": []
+ },
+ "started 412x749 light": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "drill": {
+   "hash": "#/practice/find-note?level=1&today=1",
+   "bar": "TODAY’S SET · 0 OF 3 Note Finder Tonal Gravity Echo & Play Back",
+   "items": [
+    "Note Finder •",
+    "Tonal Gravity",
+    "Echo & Play Back"
+   ],
+   "chip": "92",
+   "prompt": "What note is this? String 5, fret 10."
+  },
+  "standAfterOpen": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "errors": []
+ },
+ "oneDone 412x749 light": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "1 of 3 done · about 5 min left · 92 bpm",
+   "aria": "Today’s set · 1 of 3 done · about 5 min left · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "1 of 3 done · about 5 min left · 92 bpm",
+   "aria": "Today’s set · 1 of 3 done · about 5 min left · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "drill": {
+   "hash": "#/practice/hear-degree?level=1&today=1",
+   "bar": "TODAY’S SET · 1 OF 3 Note Finder Tonal Gravity Echo & Play Back",
+   "items": [
+    "Note Finder ✓",
+    "Tonal Gravity •",
+    "Echo & Play Back"
+   ],
+   "chip": "92",
+   "prompt": "Listen: after the cadence in C major, is that 1, 2 or 3?"
+  },
+  "standAfterOpen": {
+   "heading": "Today’s set",
+   "meta": "1 of 3 done · about 5 min left · 92 bpm",
+   "aria": "Today’s set · 1 of 3 done · about 5 min left · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 1,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "errors": []
+ },
+ "allDone 412x749 light": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "Done. Well played. · 92 bpm",
+   "aria": "Today’s set · Done. Well played. · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "✓ Tonal Gravity 1–2–3 gravity · Done",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "✓ Echo & Play Back Two notes · Done",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Again",
+     "filled": false,
+     "r": [
+      174,
+      218
+     ]
+    }
+   ],
+   "filled": [],
+   "chg": 0,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "Done. Well played. · 92 bpm",
+   "aria": "Today’s set · Done. Well played. · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "✓ Tonal Gravity 1–2–3 gravity · Done",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "✓ Echo & Play Back Two notes · Done",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Again",
+     "filled": false,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [],
+   "chg": 0,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "practiceAgain": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "standAgain": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      270,
+      316
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 749
+  },
+  "errors": []
+ },
+ "new 1366x768 dark": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "standChanged": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Swapped in",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Swapped in",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "drill": {
+   "hash": "#/practice/build?level=1&today=1",
+   "bar": "TODAY’S SET · 0 OF 3 Formula Builder Tonal Gravity Echo & Play Back",
+   "items": [
+    "Formula Builder •",
+    "Tonal Gravity",
+    "Echo & Play Back"
+   ],
+   "chip": "92",
+   "prompt": "Choose the seven notes of C major."
+  },
+  "standAfterOpen": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Swapped in",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "errors": []
+ },
+ "returning 1366x768 dark": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Not tried yet",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Interval Ear Four landmarks · Not tried yet",
+     "href": "#/practice/hear-interval?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Not tried yet",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Interval Ear Four landmarks · Not tried yet",
+     "href": "#/practice/hear-interval?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "drill": {
+   "hash": "#/practice/build?level=1&today=1",
+   "bar": "TODAY’S SET · 0 OF 3 Formula Builder Interval Ear Echo & Play Back",
+   "items": [
+    "Formula Builder •",
+    "Interval Ear",
+    "Echo & Play Back"
+   ],
+   "chip": "92",
+   "prompt": "Choose the seven notes of C major."
+  },
+  "standAfterOpen": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Formula Builder Spell it · Not tried yet",
+     "href": "#/practice/build?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Interval Ear Four landmarks · Not tried yet",
+     "href": "#/practice/hear-interval?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "errors": []
+ },
+ "started 1366x768 dark": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "drill": {
+   "hash": "#/practice/find-note?level=1&today=1",
+   "bar": "TODAY’S SET · 0 OF 3 Note Finder Tonal Gravity Echo & Play Back",
+   "items": [
+    "Note Finder •",
+    "Tonal Gravity",
+    "Echo & Play Back"
+   ],
+   "chip": "92",
+   "prompt": "What note is this? String 6, fret 5."
+  },
+  "standAfterOpen": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "errors": []
+ },
+ "oneDone 1366x768 dark": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "1 of 3 done · about 5 min left · 92 bpm",
+   "aria": "Today’s set · 1 of 3 done · about 5 min left · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "1 of 3 done · about 5 min left · 92 bpm",
+   "aria": "Today’s set · 1 of 3 done · about 5 min left · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Resume"
+   ],
+   "chg": 2,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "drill": {
+   "hash": "#/practice/hear-degree?level=1&today=1",
+   "bar": "TODAY’S SET · 1 OF 3 Note Finder Tonal Gravity Echo & Play Back",
+   "items": [
+    "Note Finder ✓",
+    "Tonal Gravity •",
+    "Echo & Play Back"
+   ],
+   "chip": "92",
+   "prompt": "Listen: after the cadence in C major, is that 1, 2 or 3?"
+  },
+  "standAfterOpen": {
+   "heading": "Today’s set",
+   "meta": "1 of 3 done · about 5 min left · 92 bpm",
+   "aria": "Today’s set · 1 of 3 done · about 5 min left · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Resume",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Resume"
+   ],
+   "chg": 1,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "errors": []
+ },
+ "allDone 1366x768 dark": {
+  "stand": {
+   "heading": "Today’s set",
+   "meta": "Done. Well played. · 92 bpm",
+   "aria": "Today’s set · Done. Well played. · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "✓ Tonal Gravity 1–2–3 gravity · Done",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "✓ Echo & Play Back Two notes · Done",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Again",
+     "filled": false,
+     "r": [
+      178,
+      222
+     ]
+    }
+   ],
+   "filled": [],
+   "chg": 0,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "practice": {
+   "heading": "Today’s set",
+   "meta": "Done. Well played. · 92 bpm",
+   "aria": "Today’s set · Done. Well played. · 92 bpm",
+   "rows": [
+    {
+     "text": "✓ Note Finder Name the note · Done",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "✓ Tonal Gravity 1–2–3 gravity · Done",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "✓ Echo & Play Back Two notes · Done",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Again",
+     "filled": false,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [],
+   "chg": 0,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "practiceAgain": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      80,
+      124
+     ]
+    }
+   ],
+   "filled": [
+    "pr-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "standAgain": {
+   "heading": "Today’s set",
+   "meta": "Three short rounds · about 8 min · 92 bpm",
+   "aria": "Today’s set · Three short rounds · about 8 min · 92 bpm",
+   "rows": [
+    {
+     "text": "1 Note Finder Name the note · Not tried yet",
+     "href": "#/practice/find-note?level=1&today=1",
+     "cur": "step"
+    },
+    {
+     "text": "2 Tonal Gravity 1–2–3 gravity · Not tried yet",
+     "href": "#/practice/hear-degree?level=1&today=1",
+     "cur": null
+    },
+    {
+     "text": "3 Echo & Play Back Two notes · To end on music",
+     "href": "#/practice/play-back?level=1&today=1",
+     "cur": null
+    }
+   ],
+   "act": [
+    {
+     "label": "Start",
+     "filled": true,
+     "r": [
+      275,
+      321
+     ]
+    }
+   ],
+   "filled": [
+    "stand-today:Start"
+   ],
+   "chg": 3,
+   "chip": "92",
+   "words": [],
+   "vb": 768
+  },
+  "errors": []
+ }
+}
