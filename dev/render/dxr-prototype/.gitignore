@@ -1,0 +1,5 @@
+out/
+IntervalDXR.exe
+dxcompiler.dll
+dxil.dll
+*.pdb

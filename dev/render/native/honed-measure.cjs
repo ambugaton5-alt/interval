@@ -1,0 +1,7 @@
+'use strict';// Letter contrast (WCAG ratio) on the honed originals, and on today's High neck where it shows the same notes.
+const fs=require('fs'),path=require('path'),zlib=require('zlib'),D=path.join(__dirname,'reference'),src=fs.readFileSync(path.join(__dirname,'contrast.cjs'),'utf8'),read=eval('('+src.slice(src.indexOf('function png'),src.indexOf('const lin=')).trim()+')');
+const lin=v=>{v/=255;return v<.04045?v/12.92:((v+.055)/1.055)**2.4},Y=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
+const P=fs.readFileSync(D+'/out/q0/scene.txt','utf8').trim().split('\n').slice(1).map(l=>{const p=l.split(' ');return {x:+p[1],y:+p[2],n:p[5]}}),M=read(D+'/out/q0/letters.png');
+const mask=(x,y)=>M.at(Math.round((x+8)*24),Math.round((y+8)*24))[1];
+function one(im,S,p){let L=0,l=0,F=0,f=0;for(let y=-2.9;y<=2.9;y+=.08)for(let x=-2.9;x<=2.9;x+=.08){if(x*x+y*y>8.4)continue;const X=Math.floor((p.x+x)*S),Q=Math.floor((p.y+y)*S);if(X<0||Q<0||X>=im.w||Q>=im.h)return null;const v=mask(p.x+x,p.y+y);let near=0;if(v<5)for(let a=0;a<12;a++)if(mask(p.x+x+.6*Math.cos(a*.5236),p.y+y+.6*Math.sin(a*.5236))>128)near=1;const q=Y(im.at(X,Q));if(v>250){L+=q;l++}else if(near){F+=q;f++}}L=L/l+.05;F=F/f+.05;return Math.max(L,F)/Math.min(L,F)}
+for(const n of ['n-rest','n-strum','n-touch','d-rest','d-strum','d-touch']){const f=D+'/out/honed/'+n+'.png';if(!fs.existsSync(f))continue;const im=read(f);console.log(n.padEnd(8),P.map(p=>p.n+' '+one(im,im.w/99.4,p).toFixed(1)).join('  '))}

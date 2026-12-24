@@ -1,0 +1,7 @@
+'use strict';// Builds the studies into single files that open by themselves. one.src.html borrows the parts it shares with wells.html.
+const fs=require('fs'),path=require('path'),rd=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),b=f=>fs.readFileSync(path.join(__dirname,'../../../../fonts',f)).toString('base64');
+const w=rd('wells.html'),cut=(a,z)=>{const i=w.indexOf(a),j=w.indexOf(z,i);if(i<0||j<0)throw Error('missing part: '+a);return w.slice(i,j)};
+const face=`@font-face{font-family:F;src:url(data:font/woff2;base64,${b('folio-instrument-normal-2ee17598a9.woff2')});font-weight:400 700}@font-face{font-family:A;src:url(data:font/woff2;base64,${b('folio-accidentals-normal-edc803650d.woff2')})}`;
+const parts={'/*SHEET*/':cut('const PP=20','function path('),'/*LETTERS*/':cut('function letter(','function plate(')+cut('function letterField()','// ---- GPU helpers').replace('p[4],5.8,',"p[4],p[4].length>1?5.1:5.8,"),'/*GPU*/':cut('const VS=','// ---- The paper:'),'/*SKY*/':cut('vec3 sky(vec3 d)','void main(){vec2 q=vec2(u.x'),'/*SOUND*/':cut('let ac;const bufs','function pluck(').replace('function sound(i,delay)','function sound(midi,delay)').replace('const midi=MIDI[i];','')};
+let one=rd('one.src.html');for(const k in parts){if(one.split(k).length!==2)throw Error('slot '+k);one=one.replace(k,()=>parts[k])}
+for(const [name,s] of [['ink-wells',w],['one-ink',one]]){const out=path.join(__dirname,'../review/'+name+'.html');fs.writeFileSync(out,s.replace('/*FONTS*/',()=>face));console.log(out,fs.statSync(out).size)}
