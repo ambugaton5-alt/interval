@@ -1,0 +1,87 @@
+"""kick lock v1 (3 Dec 2026): a band whose chugs are written on its kick keeps them on the kick that is playing.
+The arranger runs in Node on dev/src/page/blocks/09-iv-band.js.
+
+    python3 -I kick_lock.py <tests dir> <app dir>
+
+  which bands   exactly the bands whose written guitar sits on their written kick at every level say so (lock: 'kick')
+  unchanged     with the kick it was written against, a locked band's arrangement is the one it had (same hash as
+                with the lock taken off), so no existing song moves
+  a chosen beat with a beat of the player's own, every stroke of a locked band's guitar is on a kick and every kick has
+                a stroke; written accents that land on a kick ring, the rest are muted; the bass is there too
+  not locked    a band that does not lock (thrash) keeps its written pattern over the same beat
+  levels apart  a drummer set busier than the guitarist: the guitar follows the kick that is playing
+  no drums      with the drums off, or muted in the section, the written pattern plays
+"""
+import json, os, subprocess, sys, tempfile
+
+tests, app = sys.argv[1], sys.argv[2]
+tmp = tempfile.mkdtemp(prefix='ivlock-')
+NODE = r"""
+const fs = require('fs'); const band09 = process.argv[2];
+const src = fs.readFileSync(band09, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.setTimeout = () => 0; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+(0, eval)(src); const mods = g.__MODS, S = mods.styles.STYLES;
+const out = {};
+// which bands: written guitar on written kick at every level
+out.written = {};
+for (const [id, st] of Object.entries(S)) { if (!st.gtr || !['chug', 'power'].includes(st.gtr.part) || !st.strum) continue;
+  let same = true, sparse = false; for (const lv of ['low', 'mid', 'high']) { const K = st.drums[lv] && st.drums[lv].K, G = st.strum[lv]; if (!K || !G || K.length !== G.length) { same = false; continue; }
+    for (let i = 0; i < K.length; i++) if ((K[i] !== '.') !== (G[i] !== '.')) same = false; if (/\./.test(K)) sparse = true; }
+  out.written[id] = { same, sparse, lock: st.gtr.lock || null, bassK: st.bass && st.bass.mid === 'K' }; }
+const BEAT = { bars: 1, lanes: { K: { s: 'x..x..x..x..x.x.' }, S: { s: '........x.......' }, H: { s: 'x.x.x.x.x.x.x.x.' } } };
+const song = (style, edit) => { const st = S[style]; const sec = mods.songs.section('Jam', { bars: mods.songs.rn('i bVI bVII i i bVI bVII i') }, 8, 3); sec.fill = false;
+  const s = mods.songs.normalizeSong({ title: 'x', tonic: 'E', mode: 'aeolian', style, meter: '4/4', sections: [sec], tempo: st.tempo }); if (edit) edit(s); return s; };
+const arr = (s) => mods.arranger.arrange(s, { only: 0, countIn: 0 });
+// steps per bar for an instrument (16 steps to the bar; a stroke's strings land within a few ms of its step)
+const steps = (a, s, pick) => { const stepSec = 60 / s.tempo / 4, bars = {}; for (const e of a.events) { if (!pick(e)) continue; const k = Math.round(e.t / stepSec), b = Math.floor(k / 16); if (b < 0 || b > 6) continue; (bars[b] = bars[b] || new Set()).add(k % 16); } return bars; };
+const pat = (set) => Array.from({ length: 16 }, (_, i) => (set && set.has(i) ? 'x' : '.')).join('');
+const gtr = (e) => e.inst === 'gtr' && e.k === 'pluck', kick = (e) => e.inst === 'drums' && e.p === 'K', bass = (e) => e.inst === 'bass' && (e.k === 'on' || e.k === 'note' || e.n != null) && e.k !== 'off';
+const unlocked = (style, fn) => { const keep = S[style].gtr.lock; delete S[style].gtr.lock; try { return fn(); } finally { if (keep) S[style].gtr.lock = keep; } };
+out.unchanged = {}; out.beat = {}; out.levels = {}; out.nodrums = {};
+for (const style of ['metal', 'djent', 'stoner']) {
+  const twice = (s) => { const j = JSON.stringify(s); return { with: arr(JSON.parse(j)).hash, without: unlocked(style, () => arr(JSON.parse(j)).hash), again: arr(JSON.parse(j)).hash }; }; // one song, arranged three times
+  out.unchanged[style] = twice(song(style));
+  const s1 = song(style, (s) => { s.patterns = { b: JSON.parse(JSON.stringify(BEAT)) }; s.sections[0].beat = 'b'; }), a1 = arr(s1);
+  const G = steps(a1, s1, gtr), K = steps(a1, s1, kick), B = steps(a1, s1, bass);
+  const mutes = a1.events.filter((e) => gtr(e) && e.t < 7 * 4 * 60 / s1.tempo), stepSec = 60 / s1.tempo / 4, written = S[style].strum.mid;
+  let ringOff = 0, muteOn = 0; for (const e of mutes) { const i = Math.round(e.t / stepSec) % 16; const acc = written[i] === 'A'; if (acc && e.mute >= 0.7) ringOff++; if (!acc && !(e.mute >= 0.7)) muteOn++; }
+  out.beat[style] = { gtr: pat(G[1]), kick: pat(K[1]), bass: pat(B[1]), allBars: [0, 1, 2, 3, 4, 5, 6].every((b) => pat(G[b]) === 'x..x..x..x..x.x.' && pat(K[b]) === 'x..x..x..x..x.x.'), written, accentsMuted: ringOff, othersRinging: muteOn, part: S[style].gtr.part };
+  const s2 = song(style, (s) => { s.band.drums.busy = 1; s.band.gtr.busy = -1; }), a2 = arr(s2); const G2 = steps(a2, s2, gtr), K2 = steps(a2, s2, kick);
+  out.levels[style] = { gtr: pat(G2[1]), kick: pat(K2[1]), same: [0, 1, 2, 3, 4, 5, 6].every((b) => pat(G2[b]) === pat(K2[b])), drumsBusy: s2.band.drums.busy, gtrBusy: s2.band.gtr.busy };
+  const off = (s) => { s.patterns = { b: JSON.parse(JSON.stringify(BEAT)) }; s.sections[0].beat = 'b'; s.band.drums.on = false; };
+  out.nodrums[style] = twice(song(style, off));
+}
+{ const s = song('thrash', (s) => { s.patterns = { b: JSON.parse(JSON.stringify(BEAT)) }; s.sections[0].beat = 'b'; }), a = arr(s);
+  out.thrash = { gtr: pat(steps(a, s, gtr)[1]), kick: pat(steps(a, s, kick)[1]), written: S.thrash.strum.mid.replace(/[^.]/g, 'x') }; }
+console.log(JSON.stringify(out));
+"""
+open(os.path.join(tmp, 'run.js'), 'w').write(NODE)
+r = subprocess.run(['node', os.path.join(tmp, 'run.js'), os.path.join(app, 'dev/src/page/blocks/09-iv-band.js')], capture_output=True, text=True)
+if r.returncode: print(r.stderr[-3000:]); sys.exit(1)
+o = json.loads(r.stdout.strip().split('\n')[-1])
+fails = []
+def check(msg, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + msg + ('' if ok else f'  got {got}'))
+    ok or fails.append(msg)
+
+W = o['written']
+should = sorted(k for k, v in W.items() if v['same'] and v['sparse'] and v['bassK'])
+does = sorted(k for k, v in W.items() if v['lock'] == 'kick')
+print('  written on their kick at every level, with a bass that follows it:', should, '| locked:', does)
+check('the bands that lock are exactly the bands written that way', should == does, (should, does))
+for st in ('metal', 'djent', 'stoner'):
+    u, b, l, n = o['unchanged'][st], o['beat'][st], o['levels'][st], o['nodrums'][st]
+    check(f'{st}: with its written kick the arrangement is unchanged', u['with'] == u['without'] == u['again'], u)
+    print(f"  {st}: over the player's beat  kick {b['kick']}  guitar {b['gtr']}  bass {b['bass']}  (written guitar {b['written']})")
+    check(f'{st}: over a chosen beat every guitar stroke is on a kick and every kick has one, in every bar', b['allBars'] is True, b)
+    check(f'{st}: written accents that land on a kick ring, every other stroke is muted', b['accentsMuted'] == 0 and b['othersRinging'] == 0, b)
+    check(f'{st}: the bass is on the same kick', b['bass'] == b['kick'], b)
+    print(f"  {st}: drummer busier than the guitarist  kick {l['kick']}  guitar {l['gtr']}")
+    check(f'{st}: the guitar follows the kick that is playing', l['same'] is True and l['gtr'] != '................', l)
+    check(f'{st}: with the drums off the written pattern plays', n['with'] == n['without'] == n['again'], n)
+t = o['thrash']
+check('a band that does not lock (thrash) keeps its written pattern over the same beat', t['gtr'] == t['written'] and t['gtr'] != t['kick'], t)
+print('KICK_LOCK', 'PASS' if not fails else 'FAIL', f'({len(fails)} failed)' if fails else '')
+sys.exit(1 if fails else 0)

@@ -1,0 +1,94 @@
+// Interval · build the partner's lick book: lickbook.md -> licks.json, checked against partner.js's vocabulary.
+//   node dev/tools/lickbook.mjs dev/src/partner/lickbook.md licks.json partner.js
+// Fails (exit 1) when a lick has no entry, an entry names a lick that does not exist, a line names a degree the lick
+// never plays, a note token appears outside a line, or the text breaks the voice rules (dev/design/TESS_VOICE.md).
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+
+const [src, out, partner] = process.argv.slice(2);
+if (!src || !out || !partner) { console.error('usage: node lickbook.mjs <lickbook.md> <licks.json> <partner.js>'); process.exit(2); }
+createRequire(import.meta.url)(resolve(partner));
+const { Brain } = globalThis.IVPartner;
+const LEX = new Map(Brain.LEX.map((L) => [L.id, L]));
+
+// ---- parse
+const entries = new Map();
+let cur = null;
+const errors = [];
+readFileSync(src, 'utf8').split('\n').forEach((raw, i) => {
+  const line = raw.trimEnd();
+  const h = /^## (\S+) · (.+)$/.exec(line);
+  if (h) {
+    if (entries.has(h[1])) errors.push(`line ${i + 1}: ${h[1]} appears twice`);
+    cur = { id: h[1], name: h[2].trim(), line: [], about: '', try: '', quip: [], at: i + 1 };
+    entries.set(cur.id, cur);
+    return;
+  }
+  if (/^#{1,2} /.test(line)) { cur = null; return; }
+  const f = /^(line|about|try|quip): (.+)$/.exec(line);
+  if (!f) return;
+  if (!cur) { errors.push(`line ${i + 1}: a field outside an entry`); return; }
+  const [, k, v] = f;
+  if (k === 'line' || k === 'quip') cur[k].push(v.trim());
+  else if (cur[k]) errors.push(`${cur.id}: two "${k}" fields`);
+  else cur[k] = v.trim();
+});
+
+// ---- check
+const DEG = /^[+-]*([b#]?[1-7])$/;
+const label = (d) => (DEG.exec(d) || [])[1];
+const BANNED = [/\blet[’']s\b/i, /great job/i, /\bmagic/i, /\bjourney/i, /\bunlock/i, /\bdive\b/i, /\bsecret/i, /superpower/i,
+  /game-changer/i, /here[’']s the thing/i, /the real trick/i, /it turns out/i, /\bpractis/i, /!/, /\bthe most famous\b/i, /\bwants? to\b/i];
+const CAP = { line: 190, about: 430, try: 280, quip: 170, name: 40 };
+const lint = (id, k, t) => {
+  for (const re of BANNED) if (re.test(t)) errors.push(`${id} ${k}: voice rule (${re}) in “${t}”`);
+  if (/["']/.test(t)) errors.push(`${id} ${k}: straight quote in “${t}”`);
+  if (t.length > CAP[k]) errors.push(`${id} ${k}: ${t.length} characters (cap ${CAP[k]})`);
+  if (k !== 'name' && !/[.?:)”’]$/.test(t)) errors.push(`${id} ${k}: does not end a sentence: “${t}”`);
+};
+for (const L of LEX.values()) if (!entries.has(L.id)) errors.push(`${L.id}: no entry in the lick book`);
+for (const e of entries.values()) {
+  const L = LEX.get(e.id);
+  const special = /^(dev|note):/.test(e.id) || e.id === 'tihai';
+  if (!L && !special) { errors.push(`${e.id}: not a lick in partner.js`); continue; }
+  lint(e.id, 'name', e.name);
+  if (!e.about) errors.push(`${e.id}: no "about"`);
+  if (L && !e.line.length) errors.push(`${e.id}: no "line"`);
+  if (L && !e.try) errors.push(`${e.id}: no "try"`);
+  // the degrees it plays, and the notes its bends start from
+  const played = L ? new Set(L.notes.flatMap((n) => [n.semi, ...(n.art.bend ? [n.semi - n.art.bend] : [])]).map((x) => ((x % 12) + 12) % 12)) : null;
+  for (const k of ['about', 'try']) if (e[k]) { lint(e.id, k, e[k]); if (/\{/.test(e[k])) errors.push(`${e.id} ${k}: note tokens belong in "line" only`); }
+  for (const q of e.quip) { lint(e.id, 'quip', q); if (/\{/.test(q)) errors.push(`${e.id} quip: note tokens belong in "line" only`); }
+  for (const t of e.line) {
+    lint(e.id, 'line', t);
+    for (const m of t.matchAll(/\{([^}]*)\}/g)) {
+      const tok = m[1];
+      if (tok === 'key' || tok === 'chord') continue;
+      if (tok === 'from') { if (L.ctx !== 'VI') errors.push(`${e.id}: {from} is for a lick into a change (context VI)`); continue; }
+      const lb = label(tok);
+      if (!lb) { errors.push(`${e.id}: unknown token {${tok}}`); continue; }
+      const SEMI = { 1: 0, b2: 1, 2: 2, '#2': 3, b3: 3, 3: 4, 4: 5, '#4': 6, b5: 6, 5: 7, '#5': 8, b6: 8, 6: 9, b7: 10, 7: 11 };
+      if (!played.has(SEMI[lb])) errors.push(`${e.id}: line names {${tok}}, a degree the lick never plays`);
+    }
+  }
+}
+if (errors.length) { console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s); licks.json not written`); process.exit(1); }
+
+// ---- write
+const pack = (e) => {
+  const o = { name: e.name, about: e.about };
+  if (e.line.length) o.line = e.line;
+  if (e.try) o.try = e.try;
+  if (e.quip.length) o.quip = e.quip;
+  return o;
+};
+const book = { v: 1, licks: {}, dev: {}, notes: {} };
+for (const e of entries.values()) {
+  if (e.id.startsWith('dev:')) book.dev[e.id.slice(4)] = pack(e);
+  else if (e.id.startsWith('note:')) book.notes[e.id.slice(5)] = pack(e);
+  else book.licks[e.id] = pack(e);
+}
+writeFileSync(out, JSON.stringify(book));
+const n = Object.keys(book.licks).length, w = [...entries.values()].reduce((a, e) => a + [e.about, e.try, ...e.line, ...e.quip].join(' ').split(/\s+/).length, 0);
+console.log(`lick book: ${n} entries (${LEX.size} licks), ${Object.keys(book.dev).length} development notes, ${[...entries.values()].reduce((a, e) => a + e.quip.length, 0)} quips, ${w} words -> ${out}`);

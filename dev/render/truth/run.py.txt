@@ -1,0 +1,19 @@
+"""R0 ground truth: capture, trace and report in one go.
+
+    python3 -I run.py.txt <app dir> <out dir> [--spp=1024] [--curve=today] [scene[-look] ...]
+
+Needs Mitsuba 3 (`pip install --break-system-packages mitsuba`, BSD licence; offline only, never in the app), the
+session's Chrome and Playwright. About ten minutes for all ten cases on two cores at 1024 samples.
+"""
+import sys, os, subprocess, glob
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+app, out = sys.argv[1], sys.argv[2]
+opt = {a.split("=", 1)[0]: a.split("=", 1)[1] for a in sys.argv[3:] if a.startswith("--")}
+only = [a for a in sys.argv[3:] if not a.startswith("--")]
+py = lambda name, *a: subprocess.run([sys.executable, "-I", os.path.join(HERE, name), *a], check=True)
+py("capture.py.txt", app, out, *only)
+for d in sorted(glob.glob(os.path.join(out, "*-*"))):
+    if only and not any(os.path.basename(d) == o or os.path.basename(d).startswith(o + "-") for o in only): continue
+    if os.path.exists(os.path.join(d, "geo.json")): py("scene.py.txt", d, opt.get("--spp", "1024"))
+py("report.py.txt", out, "--curve=" + opt.get("--curve", "today"))
