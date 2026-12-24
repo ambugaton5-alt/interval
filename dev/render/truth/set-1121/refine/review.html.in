@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Four pieces in light</title>
+<style>
+*{box-sizing:border-box}
+body{--bg:#f5f2ea;--ink:#2c241f;--muted:#6e6055;--line:#cfc5b6;--red:#963620;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",sans-serif}
+body.night{--bg:#1d1a19;--ink:#fff0dc;--muted:#cebcaa;--line:#55483e;--red:#ffad82;color-scheme:dark}
+main{max-width:1290px;margin:auto;padding:24px 3vw 60px}
+header,.row,fieldset,#keys{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+b,figcaption{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:var(--red)}
+h1,h2{font:normal clamp(32px,4vw,58px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:24px 0 16px}
+h2{font-size:clamp(28px,3vw,40px)}
+p{max-width:76ch;color:var(--muted);margin:.6em 0 1em}
+small{font-size:14px;color:var(--muted)}
+button,span{display:inline-block;font:inherit;font-size:14px;font-weight:550;background:none;color:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--line);cursor:pointer}
+input{position:absolute;opacity:0;width:1px;height:1px}
+button:hover,span:hover{border-color:var(--ink)}
+input:checked+span,button[aria-pressed=true],#start{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+input:focus-visible+span,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none}
+fieldset{padding:0;margin:0;border:none;gap:4px}
+#stage{cursor:pointer;position:relative;aspect-ratio:3;overflow:hidden;border-radius:10px}
+#stage img,canvas{position:absolute;inset:0;width:100%;height:100%}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);margin:10px 0 14px}
+#keys button{padding:9px 2px}
+section{margin-top:32px;border-top:1px solid var(--line)}
+.row{gap:12px 22px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0 10px}
+.pair.full{grid-template-columns:1fr}
+figure{margin:0;min-width:0}
+figcaption{margin:0 0 8px}
+figure div{overflow:auto;border-radius:6px}
+figure img{width:100%;display:block}
+#frames:not(.full) img,.edit img{max-width:768px;margin:auto}
+@media(max-width:800px){main{padding:16px}.pair{grid-template-columns:1fr}#keys{gap:4px}#keys button{font-size:13px}button,span{padding:7px 9px}.full img{width:1224px}header b{font-size:11px}small{font-size:13px}}
+</style>
+<main>
+<header><b>Interval &nbsp; / &nbsp; Study 1121</b><fieldset aria-label="Lighting">
+<label><input type="radio" name="theme" value="light" checked><span>Day</span></label>
+<label><input type="radio" name="theme" value="dark"><span>Night</span></label>
+</fieldset></header>
+<h1>Four pieces in light</h1>
+<div id="stage"><img id="still" alt="Vermilion square, lacquer diamond, warm porcelain circle and cobalt hexagon on paper"></div>
+<div id="keys"><button>C · Ceramic</button><button>G · Lacquer</button><button>E · Porcelain</button><button>B♭ · Enamel</button></div>
+<div class="row"><fieldset aria-label="Close-up renderer">
+<label><input type="radio" name="sample" value="old"><span>First trial</span></label>
+<label><input type="radio" name="sample" value="new" checked><span>Refined</span></label>
+</fieldset><button id="start">Start local trace</button><small id="message" aria-live="polite"></small></div>
+<p>Select a piece to hold its light. Select it again to let it rest. This silent close-up uses demonstration lettering and the PC shader. Live tracing requires WebGL2.</p>
+<noscript>Enable JavaScript to see the captured frames.</noscript>
+<section>
+<h2>On the neck</h2>
+<p>Compare the same notes at the same instant. Jam Write uses 22 px between strings in a simulated phone layout. The fretboard uses the desktop layout.</p>
+<div class="row">
+<fieldset aria-label="Renderer">
+<label><input type="radio" name="mode" value="traced" checked><span>PC trace</span></label>
+<label><input type="radio" name="mode" value="phone"><span>Phone shader</span></label>
+</fieldset>
+<fieldset aria-label="Surface">
+<label><input type="radio" name="board" value="write" checked><span>Jam Write</span></label>
+<label><input type="radio" name="board" value="neck"><span>Fretboard</span></label>
+</fieldset>
+<fieldset aria-label="Time after strike">
+<label><input type="radio" name="time" value="-1"><span>Rest</span></label>
+<label><input type="radio" name="time" value="24"><span>24 ms</span></label>
+<label><input type="radio" name="time" value="180" checked><span>180 ms</span></label>
+<label><input type="radio" name="time" value="640"><span>640 ms</span></label>
+</fieldset></div>
+<div id="frames" class="pair">
+<figure><figcaption>First trial</figcaption><div><img id="old" alt="Earlier rendering of the selected notes"></div></figure>
+<figure><figcaption>Refined</figcaption><div><img id="new" alt="Revised rendering of the same notes"></div></figure></div>
+<small>These are held frames from a local copy of Interval. PC frames use 96 samples per pixel. On a narrow screen, scroll across the fretboard.</small>
+</section>
+<section>
+<h2>One note changes</h2>
+<p>Follow the third on the G string from A to A♭. Both chords use the refined renderer selected above. The images replay the app’s strum timing with the third held at 180 ms.</p>
+<div class="pair edit">
+<figure><figcaption>F major</figcaption><div><img id="F" alt="F major with A on the G string"></div></figure>
+<figure><figcaption>F minor</figcaption><div><img id="Fm" alt="F minor with A flat on the G string"></div></figure>
+</div>
+<small>Chrome on desktop rendered both versions. Phone hardware and live playback speed still need testing.</small>
+</section>
+</main>
+<script>
+/*SCENE*/
+const photos=/*FRAMES*/;
+const get=id=>document.getElementById(id);
+const value=group=>document.querySelector('input[name='+group+']:checked').value;
+/*SAMPLE*/
+function show(){
+  const board=value('board'),theme=value('theme'),mode=value('mode');
+  document.body.classList.toggle('night',theme==='dark');
+  get('still').src=photos[theme];
+  if(!started){
+    lit=theme==='dark'?2:-1;
+    buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===lit)));
+    get('message').textContent=theme==='dark'?'Saved night study · E sounding':'Saved daylight study · at rest';
+  }
+  get('frames').classList.toggle('full',board==='neck');
+  for(const v of ['old','new'])get(v).src=photos[[v,board,theme,mode,value('time')].join('-')];
+  for(const chord of ['F','Fm'])get(chord).src=photos[[theme,mode==='phone'?'fast':'pc',chord].join('-')+'.png'];
+}
+get('start').onclick=()=>{lit=value('theme')==='dark'?2:-1;render()};
+document.querySelectorAll('input').forEach(el=>el.addEventListener('change',show));
+show();
+</script></html>

@@ -1,0 +1,25 @@
+"""content.json is exactly what the old in-browser loader composed (inline -> pass135 -> lib3 -> slide rule ->
+lenses -> first-steps -> content136 -> checks). Usage: content_compose.py <reference dump.json> <composed.json>
+Since content text v1 the app ships two files; compare the whole: compose.py --ship <layers> /tmp/c.json --whole <composed.json>
+The reference is window.__PlDump from build 1795988266-ec75 with `window.__PlDump=JSON.stringify(Pl)` added after
+`var Pl=await Fl();` (see CHANGELOG, 29 Nov 2026 · one source tree). Key order, list order and values must match."""
+import json, sys
+a = json.load(open(sys.argv[1], encoding='utf-8')); b = json.load(open(sys.argv[2], encoding='utf-8'))
+out = []
+def diff(x, y, path):
+    if isinstance(x, (int, float)) and isinstance(y, (int, float)) and not isinstance(x, bool):
+        if x != y: out.append((path, x, y))
+        return
+    if type(x) != type(y): out.append((path, 'type', type(x).__name__, type(y).__name__)); return
+    if isinstance(x, dict):
+        if list(x) != list(y): out.append((path, 'key order or keys', list(x)[:8], list(y)[:8]))
+        for k in x:
+            if k in y: diff(x[k], y[k], path + '.' + k)
+    elif isinstance(x, list):
+        if len(x) != len(y): out.append((path, 'len', len(x), len(y)))
+        for i, (u, v) in enumerate(zip(x, y)): diff(u, v, f'{path}[{i}]')
+    elif x != y: out.append((path, repr(x)[:90], repr(y)[:90]))
+diff(a, b, '$')
+for d in out[:30]: print(' ', d)
+print('CONTENT', 'PASS' if not out else f'FAIL ({len(out)} differences)')
+sys.exit(1 if out else 0)

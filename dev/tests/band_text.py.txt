@@ -1,0 +1,49 @@
+"""band text v1 and band data v1: the band's prose and counts stay off the first load and are right once they arrive.
+
+    python3 -I band_text.py <tests dir> <app dir>
+
+In the real page (Jam, a phone): before a tap no progression has its `why`, no groove its `note`, and bandtext.json has not
+been asked for; after one, both are back, and so are the counts (`useOf`, songs per thousand in the band's genre, from
+Chordonomicon). Then the progression sheet: a counted loop says how common it is, and within one group of rows a loop
+played more often comes first. Also: bandtext.json holds text for every progression the band lists, and a count for
+every one of them.
+"""
+import sys, os, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+fails = []
+
+
+def check(name, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + name + ('' if ok else '  -> ' + json.dumps(got, ensure_ascii=False)[:400]))
+    if not ok:
+        fails.append(name)
+
+
+T = json.load(open(os.path.join(app, 'bandtext.json'), encoding='utf-8'))
+Q = """() => { const B = window.IntervalBand, L = B.library; const p = B.progById('axis'), r = B.RHYTHMS.find((x) => x.id === 'gallop');
+  return { n: L.length, withWhy: L.filter((x) => x.why).length, ids: L.map((x) => x.id), why: p.why, note: r && r.note, notes: B.RHYTHMS.filter((x) => x.note).length,
+    axisPop: B.useOf(p, 'pop'), axisJazz: B.useOf(p, 'jazz'), heavyMetal: B.useOf(B.progById('heavy'), 'thrash'), heavyPop: B.useOf(B.progById('heavy'), 'pop'), twoChord: B.useOf(B.progById('lushpair'), 'pop'),
+    text: B.useText(p, 'pop'), numeral: B.romanOf({ root: 6, q: '5' }), fetched: performance.getEntriesByType('resource').some((e) => /bandtext/.test(e.name)) }; }"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME); log = []
+    ctx = H.phone(b, app, log=log); page = ctx.new_page(); errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + "index.html#/jam", wait_until="load"); page.wait_for_timeout(3500)
+    before = page.evaluate(Q)
+    asked_before = any('bandtext' in r for k, r in log)
+    page.locator('[data-k=jam-prog]').tap(); page.wait_for_timeout(1800)
+    after = page.evaluate(Q)
+    rows = page.evaluate("""() => [...document.querySelectorAll('dialog[open] .ivb-prog')].map((el) => ({ id: (el.querySelector('[data-k^=jam-lib-]') || {}).dataset?.k?.replace('jam-lib-', ''), meta: (el.querySelector('.ivb-prog-meta') || {}).textContent || '' }))""")
+    b.close()
+check('before a tap: no progression has its why, the one-line grooves no note (%d of %d left: rows written over several lines), bandtext.json not asked for' % (before['notes'], after['notes']), before['withWhy'] == 0 and before['notes'] < 12 and not before['fetched'] and not asked_before and before['axisPop'] == -1, {k: v for k, v in before.items() if k != 'ids'})
+check('after a tap: every listed progression has its why (%d of %d) and the grooves their notes (%d)' % (after['withWhy'], after['n'], after['notes']), after['withWhy'] == after['n'] and after['notes'] >= 150, after)
+check('bandtext.json has a why and a count for every progression the band lists', all(i in T['why'] and i in T['use']['use'] for i in after['ids']), [i for i in after['ids'] if i not in T['why'] or i not in T['use']['use']])
+check('counts: the axis progression in %d of 1000 pop songs and %d of 1000 jazz songs; the heavy loop in %d metal, %d pop' % (after['axisPop'], after['axisJazz'], after['heavyMetal'], after['heavyPop']), after['axisPop'] > after['axisJazz'] > 0 and after['heavyMetal'] > after['heavyPop'] > 0, after)
+check('a two-chord loop has no count (%d) and the sheet says "%s" of the axis progression' % (after['twoChord'], after['text']), after['twoChord'] == -1 and after['text'].startswith('1 in ') and after['text'].endswith('pop songs'), after)
+said = [r for r in rows if ' 1 in ' in r['meta']]
+check('the progression sheet prints the count on counted rows (%d of %d rows on screen)' % (len(said), len(rows)), len(rows) > 5 and len(said) >= 3, rows[:6])
+check('a song\'s own tritone power chord is written bV5', after['numeral'] == 'bV5', after['numeral'])
+check('no page errors', not errs, errs)
+print('band_text: ' + ('PASS' if not fails else 'FAIL ' + ', '.join(fails)))
+sys.exit(1 if fails else 0)

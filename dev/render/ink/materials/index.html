@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · Porcelain on paper</title>
+<style>
+@font-face{font-family:Body;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+@font-face{font-family:Book;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+*{box-sizing:border-box}
+body{--bg:#181715;--ink:#f8f3e8;--quiet:#c9c1b4;--rule:#4c463e;--accent:#ffaf7c;margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Body,system-ui,sans-serif}
+body.light{--bg:#f7f4ed;--ink:#231f19;--quiet:#645849;--rule:#c8bfb2;--accent:#973c12}
+main{max-width:1440px;width:93%;margin:auto;padding:28px 0 54px}
+nav,.controls,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 22px}
+nav{border-bottom:1px solid var(--rule);padding-bottom:18px}
+b{font-weight:650}
+nav b{font-size:21px;letter-spacing:-.04em}
+a{color:inherit;text-underline-offset:.24em}
+p{color:var(--quiet);margin:.4em 0 1em;max-width:72ch}
+h1,h2{font:500 clamp(44px,5.4vw,79px)/1 Book,Georgia,serif;letter-spacing:-.04em;margin:.6em 0 .16em}
+h2{font-size:clamp(32px,3vw,49px);margin:0}
+section{margin-top:42px;border-top:1px solid var(--rule);padding-top:28px}
+.controls{margin:22px 0 14px;justify-content:flex-start}
+.group{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+button{color:inherit;cursor:pointer;font:inherit;font-size:16px;padding:8px 15px;min-height:43px;border:none;background:none}
+button:hover{box-shadow:inset 0 -3px var(--accent)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+#status{font-weight:600;color:var(--accent)}
+#frame{overflow:auto;overscroll-behavior:contain;height:clamp(370px,54vh,635px);background:#141312;scrollbar-color:#938679 #332f2a}
+img,video{display:block}
+#frame.fit{height:auto}
+.fit img,video{width:100%;height:auto}
+caption,figcaption,.small{font-size:15px;color:var(--quiet)}
+.bar.small{margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 8px;margin:18px 0 0}
+figure{width:min(100%,300px);margin:0 auto}
+figure img{width:100%;height:auto}
+figcaption{margin-top:7px}
+figcaption b{color:var(--ink)}
+details{border-top:1px solid var(--rule);padding-top:20px;margin-top:35px}
+summary{cursor:pointer}
+aside{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:18px}
+aside img{max-width:100%}
+aside p{max-width:44ch}
+@media(max-width:640px){main{padding-top:16px}button{padding:8px 12px}#frame{height:410px}.controls{gap:8px}section{margin-top:28px}}
+</style>
+<main>
+<nav><b>interval &nbsp; / &nbsp; Fretboard</b><a href="README.md">Measurements &amp; references</a></nav>
+<h1>Porcelain on paper</h1>
+<p>Look at the light on the red C at fret five. Follow its reflection from the rounded edge to the softer surface around the letter. The same lamp catches the grain in the printed lines.</p>
+<div class="controls">
+  <div class="group" role="group" aria-label="Room" data-key="room"><button value="dark">Night</button><button value="light">Day</button></div>
+  <div class="group" role="group" aria-label="Materials" data-key="version"><button value="current">Current</button><button value="baseline">Earlier</button></div>
+  <div class="group" role="group" aria-label="Frame size" data-key="scale"><button value="native">1 : 1</button><button value="fit">Fit</button></div>
+  <span id="status" role="status"></span>
+</div>
+<div id="frame" tabindex="0" role="region" aria-label="Scrollable full board"><img width="3440" height="1440" id="sheet" alt=""></div>
+<div class="bar small"><span>3440 × 1440 · High desktop · 256 samples per pixel at rest</span><a id="full">Open the full PNG</a></div>
+<section>
+<div class="bar">
+  <h2>Letter and glaze</h2>
+  <div class="group" role="group" aria-label="Marker state" data-key="pose"><button value="held">Pressed</button><button value="rest">At rest</button></div>
+</div>
+<p id="subtitle"></p>
+<div class="grid" id="studies"></div>
+</section>
+<section>
+<h2>F major to F minor</h2>
+<p>Current materials in the night room. First, five notes ring through the change. Then all six strings play again. Turn the sound on to hear the difference.</p>
+<video controls playsinline preload="metadata" poster="current/major.png" src="playback.mp4" aria-label="Guitar playback with the matching fretboard. Five notes held, followed by two separate strums."></video>
+<div class="bar small"><span>App playback · Stereo guitar · 3440 × 1440</span><span><a href="current/major.png">F major PNG</a> &nbsp; <a href="current/minor.png">F minor PNG</a></span><a href="playback.mp4">Open the recording</a></div>
+</section>
+<details>
+<summary>An earlier experiment with too much glare</summary>
+<aside><img src="rejected-red.png" alt="Rejected night test with glare reaching the inlaid C"><p>The first profile put too much of the window reflection on the face. With the same camera and lamp, a shallower centre and a tighter turn at the edge kept the strongest reflection clear of the letter.</p></aside>
+</details>
+</main>
+<script>
+const state={room:'dark',version:'current',pose:'held',scale:'native'};
+const $=id=>document.getElementById(id);
+const samples=[['red','Red C','3rd string · fret 5'],['jade','Jade G','4th string · fret 8'],['cobalt','Cobalt F','3rd string · fret 10'],['note','E','Note'],['degrees','3','Degree'],['both','E and 3','Both labels']];
+for(const [,name,legend] of samples){
+  const card=document.createElement('figure');
+  card.innerHTML='<img width="300" height="180" alt=""><figcaption><b>'+name+'</b> &nbsp; '+legend+'</figcaption>';
+  $('studies').append(card);
+}
+const buttons=document.querySelectorAll('button');
+function show(recentre){
+  const {room,version,pose,scale}=state,day=room==='light';
+  const prefix=version+'/'+room+'-',label=(version==='current'?'Current':'Earlier control')+' · '+(day?'Day':'Night');
+  for(const b of buttons)b.setAttribute('aria-pressed',b.value===state[b.parentNode.dataset.key]);
+  document.body.classList.toggle('light',day);
+  $('status').textContent=label;
+  $('subtitle').textContent=label+' · '+(pose==='held'?'Pressed at matched power':'At rest')+' · Close-ups from the app at the same scale.';
+  $('frame').classList.toggle('fit',scale==='fit');
+  if($('sheet').getAttribute('src')!==prefix+'roles.png'){
+    $('sheet').src=$('full').href=prefix+'roles.png';
+    $('sheet').alt=label+' · All roles on the G chord across the neck';
+  }
+  if(recentre&&scale==='native'){
+    $('frame').scrollLeft=1232-$('frame').clientWidth/2;
+    $('frame').scrollTop=686-$('frame').clientHeight/2;
+  }
+  document.querySelectorAll('figure img').forEach((img,i)=>{
+    img.src=prefix+samples[i][0]+'-'+pose+'.png';
+    img.alt=label+' · '+samples[i][1]+(pose==='rest'?' at rest':' pressed');
+  });
+}
+for(const b of buttons)b.onclick=()=>{
+  const key=b.parentNode.dataset.key;
+  state[key]=b.value;
+  show(key==='scale');
+};
+show(true);
+</script>
+</html>

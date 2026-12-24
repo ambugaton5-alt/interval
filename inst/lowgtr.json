@@ -1,0 +1,245 @@
+{
+  "format": "interval-band-inst",
+  "version": 1,
+  "name": "lowgtr",
+  "sr": 32000,
+  "mark": 4096,
+  "channels": 1,
+  "layers": 1,
+  "gainDb": 6,
+  "rel": [
+    0.11,
+    0.06
+  ],
+  "license": "CC0-1.0",
+  "attribution": "F# string of an 8-string electric guitar by cabled_mess, Freesound, CC0. HQ previews, trimmed, pitch and level calibrated. Second layer uses modelled damping.",
+  "source": "https://freesound.org/people/cabled_mess/packs/29585/",
+  "parts": [
+    {
+      "file": "lowgtr-0.mp3",
+      "frames": 669952
+    }
+  ],
+  "zones": [
+    {
+      "lo": 30,
+      "hi": 30,
+      "root": 30,
+      "v": 0.8,
+      "part": 0,
+      "start": 8192,
+      "len": 47360,
+      "tune": -20.5,
+      "pm": 0
+    },
+    {
+      "lo": 30,
+      "hi": 30,
+      "root": 30,
+      "v": 0.8,
+      "part": 0,
+      "start": 57600,
+      "len": 14720,
+      "tune": -20.5,
+      "pm": 1
+    },
+    {
+      "lo": 31,
+      "hi": 31,
+      "root": 31,
+      "v": 0.8,
+      "part": 0,
+      "start": 74368,
+      "len": 47360,
+      "tune": -19.1,
+      "pm": 0
+    },
+    {
+      "lo": 31,
+      "hi": 31,
+      "root": 31,
+      "v": 0.8,
+      "part": 0,
+      "start": 123776,
+      "len": 14720,
+      "tune": -19.1,
+      "pm": 1
+    },
+    {
+      "lo": 32,
+      "hi": 32,
+      "root": 32,
+      "v": 0.8,
+      "part": 0,
+      "start": 140544,
+      "len": 47360,
+      "tune": -8.01,
+      "pm": 0
+    },
+    {
+      "lo": 32,
+      "hi": 32,
+      "root": 32,
+      "v": 0.8,
+      "part": 0,
+      "start": 189952,
+      "len": 14720,
+      "tune": -8.01,
+      "pm": 1
+    },
+    {
+      "lo": 33,
+      "hi": 33,
+      "root": 33,
+      "v": 0.8,
+      "part": 0,
+      "start": 206720,
+      "len": 47360,
+      "tune": -5.85,
+      "pm": 0
+    },
+    {
+      "lo": 33,
+      "hi": 33,
+      "root": 33,
+      "v": 0.8,
+      "part": 0,
+      "start": 256128,
+      "len": 14720,
+      "tune": -5.85,
+      "pm": 1
+    },
+    {
+      "lo": 34,
+      "hi": 34,
+      "root": 34,
+      "v": 0.8,
+      "part": 0,
+      "start": 272896,
+      "len": 47360,
+      "tune": -5.54,
+      "pm": 0
+    },
+    {
+      "lo": 34,
+      "hi": 34,
+      "root": 34,
+      "v": 0.8,
+      "part": 0,
+      "start": 322304,
+      "len": 14720,
+      "tune": -5.54,
+      "pm": 1
+    },
+    {
+      "lo": 35,
+      "hi": 35,
+      "root": 35,
+      "v": 0.8,
+      "part": 0,
+      "start": 339072,
+      "len": 47360,
+      "tune": -4.45,
+      "pm": 0
+    },
+    {
+      "lo": 35,
+      "hi": 35,
+      "root": 35,
+      "v": 0.8,
+      "part": 0,
+      "start": 388480,
+      "len": 14720,
+      "tune": -4.45,
+      "pm": 1
+    },
+    {
+      "lo": 36,
+      "hi": 36,
+      "root": 36,
+      "v": 0.8,
+      "part": 0,
+      "start": 405248,
+      "len": 47360,
+      "tune": 3.42,
+      "pm": 0
+    },
+    {
+      "lo": 36,
+      "hi": 36,
+      "root": 36,
+      "v": 0.8,
+      "part": 0,
+      "start": 454656,
+      "len": 14720,
+      "tune": 3.42,
+      "pm": 1
+    },
+    {
+      "lo": 37,
+      "hi": 37,
+      "root": 37,
+      "v": 0.8,
+      "part": 0,
+      "start": 471424,
+      "len": 47360,
+      "tune": 4.1,
+      "pm": 0
+    },
+    {
+      "lo": 37,
+      "hi": 37,
+      "root": 37,
+      "v": 0.8,
+      "part": 0,
+      "start": 520832,
+      "len": 14720,
+      "tune": 4.1,
+      "pm": 1
+    },
+    {
+      "lo": 38,
+      "hi": 38,
+      "root": 38,
+      "v": 0.8,
+      "part": 0,
+      "start": 537600,
+      "len": 47360,
+      "tune": 6.29,
+      "pm": 0
+    },
+    {
+      "lo": 38,
+      "hi": 38,
+      "root": 38,
+      "v": 0.8,
+      "part": 0,
+      "start": 587008,
+      "len": 14720,
+      "tune": 6.29,
+      "pm": 1
+    },
+    {
+      "lo": 39,
+      "hi": 39,
+      "root": 39,
+      "v": 0.8,
+      "part": 0,
+      "start": 603776,
+      "len": 47360,
+      "tune": 6.45,
+      "pm": 0
+    },
+    {
+      "lo": 39,
+      "hi": 39,
+      "root": 39,
+      "v": 0.8,
+      "part": 0,
+      "start": 653184,
+      "len": 14720,
+      "tune": 6.45,
+      "pm": 1
+    }
+  ]
+}

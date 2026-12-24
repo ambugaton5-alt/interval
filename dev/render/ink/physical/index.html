@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · A above a silent E</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#181917;--ink:#f1efe6;--sub:#b4b6ad;--rule:#42443f;--accent:#c5df9a}
+:root.day{color-scheme:light;--bg:#f3efe6;--ink:#272922;--sub:#56594e;--rule:#c7c5bd;--accent:#355a37}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Segoe UI',system-ui,sans-serif}
+main{width:min(100% - 36px,988px);margin:auto;padding:24px 0 70px}
+header,nav,.options,figcaption{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,nav,figcaption{justify-content:space-between}
+header{color:var(--sub);letter-spacing:.12em;font:13px ui-monospace,Consolas,monospace;text-transform:uppercase;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+header b{color:var(--ink);letter-spacing:.22em}
+h1,h2{font:normal clamp(32px,4.5vw,54px)/1.05 Georgia,serif;letter-spacing:-.03em;margin:24px 0 8px}
+h2{font-size:30px;margin:0 0 12px}
+p{color:var(--sub);margin:0 0 16px;max-width:72ch}
+nav{margin:14px 0 16px;gap:14px}
+button{color:var(--ink);font:inherit;font-size:14px;font-weight:500;border:1px solid var(--rule);padding:7px 13px;border-radius:5px;background:transparent;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:820px;margin:auto}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--sub);margin-bottom:6px}
+figcaption strong{font-weight:600;color:var(--accent)}
+.crop{position:relative;overflow:hidden;aspect-ratio:162 / 192}
+.crop img{display:block;width:700%;max-width:none;position:absolute;left:0;top:0}
+#after{top:-100%}
+#stages{justify-content:center;margin:18px auto 10px}
+#cue,#info{text-align:center;margin-inline:auto;font-size:15px;min-height:1.5em}
+section{margin-top:32px;padding-top:24px;border-top:1px solid var(--rule)}
+#board{width:100%;height:auto;display:block}
+a{color:var(--accent);text-underline-offset:.2em}
+.play{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:28px}
+video{width:100%;aspect-ratio:640/416;display:block;background:#111}
+footer{margin-top:20px;display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+@media(max-width:700px){.play{display:block}.grid{gap:6px}figcaption{font-size:13px}.options{gap:5px}button{padding:8px 10px}main{width:calc(100% - 24px)}header{font-size:11px}#cue{min-height:3em}}
+@media(min-width:701px) and (max-height:820px){
+ main{padding-top:14px}header{padding-bottom:10px}h1{font-size:38px;margin:14px 0 6px}
+ .grid{max-width:min(100%,640px)}nav{margin:12px 0}#stages{margin:12px auto 8px}
+}
+</style>
+<main>
+<header><b>Interval</b><span>Fretboard &nbsp; / &nbsp; Desktop High</span></header>
+<h1>A above a silent E</h1>
+<p>Look at the shadow beneath A, the paper between the notes and the upper curve of E.</p>
+<nav aria-label="Lighting conditions">
+<div class="options" id="room" role="group" aria-label="Room">
+<button value="dark">Night</button><button value="light">Day</button>
+</div>
+<div class="options" id="view" role="group" aria-label="Comparison">
+<button value="photo">Full image</button><button value="gain">Light only ×5</button>
+</div>
+<div class="options" id="mode" role="group" aria-label="Renderer">
+<button value="path-traced">Path traced</button><button value="precomputed">During startup</button>
+</div>
+</nav>
+<p id="info" hidden>Positive RGB changes amplified five times against each unlit pose. Black means no increase.</p>
+<div class="grid">
+<figure><figcaption>Before</figcaption><div class="crop"><img id="before" alt="Previous lighting on A and E"></div></figure>
+<figure><figcaption><strong>Revised</strong></figcaption><div class="crop"><img id="after" alt="Revised lighting on A and E"></div></figure>
+</div>
+<div class="options" id="stages" role="group" aria-label="Note state">
+<button>Rest</button><button>Attack</button><button>Held</button><button>Fade</button><button>Released</button>
+<button>Lifted</button><button>Chord</button>
+</div>
+<p id="cue" aria-live="polite"></p>
+<section class="play">
+<div><h2>In motion</h2><p>A rings alone, then F, G and A follow. E stays silent through the last decay.</p>
+<p>Recorded from the running night board with its own audio. The frames above isolate each state at fixed positions.</p></div>
+<video controls playsinline preload="metadata" aria-label="Night passage on the two highest strings, played A F G A" src="passage.webm"></video>
+</section>
+<section>
+<h2>Across all six strings</h2>
+<p>The revised path-traced board with A, D, G, C, F and A sounding together. Open the image to see the print at full resolution.</p>
+<a id="open"><img id="board" width="2350" height="684" alt="Six illuminated markers on the complete Map fretboard"></a>
+</section>
+<footer><a href="after.json">Revised measurements</a><a href="before.json">Earlier measurements</a><a href="passage.webm">Recording</a><a href="https://www.cs.columbia.edu/CAVE/projects/separation/separation_gallery.php">Columbia CAVE photo reference</a></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+const state={room:'dark',view:'photo',mode:'path-traced',stages:1};
+const cues=[
+  'Both notes are at rest under the room light.',
+  'A reaches full power. The light on E comes from A alone.',
+  'A holds at 52% power. The reflection follows the same note.',
+  'At 16% power the strongest colour sits close to A.',
+  'Both notes have returned to rest. Compare the shadow with the first frame.',
+  'A rises at full power. Compare the gap beneath its edge with Attack.',
+  'Six notes sound together. The nearest second source is F, one fret to the right of E.'
+];
+function render(){
+  document.documentElement.classList.toggle('day',state.room==='light');
+  const gain=state.view==='gain';
+  get('info').hidden=!gain;
+  for(const id of ['before','after']){
+    const image=get(id),src=state.room+'-'+state.mode+(gain?'-gain':'')+'.png';
+    if(image.getAttribute('src')!==src)image.src=src;
+    image.style.left=(-100*state.stages)+'%';
+  }
+  get('cue').textContent=gain&&[0,4].includes(state.stages)?'Both notes are silent. No light is added.':cues[state.stages];
+  const board=state.room+'-chord.png';
+  if(get('board').getAttribute('src')!==board)get('open').href=get('board').src=board;
+  for(const [id,value] of Object.entries(state))
+    Array.from(get(id).children).forEach((button,i)=>button.setAttribute('aria-pressed',String(value===(button.value||i))));
+}
+for(const id of Object.keys(state))Array.from(get(id).children).forEach((button,i)=>{
+  button.onclick=()=>{state[id]=button.value||i;render()};
+});
+render();
+</script>
+</html>

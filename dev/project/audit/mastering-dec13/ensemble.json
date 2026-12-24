@@ -1,0 +1,920 @@
+{
+  "head": "bc21e71080cc9377e64055f2537d4c4176171e8c",
+  "diff": "af7db66593543bd9c16434f1b9f94e595d0a4a9c72a3d600d7ed7bb5b5a0f481",
+  "inputs": {
+    "index.html": "d7dbf05137b37334a0d9fc10df9b3d582cb9ff5c4803f2562a6bc73555bf67d9",
+    "studio-export.js": "859a687474bf49852f603b4f5975a78b1ac7695e69eec2c181c09efe0f4c5a27",
+    "studio-room.js": "7406b0beea5797d396fa1ab01938ed4d88004a7cc9cc5ed41e8cb05477c3cd3b",
+    "dev/tools/ensemble_study.cjs": "91e53b555351281935e594687557d9b2944b3ebc9c73cbb8445d0db641ce5e4b",
+    "dev/tools/sound_study.cjs": "ecbd6b14bd71e8fa515fc1e3afeae4f84b067963fcdddc18eab79066237f94ee",
+    "dev/tools/master_controls.cjs": "322791a5331445264002c332bc53b1937b7a52fcdf243c2611c730d9183aee06",
+    "dev/tools/sound_trace.cjs": "742969c1722373322cce290fa3bbbb4f39f1021d7018f88b76044d08ee2c04a0",
+    "dev/tools/sound_audit.mjs": "4edcc437257c4d692bf2e682851c0f061e7e26c49f9c9b4e039e1e9c844b6650",
+    "dev/performance/plan.mjs": "0b6df06a2046901ccd84b6ffec6b1194d1858a34da13faaae677a68d1e4ae362",
+    "dev/performance/studies.mjs": "905f95c5c6fd87edb921cbc185a47cbd277b2c16c71f99808ee1ab87ee071f1c"
+  },
+  "sourceHash": "e241a596489abd1eec4b5820fc300a7c16caf5d0ab0d2108b8435f66d0266b9e",
+  "engine": "4f9677e16f1e29e4f94afa3c4488f6d6c61b3c98f27dc42359c6c249a355c93d",
+  "shipped": "0dbd5f4b10fe201d1b2b1a1d9a2913133d1603f81f60fc9f9a3f8351a68f0e2b",
+  "sr": 48000,
+  "seam": 1819203,
+  "stop": 1970816,
+  "end": 2162816,
+  "seed": 21,
+  "tempo": 76,
+  "parts": {
+    "lead": {
+      "hash": "0223632accec62c2bac5d6d9148c0f5980d3f1e64dd25a3808d88ae26c5064a8",
+      "firstLoop": 309
+    },
+    "backing": {
+      "hash": "38f09707190e517600ee6d11b2e0157349e3c8e4fe31f10057ea540390d3d3fc",
+      "firstLoop": 950
+    },
+    "double": {
+      "hash": "5dc098aa02b8c57e701ab6a2746b6cc9bc509cc333ecf4407c535e6cd6f4d839",
+      "firstLoop": 212
+    }
+  },
+  "rows": {
+    "solo-current": {
+      "pan": 0,
+      "hash": "9647f094af66a2ea40d567179135fb6991a4dab5788e8a669030bad3d2c80871",
+      "accompaniment": "acf07c2b5798ba476f04421dba5b665562fdd50a5a7182ea2e83d8fe66906074",
+      "dry": {
+        "hash": "ccfc191fa5d253f30f649bfd532de44817a66b69dc4bf047976e7cb3ef4f72b7",
+        "leftDBFS": -13.869977066453956,
+        "rightDBFS": -16.36875179944497,
+        "balanceDB": 2.498774732991013,
+        "monoDeltaDB": -0.08773924313255396,
+        "peakDBFS": 6.30886276673265
+      },
+      "bus": {
+        "hash": "780de9661b165932bfc20334d3d1ed7087b38e4aac1baa173504fdd8225f340b",
+        "leftDBFS": -37.988249217505796,
+        "rightDBFS": -42.545574223888025,
+        "balanceDB": 4.557325006382228,
+        "monoDeltaDB": -0.4629285994413019,
+        "peakDBFS": -18.47617012005316
+      },
+      "mix": {
+        "hash": "4a1969defea83ae05abf2c5030a7b6c3490d67900e78bc536b618465190c777e",
+        "leftDBFS": -33.904471779796424,
+        "rightDBFS": -38.45865545788175,
+        "balanceDB": 4.554183678085324,
+        "monoDeltaDB": -0.4597943323759565,
+        "peakDBFS": -14.404992222830579
+      },
+      "wrap": {
+        "hash": "f401c43d4b402c1006c634f65b80fc7aa0400cb30d3f013e7d8e5397972db15a",
+        "leftDBFS": -15.037220754067313,
+        "rightDBFS": -17.535995489607142,
+        "balanceDB": 2.4987747355398287,
+        "monoDeltaDB": -0.08773924330640598,
+        "peakDBFS": -5.5247262827594845
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": false,
+          "owner": "gtr",
+          "ownerFrame": 549566
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          -0.28
+        ],
+        [
+          56,
+          1364342,
+          -0.28
+        ],
+        [
+          53,
+          1440306,
+          -0.28
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "71cd9a6db1017907406a97a4d6c410987ba18bcfbc06fdb24c37ba10829c9433",
+      "pans": {
+        "gtr -0.28": 164
+      }
+    },
+    "band-current": {
+      "pan": 0,
+      "hash": "9622e98e21aedcb9208e2a61d182620c02bb4f574c0473e77362b3a27f66897c",
+      "accompaniment": "1423851754bc2f4f0acf0b84d601e4458d8740ddc879eab19cab32a5d8ec9626",
+      "dry": {
+        "hash": "b5e67b92cffe26aba533ab05f0c13ec51d0ee610e70210c2ac5aefdc97cc69fb",
+        "leftDBFS": -13.869977066533028,
+        "rightDBFS": -16.368751799200943,
+        "balanceDB": 2.498774732667916,
+        "monoDeltaDB": -0.08773924311026865,
+        "peakDBFS": 6.30886276673265
+      },
+      "bus": {
+        "hash": "4f714e2432a1305e9c8e774039094257f3f7daf7af294e9db0f6fbd8ac4c66be",
+        "leftDBFS": -37.98824921690557,
+        "rightDBFS": -42.545574224741344,
+        "balanceDB": 4.557325007835772,
+        "monoDeltaDB": -0.4629285996680857,
+        "peakDBFS": -18.47617012005316
+      },
+      "mix": {
+        "hash": "f398b2ee9c0dd15a447f44be98897e86131d1c998255acb65b158f9356b4ab63",
+        "leftDBFS": -19.005618612977305,
+        "rightDBFS": -18.710265143944273,
+        "balanceDB": -0.2953534690330322,
+        "monoDeltaDB": -0.3691394700612552,
+        "peakDBFS": -1.29999949192874
+      },
+      "wrap": {
+        "hash": "46422c2eca7430930303148dc03aacc77ff70653076ee8a2d8a4cc4554f59ff1",
+        "leftDBFS": -15.037220756941919,
+        "rightDBFS": -17.535995492125277,
+        "balanceDB": 2.49877473518336,
+        "monoDeltaDB": -0.08773924328195584,
+        "peakDBFS": -5.5247262827594845
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          -0.28
+        ],
+        [
+          56,
+          1364342,
+          -0.28
+        ],
+        [
+          53,
+          1440306,
+          -0.28
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "6122d27bfa1b76edc5e1c751782387968d334ad71f4601d993c953dac9fe6747",
+      "pans": {
+        "gtr -0.28": 164
+      }
+    },
+    "band-centred": {
+      "pan": 0,
+      "hash": "64ef2a6f19690d814767d83277456bd9d5cf019d5f3ba5b8411ded0e9a5c39dc",
+      "accompaniment": "1423851754bc2f4f0acf0b84d601e4458d8740ddc879eab19cab32a5d8ec9626",
+      "dry": {
+        "hash": "64334d5bf53c414fcf3de8582ee7917ac11845d53b6fb4a45f89c92a7b247d5c",
+        "leftDBFS": -14.942076762432395,
+        "rightDBFS": -14.942076762432395,
+        "balanceDB": 0,
+        "monoDeltaDB": 0,
+        "peakDBFS": 5.236762923143427
+      },
+      "bus": {
+        "hash": "6d7660276f83f0be2097acad84ee1f2cb115de9fc320f34dad3b3146f9aa4a16",
+        "leftDBFS": -39.058127077235795,
+        "rightDBFS": -41.12192352326393,
+        "balanceDB": 2.0637964460281375,
+        "monoDeltaDB": -0.25619331203249995,
+        "peakDBFS": -19.547629031277378
+      },
+      "mix": {
+        "hash": "2f9e7fb022f1427fe4835690e7a9c9089aa5458646a17f370b41903251ff8d72",
+        "leftDBFS": -19.032497149556125,
+        "rightDBFS": -18.694375609043192,
+        "balanceDB": -0.3381215405129303,
+        "monoDeltaDB": -0.3650128251876388,
+        "peakDBFS": -1.3000000932331663
+      },
+      "wrap": {
+        "hash": "595a38608df217fcb7d552045aaf2aecbab5997f76946019b6b78c362688efcb",
+        "leftDBFS": -16.10932045188971,
+        "rightDBFS": -16.10932045188971,
+        "balanceDB": 0,
+        "monoDeltaDB": 0,
+        "peakDBFS": -6.596826088678921
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          0
+        ],
+        [
+          56,
+          1364342,
+          0
+        ],
+        [
+          53,
+          1440306,
+          0
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "6122d27bfa1b76edc5e1c751782387968d334ad71f4601d993c953dac9fe6747",
+      "pans": {
+        "gtr 0": 164
+      }
+    },
+    "band-noEq": {
+      "pan": 0,
+      "hash": "70dd95762172154f88003043dea2cc335df77f7b3938dfe842086479f09e20bc",
+      "accompaniment": "1423851754bc2f4f0acf0b84d601e4458d8740ddc879eab19cab32a5d8ec9626",
+      "dry": {
+        "hash": "b5e67b92cffe26aba533ab05f0c13ec51d0ee610e70210c2ac5aefdc97cc69fb",
+        "leftDBFS": -13.869977066533028,
+        "rightDBFS": -16.368751799200943,
+        "balanceDB": 2.498774732667916,
+        "monoDeltaDB": -0.08773924311026865,
+        "peakDBFS": 6.30886276673265
+      },
+      "bus": {
+        "hash": "05672ab418168c2317ee83e87c1e8dcf8c74b0a0d258a78ae50f2dad4547f380",
+        "leftDBFS": -37.781799262976875,
+        "rightDBFS": -40.27747283510762,
+        "balanceDB": 2.4956735721307504,
+        "monoDeltaDB": -0.0875346697233507,
+        "peakDBFS": -17.62381756863982
+      },
+      "mix": {
+        "hash": "dc7deaab242983ee13771194f477ad6eb1863a2e65150d9ee6f158a5094e1813",
+        "leftDBFS": -19.008426241239608,
+        "rightDBFS": -18.698016442161492,
+        "balanceDB": -0.310409799078115,
+        "monoDeltaDB": -0.36090221357970576,
+        "peakDBFS": -1.3000000932331663
+      },
+      "wrap": {
+        "hash": "46422c2eca7430930303148dc03aacc77ff70653076ee8a2d8a4cc4554f59ff1",
+        "leftDBFS": -15.037220756941919,
+        "rightDBFS": -17.535995492125277,
+        "balanceDB": 2.49877473518336,
+        "monoDeltaDB": -0.08773924328195584,
+        "peakDBFS": -5.5247262827594845
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          -0.28
+        ],
+        [
+          56,
+          1364342,
+          -0.28
+        ],
+        [
+          53,
+          1440306,
+          -0.28
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "6122d27bfa1b76edc5e1c751782387968d334ad71f4601d993c953dac9fe6747",
+      "pans": {
+        "gtr -0.28": 164
+      }
+    },
+    "band-neither": {
+      "pan": 0,
+      "hash": "5e04ff0a147217379b31362307e13b8e18e01a7ecc4763beb904317a01703eea",
+      "accompaniment": "1423851754bc2f4f0acf0b84d601e4458d8740ddc879eab19cab32a5d8ec9626",
+      "dry": {
+        "hash": "64334d5bf53c414fcf3de8582ee7917ac11845d53b6fb4a45f89c92a7b247d5c",
+        "leftDBFS": -14.942076762432395,
+        "rightDBFS": -14.942076762432395,
+        "balanceDB": 0,
+        "monoDeltaDB": 0,
+        "peakDBFS": 5.236762923143427
+      },
+      "bus": {
+        "hash": "2746e58c4cadbe4f0234bc3d67d92bdea818685aedbf5d9a6f52c2d786d18fe4",
+        "leftDBFS": -38.85153719177515,
+        "rightDBFS": -38.85361285364839,
+        "balanceDB": 0.0020756618732444033,
+        "monoDeltaDB": -0.000002814225610602886,
+        "peakDBFS": -18.696580862669926
+      },
+      "mix": {
+        "hash": "11dbc6307d5ff138b230ded0877288454ea16c692981513077222b6deae419f5",
+        "leftDBFS": -19.036103249364935,
+        "rightDBFS": -18.673818559814826,
+        "balanceDB": -0.36228468955011073,
+        "monoDeltaDB": -0.3585170116196167,
+        "peakDBFS": -1.3000000932331663
+      },
+      "wrap": {
+        "hash": "595a38608df217fcb7d552045aaf2aecbab5997f76946019b6b78c362688efcb",
+        "leftDBFS": -16.10932045188971,
+        "rightDBFS": -16.10932045188971,
+        "balanceDB": 0,
+        "monoDeltaDB": 0,
+        "peakDBFS": -6.596826088678921
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          0
+        ],
+        [
+          56,
+          1364342,
+          0
+        ],
+        [
+          53,
+          1440306,
+          0
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "6122d27bfa1b76edc5e1c751782387968d334ad71f4601d993c953dac9fe6747",
+      "pans": {
+        "gtr 0": 164
+      }
+    },
+    "band-written": {
+      "pan": -0.24,
+      "hash": "f48e6486862c3f1bc08a537897a8c5ced60a71098b96fe25ed4270323b31dfdf",
+      "accompaniment": "1423851754bc2f4f0acf0b84d601e4458d8740ddc879eab19cab32a5d8ec9626",
+      "dry": {
+        "hash": "b5e67b92cffe26aba533ab05f0c13ec51d0ee610e70210c2ac5aefdc97cc69fb",
+        "leftDBFS": -13.869977066533028,
+        "rightDBFS": -16.368751799200943,
+        "balanceDB": 2.498774732667916,
+        "monoDeltaDB": -0.08773924311026865,
+        "peakDBFS": 6.30886276673265
+      },
+      "bus": {
+        "hash": "1ca7865d1bcb902dc8d9081f1b2b69c116ced931e277067e4511865fa8c8a3ca",
+        "leftDBFS": -37.98824921690557,
+        "rightDBFS": -44.92930238004576,
+        "balanceDB": 6.9410531631401975,
+        "monoDeltaDB": -0.7548633556210793,
+        "peakDBFS": -18.47617012005316
+      },
+      "mix": {
+        "hash": "888dcc8426a20d5cc9bf4c1ac6f508cca7ee629d0347c878a02b84569a4bcbf4",
+        "leftDBFS": -19.004786300870144,
+        "rightDBFS": -18.726599477710785,
+        "balanceDB": -0.2781868231593599,
+        "monoDeltaDB": -0.37383903274416264,
+        "peakDBFS": -1.3000000932331663
+      },
+      "wrap": {
+        "hash": "46422c2eca7430930303148dc03aacc77ff70653076ee8a2d8a4cc4554f59ff1",
+        "leftDBFS": -15.037220756941919,
+        "rightDBFS": -17.535995492125277,
+        "balanceDB": 2.49877473518336,
+        "monoDeltaDB": -0.08773924328195584,
+        "peakDBFS": -5.5247262827594845
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          -0.28
+        ],
+        [
+          56,
+          1364342,
+          -0.28
+        ],
+        [
+          53,
+          1440306,
+          -0.28
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "6122d27bfa1b76edc5e1c751782387968d334ad71f4601d993c953dac9fe6747",
+      "pans": {
+        "gtr -0.28": 164
+      }
+    },
+    "double-current": {
+      "pan": 0,
+      "hash": "8a2e904c06be931a789361fb766b1913cafce953560f88069213be6b3557d3e5",
+      "accompaniment": "fe9ae2cf2fd35339f6522b44f3f2af646eb10645830d334f696e41da39050315",
+      "dry": {
+        "hash": "7c5b86b296eab27b1eb2760b5e4cd296b1628f739fd04a58051bf69f2959b1cf",
+        "leftDBFS": -10.183426858655785,
+        "rightDBFS": -5.320179446631435,
+        "balanceDB": -4.863247412024351,
+        "monoDeltaDB": -0.6773408774820513,
+        "peakDBFS": 15.850610058897761
+      },
+      "bus": {
+        "hash": "05935321ecf95c591dc133d880cc661a4d9b067f0947c7bbba0e26dadd4430e6",
+        "leftDBFS": -34.275217508871584,
+        "rightDBFS": -31.366198681111648,
+        "balanceDB": -2.909018827759937,
+        "monoDeltaDB": -0.7003233530535551,
+        "peakDBFS": -9.980140956662307
+      },
+      "mix": {
+        "hash": "a156834d16d1c9c0cbe370edd42ae046678d786c1b6527b930c2f944db0227b2",
+        "leftDBFS": -18.894644518559176,
+        "rightDBFS": -18.272030439581698,
+        "balanceDB": -0.6226140789774747,
+        "monoDeltaDB": -0.3975507168827949,
+        "peakDBFS": -1.29999949192874
+      },
+      "wrap": {
+        "hash": "46422c2eca7430930303148dc03aacc77ff70653076ee8a2d8a4cc4554f59ff1",
+        "leftDBFS": -15.037220756941919,
+        "rightDBFS": -17.535995492125277,
+        "balanceDB": 2.49877473518336,
+        "monoDeltaDB": -0.08773924328195584,
+        "peakDBFS": -5.5247262827594845
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          -0.72
+        ],
+        [
+          56,
+          1364342,
+          -0.72
+        ],
+        [
+          53,
+          1440306,
+          -0.28
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "592719693f73a68737da6068bc3976509dd12959337721dda53f3733779f51fc",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "c2ebee77771a477ac0c402af1369eff5eea264589aada4af49a265a36f687406",
+      "pans": {
+        "gtr -0.28": 65,
+        "gtr2 0.72": 173,
+        "gtr -0.72": 99
+      }
+    },
+    "double-centred": {
+      "pan": 0,
+      "hash": "4d911058899baddd1be998cbf430b66ed5e9fade6ad93d535fb8b9a3a057660b",
+      "accompaniment": "fe9ae2cf2fd35339f6522b44f3f2af646eb10645830d334f696e41da39050315",
+      "dry": {
+        "hash": "6cc1c11d6cbf2d83b520f04cf4100de1c7b9bacf473ca92a1f18922f201dd0d2",
+        "leftDBFS": -10.332414143223293,
+        "rightDBFS": -5.272905408908648,
+        "balanceDB": -5.059508734314644,
+        "monoDeltaDB": -0.6711442752578327,
+        "peakDBFS": 15.850610058897761
+      },
+      "bus": {
+        "hash": "a85b1c282f0d77c4e228a26ed2688f43267d03b1c874feab0cdb473b14ed54be",
+        "leftDBFS": -34.424834912476086,
+        "rightDBFS": -31.322317008854128,
+        "balanceDB": -3.102517903621954,
+        "monoDeltaDB": -0.6858509830414365,
+        "peakDBFS": -9.980140956662307
+      },
+      "mix": {
+        "hash": "6f06ae63101f1e146a291a469f4e87479a4b6c755cbc38b58ef269243b9eb9ec",
+        "leftDBFS": -18.905560999058665,
+        "rightDBFS": -18.266236688784556,
+        "balanceDB": -0.6393243102741092,
+        "monoDeltaDB": -0.3961453317271245,
+        "peakDBFS": -1.29999949192874
+      },
+      "wrap": {
+        "hash": "595a38608df217fcb7d552045aaf2aecbab5997f76946019b6b78c362688efcb",
+        "leftDBFS": -16.10932045188971,
+        "rightDBFS": -16.10932045188971,
+        "balanceDB": 0,
+        "monoDeltaDB": 0,
+        "peakDBFS": -6.596826088678921
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          -0.72
+        ],
+        [
+          56,
+          1364342,
+          -0.72
+        ],
+        [
+          53,
+          1440306,
+          0
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "592719693f73a68737da6068bc3976509dd12959337721dda53f3733779f51fc",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "c2ebee77771a477ac0c402af1369eff5eea264589aada4af49a265a36f687406",
+      "pans": {
+        "gtr 0": 65,
+        "gtr2 0.72": 173,
+        "gtr -0.72": 99
+      }
+    },
+    "double-noEq": {
+      "pan": 0,
+      "hash": "115d6716a44a9a8781e441fae4eccfd15b3914244340dd03449fa726da614f8f",
+      "accompaniment": "fe9ae2cf2fd35339f6522b44f3f2af646eb10645830d334f696e41da39050315",
+      "dry": {
+        "hash": "7c5b86b296eab27b1eb2760b5e4cd296b1628f739fd04a58051bf69f2959b1cf",
+        "leftDBFS": -10.183426858655785,
+        "rightDBFS": -5.320179446631435,
+        "balanceDB": -4.863247412024351,
+        "monoDeltaDB": -0.6773408774820513,
+        "peakDBFS": 15.850610058897761
+      },
+      "bus": {
+        "hash": "309e8ae9dbb76e305e8e58ee81fad6adadb34c29049bde2aa1a30ab794a3fc7d",
+        "leftDBFS": -34.10012101173932,
+        "rightDBFS": -29.242242655726265,
+        "balanceDB": -4.85787835601305,
+        "monoDeltaDB": -0.6760028961018966,
+        "peakDBFS": -8.077746571117308
+      },
+      "mix": {
+        "hash": "dd811066a2f28c6c916fd45239a5eb01788ef23e74032aa44ff5f53ddde8646f",
+        "leftDBFS": -18.922893144401826,
+        "rightDBFS": -18.062373657870744,
+        "balanceDB": -0.8605194865310805,
+        "monoDeltaDB": -0.4069677262101217,
+        "peakDBFS": -1.29999949192874
+      },
+      "wrap": {
+        "hash": "46422c2eca7430930303148dc03aacc77ff70653076ee8a2d8a4cc4554f59ff1",
+        "leftDBFS": -15.037220756941919,
+        "rightDBFS": -17.535995492125277,
+        "balanceDB": 2.49877473518336,
+        "monoDeltaDB": -0.08773924328195584,
+        "peakDBFS": -5.5247262827594845
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          -0.72
+        ],
+        [
+          56,
+          1364342,
+          -0.72
+        ],
+        [
+          53,
+          1440306,
+          -0.28
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "592719693f73a68737da6068bc3976509dd12959337721dda53f3733779f51fc",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "c2ebee77771a477ac0c402af1369eff5eea264589aada4af49a265a36f687406",
+      "pans": {
+        "gtr -0.28": 65,
+        "gtr2 0.72": 173,
+        "gtr -0.72": 99
+      }
+    },
+    "double-neither": {
+      "pan": 0,
+      "hash": "d480f82ce1df846e300b74736aeee419760eb75cd89780bb348b63f5fb2b1e5b",
+      "accompaniment": "fe9ae2cf2fd35339f6522b44f3f2af646eb10645830d334f696e41da39050315",
+      "dry": {
+        "hash": "6cc1c11d6cbf2d83b520f04cf4100de1c7b9bacf473ca92a1f18922f201dd0d2",
+        "leftDBFS": -10.332414143223293,
+        "rightDBFS": -5.272905408908648,
+        "balanceDB": -5.059508734314644,
+        "monoDeltaDB": -0.6711442752578327,
+        "peakDBFS": 15.850610058897761
+      },
+      "bus": {
+        "hash": "04c2da22702f932297380191defb4fae3b9edfcefde3d6bebeda9e71ab1ca0d3",
+        "leftDBFS": -34.24899860868517,
+        "rightDBFS": -29.194923917323216,
+        "balanceDB": -5.0540746913619525,
+        "monoDeltaDB": -0.6698077300037126,
+        "peakDBFS": -8.077746571117308
+      },
+      "mix": {
+        "hash": "569e89c5290bba1556fa14556e46524b750589558922b5a3465d9f986f497128",
+        "leftDBFS": -18.933774572730844,
+        "rightDBFS": -18.053796000910545,
+        "balanceDB": -0.8799785718202986,
+        "monoDeltaDB": -0.4062547521704943,
+        "peakDBFS": -1.29999949192874
+      },
+      "wrap": {
+        "hash": "595a38608df217fcb7d552045aaf2aecbab5997f76946019b6b78c362688efcb",
+        "leftDBFS": -16.10932045188971,
+        "rightDBFS": -16.10932045188971,
+        "balanceDB": 0,
+        "monoDeltaDB": 0,
+        "peakDBFS": -6.596826088678921
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          -0.72
+        ],
+        [
+          56,
+          1364342,
+          -0.72
+        ],
+        [
+          53,
+          1440306,
+          0
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "592719693f73a68737da6068bc3976509dd12959337721dda53f3733779f51fc",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "c2ebee77771a477ac0c402af1369eff5eea264589aada4af49a265a36f687406",
+      "pans": {
+        "gtr 0": 65,
+        "gtr2 0.72": 173,
+        "gtr -0.72": 99
+      }
+    },
+    "double-written": {
+      "pan": -0.24,
+      "hash": "9332705d7770afa953df08604c50f246b519e5249ad1452e13d2f2eb3727b6db",
+      "accompaniment": "fe9ae2cf2fd35339f6522b44f3f2af646eb10645830d334f696e41da39050315",
+      "dry": {
+        "hash": "7c5b86b296eab27b1eb2760b5e4cd296b1628f739fd04a58051bf69f2959b1cf",
+        "leftDBFS": -10.183426858655785,
+        "rightDBFS": -5.320179446631435,
+        "balanceDB": -4.863247412024351,
+        "monoDeltaDB": -0.6773408774820513,
+        "peakDBFS": 15.850610058897761
+      },
+      "bus": {
+        "hash": "e091e6bb519e79cd3acfbc96203085dbdae196795e2276a026f789b22165dfcd",
+        "leftDBFS": -34.275217508871584,
+        "rightDBFS": -33.749926835384684,
+        "balanceDB": -0.525290673486904,
+        "monoDeltaDB": -0.6034521470627273,
+        "peakDBFS": -12.363869175524119
+      },
+      "mix": {
+        "hash": "be6f0904e629ca91e91d60fa8b1f9442dd3510e436e6c290e7b9cd0fbae4ce0c",
+        "leftDBFS": -18.87961338937831,
+        "rightDBFS": -18.46500875175912,
+        "balanceDB": -0.4146046376191893,
+        "monoDeltaDB": -0.3837073363826635,
+        "peakDBFS": -1.3000000932331663
+      },
+      "wrap": {
+        "hash": "46422c2eca7430930303148dc03aacc77ff70653076ee8a2d8a4cc4554f59ff1",
+        "leftDBFS": -15.037220756941919,
+        "rightDBFS": -17.535995492125277,
+        "balanceDB": 2.49877473518336,
+        "monoDeltaDB": -0.08773924328195584,
+        "peakDBFS": -5.5247262827594845
+      },
+      "dryPeakAfterFade": 0,
+      "tailPeak": 0,
+      "stale": [
+        {
+          "frame": 603788,
+          "string": 1,
+          "active": true,
+          "owner": "keys",
+          "ownerFrame": 587624
+        }
+      ],
+      "turn": [
+        [
+          57,
+          1288595,
+          -0.72
+        ],
+        [
+          56,
+          1364342,
+          -0.72
+        ],
+        [
+          53,
+          1440306,
+          -0.28
+        ]
+      ],
+      "carry": {
+        "start": 1744763,
+        "damp": 1836997
+      },
+      "second": "592719693f73a68737da6068bc3976509dd12959337721dda53f3733779f51fc",
+      "takes": "bc87c60769585cc004a0b03e71b4b64fbcc2870557e9c5859e06ab6532d86170",
+      "observations": "c2ebee77771a477ac0c402af1369eff5eea264589aada4af49a265a36f687406",
+      "pans": {
+        "gtr -0.28": 65,
+        "gtr2 0.72": 173,
+        "gtr -0.72": 99
+      }
+    }
+  },
+  "chrome": "158.0.8127.109",
+  "banks": {
+    "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+    "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+    "piano": "ca7756d382e4b49c98d3cab46ec442d07e8cda729204e011718f22758679312b",
+    "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8",
+    "bass": "165904ed2dbd8e8a87ec27e9a6bf10f6b0f85bfe202a0e6049a10e214203d540"
+  },
+  "ownership": {
+    "frame": 603788,
+    "ownerFrame": 587624,
+    "off": 602782,
+    "heldOff": 616045,
+    "regular": {
+      "first": null,
+      "peak": 0,
+      "windowDBFS": null,
+      "before": "5c166fc616d96f840576d3e5da00f555de3af02f50b5f2100fa413fb1f9a1579",
+      "after": "5c166fc616d96f840576d3e5da00f555de3af02f50b5f2100fa413fb1f9a1579"
+    },
+    "extended": {
+      "first": 603860,
+      "peak": 0.03780711628496647,
+      "windowDBFS": -43.98821364121899,
+      "before": "e71359cb9ae99d30643f14000981bba3eba0a4f8e27fe49cc287212eb504bb0a",
+      "after": "bfb28f4f9728ea03c97fbe1e777dee398180093e2b2d317128a5a803a1bdeef1"
+    },
+    "allOwners": {
+      "regular": {
+        "first": null,
+        "peak": 0,
+        "windowDBFS": null,
+        "before": "5c166fc616d96f840576d3e5da00f555de3af02f50b5f2100fa413fb1f9a1579",
+        "after": "5c166fc616d96f840576d3e5da00f555de3af02f50b5f2100fa413fb1f9a1579"
+      },
+      "extended": {
+        "first": 603860,
+        "peak": 0.03780711628496647,
+        "windowDBFS": -43.98821364121899,
+        "before": "e71359cb9ae99d30643f14000981bba3eba0a4f8e27fe49cc287212eb504bb0a",
+        "after": "bfb28f4f9728ea03c97fbe1e777dee398180093e2b2d317128a5a803a1bdeef1"
+      }
+    }
+  }
+}

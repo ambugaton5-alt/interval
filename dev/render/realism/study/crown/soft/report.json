@@ -1,0 +1,207 @@
+{
+  "source": {
+    "rig": {
+      "scene": "6fc5a960c80b0a4f6aaf71996d5eb3df378146f74bbd2c23a99d677d6867f98a",
+      "plate": "502faaeef37999834c6e724c34fec4fa3ce4cdfddb5ab5d43330b3f8c78f5f97",
+      "renderer": "ff34cb327c30cc19b70a5ed4a274ed5f51bbda51898defff4fee67da1982b9d2",
+      "archive": "a69c4449cc0d6a16eeeac61a5b426f188e74a5419507f6303f26ed657e290e64",
+      "room": "dfc8505761018d644997a803f332339328af2b53e82023fb3bec37cefdf43b83",
+      "fonts": {
+        "fonts/folio-instrument-normal-2ee17598a9.woff2": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971",
+        "fonts/folio-accidentals-normal-edc803650d.woff2": "edc803650db9e92292f53c3ebb601f3c350925cc39747dc7d2e0e6f5d1e33498"
+      }
+    },
+    "adaptedPlate": "e26a51e9a597e132f6cb673fe65b80e8bdbcdce9663434ab8a196f26efd341b0",
+    "layout": "b302be328dd72569792436b1a643b50656dd3234b8c3bd8e7e4ea5ee2adbd0f6",
+    "input": "7e5cf58959d372a14b8b957dfffd91852438f9d06a468d5eee9a7d833ca6ac14",
+    "focus": "3:9",
+    "centre": [
+      660,
+      182
+    ],
+    "radius": 15,
+    "width": 1320,
+    "height": 364,
+    "ratio": 2,
+    "projection": "tiltY .296, centred on E, compensate string spacing",
+    "stock": "Procedural paper with six strings, nut and 22 measured fret rules",
+    "trace": "2d214d19cbaf3301fdf360a715bc7c5709aec26a2d314789f23ca33b55776393",
+    "room": "fda3066ca9976841b25d31c531ed08761bd48206045ec115aaa666e07602f5be",
+    "camera": "1.85 × width, same centre and tilt",
+    "finish": "soft",
+    "reflectedHalfWidth": ".382",
+    "conversion": "GGX alpha = reflectedHalfWidth / (2 × sqrt(5)) before grain and cut",
+    "day": "Window plane, half-slopes .287 and .178, one mullion, charcoal",
+    "night": "70 px disc at (.24 W, .16 H, 150 px), ivory"
+  },
+  "frames": {
+    "day-rest": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 116,
+      "elapsedMs": 1540,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 84,
+      "sha256": "8c42329aafcaf0f1e8b59438d0495444211cf42c44cc7303e5bbe3cf0a717eff",
+      "sizeSHA": "db1cb527952e58d31faf5568a860d29c7d722e4fd1387c1f48fba8a4effe64dc"
+    },
+    "day-reverse-rest": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": 1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 71,
+      "elapsedMs": 1179,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 84,
+      "sha256": "01357bf3190e9b27206b7345b17bf705ed9fa397a90ac29c332ba2e418a5faf7",
+      "sizeSHA": "3bbe9229bb976f37fe2d2b89f80cf6bd2797679de6a0a500cba9e7071a91fa58"
+    },
+    "day-lit": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 77,
+      "elapsedMs": 1277,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 84,
+      "sha256": "37d686499fab445c53d3e2a98e0462029b9ef04cfa9ef62d050aeed3844ed6f8",
+      "sizeSHA": "49fbf3e2e27cb6169890a1ab1e93ecac7f33cff0c1f82531fd963b4e6d93c369"
+    },
+    "night-rest": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": true,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": -0.09,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 82,
+      "elapsedMs": 1166,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 84,
+      "sha256": "a62427d53276ea3f4c0e031ea6fe2b4e39b16fe65a1ec5bb93bcb11e64bcc4dc",
+      "sizeSHA": "00dfa8776a65ca0ffc0a8a49d71977bc3a788e32cd2384d3f6b0ebc500b31df9"
+    },
+    "night-lit": {
+      "W": 1144,
+      "H": 315.4666666666667,
+      "dpr": 2.3076923076923075,
+      "cw": 2640,
+      "ch": 728,
+      "night": true,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": -0.09,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 65,
+      "elapsedMs": 1053,
+      "fonts": [
+        "Instrument Sans",
+        "Folio Accidentals"
+      ],
+      "visible": 84,
+      "sha256": "f7ad49e0ba1c342bfb8451c78f8a93c42c047f91c8caf5b31bda0209037846af",
+      "sizeSHA": "e36538f2780aa98651257422cf1c1c72df00b017ff0a505cd72db4da342ba6ec"
+    }
+  },
+  "chrome": "158.0.8127.109",
+  "signals": {
+    "forward": {
+      "count": 72,
+      "centroid": -8.363582805581366
+    },
+    "reverse": {
+      "count": 72,
+      "centroid": 8.643914932417502
+    },
+    "dayStrike": {
+      "changed": 3595,
+      "peak": 212,
+      "mean": 24.807222222222222
+    },
+    "nightStrike": {
+      "changed": 3600,
+      "peak": 218,
+      "mean": 45.471944444444446
+    }
+  }
+}

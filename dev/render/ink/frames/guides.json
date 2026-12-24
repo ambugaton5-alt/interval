@@ -1,0 +1,132 @@
+[
+  {
+    "kind": "reference",
+    "sha": "a807e7768aee",
+    "chrome": "158.0.8127.109",
+    "coldDrift": [
+      39501,
+      26050,
+      26050,
+      26050,
+      26050,
+      26050,
+      26050,
+      26050
+    ],
+    "octaves": {
+      "count": 13,
+      "changed": 1935,
+      "residue": 0,
+      "coverage": 1
+    },
+    "offCentre": 161,
+    "triads": {
+      "count": 184,
+      "changed": 15625,
+      "residue": 0,
+      "coverage": 1
+    },
+    "stack": {
+      "count": 12,
+      "changed": 77500,
+      "residue": 0,
+      "coverage": 1
+    },
+    "siblings": 2
+  },
+  {
+    "kind": "control",
+    "sha": "a807e7768aee",
+    "chrome": "158.0.8127.109",
+    "coldDrift": [
+      1076,
+      1076,
+      1076,
+      1076,
+      1076
+    ],
+    "octaves": {
+      "count": 13,
+      "changed": 0,
+      "residue": 0,
+      "coverage": 0
+    },
+    "offCentre": 161,
+    "triads": {
+      "count": 184,
+      "changed": 0,
+      "residue": 0,
+      "coverage": 0
+    },
+    "stack": {
+      "count": 12,
+      "changed": 0,
+      "residue": 0,
+      "coverage": 0
+    },
+    "siblings": 2
+  },
+  {
+    "kind": "fallback",
+    "sha": "36f47ba41b10",
+    "chrome": "158.0.8127.109",
+    "coldDrift": [
+      26048
+    ],
+    "octaves": {
+      "count": 13,
+      "changed": 1935,
+      "residue": 0,
+      "coverage": 1
+    },
+    "offCentre": 0,
+    "triads": {
+      "count": 23,
+      "changed": 4685,
+      "residue": 0,
+      "coverage": 1
+    },
+    "stack": {
+      "count": 36,
+      "changed": 159358,
+      "residue": 0,
+      "coverage": 1
+    },
+    "siblings": 0
+  },
+  {
+    "kind": "trial",
+    "sha": "36f47ba41b10",
+    "chrome": "158.0.8127.109",
+    "coldDrift": [
+      1076,
+      1076
+    ],
+    "octaves": {
+      "count": 13,
+      "changed": 3245,
+      "residue": 0,
+      "coverage": 1,
+      "rasterMs": 0.30000000447034836,
+      "flatCoverage": 1
+    },
+    "offCentre": 0,
+    "triads": {
+      "count": 23,
+      "changed": 5179,
+      "residue": 0,
+      "coverage": 1,
+      "rasterMs": 0.5999999940395355,
+      "flatCoverage": 1
+    },
+    "stack": {
+      "count": 36,
+      "changed": 156012,
+      "residue": 0,
+      "coverage": 0.9999,
+      "rasterMs": 0.6000000014901161,
+      "flatCoverage": 1
+    },
+    "siblings": 0
+  }
+]

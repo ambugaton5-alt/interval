@@ -1,0 +1,181 @@
+"""Terms v1 (dev/design/TERMS.md): the term database, the linker, the card, Library › Terms, Find, the legends, Settings.
+
+  - terms.json matches dev/content/terms (lint clean), and nothing loads it before the first tap
+  - a reading links the first use of each term, never in headings, links, buttons or bold, never the terms that
+    reading explains itself, at most two per paragraph
+  - a tap opens the card beside the word, inside the header and the bottom bar, without covering the word; a related
+    term swaps the card and Back returns; a tap elsewhere, Esc and scrolling the word away each close it
+  - every link a card can show resolves: readings, practice sessions, neck views, chord book symbols, Jam progressions
+    and grooves
+  - Find lists terms and opens their cards; Library › Terms lists every term, filters, and opens a card by address
+  - a neck legend's words open their terms; the tool help's terms link when "?" opens
+  - Settings › Term cards Off leaves the words plain and inert; On brings them back
+  - the card speaks the instrument in your hands (ukulele string numbers), and Hear it asks the band for notes
+
+    python3 -I terms.py <tests dir> <app dir>
+"""
+import sys, json, os, subprocess, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  ({info})" if info != "" else ""))
+    if not cond: ok = False
+
+r = subprocess.run([sys.executable, "-I", os.path.join(app, "dev", "tools", "terms.py.txt"), "check"], capture_output=True, text=True)
+check("terms.json matches its sources and lints clean", r.returncode == 0, r.stdout.strip().split("\n")[-1])
+data = json.load(open(os.path.join(app, "terms.json"), encoding="utf-8"))
+T = data["t"]
+check("about 300 terms across the topics", len(T) >= 280 and len(data["topics"]) >= 12, f"{len(T)} terms, {len(data['topics'])} topics")
+
+errs = []
+CARD = "()=>{const c=document.querySelector('.iv-term-card'); if(!c||!c.isConnected) return null; const r=c.getBoundingClientRect(); return {id:c.dataset.cardTerm, dock:c.dataset.dock, top:r.top, bottom:r.bottom, left:r.left, right:r.right, text:c.innerText}}"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    log = []
+    ctx = H.phone(b, app, log=log); page = ctx.new_page()
+    page.on("pageerror", lambda e: errs.append(("pageerror", str(e)[:300])))
+    page.on("console", lambda m: m.type == "error" and not any(x in m.text for x in ("Failed to load resource", "GL Driver", "GPU stall")) and errs.append((m.type, m.text[:300])))
+    page.goto(H.BASE + "index.html#/fretboard", wait_until="load"); page.wait_for_timeout(5000)
+    fetched = {r for k, r in log if k == "local"}
+    check("first load fetches neither terms.js nor terms.json", "terms.js" not in fetched and "terms.json" not in fetched)
+
+    # ---------------------------------------------------------------- a reading
+    page.evaluate("location.hash='#/library/E03'"); page.wait_for_timeout(3500)
+    L = page.evaluate("""()=>[...document.querySelectorAll('.iv-prose a.iv-term')].map(a=>({id:a.dataset.term, t:a.textContent,
+        bad:!!a.parentElement.closest('h1,h2,h3,button,strong,b,figure,.iv-fig,.iv-varlink'), blk:(()=>{const b=a.closest('p,li,td,dd,blockquote'); if(!b) return null; if(!b.id) b.id='blk'+Math.random().toString(36).slice(2); return b.id})()}))""")
+    ids = [x["id"] for x in L]
+    check("E03 links its terms", 10 <= len(L) <= 30, len(L))
+    check("each term linked once per reading", len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1][:5])
+    check("every link names a real term", all(i in T for i in ids))
+    check("no link inside headings, buttons, bold or figures", not any(x["bad"] for x in L))
+    own = [i for i in ids if T[i].get("g", {}).get("read") == "E03"]
+    check("the reading doesn't link the terms it explains itself", not own, own)
+    from collections import Counter
+    per = Counter(x["blk"] for x in L if x["blk"])
+    check("at most two links in a paragraph", max(per.values() or [0]) <= 2, max(per.values() or [0]))
+
+    # ---------------------------------------------------------------- the card
+    page.evaluate("document.querySelector('#iv-main').scrollTop=0"); page.wait_for_timeout(300)
+    first = page.query_selector(".iv-prose a.iv-term")
+    first.scroll_into_view_if_needed(); page.evaluate("document.querySelector('#iv-main').scrollBy(0,-120)"); page.wait_for_timeout(300)
+    wr = first.bounding_box(); fid = first.get_attribute("data-term")
+    first.click(); page.wait_for_timeout(500)
+    c = page.evaluate(CARD)
+    check("a tap opens the card for that word", c and c["id"] == fid, c and c["id"])
+    safe = page.evaluate("()=>{const r=document.querySelector('.iv-rail').getBoundingClientRect(), h=document.querySelector('.iv-bar').getBoundingClientRect(); return {bot:r.top>innerHeight/2?r.top:innerHeight, top:h.bottom}}")
+    check("the card sits between the header and the bottom bar", c and c["bottom"] <= safe["bot"] + 1 and c["top"] >= safe["top"] - 1, (c and (round(c["top"]), round(c["bottom"])), safe))
+    covers = c and not (c["bottom"] <= wr["y"] + 1 or c["top"] >= wr["y"] + wr["height"] - 1)
+    check("the card doesn't cover the word", not covers, (wr, c and (c["top"], c["bottom"])))
+    check("the word shows it is open", first.get_attribute("aria-expanded") == "true")
+    chip = page.query_selector(".iv-term-card .iv-term-rel a.iv-term")
+    if chip:
+        cid = chip.get_attribute("data-term"); chip.click(); page.wait_for_timeout(400)
+        c2 = page.evaluate(CARD)
+        check("a related term swaps the card", c2 and c2["id"] == cid, c2 and c2["id"])
+        page.click('[data-k="term-back"]'); page.wait_for_timeout(300)
+        c3 = page.evaluate(CARD)
+        check("Back returns to the first term", c3 and c3["id"] == fid, c3 and c3["id"])
+    page.mouse.click(200, safe["top"] + 6) if c and c["top"] > safe["top"] + 40 else page.mouse.click(200, safe["bot"] - 8)
+    page.wait_for_timeout(400)
+    check("a tap elsewhere closes it", page.evaluate(CARD) is None)
+    first.click(); page.wait_for_timeout(300); page.keyboard.press("Escape"); page.wait_for_timeout(300)
+    check("Esc closes it", page.evaluate(CARD) is None)
+    first.click(); page.wait_for_timeout(300)
+    page.evaluate("document.querySelector('#iv-main').scrollBy(0,400)"); page.wait_for_timeout(500)
+    check("scrolling the word away closes it", page.evaluate(CARD) is None)
+
+    # ---------------------------------------------------------------- every link resolves
+    import re as _re
+    G = sorted(set(_re.findall(r'id:\s*"(IL-RH-[A-Z0-9-]+)"', open(os.path.join(app, "index.html"), encoding="utf-8").read())))
+    res = page.evaluate("""([T,G])=>{const B=window.IntervalBand, out=[], R=new Set(window.interval.api.content.readings.map(r=>r.id));
+      const views=new Set(['shapes','map','string','patterns','fingerings','build','compare','intervals','chords','common','guide','keys','modes']);
+      // practice v3: an exercise and, when named, a level it has
+      const drills=new Map((window.IVHost.drills||[]).map(d=>[d.id, parseInt(d.evidence)||0]));
+      const grooves=new Set(G);
+      for (const [id,t] of Object.entries(T)) { const all=[t.g||{}, ...Object.values(t.G||{})];
+        for (const g of all) for (const [k,v] of Object.entries(g)) {
+          if (k==='read') { if(!R.has(v)) out.push(id+' read '+v); continue }
+          const h=v[1]; if (h.startsWith('action:')) continue;
+          const [path,q]=h.slice(2).split('?'), parts=path.split('/'), qs=new URLSearchParams(q||'');
+          if (parts[0]==='fretboard' && !views.has(parts[1])) out.push(id+' view '+h);
+          if (parts[0]==='practice' && (!drills.has(parts[1]) || (qs.get('level') && !(+qs.get('level') >= 1 && +qs.get('level') <= drills.get(parts[1]))))) out.push(id+' drill '+h);
+          if (parts[0]==='library' && parts[1]==='chords' && parts[2]) { let p=null; try{p=window.FWChart.parse(decodeURIComponent(parts[2]))}catch(e){}; if(!p) out.push(id+' chord '+h) }
+          if (parts[0]==='jam' && parts[1] && parts[1].startsWith('lib:') && !B.progById(parts[1].slice(4))) out.push(id+' prog '+h);
+          if (parts[0]==='jam' && qs.get('groove') && grooves.size && !grooves.has(qs.get('groove'))) out.push(id+' groove '+h);
+        } }
+      return out}""", [T, G])
+    check("every See, Read, Practice and Jam link resolves", not res, res[:8])
+
+    # ---------------------------------------------------------------- Find
+    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+    page.click('[data-k="find"]'); page.wait_for_timeout(500)
+    page.fill('[data-k="find-input"]', "cadence"); page.wait_for_timeout(1500)
+    page.fill('[data-k="find-input"]', "cadenc"); page.wait_for_timeout(300); page.fill('[data-k="find-input"]', "cadence"); page.wait_for_timeout(500)
+    groups = page.evaluate("[...document.querySelectorAll('.iv-find-group')].map(x=>x.textContent)")
+    best = page.evaluate("(document.querySelector('.iv-find-item strong')||{}).textContent")
+    check("Find lists terms", "Terms" in groups or best == "Cadence", (groups, best))
+    page.keyboard.press("Enter"); page.wait_for_timeout(700)
+    c = page.evaluate(CARD)
+    check("Enter on a term opens its card", c and c["id"] == "cadence", c and c["id"])
+    page.keyboard.press("Escape"); page.wait_for_timeout(300)
+
+    # ---------------------------------------------------------------- Library › Terms
+    page.evaluate("location.hash='#/library/terms'"); page.wait_for_timeout(1500)
+    n = page.evaluate("document.querySelectorAll('.iv-terms-row').length")
+    check("Library › Terms lists every term", n == len(T), (n, len(T)))
+    page.fill('[data-k="lib-q"]', "swing"); page.wait_for_timeout(500)  # shelf v3: on the Terms tab the Library's search filters the terms
+    vis = page.evaluate("[...document.querySelectorAll('.iv-terms-row')].filter(r=>!r.hidden).map(r=>r.dataset.id)")
+    check("the filter finds swing", "swing" in vis and len(vis) < 15, vis)
+    page.evaluate("location.hash='#/library/terms/dorian'"); page.wait_for_timeout(1500)
+    c = page.evaluate(CARD)
+    check("#/library/terms/dorian opens Dorian's card", c and c["id"] == "dorian", c and c["id"])
+    page.keyboard.press("Escape")
+    page.evaluate("location.hash='#/library'"); page.wait_for_timeout(1200)
+    # shelf v3 (1 Dec 2026): Terms is one of the Library's four tabs, in the header, rather than a line at the foot of the shelf
+    check("Terms is a tab of the Library", page.evaluate("!!document.querySelector('.iv-lib-nav [data-k=\"lib-tab:terms\"]')"))
+
+    # ---------------------------------------------------------------- legends and tool help
+    page.evaluate("location.hash='#/jam'"); page.wait_for_timeout(3500)
+    lg = page.evaluate("[...document.querySelectorAll('.iv-mk-legend a.iv-term')].map(a=>a.dataset.term)")
+    check("Jam's legend words are term links", len(lg) >= 1, lg)
+    if lg:
+        page.evaluate("document.querySelector('.iv-mk-legend a.iv-term').click()"); page.wait_for_timeout(600)
+        c = page.evaluate(CARD)
+        check("a legend word opens its card", c and c["id"] == lg[0], c and c["id"])
+        page.keyboard.press("Escape")
+    page.evaluate("location.hash='#/fretboard'"); page.wait_for_timeout(2500)
+    q = page.query_selector('.iv-place:not([hidden]) .iv-th-q')
+    if q:
+        q.click(); page.wait_for_timeout(1200)
+        hl = page.evaluate("document.querySelectorAll('.iv-place:not([hidden]) .iv-th-help:not([hidden]) a.iv-term').length")
+        check("a tool's help links its terms when ? opens", hl >= 1, hl)
+        q.click()
+
+    # ---------------------------------------------------------------- Settings
+    page.evaluate("window.interval.api.context.setPrefs({terms:'off'})"); page.wait_for_timeout(300)
+    page.evaluate("location.hash='#/library/B03'"); page.wait_for_timeout(2500)
+    a = page.query_selector(".iv-prose a.iv-term")
+    pe = page.evaluate("(a)=>getComputedStyle(a).pointerEvents", a) if a else None
+    check("Term cards Off: the words are inert", page.evaluate("document.documentElement.dataset.terms") == "off" and pe == "none", pe)
+    page.evaluate("window.interval.api.context.setPrefs({terms:'on'})"); page.wait_for_timeout(300)
+    pe = page.evaluate("(a)=>getComputedStyle(a).pointerEvents", a) if a else None
+    check("Term cards On: they open again", pe == "auto", pe)
+
+    # ---------------------------------------------------------------- the instrument in your hands, and Hear it
+    page.evaluate("window.interval.api.context.set({instrument:'ukulele', tuning:'ukuleleHighG'})"); page.wait_for_timeout(500)
+    page.evaluate("window.IVTerms.open('string-numbers', null, {})"); page.wait_for_timeout(400)
+    c = page.evaluate(CARD)
+    check("a ukulele gets the ukulele's string numbers", c and "nearest the floor" in c["text"] and "high E" not in c["text"], c and c["text"][:160])
+    page.evaluate("""()=>{window.__notes=0; const B=window.IntervalBand; const n=B.note; B.note=function(){window.__notes++; return n.apply(this, arguments)}}""")
+    page.evaluate("window.IVTerms.open('major-chord', null, {})"); page.wait_for_timeout(300)
+    page.click('[data-k="term-hear"]'); page.wait_for_timeout(2500)
+    check("Hear it asks the band for the notes", page.evaluate("window.__notes") >= 1, page.evaluate("window.__notes"))
+    page.keyboard.press("Escape")
+    page.evaluate("window.interval.api.context.set({instrument:'guitar', tuning:'standard'})")
+    b.close()
+for e in errs: print("  !", e)
+if errs: ok = False
+print("TERMS", "PASS" if ok else "FAIL")

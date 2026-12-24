@@ -1,0 +1,491 @@
+{
+  "info": {
+    "head": "bc21e71080cc9377e64055f2537d4c4176171e8c",
+    "diff": "af7db66593543bd9c16434f1b9f94e595d0a4a9c72a3d600d7ed7bb5b5a0f481",
+    "inputs": {
+      "index.html": "d7dbf05137b37334a0d9fc10df9b3d582cb9ff5c4803f2562a6bc73555bf67d9",
+      "studio-export.js": "859a687474bf49852f603b4f5975a78b1ac7695e69eec2c181c09efe0f4c5a27",
+      "studio-room.js": "7406b0beea5797d396fa1ab01938ed4d88004a7cc9cc5ed41e8cb05477c3cd3b",
+      "rig/riffsmith-distorted.json": "ec52e16296f96fdd1d07d1aaa699e33e17df253f026f785f135080e1eb5db007",
+      "rig/fx-worklet.js": "51cec40d0241a89d7c51983f77a7c2219a804e7dbcdc61e0706593100ab83251",
+      "rig/rigs.json": "2549e27a76c4b093c5254dd8fc25ce90f223d4decd7f00e8530e28474e0c7edc",
+      "dev/tools/sound_trace.cjs": "742969c1722373322cce290fa3bbbb4f39f1021d7018f88b76044d08ee2c04a0",
+      "dev/tools/master_controls.cjs": "322791a5331445264002c332bc53b1937b7a52fcdf243c2611c730d9183aee06",
+      "dev/tools/sound_study.cjs": "5436c37b92a7c7f42455bad1505383191c3fd44fa05f0bb669e04d6358e35fa3",
+      "dev/performance/studies.mjs": "905f95c5c6fd87edb921cbc185a47cbd277b2c16c71f99808ee1ab87ee071f1c",
+      "dev/performance/plan.mjs": "0b6df06a2046901ccd84b6ffec6b1194d1858a34da13faaae677a68d1e4ae362",
+      "dev/tools/loudness.mjs": "94614af0fcefc6b861c863ab612ad0348cf6da2823bd53593690fc4db4db36a2"
+    },
+    "engine": "4f9677e16f1e29e4f94afa3c4488f6d6c61b3c98f27dc42359c6c249a355c93d",
+    "shipped": "0dbd5f4b10fe201d1b2b1a1d9a2913133d1603f81f60fc9f9a3f8351a68f0e2b",
+    "chrome": "158.0.8127.109"
+  },
+  "routes": {
+    "single": [
+      {
+        "drive": 0.75,
+        "click": 0.6,
+        "voice": "acoustic"
+      },
+      {
+        "drive": 1.5,
+        "click": 0.6,
+        "voice": "acoustic"
+      },
+      {
+        "drive": 0.75,
+        "click": 0.6,
+        "voice": "acoustic"
+      }
+    ],
+    "jam": [
+      {
+        "drive": 0.8,
+        "click": 0.6,
+        "voice": "acoustic"
+      },
+      {
+        "drive": 1.6,
+        "click": 0.6,
+        "voice": "acoustic"
+      },
+      {
+        "drive": 0.8,
+        "click": 0.6,
+        "voice": "acoustic"
+      }
+    ],
+    "preview": [
+      {
+        "drive": 0.725,
+        "click": 0.6,
+        "voice": "acoustic"
+      },
+      {
+        "drive": 1.6,
+        "click": 0.6,
+        "voice": "acoustic"
+      },
+      {
+        "drive": 0.8,
+        "click": 0.6,
+        "voice": "acoustic"
+      }
+    ],
+    "sr": 48000,
+    "reload": {
+      "slider": 0.4,
+      "songMaster": 1.6,
+      "export": {
+        "seed": 21,
+        "tempo": 92,
+        "frames": 775424,
+        "sr": 48000,
+        "room": true,
+        "style": "pop",
+        "rig": null,
+        "drive": 1.6,
+        "click": 0,
+        "events": "be489a19eaf8b4579ef87c62ed5c02816fb8472fc96f93915ed9fc54d2a9ca16",
+        "banks": {
+          "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+          "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+          "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8"
+        },
+        "floatHash": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+        "wavHash": "75a288ffb6355ded4ddd363958aec187555f84f2695d09bdb41704493d24dd84",
+        "residual": -96.33134419867045
+      }
+    }
+  },
+  "acoustic": {
+    "0.8": {
+      "seed": 21,
+      "tempo": 92,
+      "frames": 775424,
+      "sr": 48000,
+      "room": true,
+      "style": "pop",
+      "rig": null,
+      "drive": 1.6,
+      "click": 0,
+      "events": "be489a19eaf8b4579ef87c62ed5c02816fb8472fc96f93915ed9fc54d2a9ca16",
+      "banks": {
+        "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+        "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+        "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8"
+      },
+      "floatHash": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+      "wavHash": "1f56d0385ac0cedb4f25204e55101b61ec1d80af1136ab8cf81dda812ff50e60",
+      "residual": -96.32609960229968,
+      "count": 70,
+      "silentMatches": true,
+      "takes": "03389e4557fd104435ba0c8f422ce0a3cecfe37274e6aecf78f22929e8d55b12",
+      "wavLUFS": -24.08011514223827,
+      "wavDBTP": -7.569648201524663,
+      "pre": {
+        "hash": "7dc0fdb9d40cb4d63671877167a156a0be273248dc39bed90bfee94950fdb871",
+        "LUFS": -24.08148964735638,
+        "dBTP": -7.569643091845267
+      },
+      "stock": {
+        "hash": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+        "LUFS": -24.079846981627238,
+        "dBTP": -7.569643091845267
+      },
+      "clicked": {
+        "hash": "5f731ab574364a8e8c08c361cc9abda65efaa544cb8386f43d51e4198871dfcc",
+        "LUFS": -21.09387708139705,
+        "dBTP": -1.8054313052770588
+      }
+    },
+    "0.4": {
+      "seed": 21,
+      "tempo": 92,
+      "frames": 775424,
+      "sr": 48000,
+      "room": true,
+      "style": "pop",
+      "rig": null,
+      "drive": 0.8,
+      "click": 0,
+      "events": "be489a19eaf8b4579ef87c62ed5c02816fb8472fc96f93915ed9fc54d2a9ca16",
+      "banks": {
+        "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+        "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+        "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8"
+      },
+      "floatHash": "267ce1484e413f6c78d109406cc01639879344a0c6e4a6cd8a64b2f5ccec3c8e",
+      "wavHash": "62e89f910a323069c65c7c701a7fe2eba53dd89b00f06e893267effff1216c65",
+      "residual": -96.3344547026268,
+      "count": 70,
+      "silentMatches": true,
+      "takes": "03389e4557fd104435ba0c8f422ce0a3cecfe37274e6aecf78f22929e8d55b12",
+      "wavLUFS": -30.100707907980365,
+      "wavDBTP": -13.59025502561911,
+      "pre": {
+        "hash": "4132a485f10565d6f5ab6945e3dd86e0d0379dbf36dfd3292ee7703bf55db703",
+        "LUFS": -30.102089560636,
+        "dBTP": -13.59024300512489,
+        "reversingGain": {
+          "exact": true,
+          "residualDBFS": null
+        }
+      },
+      "stock": {
+        "hash": "267ce1484e413f6c78d109406cc01639879344a0c6e4a6cd8a64b2f5ccec3c8e",
+        "LUFS": -30.100446894906863,
+        "dBTP": -13.59024300512489,
+        "reversingGain": {
+          "exact": true,
+          "residualDBFS": null
+        }
+      },
+      "clicked": {
+        "hash": "8ae7280c44f661b748a4d48af3e4d73588a8bca96b8dfed9543d21cbf041e765",
+        "LUFS": -27.108707835474757,
+        "dBTP": -7.26619235239104,
+        "reversingGain": {
+          "exact": false,
+          "residualDBFS": -75.14250647451126
+        }
+      }
+    }
+  },
+  "heavy": {
+    "0.8": {
+      "seed": 21,
+      "tempo": 122,
+      "frames": 590592,
+      "sr": 48000,
+      "room": true,
+      "style": "djent",
+      "rig": "djent_8string",
+      "model": "riffsmith-distorted.json",
+      "drive": 1.6,
+      "click": 0,
+      "events": "f8b4e8843fba51923e238df7605ca4430c7e01a2636ab628abb2af7267435f52",
+      "banks": {
+        "metal": "f0365800ff2edc8c80611bd6762d18835657636dfff0e004b68151e82fe1a4db",
+        "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+        "electric": "f0af6d50132d7935e6e290252c273c128c43deace8193282a41f538a42e08305",
+        "bass": "165904ed2dbd8e8a87ec27e9a6bf10f6b0f85bfe202a0e6049a10e214203d540",
+        "pick": "ba070cf9f5f2f5e3752a608d4738781e1688595796817c6f28c5a2898a5c87ba",
+        "chug": "ba61ba564346456f3f8c546e39b25693acc007759dd64a618630216d10519a39"
+      },
+      "floatHash": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953",
+      "wavHash": "1ff9b47024bff9799a216f90be3d93f25bbd0cbc758802702bd76c9de35e8742",
+      "residual": -96.32069875782264,
+      "count": 139,
+      "silentMatches": true,
+      "takes": "c115ad1d6c52570daed4835c31fd6a5930fb852ba56cd325be98e5715ae53f4a",
+      "wavLUFS": -14.462565967776474,
+      "wavDBTP": -1.280640516694885,
+      "pre": {
+        "hash": "db03679586a94ef4a3fb37922290c4e778c8745c235b82b4019b86b2f80a702c",
+        "LUFS": -13.771669738388477,
+        "dBTP": 4.528784530481388
+      },
+      "stock": {
+        "hash": "06057333fe0852672ab50246f6eb5136a755fc047eb10d6ab578b8bdf287f953",
+        "LUFS": -14.462302164560054,
+        "dBTP": -1.28051683415602
+      },
+      "clicked": {
+        "hash": "1a8ec187ea04d405f8306fbe1c44cd576d7465c6d1e8a536048d4aef190f35fd",
+        "LUFS": -14.364091660856676,
+        "dBTP": -1.280532377276764
+      }
+    },
+    "0.4": {
+      "seed": 21,
+      "tempo": 122,
+      "frames": 590592,
+      "sr": 48000,
+      "room": true,
+      "style": "djent",
+      "rig": "djent_8string",
+      "model": "riffsmith-distorted.json",
+      "drive": 0.8,
+      "click": 0,
+      "events": "f8b4e8843fba51923e238df7605ca4430c7e01a2636ab628abb2af7267435f52",
+      "banks": {
+        "metal": "f0365800ff2edc8c80611bd6762d18835657636dfff0e004b68151e82fe1a4db",
+        "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+        "electric": "f0af6d50132d7935e6e290252c273c128c43deace8193282a41f538a42e08305",
+        "bass": "165904ed2dbd8e8a87ec27e9a6bf10f6b0f85bfe202a0e6049a10e214203d540",
+        "pick": "ba070cf9f5f2f5e3752a608d4738781e1688595796817c6f28c5a2898a5c87ba",
+        "chug": "ba61ba564346456f3f8c546e39b25693acc007759dd64a618630216d10519a39"
+      },
+      "floatHash": "9ed5988367093e30a8733375ce4a8b318feaa4f4975e1f0448b4276e38ebaf9f",
+      "wavHash": "32bf95a22731409eca2915cff96f723533fa7386bbdc9ec5fdb187d64f1a678d",
+      "residual": -96.31745151323862,
+      "count": 139,
+      "silentMatches": true,
+      "takes": "c115ad1d6c52570daed4835c31fd6a5930fb852ba56cd325be98e5715ae53f4a",
+      "wavLUFS": -19.795080068956466,
+      "wavDBTP": -1.9576737847904897,
+      "pre": {
+        "hash": "b38ae59667adc6f533c92e7901f34bd1b5ff56ae0f519d16727b735547c2757c",
+        "LUFS": -19.7922696516681,
+        "dBTP": -1.4918153827982363,
+        "reversingGain": {
+          "exact": true,
+          "residualDBFS": null
+        }
+      },
+      "stock": {
+        "hash": "9ed5988367093e30a8733375ce4a8b318feaa4f4975e1f0448b4276e38ebaf9f",
+        "LUFS": -19.794818490028963,
+        "dBTP": -1.9573777747584629,
+        "reversingGain": {
+          "exact": false,
+          "residualDBFS": -33.508899864100016
+        }
+      },
+      "clicked": {
+        "hash": "712a768183ceb08ce8b45de247bd01504110218565707d137d7b1f8d76865545",
+        "LUFS": -19.656155753994756,
+        "dBTP": -1.5717205740575855,
+        "reversingGain": {
+          "exact": false,
+          "residualDBFS": -33.03858008095793
+        }
+      }
+    }
+  },
+  "placement": {
+    "control": {
+      "seed": 21,
+      "tempo": 92,
+      "frames": 775424,
+      "sr": 48000,
+      "room": true,
+      "style": "pop",
+      "rig": null,
+      "drive": 1.6,
+      "click": 0,
+      "events": "be489a19eaf8b4579ef87c62ed5c02816fb8472fc96f93915ed9fc54d2a9ca16",
+      "banks": {
+        "drs": "63af85fc86f670b99b470883a843c9790f9d68bc75d9f9aff3c21c6fda23ab65",
+        "perc": "938eecc1c3846e1f191f74b636c1fa01bb4610990aca0826319ca0fd7b39c59e",
+        "acoustic": "96f34801a0b07e46b5575588aba4b45402e5b5498aedb6aa5fc56c846832e0b8"
+      },
+      "floatHash": "22ae9139ea310daa73ac5ea16523239145bfa4559c8d297832a9e53ea8cb1784",
+      "wavHash": "866fcbf224dc896068162a8aafece9f335168bfa3829a99f7b2d97c267de157d",
+      "residual": -96.33596474556958
+    },
+    "seed": 21,
+    "sr": 48000,
+    "tempo": 76,
+    "strokes": 80,
+    "frames": 1818947,
+    "events": "fcf1542fefd3ea60d41e2803e134aa77e27ac8a54ce0d7b7206ad77798107f97",
+    "stock": "680ec7796d1415aee35c4f2515a072a09ca166bbb75ddf02948a73bf78da33e2",
+    "rows": {
+      "current": {
+        "pan": 0,
+        "dry": {
+          "leftDBFS": -13.869977066453956,
+          "rightDBFS": -16.36875179944497,
+          "balanceDB": 2.498774732991013,
+          "monoDeltaDB": -0.08773924313255396,
+          "peakDBFS": 6.30886276673265,
+          "hash": "ccfc191fa5d253f30f649bfd532de44817a66b69dc4bf047976e7cb3ef4f72b7"
+        },
+        "bus": {
+          "leftDBFS": -37.988249217505796,
+          "rightDBFS": -42.545574223888025,
+          "balanceDB": 4.557325006382228,
+          "monoDeltaDB": -0.4629285994413019,
+          "peakDBFS": -18.47617012005316,
+          "hash": "780de9661b165932bfc20334d3d1ed7087b38e4aac1baa173504fdd8225f340b"
+        },
+        "output": {
+          "leftDBFS": -33.904471779796424,
+          "rightDBFS": -38.45865545788175,
+          "balanceDB": 4.554183678085324,
+          "monoDeltaDB": -0.4597943323759565,
+          "peakDBFS": -14.404992222830579,
+          "hash": "4a1969defea83ae05abf2c5030a7b6c3490d67900e78bc536b618465190c777e"
+        },
+        "fullHash": "680ec7796d1415aee35c4f2515a072a09ca166bbb75ddf02948a73bf78da33e2",
+        "nativeRate": 48000
+      },
+      "centred": {
+        "pan": 0,
+        "dry": {
+          "leftDBFS": -14.942076763254626,
+          "rightDBFS": -14.942076763254626,
+          "balanceDB": 0,
+          "monoDeltaDB": 0,
+          "peakDBFS": 5.236762923143427,
+          "hash": "b4066b38aad80aee4028366ed09daa1b8042309c015144779a31cf13a78156f6"
+        },
+        "bus": {
+          "leftDBFS": -39.05812707815662,
+          "rightDBFS": -41.12192352351659,
+          "balanceDB": 2.0637964453599613,
+          "monoDeltaDB": -0.25619331203605666,
+          "peakDBFS": -19.547629031277378,
+          "hash": "dcaacfa92e9846b44d9d9e4880ff58a773599b49f582725d6a1ae36ceb49113c"
+        },
+        "output": {
+          "leftDBFS": -34.976933588743705,
+          "rightDBFS": -37.04244173582207,
+          "balanceDB": 2.06550814707836,
+          "monoDeltaDB": -0.251599325059393,
+          "peakDBFS": -15.479269661988477,
+          "hash": "cd64ec221211fe1b561a87a9141bc18e4a365a9de45ac96cc63e6e10e7e27980"
+        },
+        "fullHash": "862169039e8bb099b10a296e379ac9c40ac16bf61c52a6af4fd2ed65a3042add",
+        "nativeRate": 48000
+      },
+      "noEq": {
+        "pan": 0,
+        "dry": {
+          "leftDBFS": -13.869977066453956,
+          "rightDBFS": -16.36875179944497,
+          "balanceDB": 2.498774732991013,
+          "monoDeltaDB": -0.08773924313255396,
+          "peakDBFS": 6.30886276673265,
+          "hash": "ccfc191fa5d253f30f649bfd532de44817a66b69dc4bf047976e7cb3ef4f72b7"
+        },
+        "bus": {
+          "leftDBFS": -37.78179926280616,
+          "rightDBFS": -40.277472835087245,
+          "balanceDB": 2.4956735722810848,
+          "monoDeltaDB": -0.08753466973387712,
+          "peakDBFS": -17.62381756863982,
+          "hash": "299f3e4b182fae9bfa3426286b674608202f692ca15ff3c14d65ba1784dd1211"
+        },
+        "output": {
+          "leftDBFS": -33.70041074117865,
+          "rightDBFS": -36.18587213577934,
+          "balanceDB": 2.48546139460069,
+          "monoDeltaDB": -0.0979052338618769,
+          "peakDBFS": -13.578321373048304,
+          "hash": "49afb06e4217ee2e7da1766d39473ed2c6648a08240212af9e19e5c2420b737d"
+        },
+        "fullHash": "a660ccc6740202f42fc28dd91025dd97ae2fb12c4c328a13b6939f36a3299394",
+        "nativeRate": 48000
+      },
+      "neither": {
+        "pan": 0,
+        "dry": {
+          "leftDBFS": -14.942076763254626,
+          "rightDBFS": -14.942076763254626,
+          "balanceDB": 0,
+          "monoDeltaDB": 0,
+          "peakDBFS": 5.236762923143427,
+          "hash": "b4066b38aad80aee4028366ed09daa1b8042309c015144779a31cf13a78156f6"
+        },
+        "bus": {
+          "leftDBFS": -38.85153719265699,
+          "rightDBFS": -38.853612854727444,
+          "balanceDB": 0.0020756620704505636,
+          "monoDeltaDB": -0.0000028142256901599536,
+          "peakDBFS": -18.696580862669926,
+          "hash": "8d6588180109e6e687ccd7902667ca3de428bead0cbc693fd1b64e0850775259"
+        },
+        "output": {
+          "leftDBFS": -34.7708065425942,
+          "rightDBFS": -34.767595673420644,
+          "balanceDB": -0.003210869173560814,
+          "monoDeltaDB": -0.0109847117943309,
+          "peakDBFS": -14.561265090812599,
+          "hash": "e5e5edd58c8427bf9abbcf7e54fca9040843e4a3156a26733384f731189e891e"
+        },
+        "fullHash": "624eb4a33904048e61ef2a8f96b89817f1dbceb6051e4751f5e69640efb8a6b5",
+        "nativeRate": 48000
+      },
+      "written": {
+        "pan": -0.24,
+        "dry": {
+          "leftDBFS": -13.869977066453956,
+          "rightDBFS": -16.36875179944497,
+          "balanceDB": 2.498774732991013,
+          "monoDeltaDB": -0.08773924313255396,
+          "peakDBFS": 6.30886276673265,
+          "hash": "ccfc191fa5d253f30f649bfd532de44817a66b69dc4bf047976e7cb3ef4f72b7"
+        },
+        "bus": {
+          "leftDBFS": -37.988249217505796,
+          "rightDBFS": -44.92930237858624,
+          "balanceDB": 6.9410531610804505,
+          "monoDeltaDB": -0.7548633552894883,
+          "peakDBFS": -18.47617012005316,
+          "hash": "9e725e9c590061c09bc4a390b01e4c8277cb10fdff929aa02dd1ce022406eb4d"
+        },
+        "output": {
+          "leftDBFS": -33.90179917180515,
+          "rightDBFS": -40.82587318886137,
+          "balanceDB": 6.924074017056218,
+          "monoDeltaDB": -0.753907679148525,
+          "peakDBFS": -14.40293856943071,
+          "hash": "a440da2e6c3ec6a352cbc46705681ef99791069546472b1ababf12937e858b9f"
+        },
+        "fullHash": "b85ebf6ebed0463b4d27b39c15e283394431ff0eed135b6b33801eb5d6927b53",
+        "nativeRate": 48000
+      }
+    },
+    "attacks": 155,
+    "commands": 154,
+    "stale": [
+      {
+        "frame": 603788,
+        "s": 1,
+        "active": false,
+        "ownerFrame": 549566,
+        "ownerString": 3,
+        "prior": {
+          "start": 12763845,
+          "frame": 303457,
+          "end": 543909
+        }
+      }
+    ],
+    "takesHash": "b9a7347e9583b0745efa3c9bb480c0bc16c929e2f607199b6bed6dea7fcf93e6",
+    "releaseHash": "1e6b6f77d2e6ded62ef3e755ce6e13fb4c875c8c31d4a56692745ad17e8afd24"
+  }
+}

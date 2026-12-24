@@ -1,0 +1,629 @@
+[
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "proof",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 45.2884,
+    "span": 341,
+    "scroll": 347,
+    "limit": 755,
+    "nearest": [
+      "D",
+      5.5
+    ],
+    "d": 5.5,
+    "twelve": 12.2
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "D",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 493,
+    "limit": 727,
+    "nearest": [
+      "A",
+      1.9
+    ],
+    "d": 142.7,
+    "twelve": 149.4
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "C",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 538,
+    "limit": 727,
+    "nearest": [
+      "10",
+      14.3
+    ],
+    "d": 97.7,
+    "twelve": 104.4
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "A",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 676,
+    "limit": 727,
+    "nearest": [
+      "E",
+      2.2
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "G",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 716,
+    "limit": 727,
+    "nearest": [
+      "C",
+      5.3
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 716,
+    "limit": 727,
+    "nearest": [
+      "C",
+      5.3
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "prev",
+    "v": false,
+    "left": false,
+    "name": "G",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 716,
+    "limit": 727,
+    "nearest": [
+      "C",
+      5.3
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "prev",
+    "v": false,
+    "left": false,
+    "name": "A",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 676,
+    "limit": 727,
+    "nearest": [
+      "E",
+      2.2
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "prev",
+    "v": false,
+    "left": false,
+    "name": "C",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 538,
+    "limit": 727,
+    "nearest": [
+      "10",
+      14.3
+    ],
+    "d": 97.7,
+    "twelve": 104.4
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "prev",
+    "v": false,
+    "left": false,
+    "name": "D",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 493,
+    "limit": 727,
+    "nearest": [
+      "A",
+      1.9
+    ],
+    "d": 142.7,
+    "twelve": 149.4
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "prev",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 330,
+    "limit": 727,
+    "nearest": [
+      "D",
+      5.3
+    ],
+    "d": 5.3,
+    "twelve": 12
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "prev",
+    "v": false,
+    "left": false,
+    "name": "G",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 234,
+    "limit": 727,
+    "nearest": [
+      "A",
+      5.2
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "prev",
+    "v": false,
+    "left": false,
+    "name": "A",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 94,
+    "limit": 727,
+    "nearest": [
+      "G",
+      6.3
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "prev",
+    "v": false,
+    "left": false,
+    "name": "C",
+    "scale": 51.6243,
+    "span": 341,
+    "scroll": 0,
+    "limit": 899,
+    "nearest": [
+      "note 0",
+      13
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "A",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 94,
+    "limit": 727,
+    "nearest": [
+      "G",
+      6.3
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "G",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 234,
+    "limit": 727,
+    "nearest": [
+      "A",
+      5.2
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 330,
+    "limit": 727,
+    "nearest": [
+      "D",
+      5.3
+    ],
+    "d": 5.3,
+    "twelve": 12
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "D",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 493,
+    "limit": 727,
+    "nearest": [
+      "A",
+      1.9
+    ],
+    "d": 142.7,
+    "twelve": 149.4
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "C",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 538,
+    "limit": 727,
+    "nearest": [
+      "10",
+      14.3
+    ],
+    "d": 97.7,
+    "twelve": 104.4
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "A",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 676,
+    "limit": 727,
+    "nearest": [
+      "E",
+      2.2
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "G",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 716,
+    "limit": 727,
+    "nearest": [
+      "C",
+      5.3
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "next",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 341,
+    "scroll": 716,
+    "limit": 727,
+    "nearest": [
+      "C",
+      5.3
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "upright",
+    "v": true,
+    "left": false,
+    "name": "E",
+    "scale": 66,
+    "span": 524,
+    "scroll": 1045,
+    "limit": 1046,
+    "nearest": [
+      "C",
+      21.8
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "return",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 66,
+    "span": 341,
+    "scroll": 1228,
+    "limit": 1229,
+    "nearest": [
+      "note 22",
+      24.3
+    ]
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "stage": "proof",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 249,
+    "scroll": 376,
+    "limit": 819,
+    "nearest": [
+      "11",
+      11.3
+    ]
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "stage": "upright",
+    "v": true,
+    "left": false,
+    "name": "E",
+    "scale": 53.8646,
+    "span": 398,
+    "scroll": 406,
+    "limit": 893,
+    "nearest": [
+      "D",
+      4.1
+    ],
+    "d": 4.1,
+    "twelve": 12.1
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "theme": "light",
+    "stage": "return",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 249,
+    "scroll": 376,
+    "limit": 819,
+    "nearest": [
+      "11",
+      11.3
+    ]
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "proof",
+    "v": false,
+    "left": true,
+    "name": "E",
+    "scale": 45.2884,
+    "span": 341,
+    "scroll": 408,
+    "limit": 755,
+    "nearest": [
+      "D",
+      5.3
+    ],
+    "d": 5.3,
+    "twelve": 12
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "upright",
+    "v": true,
+    "left": true,
+    "name": "E",
+    "scale": 66,
+    "span": 524,
+    "scroll": 455,
+    "limit": 1046,
+    "nearest": [
+      "D",
+      10.8
+    ],
+    "d": 10.8,
+    "twelve": 18.8
+  },
+  {
+    "width": 412,
+    "height": 749,
+    "theme": "light",
+    "stage": "return",
+    "v": false,
+    "left": true,
+    "name": "E",
+    "scale": 45.2884,
+    "span": 341,
+    "scroll": 408,
+    "limit": 755,
+    "nearest": [
+      "D",
+      5.3
+    ],
+    "d": 5.3,
+    "twelve": 12
+  },
+  {
+    "width": 360,
+    "height": 740,
+    "theme": "light",
+    "stage": "proof",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 289,
+    "scroll": 342,
+    "limit": 779,
+    "nearest": [
+      "6",
+      16.3
+    ]
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "theme": "light",
+    "stage": "proof",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 304,
+    "scroll": 327,
+    "limit": 764,
+    "nearest": [
+      "11",
+      17.3
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "light",
+    "stage": "proof",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 319,
+    "scroll": 349,
+    "limit": 749,
+    "nearest": [
+      "D",
+      2.3
+    ],
+    "d": 2.3,
+    "twelve": 9
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "light",
+    "stage": "upright",
+    "v": true,
+    "left": false,
+    "name": "E",
+    "scale": 66,
+    "span": 591,
+    "scroll": 414,
+    "limit": 979,
+    "nearest": [
+      "5",
+      18.4
+    ],
+    "d": 36.3,
+    "twelve": 44.3
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "theme": "light",
+    "stage": "return",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 44.0497,
+    "span": 319,
+    "scroll": 349,
+    "limit": 749,
+    "nearest": [
+      "D",
+      2.3
+    ],
+    "d": 2.3,
+    "twelve": 9
+  }
+]

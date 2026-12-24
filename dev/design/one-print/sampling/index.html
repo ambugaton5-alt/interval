@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · F major in Jam</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f4ec;color:#282420;font:16px/1.4 system-ui,sans-serif;margin:0 auto;padding:16px;max-width:512px}
+small{font-weight:650;color:#7d4236;letter-spacing:.09em}h1{font:500 32px/1.06 Georgia,serif;margin:6px 0}
+p{margin:9px 0 14px}nav{display:flex;border:1px solid #aa9f8e;border-radius:10px;padding:3px;gap:3px}
+button{border:0;flex:1;padding:10px 0;border-radius:7px;background:none;font:600 15px system-ui;color:inherit;min-height:44px}button[aria-pressed=true]{background:#282420;color:#fff}
+button:focus-visible{outline:3px solid #3760b7}
+output{display:block;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;margin:9px 0}
+figure{margin:0;position:relative;border-radius:9px;overflow:hidden;background:#e8e4da;cursor:zoom-in}
+img{display:block;width:100%;transition:none}img+img{position:absolute;inset:0}figure.zoom{cursor:zoom-out}figure.zoom img{transform:scale(1.75)}
+footer{font-size:14px;color:#5e574e}
+</style>
+<small>INTERVAL &nbsp; / &nbsp; JAM &nbsp; / &nbsp; HIGH</small>
+<h1>F major in daylight</h1>
+<p>Watch the letters and the reflections along the rims as you switch. Tap the picture for a closer look.</p>
+<nav aria-label="Light sampling"><button aria-pressed="true">Full</button><button aria-pressed="false">Fine</button><button aria-pressed="false">Native</button></nav>
+<output aria-live="polite">1.5× · 19.9 ms median lighting time</output>
+<figure tabindex="0" role="button" aria-label="Enlarge the grip" aria-pressed="false">
+<img alt="F major on the Jam neck" src="full.png">
+<img alt="" src="middle.png" style="opacity:0">
+<img alt="" src="native.png" style="opacity:0">
+</figure>
+<p><b>Full</b> is the original. <b>Fine</b> keeps extra detail. <b>Native</b> matches the screen and leaves more time to play the next note.</p>
+<footer>Same six notes and four reflection bounces. The times are from a separate eight-second Jam run per setting on one 3440 × 1440 desktop. Each frame has 16.7 ms at 60 Hz. Only the lighting time is shown here.</footer>
+<script>
+const buttons=document.querySelectorAll("button"),images=document.querySelectorAll("img"),figure=document.querySelector("figure");
+buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,j)=>{b.setAttribute("aria-pressed",j===i);images[j].style.opacity=Number(j===i)});
+  document.querySelector("output").textContent=["1.5× · 19.9","1.2× · 15.9","1× · 12.2"][i]+" ms median lighting time";
+});
+figure.onclick=()=>figure.setAttribute("aria-pressed",figure.classList.toggle("zoom"));
+figure.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();figure.click()}};
+</script>
+</html>

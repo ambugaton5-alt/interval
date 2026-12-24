@@ -1,0 +1,36 @@
+linking {
+  firstScript: 6025,
+  maxFrameGap: 532,
+  traceStarted: 11040,
+  firstClick: 11706,
+  audition: 12936.5,
+  output: 99,
+  elapsed: 15019,
+  mode: 'precomputed',
+  link: undefined
+}
+linking {
+  firstScript: 21372,
+  maxFrameGap: 78,
+  firstClick: 21959,
+  elapsed: 22641,
+  mode: 'precomputed',
+  link: undefined
+}
+linking {
+  firstScript: 15,
+  maxFrameGap: 108,
+  firstClick: 561,
+  elapsed: 718,
+  mode: 'precomputed',
+  link: undefined
+}
+✔ keep and recover a Circle sketch across sessions without a microphone (39529.3643ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39898.5519

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval • Copper Line — Guitar rig</title>
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<div id="desk">
+<header>
+  <div class="frame">
+    <button class="brand" data-view="about" aria-label="About Interval Studio">
+      <svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="24" width="42" height="4.4" rx="2.2" fill="currentColor"/><rect x="8.3" y="18.6" width="13" height="13" rx="2.6" transform="rotate(45 14.8 25.1)" fill="var(--hot)"/><circle cx="32.4" cy="12.7" r="8.4" fill="var(--blue)"/></svg>interval
+    </button>
+    <nav class="rail" aria-label="Interval">
+      <button data-view="chords" data-ico="fret">Fretboard</button>
+      <button data-view="library" data-ico="book">Library</button>
+      <button data-view="home" data-ico="home">Home</button>
+      <button data-view="tools" data-ico="tools">Tools</button>
+      <button id="jam" class="on" data-ico="note" aria-current="page">Jam</button>
+    </nav>
+    <div class="session"><span class="key">E minor</span><span class="instrument">Guitar</span><span data-ico="tempo">100 <small>bpm</small></span><span>4/4</span></div>
+    <div class="utilities">
+      <button id="theme" aria-label="Switch to light mode" data-ico="sun"></button>
+      <button data-view="settings" aria-label="Settings and keys" data-ico="settings"></button>
+    </div>
+  </div>
+</header>
+<div class="headline">
+  <div class="frame">
+    <button class="song" data-view="song"><strong>Copper Line</strong><span>Backbeat</span><i data-ico="down"></i></button>
+    <nav class="modules" aria-label="Jam modules">
+      <button class="selected" data-slot="rig" data-ico="amp">Guitar rig</button>
+      <button data-slot="drums" data-ico="pads">Drums</button>
+      <button data-slot="mixer" data-ico="sliders">Mixer</button>
+      <button data-slot="arranger" data-ico="bars">Arranger</button>
+    </nav>
+    <div class="source"><button class="keycap" data-view="source" data-ico="cans"><span id="mode">Reference mix</span><i data-ico="down"></i></button></div>
+  </div>
+</div>
+<main>
+  <div id="studio">
+    <div id="camera">
+      <img id="plate" src="build/alder.png" alt="Alder clean amp with walnut, cream cloth and ivory controls">
+      <div id="dials"></div>
+    </div>
+    <button class="step prev" id="prev" data-ico="left" aria-label="Previous amp"></button>
+    <button class="step next" id="next" data-ico="right" aria-label="Next amp"></button>
+    <button id="focus" data-ico="expand" aria-label="Enlarge amp"></button>
+  </div>
+  <div id="module" hidden></div>
+</main>
+<section class="selector" aria-label="Amplifiers">
+  <div class="frame">
+    <button class="flat" id="reset" data-ico="reset">Reset knobs</button>
+    <div id="models" role="group" aria-label="Select amp"></div>
+    <button class="flat" id="match" data-ico="check">Matched to band</button>
+  </div>
+</section>
+<footer>
+  <div class="frame">
+    <div id="controls">
+      <button class="keycap" id="return" data-ico="back" aria-label="Return to bar 5"></button>
+      <button class="keycap" id="play" data-ico="play" aria-label="Play Copper Line"></button>
+      <button class="keycap" id="loop" data-ico="loop" aria-pressed="true" aria-label="Loop four bars"></button>
+    </div>
+    <div id="score" role="group" aria-label="Copper Line, bars five to eight">
+      <div id="needle"></div>
+    </div>
+    <div id="mix"></div>
+    <button class="flat" id="mute" data-ico="speaker" aria-label="Mute all" aria-pressed="false"></button>
+  </div>
+</footer>
+</div>
+<dialog id="panel"><button data-ico="x" aria-label="Close" id="close"></button><div id="content"></div></dialog>
+<div id="notice" role="status"></div>
+<script src="build/geometry.js"></script>
+<script src="audio/clips.js"></script>
+<script src="audio.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>

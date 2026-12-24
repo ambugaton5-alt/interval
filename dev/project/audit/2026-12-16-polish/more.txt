@@ -1,0 +1,90 @@
+✔ a second tab cannot retarget edits or overwrite a newer version (27.3351ms)
+✔ refused song writes survive mixer changes and retry without polluting a backup (6.711ms)
+✔ concurrent commits serialize and the losing edit survives restart outside backups (12.4421ms)
+✔ a new loop inherits Space and retains its own edits after the default changes (5.6979ms)
+✔ replacing an untouched preset cannot prune a newer edit from another tab (8.3621ms)
+✔ all starting templates and Library progressions fit the editor (6.885ms)
+ℹ 61 templates and 169 progressions
+✔ a third change cannot be truncated on any arrangement or playback path (15.8199ms)
+✔ a rejected live edit cannot poison the next tempo change (4.2982ms)
+✔ rejected edits leave the active song, stored data and new draft intact (3.2266ms)
+✔ restore refuses a destructive import and an older local original remains exportable (12.1932ms)
+360 px, F → Fm held and strummed, release, change cancellation and key guard passed
+1366 px, F → Fm held and strummed, release, change cancellation and key guard passed
+✔ dev\tests\common_tones.cjs (35469.7879ms)
+✔ empty staging never rewrites or unlinks the layer (200.625ms)
+✔ a partial lesson edit is idempotent and preserves patches, paths and other lessons (312.7092ms)
+✔ a shrinking path is refused before writing, including in preview (265.6043ms)
+✔ a reproducible build with broken live copy fails check even with empty staging (2911.2538ms)
+✔ the linked ukulele pilot compiles without displacing existing library content (3342.9767ms)
+✔ only reopening the exact, valid backup updates the verified date (8.292ms)
+✔ the native queue distinguishes cancellation, failed writes and close confirmation (1.2809ms)
+✔ Share saves and prints the displayed neck after switching tools (7582.8062ms)
+Harmony truth set · 30 progressions, 132 chords; fixture self-check passed
+analyser: music-brain.js analyzeProgression (v2.8.0)
+
+diagnostic (no form, all loops)
+  progressions read cleanly   15 of 30 (50%)
+  chord functions agreed      132 of 132 (100%)
+  expected cadences found     18 of 33 (55%)
+  cadences that aren't there  0
+  forbidden cadences reported 0
+
+with the form passed
+  progressions read cleanly   30 of 30 (100%)
+  chord functions agreed      132 of 132 (100%)
+  expected cadences found     33 of 33 (100%)
+  cadences that aren't there  0
+  forbidden cadences reported 0
+
+Details, with the form passed:
+✔ dev\tests\harmony_truth.mjs (54.9031ms)
+✔ MIDI grants, unplugged ports and replacement devices cannot resume stopped input (3.41ms)
+✔ a four-string comparison, the isolated third and real band follow the same change (19294.626ms)
+✔ Library and Home reach both endings, saving one preserves the original (7763.6179ms)
+✔ a delayed fetch cannot reopen a departed session or take playback (6592.1615ms)
+✔ saved trial preserves both reference mixes across monitor and click settings (3.3302ms)
+✔ off-grid ticks cannot change the music or glue envelope at 44100 (346.6752ms)
+✔ 12 ms ramp, reversal, exact mute, wake and tail at 44100 (296.9154ms)
+✔ recorded full-scale click over the band stays within peak budget at 44100 (100.3175ms)
+ℹ -1.327075319961569 dBTP
+✔ off-grid ticks cannot change the music or glue envelope at 48000 (296.2828ms)
+✔ 12 ms ramp, reversal, exact mute, wake and tail at 48000 (359.8737ms)
+✔ recorded full-scale click over the band stays within peak budget at 48000 (113.1559ms)
+ℹ -1.2173068085872116 dBTP
+✔ explicit reselection reads the newer song but never drops a local draft with Web Locks (25.665ms)
+✔ a version and its replacement beat survive or fail together with Web Locks (9.2061ms)
+✔ independent beats and mixer fields survive restart with Web Locks (12.4117ms)
+✔ same beat, delete versus edit and mixer conflict with Web Locks (19.8609ms)
+✔ explicit reselection reads the newer song but never drops a local draft with synchronous fallback (9.3838ms)
+✔ a version and its replacement beat survive or fail together with synchronous fallback (7.5664ms)
+✔ independent beats and mixer fields survive restart with synchronous fallback (13.1641ms)
+✔ same beat, delete versus edit and mixer conflict with synchronous fallback (17.0504ms)
+✔ song follows the actual split marks in five metres (31.0218ms)
+✔ loop follows the actual split marks in five metres (21.7862ms)
+✔ the stopped chart, Partner and arrangement agree on form, slash bass and substitutions (24.4936ms)
+✔ paired MIDI stays with the WAV worker plan during a mid-render harmony change (21.3967ms)
+✔ high C bass frets keep the requested note, release and feedback pitches (5.0965ms)
+✔ Circle keeps the guide, one-note change, and progression sketch (7864.7571ms)
+✔ Modes keeps names, note filtering, drone, and vamps with old preferences (6994.6555ms)
+✔ A named shape opens directly with labels and audio (6571.8772ms)
+✔ LX-HOME gives the comparison on entry (6424.4266ms)
+✔ LX-ODDMETER gives the comparison on entry (6387.5129ms)
+✔ LX-MODES gives the comparison on entry (6677.0325ms)
+✔ B06 gives physical positions on entry (6517.4337ms)
+✔ B09 gives physical positions on entry (6543.2303ms)
+✔ Example views can be selected directly, including the G to C comparison (467.5121ms)
+✔ All eight examples open on a phone with named, independent views (3165.1669ms)
+✔ Modes plays a B3 unison on two distinct strings (1471.8385ms)
+✔ concurrent cold fills obey the entry limit and survive a worker restart (64.6619ms)
+✔ requested audio revisions are separate and counted after restart (1.2062ms)
+✔ a lost metadata write triggers reconciliation on the next mutation (0.9472ms)
+✔ restart prunes the oldest sample when byte budget is exceeded (0.5955ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146203.4222

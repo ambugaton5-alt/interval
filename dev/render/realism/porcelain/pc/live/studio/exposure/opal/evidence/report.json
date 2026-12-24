@@ -1,0 +1,301 @@
+{
+  "errors": [],
+  "neck": {
+    "path": "#/fretboard/shapes?box=all",
+    "ready": true,
+    "visual": "high",
+    "audio": "studio",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "linkMs": 807.3999999985099,
+    "spp": 256,
+    "scenes": 1,
+    "mode": "precomputed",
+    "jam": false,
+    "ink": false,
+    "count": 84,
+    "active": [],
+    "lamps": [],
+    "draws": 4
+  },
+  "controlMAE": 8.8453,
+  "stockMAE": 0.756,
+  "hover": {
+    "path": "#/fretboard/shapes?box=all",
+    "ready": true,
+    "visual": "high",
+    "audio": "studio",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "linkMs": 807.3999999985099,
+    "spp": 256,
+    "scenes": 1,
+    "mode": "precomputed",
+    "jam": false,
+    "ink": false,
+    "count": 84,
+    "active": [
+      {
+        "id": "3:9",
+        "z": 1.397295833294342,
+        "gain": 0,
+        "dx": 0,
+        "dy": 0,
+        "height": 1.397295833294342
+      }
+    ],
+    "lamps": [],
+    "draws": 44
+  },
+  "reversedMAE": 5.6893,
+  "repeatMAE": 0.0014,
+  "press": {
+    "path": "#/fretboard/shapes?box=all",
+    "ready": true,
+    "visual": "high",
+    "audio": "studio",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "linkMs": 807.3999999985099,
+    "spp": 256,
+    "scenes": 3,
+    "mode": "precomputed",
+    "jam": false,
+    "ink": false,
+    "count": 84,
+    "active": [
+      {
+        "id": "3:9",
+        "z": -0.6,
+        "gain": 1.0471927257798415,
+        "dx": 0,
+        "dy": 0,
+        "height": 0.72
+      }
+    ],
+    "lamps": [
+      "3:9"
+    ],
+    "draws": 89
+  },
+  "liveE": [
+    {
+      "rgbDelta": [
+        40.77,
+        34.23,
+        27.16
+      ],
+      "dark": 50,
+      "bright": 250
+    },
+    {
+      "rgbDelta": [
+        37.67,
+        20.49,
+        1.43
+      ],
+      "dark": 49,
+      "bright": 166
+    },
+    {
+      "rgbDelta": [
+        -5.24,
+        -5.42,
+        -5.57
+      ],
+      "dark": 208,
+      "bright": 234
+    },
+    {
+      "rgbDelta": [
+        -0.01,
+        -0.12,
+        -0.14
+      ],
+      "dark": 231,
+      "bright": 236
+    }
+  ],
+  "opalE": [
+    {
+      "rgbDelta": [
+        25.78,
+        29.04,
+        32.95
+      ],
+      "dark": 36,
+      "bright": 255
+    },
+    {
+      "rgbDelta": [
+        56.51,
+        58.1,
+        58.45
+      ],
+      "dark": 43,
+      "bright": 218
+    },
+    {
+      "rgbDelta": [
+        21.48,
+        22.62,
+        22.73
+      ],
+      "dark": 246,
+      "bright": 251
+    },
+    {
+      "rgbDelta": [
+        7.44,
+        7.82,
+        7.91
+      ],
+      "dark": 237,
+      "bright": 243
+    }
+  ],
+  "releasedMAE": 0.0014,
+  "jam": {
+    "path": "#/jam",
+    "ready": true,
+    "visual": "high",
+    "audio": "studio",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "linkMs": 807.3999999985099,
+    "spp": 256,
+    "scenes": 8,
+    "mode": "precomputed",
+    "jam": true,
+    "ink": false,
+    "count": 7,
+    "active": [],
+    "lamps": [],
+    "draws": 4910,
+    "roles": [
+      [
+        "0:3",
+        1,
+        7
+      ],
+      [
+        "1:3",
+        2,
+        6
+      ],
+      [
+        "2:2",
+        1,
+        7
+      ],
+      [
+        "2:5",
+        1,
+        7
+      ],
+      [
+        "3:5",
+        2,
+        6
+      ],
+      [
+        "4:5",
+        1,
+        7
+      ],
+      [
+        "5:3",
+        1,
+        7
+      ]
+    ]
+  },
+  "playing": {
+    "frames": 1415,
+    "misses": 0,
+    "lights": 1175,
+    "peak": 6,
+    "min": 256,
+    "shapes": 4,
+    "p95Ms": 10.4,
+    "maxMs": 255.7,
+    "slow": [
+      [
+        259,
+        256,
+        256
+      ],
+      [
+        293,
+        34,
+        256
+      ],
+      [
+        523,
+        40,
+        256
+      ],
+      [
+        918,
+        36,
+        256
+      ],
+      [
+        5401,
+        46,
+        256
+      ]
+    ]
+  },
+  "write": {
+    "path": "#/jam",
+    "ready": true,
+    "visual": "high",
+    "audio": "studio",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "linkMs": 807.3999999985099,
+    "spp": 256,
+    "scenes": 52,
+    "mode": "precomputed",
+    "jam": true,
+    "ink": false,
+    "count": 7,
+    "active": [],
+    "lamps": [],
+    "draws": 15371,
+    "roles": [
+      [
+        "0:3",
+        2,
+        6
+      ],
+      [
+        "1:2",
+        1,
+        7
+      ],
+      [
+        "1:5",
+        1,
+        7
+      ],
+      [
+        "2:5",
+        2,
+        6
+      ],
+      [
+        "3:4",
+        1,
+        7
+      ],
+      [
+        "4:3",
+        1,
+        7
+      ],
+      [
+        "5:3",
+        2,
+        6
+      ]
+    ]
+  },
+  "restored": true
+}

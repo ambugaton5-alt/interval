@@ -1,0 +1,128 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "shader": "e76b0981842ef49a13c638c0968ad1956fc5ea22d1fe7d743a0447218384dbd2",
+  "reference": "021ad3df55f64e5aee239e20c2d19ceeb2fb8298ba0782343f26b2410a0de61d",
+  "curve": "fa01c3f05690ce6aa7eca946c4fb7fdbd0e14b63a4d3695d0ebfd146af4373ed",
+  "gl": {
+    "halfFloat": true,
+    "linear": true,
+    "color": true,
+    "units": 16,
+    "size": 16384,
+    "framebuffer": true
+  },
+  "description": "Linear composite / separate display layers / absolute delta ×4, top to bottom",
+  "metric": "Maximum absolute RGB channel delta per partially covered pixel at render size and after 3× reduction",
+  "samples": 256,
+  "cssDiameter": 20,
+  "reports": [
+    {
+      "file": "seam-day-rest.png",
+      "sha256": "fd43b8b1cd78449667b1a015a9149f458ab014f0df0b066d62023a925722c079",
+      "stats": [
+        {
+          "block": 1,
+          "edgePixels": 586,
+          "median": 1.3633668422698975,
+          "p95": 13.708797991275787,
+          "max": 21.032479405403137,
+          "offEdge": 0
+        },
+        {
+          "block": 3,
+          "edgePixels": 203,
+          "median": 0.5061649282773336,
+          "p95": 3.7102171778678894,
+          "max": 5.348665614922841,
+          "offEdge": 0
+        }
+      ],
+      "trial": {
+        "bytes": 230400,
+        "max": 1,
+        "mae": 0.05591435185184987
+      }
+    },
+    {
+      "file": "seam-day-lit.png",
+      "sha256": "1fc12d051a81d20359145bb6433d4159e9359f1dc789647da168d9c467aec82f",
+      "stats": [
+        {
+          "block": 1,
+          "edgePixels": 587,
+          "median": 3.734796792268753,
+          "p95": 58.877111077308655,
+          "max": 106.65746480226517,
+          "offEdge": 0
+        },
+        {
+          "block": 3,
+          "edgePixels": 204,
+          "median": 1.4604220787684123,
+          "p95": 16.535850514968235,
+          "max": 25.524912476539612,
+          "offEdge": 0
+        }
+      ],
+      "trial": {
+        "bytes": 230400,
+        "max": 1,
+        "mae": 0.05548611111110915
+      }
+    },
+    {
+      "file": "seam-night-rest.png",
+      "sha256": "2b97fbd315af573a8e0c7f884fdbf056f36e2f08aa9b9e786c0c9229d0c57d29",
+      "stats": [
+        {
+          "block": 1,
+          "edgePixels": 582,
+          "median": 0.25866352021694183,
+          "p95": 1.7692078649997711,
+          "max": 3.719151131808758,
+          "offEdge": 0
+        },
+        {
+          "block": 3,
+          "edgePixels": 203,
+          "median": 0.08624376108249028,
+          "p95": 0.5014616250991821,
+          "max": 1.1874132727583249,
+          "offEdge": 0
+        }
+      ],
+      "trial": {
+        "bytes": 230400,
+        "max": 1,
+        "mae": 0.03487268518518412
+      }
+    },
+    {
+      "file": "seam-night-lit.png",
+      "sha256": "92488fc069eb71386bca9a8f17021d5d1a61dc18afa0bf6d93552cf5cac61ede",
+      "stats": [
+        {
+          "block": 1,
+          "edgePixels": 584,
+          "median": 0.7418075948953629,
+          "p95": 31.703431606292725,
+          "max": 58.08296889066696,
+          "offEdge": 0
+        },
+        {
+          "block": 3,
+          "edgePixels": 204,
+          "median": 0.230768583714962,
+          "p95": 8.841462681690851,
+          "max": 18.4833321472009,
+          "offEdge": 0
+        }
+      ],
+      "trial": {
+        "bytes": 230400,
+        "max": 1,
+        "mae": 0.03690972222222107
+      }
+    }
+  ]
+}

@@ -1,0 +1,1710 @@
+{
+  "chrome": "158.0.8127.109",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": {
+    "width": 3440,
+    "height": 1440
+  },
+  "view": [
+    1720,
+    720
+  ],
+  "dpr": 2,
+  "sr": 48000,
+  "optics": "b9c38668fafd9197864deefc48227b7ffbb56805e1e149045fe696594222da72",
+  "runs": [
+    {
+      "page": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 146,
+      "idle": [
+        10,
+        10.1,
+        10.1
+      ],
+      "gaps": [
+        20,
+        30.1,
+        170.1
+      ],
+      "delay": [
+        15.19,
+        67.22,
+        253.15
+      ],
+      "clickToQueue": 208.6,
+      "first": [
+        94.85,
+        null,
+        253.15
+      ],
+      "attacks": 309,
+      "lit": 307,
+      "underrun": 50,
+      "missed": [
+        [
+          6181,
+          3,
+          55
+        ],
+        [
+          6638,
+          4,
+          60
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          44,
+          30,
+          170.1
+        ],
+        "changes": [
+          46,
+          50,
+          80
+        ],
+        "between": [
+          300,
+          30.1,
+          90
+        ]
+      }
+    },
+    {
+      "page": "3e29af61de29370b7754f092a7d8561486d004dc08b183e5ef2a26d191848b3b",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        10,
+        10.1,
+        10.1
+      ],
+      "gaps": [
+        20,
+        31.9,
+        157.3
+      ],
+      "delay": [
+        14.3,
+        54.39,
+        132.74
+      ],
+      "clickToQueue": 26.1,
+      "first": [
+        19.7,
+        null,
+        23.2
+      ],
+      "attacks": 309,
+      "lit": 307,
+      "underrun": 20,
+      "missed": [
+        [
+          209333,
+          1,
+          47
+        ],
+        [
+          209772,
+          2,
+          50
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          52,
+          20.1,
+          130.1
+        ],
+        "changes": [
+          43,
+          47.1,
+          62
+        ],
+        "between": [
+          302,
+          31.5,
+          157.3
+        ]
+      }
+    },
+    {
+      "page": "3e29af61de29370b7754f092a7d8561486d004dc08b183e5ef2a26d191848b3b",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.6,
+        16.1,
+        16.5
+      ],
+      "gaps": [
+        16,
+        32.1,
+        124.9
+      ],
+      "delay": [
+        14.42,
+        50.48,
+        110.72
+      ],
+      "clickToQueue": 34.5,
+      "first": [
+        31.79,
+        null,
+        36.1
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 10,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          50,
+          45.9,
+          124.9
+        ],
+        "changes": [
+          45,
+          46.9,
+          63
+        ],
+        "between": [
+          306,
+          32,
+          62.3
+        ]
+      }
+    },
+    {
+      "page": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 146,
+      "idle": [
+        15.6,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        16,
+        46.2,
+        169.2
+      ],
+      "delay": [
+        14.62,
+        64.19,
+        252.34
+      ],
+      "clickToQueue": 207.9,
+      "first": [
+        86.58,
+        null,
+        252.34
+      ],
+      "attacks": 309,
+      "lit": 306,
+      "underrun": 30,
+      "missed": [
+        [
+          6181,
+          3,
+          55
+        ],
+        [
+          6638,
+          4,
+          60
+        ],
+        [
+          287291,
+          1,
+          48
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          45,
+          32,
+          169.2
+        ],
+        "changes": [
+          41,
+          61.9,
+          78.3
+        ],
+        "between": [
+          306,
+          32.1,
+          78.6
+        ]
+      }
+    },
+    {
+      "page": "3e29af61de29370b7754f092a7d8561486d004dc08b183e5ef2a26d191848b3b",
+      "theme": "light",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.5,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        30.1,
+        46,
+        141.6
+      ],
+      "delay": [
+        18.36,
+        62.29,
+        101.5
+      ],
+      "clickToQueue": 25.8,
+      "first": [
+        25.3,
+        null,
+        30.3
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 20,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          43,
+          32.1,
+          141.6
+        ],
+        "changes": [
+          37,
+          77.4,
+          78.4
+        ],
+        "between": [
+          249,
+          32.1,
+          78.9
+        ]
+      }
+    },
+    {
+      "page": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+      "theme": "light",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110.02,
+      "latencyMs": 138,
+      "idle": [
+        15.9,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        16.1,
+        47.3,
+        171.6
+      ],
+      "delay": [
+        16.93,
+        77.32,
+        234.43
+      ],
+      "clickToQueue": 210.4,
+      "first": [
+        74.85,
+        null,
+        234.43
+      ],
+      "attacks": 309,
+      "lit": 307,
+      "underrun": 40,
+      "missed": [
+        [
+          6181,
+          3,
+          55
+        ],
+        [
+          6638,
+          4,
+          60
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          39,
+          124.7,
+          171.6
+        ],
+        "changes": [
+          35,
+          62.3,
+          78.8
+        ],
+        "between": [
+          262,
+          47,
+          92.9
+        ]
+      }
+    },
+    {
+      "page": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+      "theme": "dark",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110.02,
+      "latencyMs": 138,
+      "idle": [
+        15.9,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        31,
+        109
+      ],
+      "delay": [
+        16.5,
+        79.15,
+        123.3
+      ],
+      "clickToQueue": 227.4,
+      "first": [
+        -8.93,
+        null,
+        38.15
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 30,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          52,
+          31.6,
+          109
+        ],
+        "changes": [
+          50,
+          47.5,
+          93.1
+        ],
+        "between": [
+          382,
+          16.1,
+          77.9
+        ]
+      }
+    },
+    {
+      "page": "3e29af61de29370b7754f092a7d8561486d004dc08b183e5ef2a26d191848b3b",
+      "theme": "dark",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.9,
+        16.1,
+        16.4
+      ],
+      "gaps": [
+        15.6,
+        30.5,
+        139.6
+      ],
+      "delay": [
+        16.88,
+        50.5,
+        111.99
+      ],
+      "clickToQueue": 31.7,
+      "first": [
+        28.63,
+        null,
+        44.53
+      ],
+      "attacks": 309,
+      "lit": 307,
+      "underrun": 20,
+      "missed": [
+        [
+          6181,
+          3,
+          55
+        ],
+        [
+          6638,
+          4,
+          60
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          49,
+          47.4,
+          139.6
+        ],
+        "changes": [
+          52,
+          32,
+          95.7
+        ],
+        "between": [
+          384,
+          16.2,
+          31.6
+        ]
+      }
+    },
+    {
+      "page": "3e29af61de29370b7754f092a7d8561486d004dc08b183e5ef2a26d191848b3b",
+      "theme": "light",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.6,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        16.1,
+        156
+      ],
+      "delay": [
+        16.08,
+        61.33,
+        156.48
+      ],
+      "clickToQueue": 31.8,
+      "first": [
+        25.48,
+        null,
+        40.58
+      ],
+      "attacks": 309,
+      "lit": 307,
+      "underrun": 10,
+      "missed": [
+        [
+          6181,
+          3,
+          55
+        ],
+        [
+          6638,
+          4,
+          60
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          50,
+          31.3,
+          156
+        ],
+        "changes": [
+          56,
+          47.1,
+          93.5
+        ],
+        "between": [
+          388,
+          16.1,
+          47
+        ]
+      }
+    },
+    {
+      "page": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+      "theme": "light",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110.02,
+      "latencyMs": 138,
+      "idle": [
+        15.6,
+        16.1,
+        16.2
+      ],
+      "gaps": [
+        15.6,
+        30.5,
+        124
+      ],
+      "delay": [
+        17.06,
+        78.24,
+        149.14
+      ],
+      "clickToQueue": 230,
+      "first": [
+        -4.87,
+        null,
+        34.32
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 30,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          51,
+          31.5,
+          124
+        ],
+        "changes": [
+          53,
+          46,
+          109.1
+        ],
+        "between": [
+          377,
+          16.1,
+          78.5
+        ]
+      }
+    },
+    {
+      "page": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 146,
+      "idle": [
+        16,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.9,
+        32.2,
+        171.9
+      ],
+      "delay": [
+        15.08,
+        78.28,
+        223.36
+      ],
+      "clickToQueue": 195.4,
+      "first": [
+        68.21,
+        null,
+        223.36
+      ],
+      "attacks": 309,
+      "lit": 308,
+      "underrun": 40,
+      "missed": [
+        [
+          287291,
+          1,
+          48
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          47,
+          32.2,
+          171.9
+        ],
+        "changes": [
+          45,
+          62.5,
+          78.2
+        ],
+        "between": [
+          297,
+          32,
+          79.2
+        ]
+      }
+    },
+    {
+      "page": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 146,
+      "idle": [
+        15.6,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.9,
+        32.1,
+        154.7
+      ],
+      "delay": [
+        14.86,
+        68.93,
+        233.86
+      ],
+      "clickToQueue": 195.1,
+      "first": [
+        79.35,
+        81.95,
+        233.86
+      ],
+      "attacks": 309,
+      "lit": 308,
+      "underrun": 40,
+      "missed": [
+        [
+          6181,
+          3,
+          55
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          47,
+          32.5,
+          154.7
+        ],
+        "changes": [
+          44,
+          46.9,
+          78.9
+        ],
+        "between": [
+          299,
+          32,
+          77.1
+        ]
+      },
+      "detail": {
+        "startRenders": 6,
+        "outlineSamples": [],
+        "neckUpdates": [
+          [
+            null,
+            8.7
+          ],
+          [
+            null,
+            8.5
+          ],
+          [
+            null,
+            8.7
+          ],
+          [
+            null,
+            8.1
+          ],
+          [
+            -104.71,
+            7.9
+          ],
+          [
+            -55.38,
+            8.3
+          ],
+          [
+            1514.64,
+            59.3
+          ],
+          [
+            2012.94,
+            10.2
+          ],
+          [
+            3521.07,
+            8.5
+          ],
+          [
+            4023.09,
+            10.2
+          ],
+          [
+            5505.51,
+            60.7
+          ],
+          [
+            6014.33,
+            10.5
+          ]
+        ],
+        "otherDraws": 4
+      }
+    },
+    {
+      "page": "054709b452886fd89df45a3cb5da5a6e0a7655895e541a39a23a5ae7e5e4ab4f",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 138,
+      "idle": [
+        16,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        16,
+        32.1,
+        155.3
+      ],
+      "delay": [
+        14.07,
+        66.84,
+        182.31
+      ],
+      "clickToQueue": 75.2,
+      "first": [
+        39.93,
+        42.83,
+        182.31
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 50,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          49,
+          32,
+          155.3
+        ],
+        "changes": [
+          46,
+          46.9,
+          62.8
+        ],
+        "between": [
+          306,
+          32.1,
+          78
+        ]
+      },
+      "detail": {
+        "startRenders": 2,
+        "outlineSamples": [
+          [
+            1741.1,
+            54.4,
+            400
+          ],
+          [
+            5745.4,
+            50.3,
+            400
+          ]
+        ],
+        "neckUpdates": [
+          [
+            null,
+            8.3
+          ],
+          [
+            -89.14,
+            8.6
+          ],
+          [
+            1507.52,
+            64.7
+          ],
+          [
+            2003.79,
+            10.5
+          ],
+          [
+            3515.73,
+            8.4
+          ],
+          [
+            4000.78,
+            10.9
+          ],
+          [
+            5512.6,
+            59.7
+          ],
+          [
+            6009.67,
+            9.7
+          ]
+        ],
+        "otherDraws": 4
+      }
+    },
+    {
+      "page": "61d391820eef8d921c6feaac2f6236f1f9949afa346ddd7869d237fbc069925f",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        10,
+        10.1,
+        10.1
+      ],
+      "gaps": [
+        20,
+        30.1,
+        280
+      ],
+      "delay": [
+        15.46,
+        52.05,
+        303.66
+      ],
+      "clickToQueue": 47.1,
+      "first": null,
+      "attacks": 309,
+      "lit": 302,
+      "underrun": 30,
+      "missed": [
+        [
+          0,
+          1,
+          48
+        ],
+        [
+          387,
+          2,
+          52
+        ],
+        [
+          783,
+          3,
+          55
+        ],
+        [
+          1156,
+          4,
+          60
+        ],
+        [
+          11697,
+          3,
+          55
+        ],
+        [
+          12155,
+          4,
+          60
+        ],
+        [
+          12636,
+          5,
+          64
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          33,
+          210,
+          280
+        ],
+        "changes": [
+          44,
+          50,
+          60
+        ],
+        "between": [
+          309,
+          30.1,
+          50
+        ]
+      },
+      "detail": {
+        "startRenders": 0,
+        "outlineSamples": [],
+        "neckUpdates": [
+          [
+            -110,
+            13.2
+          ],
+          [
+            1511.54,
+            11.3
+          ],
+          [
+            2005.83,
+            16.9
+          ],
+          [
+            3506.85,
+            8.9
+          ],
+          [
+            4001.13,
+            11
+          ],
+          [
+            5513.81,
+            8.8
+          ],
+          [
+            6016.53,
+            10
+          ]
+        ],
+        "otherDraws": 6
+      }
+    },
+    {
+      "page": "3e29af61de29370b7754f092a7d8561486d004dc08b183e5ef2a26d191848b3b",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        10,
+        10.1,
+        10.1
+      ],
+      "gaps": [
+        20,
+        30.1,
+        130
+      ],
+      "delay": [
+        15.44,
+        47.42,
+        85.24
+      ],
+      "clickToQueue": 33.1,
+      "first": [
+        21.03,
+        24.4,
+        27.17
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 0,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          51,
+          40,
+          130
+        ],
+        "changes": [
+          46,
+          50.1,
+          60.1
+        ],
+        "between": [
+          299,
+          30,
+          50.1
+        ]
+      },
+      "detail": {
+        "startRenders": 0,
+        "outlineSamples": [],
+        "neckUpdates": [
+          [
+            -110,
+            10.3
+          ],
+          [
+            1509.61,
+            11.5
+          ],
+          [
+            2013.55,
+            11.2
+          ],
+          [
+            3508.39,
+            8.9
+          ],
+          [
+            4006.53,
+            10.6
+          ],
+          [
+            5505.67,
+            9.5
+          ],
+          [
+            6012.57,
+            10
+          ]
+        ],
+        "otherDraws": 0
+      }
+    },
+    {
+      "page": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+      "theme": "dark",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110.02,
+      "latencyMs": 138,
+      "idle": [
+        15.6,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.5,
+        30.1,
+        123.1
+      ],
+      "delay": [
+        16.81,
+        94.59,
+        150.03
+      ],
+      "clickToQueue": 224.7,
+      "first": [
+        -6.11,
+        null,
+        65.19
+      ],
+      "attacks": 309,
+      "lit": 308,
+      "underrun": 30,
+      "missed": [
+        [
+          95189,
+          0,
+          41
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          50,
+          31.4,
+          123.1
+        ],
+        "changes": [
+          52,
+          45.5,
+          107.3
+        ],
+        "between": [
+          384,
+          16.1,
+          77.2
+        ]
+      },
+      "detail": {
+        "startRenders": 6,
+        "outlineSamples": [],
+        "neckUpdates": [
+          [
+            null,
+            8.4
+          ],
+          [
+            null,
+            8.4
+          ],
+          [
+            null,
+            8.7
+          ],
+          [
+            null,
+            8.1
+          ],
+          [
+            -104.1,
+            9.3
+          ],
+          [
+            -44.77,
+            11.3
+          ],
+          [
+            1505.15,
+            60.1
+          ],
+          [
+            2024.31,
+            10.7
+          ],
+          [
+            3504.56,
+            9.3
+          ],
+          [
+            4018.22,
+            12.1
+          ],
+          [
+            5502.15,
+            60.9
+          ],
+          [
+            6001.67,
+            9.7
+          ]
+        ],
+        "otherDraws": 0
+      }
+    },
+    {
+      "page": "054709b452886fd89df45a3cb5da5a6e0a7655895e541a39a23a5ae7e5e4ab4f",
+      "theme": "dark",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.7,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        16.2,
+        126.2
+      ],
+      "delay": [
+        15.44,
+        74.09,
+        140.03
+      ],
+      "clickToQueue": 57.1,
+      "first": [
+        -33.33,
+        null,
+        17.17
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 60,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          52,
+          31.3,
+          126.2
+        ],
+        "changes": [
+          52,
+          46.4,
+          125.3
+        ],
+        "between": [
+          382,
+          16.1,
+          78.9
+        ]
+      },
+      "detail": {
+        "startRenders": 2,
+        "outlineSamples": [
+          [
+            1721.8,
+            50,
+            400
+          ],
+          [
+            5718.6,
+            50.8,
+            400
+          ]
+        ],
+        "neckUpdates": [
+          [
+            null,
+            8.2
+          ],
+          [
+            -77.38,
+            9.3
+          ],
+          [
+            1505.31,
+            59.8
+          ],
+          [
+            2002.94,
+            10.4
+          ],
+          [
+            3503.89,
+            8.8
+          ],
+          [
+            4000.52,
+            10.6
+          ],
+          [
+            5502.74,
+            60.3
+          ],
+          [
+            6023.98,
+            9.6
+          ]
+        ],
+        "otherDraws": 0
+      }
+    },
+    {
+      "page": "61d391820eef8d921c6feaac2f6236f1f9949afa346ddd7869d237fbc069925f",
+      "theme": "dark",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        16,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        16.1,
+        141.6
+      ],
+      "delay": [
+        15.72,
+        49.98,
+        129.47
+      ],
+      "clickToQueue": 43.4,
+      "first": [
+        37.59,
+        null,
+        54.69
+      ],
+      "attacks": 309,
+      "lit": 308,
+      "underrun": 30,
+      "missed": [
+        [
+          6181,
+          3,
+          55
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          48,
+          46.7,
+          141.6
+        ],
+        "changes": [
+          55,
+          31.7,
+          93.7
+        ],
+        "between": [
+          392,
+          16.1,
+          31.9
+        ]
+      },
+      "detail": {
+        "startRenders": 0,
+        "outlineSamples": [],
+        "neckUpdates": [
+          [
+            -110,
+            9.8
+          ],
+          [
+            1510.59,
+            8.4
+          ],
+          [
+            2001.76,
+            10.5
+          ],
+          [
+            3505.86,
+            8.5
+          ],
+          [
+            4016.93,
+            10.9
+          ],
+          [
+            5500.89,
+            9
+          ],
+          [
+            6000.65,
+            10
+          ]
+        ],
+        "otherDraws": 0
+      }
+    },
+    {
+      "page": "3e29af61de29370b7754f092a7d8561486d004dc08b183e5ef2a26d191848b3b",
+      "theme": "dark",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        10,
+        20,
+        20.2
+      ],
+      "gaps": [
+        10,
+        20,
+        140.3
+      ],
+      "delay": [
+        13.19,
+        76.29,
+        146.39
+      ],
+      "clickToQueue": 29.3,
+      "first": [
+        18.62,
+        null,
+        26.09
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 40,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          72,
+          30,
+          140.3
+        ],
+        "changes": [
+          74,
+          30,
+          100.1
+        ],
+        "between": [
+          573,
+          20,
+          40.1
+        ]
+      },
+      "detail": {
+        "startRenders": 0,
+        "outlineSamples": [],
+        "neckUpdates": [
+          [
+            -110,
+            17
+          ],
+          [
+            1508.48,
+            10.7
+          ],
+          [
+            2008.07,
+            11
+          ],
+          [
+            3511.37,
+            9.1
+          ],
+          [
+            4013.69,
+            10.6
+          ],
+          [
+            5506.59,
+            8.6
+          ],
+          [
+            6018.63,
+            10.2
+          ]
+        ],
+        "otherDraws": 0
+      }
+    },
+    {
+      "page": "42b667f2cfa0be6692b164bdc88b771bc2a6f7984342c1a49c51f4007f303455",
+      "theme": "dark",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.9,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        16.1,
+        93.8
+      ],
+      "delay": [
+        15.8,
+        57.84,
+        111.55
+      ],
+      "clickToQueue": 33.7,
+      "first": [
+        1.04,
+        null,
+        6.44
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 20,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          60,
+          31.1,
+          47.1
+        ],
+        "changes": [
+          52,
+          32,
+          93.8
+        ],
+        "between": [
+          391,
+          16.1,
+          46.8
+        ]
+      }
+    },
+    {
+      "page": "42b667f2cfa0be6692b164bdc88b771bc2a6f7984342c1a49c51f4007f303455",
+      "theme": "light",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.5,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        16.2,
+        94
+      ],
+      "delay": [
+        16.95,
+        50.08,
+        114.91
+      ],
+      "clickToQueue": 32,
+      "first": [
+        21.65,
+        null,
+        31.38
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 20,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          60,
+          16.1,
+          31
+        ],
+        "changes": [
+          55,
+          32.1,
+          94
+        ],
+        "between": [
+          387,
+          16.1,
+          32.1
+        ]
+      }
+    },
+    {
+      "page": "42b667f2cfa0be6692b164bdc88b771bc2a6f7984342c1a49c51f4007f303455",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.9,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        16,
+        32.1,
+        125.6
+      ],
+      "delay": [
+        15.54,
+        52.49,
+        106.67
+      ],
+      "clickToQueue": 33.8,
+      "first": [
+        26.52,
+        null,
+        31.12
+      ],
+      "attacks": 309,
+      "lit": 308,
+      "underrun": 20,
+      "missed": [
+        [
+          287291,
+          1,
+          48
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          51,
+          31.6,
+          125.6
+        ],
+        "changes": [
+          43,
+          62.1,
+          78
+        ],
+        "between": [
+          302,
+          32,
+          63.7
+        ]
+      }
+    }
+  ]
+}

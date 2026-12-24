@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Study light</title>
+<style>
+@font-face{font-family:Book;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Grotesk;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}
+:root{--stock:#f2efe8;--ink:#241f19;--mid:#625c52;--rule:#c2bdb2;--red:#a43522;--blue:#245698;--green:#265c37}
+:root.dark{--stock:#191815;--ink:#f1ebdf;--mid:#c1bbad;--rule:#535048;--red:#ff8e75;--blue:#8abaf6;--green:#609477;color-scheme:dark}
+body{margin:0 auto;padding:30px clamp(15px,4vw,64px) 52px;max-width:1352px;color:var(--ink);background:var(--stock);font:16px/1.45 Grotesk,system-ui,sans-serif}
+header,nav,.top,.line,.switch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding-bottom:12px}
+.stamp,small{font-size:12px;letter-spacing:.13em;font-weight:650;text-transform:uppercase}
+.stamp{color:var(--red)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:Book,Georgia,serif;font-weight:470;letter-spacing:-.035em;line-height:1.07}
+h1{font-size:clamp(40px,6vw,76px);margin:36px 0 8px}
+h2{font-size:clamp(32px,4vw,48px)}
+h3{font-size:27px;margin-top:15px}
+p,figcaption{color:var(--mid);max-width:70ch}
+p{margin:6px 0 16px}
+nav{margin:12px 0}
+.switch{justify-content:start;gap:0}
+button{cursor:pointer;border:0;border-bottom:2px solid var(--rule);padding:9px 15px;background:none;color:var(--mid);font:600 15px/1.5 Grotesk,system-ui}
+button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+img{width:100%;display:block;height:auto}
+#plate{min-height:90px}
+figcaption,.line{padding:12px 0;font-size:15px}
+a{color:inherit;text-underline-offset:.2em}
+section{margin-top:44px;border-top:1px solid var(--rule);padding-top:26px}
+.spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;row-gap:20px;margin-top:22px}
+.spread figure img{max-width:100%;width:auto}
+.spread figure{border-top:1px solid var(--rule);padding-top:16px}
+.key{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.key span{display:flex;gap:9px;align-items:center;font-size:15px}
+i{width:16px;height:16px;display:inline-block;border-radius:50%;background:currentColor}
+.home{color:var(--red);border-radius:3px}
+.root{color:var(--green);transform:rotate(45deg);border-radius:3px}
+.extra{color:var(--blue);clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+.open,.held,.same,.oct{border:1.6px solid;background:none}
+.open{color:var(--mid)}
+.held,.same,.oct{width:19px;height:19px;background:radial-gradient(currentColor 35%,transparent 39%)}
+.same{outline:1.5px solid;outline-offset:2px;margin:0 4px}
+.oct{border-style:dashed}
+footer{border-top:1px solid var(--rule);margin-top:38px;padding-top:14px;color:var(--mid);font-size:14px}
+@media(max-width:760px){.spread{grid-template-columns:1fr}button{padding-inline:10px}body{padding-top:16px}h1{margin-top:22px}section{margin-top:26px}.stamp,small{font-size:10px}}
+</style>
+<header><div class="stamp">Interval &nbsp; / &nbsp; Fretboard</div><small>13 December 2026</small></header>
+<div class="top"><h1>Study light</h1><div class="switch" aria-label="Room"><button data-theme="light" aria-pressed="true">Day</button><button data-theme="dark" aria-pressed="false">Night</button></div></div>
+<p>Find C, G and E inside the contour. Change the lighting and watch the same three stones, the paper between them and the strings at the far ends.</p>
+<nav aria-label="Compare lighting">
+<div class="switch"><button data-plate="before-grip">Earlier</button><button data-plate="grip-off">Even light</button><button data-plate="grip" aria-pressed="true">Spotlight</button></div>
+<div class="switch"><button data-size="" aria-pressed="true">Desktop</button><button data-size="-phone">Phone</button></div>
+</nav>
+<figure>
+<a id="full" href="grip-light.png" title="Open the full-size capture"><img id="plate" src="grip-light.png" alt="The C major grip at frets eight and nine under the study spotlight"></a>
+<figcaption id="desc" aria-live="polite">The light follows the C grip. No note is sounding.</figcaption>
+</figure>
+<section id="triads">
+<h2>One chord, three bass notes</h2>
+<p>Trace any three connected stones. Red starts on the root, blue on the third and graphite on the fifth. Look for one cross-stroke for first inversion and two for second where the lines are short.</p>
+<img data-scene="triads" src="triads-light.png" alt="C major triads across six strings with separated shared edges">
+<div class="key"><span><i class="home"></i>Key home</span><span><i class="root"></i>Chord root</span><span><i></i>Selected tone</span><span><i class="extra"></i>Difference</span><span><i class="open"></i>Available tone</span></div>
+<p>A short red stroke keeps the home note visible when the diamond takes precedence. The small blue stroke beside a red square places home in the second position.</p>
+</section>
+<section>
+<h2>Follow the ink</h2>
+<div class="key"><span><i class="same"></i>Same pitch</span><span><i class="oct"></i>Another octave</span><span><i class="held"></i>Held or shared tone, or next chord in Jam</span></div>
+<figure><img data-scene="demo1" src="demo1-light.png" alt="Double rules on the same E at three different locations">
+<figcaption>The beam connects three places to play E3. Find the double rings at frets 2, 7 and 12.</figcaption></figure>
+<figure><img data-scene="demo3" src="demo3-light.png" alt="G major on a single string with whole and half steps below it">
+<figcaption>W marks a whole step and H a half step below the G string. M3 in the margin marks the change in tuning between G and B.</figcaption></figure>
+<figure><img data-scene="demo4" src="demo4-light.png" alt="An ascending route crosses between positions with direction arrows in the gaps">
+<figcaption>Follow the arrows from B to G. The rings at fret 5 mark the overlap between positions.</figcaption></figure>
+<div class="spread">
+<figure><img data-scene="demo4" data-phone src="demo4-light-phone.png" alt="The full move framed on a phone"><h3>Start and land</h3><figcaption>Both ends of the route stay in the phone view. The red square still means home in the second position.</figcaption></figure>
+<figure><img data-scene="demo6" data-phone src="demo6-light-phone.png" alt="A minor over C, with two stationary voices"><h3>Two voices stay</h3><figcaption>The rings hold C and E as G moves to A. The diamond names the new root.</figcaption></figure>
+<figure><img data-scene="jam" data-phone src="jam-light-phone.png" alt="Jam Write in F minor at 28 pixel spacing"><h3>Read the next chord</h3><figcaption>In Jam Write the strings are 28 px apart here. A name in an open ring forecasts a note. Only a sounding piece lights up.</figcaption></figure>
+<figure><img data-scene="chords" src="chords-light.png" alt="Chord chart fingerings and tone rows for C, F and G7"><h3>Fingers above, tones below</h3><figcaption>Read the fretting fingers on the diagram and the intervals beneath it. In the last chart, find the flat seventh.</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>Read the whole neck</h2>
+<p>Overviews and Jam keep even room light. The marks on the paper show what to follow.</p>
+<figure><img data-scene="measure" src="measure-light.png" alt="The Calliper spans open E to B at fret seven. Dashed arches link C in different octaves.">
+<figcaption>The Calliper measures a perfect fifth. The single red stroke starts on E and the two blue strokes end on B. The broken arches connect octaves of C.</figcaption></figure>
+<figure><img data-scene="jam" src="jam-light.png" alt="Jam Write with F minor sounding and the next chord printed on the paper">
+<figcaption>F minor sounds in Jam. The F diamonds show the chord root. Follow the printed circles to the next chord.</figcaption></figure>
+</section>
+<footer>Local Chrome captures at desktop and phone viewport sizes. Open the main image to inspect the full resolution. The earlier comparison uses the local build before this pass. Even light and Spotlight share the revised diagram. In Interval, choose Study light in Look &amp; display.</footer>
+<script>
+let theme='light',plate='grip',size=matchMedia('(max-width:700px)').matches?'-phone':'';
+const descriptions={'before-grip':'Earlier light and diagram, before this revision.','grip-off':'The revised engraving under even light.','grip':'The light follows the C grip. No note is sounding.'};
+function show(){
+  document.documentElement.classList.toggle('dark',theme==='dark');
+  const prior=plate==='before-grip',key=prior&&size?'before-demo5':plate;
+  const file=key+'-'+theme+size+'.png';
+  const img=document.querySelector('#plate');
+  img.src=file;img.parentElement.href=file;img.style.maxWidth=size?'382px':'';img.style.margin='auto';
+  img.alt='C grip · '+theme+' · '+descriptions[plate];
+  document.querySelector('#desc').textContent=descriptions[plate];
+  for(const button of document.querySelectorAll('button')){
+    const [k,v]=Object.entries(button.dataset)[0];
+    button.setAttribute('aria-pressed',String(({theme,plate,size})[k]===v));
+  }
+  for(const image of document.querySelectorAll('[data-scene]'))
+    image.src=image.dataset.scene+'-'+theme+(image.hasAttribute('data-phone')?'-phone':'')+'.png';
+}
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+  theme=button.dataset.theme??theme;plate=button.dataset.plate??plate;size=button.dataset.size??size;show();
+};
+show();
+</script>
+</html>

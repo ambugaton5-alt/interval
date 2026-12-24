@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-room="dark" data-tier="high" data-edition="refined">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G major in light · Interval</title>
+<style>
+  * {box-sizing:border-box}
+  :root {color-scheme:dark;--paper:#191816;--ink:#fff8ed;--dim:#c6bfb4;--rule:#514c46;--accent:#ff8466}
+  :root[data-room=light] {color-scheme:light;--paper:#f3f0ea;--ink:#211f1b;--dim:#605a51;--rule:#c5bfb4;--accent:#ae351f}
+  body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+  main {max-width:760px;margin:auto;padding:clamp(20px,5vw,52px) clamp(14px,4vw,32px)}
+  header,nav,section {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header {border-bottom:1px solid var(--rule);padding-bottom:20px}
+  h1 {margin:0;font:500 clamp(32px,6vw,46px)/1.15 Georgia,serif}
+  small {display:block;color:var(--dim);font-weight:600;letter-spacing:.04em;margin-bottom:7px}
+  small::before {content:"";display:inline-block;background:var(--accent);width:.65em;height:.65em;transform:rotate(45deg);margin:0 10px 1px 2px}
+  nav {padding:20px 0 24px}
+  [role=group] {display:flex;border:1px solid var(--rule);border-radius:10px;padding:3px}
+  button {appearance:none;background:none;color:var(--dim);font:600 14px/1 system-ui;border:0;min-height:44px;padding:0 16px;border-radius:7px;cursor:pointer}
+  button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+  button:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  section {align-items:flex-start;flex-wrap:nowrap;gap:clamp(10px,3vw,24px)}
+  figure {min-width:0;flex:1;margin:0}
+  figcaption {font-weight:600;margin:0 0 10px}
+  figure+figure figcaption {color:var(--accent)}
+  img {display:block;width:100%;height:auto;border-radius:4.25% / 3.1%}
+  p {margin:22px 0 0;color:var(--dim);max-width:64ch;text-wrap:pretty}
+  @media(max-width:560px){
+    button{padding:0 10px;flex:1}nav{gap:8px}figcaption{font-size:14px}
+    [role=group]:first-child{width:100%}
+    [role=group]:not(:first-child){flex:1 0 auto}
+  }
+  @media(max-width:360px){[role=group]:not(:first-child){flex-basis:100%}}
+</style>
+<main>
+  <header><div><small>Interval &nbsp; / &nbsp; Chord book</small><h1>G major in light</h1></div></header>
+  <nav aria-label="Compare captures">
+    <div role="group" aria-label="Chart design">
+      <button data-edition="earlier" aria-pressed="false">Earlier</button>
+      <button data-edition="refined" aria-pressed="true">Refined</button>
+    </div>
+    <div role="group" aria-label="Theme">
+      <button data-room="light" aria-pressed="false">Day</button>
+      <button data-room="dark" aria-pressed="true">Night</button>
+    </div>
+    <div role="group" aria-label="Graphics">
+      <button data-tier="standard" aria-pressed="false">Standard</button>
+      <button data-tier="high" aria-pressed="true">High</button>
+    </div>
+  </nav>
+  <section aria-label="Open G">
+    <figure><figcaption>At rest</figcaption><img data-phase="rest" src="refined/high-dark-rest.png" alt="Open G chord at rest" width="564" height="782"></figure>
+    <figure><figcaption>120 ms into the strum</figcaption><img data-phase="strike" src="refined/high-dark-strike.png" alt="The six sounding strings on the G chord" width="564" height="782"></figure>
+  </section>
+  <p>Follow the vermilion diamonds to find all three Gs. The open G lights around its rim. The other two show which fingers to use. The strings stay still as the chord sounds.</p>
+</main>
+<script>
+  const root=document.documentElement;
+  for(const b of document.querySelectorAll('button')){
+    b.onclick=()=>{
+      const [key]=Object.keys(b.dataset);
+      root.dataset[key]=b.dataset[key];
+      for(const other of b.parentNode.children)other.setAttribute('aria-pressed',String(other===b));
+      const {edition,tier,room}=root.dataset;
+      for(const img of document.images){
+        img.src=(edition==='refined'?'refined/':'')+[tier,room,img.dataset.phase].join('-')+'.png';
+      }
+    };
+  }
+</script>
+</html>

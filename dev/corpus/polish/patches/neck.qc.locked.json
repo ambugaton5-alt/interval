@@ -1,0 +1,93 @@
+[
+ {
+  "id": "N02",
+  "where": "h2",
+  "old": "Short journeys",
+  "new": "Short moves",
+  "why": "voice: “journey” is a banned word"
+ },
+ {
+  "id": "N02",
+  "where": "tool",
+  "old": "Pick across each string and shift up two frets on bars 2 and 4 to verify zero dead or buzzing strings.",
+  "new": "Pick each string of the barre on its own, and shift up two frets in bars 2 and 4. A string that buzzes or dies points at the finger to fix.",
+  "why": "voice: “verify zero dead strings” is a manual, not Tess"
+ },
+ {
+  "id": "N05",
+  "where": "tool",
+  "old": "Strum and pick each of the five CAGED grips up the neck in your active key.",
+  "new": "Strum, then pick, each of the five grips in turn up the neck, in the key you have set.",
+  "why": "voice: “active key” is app jargon"
+ },
+ {
+  "id": "N06",
+  "where": "tool",
+  "old": "Play smooth voice-led triads on strings 3–2–1 or 4–3–2 without jumping your hand.",
+  "new": "Play the triads on strings 3, 2 and 1, or 4, 3 and 2, choosing the nearest shape each time so the hand barely travels.",
+  "why": "voice: “voice-led” is untaught jargon; en dashes in prose"
+ },
+ {
+  "id": "N07",
+  "where": "figure caption",
+  "old": "The tune from the first path, on strings 3 and 2. No finger leaves its fret.",
+  "new": "The tune from the first path, on strings 4, 3 and 2. No finger leaves its fret.",
+  "why": "fact: the figure plays G on string 4, fret 5"
+ },
+ {
+  "id": "N10",
+  "where": "figure caption",
+  "old": "The thirds and sevenths with the roots left out. It still sounds like the same three chords.",
+  "new": "The thirds and sevenths with the roots left out. Is it still the same three chords?",
+  "why": "engagement: the caption answered the lesson’s question"
+ },
+ {
+  "id": "N15",
+  "where": "figure caption",
+  "old": "Four notes up and four back on every chord. Only one or two notes move as the chord changes.",
+  "new": "Four notes up and four back on every chord. From Am to Dm two notes move; from Dm to E every note steps down.",
+  "why": "fact: Dm to E moves all four notes"
+ },
+ {
+  "id": "N15",
+  "where": "figure caption",
+  "old": "The hand, in fifth position.",
+  "new": "The hand, at fret 5.",
+  "why": "voice: canon says “fret 5”, not “fifth position”"
+ },
+ {
+  "id": "N15",
+  "where": "tool",
+  "old": "Play one-octave arpeggios up and back in time, feeling the third and seventh that define each chord.",
+  "new": "Play one-octave arpeggios up and back in time, and listen for the third and seventh, the two notes that name each chord.",
+  "why": "voice: no claim about what the player feels"
+ },
+ {
+  "id": "N17",
+  "where": "summary",
+  "old": "Two modes, each a scale you know with one note changed. Dorian is minor with a raised sixth, Mixolydian is major with a lowered seventh, and the chords tell you when to use them.",
+  "new": "Two modes, each a scale you know with one note changed. Dorian is minor with a raised sixth, Mixolydian is major with a lowered seventh, and the chords are the clue to when to use each.",
+  "why": "voice: chords don’t tell; matches the body text"
+ },
+ {
+  "id": "N18",
+  "where": "summary",
+  "old": "Chord melody in three steps: the tune alone on the top strings, then with a bass note, then with small chords tucked under it. One guitar, playing a whole song.",
+  "new": "Chord melody in three steps: the tune alone on the two thinnest strings, then with a bass note, then with small chords tucked under it. One guitar, playing a whole song.",
+  "why": "voice: say which end of the neck"
+ },
+ {
+  "id": "N18",
+  "where": "figure caption",
+  "old": "Seven of the notes now carry a chord.",
+  "new": "Eight of the notes now carry a chord.",
+  "why": "fact: the figure plays eight chords"
+ },
+ {
+  "id": "NC2",
+  "where": "tool",
+  "old": "Hear a four-bar progression in the active key and identify its Roman numerals by ear.",
+  "new": "Four bars in the key you have set. Name each chord by its number, by ear alone.",
+  "why": "voice: plain words for “identify its Roman numerals”"
+ }
+]

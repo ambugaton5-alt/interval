@@ -1,0 +1,1485 @@
+{
+  "build": {
+    "index.html": "9b5b414a6e51a3c9ed68806c9b0868a3ae7a0f55ae0ded335b4730a9842accae",
+    "folio-lit.js": "8d2a081d318ea29056040eff440a0fce84fac722a7b8d1959a72c0ad83a8ba26",
+    "folio.css": "357afd26670c7b60b6212062bfebad27c0d42e8829521f2ecd2f8c56f7add782",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8"
+  },
+  "chrome": "158.0.8127.109",
+  "cases": [
+    {
+      "theme": "dark",
+      "mode": "finish",
+      "cold": {
+        "initial": {
+          "fill": [
+            196,
+            190,
+            179
+          ],
+          "stroke": 0,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 3,
+          "mask": 2,
+          "ink": 2,
+          "finish": 1,
+          "matrixDelta": 0.048828125
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 11441.400000000023,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "d74d2c2fd4ed4e172a16b6671e0ae730026ff072c0275a35c708962640db1d24",
+        "file": "dark-finish.png"
+      },
+      "full": {
+        "initial": {
+          "fill": [
+            196,
+            190,
+            179
+          ],
+          "stroke": 0,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 4,
+          "mask": 3,
+          "ink": 3,
+          "finish": 1,
+          "matrixDelta": 0.048828125
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 12671.20000000007,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "d74d2c2fd4ed4e172a16b6671e0ae730026ff072c0275a35c708962640db1d24",
+        "file": "dark-finish-full.png"
+      },
+      "gesture": {
+        "point": {
+          "x": 236.6999969482422,
+          "y": 232
+        },
+        "steps": [
+          {
+            "initial": {
+              "fill": [
+                196,
+                190,
+                179
+              ],
+              "stroke": 0,
+              "fonts": "loaded"
+            },
+            "counts": {
+              "measure": 7,
+              "mask": 5,
+              "ink": 4,
+              "finish": 1,
+              "matrixDelta": 0.048828125
+            },
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 12,
+              "at": 13457.099999999977,
+              "notes": [
+                {
+                  "id": "4:1",
+                  "label": "C",
+                  "I": 0.6893684198760289,
+                  "lift": 5.809770591854781,
+                  "swell": 1.0127994363550963
+                }
+              ]
+            },
+            "clip": {
+              "x": 113,
+              "y": 131,
+              "width": 1224,
+              "height": 327
+            },
+            "sha256": "5bb9f42c41bf2fda2b1d6234866d121e221fb1214c46a08906ff1642826959c4",
+            "file": "dark-bend-16.png",
+            "data": {
+              "y": 220.5999984741211,
+              "glassY": 220.5,
+              "height": 28.5,
+              "shadowY": 220.5999984741211,
+              "cue": "¼↑"
+            },
+            "dy": -16
+          },
+          {
+            "initial": {
+              "fill": [
+                196,
+                190,
+                179
+              ],
+              "stroke": 0,
+              "fonts": "loaded"
+            },
+            "counts": {
+              "measure": 8,
+              "mask": 6,
+              "ink": 4,
+              "finish": 1,
+              "matrixDelta": 0.048828125
+            },
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 13,
+              "at": 13756.20000000007,
+              "notes": [
+                {
+                  "id": "4:1",
+                  "label": "C",
+                  "I": 0.4888391351170529,
+                  "lift": 4.404744175914943,
+                  "swell": 1
+                }
+              ]
+            },
+            "clip": {
+              "x": 113,
+              "y": 131,
+              "width": 1224,
+              "height": 327
+            },
+            "sha256": "4b4478ce0a64a280bf09d55eda33bbdaff71aa06a3d89935727f80cdb32044f3",
+            "file": "dark-bend-36.png",
+            "data": {
+              "y": 214.3000030517578,
+              "glassY": 214,
+              "height": 28.5,
+              "shadowY": 214.3000030517578,
+              "cue": "½↑"
+            },
+            "dy": -36
+          }
+        ],
+        "end": {
+          "y": 232,
+          "shadowY": 232
+        }
+      }
+    },
+    {
+      "theme": "dark",
+      "mode": "early",
+      "cold": {
+        "initial": {
+          "fill": [
+            196,
+            190,
+            179
+          ],
+          "stroke": 0,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 2,
+          "mask": 1,
+          "ink": 1,
+          "finish": 0
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 7959,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "7b0082dd4d4e3326cf111c74027fec87cf6e74b544d7acd6ae577cca0446f1f0",
+        "file": "dark-early.png"
+      },
+      "full": {
+        "initial": {
+          "fill": [
+            196,
+            190,
+            179
+          ],
+          "stroke": 0,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 3,
+          "mask": 2,
+          "ink": 2,
+          "finish": 0
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 9208.300000000047,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+        "file": "dark-early-full.png"
+      }
+    },
+    {
+      "theme": "dark",
+      "mode": "baseline",
+      "cold": {
+        "initial": {
+          "fill": [
+            238,
+            234,
+            225
+          ],
+          "stroke": 1.8,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 2,
+          "mask": 1,
+          "ink": 1,
+          "finish": 0
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 7387.20000000007,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "e93f1593a09e7975e1f0fc26ccfd89b37e977096ce815a0733e10c22b930e1e2",
+        "file": "dark-baseline.png"
+      },
+      "full": {
+        "initial": {
+          "fill": [
+            238,
+            234,
+            225
+          ],
+          "stroke": 1.8,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 3,
+          "mask": 2,
+          "ink": 2,
+          "finish": 0
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            145.46133422851562,
+            287.83734130859375,
+            130,
+            60.66666793823242
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": true,
+          "shadows": 2,
+          "at": 8595.5,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "65b844d4b4dd612d3f84d9736a1c8783b055be1f62beea66448bf9053c457227",
+        "file": "dark-baseline-full.png"
+      }
+    },
+    {
+      "theme": "dark",
+      "pan": [
+        {
+          "initial": {
+            "fill": [
+              196,
+              190,
+              179
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 20,
+            "mask": 13,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.500001732182568
+          },
+          "frame": {
+            "vp": [
+              -32,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              170.14520263671875,
+              313.5102233886719,
+              195.00137329101562,
+              91.00064086914062
+            ],
+            "unit": 1.3000091594827585,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": true,
+            "shadows": 16,
+            "at": 7924.599999999977,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "4251b9986c75d7f245f311877c7c49800fc7153c0c3d100cebd36de48948369e",
+          "file": "dark-pan-0.png",
+          "dx": 0,
+          "pos": {
+            "x": 285.4976501464844,
+            "painted": 285.4976501464844,
+            "origin": -32
+          }
+        },
+        {
+          "initial": {
+            "fill": [
+              196,
+              190,
+              179
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 20,
+            "mask": 13,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.500001732182568
+          },
+          "frame": {
+            "vp": [
+              -96,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              253.3457794189453,
+              313.5102233886719,
+              195.00137329101562,
+              91.00064086914062
+            ],
+            "unit": 1.3000091594827585,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": true,
+            "shadows": 17,
+            "at": 8342,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "39ce667e86a9b90a207e3aacf1aa582352cc92f5e2070fa91fea90fc30bd54fa",
+          "file": "dark-pan-1.png",
+          "dx": 64,
+          "pos": {
+            "x": 221.49765014648438,
+            "painted": 221.49765014648438,
+            "origin": -96
+          }
+        },
+        {
+          "initial": {
+            "fill": [
+              196,
+              190,
+              179
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 20,
+            "mask": 13,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.500001732182568
+          },
+          "frame": {
+            "vp": [
+              -160,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              336.5463562011719,
+              313.5102233886719,
+              195.00137329101562,
+              91.00064086914062
+            ],
+            "unit": 1.3000091594827585,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": true,
+            "shadows": 18,
+            "at": 8619.300000000047,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "334b94e79befefc5c6d105caac8ad65b46c9b3656a2baab589166d7e10d36760",
+          "file": "dark-pan-2.png",
+          "dx": 128,
+          "pos": {
+            "x": 157.49765014648438,
+            "painted": 157.49765014648438,
+            "origin": -160
+          }
+        },
+        {
+          "initial": {
+            "fill": [
+              196,
+              190,
+              179
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 20,
+            "mask": 13,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.500001732182568
+          },
+          "frame": {
+            "vp": [
+              -96,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              253.3457794189453,
+              313.5102233886719,
+              195.00137329101562,
+              91.00064086914062
+            ],
+            "unit": 1.3000091594827585,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": true,
+            "shadows": 19,
+            "at": 8885.099999999977,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "39ce667e86a9b90a207e3aacf1aa582352cc92f5e2070fa91fea90fc30bd54fa",
+          "file": "dark-pan-3.png",
+          "dx": 64,
+          "pos": {
+            "x": 221.49765014648438,
+            "painted": 221.49765014648438,
+            "origin": -96
+          }
+        },
+        {
+          "initial": {
+            "fill": [
+              196,
+              190,
+              179
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 20,
+            "mask": 13,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.500001732182568
+          },
+          "frame": {
+            "vp": [
+              -32,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              170.14520263671875,
+              313.5102233886719,
+              195.00137329101562,
+              91.00064086914062
+            ],
+            "unit": 1.3000091594827585,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": true,
+            "shadows": 20,
+            "at": 9174.099999999977,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "4251b9986c75d7f245f311877c7c49800fc7153c0c3d100cebd36de48948369e",
+          "file": "dark-pan-4.png",
+          "dx": 0,
+          "pos": {
+            "x": 285.4976501464844,
+            "painted": 285.4976501464844,
+            "origin": -32
+          }
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "mode": "finish",
+      "cold": {
+        "initial": {
+          "fill": [
+            28,
+            26,
+            24
+          ],
+          "stroke": 0,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 3,
+          "mask": 2,
+          "ink": 2,
+          "finish": 1,
+          "matrixDelta": 0.048828125
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 2,
+          "at": 7520,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "91c93c88eea462985b6f4acfea01297dda5c2a00469f7df1dc6b122e793a2f64",
+        "file": "light-finish.png"
+      },
+      "full": {
+        "initial": {
+          "fill": [
+            28,
+            26,
+            24
+          ],
+          "stroke": 0,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 4,
+          "mask": 3,
+          "ink": 3,
+          "finish": 1,
+          "matrixDelta": 0.048828125
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 2,
+          "at": 8872.900000000023,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "91c93c88eea462985b6f4acfea01297dda5c2a00469f7df1dc6b122e793a2f64",
+        "file": "light-finish-full.png"
+      },
+      "gesture": {
+        "point": {
+          "x": 236.6999969482422,
+          "y": 232
+        },
+        "steps": [
+          {
+            "initial": {
+              "fill": [
+                28,
+                26,
+                24
+              ],
+              "stroke": 0,
+              "fonts": "loaded"
+            },
+            "counts": {
+              "measure": 7,
+              "mask": 5,
+              "ink": 4,
+              "finish": 1,
+              "matrixDelta": 0.048828125
+            },
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 13,
+              "at": 9672,
+              "notes": [
+                {
+                  "id": "4:1",
+                  "label": "C",
+                  "I": 0.6839245592590093,
+                  "lift": 5.775596344395585,
+                  "swell": 1.0042693576557344
+                }
+              ]
+            },
+            "clip": {
+              "x": 113,
+              "y": 131,
+              "width": 1224,
+              "height": 327
+            },
+            "sha256": "d52a04578c179bb232ea20b00fdd95763ea19a11ff745e069f9b359eaad80ca5",
+            "file": "light-bend-16.png",
+            "data": {
+              "y": 220.5999984741211,
+              "glassY": 220.5,
+              "height": 28.5,
+              "shadowY": 220.5999984741211,
+              "cue": "¼↑"
+            },
+            "dy": -16
+          },
+          {
+            "initial": {
+              "fill": [
+                28,
+                26,
+                24
+              ],
+              "stroke": 0,
+              "fonts": "loaded"
+            },
+            "counts": {
+              "measure": 8,
+              "mask": 6,
+              "ink": 4,
+              "finish": 1,
+              "matrixDelta": 0.048828125
+            },
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 14,
+              "at": 9972.900000000023,
+              "notes": [
+                {
+                  "id": "4:1",
+                  "label": "C",
+                  "I": 0.48411868051371415,
+                  "lift": 4.3694041336767135,
+                  "swell": 1
+                }
+              ]
+            },
+            "clip": {
+              "x": 113,
+              "y": 131,
+              "width": 1224,
+              "height": 327
+            },
+            "sha256": "d039e7ea2fdb4ce2a249dff77a6b9f48fa700c477775fa3342b46c3d40d7ecdb",
+            "file": "light-bend-36.png",
+            "data": {
+              "y": 214.3000030517578,
+              "glassY": 214,
+              "height": 28.5,
+              "shadowY": 214.3000030517578,
+              "cue": "½↑"
+            },
+            "dy": -36
+          }
+        ],
+        "end": {
+          "y": 232,
+          "shadowY": 232
+        }
+      }
+    },
+    {
+      "theme": "light",
+      "mode": "early",
+      "cold": {
+        "initial": {
+          "fill": [
+            28,
+            26,
+            24
+          ],
+          "stroke": 0,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 2,
+          "mask": 1,
+          "ink": 1,
+          "finish": 0
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 2,
+          "at": 7430,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "1daf4ef0669792963193a3b1257078e22215dc22a0ac4dfec982312c38813e4d",
+        "file": "light-early.png"
+      },
+      "full": {
+        "initial": {
+          "fill": [
+            28,
+            26,
+            24
+          ],
+          "stroke": 0,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 3,
+          "mask": 2,
+          "ink": 2,
+          "finish": 0
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 2,
+          "at": 8725.900000000023,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "91c93c88eea462985b6f4acfea01297dda5c2a00469f7df1dc6b122e793a2f64",
+        "file": "light-early-full.png"
+      }
+    },
+    {
+      "theme": "light",
+      "mode": "baseline",
+      "cold": {
+        "initial": {
+          "fill": [
+            28,
+            26,
+            24
+          ],
+          "stroke": 1.8,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 2,
+          "mask": 1,
+          "ink": 1,
+          "finish": 0
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 2,
+          "at": 1435.5999999999767,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "172397f0b231ca2e61f5f7986bd535930ffa89ef136e1cd66a343601e447ed7d",
+        "file": "light-baseline.png"
+      },
+      "full": {
+        "initial": {
+          "fill": [
+            28,
+            26,
+            24
+          ],
+          "stroke": 1.8,
+          "fonts": "loaded"
+        },
+        "counts": {
+          "measure": 3,
+          "mask": 2,
+          "ink": 2,
+          "finish": 0
+        },
+        "frame": {
+          "vp": [
+            160,
+            128,
+            1366,
+            768
+          ],
+          "lamp": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "unit": 0.8666666666666667,
+          "size": [
+            1167,
+            327
+          ],
+          "dpr": 2,
+          "night": false,
+          "shadows": 2,
+          "at": 2695.1999999999534,
+          "notes": []
+        },
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "sha256": "91c93c88eea462985b6f4acfea01297dda5c2a00469f7df1dc6b122e793a2f64",
+        "file": "light-baseline-full.png"
+      }
+    },
+    {
+      "theme": "light",
+      "pan": [
+        {
+          "initial": {
+            "fill": [
+              28,
+              26,
+              24
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 19,
+            "mask": 15,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.6000066317277515
+          },
+          "frame": {
+            "vp": [
+              -32,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "unit": 1.3,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": false,
+            "shadows": 16,
+            "at": 1724,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "5119cc121fe0a0e1b3097122242cb4f8e4afabbdf7e2b41d65e87426e5cf128e",
+          "file": "light-pan-0.png",
+          "dx": 0,
+          "pos": {
+            "x": 286.5,
+            "painted": 286.5,
+            "origin": -32
+          }
+        },
+        {
+          "initial": {
+            "fill": [
+              28,
+              26,
+              24
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 19,
+            "mask": 15,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.6000066317277515
+          },
+          "frame": {
+            "vp": [
+              -96,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "unit": 1.3,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": false,
+            "shadows": 16,
+            "at": 2099,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "2d9122597d4e720c737ee22a33515f2e20b7274bac105507a06185102394d662",
+          "file": "light-pan-1.png",
+          "dx": 64,
+          "pos": {
+            "x": 222.5,
+            "painted": 222.5,
+            "origin": -96
+          }
+        },
+        {
+          "initial": {
+            "fill": [
+              28,
+              26,
+              24
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 19,
+            "mask": 15,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.6000066317277515
+          },
+          "frame": {
+            "vp": [
+              -160,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "unit": 1.3,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": false,
+            "shadows": 16,
+            "at": 2447.100000000093,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "ce75f9651520d0ff60c5055421a75d7d4753521d770262b62ee39cb78f397a72",
+          "file": "light-pan-2.png",
+          "dx": 128,
+          "pos": {
+            "x": 158.5,
+            "painted": 158.5,
+            "origin": -160
+          }
+        },
+        {
+          "initial": {
+            "fill": [
+              28,
+              26,
+              24
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 19,
+            "mask": 15,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.6000066317277515
+          },
+          "frame": {
+            "vp": [
+              -96,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "unit": 1.3,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": false,
+            "shadows": 16,
+            "at": 2724.9000000000233,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "2d9122597d4e720c737ee22a33515f2e20b7274bac105507a06185102394d662",
+          "file": "light-pan-3.png",
+          "dx": 64,
+          "pos": {
+            "x": 222.5,
+            "painted": 222.5,
+            "origin": -96
+          }
+        },
+        {
+          "initial": {
+            "fill": [
+              28,
+              26,
+              24
+            ],
+            "stroke": 0,
+            "fonts": "loading"
+          },
+          "counts": {
+            "measure": 19,
+            "mask": 15,
+            "ink": 17,
+            "finish": 1,
+            "matrixDelta": 3.6000066317277515
+          },
+          "frame": {
+            "vp": [
+              -32,
+              192,
+              412,
+              749
+            ],
+            "lamp": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "unit": 1.3,
+            "size": [
+              884,
+              169
+            ],
+            "dpr": 2,
+            "night": false,
+            "shadows": 16,
+            "at": 3159.3000000000466,
+            "notes": []
+          },
+          "clip": {
+            "x": 14,
+            "y": 186,
+            "width": 384,
+            "height": 170
+          },
+          "sha256": "5119cc121fe0a0e1b3097122242cb4f8e4afabbdf7e2b41d65e87426e5cf128e",
+          "file": "light-pan-4.png",
+          "dx": 0,
+          "pos": {
+            "x": 286.5,
+            "painted": 286.5,
+            "origin": -32
+          }
+        }
+      ]
+    }
+  ]
+}

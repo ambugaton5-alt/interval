@@ -1,0 +1,1022 @@
+{
+  "build": {
+    "index": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+    "optics": "b9c38668fafd9197864deefc48227b7ffbb56805e1e149045fe696594222da72",
+    "scripts": "618f05cd714c200c541de554606c0e1d665e033769195cc070601258884d8519"
+  },
+  "chrome": "158.0.8127.109",
+  "viewport": {
+    "width": 3440,
+    "height": 1440
+  },
+  "cases": [
+    {
+      "song": {
+        "tempo": 120,
+        "seed": 21,
+        "style": "rock",
+        "reverb": "room",
+        "room": 0.35,
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "rock",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.13,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "pick",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": true,
+            "voice": "crunch",
+            "part": "strum",
+            "vol": 0.65,
+            "pan": 0,
+            "rev": 0.09,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": false,
+            "voice": "o_rock",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_strings",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "marks": [
+          "C",
+          "F",
+          "Fm",
+          "C"
+        ]
+      },
+      "view": {
+        "width": 1720,
+        "height": 720,
+        "dpr": 2,
+        "scale": 2,
+        "board": [
+          108,
+          354.7578,
+          1164,
+          301
+        ],
+        "pixels": [
+          5193,
+          903
+        ],
+        "litDpr": 3,
+        "cap": 16000000,
+        "camera": [
+          72.89531213572118,
+          0
+        ],
+        "night": true
+      },
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": {
+        "engine": {
+          "status": "ready",
+          "detail": "",
+          "state": "running",
+          "engine": "audio worklet",
+          "sampleRate": 48000,
+          "latencyMs": 114,
+          "reporting": true,
+          "peak": 0,
+          "audioSession": "n/a"
+        },
+        "amp": {
+          "state": "on",
+          "why": "",
+          "model": "riffsmith-distorted.json",
+          "voice": "crunch",
+          "rig": "british_crunch",
+          "fxChain": true,
+          "slim": -1,
+          "full": true
+        },
+        "room": {
+          "type": "room",
+          "amount": 0.3,
+          "live": true
+        },
+        "extAmp": true,
+        "extRev": [
+          "room"
+        ],
+        "electric": "ready",
+        "hd": "ready",
+        "bass": "ready",
+        "pick": "ready",
+        "kit": "ready",
+        "lighting": "on",
+        "visual": "high",
+        "audio": "studio"
+      },
+      "last": {
+        "engine": {
+          "status": "ready",
+          "detail": "",
+          "state": "running",
+          "engine": "audio worklet",
+          "sampleRate": 48000,
+          "latencyMs": 138,
+          "reporting": true,
+          "peak": 0.26396816968917847,
+          "audioSession": "n/a"
+        },
+        "amp": {
+          "state": "on",
+          "why": "",
+          "model": "riffsmith-distorted.json",
+          "voice": "crunch",
+          "rig": "british_crunch",
+          "fxChain": true,
+          "slim": -1,
+          "full": true
+        },
+        "room": {
+          "type": "room",
+          "amount": 0.35,
+          "live": true
+        },
+        "extAmp": true,
+        "extRev": [
+          "room"
+        ],
+        "electric": "ready",
+        "hd": "ready",
+        "bass": "ready",
+        "pick": "ready",
+        "kit": "ready",
+        "lighting": "on",
+        "visual": "high",
+        "audio": "studio"
+      },
+      "firstStrokeRoom": {
+        "type": "room",
+        "amount": 0.35,
+        "live": true
+      },
+      "peak": 0.8599589467048645,
+      "passes": 446,
+      "meter": {
+        "frames": 300,
+        "median": 0.09999999403953552,
+        "p95": 0.7999999821186066,
+        "worst": 18.80000001192093,
+        "mpx": 3.453975
+      },
+      "thirds": [
+        {
+          "label": "A",
+          "attack": 96292,
+          "midi": 57,
+          "id": "3:2",
+          "lightMidi": 57,
+          "width": 30,
+          "lift": -0.6,
+          "intensity": 1.4330389065081939,
+          "mode": "path-traced",
+          "spp": 4,
+          "motionSpp": 8,
+          "physical": true,
+          "lightAfterDispatchMs": 60.6,
+          "lightAfterNoteMs": 44.22
+        },
+        {
+          "label": "A♭",
+          "attack": 192598,
+          "midi": 56,
+          "id": "3:1",
+          "lightMidi": 56,
+          "width": 30,
+          "lift": -0.59,
+          "intensity": 1.2596980289205606,
+          "mode": "path-traced",
+          "spp": 4,
+          "motionSpp": 8,
+          "physical": true,
+          "lightAfterDispatchMs": 47.8,
+          "lightAfterNoteMs": 36.91
+        }
+      ],
+      "targets": {
+        "frameP95Within16_7ms": false,
+        "zeroReportedUnderrun": false
+      },
+      "audioStats": {
+        "duration": 8.19,
+        "underrun": 0.07999999999999999
+      },
+      "idleFrameMs": {
+        "count": 60,
+        "min": 9.9,
+        "median": 10,
+        "p95": 10.1,
+        "worst": 20
+      },
+      "frameMs": {
+        "count": 447,
+        "min": 9.8,
+        "median": 20,
+        "p95": 30.1,
+        "worst": 140.1
+      },
+      "gapsOver25ms": 39,
+      "missedAt60Hz": 73,
+      "pulseDelayMs": {
+        "count": 92,
+        "min": -7.95,
+        "median": 3.27,
+        "p95": 13.86,
+        "worst": 130
+      },
+      "queueLeadMs": {
+        "count": 426,
+        "min": 107.33,
+        "median": 582.46,
+        "p95": 626.56,
+        "worst": 629.94
+      },
+      "expected": "0df8c6d750b090005ebf856c1d9fe26054dc70cc1700b46429c30913a9c1b358",
+      "queued": "0df8c6d750b090005ebf856c1d9fe26054dc70cc1700b46429c30913a9c1b358"
+    },
+    {
+      "song": {
+        "tempo": 120,
+        "seed": 21,
+        "style": "rock",
+        "reverb": "room",
+        "room": 0.35,
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "rock",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.13,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "pick",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": true,
+            "voice": "crunch",
+            "part": "strum",
+            "vol": 0.65,
+            "pan": 0,
+            "rev": 0.09,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": false,
+            "voice": "o_rock",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_strings",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "marks": [
+          "C",
+          "F",
+          "Fm",
+          "C"
+        ]
+      },
+      "view": {
+        "width": 1720,
+        "height": 720,
+        "dpr": 2,
+        "scale": 2,
+        "board": [
+          108,
+          354.7578,
+          1164,
+          301
+        ],
+        "pixels": [
+          3462,
+          602
+        ],
+        "litDpr": 2,
+        "cap": 6000000,
+        "camera": [
+          72.8944958348273,
+          0
+        ],
+        "night": true
+      },
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": {
+        "engine": {
+          "status": "ready",
+          "detail": "",
+          "state": "running",
+          "engine": "audio worklet",
+          "sampleRate": 48000,
+          "latencyMs": 146,
+          "reporting": true,
+          "peak": 0.0010644273133948445,
+          "audioSession": "n/a"
+        },
+        "amp": {
+          "state": "on",
+          "why": "",
+          "model": "riffsmith-distorted.json",
+          "voice": "crunch",
+          "rig": "british_crunch",
+          "fxChain": true,
+          "slim": -1,
+          "full": true
+        },
+        "room": {
+          "type": "room",
+          "amount": 0.3,
+          "live": true
+        },
+        "extAmp": true,
+        "extRev": [
+          "room"
+        ],
+        "electric": "ready",
+        "hd": "ready",
+        "bass": "ready",
+        "pick": "ready",
+        "kit": "ready",
+        "lighting": "on",
+        "visual": "standard",
+        "audio": "studio"
+      },
+      "last": {
+        "engine": {
+          "status": "ready",
+          "detail": "",
+          "state": "running",
+          "engine": "audio worklet",
+          "sampleRate": 48000,
+          "latencyMs": 130,
+          "reporting": true,
+          "peak": 0.34288036823272705,
+          "audioSession": "n/a"
+        },
+        "amp": {
+          "state": "on",
+          "why": "",
+          "model": "riffsmith-distorted.json",
+          "voice": "crunch",
+          "rig": "british_crunch",
+          "fxChain": true,
+          "slim": -1,
+          "full": true
+        },
+        "room": {
+          "type": "room",
+          "amount": 0.35,
+          "live": true
+        },
+        "extAmp": true,
+        "extRev": [
+          "room"
+        ],
+        "electric": "ready",
+        "hd": "ready",
+        "bass": "ready",
+        "pick": "ready",
+        "kit": "ready",
+        "lighting": "on",
+        "visual": "standard",
+        "audio": "studio"
+      },
+      "firstStrokeRoom": {
+        "type": "room",
+        "amount": 0.35,
+        "live": true
+      },
+      "peak": 0.860702395439148,
+      "passes": 484,
+      "meter": {
+        "frames": 300,
+        "median": 0.30000001192092896,
+        "p95": 0.5,
+        "worst": 0.6000000238418579,
+        "mpx": 1.5351
+      },
+      "thirds": [
+        {
+          "label": "A",
+          "attack": 96292,
+          "midi": 57,
+          "id": "3:2",
+          "lightMidi": 57,
+          "width": 30,
+          "lift": -0.6,
+          "intensity": 1.3657726472882308,
+          "mode": "standard",
+          "physical": true,
+          "lightAfterDispatchMs": 87.2,
+          "lightAfterNoteMs": 62.1
+        },
+        {
+          "label": "A♭",
+          "attack": 192598,
+          "midi": 56,
+          "id": "3:1",
+          "lightMidi": 56,
+          "width": 30,
+          "lift": -0.6,
+          "intensity": 1.213966982451916,
+          "mode": "standard",
+          "physical": true,
+          "lightAfterDispatchMs": 8.5,
+          "lightAfterNoteMs": 55.97
+        }
+      ],
+      "targets": {
+        "frameP95Within16_7ms": false,
+        "zeroReportedUnderrun": true
+      },
+      "audioStats": {
+        "duration": 9.22,
+        "underrun": 0
+      },
+      "idleFrameMs": {
+        "count": 60,
+        "min": 14.9,
+        "median": 15.5,
+        "p95": 16.1,
+        "worst": 16.1
+      },
+      "frameMs": {
+        "count": 483,
+        "min": 14.6,
+        "median": 15.6,
+        "p95": 31,
+        "worst": 326.4
+      },
+      "gapsOver25ms": 34,
+      "missedAt60Hz": 70,
+      "pulseDelayMs": {
+        "count": 88,
+        "min": -7.37,
+        "median": 4.02,
+        "p95": 47.49,
+        "worst": 158.02
+      },
+      "queueLeadMs": {
+        "count": 426,
+        "min": 110,
+        "median": 582.63,
+        "p95": 624.1,
+        "worst": 630
+      },
+      "expected": "0df8c6d750b090005ebf856c1d9fe26054dc70cc1700b46429c30913a9c1b358",
+      "queued": "0df8c6d750b090005ebf856c1d9fe26054dc70cc1700b46429c30913a9c1b358"
+    },
+    {
+      "song": {
+        "tempo": 120,
+        "seed": 21,
+        "style": "rock",
+        "reverb": "room",
+        "room": 0.35,
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "rock",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.13,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "pick",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": true,
+            "voice": "crunch",
+            "part": "strum",
+            "vol": 0.65,
+            "pan": 0,
+            "rev": 0.09,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": false,
+            "voice": "o_rock",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_strings",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "marks": [
+          "C",
+          "F",
+          "Fm",
+          "C"
+        ]
+      },
+      "view": {
+        "width": 1720,
+        "height": 720,
+        "dpr": 2,
+        "scale": 2,
+        "board": [
+          108,
+          354.7578,
+          1164,
+          301
+        ],
+        "pixels": [
+          5193,
+          903
+        ],
+        "litDpr": 3,
+        "cap": 16000000,
+        "camera": [
+          72.9003165343971,
+          0
+        ],
+        "night": true
+      },
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": {
+        "engine": {
+          "status": "ready",
+          "detail": "",
+          "state": "running",
+          "engine": "audio worklet",
+          "sampleRate": 48000,
+          "latencyMs": 146,
+          "reporting": true,
+          "peak": 0.00020334430155344307,
+          "audioSession": "n/a"
+        },
+        "amp": {
+          "state": "on",
+          "why": "",
+          "model": "riffsmith-distorted.json",
+          "voice": "crunch",
+          "rig": "british_crunch",
+          "fxChain": true,
+          "slim": 0,
+          "full": false
+        },
+        "room": null,
+        "extAmp": true,
+        "extRev": [],
+        "electric": "ready",
+        "hd": null,
+        "bass": "ready",
+        "pick": null,
+        "kit": "ready",
+        "lighting": "on",
+        "visual": "high",
+        "audio": "standard"
+      },
+      "last": {
+        "engine": {
+          "status": "ready",
+          "detail": "",
+          "state": "running",
+          "engine": "audio worklet",
+          "sampleRate": 48000,
+          "latencyMs": 106,
+          "reporting": true,
+          "peak": 0.23010283708572388,
+          "audioSession": "n/a"
+        },
+        "amp": {
+          "state": "on",
+          "why": "",
+          "model": "riffsmith-distorted.json",
+          "voice": "crunch",
+          "rig": "british_crunch",
+          "fxChain": true,
+          "slim": 0,
+          "full": false
+        },
+        "room": null,
+        "extAmp": true,
+        "extRev": [],
+        "electric": "ready",
+        "hd": null,
+        "bass": "ready",
+        "pick": null,
+        "kit": "ready",
+        "lighting": "on",
+        "visual": "high",
+        "audio": "standard"
+      },
+      "firstStrokeRoom": null,
+      "peak": 0.8584530353546143,
+      "passes": 476,
+      "meter": {
+        "frames": 300,
+        "median": 0.10000002384185791,
+        "p95": 0.7000000178813934,
+        "worst": 19.099999994039536,
+        "mpx": 3.453975
+      },
+      "thirds": [
+        {
+          "label": "A",
+          "attack": 96292,
+          "midi": 57,
+          "id": "3:2",
+          "lightMidi": 57,
+          "width": 30,
+          "lift": -0.6,
+          "intensity": 1.4332526117438598,
+          "mode": "path-traced",
+          "spp": 4,
+          "motionSpp": 8,
+          "physical": true,
+          "lightAfterDispatchMs": 59.1,
+          "lightAfterNoteMs": 41.42
+        },
+        {
+          "label": "A♭",
+          "attack": 192598,
+          "midi": 56,
+          "id": "3:1",
+          "lightMidi": 56,
+          "width": 30,
+          "lift": -0.6,
+          "intensity": 1.2983618472127643,
+          "mode": "path-traced",
+          "spp": 4,
+          "motionSpp": 8,
+          "physical": true,
+          "lightAfterDispatchMs": 68.5,
+          "lightAfterNoteMs": 52.06
+        }
+      ],
+      "targets": {
+        "frameP95Within16_7ms": false,
+        "zeroReportedUnderrun": true
+      },
+      "audioStats": {
+        "duration": 8.2,
+        "underrun": 0
+      },
+      "idleFrameMs": {
+        "count": 60,
+        "min": 14.9,
+        "median": 15.6,
+        "p95": 16.1,
+        "worst": 16.3
+      },
+      "frameMs": {
+        "count": 479,
+        "min": 14.6,
+        "median": 15.6,
+        "p95": 31.1,
+        "worst": 280.8
+      },
+      "gapsOver25ms": 43,
+      "missedAt60Hz": 74,
+      "pulseDelayMs": {
+        "count": 85,
+        "min": -6.17,
+        "median": 4.42,
+        "p95": 17.71,
+        "worst": 145.67
+      },
+      "queueLeadMs": {
+        "count": 426,
+        "min": 110,
+        "median": 580.48,
+        "p95": 624.4,
+        "worst": 630
+      },
+      "expected": "0df8c6d750b090005ebf856c1d9fe26054dc70cc1700b46429c30913a9c1b358",
+      "queued": "0df8c6d750b090005ebf856c1d9fe26054dc70cc1700b46429c30913a9c1b358"
+    },
+    {
+      "song": {
+        "tempo": 120,
+        "seed": 21,
+        "style": "rock",
+        "reverb": "room",
+        "room": 0.35,
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "rock",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.13,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "pick",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": true,
+            "voice": "crunch",
+            "part": "strum",
+            "vol": 0.65,
+            "pan": 0,
+            "rev": 0.09,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": false,
+            "voice": "o_rock",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_strings",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "marks": [
+          "C",
+          "F",
+          "Fm",
+          "C"
+        ]
+      },
+      "view": {
+        "width": 1720,
+        "height": 720,
+        "dpr": 2,
+        "scale": 2,
+        "board": [
+          108,
+          354.7578,
+          1164,
+          301
+        ],
+        "pixels": [
+          5193,
+          903
+        ],
+        "litDpr": 3,
+        "cap": 16000000,
+        "camera": [
+          72.89248646331123,
+          0
+        ],
+        "night": true
+      },
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "first": {
+        "engine": {
+          "status": "ready",
+          "detail": "",
+          "state": "running",
+          "engine": "audio worklet",
+          "sampleRate": 48000,
+          "latencyMs": 146,
+          "reporting": true,
+          "peak": 0.0002428192674415186,
+          "audioSession": "n/a"
+        },
+        "amp": {
+          "state": "on",
+          "why": "",
+          "model": "riffsmith-distorted.json",
+          "voice": "crunch",
+          "rig": "british_crunch",
+          "fxChain": true,
+          "slim": -1,
+          "full": true
+        },
+        "room": {
+          "type": "room",
+          "amount": 0.3,
+          "live": true
+        },
+        "extAmp": true,
+        "extRev": [
+          "room"
+        ],
+        "electric": "ready",
+        "hd": "ready",
+        "bass": "ready",
+        "pick": "ready",
+        "kit": "ready",
+        "lighting": "on",
+        "visual": "high",
+        "audio": "studio"
+      },
+      "last": {
+        "engine": {
+          "status": "ready",
+          "detail": "",
+          "state": "running",
+          "engine": "audio worklet",
+          "sampleRate": 48000,
+          "latencyMs": 138,
+          "reporting": true,
+          "peak": 0.2807614803314209,
+          "audioSession": "n/a"
+        },
+        "amp": {
+          "state": "on",
+          "why": "",
+          "model": "riffsmith-distorted.json",
+          "voice": "crunch",
+          "rig": "british_crunch",
+          "fxChain": true,
+          "slim": -1,
+          "full": true
+        },
+        "room": {
+          "type": "room",
+          "amount": 0.35,
+          "live": true
+        },
+        "extAmp": true,
+        "extRev": [
+          "room"
+        ],
+        "electric": "ready",
+        "hd": "ready",
+        "bass": "ready",
+        "pick": "ready",
+        "kit": "ready",
+        "lighting": "on",
+        "visual": "high",
+        "audio": "studio"
+      },
+      "firstStrokeRoom": {
+        "type": "room",
+        "amount": 0.35,
+        "live": true
+      },
+      "peak": 0.8606783747673035,
+      "passes": 473,
+      "meter": {
+        "frames": 300,
+        "median": 0.10000002384185791,
+        "p95": 0.7999999821186066,
+        "worst": 8.799999982118607,
+        "mpx": 3.453975
+      },
+      "thirds": [
+        {
+          "label": "A",
+          "attack": 96292,
+          "midi": 57,
+          "id": "3:2",
+          "lightMidi": 57,
+          "width": 30,
+          "lift": -0.6,
+          "intensity": 1.411709015886057,
+          "mode": "path-traced",
+          "spp": 4,
+          "motionSpp": 8,
+          "physical": true,
+          "lightAfterDispatchMs": 78.4,
+          "lightAfterNoteMs": 54.29
+        },
+        {
+          "label": "A♭",
+          "attack": 192598,
+          "midi": 56,
+          "id": "3:1",
+          "lightMidi": 56,
+          "width": 30,
+          "lift": -0.6,
+          "intensity": 1.282349993072003,
+          "mode": "path-traced",
+          "spp": 4,
+          "motionSpp": 8,
+          "physical": true,
+          "lightAfterDispatchMs": 47,
+          "lightAfterNoteMs": 33.4
+        }
+      ],
+      "targets": {
+        "frameP95Within16_7ms": false,
+        "zeroReportedUnderrun": true
+      },
+      "audioStats": {
+        "duration": 8.19,
+        "underrun": 0
+      },
+      "idleFrameMs": {
+        "count": 60,
+        "min": 14.9,
+        "median": 15.8,
+        "p95": 16.1,
+        "worst": 16.2
+      },
+      "frameMs": {
+        "count": 478,
+        "min": 14.8,
+        "median": 15.6,
+        "p95": 31.5,
+        "worst": 267.1
+      },
+      "gapsOver25ms": 44,
+      "missedAt60Hz": 74,
+      "pulseDelayMs": {
+        "count": 86,
+        "min": -7.1,
+        "median": 3.73,
+        "p95": 16.14,
+        "worst": 87.37
+      },
+      "queueLeadMs": {
+        "count": 426,
+        "min": 107.33,
+        "median": 582.73,
+        "p95": 625.63,
+        "worst": 629.73
+      },
+      "expected": "0df8c6d750b090005ebf856c1d9fe26054dc70cc1700b46429c30913a9c1b358",
+      "queued": "0df8c6d750b090005ebf856c1d9fe26054dc70cc1700b46429c30913a9c1b358"
+    }
+  ]
+}

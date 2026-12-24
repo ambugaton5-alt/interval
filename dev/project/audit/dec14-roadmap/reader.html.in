@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Whole-app audit and remediation roadmap</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:86px}body{--ink:#182c29;--green:#16584a;--dim:#52625e;--line:#cbd0c7;--brick:#a23922;color:var(--ink);background:#f6f5ee;font:16px/1.55 system-ui,sans-serif;margin:0}
+header,footer{background:#133a32;color:#faf9ec}main,.wrap,nav>div{width:min(1130px,92%);margin:auto}header .wrap{padding:28px 0 48px}.mast{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #ffffff46;padding-bottom:16px}
+.mark{font:italic bold 30px Georgia,serif}.mark:before{content:"";display:inline-block;width:13px;height:13px;transform:rotate(45deg);background:#fda66e;margin:0 12px 2px 4px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 36px/1.06 Georgia,serif;letter-spacing:-.025em}h1{font-size:clamp(42px,6.6vw,84px);max-width:870px;margin:28px 0 20px}
+h2{font-size:clamp(32px,4vw,50px);margin:6px 0 20px}h3{font-size:26px;margin:10px 0 14px}
+small,.tag{font:700 12px/1.45 system-ui,sans-serif;letter-spacing:.095em;text-transform:uppercase;color:var(--green)}
+header small{color:#cce4d6}.lead{font-size:clamp(17px,2vw,21px);max-width:790px;line-height:1.5}header .lead{color:#e0eee4}
+nav{position:sticky;top:0;z-index:2;background:#fffef8f7;border-bottom:1px solid var(--line)}nav>div{display:flex;align-items:center;gap:26px;overflow:auto;white-space:nowrap}nav a{padding:17px 0;font-weight:650;font-size:14px}
+a{color:var(--green);text-underline-offset:4px}nav a,.step,figure a{text-decoration:none}a:hover,summary:hover{color:var(--brick);text-decoration:underline}a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #de702d;outline-offset:2px}
+button,input,select{font:inherit;font-size:15px;padding:10px 12px;border-radius:6px;border:1px solid #8f9e97;background:white;color:var(--ink);min-height:44px;min-width:0}button,summary,select{cursor:pointer}button{background:var(--green);color:white;border-color:transparent;font-weight:600}button:hover{background:#123b30}
+section{padding:44px 0;border-bottom:1px solid var(--line)}section>p{max-width:880px;margin:12px 0}.info{font-size:14px;color:var(--dim);max-width:880px;margin:13px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0}
+.panel,.step{background:#fffef9;border:1px solid var(--line);padding:20px;border-radius:9px}.panel{border-top:4px solid var(--brick)}.panel p,.step,.field p{font-size:15px;color:var(--dim)}.panel p{margin-bottom:12px}.panel small{color:var(--brick)}.panel a{font-weight:650}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}.split>div{min-width:0} .field>div,.well{background:#e8eee6;border-radius:8px;padding:21px}.field p+p{margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:24px 0}.step{padding:15px;font-size:14px;border-top:4px solid var(--green)}.step b,figure b{display:block;color:var(--ink);font-size:17px;line-height:1.28;margin:10px 0}.step small{letter-spacing:.025em}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}figure{margin:0;background:#fffef9;padding:20px 16px 16px;border:1px solid var(--line);border-radius:10px}figure img{display:block;width:min(100%,235px);aspect-ratio:375/667;margin:0 auto 17px;border-radius:10px;box-shadow:0 3px 13px #14291f24}figcaption{font-size:14px;color:var(--dim)}
+.scroll{max-width:100%;overflow:auto;margin-top:18px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;background:#fffef9}th,td{padding:11px 14px;border-bottom:1px solid var(--line)}th{color:#f6f5ee;background:var(--green);font-weight:600}th:first-child,td:first-child{text-align:left}td:first-child{font-weight:650}tbody tr:hover{background:#f4e8da}
+.filters{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap;margin:18px 0 8px}.filters label{display:grid;gap:5px;font-size:13px;font-weight:650;max-width:100%}.grow{flex:1 1 200px}.filters select{width:100%}
+#controls{max-height:460px;border:1px solid var(--line);border-radius:7px}#controls table{text-align:left;white-space:normal}#controls td{overflow-wrap:anywhere;min-width:76px}#controls td:nth-child(2){min-width:200px}#controls th{position:sticky;top:0} .sm{background:#ffead9;color:#852e17}
+article{margin-top:30px}details{border-top:1px solid var(--line)}summary{display:grid;grid-template-columns:42px 1fr 50px 154px 18px;align-items:center;list-style:none;padding:15px 4px;gap:10px}
+summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:20px}details[open] summary:after{content:'−'}details[open]{background:#fffef9}details[open] summary{padding-inline:12px}summary strong{font-weight:610}code{font:bold 14px monospace;color:var(--green)}.priority{font-weight:700;border-radius:4px;background:#e3e7e0;padding:3px 8px;font-size:13px;justify-self:start}.P0{background:#8c2e1e;color:white}.P1{background:#f6e4d0;color:#773718}.meta,.ref{font-size:13px;color:var(--dim)}.copy{padding:0 24px 22px 64px;max-width:960px}.copy p{margin:11px 0}.copy b{color:var(--green);margin-right:6px}.ref{font-family:monospace;overflow-wrap:anywhere}footer{padding:28px 0;margin-top:28px;font-size:14px}
+@media(max-width:950px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.shots{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.panel{padding:16px}}
+@media(max-width:620px){body{font-size:15px}.steps,.split{grid-template-columns:1fr}.mast small{font-size:10px;text-align:right}.mast{gap:10px}nav>div{gap:20px}.shots{display:flex;overflow:auto;scroll-snap-type:x mandatory}.shots figure{flex:0 0 85%;scroll-snap-align:start}.filters label{flex:1 1 132px}.filters label.grow{flex-basis:100%}summary{grid-template-columns:32px 1fr 38px 16px;gap:6px}.meta{display:none}.copy{padding:4px 12px 20px}.info{font-size:13px}section{padding:32px 0}}
+@media print{body{background:white;font-size:10pt}header,footer,header small,header .lead,th{background:white;color:#14261e}nav,button,.filters,#controls,#cnt,#matches{display:none}section{padding:12px 0}h1{font-size:32pt}h2{font-size:21pt}h3{font-size:16pt}h2,h3{break-after:avoid}.steps,.grid,.shots{display:grid;grid-template-columns:1fr 1fr}.shots{grid-template-columns:repeat(3,1fr)}figure img{width:92px}.step,.panel,figure,details,.field>div,tr{break-inside:avoid}summary{font-size:11pt;padding:6px 3px}.copy{padding:4px 6px 9px}summary:after{display:none}.scroll{overflow:visible}td,th{padding:5px 7px}#work{break-before:page}}
+.mark{white-space:nowrap}
+#jumpMenu{display:none}
+#icons{--ico-accent:#ab4227;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:7px;margin-top:18px}
+#icons div{text-align:center;border:1px solid var(--line);background:#fffef9;padding:12px 2px 9px;border-radius:6px;font:12px/1.5 monospace;overflow-wrap:anywhere}
+#icons svg{width:25px;height:25px;display:block;margin:0 auto 7px}
+#icons div.pair{background:#ffead9}
+@media(max-width:720px){.mast .mark{font-size:25px}.mast small{letter-spacing:.055em}.mast{padding-bottom:12px}nav>div{display:none}#jumpMenu{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px;font-weight:600}#jumpMenu select{width:60%}}
+@media print{#icons{display:grid;grid-template-columns:repeat(8,1fr)}#icons div{break-inside:avoid}#icons svg{width:19px;height:19px}}
+</style></head><body>
+<header><div class="wrap"><div class="mast"><span class="mark">Interval</span><small>Product &amp; engineering review &nbsp; / &nbsp; 14 Dec 2026</small></div>
+<h1>Whole-app audit &amp;<br>remediation roadmap</h1>
+<p class="lead">Protect the player’s work first. Then make the first sound easier to reach, the next action easier to understand and the music consistent from lesson to export.</p></div></header>
+<nav aria-label="Report"><div><a href="#first">Start here</a><a href="#sequence">Delivery order</a><a href="#screens">Screens</a><a href="#measure">Controls</a><a href="#glyphs">Icons</a><a href="#system">System</a><a href="#work">39 actions</a><a href="#field">Field tests</a></div></nav>
+<main>
+<script>
+const jumpMenu=document.createElement('label');
+jumpMenu.id='jumpMenu';jumpMenu.className='wrap';jumpMenu.append('Jump to');
+const destinations=document.createElement('select');destinations.add(new Option('Choose section',''));
+for(const link of document.querySelectorAll('nav a'))destinations.add(new Option(link.textContent,link.hash));
+destinations.onchange=()=>{if(destinations.value)document.querySelector(destinations.value).scrollIntoView();destinations.value=''};
+jumpMenu.append(destinations);document.querySelector('nav').append(jumpMenu);
+</script>
+<section id="first"><small>01 &nbsp; Decision brief</small><h2>Three things to prove before release</h2>
+<p>Keep Home, Fretboard, Library, Practice and Jam. The largest remaining risks sit where one part of the app hands work to another. Start with three reproducible tests. Treat their outcomes as release decisions for the affected paths.</p>
+<div class="grid">
+<div class="panel"><small>01 / Backup</small><h3>Was the file saved?</h3><p>The browser reports success when it initiates a download. Android still has to complete the file operation. A cancelled picker must leave the last verified backup intact.</p><a href="#A2">Trace the save path →</a></div>
+<div class="panel"><small>02 / Recovery</small><h3>Can I get my edit back?</h3><p>Tab selection and Undo are safer. A rejected edit still depends on the open tab until the player retries or downloads it. Test closing the process at the worst moment.</p><a href="#A3">Test a competing edit →</a></div>
+<div class="panel"><small>03 / Signal path</small><h3>What will I export?</h3><p>Mute now survives reload. The playback level still feeds the song master used for rendering. Prove that changing headphone volume leaves the exported performance unchanged.</p><a href="#A4">Compare the renders →</a></div>
+</div>
+<p class="info">Based on a frozen copy of the local working tree. These are code-path risks and proposed release criteria. The device and listening checks below remain open.</p>
+<div class="well"><b>Keep the repairs already made.</b> Protect tab-specific Undo, retry and draft download, saved mute, true chord auditions, split-bar jumps, explicit microphone use, first-try scoring and all twelve Note Finder choices. The previous repair pass reported 88 passing tests and six passing suites. The measurements below are from this review.</div>
+</section>
+<section id="sequence"><small>02 &nbsp; Work sequence</small><h2>Two teams can start together</h2>
+<p><b>Engineering</b> freezes the candidate and reproduces failures before changing storage or sound. <b>Design and teaching</b> can immediately correct the B03 opening, the Terms index and the meaning of the neck arrows. Bring those changes together in one playable test.</p>
+<div class="steps">@@phases@@</div>
+<div class="split field"><div><h3>First review</h3><p>Bring a cancelled backup, two competing edits and four render comparisons. Bring B03 at 375 px, a usable letter selector in landscape and a named action for both neck directions.</p><p>One person owns each shared file. Keep behavior changes separate from module moves. If a comparison fails, retain the prior implementation and the failing fixture.</p></div>
+<div><h3>One passage across the app</h3><p>Open a named C–G–Am–F loop. Try a Circle sketch, cancel, keep a copy on the next attempt and change F to Fm. Hear A move to A♭ and locate it on the neck.</p><p>Jump into the second half of a bar. Compare held and re-struck notes. Stop, Undo, reopen and export. Preserve the original, mix, selected bar and timing throughout.</p></div></div>
+</section>
+<section id="screens"><small>03 &nbsp; Visual walkthrough / 375 × 667</small><h2>Where the next tap gets harder</h2><p>Six original captures from the same app snapshot. Choose a screen to open its remediation item. On a narrow display, swipe through the examples.</p><div class="shots">@@shots@@</div></section>
+<section id="measure"><small>04 &nbsp; Control explorer</small><h2>108 screen and size combinations</h2><p>Across 27 views and four sizes, the inspector found <b>2,534 enabled control observations</b> whose centers hit the intended element or a child. The same control can appear in many views. Of these, 314 were icon-only by the SVG and text check. Every sampled control had a text, title or label candidate. Identical names and unclear actions still need review.</p>
+@@stats@@
+<p class="info">Thresholds use the shorter side in CSS pixels. 44 is a design target for repeated touch actions. Below 24 indicates a closer inspection. Neither count establishes an accessibility violation. Of 78 observations below 24, 69 belong to the Terms index. Desktop accounts for three chord links, five inline links and a level slider.</p>
+<div class="filters">
+<label>Screen<select id="view"></select></label><label>Viewport<select id="viewport"></select></label><label>Show<select id="kind"><option value="all">All reached</option><option value="24">Below 24 px</option><option value="44">Below 44 px</option><option value="icon">Icon only</option></select></label>
+<label class="grow">Find a control<input id="query" type="search" placeholder="Name or control ID"></label></div>
+<p class="info" id="cnt" aria-live="polite"></p>
+<div id="controls" tabindex="0" role="region" aria-label="Controls in selected view" class="scroll"><table><thead><tr><th>Control ID</th><th>Label candidate</th><th>Role</th><th>Size / px</th><th>Icon only</th><th>Pressed</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="info">The full scan saw 7,706 candidate elements, including repeated instances, scrolled content and disabled controls. The explorer shows only the enabled center hits. An obscured center alone cannot distinguish ordinary scrolling from an obstruction. A neck application region counts as a single target. Its individual notes need separate testing.</p>
+<p><b>Preserve the working patterns.</b> Key, Pulse, Tuner and Settings returned focus to their openers after Escape at all four sizes. Enter on the Find result for Note Finder moved focus to the main region, then Tab reached Back. No uncaught page errors or horizontal document overflow appeared in the captures.</p>
+</section>
+<section id="glyphs"><small>04b &nbsp; Icon inventory</small><h2>79 names, 77 distinct drawings</h2>
+<p>The app’s hand-drawn set already has a common visual style. The two highlighted pairs share artwork. The next review should focus on meaning. In particular, <b>gear</b> means global settings in the app and view options in the diagram toolbar. <a href="#C4">See the naming proposal.</a></p>
+<div id="icons">@@icons@@</div>
+<p class="info">Original symbols from the shared Interval icon bank. This catalog shows the default artwork. Compare the pressed, unavailable, keyboard focus and night variants in the app. Verify recognition without tooltips, especially for Hold, Carry, Pin, Listen and the three sound controls.</p>
+</section>
+<section id="system"><small>05 &nbsp; System and content</small><h2>Where engineering effort will matter</h2>
+<div class="split field"><div><h3>Code and architecture</h3>
+<p>The nine page modules and six band source files are assembled in order. The Jam and boot file combines editing, lazy content, dialog history and global listeners. Separate these by responsibility as the corresponding tests improve.</p><p><b>First boundary</b> · Let route changes own cancellation and focus. Move song commands behind a revisioned save API. Keep the shared musical event separate from its drawing and its sound.</p><p><a href="#D1">Architecture checks</a> · <a href="#C5">Component states</a></p></div>
+<div><h3>Musical and editorial coverage</h3><p>183 readings across 10 collections, 209 examples and 872 variants. All 172 direct figure references resolve. All 15,611 positioned events agreed with the declared tuning and fret arithmetic. The remaining 14 events had no string contact.</p><p>That leaves fingering, phrasing, theory explanations, playable reach and the intended pulse to verify. Review 320 terms, 136 fact cards, 169 progressions and 147 licks by family.</p><p><a href="#D3">Timing checks</a> · <a href="#D5">Teaching checks</a></p></div></div>
+<p class="info"><b>Reading triage.</b> First tool, figure, lens or lab after at least six blocks — @@late@@. Four question entries lack these block types — @@none@@. Check the prose before adding anything. This scan cannot judge whether the writing already invites an action.</p>
+<p class="info"><b>Timing review.</b> The 25 variants without a clear local timing signature span interval-thirds, interval-routes, major-scale, chord-quality, chord-inversion, octave-routes, relative-modes, parallel-modes, metre-grouping and circle-neighbours. Events without string contacts occur in relative-modes and parallel-modes.</p>
+<h3>First load by destination</h3>
+<p>All three budgeted entries passed by day and exceeded their limits at night. The two paper assets differ by about 274 KB. Check the night texture first and preserve the appearance of the neck. Jam also requests over 15 MB of recordings before Play.</p>
+@@sizes@@
+<p class="info">Raw local bytes by unique requested file, measured through 1.8 seconds after each route marker. MP3 totals are separate. A dash means zero or no assigned cap. One cold profile per place and theme, with fallback graphics. This is a size comparison against the project ceilings. Transfer speed and first audible note need device traces.</p>
+<h3>What changed with the welcome choice?</h3>
+<p>The beginner path opened B00, u00, bs00 or bj00 according to instrument. Explore opened Fretboard and Play opened Jam. After returning Home, <b>all twelve profiles</b> got Note Finder, Tonal Gravity and Echo &amp; Play Back at level one. The last slot is date-sensitive. Retest on another day and with returning profiles before changing the selection rules.</p>
+</section>
+<section id="work"><small>06 &nbsp; Remediation register</small><h2>39 actions with acceptance tests</h2>
+<p>Open an item for the evidence, change, acceptance test and source. Priority describes risk. Delivery order follows the dependencies. The register proposes work and review responsibilities under the existing project roadmap.</p>
+<p class="info"><b>P0</b> gates a release path. <b>P1</b> affects a core task or its verification. <b>P2</b> improves repeated use. <b>S</b> is localized, <b>M</b> spans a workflow and <b>L</b> touches a subsystem or migration. Astra leads engineering and Opus leads design and editorial review.</p>
+<p class="info"><b>Measured</b> records an observation. <b>Source</b> identifies a code path or risk. <b>Protect</b> extends an earlier repair. <b>Verify</b> is an open test. These labels keep unverified risks separate from reproduced failures.</p>
+<div class="filters">
+<label class="grow">Search the register<input id="search" type="search" placeholder="e.g. chord, Undo, storage"></label>
+<label>Priority<select id="priority"><option value="">All</option><option>P0</option><option>P1</option><option>P2</option></select></label>
+<label>Lead<select id="lead"><option value="">Both</option><option>Astra</option><option>Opus</option></select></label>
+<label>Evidence<select id="evidence"><option value="">All</option><option>Measured</option><option>Source</option><option>Protect</option><option>Verify</option></select></label>
+<button id="expand">Expand results</button><button id="reset">Reset</button></div>
+<p id="matches" class="info" aria-live="polite"></p>
+@@cards@@
+</section>
+<section id="field"><small>07 &nbsp; Field protocol</small><h2>Test with an instrument in hand</h2><p>These are proposed walkthroughs. Observe before prompting, then ask what each icon or result meant. For a five-person pilot per task, aim for four independent completions, zero lost work and zero false mastery. Record individual outcomes. A small pilot can guide the next revision without estimating population-wide success.</p>
+<div class="split field">@@field@@</div>
+<h3>Evidence and limits</h3>
+<p class="info">14 December 2026 · integration/dec11, bc21e71 plus uncommitted changes · frozen index SHA-256 prefix 94330361b02c23f4. The earlier live scan crossed a regeneration and was discarded. Fresh muted Chrome 158 profiles, WebGL and service workers disabled, external requests blocked. The control scan used reduced motion. File comparisons used a fixed public tree. No participant interviews, real-instrument listening, screen reader certification, production traffic or physical-device trials were performed.</p>
+<p class="info">Source and corpus checks were separate. Preservation passed 5 of 5. The dry run reported four warnings across eleven staged files. Live validation had eleven advisories. No staged library edits were applied. Item references are repository paths. The companion README gives reproduction steps. Earlier fixes come from the separate repair pass.</p>
+<button onclick="window.print()">Print the full register</button>
+</section></main><footer><div class="wrap">Interval &nbsp; / &nbsp; 14 December 2026 &nbsp; / &nbsp; Local product review</div></footer>
+<script>
+const screens=@@data@@;
+const $=id=>document.getElementById(id),read=id=>$(id).value;
+for(const n of new Set(screens.map(s=>s.name)))$('view').add(new Option(n,n));
+for(const s of screens.filter(s=>s.name==='Home'))$('viewport').add(new Option(s.w+' × '+s.h,s.w));
+$('view').value='Terms';$('viewport').value='375';
+function render(){
+ const s=screens.find(s=>s.name===read('view')&&s.w==read('viewport')),k=read('kind'),q=read('query').trim().toLowerCase();
+ const data=s.controls.filter(x=>(k==='all'||(k==='icon'?x[5]:Math.min(x[3],x[4])<Number(k)))&&x.join(' ').toLowerCase().includes(q));
+ $('cnt').textContent=data.length+' of '+s.controls.length+' reached · '+s.total+' rendered candidates · '+s.route;
+ $('rows').replaceChildren();
+ for(const [id,r,label,w,h,i,p] of data){
+   const tr=$('rows').insertRow();
+   for(const x of [id,label,r,w+' × '+h,i?'Yes':'—',p??'—'])tr.insertCell().textContent=x;
+   if(Math.min(w,h)<24)tr.cells[3].className='sm';
+ }
+ $('controls').scrollTop=0;
+}
+for(const k of ['view','viewport','kind','query'])$(k).addEventListener('input',render);render();
+const all=[...document.querySelectorAll('details')];
+const fields=['priority','lead','evidence'];
+function filter(){
+ const q=read('search').toLowerCase().trim();
+ for(const d of all)d.hidden=!fields.every(k=>!read(k)||d.dataset[k]===read(k))||!(d.id+' '+d.textContent).toLowerCase().includes(q);
+ for(const a of document.querySelectorAll('article'))a.hidden=!a.querySelector('details:not([hidden])');
+ $('matches').textContent=all.filter(d=>!d.hidden).length+' of '+all.length+' actions';
+ expanded();
+}
+function expanded(){const a=all.filter(d=>!d.hidden);$('expand').textContent=a.length&&a.every(d=>d.open)?'Collapse results':'Expand results'}
+function reset(){for(const k of [...fields,'search'])$(k).value='';filter()}
+for(const k of [...fields,'search'])$(k).addEventListener('input',filter);
+for(const d of all)d.addEventListener('toggle',expanded);
+$('expand').onclick=()=>{let open=$('expand').textContent==='Expand results';for(const d of all)if(!d.hidden)d.open=open;expanded()};
+$('reset').onclick=reset;filter();
+function jump(){let el=$(location.hash.slice(1));if(el?.tagName==='DETAILS'){reset();el.open=true;el.scrollIntoView({block:'start'})}}
+window.addEventListener('hashchange',jump);jump();
+let saved;
+addEventListener('beforeprint',()=>{saved=all.map(d=>[d.open,d.hidden]);for(const d of all){d.hidden=false;d.open=true;d.closest('article').hidden=false}});
+addEventListener('afterprint',()=>{if(saved)all.forEach((d,i)=>d.open=saved[i][0]);filter()});
+</script></body></html>

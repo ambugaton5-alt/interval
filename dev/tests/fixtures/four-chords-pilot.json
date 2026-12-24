@@ -1,0 +1,197 @@
+{
+  "id": "v2:four-chords-g",
+  "aliases": [
+    "four-chords-g",
+    "tpl:four-chords-g",
+    "quick-start",
+    "em-c-g-d",
+    "axis-g"
+  ],
+  "replacesTemplate": null,
+  "title": "Four Chords in G",
+  "subtitle": "Em–C–G–D · 1-tap quick-start jam with open acoustic room",
+  "family": "Pop & Rock",
+  "genreGroup": "Pop & Indie",
+  "quickStart": true,
+  "tags": [
+    "quick-start",
+    "beginner",
+    "four chords",
+    "em c g d",
+    "pop",
+    "rock",
+    "acoustic",
+    "strum",
+    "accessible"
+  ],
+  "feel": [
+    "Straight",
+    "Acoustic",
+    "Accessible"
+  ],
+  "metre": "4/4",
+  "grouping": [
+    2,
+    2
+  ],
+  "groupingLabel": "ONE two THREE four",
+  "key": {
+    "tonic": "G",
+    "mode": "major"
+  },
+  "tempo": 92,
+  "tempoRange": [
+    68,
+    128
+  ],
+  "keyPolicy": {
+    "transposable": true,
+    "allowedModes": [
+      "major"
+    ],
+    "preserveUserKeyWhenCompatible": true
+  },
+  "style": "pop",
+  "arc": "verse-chorus",
+  "previewSection": 2,
+  "altPreviewSection": 1,
+  "sections": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 2,
+      "roman": "vi IV I V",
+      "mute": {
+        "drums": true
+      },
+      "loopable": true
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 3,
+      "roman": "vi IV I V vi IV I V",
+      "loopable": true
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 4,
+      "roman": "vi IV I V vi IV I V",
+      "loopable": true
+    },
+    {
+      "name": "Bridge",
+      "bars": 4,
+      "energy": 3,
+      "roman": "ii7 IV I Vsus4,V",
+      "loopable": true
+    },
+    {
+      "name": "Chorus Lift",
+      "bars": 8,
+      "energy": 5,
+      "roman": "vi IV I V vi IV I V",
+      "loopable": true
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 2,
+      "roman": "vi IV I I",
+      "mute": {
+        "drums": true
+      },
+      "loopable": false
+    }
+  ],
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "drs",
+      "vol": 0.78
+    },
+    "bass": {
+      "on": true,
+      "voice": "finger",
+      "vol": 0.8
+    },
+    "gtr": {
+      "on": true,
+      "voice": "acoustic",
+      "part": "strum",
+      "vol": 0.7,
+      "pan": -0.24
+    },
+    "keys": {
+      "on": true,
+      "voice": "piano",
+      "part": "pulse",
+      "vol": 0.56,
+      "pan": 0.24
+    },
+    "synth": {
+      "on": false,
+      "voice": "p_warm",
+      "part": "pad",
+      "vol": 0.35
+    }
+  },
+  "playerRole": {
+    "default": "lead-or-strum",
+    "options": [
+      {
+        "id": "lead-or-strum",
+        "label": "Play melody or double rhythm",
+        "desc": "Full band with room in the upper midrange"
+      },
+      {
+        "id": "own-guitar",
+        "label": "Own the guitar part",
+        "desc": "Mutes the band acoustic guitar so your strums carry the harmony",
+        "mutePart": "gtr"
+      },
+      {
+        "id": "own-bass",
+        "label": "Own the bass line",
+        "desc": "Mutes the band bass so you lock directly to the kick",
+        "mutePart": "bass"
+      }
+    ]
+  },
+  "invitation": {
+    "template": "Start with one ring-out strum per bar on {c0} – {c1} – {c2} – {c3}. On the Chorus, add an upstroke on the ‘and’ of 2.",
+    "barRefs": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "mixChain": {
+    "rigId": "edge_breakup_blues",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "room",
+    "room": 0.32,
+    "bleed": 0.08,
+    "targetLufs": -16,
+    "truePeakMaxDbTP": -1,
+    "notes": "Acoustic strum panned slightly left (-0.24) opposite piano pulse (+0.24) to leave center pocket open for the player's guitar or voice; studio kit stays relaxed."
+  },
+  "rigId": "edge_breakup_blues",
+  "provenance": {
+    "status": "pilot-v2",
+    "assetNote": "Recorded studio kit, fingered electric bass, steel acoustic guitar, grand piano.",
+    "traits": [
+      {
+        "claim": "vi–IV–I–V in G (Em–C–G–D) gives beginners four open cowboy-chord shapes in one hand position",
+        "source": "published"
+      },
+      {
+        "claim": "4-bar drumless intro lets players hear the pulse and enter cleanly on bar 5",
+        "source": "inferred"
+      }
+    ]
+  },
+  "version": 2
+}

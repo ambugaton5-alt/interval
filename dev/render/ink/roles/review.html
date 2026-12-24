@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Marker and ink proofs</title>
+<style>
+@font-face{font-family:Newsreader;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Interval;src:url(../../../../fonts/interval-sans-normal-4d357f0851.woff)}
+html{--bg:#f7f5f0;--ink:#211e1a;--sub:#635f59;--rule:#c9c3b9;--red:#bc3822;color-scheme:light}
+html[data-theme=dark]{--bg:#1b1a18;--ink:#f7f0e4;--sub:#c0baaf;--rule:#4d4944;--red:#f98466;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:auto;padding:32px 16px 60px;max-width:832px;background:var(--bg);color:var(--ink);font:16px/1.45 Interval,system-ui,sans-serif}
+header,form,fieldset,label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:18px}
+strong,h1,h2{font:400 28px/1.1 Newsreader,Georgia,serif;margin:0}
+strong{display:flex;align-items:center;gap:12px}
+strong::before{content:"";width:14px;height:14px;transform:rotate(45deg);border-radius:2px;background:var(--red)}
+fieldset{padding:0;margin:0;border:0;gap:0}
+label{cursor:pointer;position:relative;font-size:14px;min-height:38px;padding:0 12px;border:1px solid var(--rule)}
+label:first-child{border-radius:6px 0 0 6px}label:last-child{border-radius:0 6px 6px 0}
+label:has(:checked){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+label:has(:focus-visible){outline:2px solid var(--red);outline-offset:3px}
+input{opacity:0;position:absolute}
+h1{margin:32px 0 8px;font-size:clamp(36px,5vw,52px);letter-spacing:-.03em}
+h2{font-size:26px}
+p{margin:5px 0 16px;color:var(--sub);max-width:72ch}
+section{margin-top:32px;border-top:1px solid var(--rule);padding-top:24px}
+section:first-child{border:0;padding:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+figure{margin:0}figcaption,footer{color:var(--sub);font-size:14px}
+figcaption{font-weight:600;margin-bottom:6px}figure:last-child figcaption{color:var(--red)}
+img{max-width:100%;height:auto;display:block}
+footer{border-top:1px solid var(--rule);padding-top:20px;margin-top:32px}
+code{overflow-wrap:anywhere;font-size:.96em}
+@media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr)}body{max-width:436px;padding-top:18px}header{gap:18px}label{padding:0 10px}}
+</style>
+<header>
+  <strong>Interval</strong>
+  <form>
+    <fieldset aria-label="Theme">
+      <label><input type="radio" name="theme" value="light">Day</label>
+      <label><input type="radio" name="theme" value="dark" checked>Night</label>
+    </fieldset>
+    <fieldset aria-label="Comparison">
+      <label><input type="radio" name="mode" value="before" checked>Before / after</label>
+      <label><input type="radio" name="mode" value="flat">SVG / WebGL</label>
+    </fieldset>
+  </form>
+</header>
+<h1>Markers and ink</h1>
+<p>Compare the same positions in both themes. Switch to SVG / WebGL to see how the updated shapes read with and without lighting.</p>
+<main>
+  <section data-plate="roles">
+    <h2>Shapes and outlines</h2>
+    <p>This test pattern repeats each symbol without a ring, with one dashed ring and with two solid rings. Check the blue hexagons and the outlined square on the bottom row.</p>
+  </section>
+  <section data-plate="lesson">
+    <h2>Lesson B03 · E minor</h2>
+    <p>Diamonds now mark the three E roots. The note name sits above the smaller octave number. Squares still mark home in a scale.</p>
+  </section>
+  <section data-plate="jam">
+    <h2>Jam · C moving to G</h2>
+    <p>The fine solid rings preview G, B and D. The filled circles and red diamonds belong to the current chord. Follow G on the top string to see both marks together.</p>
+  </section>
+  <section data-plate="boxes">
+    <h2>Shapes · C position</h2>
+    <p>The small diagram uses the same contours as the fretboard. Dashed outlines indicate a stretch. The numbers show fingers.</p>
+  </section>
+</main>
+<footer>
+  Chrome at 412 × 749 CSS pixels. Captured locally from <code>eb6eea80e4ce</code> and <code>c78473d68082</code>.
+  The first comparison uses WebGL for both builds. The remaining option compares SVG and WebGL on the new build.
+  <details><summary>Reproduce the checks</summary>
+    <p>From the checkout root with Chrome, Playwright and pngjs available, run <code>node dev/tests/marker_roles.cjs</code>. Set <code>MARKER_EVIDENCE=dev/render/ink/roles</code> to write the current crops. Setting <code>INK_DIR</code> to the separate earlier build captures the earlier images with a before prefix.</p>
+  </details>
+</footer>
+<script>
+const form=document.querySelector('form');
+function show() {
+  const {theme,mode}=Object.fromEntries(new FormData(form));
+  document.documentElement.dataset.theme=theme;
+  const before=mode==='before';
+  for(const block of document.querySelectorAll('section')){
+    const key=block.dataset.plate;
+    const pair=document.createElement('div');
+    pair.className='pair';
+    for(const [caption,src] of [
+      before?['Before','before-'+key+'-'+theme+'-lit']:['SVG',key+'-'+theme+'-flat'],
+      [before?'After':'WebGL',key+'-'+theme+'-lit']
+    ]) {
+      const fig=document.createElement('figure'), label=document.createElement('figcaption'), image=new Image();
+      label.textContent=caption;
+      image.alt=block.querySelector('h2').textContent+', '+caption.toLowerCase();
+      image.src=src+'.png';
+      fig.append(label,image);
+      pair.append(fig);
+    }
+    block.querySelector('.pair')?.remove();
+    block.append(pair);
+  }
+}
+form.onchange=show;
+show();
+</script>
+</html>

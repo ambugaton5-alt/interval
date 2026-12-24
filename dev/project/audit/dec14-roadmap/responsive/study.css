@@ -1,0 +1,55 @@
+/* Screenshot experiment only. Keep Auto, the Folio surfaces and original controls. */
+.iv .iv-jam.ivj2 .ivj-centre {
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(328px,25%,430px);
+  gap:16px 26px; grid-template-rows:auto auto auto 1fr; align-items:start;
+}
+.iv .iv-jam.ivj2 .ivj-centre.editing {grid-template-columns:minmax(0,1fr) clamp(424px,34%,560px)}
+.iv .iv-jam.ivj2 .ivj-centre > .iv-jam-rail {
+  grid-column:1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0; width:100%;
+}
+.iv .iv-jam.ivj2 .ivj-centre > .iv-jam-neck {grid-column:1; grid-row:2; min-width:0}
+.iv .iv-jam.ivj2 .ivj-centre > :is(.iv-jg,.ivj-insp) {grid-column:2; grid-row:1/5; width:100%; margin:0}
+.iv .iv-jam.ivj2 .ivj-centre > .iv-jg {display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding:12px 0 0 22px; border-left:1px solid var(--iv-rule)}
+.iv .iv-jam.ivj2 .ivj-centre > .iv-jg .iv-jg-read {display:grid;gap:10px}
+.iv .iv-jam.ivj2 .ivj-centre.editing > .iv-jg {grid-column:1; grid-row:4; border:0; padding:0; gap:4px}
+.iv .iv-jam.ivj2 .ivj-centre.editing .iv-jg-bar {display:flex;gap:12px;align-items:center}
+.iv .iv-jam.ivj2 .iv-dock.is-jam {grid-column:1; grid-row:3; width:100%; max-width:none; border:1px solid var(--iv-rule); border-radius:14px; margin:0}
+.iv .iv-jam.ivj2 .ivj-insp {padding:12px 16px; gap:16px}
+.iv .iv-jam.ivj2 .ivj-insp .ivs-palette {grid-template-columns:minmax(0,1fr); gap:12px}
+.iv .iv-jam.ivj2 .ivj-insp .ivs-palette > * {grid-column:1}
+.iv .iv-jam.ivj2 .ivj-insp .ivs-chords {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px}
+.iv .iv-jam.ivj2 .ivj-insp .ivs-chords > * {min-width:0}
+.iv .iv-reader .iv-article .iv-btn {min-height:44px}
+.iv .iv-jam.ivj2 .ivj-insp .iv-jam-traytabs .iv-seg button {padding-inline:9px}
+.iv .iv-jam.ivj2 .ivj-insp .ivj-harm {gap:8px}
+.iv .iv-jam.ivj2 .ivj-insp .ivj-spice {order:2;flex:1 1 100%}
+.iv .iv-jam.ivj2 .ivj-insp .ivj-spice button {flex:1}
+.iv .iv-reader .iv-article {
+  display:grid; grid-template-columns:200px minmax(0,640px) minmax(0,1fr);
+  column-gap:42px; align-items:start; max-width:1780px; width:100%; margin-inline:auto;
+}
+.iv .iv-reader .iv-article > * {grid-column:2; min-width:0; width:100%; margin-inline:0}
+.iv .iv-reader .iv-article > .iv-article-head {padding-left:0; border-left:none}
+.iv .iv-reader .iv-article > .iv-fig {grid-column:3; grid-row:1/6; position:sticky; top:30px; max-width:none; margin:18px 0 0; padding:0}
+.iv .iv-reader .iv-article > .study-index {grid-column:1; grid-row:1/6; border-right:1px solid var(--iv-rule); padding:8px 16px 12px 0; margin-top:22px; line-height:1.45; font-size:15px}
+.study-index div {padding-block:12px}
+.study-index strong {display:block; margin-bottom:8px}
+.iv .iv-reader .iv-article .iv-fig :is(.udf-sname,.udf-badge,.udf-n-label,.udf-n-sub) {visibility:hidden}
+.iv .iv-s3-tocdock {display:none}
+@media(max-width:1550px) {
+  .iv .iv-reader .iv-article {grid-template-columns:minmax(0,46fr) minmax(0,54fr); column-gap:36px}
+  .iv .iv-reader .iv-article > * {grid-column:1}
+  .iv .iv-reader .iv-article > .iv-fig {grid-column:2}
+  .iv .iv-reader .iv-article > .study-index {display:none}
+  .iv .iv-reader .iv-s3-tocdock {display:flex; bottom:20px}
+}
+@media(min-height:900px) and (max-aspect-ratio: 21/10) {
+  .iv .iv-jam.ivj2 .ivj-centre {gap:22px 36px; margin-top:12px}
+}
+@media(min-aspect-ratio: 21/10) {
+  .iv .iv-reader .iv-article {grid-template-columns:190px minmax(0,38fr) minmax(0,50fr); column-gap:32px}
+  .iv .iv-jam.ivj2 .ivj-centre {gap:10px 32px;grid-template-columns:minmax(0,1fr) 29%}
+  .iv .iv-jam.ivj2 .ivj-centre.editing {grid-template-columns:minmax(0,1fr) 36%}
+  .iv .iv-jam.ivj2 .ivj-insp .ivs-chords {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .iv .iv-jam.ivj2 .ivj-insp {gap:10px}
+}

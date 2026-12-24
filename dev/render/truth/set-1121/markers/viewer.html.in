@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Note markers</title>
+<style>
+/*@@FONTS@@*/
+*{box-sizing:border-box}
+body{margin:0;background:#dfdbd2;color:#221f1a;--page:#f7f3eb;--muted:#645d53;--rule:#b8ad9b;--accent:#963813;--stock:#f6efe3;--string:#49342060;--paper:#fffdf6;--grain:.082;--selected:#252422;--inverse:#fffaf3;font:500 15px/1.42 "Instrument Sans",sans-serif}
+body.night{color:#f5eee0;background:#101113;--page:#232427;--muted:#c3bdb4;--rule:#665f55;--accent:#ecb275;--stock:#232428;--string:#f1d4a344;--paper:#303033;--grain:.053;--selected:#f5efe4;--inverse:#19191b;color-scheme:dark}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
+nav,main{width:min(100%,680px);margin:0 auto}
+nav{padding:16px 14px 12px}
+.tools,.tabs,header,.tools>div,.rail,.run,footer{display:flex;align-items:center;justify-content:space-between}
+nav button{min-height:42px;border-radius:5px;font-size:14px;font-weight:620;padding:6px 12px}
+nav button[aria-pressed=true]{background:var(--selected);color:var(--inverse)}
+.tabs{margin-top:10px;border-top:1px solid var(--rule);padding-top:10px}
+.tools>div{gap:1px}
+.tools>div:first-child{background:var(--stock);padding:2px;border-radius:7px}
+nav p{font-size:13px;margin:12px 0 0;color:var(--muted);text-align:center}
+main{position:relative;isolation:isolate;background:var(--stock);container-type:inline-size;padding:clamp(17px,5vw,36px);overflow:hidden}
+main:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at left top,#fff9,transparent 75%),linear-gradient(120deg,#f8d5980d 35%,#c09e6212)}
+.night main:before{background:radial-gradient(ellipse at 14% -30%,#ffffff11,transparent 70%),linear-gradient(125deg,transparent,#08091033)}
+main:after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background-image:var(--noise);opacity:var(--grain);mix-blend-mode:multiply}
+.night main:after{mix-blend-mode:screen}
+header{border-bottom:1px solid var(--rule);padding-bottom:3cqw;gap:10px}
+header>div{display:flex;align-items:center;gap:2.4cqw}
+.brand{font:580 5.3cqw/.96 "Newsreader",serif;letter-spacing:-.04em;position:relative;top:.55cqw}
+.small,header,h2,footer{font-size:max(10px,2.27cqw);font-weight:660;letter-spacing:.115em;text-transform:uppercase}
+header{font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:normal}
+header .small{font-size:max(9px,2.22cqw)}
+header svg{width:11cqw;fill:currentColor}
+h1{font:455 10.48cqw/1.04 "Newsreader",serif;letter-spacing:-.045em;margin:6cqw 0 1cqw}
+#lead{font-size:max(13px,3.22cqw);max-width:52ch;margin:0 0 5cqw;line-height:1.4;color:var(--muted)}
+section{border-top:1px solid var(--rule);padding:3.1cqw 0 3.8cqw}
+h2{color:var(--accent);margin:0 0 1.8cqw;line-height:1.35}
+.rail{position:relative;justify-content:space-around}
+.rail::before,.run::before{content:"";position:absolute;left:-9%;right:-9%;top:50%;height:1px;background:var(--string);z-index:-1}
+.rail button,.run button{display:flex;justify-content:center;align-items:center;padding:0;position:relative;flex:1;min-width:0}
+.rail button{height:var(--slot)}
+.rail button+button::before{content:"";background:var(--rule);position:absolute;left:0;top:33%;bottom:33%;width:1px;opacity:.68}
+canvas{position:absolute;pointer-events:none;display:block;width:calc(2 * var(--face));height:calc(2 * var(--face))}
+.rail button:hover{background:#bba88512}
+.captions{display:flex;margin-top:1.2cqw;color:var(--muted);font-weight:600;font-size:max(11px,2.85cqw);letter-spacing:-.022em;text-align:center}
+.captions span{flex:1;min-width:0}
+.many .captions{font-size:max(10px,2.45cqw)}
+footer{border-top:1px solid var(--rule);padding-top:3.3cqw;color:var(--muted);font-size:max(9px,2.08cqw);line-height:1.2}
+.run{position:relative;--face:20px;width:100%;margin:2.1cqw 0 0}
+.run button{height:38px}
+.run button:nth-child(5){margin-left:4cqw}
+body.export nav{display:none}body.export main{width:480px;padding:24px}
+body.export .run{--face:20px}
+@media(max-width:460px){nav button{padding:6px 8px;font-size:13px}nav{padding:10px 10px 12px}.tabs{justify-content:space-evenly}.tools>div:first-child button{padding:6px 12px}}
+@media(max-width:355px){nav button{padding:5px 6px;font-size:12px}.captions{font-size:10px}}
+@media(min-width:700px){body:not(.export) main{box-shadow:0 4px 22px #21170a21;margin-bottom:36px}nav{padding:22px 0 16px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .1s}}
+</style>
+<body class="night">
+<nav aria-label="Design controls">
+  <div class="tools">
+    <div role="group" aria-label="Lighting"><button id="day">Day</button><button id="night">Night</button></div>
+    <div><button id="size" aria-pressed="false">20 px</button><button id="reset">Reset</button></div>
+  </div>
+  <div id="tabs" class="tabs" role="group" aria-label="Marker sheets"></div>
+  <p>Tap a marker to switch its light on or off. This preview is silent.</p>
+</nav>
+<main>
+  <header>
+    <div><span class="brand">Interval</span>
+      <svg viewBox="0 0 80 16" aria-hidden="true"><rect x="0" y="1" width="14" height="14" rx="3.2"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="2.7" transform="translate(29,8) rotate(45)"/><circle cx="51" cy="8" r="7.5"/><path d="M63 8 67 1H76L80 8 76 15H67Z"/></svg>
+    </div>
+    <span class="small" id="folio"></span>
+  </header>
+  <h1 id="title"></h1>
+  <p id="lead"></p>
+  <div id="sets"></div>
+  <footer><span>Playing size · 20 px</span><span id="theme"></span></footer>
+  <div class="run"></div>
+</main>
+<script>
+/*@@MARKS@@*/
+const source=/*@@DATA@@*/null;
+/*@@ART@@*/
+/*@@SHEETS@@*/
+const $=q=>document.querySelector(q);
+let night=true, small=false, page=0;
+function grain(){
+  const paper=surface(220),p=paper.getContext('2d');
+  const data=p.createImageData(220,220);
+  let seed=345173;
+  for(let i=0;i<data.data.length;i+=4){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const value=seed>>>24;
+    data.data.set([value,value,value,255],i);
+  }
+  p.putImageData(data,0,0);
+  document.body.style.setProperty('--noise','url('+paper.toDataURL()+')');
+}
+function sample(x){
+  const btn=document.createElement('button');
+  const canvas=surface(384);
+  btn.append(canvas);
+  const words=[x.caption||IntervalMarks.ROLES[x.role].words,x.text?.replace('/',' and '),x.finish==='black'?'black':'',x.ring].filter(Boolean);
+  btn.setAttribute('aria-label',words.join(', '));
+  if(x.dim)canvas.style.opacity='.62';
+  let on=!!x.on;
+  function draw(){
+    render(canvas,x,night,on);
+    btn.setAttribute('aria-pressed',String(on));
+  }
+  btn.onclick=()=>{
+    on=!on;draw();
+    const group=btn.closest('section');
+    if(!group)return;
+    const heading=group.querySelector('h2');
+    btn.classList.toggle('changed',on!==!!x.on);
+    const caption=group.querySelectorAll('.captions span')[[...btn.parentElement.children].indexOf(btn)];
+    if(caption&&x.caption==='Sounding')caption.textContent=on?'Sounding':'At rest';
+    const title=heading.dataset.original;
+    if(title.startsWith('Sounding')||title==='At rest'){
+      const lights=group.querySelectorAll('button[aria-pressed=true]').length;
+      const count=group.querySelectorAll('button').length;
+      const state=lights===count?'Sounding':lights?'Mixed':'At rest';
+      heading.textContent=title.replace(/^(Sounding|At rest)/,state);
+    }
+  };
+  draw();
+  return btn;
+}
+function updateSize(){
+  $('#size').setAttribute('aria-pressed',String(small));
+  for(const rail of document.querySelectorAll('.rail')){
+    const n=rail.children.length,face=small?'20px':(page===3?14:n<=4?16.9:66/n)+'cqw';
+    rail.style.setProperty('--face',face);
+    rail.style.setProperty('--slot',small?'44px':(n<=4?21.5:94/n)+'cqw');
+  }
+}
+function show(index=page,dark=night){
+  page=index;night=dark;
+  const all=collection(night), sheet=all[page];
+  document.body.classList.toggle('night',night);
+  for(const [q,v] of [['#day',!night],['#night',night]])$(q).setAttribute('aria-pressed',String(v));
+  $('#theme').textContent=(night?'Night':'Day')+'   /   '+sheet.name;
+  $('#folio').textContent='Note markers   ·   0'+(page+1)+' / 0'+all.length;
+  $('#title').textContent=sheet.title;
+  $('#lead').textContent=sheet.lead;
+  const tabs=$('#tabs');
+  if(!tabs.children.length)all.forEach(({name},i)=>{
+    const b=document.createElement('button');
+    b.textContent=name;b.onclick=()=>show(i);tabs.append(b);
+  });
+  [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(page===i)));
+  const box=$('#sets');box.replaceChildren();
+  for(const row of sheet.rows){
+    const s=document.createElement('section');
+    const h=document.createElement('h2');
+    h.textContent=h.dataset.original=row.title;s.append(h);
+    const rail=document.createElement('div');rail.className='rail';
+    if(row.items.length>4)s.classList.add('many');
+    rail.append(...row.items.map(sample));s.append(rail);
+    if(row.items.some(x=>x.caption)){
+      const labels=document.createElement('div');labels.className='captions';
+      for(const x of row.items){
+        const span=document.createElement('span');span.textContent=x.caption||'';labels.append(span);
+      }
+      s.append(labels);
+    }
+    box.append(s);
+  }
+  $('.run').replaceChildren(...sheet.strip.map(sample));
+  updateSize();
+}
+$('#day').onclick=()=>show(page,false);
+$('#night').onclick=()=>show(page,true);
+$('#reset').onclick=()=>{small=false;show()};
+$('#size').onclick=()=>{small=!small;updateSize()};
+async function start(){
+  if(!gl){
+    $('nav').hidden=true;
+    $('#lead').textContent='This interactive sheet needs WebGL. Open the matching PNG files in the sheets folder for the still versions.';
+    return;
+  }
+  await Promise.all([document.fonts.load('680 64px "Instrument Sans"'),document.fonts.load('455 36px "Newsreader"'),document.fonts.load('64px "Folio Accidentals"','♭♯')]);
+  grain();show();document.body.dataset.ready='true';
+}
+start();
+</script>
+</body>
+</html>

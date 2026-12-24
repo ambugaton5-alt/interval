@@ -1,0 +1,97 @@
+{
+ "sr": 32000,
+ "license": "CC0-1.0",
+ "from": "Bass: Killer Bass by Karoryfer Samples. Drums: Virtuosity Drums by Versilian Studios and Karoryfer Samples.",
+ "source": [
+  "https://github.com/kinwie/Discord-SFZ-GM-Bank",
+  "https://github.com/sfzinstruments/virtuosity_drums"
+ ],
+ "zones": [
+  {
+   "lane": "B",
+   "root": 30,
+   "start": 0,
+   "len": 76800,
+   "tune": -3.1,
+   "gain": 0.445
+  },
+  {
+   "lane": "B",
+   "root": 36,
+   "start": 76800,
+   "len": 76800,
+   "tune": -10.5,
+   "gain": 0.462
+  },
+  {
+   "lane": "B",
+   "root": 42,
+   "start": 153600,
+   "len": 76800,
+   "tune": -8.8,
+   "gain": 0.384
+  },
+  {
+   "lane": "B",
+   "root": 48,
+   "start": 230400,
+   "len": 76800,
+   "tune": -8.2,
+   "gain": 0.406
+  },
+  {
+   "lane": "K",
+   "start": 307200,
+   "len": 15955,
+   "gain": 1
+  },
+  {
+   "lane": "K",
+   "start": 323155,
+   "len": 15955,
+   "gain": 1
+  },
+  {
+   "lane": "S",
+   "start": 339110,
+   "len": 17552,
+   "gain": 1
+  },
+  {
+   "lane": "S",
+   "start": 356662,
+   "len": 17552,
+   "gain": 1
+  },
+  {
+   "lane": "H",
+   "start": 374214,
+   "len": 9563,
+   "gain": 1
+  },
+  {
+   "lane": "H",
+   "start": 383777,
+   "len": 9553,
+   "gain": 1
+  },
+  {
+   "lane": "H",
+   "start": 393330,
+   "len": 9566,
+   "gain": 1
+  },
+  {
+   "lane": "X",
+   "start": 402896,
+   "len": 9561,
+   "gain": 1
+  },
+  {
+   "lane": "X",
+   "start": 412457,
+   "len": 9559,
+   "gain": 1
+  }
+ ]
+}

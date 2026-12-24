@@ -1,0 +1,1078 @@
+{
+  "original": {
+    "index.html": "a807e7768aeee95ea1018d98d813e78ae1852ea9fe95ecb52d06d87e5590658e",
+    "folio-lit.js": "8d2a081d318ea29056040eff440a0fce84fac722a7b8d1959a72c0ad83a8ba26",
+    "folio.css": "f7dc08295eb6e04426dea074149cf8bc5909daf51257aeefba4478e3b02c6d3d",
+    "sw.js": "c82e320db05176577a5e43d25f40b29c918dda42b90497cd6815c06075e62645",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8"
+  },
+  "inputs": {
+    "dev/src/folio/folio-lit.js": "8621aeaa0b943073f33d395dd9f9a4e1f0e0c8bf94ceed3ad4b934874e8038c7",
+    "dev/src/page/blocks/19-fw-script.js": "202d73d1931c8b6183fb58873af29aa94786c14b969ad913cdf7b2ace1e11220",
+    "dev/src/page/blocks/56-iv-marks.css": "bc16269647fce5b81ac4e157a7f6adda4dddbaae7ede0649bd63c4c849dfe1e4",
+    "dev/src/folio/porcelain-v1/assemble.cjs": "58bffa38e22245c4e3b9d480039345907c1f60795d86aa9a83e4ae17ae0e5a20",
+    "dev/src/folio/porcelain-v1/edge.glsl": "4d3e55dfed2f6a4aa24ba9fcbe28f3dc06e83e1ae39b38bc5605f53ddeeaf9c9",
+    "dev/src/folio/porcelain-v1/face.glsl": "4cce5aa6f168aef029be7cdf1a2b61eca5df0e73ddc47ebf179d17ae11b20caf",
+    "dev/src/folio/porcelain-v1/material.json": "6cac78a53165889deb0e7ebf654ba5bf43596e93f8245e66ce15900ae643d46d",
+    "dev/src/folio/porcelain-v1/optics.glsl": "7c67be15b045c63f76124d452bd3dfb84f5d7877a41d8e0853a81041c7bb8ae5",
+    "dev/src/folio/porcelain-v1/porcelain.js": "1ab7619f79082595fcdd80ef45315946b0160e54fb6f00e6224b28ad7c36a90b",
+    "dev/src/folio/porcelain-v1/renderer.patch": "bcb5fe5ebc18ff81573a29695bfeb082e1dfe7e0a6917c19cb24c3e4d8fd7b1e",
+    "dev/src/folio/porcelain-v2/assemble.cjs": "08cb3adbb80f9a36948f0c92f5bc571556800e0777d3e84525825437fdb48e49",
+    "dev/src/folio/porcelain-v2/face.glsl": "46e2731cb6ece4fd0de0868fea3a2baee2fa209a856fbf85564d3ff518e42ff4",
+    "dev/src/folio/porcelain-v2/finish.js": "52e44300b88bcf32cfcbdae21733f6b01a1416d8d55ff4f52c3bc3858528c11a",
+    "dev/src/folio/porcelain-v2/glaze.webp": "b67a37e02e290362dfbcc3d224c6fec888463c4c1ff386bafc21cede321a2db9"
+  },
+  "trial": {
+    "index.html": "8bc3d90a0318f6220fc38c7980c52c5f3a54b41c44efd67a7be0749e81009f95",
+    "folio-lit.js": "91a6d47a62b7666664d790d2db6a0d0fbfd34cf136f29ecbfccd04e7843190e7",
+    "folio.css": "f7dc08295eb6e04426dea074149cf8bc5909daf51257aeefba4478e3b02c6d3d",
+    "sw.js": "32ca0aba1f5cb4b30febde6fe7fb271315714bcc4605dad2a63f766fb6d96b05",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8"
+  },
+  "chrome": "158.0.8127.109",
+  "cases": {
+    "day": {
+      "cold": {
+        "production": {
+          "cold": [
+            "7ff3f0e7eb2b434a62687c60920cc285cf609d21168657de98d63490b35828b7",
+            "af0a0409f625c4de10ab11fb8e8b46ccb6320bc32ec249dd18df2005c30342ad"
+          ],
+          "returned": [
+            "7ff3f0e7eb2b434a62687c60920cc285cf609d21168657de98d63490b35828b7",
+            "af0a0409f625c4de10ab11fb8e8b46ccb6320bc32ec249dd18df2005c30342ad"
+          ],
+          "delta": [
+            {
+              "max": 0,
+              "changed": 0
+            },
+            {
+              "max": 0,
+              "changed": 0
+            }
+          ]
+        },
+        "off": {
+          "cold": [
+            "7ff3f0e7eb2b434a62687c60920cc285cf609d21168657de98d63490b35828b7",
+            "af0a0409f625c4de10ab11fb8e8b46ccb6320bc32ec249dd18df2005c30342ad"
+          ],
+          "returned": [
+            "7ff3f0e7eb2b434a62687c60920cc285cf609d21168657de98d63490b35828b7",
+            "af0a0409f625c4de10ab11fb8e8b46ccb6320bc32ec249dd18df2005c30342ad"
+          ],
+          "delta": [
+            {
+              "max": 0,
+              "changed": 0
+            },
+            {
+              "max": 0,
+              "changed": 0
+            }
+          ]
+        },
+        "trial": {
+          "cold": [
+            "60198ab30e0447838fe88ed1c9be9bb8ec4ae987a723e57eacac895445c052e4",
+            "d68bd12907aa2fca0b384d8dfae1ffe17f702e59e9e5fef2dcd041798a7828b4"
+          ],
+          "returned": [
+            "60198ab30e0447838fe88ed1c9be9bb8ec4ae987a723e57eacac895445c052e4",
+            "d68bd12907aa2fca0b384d8dfae1ffe17f702e59e9e5fef2dcd041798a7828b4"
+          ],
+          "delta": [
+            {
+              "max": 0,
+              "changed": 0
+            },
+            {
+              "max": 0,
+              "changed": 0
+            }
+          ]
+        }
+      },
+      "scene": {
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "marks": [
+          {
+            "id": "0:3",
+            "x": 211.3000030517578,
+            "y": 130,
+            "width": 20,
+            "type": 1,
+            "label": "G",
+            "title": "G — the 5 of C",
+            "rings": []
+          },
+          {
+            "id": "0:5",
+            "x": 332.5,
+            "y": 130,
+            "width": 20,
+            "type": 1,
+            "label": "A",
+            "title": "A — 6 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ]
+          },
+          {
+            "id": "1:2",
+            "x": 148.10000610351562,
+            "y": 108,
+            "width": 20,
+            "type": 1,
+            "label": "B",
+            "title": "B — 7 in C major",
+            "rings": []
+          },
+          {
+            "id": "1:3",
+            "x": 211.30000400543213,
+            "y": 108,
+            "width": 20.770154727973985,
+            "type": 2,
+            "label": "C",
+            "title": "C — root of C",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ]
+          },
+          {
+            "id": "1:5",
+            "x": 332.5,
+            "y": 108,
+            "width": 20,
+            "type": 1,
+            "label": "D",
+            "title": "D — 2 in C major",
+            "rings": []
+          },
+          {
+            "id": "2:2",
+            "x": 148.10000610351562,
+            "y": 86,
+            "width": 20,
+            "type": 1,
+            "label": "E",
+            "title": "E — the 3 of C",
+            "rings": []
+          },
+          {
+            "id": "2:3",
+            "x": 211.3000030517578,
+            "y": 86,
+            "width": 20,
+            "type": 1,
+            "label": "F",
+            "title": "F — 4 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ]
+          },
+          {
+            "id": "2:5",
+            "x": 332.5,
+            "y": 86,
+            "width": 20,
+            "type": 1,
+            "label": "G",
+            "title": "G — the 5 of C",
+            "rings": []
+          },
+          {
+            "id": "3:2",
+            "x": 148.10000610351562,
+            "y": 64,
+            "width": 20,
+            "type": 1,
+            "label": "A",
+            "title": "A — 6 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ]
+          },
+          {
+            "id": "3:4",
+            "x": 272.79998779296875,
+            "y": 64,
+            "width": 20,
+            "type": 1,
+            "label": "B",
+            "title": "B — 7 in C major",
+            "rings": []
+          },
+          {
+            "id": "3:5",
+            "x": 332.5000009536743,
+            "y": 64,
+            "width": 20.770154727973985,
+            "type": 2,
+            "label": "C",
+            "title": "C — root of C",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ]
+          },
+          {
+            "id": "4:3",
+            "x": 211.3000030517578,
+            "y": 42,
+            "width": 20,
+            "type": 1,
+            "label": "D",
+            "title": "D — 2 in C major",
+            "rings": []
+          },
+          {
+            "id": "4:5",
+            "x": 332.5,
+            "y": 42,
+            "width": 20,
+            "type": 1,
+            "label": "E",
+            "title": "E — the 3 of C",
+            "rings": []
+          },
+          {
+            "id": "4:6",
+            "x": 390.5,
+            "y": 42,
+            "width": 20,
+            "type": 1,
+            "label": "F",
+            "title": "F — 4 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ]
+          },
+          {
+            "id": "5:3",
+            "x": 211.3000030517578,
+            "y": 20,
+            "width": 20,
+            "type": 1,
+            "label": "G",
+            "title": "G — the 5 of C",
+            "rings": []
+          },
+          {
+            "id": "5:5",
+            "x": 332.5,
+            "y": 20,
+            "width": 20,
+            "type": 1,
+            "label": "A",
+            "title": "A — 6 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ]
+          }
+        ],
+        "spacing": 22,
+        "room": [
+          -32,
+          192,
+          412,
+          749
+        ],
+        "dpr": 2,
+        "camera": [
+          884,
+          169,
+          1.3,
+          -46
+        ],
+        "clip": {
+          "x": 14,
+          "y": 186,
+          "width": 384,
+          "height": 170
+        }
+      },
+      "play": {
+        "key": [
+          "rgb(38, 92, 55)",
+          "rgb(31, 25, 22)"
+        ],
+        "enabled": true,
+        "finish": "mixed",
+        "text": "C root\nC tone\nalso fits\nin F, coming next",
+        "tier": "standard",
+        "dpr": 2,
+        "viewport": [
+          412,
+          749
+        ],
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ]
+      },
+      "timeline": [
+        {
+          "ms": -1,
+          "lamps": [],
+          "faces": [],
+          "painted": [],
+          "layers": [
+            "60198ab30e0447838fe88ed1c9be9bb8ec4ae987a723e57eacac895445c052e4",
+            "d68bd12907aa2fca0b384d8dfae1ffe17f702e59e9e5fef2dcd041798a7828b4",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 12,
+          "lamps": [
+            "2:2",
+            "1:3"
+          ],
+          "faces": [
+            [
+              "2:2",
+              1.3183567035885428,
+              1.7967831765836653,
+              1
+            ],
+            [
+              "1:3",
+              1.3183567035885428,
+              1.7967831765836653,
+              1
+            ]
+          ],
+          "painted": [
+            "2:2",
+            "1:3"
+          ],
+          "layers": [
+            "461f5d40a385b53977c83007b7c4c929216b7d6be1db9d38490716d55586a22e",
+            "d272fc78d98e5bce169ceefc10ab11a522c353acb3f4dcfbef8358d265f9a730",
+            "6903955b62dcd62fd9c486948dc2a2dc62c42bb35b5a7e64f1f9695fac34f44c",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 180,
+          "lamps": [
+            "2:2",
+            "1:3"
+          ],
+          "faces": [
+            [
+              "2:2",
+              0.7227900644578613,
+              5.527124935274762,
+              1
+            ],
+            [
+              "1:3",
+              0.7227900644578613,
+              5.527124935274762,
+              1
+            ]
+          ],
+          "painted": [
+            "2:2",
+            "1:3"
+          ],
+          "layers": [
+            "e4680fd9ffdca16246250d95f22aa760488a89d2bba297f7ad0e2288034ecbac",
+            "a0bf411b3f4594186867c9e89d6b176aa5d5b0a6de0e472dff6ff4f27f65593a",
+            "6903955b62dcd62fd9c486948dc2a2dc62c42bb35b5a7e64f1f9695fac34f44c",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 640,
+          "lamps": [
+            "2:2",
+            "1:3"
+          ],
+          "faces": [
+            [
+              "2:2",
+              0.32893006309687683,
+              3.099048835407113,
+              1
+            ],
+            [
+              "1:3",
+              0.32893006309687683,
+              3.099048835407113,
+              1
+            ]
+          ],
+          "painted": [
+            "2:2",
+            "1:3"
+          ],
+          "layers": [
+            "17e678c3b47047b1a86d91b56a496ae2587a83bcd91ba04da70a972698900576",
+            "c3907425d1f5ffe41a94757c8279590c2349a60049972288b046aabd0bdc4119",
+            "6903955b62dcd62fd9c486948dc2a2dc62c42bb35b5a7e64f1f9695fac34f44c",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 920,
+          "lamps": [
+            "2:2",
+            "1:3"
+          ],
+          "faces": [
+            [
+              "2:2",
+              0.216549111958119,
+              1.9334393736138573,
+              1
+            ],
+            [
+              "1:3",
+              0.216549111958119,
+              1.9334393736138573,
+              1
+            ]
+          ],
+          "painted": [
+            "2:2",
+            "1:3"
+          ],
+          "layers": [
+            "e204c7a17e10889cc8cfcf1ac670f2d9e0976bf8e2e7d7e35c160b6c464a3424",
+            "75111179c35d4119e2384582dec0b835c97e2a91e3920e1eae03daa9c11d2b27",
+            "6903955b62dcd62fd9c486948dc2a2dc62c42bb35b5a7e64f1f9695fac34f44c",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 6500,
+          "lamps": [],
+          "faces": [],
+          "painted": [],
+          "layers": [
+            "60198ab30e0447838fe88ed1c9be9bb8ec4ae987a723e57eacac895445c052e4",
+            "d68bd12907aa2fca0b384d8dfae1ffe17f702e59e9e5fef2dcd041798a7828b4",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        }
+      ],
+      "phone": {
+        "stem": 69.25,
+        "rim": 105.86,
+        "black": 0
+      },
+      "composite": {
+        "stem": 69.27,
+        "rim": 104.98,
+        "black": 0
+      },
+      "edit": [
+        {
+          "id": "3:2",
+          "label": "A",
+          "title": "A — the 3 of F",
+          "painted": true,
+          "width": 20,
+          "pitches": [
+            0,
+            5,
+            9
+          ]
+        },
+        {
+          "id": "3:1",
+          "label": "A♭",
+          "title": "A♭ — the 3 of Fm (moved down for this chord)",
+          "painted": true,
+          "width": 20,
+          "pitches": [
+            0,
+            5,
+            8
+          ]
+        }
+      ],
+      "detail": {
+        "stem": 74.69,
+        "rim": 97.06,
+        "black": 0,
+        "G": {
+          "edge": 53.49,
+          "centre": 0
+        },
+        "B♭": {
+          "edge": 57.95,
+          "centre": 0
+        }
+      }
+    },
+    "night": {
+      "cold": {
+        "production": {
+          "cold": [
+            "bd1053f92a81dcc5059fdf1814b6366285e73f9a662c8aae3a08c6b0a10a7651",
+            "7475ffdf9ba0cbad86dd3b1f503b834d9c3ef7842ced8b300e839fcb006b3fc6"
+          ],
+          "returned": [
+            "bd1053f92a81dcc5059fdf1814b6366285e73f9a662c8aae3a08c6b0a10a7651",
+            "7475ffdf9ba0cbad86dd3b1f503b834d9c3ef7842ced8b300e839fcb006b3fc6"
+          ],
+          "delta": [
+            {
+              "max": 0,
+              "changed": 0
+            },
+            {
+              "max": 0,
+              "changed": 0
+            }
+          ]
+        },
+        "off": {
+          "cold": [
+            "bd1053f92a81dcc5059fdf1814b6366285e73f9a662c8aae3a08c6b0a10a7651",
+            "7475ffdf9ba0cbad86dd3b1f503b834d9c3ef7842ced8b300e839fcb006b3fc6"
+          ],
+          "returned": [
+            "bd1053f92a81dcc5059fdf1814b6366285e73f9a662c8aae3a08c6b0a10a7651",
+            "7475ffdf9ba0cbad86dd3b1f503b834d9c3ef7842ced8b300e839fcb006b3fc6"
+          ],
+          "delta": [
+            {
+              "max": 0,
+              "changed": 0
+            },
+            {
+              "max": 0,
+              "changed": 0
+            }
+          ]
+        },
+        "trial": {
+          "cold": [
+            "291def8ad9f570552f0cc69b2eae4483b8b98c91b244d0acacf84d4aa6a888df",
+            "32f6db6acbe5a10d36888a9e0468254ba2c402a0d3f24100dd46fb24254f327f"
+          ],
+          "returned": [
+            "291def8ad9f570552f0cc69b2eae4483b8b98c91b244d0acacf84d4aa6a888df",
+            "32f6db6acbe5a10d36888a9e0468254ba2c402a0d3f24100dd46fb24254f327f"
+          ],
+          "delta": [
+            {
+              "max": 0,
+              "changed": 0
+            },
+            {
+              "max": 0,
+              "changed": 0
+            }
+          ]
+        }
+      },
+      "scene": {
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "marks": [
+          {
+            "id": "0:3",
+            "x": 211.3000030517578,
+            "y": 130,
+            "width": 20,
+            "type": 1,
+            "label": "G",
+            "title": "G — the 5 of C",
+            "rings": []
+          },
+          {
+            "id": "0:5",
+            "x": 332.5,
+            "y": 130,
+            "width": 20,
+            "type": 1,
+            "label": "A",
+            "title": "A — 6 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ]
+          },
+          {
+            "id": "1:2",
+            "x": 148.10000610351562,
+            "y": 108,
+            "width": 20,
+            "type": 1,
+            "label": "B",
+            "title": "B — 7 in C major",
+            "rings": []
+          },
+          {
+            "id": "1:3",
+            "x": 211.30000400543213,
+            "y": 108,
+            "width": 20.770154727973985,
+            "type": 2,
+            "label": "C",
+            "title": "C — root of C",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ]
+          },
+          {
+            "id": "1:5",
+            "x": 332.5,
+            "y": 108,
+            "width": 20,
+            "type": 1,
+            "label": "D",
+            "title": "D — 2 in C major",
+            "rings": []
+          },
+          {
+            "id": "2:2",
+            "x": 148.10000610351562,
+            "y": 86,
+            "width": 20,
+            "type": 1,
+            "label": "E",
+            "title": "E — the 3 of C",
+            "rings": []
+          },
+          {
+            "id": "2:3",
+            "x": 211.3000030517578,
+            "y": 86,
+            "width": 20,
+            "type": 1,
+            "label": "F",
+            "title": "F — 4 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ]
+          },
+          {
+            "id": "2:5",
+            "x": 332.5,
+            "y": 86,
+            "width": 20,
+            "type": 1,
+            "label": "G",
+            "title": "G — the 5 of C",
+            "rings": []
+          },
+          {
+            "id": "3:2",
+            "x": 148.10000610351562,
+            "y": 64,
+            "width": 20,
+            "type": 1,
+            "label": "A",
+            "title": "A — 6 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ]
+          },
+          {
+            "id": "3:4",
+            "x": 272.79998779296875,
+            "y": 64,
+            "width": 20,
+            "type": 1,
+            "label": "B",
+            "title": "B — 7 in C major",
+            "rings": []
+          },
+          {
+            "id": "3:5",
+            "x": 332.5000009536743,
+            "y": 64,
+            "width": 20.770154727973985,
+            "type": 2,
+            "label": "C",
+            "title": "C — root of C",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ]
+          },
+          {
+            "id": "4:3",
+            "x": 211.3000030517578,
+            "y": 42,
+            "width": 20,
+            "type": 1,
+            "label": "D",
+            "title": "D — 2 in C major",
+            "rings": []
+          },
+          {
+            "id": "4:5",
+            "x": 332.5,
+            "y": 42,
+            "width": 20,
+            "type": 1,
+            "label": "E",
+            "title": "E — the 3 of C",
+            "rings": []
+          },
+          {
+            "id": "4:6",
+            "x": 390.5,
+            "y": 42,
+            "width": 20,
+            "type": 1,
+            "label": "F",
+            "title": "F — 4 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ]
+          },
+          {
+            "id": "5:3",
+            "x": 211.3000030517578,
+            "y": 20,
+            "width": 20,
+            "type": 1,
+            "label": "G",
+            "title": "G — the 5 of C",
+            "rings": []
+          },
+          {
+            "id": "5:5",
+            "x": 332.5,
+            "y": 20,
+            "width": 20,
+            "type": 1,
+            "label": "A",
+            "title": "A — 6 in C major",
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ]
+          }
+        ],
+        "spacing": 22,
+        "room": [
+          -32,
+          192,
+          412,
+          749
+        ],
+        "dpr": 2,
+        "camera": [
+          884,
+          169,
+          1.3,
+          -46
+        ],
+        "clip": {
+          "x": 14,
+          "y": 186,
+          "width": 384,
+          "height": 170
+        }
+      },
+      "play": {
+        "key": [
+          "rgb(38, 92, 55)",
+          "rgb(31, 25, 22)"
+        ],
+        "enabled": true,
+        "finish": "mixed",
+        "text": "C root\nC tone\nalso fits\nin F, coming next",
+        "tier": "standard",
+        "dpr": 2,
+        "viewport": [
+          412,
+          749
+        ],
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ]
+      },
+      "timeline": [
+        {
+          "ms": -1,
+          "lamps": [],
+          "faces": [],
+          "painted": [],
+          "layers": [
+            "291def8ad9f570552f0cc69b2eae4483b8b98c91b244d0acacf84d4aa6a888df",
+            "32f6db6acbe5a10d36888a9e0468254ba2c402a0d3f24100dd46fb24254f327f",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 12,
+          "lamps": [
+            "2:2",
+            "1:3"
+          ],
+          "faces": [
+            [
+              "2:2",
+              1.3183567035885428,
+              1.7967831765836653,
+              1
+            ],
+            [
+              "1:3",
+              1.3183567035885428,
+              1.7967831765836653,
+              1
+            ]
+          ],
+          "painted": [
+            "2:2",
+            "1:3"
+          ],
+          "layers": [
+            "c4b302e2815cab32dcea474c6da835222b0638687f47aa94d118d4d9813bc77b",
+            "08074d2ac8707c1605cf0604378729e873eb2ab4bca0ca0e9af14fbe61545ba5",
+            "6903955b62dcd62fd9c486948dc2a2dc62c42bb35b5a7e64f1f9695fac34f44c",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 180,
+          "lamps": [
+            "2:2",
+            "1:3"
+          ],
+          "faces": [
+            [
+              "2:2",
+              0.7227900644578613,
+              5.527124935274762,
+              1
+            ],
+            [
+              "1:3",
+              0.7227900644578613,
+              5.527124935274762,
+              1
+            ]
+          ],
+          "painted": [
+            "2:2",
+            "1:3"
+          ],
+          "layers": [
+            "286e1faeaa4cab39fc5c3be04e8cb2acc65b689e51bb9f20997fac777d5a3d81",
+            "27ccd76175e3b6afadcbdec4b8a875afab4dc0c45e4832d237afa75626fe0b67",
+            "6903955b62dcd62fd9c486948dc2a2dc62c42bb35b5a7e64f1f9695fac34f44c",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 640,
+          "lamps": [
+            "2:2",
+            "1:3"
+          ],
+          "faces": [
+            [
+              "2:2",
+              0.32893006309687683,
+              3.099048835407113,
+              1
+            ],
+            [
+              "1:3",
+              0.32893006309687683,
+              3.099048835407113,
+              1
+            ]
+          ],
+          "painted": [
+            "2:2",
+            "1:3"
+          ],
+          "layers": [
+            "aa585061fb9e9abe2c8787068f68bc655802b5f8d2556970f21e3efe570af3f4",
+            "1624af8355ae492f0af1dd4b5d0c525b3111eb32db2c0c42cdaa3fb0607160d7",
+            "6903955b62dcd62fd9c486948dc2a2dc62c42bb35b5a7e64f1f9695fac34f44c",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 920,
+          "lamps": [
+            "2:2",
+            "1:3"
+          ],
+          "faces": [
+            [
+              "2:2",
+              0.216549111958119,
+              1.9334393736138573,
+              1
+            ],
+            [
+              "1:3",
+              0.216549111958119,
+              1.9334393736138573,
+              1
+            ]
+          ],
+          "painted": [
+            "2:2",
+            "1:3"
+          ],
+          "layers": [
+            "8544959da41a01002c271a8f6a3f7d23fb44c203b6ab7d3f8237625e85fcf45d",
+            "56f6f905ba73a2f2d6b31b47397f8b6476c1bf54923d92b5aba84d75a142664f",
+            "6903955b62dcd62fd9c486948dc2a2dc62c42bb35b5a7e64f1f9695fac34f44c",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        },
+        {
+          "ms": 6500,
+          "lamps": [],
+          "faces": [],
+          "painted": [],
+          "layers": [
+            "291def8ad9f570552f0cc69b2eae4483b8b98c91b244d0acacf84d4aa6a888df",
+            "32f6db6acbe5a10d36888a9e0468254ba2c402a0d3f24100dd46fb24254f327f",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5",
+            "e4f8ade14f53756e9e86abfa11671e695ff61df0088757ce22b24bebf08b28c5"
+          ]
+        }
+      ],
+      "phone": {
+        "stem": 99.57,
+        "rim": 122.32,
+        "black": 0
+      },
+      "composite": {
+        "stem": 99.49,
+        "rim": 120.97,
+        "black": 0
+      },
+      "edit": [
+        {
+          "id": "3:2",
+          "label": "A",
+          "title": "A — the 3 of F",
+          "painted": true,
+          "width": 20,
+          "pitches": [
+            0,
+            5,
+            9
+          ]
+        },
+        {
+          "id": "3:1",
+          "label": "A♭",
+          "title": "A♭ — the 3 of Fm (moved down for this chord)",
+          "painted": true,
+          "width": 20,
+          "pitches": [
+            0,
+            5,
+            8
+          ]
+        }
+      ],
+      "detail": {
+        "stem": 106.17,
+        "rim": 109.46,
+        "black": 0,
+        "G": {
+          "edge": 39.56,
+          "centre": 0
+        },
+        "B♭": {
+          "edge": 49.32,
+          "centre": 0
+        }
+      }
+    }
+  },
+  "bytes": {
+    "index.html": 2203,
+    "folio-lit.js": 12392,
+    "glaze-b67a37e02e29.webp": 60038
+  }
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Interval · Navigation studies</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Instrument;src:url(../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+@font-face{font-family:Newsreader;src:url(../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#e7e4dd;color:#272622;font:15px/1.32 Instrument,system-ui,sans-serif;--sheet:#faf8f2;--muted:#645f56;--line:#cfc9be;--accent:#a43a23}
+body.night{background:#161713;color:#fbf6ea;--sheet:#222420;--muted:#c6c3ba;--line:#464841;--accent:#ffa98f}
+main{display:grid;grid-template-columns:460px minmax(0,1fr);align-items:start;gap:32px;margin:0 auto;max-width:1450px;padding:24px}
+article{background:var(--sheet);padding:22px 24px 16px;width:100%;max-width:460px;border-radius:10px}
+header,.pair,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.brand{font-weight:660;display:flex;gap:9px;font-size:21px;align-items:center;letter-spacing:-.04em}
+.small,footer{font-size:11px;font-weight:660;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:520 35px/1.05 Newsreader,Georgia,serif;margin:25px 0 3px;letter-spacing:-.032em}
+p{margin:0;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.study{width:100%;display:block;text-align:left;margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+.study img{display:block;width:100%;border-radius:4px;box-shadow:0 0 0 1px #81766438,0 3px 6px #2418050c}
+.study:hover img,.study[aria-pressed=true] img{outline:2px solid var(--accent);outline-offset:3px}
+strong{display:flex;align-items:baseline;gap:10px;font:570 23px/1.2 Newsreader,Georgia,serif;letter-spacing:-.015em}
+b{font:690 13px Instrument;letter-spacing:.04em;color:var(--accent)}
+.size{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.study p{margin:1px 0 12px;font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;letter-spacing:.075em}
+aside{min-width:0;text-align:center}
+nav{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+nav button{padding:11px 14px;min-height:44px;border:1px solid var(--line);border-radius:8px}
+nav [aria-pressed=true]{background:#354e45;color:#fff}
+aside img{display:block;width:100%;max-width:412px;margin:12px auto;border-radius:10px}
+aside.wide img{max-width:100%}
+.sheet main{display:block;padding:0}.sheet article{border-radius:0}.sheet aside{display:none}
+.sheet .study img{outline:none}
+@media(max-width:900px){main{display:flex;flex-direction:column;align-items:center;padding:12px}article{padding:16px}aside{width:100%}}
+@media(max-width:480px){main{padding:0}article{border-radius:0}body.sheet article{padding:22px 24px 16px}aside{padding:8px}h1{font-size:31px}}
+</style></head>
+<body>
+<main>
+<article>
+<header><div class="brand"><svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><path d="M2 16h29" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path fill="#dc5a35" d="M3 16l7-7 7 7-7 7z"/><circle fill="#5789d3" cx="23" cy="6" r="6"/></svg>interval</div><span class="small" id="lighting"></span></header>
+<h1>Finding Interval</h1>
+<p>Four takes on the same five places.</p>
+<div id="bars"></div>
+<footer><span>Phone · 412 × 749</span><span id="scene"></span></footer>
+</article>
+<aside>
+<nav aria-label="Preview">
+<button data-set="day">Day</button><button data-set="night">Night</button>
+<button data-layout="412">Phone</button><button data-layout="1366">Desktop</button>
+<button data-view="current">Original</button>
+</nav>
+<p id="label" aria-live="polite"></p>
+<a id="detail"><img alt="" id="preview"></a>
+<p>Choose a bar to see it in context. Open the picture for full size.</p>
+</aside></main>
+<script>
+const $=s=>document.querySelector(s);
+const choices=[
+ ['string','D','One string','58 px','The red root stays at Stand. The blue dot follows you.'],
+ ['signs','E','In print','68 px','Five little illustrations drawn from the Interval mark.'],
+ ['neck','F','Inlays','74 px','Your place becomes a red diamond on the fretboard.'],
+ ['folio','G','Songbooks','72 px','Each place has a cloth cover. Yours lifts off the shelf.']
+];
+const params=new URLSearchParams(location.search);
+let night=params.has('night'),width=412,view='string';
+if(params.has('sheet'))document.body.classList.add('sheet');
+for(const [v,letter,name,size,info] of choices){
+ const el=document.createElement('button');el.className='study';el.dataset.view=v;
+ el.innerHTML='<div class="pair"><strong><b>'+letter+'</b>'+name+'</strong><span class="size">'+size+'</span></div><p>'+info+'</p><img alt="">';
+ $('#bars').append(el);
+}
+function show(){
+ document.body.classList.toggle('night',night);
+ const route=night?'dark-jam':'light-stand';
+ $('#lighting').textContent=night?'Night  /  02':'Day  /  01';
+ $('#scene').textContent=night?'Jam selected':'Stand selected';
+ document.querySelectorAll('.study').forEach(b=>b.querySelector('img').src='samples/412-'+route+'-'+b.dataset.view+'-nav.png');
+ $('aside').classList.toggle('wide',width!==412);
+ for(const b of document.querySelectorAll('button')){
+  const {set,layout,view:v}=b.dataset;
+  b.setAttribute('aria-pressed',String(set?set===(night?'night':'day'):layout?Number(layout)===width:v===view));
+ }
+ $('#label').textContent=(choices.find(x=>x[0]===view)?.[2]||'Original')+' · '+(night?'Jam':'Stand');
+ $('#preview').alt=$('#label').textContent;
+ $('#detail').href=$('#preview').src='samples/'+width+'-'+route+'-'+view+'.png';
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.set)night=b.dataset.set==='night';
+ if(b.dataset.layout)width=Number(b.dataset.layout);
+ if(b.dataset.view)view=b.dataset.view;
+ show();
+ if(b.classList.contains('study') && innerWidth<=900)$('aside').scrollIntoView();
+});show();
+</script></body></html>

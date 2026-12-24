@@ -1,0 +1,11 @@
+{
+  "spans": 22,
+  "diagonal": {
+    "samples": 92,
+    "lightest": 90
+  },
+  "horizontal": {
+    "samples": 443,
+    "lightest": 91
+  }
+}

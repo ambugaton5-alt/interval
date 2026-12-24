@@ -1,0 +1,16 @@
+Interval Studio · PC prototype
+
+Open Interval Prototype.exe for the Neck or Open Jam.cmd for Jam.
+Keep the app folder beside the launcher. Use Chrome or Edge on Windows.
+Each launch starts a separate temporary session. Close it to discard the
+changes you made in that session.
+
+Play a C, a scale note, or a chord. The light follows the note. Watch
+what reaches the paper, the lettering and the edge of the next marker.
+Select a single box on Neck for the study light. Return to All for
+room lighting. Look & display contains the Auto and Off choices.
+
+Alt+L reverses the room light. Alt+G changes the glaze. Alt+F changes
+the night fill. Alt+M loads the ordinary renderer for comparison and
+can pause while it compiles. High graphics selects Studio on supported
+main fretboards. Questions and separate diagrams keep their usual SVG.

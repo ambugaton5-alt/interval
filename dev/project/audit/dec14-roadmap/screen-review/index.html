@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First views · Interval</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#262722;background:#f4f2ed;--line:#cdcac2;--ink:#165345}
+body{margin:auto;max-width:1750px;padding:clamp(14px,3vw,52px)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--ink);font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;font-weight:650}
+a{color:var(--ink);text-underline-offset:.18em}
+h1{font:normal clamp(2rem,4vw,3.8rem)/1.12 Georgia,serif;letter-spacing:-.03em;margin:.48em 0 .28em}
+p{max-width:76ch;margin:.6em 0 1.4em}
+nav{display:flex;flex-wrap:wrap;gap:6px 8px;border-block:1px solid var(--line);padding:12px 0}
+button,select{min-height:44px;font:inherit;color:inherit;border:1px solid var(--line);background:#fffcf7;border-radius:6px;padding:6px 12px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+:is(a,button,select):focus-visible{outline:3px solid #a14226;outline-offset:3px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,36px)}
+section{min-width:0}
+label{display:block;font-weight:600;margin:18px 0 7px}
+select{width:100%;font-variant-numeric:tabular-nums}
+.metrics,footer{font-size:.85rem;color:#55554b}
+.metrics{margin:9px 0 14px;min-height:3em}
+.frame{display:grid;place-items:center;background:#e6e3dc;padding:10px;border:1px solid var(--line);border-radius:6px}
+img{display:block;max-width:100%;max-height:65vh;box-shadow:0 2px 6px #0002}
+.summary{font-size:.93rem;margin:10px 0 16px}
+footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
+#finding{font-weight:500;max-width:100%;color:var(--ink)}
+@media(min-width:761px){
+  body{padding-block:22px}
+  h1{font-size:clamp(2rem,3.4vw,3rem);margin-top:.28em}
+  p{max-width:100%;margin:.35em 0 .8em}
+  #finding{margin:12px 0 0}
+  label{margin-top:12px}
+  .metrics{min-height:1.5em}
+}
+@media(max-width:760px){main{grid-template-columns:1fr}.metrics{min-height:0}nav button{flex:auto}}
+</style>
+<header><span>Interval &nbsp; / &nbsp; Screen review</span><span>14 December 2026</span></header>
+<h1>What fits before scrolling?</h1>
+<p>Compare the same task at two window sizes. Choose a place, then open either capture to see the full image.</p>
+<nav aria-label="Compare a place"></nav>
+<p id="finding" aria-live="polite"></p>
+<main></main>
+<template>
+<section>
+  <label></label><select></select>
+  <div class="metrics"></div>
+  <a class="frame" target="_blank" rel="noopener"><img alt=""></a>
+  <div class="summary"></div>
+</section>
+</template>
+<footer>
+  <strong id="build"></strong>
+  <p>Chrome emulation, light theme, reduced motion and WebGL off. Dimensions use CSS pixels. The layout size accounts for Interval’s own zoom. Standard and High show the requested lighting resolution relative to the display before the area cap. Actual rendered pixels and hardware timing need a separate graphics test.</p>
+  <a href="results.json">Open the measurements</a>
+</footer>
+<script src="views.js"></script>
+<script>
+const {screens,page,chrome}=window.review;
+const labels=['Home','Library','Practice','Fretboard','Jam','Lesson B03'];
+const names=['Small phone','Phone','Phone','Phone','Landscape phone','Tablet','Laptop','Desktop','Full HD','QHD','Ultrawide','Ultrawide','Short ultrawide','4K','4K'];
+const findings=[
+  'Check whether the next practice action stands out beside the card and the daily set.',
+  'Look for a clear first lesson, a way to continue and an obvious place to search.',
+  'Compare the visibility of today’s work and the exercise choices.',
+  'Check whether the selected notes, tuning and physical string labels can be read together.',
+  'Compare the chart, neck and transport. At 808 × 325, part of the fourth bar sits outside the first view.',
+  'Find the question, the two chord examples and the reveal control. Check whether the reader can tell what to play first.'
+];
+const $=s=>document.querySelector(s);
+const columns=['A','B'].map(id=>{
+  const section=$('template').content.cloneNode(true);
+  const select=section.querySelector('select'),label=section.querySelector('label');
+  label.textContent='Window '+id;
+  label.htmlFor=select.id='screen-'+id;
+  screens.forEach((x,i)=>select.add(new Option(names[i]+' · '+x.width+' × '+x.height+' · '+100*x.dpr+'%',x.id)));
+  $('main').append(section);
+  select.onchange=()=>draw();
+  return select;
+});
+let current=4;
+const buttons=labels.map((name,i)=>{
+  const el=document.createElement('button');
+  el.textContent=name;
+  el.onclick=()=>{current=i;draw()};
+  $('nav').append(el);
+  return el;
+});
+function draw(){
+  buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===current)));
+  $('#finding').textContent=findings[current];
+  for(const select of columns){
+    const row=screens.find(x=>x.id===select.value),view=row.views[current],layout=row.layout;
+    const q=s=>select.parentNode.querySelector(s);
+    q('.metrics').textContent='Layout '+Math.round(layout.w)+' × '+Math.round(layout.h)+' · App zoom '+layout.zoom+'× · '+(layout.short?'Short desktop':'Regular')+' · Standard '+row.ratios.standard+'× / High '+row.ratios.high+'×';
+    q('a').href=q('img').src=view.shot;
+    q('img').alt=labels[current]+' at '+row.width+' by '+row.height+' and '+100*row.dpr+'% display scale';
+    const facts=[];
+    if(view.board)facts.push('Neck bounds '+view.board[2]+' × '+view.board[3]);
+    if(current===4)facts.push(view.keys.filter(k=>k.startsWith('jam-bar-')).length+' of 4 bars fully visible');
+    facts.push(view.keys.length+' tracked controls in view');
+    q('.summary').textContent=facts.join(' · ');
+  }
+  history.replaceState(null,'','#'+[current,...columns.map(c=>c.value)].join('/'));
+}
+function openPair(){
+  const [index,left,right]=location.hash.slice(1).split('/');
+  current=/^[0-5]$/.test(index)?Number(index):4;
+  [left,right].forEach((id,i)=>columns[i].value=screens.some(x=>x.id===id)?id:['desk','wide'][i]);
+  draw();
+}
+$('#build').textContent='90 first views · Chrome '+chrome+' · Page '+page.slice(0,16);
+window.onhashchange=openPair;
+openPair();
+</script>
+</html>

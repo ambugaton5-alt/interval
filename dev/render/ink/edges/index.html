@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · Where the string meets the glaze</title>
+<style>
+@font-face{font-family:Body;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+@font-face{font-family:Book;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+*{box-sizing:border-box}
+body{--paper:#181714;--type:#faf4e9;--mute:#cbc1b3;--rule:#514a42;--accent:#ffb092;background:var(--paper);color:var(--type);font:17px/1.45 Body,system-ui,sans-serif;margin:0}
+body.day{--paper:#f7f3eb;--type:#231d19;--mute:#64594c;--rule:#cabfab;--accent:#8d3220}
+main{width:min(95%,1460px);margin:auto;padding:24px 0 56px}
+a{color:inherit;text-underline-offset:.22em}
+nav,.row,figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav{padding-bottom:16px;border-bottom:1px solid var(--rule);font-size:15px}
+nav b{font-size:21px;letter-spacing:-.04em}
+h1,h2{font:500 clamp(39px,5vw,74px)/1.04 Book,Georgia,serif;letter-spacing:-.045em;margin:.58em 0 .14em}
+h2{font-size:clamp(34px,3.2vw,52px)}
+p{max-width:73ch;margin:.5em 0 1em;color:var(--mute)}
+.controls{display:flex;gap:12px;flex-wrap:wrap}
+[role=group]{display:flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+button{min-height:44px;padding:8px 16px;cursor:pointer;border:0;font:inherit;color:inherit;background:transparent}
+button:hover{box-shadow:inset 0 -3px var(--accent)}
+button[aria-pressed=true]{color:var(--paper);background:var(--type);font-weight:600}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:-5px}
+section{margin-top:30px;border-top:1px solid var(--rule)}
+#plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px}
+figure{margin:0;min-width:0}
+figcaption{font-size:15px;margin:0 0 10px;color:var(--mute)}
+figcaption b{font-size:18px;color:var(--type)}
+figure:last-child b{color:var(--accent)}
+.crop{position:relative;width:100%;aspect-ratio:720/384;overflow:hidden;background:#29231c}
+img,video{display:block;width:100%;height:auto}
+img{position:absolute;inset:0}
+.zoom img{image-rendering:pixelated;transform:scale(6);transform-origin:61.16667% 65.625%}
+small{display:block;margin-top:14px;font-size:15px;color:var(--mute)}
+video{margin:18px auto 12px}
+@media(max-width:860px){main{width:92%}#plates{grid-template-columns:1fr}button{padding:7px 12px;font-size:16px}.controls{gap:8px}}
+</style>
+<main>
+<nav><b>interval &nbsp; / &nbsp; Fretboard</b><a href="README.md">Measurements and methods</a></nav>
+<h1>Where the string meets the glaze</h1>
+<p>Follow the printed string to the left edge of E. In the earlier image, a little ink reached the porcelain. In the new one, the string disappears beneath the curved edge. Try the close-up, then release the two notes.</p>
+<div class="row">
+  <div class="controls">
+    <div role="group" aria-label="Room" data-key="room"><button value="dark">Night</button><button value="light">Day</button></div>
+    <div role="group" aria-label="Notes" data-key="pose"><button value="held">Held</button><button value="rest">At rest</button></div>
+  </div>
+  <div role="group" aria-label="Magnification" data-key="zoom"><button value="fit">Board detail</button><button value="zoom">6× close-up</button></div>
+</div>
+<div id="plates">
+  <figure><figcaption><b>Earlier</b><a>Full frame</a></figcaption><div class="crop"><img width="720" height="384" alt=""></div></figure>
+  <figure><figcaption><b>Current</b><a>Full frame</a></figcaption><div class="crop"><img width="720" height="384" alt=""></div></figure>
+</div>
+<small id="caption" aria-live="polite"></small>
+<section>
+<h2>Five notes keep ringing</h2>
+<p>Watch the change from F to F minor. On the first pass, A moves down to A♭ while five notes sustain. On the second, the player strikes all six strings again.</p>
+<video controls playsinline preload="metadata" poster="major.png" src="playback.mp4" aria-label="F major to F minor on the night fretboard"></video>
+<div class="row"><a href="playback.mp4">Open the recording</a><a href="../materials/index.html">Previous material study</a></div>
+</section>
+</main>
+<script>
+const state={room:'dark',pose:'held',zoom:'fit'};
+const buttons=document.querySelectorAll('button');
+function show(){
+  const {room,pose,zoom}=state,day=room==='light';
+  document.body.classList.toggle('day',day);
+  document.getElementById('plates').classList.toggle('zoom',zoom==='zoom');
+  for(const b of buttons)b.setAttribute('aria-pressed',b.value===state[b.parentNode.dataset.key]);
+  document.querySelectorAll('figure').forEach((f,i)=>{
+    const file=(i?'after':'before')+'/'+room+'-'+pose;
+    f.querySelector('a').href=file+'.png';
+    const pic=f.querySelector('img');
+    pic.src=file+'-detail.png';
+    pic.alt=(i?'Current':'Earlier')+' E and G '+(pose==='held'?'held':'at rest')+' by '+(day?'day':'night');
+  });
+  document.getElementById('caption').textContent='Shapes · All boxes · '+(day?'Day':'Night')+
+    ' · 3440 × 1440 · '+(pose==='held'?'Two lights at fixed power with E raised on the page':'256 samples per pixel')+
+    (zoom==='zoom'?' · Enlarged pixels from the same frame':' · Matching 720 × 384 crops');
+}
+for(const b of buttons)b.onclick=()=>{state[b.parentNode.dataset.key]=b.value;show()};
+show();
+</script>
+</html>

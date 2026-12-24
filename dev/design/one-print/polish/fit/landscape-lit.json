@@ -1,0 +1,40 @@
+[
+  {
+    "width": 808,
+    "height": 325,
+    "theme": "light",
+    "stage": "landscape",
+    "v": false,
+    "left": false,
+    "name": "E",
+    "scale": 34,
+    "span": 677,
+    "scroll": 0,
+    "limit": 151,
+    "nearest": [
+      "17",
+      8.5
+    ],
+    "d": 160.1,
+    "twelve": 166.8
+  },
+  {
+    "width": 808,
+    "height": 325,
+    "theme": "light",
+    "stage": "landscape",
+    "v": false,
+    "left": true,
+    "name": "E",
+    "scale": 34,
+    "span": 677,
+    "scroll": 151,
+    "limit": 151,
+    "nearest": [
+      "17",
+      8.5
+    ],
+    "d": 160.1,
+    "twelve": 166.8
+  }
+]

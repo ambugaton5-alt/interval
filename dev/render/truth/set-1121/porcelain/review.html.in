@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Porcelain markers</title>
+<style>
+*{box-sizing:border-box}
+body{--paper:#f7f4ec;--ink:#29231f;--muted:#72655b;--line:#d8cfc2;--accent:#983d24;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",sans-serif;margin:0}
+body.dark{--paper:#201e1c;--ink:#fff3de;--muted:#cabaad;--line:#554b42;--accent:#ffae83;color-scheme:dark}
+main{max-width:1240px;padding:20px 3vw 60px;margin:auto}
+header,fieldset,.row,.settings{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+b,legend,figcaption{font-weight:650;color:var(--accent);font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+h1,h2{font:normal clamp(32px,4vw,54px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:22px 0 12px}
+h2{font-size:32px}
+p,small{color:var(--muted);max-width:82ch;margin:8px 0 15px}
+fieldset{border:0;margin:0;padding:0;gap:5px}
+legend{padding-bottom:6px}
+button,span{cursor:pointer;font:500 14px/1.4 "Segoe UI",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;padding:8px 14px;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+button:hover,span:hover{border-color:var(--ink)}
+input{position:absolute;width:1px;height:1px;opacity:0}
+input:checked+span,button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+input:focus-visible+span,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+i{width:11px;height:11px;border-radius:50%;background:var(--hue);box-shadow:0 0 0 1px #a39b8a}
+.settings{gap:16px 36px;margin:16px 0}
+#stage{position:relative;cursor:pointer;overflow:hidden;border-radius:9px;aspect-ratio:3}
+#stage img,canvas{position:absolute;inset:0;width:100%;height:100%}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+[hidden]{display:none}
+section{margin-top:26px;border-top:1px solid var(--line)}
+.row{gap:8px 16px}
+.strips{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;margin-top:20px}
+figure{min-width:0;margin:0}
+figcaption{margin:0 0 7px}
+figure img{display:block;border-radius:5px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 8px}
+.pair img{width:100%}
+@media(max-width:760px){main{padding:14px}.pair{grid-template-columns:1fr}button,span{font-size:13px;padding:7px 9px}#keys button{padding:9px 0}#keys{gap:4px}header b{font-size:10px}.settings{gap:10px}.strips{gap:14px}}
+</style>
+<main>
+<header><b>Interval &nbsp; / &nbsp; 1121</b><fieldset aria-label="Lighting">
+<label><input type="radio" name="theme" value="light" checked><span>Day</span></label>
+<label><input type="radio" name="theme" value="dark"><span>Night</span></label>
+</fieldset></header>
+<h1>Four colours of porcelain</h1>
+<p>Keep the warm ivory circle. Compare the three outlines, then try a different glaze on the diamond.</p>
+<div class="settings">
+<fieldset><legend>Shape</legend>
+<label><input name="shape" type="radio" value="original"><span>Original</span></label>
+<label><input name="shape" type="radio" value="rolled"><span>Rolled edge</span></label>
+<label><input name="shape" type="radio" value="pillow" checked><span>Cushion</span></label>
+</fieldset>
+<fieldset><legend>Diamond glaze</legend>
+<label><input name="colour" type="radio" value="jade" checked><span><i style="--hue:#1a725b"></i>Jade</span></label>
+<label><input name="colour" type="radio" value="honey"><span><i style="--hue:#e7a538"></i>Honey</span></label>
+<label><input name="colour" type="radio" value="deep"><span><i style="--hue:#28262a"></i>Charcoal</span></label>
+</fieldset></div>
+<div id="stage"><img id="saved" alt="Vermilion square, coloured diamond, ivory circle and cobalt hexagon on a paper grid"></div>
+<div id="keys"><button>C · Home</button><button>G · Root</button><button>E · Tone</button><button>B♭ · Colour</button></div>
+<div class="row"><button id="all">Light all four</button><button id="rest">Rest</button><button id="start" hidden>Trace</button><small id="message" aria-live="polite"></small></div>
+<p>Tap a piece to hold its light. Tap again to let it rest. This silent study uses demonstration labels. Live tracing needs WebGL2.</p>
+<div class="strips">
+<figure><figcaption>20 px circle</figcaption><img id="small" width="111" alt="Phone size reference"></figure>
+<figure><figcaption>27 px circle</figcaption><img id="medium" width="150" alt="Desktop size reference"></figure>
+<small>Scaled close-ups of the current selection</small></div>
+<section>
+<h2>On the neck</h2>
+<p>These captures keep the cushion shape and jade glaze. The chord root here is C. Follow its green diamond beside E on the string above. The original guide rings remain in place.</p>
+<fieldset aria-label="Playback">
+<label><input type="radio" name="time" value="-1"><span>At rest</span></label>
+<label><input type="radio" name="time" value="180" checked><span>180 ms after strike</span></label>
+</fieldset>
+<div class="pair">
+<figure><figcaption>Phone shader</figcaption><img id="phone" alt="Jam Write using fast shading"></figure>
+<figure><figcaption>PC trace</figcaption><img id="pc" alt="Jam Write with path tracing"></figure></div>
+<small>Same Jam Write layout at 22 px string spacing. Both captured in desktop Chrome using phone emulation.</small>
+</section></main>
+<script>
+/*LIB*/
+const photos=/*PHOTOS*/;
+const get=id=>document.getElementById(id),value=name=>document.querySelector('input[name='+name+']:checked').value;
+const recipe=()=>[['original','rolled','pillow'].indexOf(value('shape')),['mixed','jade','honey','deep'].indexOf(value('colour'))];
+/*SAMPLE*/
+function mini(src){
+  get('small').src=src;
+  get('medium').src=src;
+}
+function update(){
+  const theme=value('theme');
+  document.body.classList.toggle('dark',theme==='dark');
+  const src=photos[[value('shape'),value('colour'),theme].join('-')];
+  get('saved').src=src;
+  mini(src);
+  if(!started||window.traceError){
+    lit=theme==='dark'?2:-1;
+    buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===lit)));
+    get('message').textContent=(window.traceError?'Live trace unavailable · ':'')+(lit===2?'Saved study · E sounding':'Saved study · at rest');
+  }else render();
+}
+function board(){
+  for(const name of ['pc','phone'])get(name).src=photos[[value('theme'),name,value('time')].join('-')+'.png'];
+}
+get('all').onclick=()=>{lit=4;render()};
+get('rest').onclick=()=>{lit=-1;render()};
+for(const el of document.querySelectorAll('input'))el.onchange=()=>{
+  if(el.name!=='time')update();
+  if(el.name==='time'||el.name==='theme')board();
+};
+update();board();
+</script></html>

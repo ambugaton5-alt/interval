@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Face, engine alone</title>
+<!-- The engine with a hand-made scene and no controls, for testing light and speed. ?n=7&to=24&day&chord=0,4,7,10&key=0 -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#1d1916}#neck{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+<canvas id="neck"></canvas>
+<script type="module">
+import { face } from './face.js';
+const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) ? +q.get(k) : d, TUN = { 6: [40, 45, 50, 55, 59, 64], 7: [35, 40, 45, 50, 55, 59, 64], 8: [30, 35, 40, 45, 50, 55, 59, 64], 4: [28, 33, 38, 43], 5: [67, 50, 55, 59, 62] };
+const NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], SCALE = [0, 2, 4, 5, 7, 9, 11];
+export const make = (o = {}) => {
+  const n = o.n ?? num('n', 6), midi = TUN[n], to = o.to ?? num('to', 12), from = o.from ?? num('from', 0), root = o.root ?? num('root', 7), chord = (o.chord ?? (q.get('chord') || '0,4,7,10')).toString().split(',').map(Number), night = o.night ?? !q.has('day'), starts = n === 5 ? [5, 0, 0, 0, 0] : midi.map(() => 0), notes = [];
+  const labels = o.labels ?? q.get('labels') ?? 'notes', DEG = ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♯5', '6', '♭7', '7'];
+  for (let s = 0; s < n; s++) for (let f = from; f <= to; f++) { if (f && f < starts[s]) continue; const m = midi[s] + f - starts[s] + (f ? 0 : starts[s]), pc = m % 12; if (!SCALE.includes(pc)) continue; const i = (pc - root + 12) % 12, on = chord.includes(i), role = i === 0 ? 'root' : on && i > 7 ? 'colour' : pc === 0 ? 'home' : on ? 'tone' : 'scale'; notes.push({ s, f, midi: m, name: NAMES[pc], role, solid: on, label: labels === 'degrees' ? DEG[i] : NAMES[pc], sub: labels === 'both' ? DEG[i] : null, homeCue: i === 0 && pc === 0 }); }
+  const oct = []; for (const a of notes) for (const b of notes) if (a.role === 'root' && b.role === 'root' && b.midi - a.midi === 12 && a.s !== b.s && Math.abs(a.f - b.f) <= 5) oct.push({ t: 'arc', a: [a.s, a.f], b: [b.s, b.f], kind: 'octave', tone: 'root' });
+  return [{ night, hand: q.has('left') ? 'left' : 'right', top: 'thin' }, { strings: midi.map((m, s) => ({ midi: m, name: NAMES[m % 12], start: starts[s], width: .75 * 2 ** (.85 * (midi.at(-1) - m) / 12) })), frets: { from, to, count: n === 6 ? 22 : 24, capo: 0, single: [3, 5, 7, 9, 15, 17, 19, 21], double: [12, 24] }, notes, ink: oct, key: [], plays: [] }];
+};
+window.make = make; face.start(); const [s, c] = make(); face.set(s, c); await face.ready; document.body.dataset.ready = 1;
+</script></html>

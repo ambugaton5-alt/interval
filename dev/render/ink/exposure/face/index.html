@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · Reading the light</title>
+<style>
+:root{--paper:#191a18;--dark:#f6f2e8;--mute:#c0bfb5;--rule:#41433e;--mark:#c0eccb;color-scheme:dark}
+:root.day{--paper:#f5f2eb;--dark:#242720;--mute:#56594d;--rule:#cfccc3;--mark:#256049;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--dark);margin:0;font:16px/1.45 'Segoe UI',system-ui,sans-serif}
+main{margin:0 auto;width:min(1060px,94%);padding:16px 0 50px}
+header,nav,.row,.group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+header,nav,.row{justify-content:space-between;gap:12px}
+header{padding-bottom:12px;border-bottom:1px solid var(--rule);text-transform:uppercase;letter-spacing:.15em;color:var(--mute);font-size:12px}
+header b{color:var(--dark)}
+h1,h2{font:normal clamp(32px,4vw,46px)/1.16 Georgia,serif;letter-spacing:-.025em;margin:20px 0 6px}
+h2{font-size:28px;margin:0 0 10px}
+p{margin:6px 0 14px;color:var(--mute)}
+a{color:var(--mark);text-underline-offset:3px}
+button{border:1px solid var(--rule);border-radius:5px;padding:7px 12px;color:inherit;background:none;font:500 14px/1.35 'Segoe UI',system-ui,sans-serif;cursor:pointer}
+button:hover{border-color:var(--dark)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+button[aria-pressed=true]{color:var(--paper);background:var(--dark);border-color:var(--dark)}
+nav{margin:17px 0}
+figure{margin:0;overflow:hidden}
+.frames{margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:710px}
+figcaption{font-size:15px;margin:0 0 6px;color:var(--mute)}
+strong{color:var(--mark)}
+.crop{position:relative;overflow:hidden;aspect-ratio:162/192}
+.crop img{position:absolute;width:500%;max-width:none;top:0}
+#now,#nowRef{top:-100%}
+.ref{display:none}
+.isolate figcaption{text-align:center}
+.frames{position:relative}
+.rowname{display:none}
+.isolate .rowname{display:block;position:absolute;left:50%;transform:translate(-50%,-50%);font-size:14px;color:var(--mute)}
+.restLabel{top:calc(25% + 21px)}
+.liveLabel{top:calc(74% + 7px)}
+.isolate .ref{display:block}
+.isolate .crop{clip-path:circle(15.35% at 50% 30.47%)}
+.isolate .crop:not(.ref){transform:translateY(43.53%) scale(1.38);transform-origin:50% 30.47%}
+.isolate .ref{margin-top:-118.51852%;transform:translateY(-5.47%) scale(1.38);transform-origin:50% 30.47%}
+#stages{justify-content:center;margin:16px 0 6px}
+#caption{text-align:center;font-size:15px}
+section{margin-top:26px;border-top:1px solid var(--rule);padding-top:22px}
+#full,video{display:block;width:100%;height:auto}
+.play{display:grid;grid-template-columns:1fr minmax(320px,60%);gap:18px}
+video{aspect-ratio:640/416;background:#111}
+.scroller{overflow:auto}
+#faces{width:100%;height:auto;min-width:880px;display:block}
+footer{margin:24px 0;font-size:14px}
+@media(max-width:700px){main{padding-top:12px}header{font-size:10px}.frames{gap:6px}button{padding:7px 9px}nav{gap:8px}.play{display:block}#caption{min-height:44px}p{font-size:15px}}
+@media(min-width:701px) and (max-height:800px){.frames{max-width:595px}h1{margin-top:14px;font-size:37px}#stages{margin-top:12px}}
+</style>
+<main>
+<header><b>Interval</b><span>Fretboard &nbsp; / &nbsp; Desktop High</span></header>
+<h1>Reading the light</h1>
+<p id="guide">Play A above a silent E. Hide the paper to compare the porcelain alone.</p>
+<nav aria-label="Lighting controls">
+<div class="group" id="theme" role="group" aria-label="Room"><button value="dark">Night</button><button value="light">Day</button></div>
+<div class="group" id="view" role="group" aria-label="Surround"><button value="pair">On paper</button><button value="face">Face only</button></div>
+<div class="group" id="mode" role="group" aria-label="Renderer"><button value="path-traced">Path traced</button><button value="precomputed">During startup</button></div>
+</nav>
+<div class="frames">
+<figure><figcaption>Previous</figcaption><div class="crop"><img id="old" alt="Earlier porcelain exposure"></div><div class="crop ref"><img id="oldRef" alt="Earlier resting A"></div></figure>
+<figure><figcaption><strong>Revised</strong></figcaption><div class="crop"><img id="now" alt="Revised porcelain exposure"></div><div class="crop ref"><img id="nowRef" alt="Revised resting A"></div></figure>
+<span class="rowname restLabel">Rest</span><span id="current" class="rowname liveLabel"></span>
+</div>
+<div class="group" id="stages" role="group" aria-label="Moment">
+<button>Rest</button><button>Attack</button><button>Held</button><button>Fade</button><button>Released</button>
+</div>
+<p id="caption" aria-live="polite"></p>
+<section class="play">
+<div><h2>Listen and watch</h2>
+<p>One A rings alone. F, G and A follow, with E silent throughout.</p>
+<p>Recorded from the night board using its own clock and audio. The stills above hold the pose steady through attack, sustain and decay.</p></div>
+<video src="passage.webm" controls playsinline preload="metadata" aria-label="A F G A played on the upper strings"></video>
+</section>
+<section>
+<h2>Six notes in one exposure</h2>
+<p>A, D, G, C, F and A on the revised path-traced board. Open the image for full resolution.</p>
+<a id="open"><img id="full" width="2350" height="684" alt="All six sounding strings on the revised board"></a>
+</section>
+<section>
+<h2>Without the paper</h2>
+<p>One example from each marked fret. Read down each column from rest through attack, sustain, fade and release. The test measures every one of the 84 markers.</p>
+<div class="scroller"><img id="faces" alt="The note faces isolated at five stages of a note"></div>
+</section>
+<footer class="row"><a href="README.md">Method and results</a><div class="group"><a href="baseline.json">Previous measurements</a> · <a href="revised.json">Revised measurements</a></div></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),state={theme:'dark',mode:'path-traced',view:'face',stages:2};
+const cues=['Both notes are at rest.','The note reaches full power. Check the edges of the letter.','At 52% power, look for colour across the body of A.','At 16% power, compare the remaining glow with Rest.','The board has returned to rest.'];
+function src(id,file){if(el(id).getAttribute('src')!==file)el(id).src=file}
+function draw(){
+  document.documentElement.classList.toggle('day',state.theme==='light');
+  document.documentElement.classList.toggle('isolate',state.view==='face');
+  el('guide').textContent=state.view==='face'?'The top A stays at rest. Watch the lower A as you step through the note.':'A sits above a silent E. Choose Face only to compare A with its resting appearance.';
+  const name=state.theme+'-'+state.mode;
+  for(const id of ['old','now']){
+    src(id,name+'.png');
+    src(id+'Ref',name+'.png');
+    el(id).style.left=-100*state.stages+'%';
+  }
+  src('faces',name+'-faces.png');
+  src('full',state.theme+'-chord.png');
+  el('open').href=el('full').src;
+  el('caption').textContent=cues[state.stages];
+  el('current').textContent=el('stages').children[state.stages].textContent;
+  for(const id of Object.keys(state))Array.from(el(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',String((b.value||i)===state[id])));
+}
+for(const id of Object.keys(state))Array.from(el(id).children).forEach((b,i)=>{
+  b.onclick=()=>{state[id]=b.value||i;draw()};
+});
+draw();
+</script>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One print · The fretboard in two lights</title>
+<style>
+@font-face{font-family:News;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Instrument;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2);font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}
+:root{--stock:#f7f4ed;--ink:#28251f;--ash:#655e54;--line:#c7c0b3;--clay:#a13d25;--jade:#165b4c;--on:#fffdf6}
+.dark{color-scheme:dark;--stock:#1c1a17;--ink:#f5eee1;--ash:#c6beaf;--line:#544f47;--clay:#ff9c78;--jade:#99d6ba;--on:#132c21}
+body{background:var(--stock);color:var(--ink);max-width:880px;margin:0 auto;padding:0 28px 28px;font:16px/1.5 Instrument,system-ui,sans-serif}
+header,footer,.tools,.switch,.stamp,figcaption,.drive{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:22px 0 14px;border-bottom:1px solid var(--ink)}
+.stamp{font:520 24px/1 News,Georgia,serif}
+.stamp svg{width:46px;margin-top:-3px}
+p{margin:0;max-width:66ch}
+h1,h2{font:450 clamp(37px,5.4vw,52px)/1.04 News,Georgia,serif;letter-spacing:-.037em;margin:32px 0 8px;text-wrap:balance}
+h2{font-size:32px;margin:0 0 6px}
+a{color:var(--jade);text-underline-offset:4px}
+button{font:600 15px/1.2 Instrument,system-ui,sans-serif;color:var(--ink);background:none;border:0;cursor:pointer;min-height:40px;padding:0 13px;border-radius:5px}
+button:hover{box-shadow:inset 0 0 0 1px var(--jade)}
+button[aria-pressed=true]{color:var(--on);background:var(--jade)}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+.switch{gap:3px;flex-wrap:wrap}
+.tools{margin:20px 0 17px;flex-wrap:wrap}
+small,.eyebrow,figcaption{font-size:14px;color:var(--ash);font-variant-numeric:tabular-nums}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:12px;font-weight:600}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,382px));justify-content:space-between;gap:20px}
+figure{margin:0}
+figure a{display:block}
+img{display:block;width:100%;height:auto}
+figcaption{border-top:1px solid var(--line);padding:9px 0}
+figcaption strong{font-size:16px;font-weight:600;color:var(--ink)}
+.current figcaption{border-color:var(--jade)}
+.current strong{color:var(--jade)}
+#reading{color:var(--ash);margin-top:16px;font-size:15px;max-width:none}
+#version{display:none}
+section+section{border-top:1px solid var(--line);padding-top:26px;margin-top:30px}
+#spill{display:block;margin-top:16px}
+.drive{margin:12px 0;gap:18px}
+input{accent-color:var(--jade);flex:1;min-width:0;height:36px;cursor:pointer}
+output{min-width:110px;color:var(--jade);font-variant-numeric:tabular-nums;text-align:right}
+footer{flex-wrap:wrap;justify-content:flex-start;gap:12px 24px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:745px){
+body{padding:0 15px 22px;max-width:510px}
+header{padding:12px 0}.stamp{font-size:21px}.stamp svg{width:33px}
+h1{margin:22px 0 8px}button{padding:0 10px;font-size:14px}
+#version{display:flex}.plates{display:block}.plates figure{max-width:382px;margin:auto}
+[data-show=current] .original,[data-show=original] .current{display:none}
+.tools{margin:13px 0 8px;gap:6px}.eyebrow{display:none}
+.drive{gap:8px;font-size:14px}output{min-width:91px}
+}
+@media(max-width:365px){.stamp svg{display:none}button{padding:0 7px}}
+</style>
+</head>
+<body>
+<header>
+<div class="stamp"><svg viewBox="0 0 56 24" aria-hidden="true"><path d="M6 16 Q25 -4 49 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-dasharray="5 4"/><circle cx="6" cy="16" r="5" fill="var(--clay)"/><path d="M49 5l7 7-7 7-7-7z" fill="var(--jade)"/></svg>One print</div>
+<span class="eyebrow">Interval &ensp; / &ensp; Shapes</span>
+<div class="switch" role="group" id="room" aria-label="Room"><button value="light">Day</button><button value="dark">Night</button></div>
+</header>
+<main>
+<section aria-labelledby="title">
+<h1 id="title">The fretboard in two lights</h1>
+<p>Follow the light across the jade. It catches the shoulder of the piece while the satin center keeps the finger number clear.</p>
+<div class="tools">
+<div class="switch" id="state" role="group" aria-label="Note and lighting">
+<button value="rest">Rest</button><button value="two">Strike 2</button><button value="four">Strike 4</button><button value="off">Lamp off</button>
+</div>
+<div class="switch" id="version" role="group" aria-label="Version"><button value="original">Before</button><button value="current">Current</button></div>
+<small id="time"></small>
+</div>
+<div class="plates" data-show="current">
+<figure class="original"><figcaption><strong>Before</strong><span></span></figcaption><a><img width="764" height="654" alt=""></a></figure>
+<figure class="current"><figcaption><strong>Current</strong><span></span></figcaption><a><img width="764" height="654" alt=""></a></figure>
+</div>
+<p id="reading" aria-live="polite"></p>
+</section>
+<section aria-labelledby="lamps">
+<h2 id="lamps">Two Gs, one change of light</h2>
+<p>Watch the paper beside the G at fret 5 on the D string. When the G at fret 10 on the A string grows louder, the reflection fades at one position and returns at the other. Both notes stay lit.</p>
+<a id="spill"><img width="1772" height="436" alt="Two sounding Gs during the transfer of reflected light"></a>
+<div class="drive"><label for="phase">Light transfer</label><input type="range" min="0" max="96" value="0" step="24" id="phase"><output for="phase"></output></div>
+<small>Open any image for the full resolution capture.</small>
+</section>
+</main>
+<footer><a href="../motion/index.html">Motion study</a><a href="../stock/index.html">Reference sheet</a><a href="README.md">Measurements</a></footer>
+<script>
+const $=q=>document.querySelector(q);
+const view={room:'dark',state:'two',version:'current'};
+// High tier. Left flank of each numeral, from contrast/{baseline,current}.json.
+const ratios={light:{rest:[4.5,8.23],two:[3.52,7.13],four:[4.83,8.14],off:[8.53,8.53]},dark:{rest:[2.47,5.14],two:[2.26,4.91],four:[2.91,5.55],off:[3.73,4.81]}};
+function illuminate(){
+  const ms=Number($('#phase').value);
+  $('#spill').href=$('#spill img').src='../lamps/polish/'+view.room+'-step-'+ms+'.png';
+  const status=['D string','D fading','Crossover','A rising','A string'][ms/24];
+  $('output').value=status+' · '+ms+' ms';
+  $('#phase').setAttribute('aria-valuetext',status+' at '+ms+' milliseconds');
+}
+function update(){
+  const {room,state,version}=view;
+  document.documentElement.className=room;
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',view[b.parentElement.id]===b.value));
+  $('.plates').dataset.show=version;
+  const pair=ratios[room][state], note=state==='four'?'4 on the D string':'2 on the high E string';
+  const when=state==='rest'?'At rest':state==='off'?'Study light off':'18 ms after attack';
+  $('#time').textContent=when;
+  document.querySelectorAll('figure').forEach((f,i)=>{
+    const name=f.className;
+    f.querySelector('a').href=f.querySelector('img').src=name+'/'+room+'-'+state+'.webp';
+    f.querySelector('img').alt=(i?'Current':'Previous')+' fretboard in '+(room==='dark'?'night light':'daylight')+'. '+when+'. Finger '+note+'.';
+    f.querySelector('span').textContent=pair[i].toFixed(2)+' ∶ 1 contrast';
+  });
+  $('#reading').textContent='The ratios compare the '+note+' with the jade just to its left. The current view also brings D and fret 12 fully onto the page at the same scale.';
+  illuminate();
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{view[b.parentElement.id]=b.value;update()});
+$('#phase').oninput=illuminate;
+update();
+</script>
+</body>
+</html>

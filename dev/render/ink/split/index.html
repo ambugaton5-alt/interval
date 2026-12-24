@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Two colours in one note</title>
+<style>
+@font-face{font-family:Body;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+@font-face{font-family:Book;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.4 Body,Arial,sans-serif;--paper:#181714;--ink:#faf4e9;--faint:#c2bbae;--line:#4a453d;--a:#c2a4f8;--b:#64cacc}
+body.day{--paper:#f7f3ec;--ink:#211d16;--faint:#655e56;--line:#c6bfb1;--a:#7954b4;--b:#0b7b7e}
+main{width:min(1328px,94%);margin:auto;padding:24px 0 60px}
+nav,header,.row,figcaption,.controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+nav{border-bottom:1px solid var(--line);padding-bottom:16px}
+nav b{font-size:23px;letter-spacing:-.04em}
+nav span{font-size:16px;margin-left:.8em;color:var(--faint)}
+a{color:inherit;text-underline-offset:.23em}
+nav a,figcaption a,small{font-size:15px;color:var(--faint)}
+header{margin:32px 0 22px}
+h1,h2{margin:0;font:500 clamp(42px,5.1vw,76px)/1.05 Book,Georgia,serif;letter-spacing:-.043em}
+h1 em{font-style:normal;color:var(--a)}
+h2{font-size:clamp(34px,4vw,54px)}
+p{margin:.45em 0;color:var(--faint);max-width:71ch}
+[role=group]{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+button{cursor:pointer;background:none;color:inherit;font:inherit;padding:7px 16px;border:0;min-height:44px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:600}
+button:hover{box-shadow:inset 0 -3px var(--b)}
+button:focus-visible{outline:3px solid var(--a);outline-offset:-4px}
+section{border-top:1px solid var(--line);padding-top:30px;margin-top:32px}
+#plates{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0 12px}
+figure{margin:0;min-width:0}
+figcaption{margin:0 0 9px;font-size:19px}
+figure:last-child b{color:var(--b)}
+.crop{position:relative;overflow:hidden;aspect-ratio:640/328;background:#302d27}
+.crop img{position:absolute;display:block;max-width:none}
+#caption{display:block}
+video{width:100%;display:block;background:#15130e;margin:20px 0 14px}
+@media(max-width:780px){
+main{width:92%;padding-top:14px}#plates{grid-template-columns:1fr;gap:14px}
+body{font-size:16px}header{margin:24px 0 15px}nav span{display:none}button{padding:6px 11px}
+figcaption{margin-bottom:6px;font-size:17px}h1{font-size:41px}.controls{gap:9px}
+}
+</style>
+<main>
+<nav><div><b>interval</b><span>Fretboard &nbsp; / &nbsp; Map</span></div><a href="#take">Watch the passage ↓</a></nav>
+<header><div>
+<h1><em>Two colours</em> in one note</h1>
+<p id="guide"></p>
+</div><div role="group" aria-label="Room" data-key="room"><button value="dark">Night</button><button value="light">Day</button></div></header>
+<div class="row">
+  <div class="controls">
+    <div role="group" aria-label="Position" data-key="stop"><button value="0">A · G string</button><button value="1">D · A string</button><button value="2">A · B string</button></div>
+    <div role="group" aria-label="Note" data-key="pose"><button value="held">Held</button><button value="rest">At rest</button></div>
+  </div>
+  <div role="group" aria-label="View" data-key="zoom"><button value="3">Close-up</button><button value="1">Board detail</button></div>
+</div>
+<div id="plates">
+  <figure><figcaption><b>Earlier · mixed light</b><a>Full frame</a></figcaption><div class="crop"><img alt=""></div></figure>
+  <figure><figcaption><b>Now · split light</b><a>Full frame</a></figcaption><div class="crop"><img alt=""></div></figure>
+</div>
+<small id="caption" aria-live="polite"></small>
+<section id="take">
+<h2>Listen for the return to A</h2>
+<p>Watch the light move from violet and teal to teal and green. The red C between them has a single glaze. Each press comes from the running desktop app.</p>
+<video controls playsinline preload="metadata" aria-label="Nine notes played on the night fretboard">
+  <source src="passage.mp4" type="video/mp4">
+  <source src="passage.webm" type="video/webm">
+</video>
+<div class="row"><a href="passage.mp4">Open the recording</a><a href="README.md">Measurements and methods</a></div>
+</section></main>
+<script>
+const state={room:'dark',pose:'held',stop:'0',zoom:'3'};
+const stops=[['A on the G string',2,767,686],['D on the A string',5,1233,862],['A on the B string',10,1924,598]];
+const buttons=document.querySelectorAll('button');
+function show(){
+  const {room,pose,stop,zoom}=state;
+  const [title,fret,x,y]=stops[stop];
+  const frame=pose==='held'&&stop!=='0'?'three':pose;
+  const colours=['violet and teal','teal and green','slate and rose'][stop];
+  document.querySelector('#guide').textContent=pose==='held'?
+    'Follow the printed string under '+title.charAt(0)+'. Look for '+colours+' on the paper just beyond the rim, then follow the curved edge to see where they meet.':
+    'The two glazes stay visible in the room light. Choose Held to see '+colours+' reach the paper and the printed string.';
+  document.body.classList.toggle('day',room==='light');
+  for(const b of buttons)b.setAttribute('aria-pressed',b.value===state[b.parentNode.dataset.key]);
+  document.querySelectorAll('figure').forEach((f,i)=>{
+    const file=(i?'after':'before')+'/'+room+'-'+frame+'.png';
+    f.querySelector('a').href=file;
+    const pic=f.querySelector('img');
+    pic.src=file;
+    pic.alt=(i?'Current':'Earlier')+' '+title+' '+(pose==='held'?'sounding':'at rest')+' by '+(room==='light'?'day':'night');
+    pic.style.width=(3440*zoom/640*100)+'%';
+    pic.style.left=(50-x*zoom/640*100)+'%';
+    pic.style.top=(50-y*zoom/328*100)+'%';
+  });
+  document.querySelector('#caption').textContent=title+' · Fret '+fret+' · '+(frame==='rest'?'At rest':frame==='three'?'Three notes held':'One note held')+
+    ' · '+(zoom==='3'?'Enlarged detail':'Wider crop')+' from matched 3440 × 1440 frames';
+}
+for(const b of buttons)b.onclick=()=>{state[b.parentNode.dataset.key]=b.value;show()};
+show();
+</script>
+</html>

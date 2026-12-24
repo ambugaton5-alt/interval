@@ -1,0 +1,21 @@
+"""Check saved projects in a clean Blender session without opening a player profile."""
+import bpy, sys
+from pathlib import Path
+base=Path(__file__).resolve().parent/'build'
+if 'studio' in sys.argv:base=base/'studio'
+for head in ('alder','regent','strata'):
+    bpy.ops.wm.open_mainfile(filepath=str(base/(head+'.blend')),load_ui=False)
+    scene=bpy.context.scene
+    assert scene.render.engine=='CYCLES'
+    assert scene.camera and scene.camera.name=='Desk'
+    assert scene.camera.location.x==0
+    axis=scene.camera.matrix_world.to_3x3().col[2]
+    assert abs(axis.x)<1e-6 and abs(axis.z)<1e-6 and axis.y<-.99999
+    assert len(scene.collection.children)==4
+    assert not any(o.type=='FONT' and o.data.body.lower()=='interval' for o in scene.objects)
+    assert (scene.render.resolution_x,scene.render.resolution_y)==(3600,1035)
+    assert len([o for o in scene.objects if o.name.startswith('Pointer / ') and not o.hide_render])==6
+    assert all(f.packed_file or f.filepath=='<builtin>' or Path(bpy.path.abspath(f.filepath)).is_file() for f in bpy.data.fonts)
+    assert bpy.path.abspath(scene.render.filepath).endswith(head+'-with-pointers.png')
+    print('Checked',head,len(scene.objects),'objects',len(bpy.data.materials),'materials',scene.render.filepath)
+

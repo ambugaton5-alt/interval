@@ -1,0 +1,116 @@
+drill              412x749   375x667   360x640   390x844   808x325  1366x768
+find-note:1              ·         ·         ·         ·         ·         ·
+find-note:2              ·         ·         ·         ·         ·         ·
+find-note:3              ·         ·         ·         ·         ·         ·
+find-note:4              ·         ·         ·         ·         ·         ·
+find-note:5              ·         ·         ·         ·         ·         ·
+find-note:6              ·         ·         ·         ·         ·         ·
+build:1                  ·         ·         ·         ·         ·         ·
+build:2                  ·         ·         ·         ·         ·         ·
+build:3                  ·         ·         ·         ·         ·         ·
+build:4                  ·         ·         ·         ·         ·         ·
+build:5                  ·         ·         ·         ·         ·         ·
+build:6                  ·         ·         ·         ·         ·         ·
+shapes:1                 ·         ·         ·         ·         ·         ·
+shapes:2                 ·        18       69!         ·       73!         ·
+shapes:3                 ·         ·         ·         ·         ·         ·
+shapes:4                 ·         ·         ·         ·         ·         ·
+shapes:5                 ·         ·         ·         ·         ·         ·
+shapes:6                 ·         ·         ·         ·         ·         ·
+shapes:7                 ·         ·         ·         ·         ·         ·
+arpeggios:1              ·         ·         ·         ·         ·         ·
+arpeggios:2              ·         ·         ·         ·        23         ·
+arpeggios:3              ·         ·         ·         ·         ·         ·
+arpeggios:4              ·         ·         ·         ·         ·         ·
+arpeggios:5              ·         ·         ·         ·         ·         ·
+arpeggios:6              ·         ·         ·         ·         ·         ·
+triads:1                 ·         ·         ·         ·         ·         ·
+triads:2                 ·         ·         ·         ·        23         ·
+triads:3                 ·         ·         ·         ·         ·         ·
+triads:4                 ·         ·         ·         ·         ·         ·
+triads:5                 ·         ·         ·         ·         ·         ·
+triads:6                 ·         ·         ·         ·         ·         ·
+caged:1                  ·        98       101         ·       188         ·
+caged:2                  ·        79        82         ·       156         ·
+caged:3                  ·        79       114         ·       156         ·
+caged:4                  ·        98       101         ·       182         ·
+caged:5                  ·        79        82         ·       156         ·
+caged:6                  ·        79        82         ·       156         ·
+changes:1              49!      129!      178!         ·      151!         ·
+changes:2             738!      839!      845!      646!      851!      222!
+changes:3               20       99!      104!         ·      298!         ·
+changes:4             365!      423!      420!      260!      600!      268!
+changes:5             425!      483!      480!      320!      660!      328!
+changes:6             425!      483!      480!      320!      660!      328!
+strum:1                  ·         ·         ·         ·        28         ·
+strum:2                  ·         ·         ·         ·        28         ·
+strum:3                  ·         ·         ·         ·        28         ·
+strum:4                  ·         ·         ·         ·        28         ·
+strum:5                  ·         ·         ·         ·        28         ·
+strum:6                  ·         ·         ·         ·        11         ·
+strum:7                  ·         ·         ·         ·        28         ·
+keep-time:1              ·         ·         ·         ·         ·         ·
+keep-time:2              ·         ·         ·         ·         ·         ·
+keep-time:3              ·         ·         ·         ·         ·         ·
+keep-time:4              ·         ·         ·         ·         ·         ·
+keep-time:5              ·         ·         ·         ·         ·         ·
+keep-time:6              ·         ·         ·         ·         ·         ·
+hear-rhythm:1            ·         ·         ·         ·         ·         ·
+hear-rhythm:2            ·         ·         ·         ·         ·         ·
+hear-rhythm:3            ·         ·         ·         ·         ·         ·
+hear-rhythm:4            ·         ·         ·         ·         ·         ·
+hear-rhythm:5            ·         ·         ·         ·         ·         ·
+hear-rhythm:6            ·         ·         ·         ·         ·         ·
+fade-carry:1             ·         ·         ·         ·       96!         ·
+fade-carry:2             ·         ·         ·         ·       96!         ·
+fade-carry:3             ·         ·         ·         ·       96!         ·
+fade-carry:4             ·         ·         ·         ·       96!         ·
+picking:1                ·         ·         ·         ·        96         ·
+picking:2                ·         ·         ·         ·        72         ·
+picking:3               17        95        98        34       179         ·
+picking:4                ·        15        18         ·        96         ·
+hear-degree:1            ·         ·         ·         ·         ·         ·
+hear-degree:2            ·         ·         ·         ·         ·         ·
+hear-degree:3            ·         ·         ·         ·         ·         ·
+hear-degree:4            ·         ·         ·         ·         ·         ·
+hear-degree:5            ·         ·         ·         ·         ·         ·
+hear-degree:6            ·         ·         ·         ·         ·         ·
+hear-interval:1          ·         ·         ·         ·         ·         ·
+hear-interval:2          ·         ·         ·         ·         ·         ·
+hear-interval:3          ·         ·         ·         ·         ·         ·
+hear-interval:4          ·         ·         ·         ·         ·         ·
+hear-interval:5          ·         ·         ·         ·         ·         ·
+hear-chords:1            ·         ·         ·         ·         ·         ·
+hear-chords:2            ·         ·         ·         ·         ·         ·
+hear-chords:3            ·         ·         ·         ·         ·         ·
+hear-chords:4            ·         ·         ·         ·         ·         ·
+hear-chords:5            ·         ·         ·         ·         ·         ·
+play-back:1              ·         ·         ·         ·         ·         ·
+play-back:2              ·         ·         ·         ·         ·         ·
+play-back:3              ·         ·         ·         ·         ·         ·
+play-back:4              ·         ·         ·         ·         4         ·
+play-back:5              ·         ·         ·         ·         4         ·
+land:1                   ·         ·         ·         ·         ·         ·
+land:2                   ·         ·         ·         ·         ·         ·
+land:3                   ·         ·         ·         ·         ·         ·
+land:4                   ·         ·         ·         ·         ·         ·
+call-answer:1        1646!     1723!     1748!     1551!     1608!      643!
+call-answer:2        1646!     1742!     1768!     1571!     1608!      643!
+call-answer:3        1646!     1723!     1748!     1551!     1608!      643!
+call-answer:4        1646!     1742!     1768!     1571!     1608!      643!
+
+492 fit, 102 miss of 594.  number = px under the visible bottom, ! = a control wholly out of view, > = sideways overflow
+
+After an answer: 168 fit, 12 miss of 180 (the explanation and Next in view once the page settles).
+  build:1          412x749   vb 674 | no Next
+  build:1          375x667   vb 592 | no Next
+  build:1          360x640   vb 565 | no Next
+  build:1          390x844   vb 769 | no Next
+  build:1          808x325   vb 325 | no Next
+  build:1          1366x768  vb 768 | no Next
+  hear-degree:6    412x749   vb 617 | no Next
+  hear-degree:6    375x667   vb 535 | no Next
+  hear-degree:6    360x640   vb 508 | no Next
+  hear-degree:6    390x844   vb 712 | no Next
+  hear-degree:6    808x325   vb 278 | no Next
+  hear-degree:6    1366x768  vb 711 | no Next

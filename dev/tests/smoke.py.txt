@@ -1,0 +1,30 @@
+"""Smoke: every place and every late module boots without errors; IVHost is complete."""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ROUTES = ["#/fretboard", "#/fretboard/intervals", "#/fretboard/modes", "#/fretboard/keys", "#/fretboard/chords", "#/fretboard/lenses",
+          "#/library", "#/library/B00", "#/library/B03", "#/library/E07", "#/library/LX-PENTA", "#/library/LX-LENSES",
+          "#/practice", "#/jam"]
+errs = []; ok = True
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app); page = ctx.new_page()
+    page.on("pageerror", lambda e: errs.append(("pageerror", str(e)[:300])))
+    page.on("console", lambda m: m.type in ("error", "warning") and not any(x in m.text for x in ("Failed to load resource", "GL Driver", "GPU stall")) and errs.append((m.type, m.text[:300])))
+    page.goto(H.BASE + "index.html#/fretboard", wait_until="load"); page.wait_for_timeout(3500)
+    host = page.evaluate("window.IVHost ? Object.entries(window.IVHost).map(([k,v])=>k+':'+typeof v) : null")
+    print("IVHost:", host)
+    if not host or any(x.endswith("undefined") for x in host): ok = False
+    for r in ROUTES:
+        page.evaluate(f"location.hash={json.dumps(r)}"); page.wait_for_timeout(1800)
+        h = page.evaluate("([...document.querySelectorAll('h1,h2')].find(e=>e.getBoundingClientRect().height>0 && e.getBoundingClientRect().top>60)||{}).textContent||''")
+        print(f"  {r:24s} {h.strip()[:50]}")
+    # practice drills that load play.js / partner.js
+    page.evaluate("location.hash='#/practice'"); page.wait_for_timeout(1500)
+    page.evaluate("""()=>{const a=[...document.querySelectorAll('a,button')].find(x=>/call and answer/i.test(x.textContent)); a&&a.click()}"""); page.wait_for_timeout(4000)
+    print("  call and answer:", page.evaluate("([...document.querySelectorAll('.px-card, .px-status')].find(e=>e.getBoundingClientRect().height>0)||{}).textContent?.slice(0,80)"))
+    b.close()
+for e in errs: print("  !", e)
+if errs: ok = False
+print("SMOKE", "PASS" if ok else "FAIL")

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Porcelain in light</title>
+<style>
+@font-face{font-family:Newsreader;src:url(../../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Instrument;src:url(../../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}
+body{--bg:#f4efe7;--ink:#29231c;--rule:#b9b2a6;--muted:#625d57;--rust:#90341e;background:var(--bg);color:var(--ink);font:500 16px/1.46 Instrument,sans-serif;margin:0}
+body.night{--bg:#1f1e1d;--ink:#f9f2e9;--rule:#5c5751;--muted:#c6bbb1;--rust:#ffba83}
+main{margin:auto;max-width:1152px;padding:clamp(12px,3vw,36px)}
+header,nav,aside,.row,.switch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header,aside,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding-bottom:10px}
+h1{font:500 clamp(30px,4vw,56px)/1 Newsreader,serif;letter-spacing:-.04em;margin:0}
+small{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--rust)}
+button,a{font:inherit;font-size:14px;color:inherit}
+button{background:transparent;cursor:pointer;border:1px solid var(--rule);border-radius:4px;min-height:40px;padding:7px 13px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+nav{margin:17px 0}
+figure{margin:0}img{display:block;width:100%;height:auto;user-select:none}
+.row{margin:14px 0}
+p{color:var(--muted);max-width:76ch;margin:12px 0 18px}
+aside{border-block:1px solid var(--rule);padding:10px 0}
+aside img{flex-shrink:0}
+a{text-underline-offset:4px}
+section{padding:20px 0}
+section nav{gap:16px}
+@media(max-width:560px){body{font-size:14px}button{padding:6px 9px;font-size:13px}.row{justify-content:flex-start}nav{margin:12px 0}section nav{gap:12px}header small{display:none}main{padding-top:22px}}
+</style>
+<main>
+<header><div><small>Interval · Material study</small><h1>Porcelain in light</h1></div>
+<div class="switch" aria-label="Room light" role="group"><button data-light="day">Day</button><button data-light="night">Night</button></div></header>
+<nav aria-label="Choose a specimen"><button data-scene="">Black E</button><button data-scene="mix">Ivory and paper</button><button data-scene="four">Four glazes</button><button data-scene="four-black">All black</button></nav>
+<figure>
+<img id="large" alt="" src="frames/day-lit.png" width="1536" height="832">
+<figcaption>
+<div class="row"><small>Path trace · 256 samples</small>
+<div class="switch" role="group" aria-label="Lighting comparison">
+<button data-state="rest">At rest</button><button data-state="closed">Lift only</button><button data-state="lit">Sounding</button><button data-state="all">All sounding</button><button data-state="reverse-rest">Reverse window</button>
+</div></div>
+<p id="details" aria-live="polite"></p>
+</figcaption></figure>
+<aside><small>20 px circle</small><img id="size" alt=""><small>27 px circle</small><img id="desk" alt=""></aside>
+<section><small>Design targets · ImageGen</small>
+<nav aria-label="Generated concepts"><a href="concept.png">Daylight E</a><a href="concept-night.png">Night degrees</a><a href="concept-materials.png">Ink, paper and glaze</a></nav>
+<p>The targets suggest a finish. The switches above use images of one 3D scene. The small views scale the same render down to playing size. These are silent stills.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const state={light:'day',scene:'',state:'lit'};
+const context={
+  '':'Follow E’s rim and letter, then the narrow reflections on G and B♭.',
+  mix:'Look for the ink ring around ivory E. The small D is cut paper. Only ♭3 lights up.',
+  four:'Compare the depth of the glazes as 3 lights up alone or all four degrees sound together.',
+  'four-black':'One amber seam follows each profile. The numbers and the flat are cut into the face.'
+};
+function allowed(v){
+  if(v==='all')return state.scene.startsWith('four');
+  if(v==='lit')return state.scene!=='four-black';
+  if(v==='closed')return !state.scene;
+  if(v==='reverse-rest')return !state.scene&&state.light==='day';
+  return true;
+}
+function present(){
+  const {scene,light}=state;
+  if(!allowed(state.state))state.state=scene==='four-black'?'all':'lit';
+  for(const b of document.querySelectorAll('button')){
+    const [field,val]=Object.entries(b.dataset)[0];
+    b.hidden=field==='state'&&!allowed(val);
+    b.setAttribute('aria-pressed',String(state[field]===val));
+  }
+  document.body.classList.toggle('night',light==='night');
+  const file='frames/'+[light,scene,state.state].filter(Boolean).join('-')+'.png';
+  $('#large').alt=[$('[data-scene="'+scene+'"]').textContent,light,$('[data-state="'+state.state+'"]').textContent].join(', ');
+  for(const img of document.images)img.src=file;
+  const ratio=(scene?126:96)/26;
+  $('#size').style.width=20*ratio+'px';
+  $('#desk').style.width=27*ratio+'px';
+  $('#details').textContent=state.state==='closed'?'E is at the same height as the sounding note. Its diffuser is off.':state.state==='reverse-rest'?'Compare with At rest. The window has moved to the right. Look for the shift in the shadows and the reflection.':context[scene];
+}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{Object.assign(state,b.dataset);present()};
+present();
+</script>
+</html>

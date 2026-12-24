@@ -1,0 +1,3355 @@
+{
+  "build": {
+    "index.html": "723301e1fd2cde2eaf9d655ba1d8a8bae65bc65c246d46a27329b5d5cafd0c4d",
+    "folio-lit.js": "8d2a081d318ea29056040eff440a0fce84fac722a7b8d1959a72c0ad83a8ba26",
+    "folio.css": "357afd26670c7b60b6212062bfebad27c0d42e8829521f2ecd2f8c56f7add782",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8"
+  },
+  "chrome": "158.0.8127.109",
+  "cases": {
+    "cases": [
+      {
+        "clip": {
+          "x": 14,
+          "y": 186,
+          "width": 384,
+          "height": 170
+        },
+        "marks": [
+          {
+            "id": "0:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 211.3000030517578,
+            "y": 130,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 332.5,
+            "y": 130,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "1:2",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 148.10000610351562,
+            "y": 108,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "1:3",
+            "type": 2,
+            "label": "C",
+            "role": "udf-n k-tonic r-octave s-dia fo-lit",
+            "x": 211.30000400543213,
+            "y": 108,
+            "width": 20.770154727973985,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": true
+          },
+          {
+            "id": "1:5",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 332.5,
+            "y": 108,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "2:2",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 148.10000610351562,
+            "y": 86,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:3",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 211.3000030517578,
+            "y": 86,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "2:5",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 332.5,
+            "y": 86,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:2",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 148.10000610351562,
+            "y": 64,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "3:4",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 272.79998779296875,
+            "y": 64,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "3:5",
+            "type": 2,
+            "label": "C",
+            "role": "udf-n k-tonic r-octave s-dia fo-lit",
+            "x": 332.5000009536743,
+            "y": 64,
+            "width": 20.770154727973985,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": true
+          },
+          {
+            "id": "4:3",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 211.3000030517578,
+            "y": 42,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "4:5",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 332.5,
+            "y": 42,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:6",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 390.5,
+            "y": 42,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "5:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 211.3000030517578,
+            "y": 20,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 332.5,
+            "y": 20,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                5130819
+              ]
+            ],
+            "trial": false
+          }
+        ],
+        "ids": [
+          "2:2",
+          "1:3"
+        ],
+        "surface": [
+          884,
+          169,
+          1768,
+          338
+        ],
+        "v": [
+          -46,
+          186.796875
+        ],
+        "tier": "standard",
+        "returnError": {
+          "exact": false,
+          "changed": 202,
+          "max": 5,
+          "mean": 0.00027701184640522875
+        },
+        "prefix": "write-light-traced",
+        "frames": [
+          {
+            "ms": -1,
+            "file": "write-light-traced-rest.png",
+            "hash": "1674ff1e77b2afe6dbe087dcd37576502f0ab0faf736ccfedd677911bb38981e",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 15,
+              "at": 13428,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 705
+            }
+          },
+          {
+            "ms": 24,
+            "file": "write-light-traced-24.png",
+            "hash": "4b6e4ae5027a6267504e902851475a2837e0d103d5ac5611db09eb404f219123",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 15,
+              "at": 14160.89999999851,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 737
+            }
+          },
+          {
+            "ms": 180,
+            "file": "write-light-traced-180.png",
+            "hash": "ab473cc062d1c0aa57618f3ae6a106af3ff4e2afdb81c91795f9691152a36450",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 15,
+              "at": 15053.699999999255,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 702
+            }
+          },
+          {
+            "ms": 640,
+            "file": "write-light-traced-640.png",
+            "hash": "046528855ed9c7f144cc74eb5a9503d43745c2fa87c141d0d39c32bc987da7c7",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 15,
+              "at": 16372.10000000149,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 711
+            }
+          },
+          {
+            "ms": 6500,
+            "file": "write-light-traced-6500.png",
+            "hash": "13e46bb5d5ac301cf41914e68f9e7896d8d0b9df7ab8e8b7a62bb47a47c53582",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 15,
+              "at": 17236.300000000745,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 708
+            }
+          }
+        ]
+      },
+      {
+        "clip": {
+          "x": 14,
+          "y": 186,
+          "width": 384,
+          "height": 170
+        },
+        "marks": [
+          {
+            "id": "0:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 211.3000030517578,
+            "y": 130,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 332.5,
+            "y": 130,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "1:2",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 148.10000610351562,
+            "y": 108,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "1:3",
+            "type": 2,
+            "label": "C",
+            "role": "udf-n k-tonic r-octave s-dia fo-lit",
+            "x": 211.30000400543213,
+            "y": 108,
+            "width": 20.770154727973985,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": true
+          },
+          {
+            "id": "1:5",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 332.5,
+            "y": 108,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "2:2",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 148.10000610351562,
+            "y": 86,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:3",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 211.3000030517578,
+            "y": 86,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "2:5",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 332.5,
+            "y": 86,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:2",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 148.10000610351562,
+            "y": 64,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "3:4",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 272.79998779296875,
+            "y": 64,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "3:5",
+            "type": 2,
+            "label": "C",
+            "role": "udf-n k-tonic r-octave s-dia fo-lit",
+            "x": 332.5000009536743,
+            "y": 64,
+            "width": 20.770154727973985,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": true
+          },
+          {
+            "id": "4:3",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-ghost fo-lit",
+            "x": 211.3000030517578,
+            "y": 42,
+            "width": 20,
+            "rings": [],
+            "trial": false
+          },
+          {
+            "id": "4:5",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 332.5,
+            "y": 42,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:6",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 390.5,
+            "y": 42,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          },
+          {
+            "id": "5:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 211.3000030517578,
+            "y": 20,
+            "width": 20,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-ghost r-octave fo-lit",
+            "x": 332.5,
+            "y": 20,
+            "width": 20,
+            "rings": [
+              [
+                12.6,
+                2.2,
+                0,
+                12433582
+              ]
+            ],
+            "trial": false
+          }
+        ],
+        "ids": [
+          "2:2",
+          "1:3"
+        ],
+        "surface": [
+          884,
+          169,
+          1768,
+          338
+        ],
+        "v": [
+          -46,
+          186.796875
+        ],
+        "tier": "standard",
+        "returnError": {
+          "exact": false,
+          "changed": 14,
+          "max": 1,
+          "mean": 0.000017871732026143792
+        },
+        "prefix": "write-dark-traced",
+        "frames": [
+          {
+            "ms": -1,
+            "file": "write-dark-traced-rest.png",
+            "hash": "615425d24b4d1e2c48dde7b7c83df12be47867c496372c4b8c587d8e91b8b1df",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 15,
+              "at": 8727.10000000149,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 704
+            }
+          },
+          {
+            "ms": 24,
+            "file": "write-dark-traced-24.png",
+            "hash": "1d974b5036e641811af121b6a6b89380af66bf23c401a801380297bf70e9d87e",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 15,
+              "at": 9437.10000000149,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 706
+            }
+          },
+          {
+            "ms": 180,
+            "file": "write-dark-traced-180.png",
+            "hash": "a8e04078c0f3d1ec84f1cc76fb92d7bb44c870f2ccc0d6a96d63d652dc7199d4",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 15,
+              "at": 10295.300000000745,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 710
+            }
+          },
+          {
+            "ms": 640,
+            "file": "write-dark-traced-640.png",
+            "hash": "8d3e4bc4c5d78588a9fd74ef2ebf12b8631382c72d78976db439006cc981de84",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 15,
+              "at": 11499.60000000149,
+              "notes": [
+                {
+                  "id": "2:2",
+                  "label": "E",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                },
+                {
+                  "id": "1:3",
+                  "label": "C",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 707
+            }
+          },
+          {
+            "ms": 6500,
+            "file": "write-dark-traced-6500.png",
+            "hash": "2f528a6f6f12b2944685944f5de561b4fb778c97d84e415c6eadf06993f23d57",
+            "frame": {
+              "vp": [
+                -32,
+                192,
+                412,
+                749
+              ],
+              "lamp": [
+                170.1439971923828,
+                313.50799560546875,
+                195,
+                91
+              ],
+              "unit": 1.3,
+              "size": [
+                884,
+                169
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 15,
+              "at": 12363.5,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 711
+            }
+          }
+        ]
+      },
+      {
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "marks": [
+          {
+            "id": "0:0",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:1",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 74.69999694824219,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:7",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:8",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 499.70001220703125,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:10",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:12",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:13",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 754.9000244140625,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:15",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:17",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:19",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:20",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1055.4000244140625,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:22",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 277,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:0",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:2",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:3",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 205,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:5",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:7",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:8",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 499.70001220703125,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:10",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:12",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:14",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:15",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 847,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:17",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:19",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:20",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 1055.4000244140625,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:22",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 233,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:0",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:2",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:3",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:5",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:7",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:9",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 553.7999877929688,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:10",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 606.2000122070312,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:12",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:14",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:15",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:17",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:19",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:21",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1093.5999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:22",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1130.699951171875,
+            "y": 189,
+            "width": 29.622222052680122,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:0",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:2",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:4",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 267.3999938964844,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:5",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 328,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:7",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:9",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 553.7999877929688,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:10",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:12",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:14",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:16",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 891.0999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:17",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 934,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:19",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:21",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 1093.5999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:22",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 145,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:0",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:1",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 74.69999694824219,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:3",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:5",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:6",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 386.8999938964844,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:8",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 499.70001220703125,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:10",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:12",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:13",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 754.9000244140625,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:15",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:17",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:18",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 975.7000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:20",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 1055.4000244140625,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:22",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 101,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:0",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:1",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 74.69999694824219,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:7",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:8",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 499.70001220703125,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:10",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:12",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:13",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 754.9000244140625,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:15",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:17",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:19",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:20",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1055.4000244140625,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:22",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 57,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          }
+        ],
+        "ids": [
+          "0:0",
+          "0:8"
+        ],
+        "surface": [
+          1167,
+          327,
+          2334,
+          654
+        ],
+        "v": [
+          162,
+          131
+        ],
+        "tier": "high",
+        "returnError": {
+          "exact": false,
+          "changed": 43,
+          "max": 2,
+          "mean": 0.00003747676440606824
+        },
+        "prefix": "neck-light-traced",
+        "frames": [
+          {
+            "ms": -1,
+            "file": "neck-light-traced-rest.png",
+            "hash": "9688c5cb04105d90a74afff1d07c0a24281bf704799917d7d1bbc2f1503ba332",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 8113.300000000745,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 704
+            }
+          },
+          {
+            "ms": 24,
+            "file": "neck-light-traced-24.png",
+            "hash": "75a00a4cc5c68797a3d6b239bfb1cf38d3aa851e5b4d2a391e277b055ac8b511",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 8870.400000002235,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 709
+            }
+          },
+          {
+            "ms": 180,
+            "file": "neck-light-traced-180.png",
+            "hash": "8f6c01e588f574d69fdc39e51d8aa8cc47d0a1e2915e80a00dd6592245b2ecef",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 9795.800000000745,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 709
+            }
+          },
+          {
+            "ms": 640,
+            "file": "neck-light-traced-640.png",
+            "hash": "5ea1eef2232f96087de04360c9c67b49d9c93783bff660ad256cd9f2f7d8ba83",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 10902.5,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 711
+            }
+          },
+          {
+            "ms": 6500,
+            "file": "neck-light-traced-6500.png",
+            "hash": "269c9332fcbac47311fc49de929ed4beb4f958dddd4d81acdfb9d07bab39ad86",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": false,
+              "shadows": 2,
+              "at": 11831.5,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 713
+            }
+          }
+        ]
+      },
+      {
+        "clip": {
+          "x": 113,
+          "y": 131,
+          "width": 1224,
+          "height": 327
+        },
+        "marks": [
+          {
+            "id": "0:0",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:1",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 74.69999694824219,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:7",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:8",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 499.70001220703125,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:10",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:12",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:13",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 754.9000244140625,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:15",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:17",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:19",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:20",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1055.4000244140625,
+            "y": 277,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "0:22",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 277,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:0",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:2",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:3",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 205,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:5",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:7",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:8",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 499.70001220703125,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:10",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:12",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:14",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:15",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 847,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:17",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:19",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:20",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 1055.4000244140625,
+            "y": 233,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "1:22",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 233,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:0",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:2",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:3",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:5",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:7",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:9",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 553.7999877929688,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:10",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 606.2000122070312,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:12",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:14",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:15",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:17",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:19",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:21",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1093.5999755859375,
+            "y": 189,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "2:22",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1130.699951171875,
+            "y": 189,
+            "width": 29.622222052680122,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:0",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:2",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 140.8000030517578,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:4",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 267.3999938964844,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:5",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 328,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:7",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:9",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 553.7999877929688,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:10",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:12",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:14",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 801.5999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:16",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 891.0999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:17",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 934,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:19",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:21",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 1093.5999755859375,
+            "y": 145,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "3:22",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 145,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:0",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:1",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 74.69999694824219,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:3",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:5",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:6",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 386.8999938964844,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:8",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 499.70001220703125,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:10",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:12",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:13",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 754.9000244140625,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:15",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:17",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:18",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 975.7000122070312,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:20",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 1055.4000244140625,
+            "y": 101,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "4:22",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 101,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:0",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 23.600000381469727,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:1",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 74.69999694824219,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:3",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 205,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:5",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 328,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:7",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 444.20001220703125,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:8",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 499.70001220703125,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:10",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 606.2000122070312,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:12",
+            "type": 1,
+            "label": "E",
+            "role": "udf-n k-note fo-lit",
+            "x": 706.7000122070312,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:13",
+            "type": 1,
+            "label": "F",
+            "role": "udf-n k-note fo-lit",
+            "x": 754.9000244140625,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:15",
+            "type": 1,
+            "label": "G",
+            "role": "udf-n k-note fo-lit",
+            "x": 847,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:17",
+            "type": 1,
+            "label": "A",
+            "role": "udf-n k-note fo-lit",
+            "x": 934,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:19",
+            "type": 1,
+            "label": "B",
+            "role": "udf-n k-note fo-lit",
+            "x": 1016.0999755859375,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:20",
+            "type": 0,
+            "label": "C",
+            "role": "udf-n k-tonic s-sq fo-lit",
+            "x": 1055.4000244140625,
+            "y": 57,
+            "width": 30,
+            "rings": [],
+            "trial": true
+          },
+          {
+            "id": "5:22",
+            "type": 1,
+            "label": "D",
+            "role": "udf-n k-note fo-lit",
+            "x": 1130.699951171875,
+            "y": 57,
+            "width": 29.619585037231445,
+            "rings": [],
+            "trial": true
+          }
+        ],
+        "ids": [
+          "0:0",
+          "0:8"
+        ],
+        "surface": [
+          1167,
+          327,
+          2334,
+          654
+        ],
+        "v": [
+          162,
+          131
+        ],
+        "tier": "high",
+        "returnError": {
+          "exact": false,
+          "changed": 8,
+          "max": 1,
+          "mean": 0.000006662535894412131
+        },
+        "prefix": "neck-dark-traced",
+        "frames": [
+          {
+            "ms": -1,
+            "file": "neck-dark-traced-rest.png",
+            "hash": "5692f86c64adc22cf08a3e86a782e183212400ad066e9e69e56be20dbba7e62d",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 1898,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 696
+            }
+          },
+          {
+            "ms": 24,
+            "file": "neck-dark-traced-24.png",
+            "hash": "c700f39bff4d52977c6d4ad02beccaf12f937de9d5a9e1b464c1368d89ce671c",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 2654.900000002235,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 1.2392522555976275,
+                  "lift": 3.0801200424715236,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 701
+            }
+          },
+          {
+            "ms": 180,
+            "file": "neck-dark-traced-180.png",
+            "hash": "17ad40ba8b8b733c08587eba0d3e9784aee8989330be17b2ef170ea7cfcebbc5",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 3544.199999999255,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 0.7227900644578613,
+                  "lift": 5.527124935274762,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 710
+            }
+          },
+          {
+            "ms": 640,
+            "file": "neck-dark-traced-640.png",
+            "hash": "0b2b159d8684c79604bf2a3dbd989b2e6363ad727ff4f55efa2fdd00a0f177b6",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 4595.699999999255,
+              "notes": [
+                {
+                  "id": "0:0",
+                  "label": "E",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                },
+                {
+                  "id": "0:8",
+                  "label": "C",
+                  "I": 0.32893006309687683,
+                  "lift": 3.099048835407113,
+                  "swell": 1
+                }
+              ]
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 706
+            }
+          },
+          {
+            "ms": 6500,
+            "file": "neck-dark-traced-6500.png",
+            "hash": "936c84abb27e849f376c8ae0743ae6064f6ff29993be1540268b41471fd7c3af",
+            "frame": {
+              "vp": [
+                160,
+                128,
+                1366,
+                768
+              ],
+              "lamp": [
+                145.46133422851562,
+                287.83734130859375,
+                130,
+                60.66666793823242
+              ],
+              "unit": 0.8666666666666667,
+              "size": [
+                1167,
+                327
+              ],
+              "dpr": 2,
+              "night": true,
+              "shadows": 2,
+              "at": 5487.199999999255,
+              "notes": []
+            },
+            "stats": {
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "done": true,
+              "spp": 96,
+              "firstMs": 0,
+              "elapsedMs": 708
+            }
+          }
+        ]
+      }
+    ],
+    "source": "8342d56a794594806a72f27695dc90320dab6f3270b0435652afdaaf90163cc3",
+    "files": {
+      "refine/phone.glsl": "9e89bf90bc99489af3bbb9dacc9ffeb8c13e9dabe8be824a68330abc3247e19b",
+      "variant.cjs": "ce4fc900817b47dd0100a8d4e181b37438b12997e572753f470a81c88b7c9bdf",
+      "capture.cjs": "dbdeb577c9cf8e4f34a6bcbcc7aaf57d93e4df09c32d88766c5c632e34570c46",
+      "refine/pc.js": "1ae9e286fa51b20961dc88529f59b73d27c17eaa68bb01cb8efd12ffbc8856ab",
+      "refine/pc.glsl": "60d02e30e04b5ea1555da539d1c69188dfef21e8df8881ec61cb356c189300fe"
+    }
+  }
+}

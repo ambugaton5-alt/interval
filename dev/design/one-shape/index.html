@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Shape</title>
+<meta name="claude:search" content="An interactive guitar neck. You take hold of a chord, triad, pentatonic or scale and drag it, and choose what stays the same as it moves: the shape, the notes, the key, the hand, or all but one note. The neck, the chord names around it and a ruler of distances from the root all follow. A fretboard visualizer and chord explorer on a plain grey sheet, with sound.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="one-shape.css">
+<style>
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:light-dark(#e4e4e4,#1b1b1b);overflow-x:clip}main{padding-top:8px}
+@media(min-width:900px) and (min-height:481px){main{padding-top:28px}}
+</style>
+</head>
+<body>
+<main id="neck"></main>
+<script src="theory.js"></script>
+<script src="scene.js"></script>
+<script src="words.js"></script>
+<script src="sound.js"></script>
+<script src="one-shape.js"></script>
+<script src="exercises.js"></script>
+<script src="guide.js"></script>
+<script>{ globalThis.neck = OneShape.mount(document.getElementById('neck'), { sound: 'sound/' }); globalThis.guide = new OneShape.Guide(neck); }</script>
+</body>
+</html>

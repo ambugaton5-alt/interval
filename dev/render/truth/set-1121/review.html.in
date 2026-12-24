@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Material trial 1121</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4ec;color:#27231f;font:16px/1.5 "Segoe UI",sans-serif}
+main{max-width:1272px;padding:20px 24px 50px;margin:auto}
+header,.tools,section>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid #bdb3a6;padding-bottom:15px}
+a{color:inherit;text-underline-offset:4px}b{color:#9c3416;font-size:12px;letter-spacing:.13em}
+h1,h2{font:normal clamp(32px,4vw,62px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:24px 0 10px}
+h2{font-size:clamp(27px,3vw,38px)}p{max-width:76ch;color:#564d42;margin:8px 0 18px}
+fieldset{display:flex;border:0;min-width:0;margin:0;padding:0;gap:4px;flex-wrap:wrap}
+input{position:absolute;width:1px;height:1px;opacity:0}
+span,button{display:block;background:transparent;padding:10px 12px;border:1px solid #afa28f;color:inherit;font:14px/1.45 "Segoe UI",sans-serif;border-radius:4px;cursor:pointer}
+input:checked+span,button:hover{background:#2e2925;color:white;border-color:#2e2925}
+input:focus-visible+span,button:focus-visible{outline:3px solid #3d6b9c}
+#frames{display:grid;gap:18px;margin:16px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#frames.big{grid-template-columns:1fr}
+figure{margin:0;min-width:0}
+figcaption{font-family:Georgia,serif;font-size:21px;margin:0 0 6px}
+img{display:block;width:100%;height:auto}
+small{font-size:14px;color:#655949}
+section{margin-top:22px;border-top:1px solid #bdb3a6}
+#stage{max-width:900px;margin:12px auto 0;aspect-ratio:144/48;background:#e7e0d4;position:relative;display:grid;place-items:center}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#message{margin-right:auto}
+#keys{margin:0 auto 12px;display:grid;grid-template-columns:repeat(4,1fr);max-width:900px;gap:5px}
+#keys button{padding:9px 2px}
+button[aria-pressed=true]{background:#82341f;color:#fff}
+@media(max-width:880px){#frames{grid-template-columns:1fr;max-width:480px;margin:16px auto}#frames.big{max-width:none}main{padding:14px}span,button{padding:9px 8px}#frames.big figure{overflow:auto}#frames.big img{min-width:800px}}
+</style>
+<main>
+<header><b>INTERVAL &nbsp; / &nbsp; 1121</b><a href="#material">Trace the four pieces ↓</a></header>
+<h1>Porcelain on paper</h1>
+<p>Compare the same E and C on the same neck. Look for the dark letter in the porcelain, the red lacquer at C and the light reaching the paper between notes.</p>
+<div class="tools">
+<fieldset aria-label="Board"><label><input type="radio" name="board" value="write" checked><span>Jam Write</span></label><label><input type="radio" name="board" value="neck"><span>Fretboard</span></label></fieldset>
+<fieldset aria-label="Lighting"><label><input type="radio" name="theme" value="light" checked><span>Day</span></label><label><input type="radio" name="theme" value="dark"><span>Night</span></label></fieldset>
+<fieldset aria-label="Time after strike"><label><input type="radio" name="time" value="-1"><span>Rest</span></label><label><input type="radio" name="time" value="24"><span>24 ms</span></label><label><input type="radio" name="time" value="180" checked><span>180 ms</span></label><label><input type="radio" name="time" value="640"><span>640 ms</span></label></fieldset>
+<label><input type="checkbox" id="zoom"><span>Enlarge</span></label>
+</div>
+<div id="frames">
+<figure><figcaption>Current app</figcaption><img alt="Production control"></figure>
+<figure><figcaption>1121 · Fast shader</figcaption><img alt="Simplified live material trial"></figure>
+<figure><figcaption>1121 · PC trace</figcaption><img alt="Path-traced board after accumulation"></figure>
+</div>
+<small>These are captures from repeatable browser trials. Each frame holds the note clock steady. The PC view accumulated 96 samples per pixel. Narrow displays can scroll enlarged views sideways.</small>
+<noscript>Open this file in a browser with JavaScript enabled to see the review.</noscript>
+<section id="material">
+<h2>The four pieces</h2>
+<p>The same PC shader can render a larger sample here. Select a note to hold its light, or select it again to let it rest. This is a silent lighting study.</p>
+<div><button id="start">Start local trace</button><small id="message" aria-live="polite">Requires WebGL2 with floating-point colour buffers</small>
+<fieldset aria-label="Sample lighting"><label><input type="radio" name="room" value="light" checked><span>Day</span></label><label><input type="radio" name="room" value="dark"><span>Night</span></label></fieldset></div>
+<div id="stage"><small>1121</small></div>
+<div id="keys"><button>C · Ceramic</button><button>G · Lacquer</button><button>E · Porcelain</button><button>B♭ · Enamel</button></div>
+<small>The large sample uses four demonstration labels. The app captures above use the actual board lettering and positions.</small>
+</section>
+</main>
+<script>
+/*SCENE*/
+const photos=/*FRAMES*/;
+const get=id=>document.getElementById(id);
+const value=group=>document.querySelector('input[name='+group+']:checked').value;
+function show(){
+  const board=value('board');
+  get('frames').classList.toggle('big',board==='neck'||get('zoom').checked);
+  document.querySelectorAll('figure img').forEach((img,i)=>{
+    img.src=photos[[board,value('theme'),['original','phone','traced'][i],value('time')].join('-')];
+  });
+}
+document.querySelectorAll('input:not([name=room])').forEach(el=>el.onchange=show);
+show();
+const marks=['C','G','E','B♭'].map((label,i)=>({label,x:18+36*i,y:24,type:[0,2,1,1.25][i],M:13,glass:true,fill:true}));
+window.eligible1121=()=>true;
+const stage=get('stage'),s={host:{matches:()=>true},cv:stage,glass:stage.firstChild,marks,W:144,H:48,cw:1440,ch:480,dpr:10,unit:1,cvSig:0};
+const buttons=[...get('keys').children];
+let lit=-1,started=false;
+function canvas(){
+  const c=document.createElement('canvas');c.width=s.cw;c.height=s.ch;
+  const ctx=c.getContext('2d');ctx.scale(10,10);return ctx;
+}
+function render(){
+  started=true;
+  get('start').hidden=true;get('start').style.display='none';
+  s.night=value('room')==='dark';
+  s.cvSig++;
+  const mask=canvas(),paper=canvas();
+  paper.fillStyle=s.night?'#aa9985':'#45372a';
+  paper.globalAlpha=.74;
+  for(let j=0;j<6;j++)paper.fillRect(0,9+6*j,144,.24);
+  paper.globalAlpha=.28;
+  for(let j=0;j<4;j++)paper.fillRect(18+36*j,5,.17,38);
+  mask.fillStyle='white';mask.textAlign='center';mask.textBaseline='middle';
+  marks.forEach((m,i)=>{
+    mask.font='bold '+(i===3?14.5:16)+'px Arial';
+    if(i===3){
+      mask.fillText('B',m.x-2.65,24.9);
+      mask.font='bold 13.5px "Segoe UI Symbol"';
+      mask.fillText('♭',m.x+5.05,23.35);
+    }else mask.fillText(m.label,m.x,24.9,18.5);
+    buttons[i].setAttribute('aria-pressed',String(i===lit));
+  });
+  s.mask1121=mask.canvas;s.print1121=paper.canvas;
+  s.faces=lit<0?[]:[{k:marks[lit],I:.82,lift:4.5}];
+  window.trace1121(s);
+  const id=s.cvSig;
+  function status(){
+    if(id!==s.cvSig)return;
+    get('message').textContent=window.traceError?'Local tracing unavailable. The captures above still work.':s.traceReport.spp+' / 96 samples per pixel';
+    if(!window.traceError&&!s.traceReport.done)requestAnimationFrame(status);
+  }
+  status();
+}
+get('start').onclick=render;
+buttons.forEach((el,i)=>el.onclick=()=>{lit=i===lit?-1:i;render()});
+document.querySelectorAll('input[name=room]').forEach(el=>el.onchange=()=>{if(started)render()});
+</script></html>

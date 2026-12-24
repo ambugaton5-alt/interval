@@ -1,0 +1,783 @@
+{
+  "build": {
+    "index.html": "d7dbf05137b3",
+    "fb.js": "501bfe895d58",
+    "folio-lit.js": "c2fad56100c8",
+    "folio-studio.js": "d87ebfe5a8d5",
+    "lenses.js": "c6756c6a7318"
+  },
+  "chrome": "158.0.8127.109",
+  "variants": {
+    "line": null,
+    "jade": ".15,.37",
+    "soft": ".04,.50"
+  },
+  "sites": {
+    "two": {
+      "id": "5:8",
+      "center": [
+        373,
+        114
+      ],
+      "stem": [
+        376,
+        114
+      ],
+      "face": [
+        384,
+        114
+      ],
+      "other": [
+        366,
+        114
+      ]
+    },
+    "four": {
+      "id": "2:10",
+      "center": [
+        570,
+        378
+      ],
+      "stem": [
+        574,
+        378
+      ],
+      "face": [
+        581,
+        378
+      ],
+      "other": [
+        559,
+        378
+      ]
+    }
+  },
+  "results": {
+    "line": {
+      "rest": {
+        "two": {
+          "right": 3.07,
+          "left": 2.47,
+          "edge": 2.63,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.02,
+          "edge": 1.25,
+          "rise": 0
+        },
+        "changed": 0
+      },
+      "two18": {
+        "two": {
+          "right": 2.94,
+          "left": 2.26,
+          "edge": 2.24,
+          "rise": 0.0565
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.02,
+          "edge": 1.25,
+          "rise": 0
+        },
+        "changed": 0
+      },
+      "two36": {
+        "two": {
+          "right": 2.97,
+          "left": 2.27,
+          "edge": 2.1,
+          "rise": 0.0497
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.02,
+          "edge": 1.25,
+          "rise": 0
+        },
+        "changed": 0
+      },
+      "two250": {
+        "two": {
+          "right": 3.03,
+          "left": 2.36,
+          "edge": 2,
+          "rise": 0.0199
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.02,
+          "edge": 1.25,
+          "rise": 0
+        },
+        "changed": 0
+      },
+      "two600": {
+        "two": {
+          "right": 3.03,
+          "left": 2.38,
+          "edge": 2.12,
+          "rise": 0.0062
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.02,
+          "edge": 1.25,
+          "rise": 0
+        },
+        "changed": 0
+      },
+      "two690": {
+        "two": {
+          "right": 3.04,
+          "left": 2.39,
+          "edge": 2.2,
+          "rise": 0.0002
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.02,
+          "edge": 1.25,
+          "rise": 0
+        },
+        "changed": 0
+      },
+      "two780": {
+        "two": {
+          "right": 3.03,
+          "left": 2.4,
+          "edge": 2.26,
+          "rise": 0.0026
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.02,
+          "edge": 1.25,
+          "rise": 0
+        },
+        "changed": 0
+      },
+      "two6500": {
+        "two": {
+          "right": 3.07,
+          "left": 2.47,
+          "edge": 2.63,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.02,
+          "edge": 1.25,
+          "rise": 0
+        },
+        "changed": 0
+      },
+      "four18": {
+        "two": {
+          "right": 3.07,
+          "left": 2.47,
+          "edge": 2.63,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.45,
+          "left": 2.91,
+          "edge": 1.07,
+          "rise": 0.0409
+        },
+        "changed": 0
+      },
+      "four36": {
+        "two": {
+          "right": 3.07,
+          "left": 2.47,
+          "edge": 2.63,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.49,
+          "left": 2.94,
+          "edge": 1.15,
+          "rise": 0.0342
+        },
+        "changed": 0
+      },
+      "four250": {
+        "two": {
+          "right": 3.07,
+          "left": 2.47,
+          "edge": 2.63,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.65,
+          "left": 3.03,
+          "edge": 1.12,
+          "rise": 0.0149
+        },
+        "changed": 0
+      },
+      "four600": {
+        "two": {
+          "right": 3.07,
+          "left": 2.47,
+          "edge": 2.63,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.64,
+          "left": 3.02,
+          "edge": 1.06,
+          "rise": 0.0055
+        },
+        "changed": 0
+      },
+      "four690": {
+        "two": {
+          "right": 3.07,
+          "left": 2.47,
+          "edge": 2.63,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.03,
+          "edge": 1.01,
+          "rise": 0.0029
+        },
+        "changed": 0
+      },
+      "four780": {
+        "two": {
+          "right": 3.07,
+          "left": 2.47,
+          "edge": 2.63,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.65,
+          "left": 3.05,
+          "edge": 1.01,
+          "rise": 0.0027
+        },
+        "changed": 0
+      },
+      "four6500": {
+        "two": {
+          "right": 3.07,
+          "left": 2.47,
+          "edge": 2.63,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.62,
+          "left": 3.02,
+          "edge": 1.25,
+          "rise": 0
+        },
+        "changed": 0
+      },
+      "off": {
+        "two": {
+          "right": 3.88,
+          "left": 3.73,
+          "edge": 1.02,
+          "rise": 0
+        },
+        "four": {
+          "right": 3.88,
+          "left": 3.73,
+          "edge": 1.4,
+          "rise": 0
+        },
+        "changed": 0
+      }
+    },
+    "jade": {
+      "rest": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.0382
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0342
+        },
+        "changed": 3096
+      },
+      "two18": {
+        "two": {
+          "right": 4.29,
+          "left": 3.03,
+          "edge": 2.24,
+          "rise": 0.1334
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0342
+        },
+        "changed": 3103
+      },
+      "two36": {
+        "two": {
+          "right": 4.29,
+          "left": 3.06,
+          "edge": 2.1,
+          "rise": 0.1318
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0342
+        },
+        "changed": 3094
+      },
+      "two250": {
+        "two": {
+          "right": 4.57,
+          "left": 3.28,
+          "edge": 2,
+          "rise": 0.1002
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0342
+        },
+        "changed": 3108
+      },
+      "two600": {
+        "two": {
+          "right": 4.6,
+          "left": 3.35,
+          "edge": 2.12,
+          "rise": 0.0797
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0342
+        },
+        "changed": 3105
+      },
+      "two690": {
+        "two": {
+          "right": 4.62,
+          "left": 3.37,
+          "edge": 2.2,
+          "rise": 0.0782
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0342
+        },
+        "changed": 3109
+      },
+      "two780": {
+        "two": {
+          "right": 4.66,
+          "left": 3.39,
+          "edge": 2.26,
+          "rise": 0.0747
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0342
+        },
+        "changed": 3091
+      },
+      "two6500": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.0382
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0342
+        },
+        "changed": 3096
+      },
+      "four18": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.0382
+        },
+        "four": {
+          "right": 4.94,
+          "left": 4.03,
+          "edge": 1.07,
+          "rise": 0.0995
+        },
+        "changed": 3086
+      },
+      "four36": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.0382
+        },
+        "four": {
+          "right": 5.01,
+          "left": 4.09,
+          "edge": 1.15,
+          "rise": 0.0956
+        },
+        "changed": 3074
+      },
+      "four250": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.0382
+        },
+        "four": {
+          "right": 5.35,
+          "left": 4.33,
+          "edge": 1.12,
+          "rise": 0.0765
+        },
+        "changed": 3085
+      },
+      "four600": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.0382
+        },
+        "four": {
+          "right": 5.51,
+          "left": 4.39,
+          "edge": 1.06,
+          "rise": 0.0627
+        },
+        "changed": 3103
+      },
+      "four690": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.0382
+        },
+        "four": {
+          "right": 5.55,
+          "left": 4.42,
+          "edge": 1.01,
+          "rise": 0.0629
+        },
+        "changed": 3090
+      },
+      "four780": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.0382
+        },
+        "four": {
+          "right": 5.59,
+          "left": 4.46,
+          "edge": 1.01,
+          "rise": 0.0578
+        },
+        "changed": 3091
+      },
+      "four6500": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.0382
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0342
+        },
+        "changed": 3096
+      },
+      "off": {
+        "two": {
+          "right": 6.26,
+          "left": 6.09,
+          "edge": 1.02,
+          "rise": 0.0407
+        },
+        "four": {
+          "right": 6.26,
+          "left": 6.01,
+          "edge": 1.4,
+          "rise": 0.0401
+        },
+        "changed": 3102
+      }
+    },
+    "soft": {
+      "rest": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.02
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0198
+        },
+        "changed": 3972
+      },
+      "two18": {
+        "two": {
+          "right": 4.29,
+          "left": 3.03,
+          "edge": 2.24,
+          "rise": 0.107
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0198
+        },
+        "changed": 3745
+      },
+      "two36": {
+        "two": {
+          "right": 4.29,
+          "left": 3.06,
+          "edge": 2.1,
+          "rise": 0.1002
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0198
+        },
+        "changed": 3763
+      },
+      "two250": {
+        "two": {
+          "right": 4.57,
+          "left": 3.28,
+          "edge": 2,
+          "rise": 0.0757
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0198
+        },
+        "changed": 3802
+      },
+      "two600": {
+        "two": {
+          "right": 4.6,
+          "left": 3.35,
+          "edge": 2.12,
+          "rise": 0.0546
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0198
+        },
+        "changed": 3828
+      },
+      "two690": {
+        "two": {
+          "right": 4.62,
+          "left": 3.37,
+          "edge": 2.2,
+          "rise": 0.0521
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0198
+        },
+        "changed": 3826
+      },
+      "two780": {
+        "two": {
+          "right": 4.66,
+          "left": 3.39,
+          "edge": 2.26,
+          "rise": 0.0479
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0198
+        },
+        "changed": 3829
+      },
+      "two6500": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.02
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0198
+        },
+        "changed": 3972
+      },
+      "four18": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.02
+        },
+        "four": {
+          "right": 4.94,
+          "left": 4.03,
+          "edge": 1.07,
+          "rise": 0.0783
+        },
+        "changed": 3768
+      },
+      "four36": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.02
+        },
+        "four": {
+          "right": 5.01,
+          "left": 4.09,
+          "edge": 1.15,
+          "rise": 0.0754
+        },
+        "changed": 3751
+      },
+      "four250": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.02
+        },
+        "four": {
+          "right": 5.35,
+          "left": 4.33,
+          "edge": 1.12,
+          "rise": 0.0567
+        },
+        "changed": 3786
+      },
+      "four600": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.02
+        },
+        "four": {
+          "right": 5.51,
+          "left": 4.39,
+          "edge": 1.06,
+          "rise": 0.0442
+        },
+        "changed": 3804
+      },
+      "four690": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.02
+        },
+        "four": {
+          "right": 5.55,
+          "left": 4.42,
+          "edge": 1.01,
+          "rise": 0.0416
+        },
+        "changed": 3802
+      },
+      "four780": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.02
+        },
+        "four": {
+          "right": 5.59,
+          "left": 4.46,
+          "edge": 1.01,
+          "rise": 0.0411
+        },
+        "changed": 3798
+      },
+      "four6500": {
+        "two": {
+          "right": 4.9,
+          "left": 3.65,
+          "edge": 2.63,
+          "rise": 0.02
+        },
+        "four": {
+          "right": 5.84,
+          "left": 4.62,
+          "edge": 1.25,
+          "rise": 0.0198
+        },
+        "changed": 3972
+      },
+      "off": {
+        "two": {
+          "right": 6.26,
+          "left": 6.09,
+          "edge": 1.02,
+          "rise": 0.0285
+        },
+        "four": {
+          "right": 6.26,
+          "left": 6.01,
+          "edge": 1.4,
+          "rise": 0.0302
+        },
+        "changed": 3965
+      }
+    }
+  }
+}

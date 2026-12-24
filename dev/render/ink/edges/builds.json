@@ -1,0 +1,30 @@
+{
+  "integration": {
+    "index.html": "81c0573a4dda19fec0380b9ea9191af6228ba8da90ceb966cb4423cc106c551b",
+    "optics/folio.js": "f21431885a4abfb78e8cb23018358e730a23a6a00a09b3b45c4ec71d1cc7c853",
+    "dev/src/folio/opal/scene.js": "ed52f254d0b4500a2b9b288d1de9aa3ffedf7f03c71e835e64120d6f7c1cfdd5",
+    "optics/crown.bin": "79df10b0321ffbd57320385d51afe2a86e3cc3261727aeeb5724c76bcb13e20f"
+  },
+  "passage": {
+    "observations": 677,
+    "visible": true,
+    "stationary": [
+      256
+    ],
+    "moving": [
+      0,
+      24,
+      8
+    ],
+    "held": 119,
+    "compositorFrames": 333,
+    "captureMs": 13788,
+    "sha256": "27adcfd06bff9478bc1359b770cbd8966b1d9c56163325b7abcae2f7c349c89a"
+  },
+  "followup": {
+    "index.html": "779b2583904d67ca39a1dd4db48b0bc799b634fbc0a18653cc3aab92024b1d52",
+    "optics/folio.js": "f21431885a4abfb78e8cb23018358e730a23a6a00a09b3b45c4ec71d1cc7c853",
+    "dev/src/folio/opal/scene.js": "ed52f254d0b4500a2b9b288d1de9aa3ffedf7f03c71e835e64120d6f7c1cfdd5",
+    "optics/crown.bin": "79df10b0321ffbd57320385d51afe2a86e3cc3261727aeeb5724c76bcb13e20f"
+  }
+}

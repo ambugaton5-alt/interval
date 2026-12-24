@@ -1,0 +1,62 @@
+{
+  "app": {
+    "index.html": "cd7d80273a62546c11b7809fc56ff07c4cf85f1843b13f713643302788bfc412",
+    "optics/folio.js": "0c82298cff91cb05aca317c74e6381f39dcf704bf6af4e14d57c381d7ac01ea8"
+  },
+  "theme": "dark",
+  "viewport": {
+    "width": 3440,
+    "height": 1440
+  },
+  "chrome": "158.0.8127.109",
+  "frames": [
+    {
+      "zoom": 1,
+      "canvas": [
+        4359,
+        1026
+      ],
+      "trace": [
+        4359,
+        1026
+      ],
+      "spp": 256,
+      "attack": {
+        "pixels": 344978,
+        "peak": 224
+      },
+      "chord": {
+        "pixels": 1301981,
+        "peak": 186
+      },
+      "release": {
+        "pixels": 0,
+        "peak": 0
+      }
+    },
+    {
+      "zoom": 1.6,
+      "canvas": [
+        6894,
+        1026
+      ],
+      "trace": [
+        6349,
+        945
+      ],
+      "spp": 256,
+      "attack": {
+        "pixels": 505774,
+        "peak": 214
+      },
+      "chord": {
+        "pixels": 1992640,
+        "peak": 185
+      },
+      "release": {
+        "pixels": 0,
+        "peak": 0
+      }
+    }
+  ]
+}

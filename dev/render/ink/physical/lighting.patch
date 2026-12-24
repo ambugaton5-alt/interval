@@ -1,0 +1,379 @@
+diff --git a/dev/src/folio/opal/crown.cjs b/dev/src/folio/opal/crown.cjs
+--- a/dev/src/folio/opal/crown.cjs
++++ b/dev/src/folio/opal/crown.cjs
+@@ -272,19 +272,10 @@ uniform highp sampler2D previousShare,controlShare;`);
+     assert.equal(src.split(from).length,2,'Review Studio light at '+from);
+     return src.replace(from,to);
+   }
+-  let incident=filterArc(profile.incident,'float broad=0.,spec=0.;',
+-    'vec3 broad=vec3(0.),spec=vec3(0.);');
+-  incident=filterArc(incident,'broad+=cover*',`
+-      vec3 dye=exitDye(energy[i].rgb,secondLamps[i],ray.xy-d,.17);
+-      broad+=dye*cover*`);
+-  incident=filterArc(incident,'spec+=cover*','spec+=dye*cover*');
+-  incident=filterArc(incident,'vec3 flux=energy[i].rgb*',`
+-    vec3 localDye=exitDye(energy[i].rgb,secondLamps[i],-axis,.4);
+-    float flux=`);
+-  incident=filterArc(incident,'diffusion*reception','localDye*diffusion*reception');
+-  incident=filterArc(incident,'+bounce*','+localDye*bounce*');
++  const visibility=read('visibility');
++  const incident=read('incident');
+   const studio=require('../../../render/realism/porcelain/pc/live/studio/shaders.cjs')(study,
+-    {...profile,gain,incident,incidentHeader:split+profile.incidentHeader,spill:profile.spillFor(true)});
++    {...profile,gain,incident,incidentHeader:split+'uniform vec4 blockers[36];\n'+visibility,spill:read('prepared')});
+   const lamp=`
+   if(data.w>0.){
+     float type=stone.w==0.?1.:stone.w==1.?0.:stone.w==2.?2.:1.25;
+@@ -297,6 +288,17 @@ uniform highp sampler2D previousShare,controlShare;`);
+   assert(studio.face.includes(profile.transmit));
+   const warm=studio.face.replace(profile.transmit,lamp)
+     .replace('void main(){','float outline(vec2 xy,float k){return shape(xy);}\n'+read('face')+'\nvoid main(){');
+-  const spill=filterArc(studio.spill,'void main(){',split+'\nvoid main(){');
++  const project=filterArc(studio.spill,'void main(){',split+visibility+'\nvoid main(){');
++  const oldVisibility=project.slice(project.indexOf('  vec2 v=normalize(local+'),project.indexOf('  float h=data.z/stone.z;'));
++  assert(oldVisibility.includes('vis*=mix('));
++  const spill=filterArc(project,oldVisibility,`
++  vec2 direction=normalize(xy),across=vec2(-direction.y,direction.x);
++  float vis=0.;
++  for(int j=-1;j<=1;j++){
++    float side=float(j);
++    vec2 from=direction*(1.-.18*abs(side))+across*(.57*side);
++    vis+=(j==0?.48:.26)*transmission(row,from,xy,0.,vec2(99.));
++  }
++`);
+   return {shader,warm,spill,unpack:read('unpack'),film:read('film'),expose,vertex,probe:Buffer.from(probe,'base64')};
+ };
+diff --git a/dev/src/folio/opal/split.glsl b/dev/src/folio/opal/split.glsl
+--- a/dev/src/folio/opal/split.glsl
++++ b/dev/src/folio/opal/split.glsl
+@@ -14,3 +14,12 @@ vec3 exitDye(vec3 first,vec4 second,vec2 point,float blur){
+ vec3 footDye(vec3 first,vec4 second,vec2 receiver,float lift){
+   return exitDye(first,second,normalize(receiver),.13+.38*lift);
+ }
++
++// The same offset and .455-radius core used by the foot integration.
++// An exit through a thin wall sees a larger solid angle of the core and
++// a shorter path in the clay. Integrate the finite height into the width
++// of the lobe. Keep the pattern in die coordinates as the eye moves.
++float wallTransmission(vec2 at){
++  float path=max(.18,length(at-vec2(.063,.072))-.455);
++  return clamp(.349/(.088+path*path)*exp(3.38*(.55-path)),.30,1.85);
++}
+diff --git a/dev/src/folio/opal/guide.glsl b/dev/src/folio/opal/guide.glsl
+--- a/dev/src/folio/opal/guide.glsl
++++ b/dev/src/folio/opal/guide.glsl
+@@ -2,7 +2,7 @@
+ // azimuth at the receiver and height on this actual contour. Projected
+ // solid angle is cos(elevation) d(elevation) d(azimuth), so no inverse
+ // square approximation or centre-to-centre visibility test is needed.
+-const float guideBottom=.098, guideHeight=.092;
++const float guideBottom=.086, guideHeight=.153;
+ // The lens atlas integrates wavelength-dependent Snell refraction and
+ // Fresnel losses at the turned foot. Its twelve planes are linear in lift.
+ uniform sampler2D foot;
+@@ -19,9 +19,9 @@ vec3 transmittedFoot(vec4 k,vec2 offset,float lift){
+ vec3 guideLight(int j,float cosineZ,vec2 exitPoint){
+   // The recessed opening has a lip. It passes light towards neighbouring
+   // glaze and the page, but screens the filament from a near-normal eye.
+-  float aperture=1.-smoothstep(.67,.91,abs(cosineZ));
++  float aperture=(1.-smoothstep(.55,.93,abs(cosineZ)))*wallTransmission(exitPoint);
+   vec3 dye=exitDye(spectra[j],secondLamps[j],exitPoint,.17);
+-  return dye*noteGain(bulb[j],noteStops)*mix(4.2,10.8,night)*aperture;
++  return dye*noteGain(bulb[j],noteStops)*mix(2.7,6.25,night)*aperture;
+ }
+ // Both the projector and neighbouring markers illuminate the same finish.
+ // The caller supplies the source's angular sampling width in radians.
+@@ -66,7 +66,11 @@ vec3 sideCast(int j,int id,vec3 p,vec3 n,vec3 V,vec3 clay,float rough,float coat
+     if(t>distanceXY)return vec3(0.);
+   }
+   if(t<.001||outline(ray*t-offset,k.w)>.007)return vec3(0.);
+-  float z=(state[index].x-p.z)/k.z+guideBottom+guideHeight*u.y;
++  // Thin printed chips have a .096-high wall. Aim below their top,
++  // otherwise every sample of their light misses the emitter itself.
++  bool chip=k.z<10.&&paint[index].w!=0.&&paint[index].w!=3.;
++  float band=chip?.058:guideHeight;
++  float z=(state[index].x-p.z)/k.z+(chip?.019:guideBottom)+band*u.y;
+   vec3 toward=vec3(ray*t,z);
+   float d=length(toward);
+   vec3 L=toward/d;
+@@ -76,16 +80,37 @@ vec3 sideCast(int j,int id,vec3 p,vec3 n,vec3 V,vec3 clay,float rough,float coat
+   // Another crown can obscure part of the strip, or all of it.
+   float limit=(d+.022)*k.z;
+   if(intersect(p,L,limit,false)!=index)return vec3(0.);
+-  float omega=2.*arc*guideHeight*t*t/(d*d*d);
+-  vec3 brdf=surfaceBRDF(n,V,L,clay,rough,coat,arc);
++  float omega=2.*arc*band*t*t/(d*d*d);
++  // The finite aperture also has vertical extent. Convolve the polished
++  // return over that angle to avoid isolated mirror hits in a short pass.
++  float spread=band*t/(d*d);
++  float width=sqrt(rough*rough+.021*spread*spread+.006*arc*arc);
++  vec3 brdf=surfaceBRDF(n,V,L,clay,width,coat,arc);
+   // Each visible strip sample sees one point on the moving emitter.
+   // A reflection can span the seam or lose just one half to a blocker.
+-  vec3 incident=guideLight(j,L.z,ray*t-offset)*(omega*nl);
++  vec2 exitPoint=ray*t-offset;
++  vec3 incident=guideLight(j,L.z,exitPoint)*(omega*nl);
+   if(id<0){
+     float lift=state[index].x/k.z;
+-    vec3 focus=transmittedFoot(k,offset,lift);
+-    vec3 tint=footDye(spectra[j],secondLamps[j],-offset,lift);
+-    incident+=focus*tint*noteGain(bulb[j],noteStops)*7.4;
++    // Weight the baked irradiance by the visible fraction of the foot.
++    // The near exit dominates the focused return. This parabolic angular
++    // density integrates to one over the sampled arc. A blocker can remove
++    // one dye without cutting the other in the same proportion.
++    float az=2.*u.x-1.;
++    float focusWeight=1.5*(1.-az*az);
++    vec2 local=mix(-offset/distanceXY,exitPoint,.36);
++    vec3 tint=footDye(spectra[j],secondLamps[j],local,lift);
++    float gap=max(0.,outline(-offset,k.w));
++    float clearance=smoothstep(.012,.148,gap+.57*lift);
++    vec3 focus=chip?vec3(0.):transmittedFoot(k,offset,lift);
++    incident=clearance*(incident+focus*tint*noteGain(bulb[j],noteStops)*focusWeight*3.72);
++  }else if(coat>0.){
++    // A short diffuse return beneath the glaze. Restrict it to the
++    // illuminated shoulder using the normal and thickness of this hit.
++    vec4 receiver=pieces[id];
++    float inset=-outline((p.xy-receiver.xy)/receiver.z,receiver.w);
++    float skin=exp(-6.7*max(0.,inset))*smoothstep(.025,.62,nl);
++    brdf+=(vec3(.058)+.19*sqrt(clay))*skin/pi;
+   }
+   return incident*brdf;
+ }
+diff --git a/dev/src/folio/opal/incident.glsl b/dev/src/folio/opal/incident.glsl
+new file mode 100644
+--- /dev/null
++++ b/dev/src/folio/opal/incident.glsl
+@@ -0,0 +1,38 @@
++// The three-point angular approximation used while the tracer links.
++// Sample each exit separately so a lifted blocker can uncover just one
++// side of a split marker. Face, glaze and letter share the same visibility.
++for(int i=0;i<litCount;i++){
++  vec4 emitter=lamps[i];
++  float band=emitter.z<0.?.38:1.;
++  emitter.z=abs(emitter.z);
++  vec2 centre=(stone.xy-emitter.xy)/emitter.z;
++  float sep=length(centre);
++  if(sep<.01||sep>5.75)continue;
++  vec2 p=(point.xy-emitter.xy)/emitter.z;
++  float r=length(p);
++  if(r>4.68||r<.2)continue;
++  vec2 axis=p/r,lateral=vec2(-axis.y,axis.x);
++  float sideView=max(0.,-dot(axis,normalize(xy+vec2(.0001))));
++  if(sideView<=0.)continue;
++  float height=point.z/emitter.z;
++  float dz=(emitter.w-point.z)/emitter.z+bandHeight(i);
++  float rough=mix(.095,.245,satin)+min(.14,.86*aa);
++  vec3 sum=vec3(0.);
++  for(int j=-1;j<=1;j++){
++    float t=float(j);
++    vec2 exitPoint=axis*(1.-.18*abs(t))+lateral*(.57*t);
++    vec3 ray=vec3(exitPoint-p,dz);
++    float rr=dot(ray,ray);
++    vec3 L=ray*inversesqrt(max(rr,.0001));
++    float visibility=transmission(i,exitPoint,p,height,centre);
++    float weight=visibility*(j==0?.48:.26)*wallTransmission(exitPoint)/(.59+rr);
++    vec3 dye=exitDye(energy[i].rgb,secondLamps[i],exitPoint,.17);
++    float nl=max(0.,dot(N,L));
++    vec3 broad=nl*(surface*.65+.043);
++    vec3 spec=vec3(.94*glazeBRDF(N,V,L,rough));
++    float scatter=exp(-10.*max(edgeDepth,0.))*sideView*sideView;
++    vec3 under=scatter*(vec3(.022)+.116*surface)+sideView*roll*(.024+.046*surface);
++    sum+=weight*dye*(broad+spec+under);
++  }
++  base+=sum*band*gain(energy[i].a)*(1.-smoothstep(3.5,4.68,r));
++}
+diff --git a/dev/src/folio/opal/visibility.glsl b/dev/src/folio/opal/visibility.glsl
+new file mode 100644
+--- /dev/null
++++ b/dev/src/folio/opal/visibility.glsl
+@@ -0,0 +1,24 @@
++// Approximate the six nearby silhouettes between a point on the
++// emitting band and a receiver. All distances are in emitter radii.
++// The blocker base moves with its spring. A ray can now pass below it.
++// The sign of each radius distinguishes a thin chip from a full die.
++float bandHeight(int index){return lamps[index].z<0.?.048:.1625;}
++float transmission(int index,vec2 from,vec2 to,float height,vec2 receiver){
++  vec2 ray=to-from;
++  float length2=max(.0001,dot(ray,ray)),vis=1.;
++  for(int j=0;j<6;j++){
++    vec4 b=blockers[6*index+j];
++    if(b.z==0.)break;
++    if(length(b.xy-receiver)<.02)continue;
++    float t=dot(b.xy-from,ray)/length2;
++    if(t<=0.||t>=1.)continue;
++    float spread=.17*(1.-t)+.035;
++    float z=mix(lamps[index].w/abs(lamps[index].z)+bandHeight(index),height,t)-b.w;
++    float radius=abs(b.z);
++    vec2 top=(b.z<0.?vec2(.064,.106):vec2(.26,.46))*radius;
++    float wall=smoothstep(-.046,.04,z)*(1.-smoothstep(top.x,top.y,z));
++    float gap=length(b.xy-from-t*ray)-radius;
++    vis*=1.-wall*(1.-smoothstep(-spread,spread,gap));
++  }
++  return vis;
++}
+diff --git a/dev/src/folio/opal/prepared.glsl b/dev/src/folio/opal/prepared.glsl
+new file mode 100644
+--- /dev/null
++++ b/dev/src/folio/opal/prepared.glsl
+@@ -0,0 +1,23 @@
++  // Evaluate the two exits separately. The thin chip has a low edge
++  // and no turned foot. The lens field already includes the offset core.
++  bool chip=lamps[row].z<0.;
++  float g=max(gap,0.),height=bandHeight(row)+h;
++  float x=g+.027;
++  float q=x*x+height*height;
++  float belt=x*height/(q*sqrt(q))*inversesqrt(1.+2.4*q);
++  // The prepared silhouette is centred on the die, with no parallax
++  // at the shoulder. Leave room for the shadow under the closest edge.
++  float contact=smoothstep(.039,.232,g+.57*h);
++  vec4 second=secondLamps[row];
++  vec3 pigment=footDye(bulb.rgb,second,xy,h);
++  vec3 dye=exitDye(bulb.rgb,second,normalize(xy),.17+.48*sqrt(g/(1.+g)));
++  vec3 milk=mix(dye,vec3(dot(dye,vec3(.213,.715,.072))),.105);
++  vec3 focus=chip?vec3(0.):mix(pigment,pigment*pigment,.46)*caustic;
++  // Project to the closest contour. A thin wall directs more light
++  // outwards and the grazed paper picks up more of its fibre relief.
++  float facing=wallTransmission(xy*(1.-g/length(xy)));
++  float power=gain(bulb.a)*vis*(1.-smoothstep(2.22,3.5,g));
++  vec3 wall=milk*facing*(belt*.166+.052/(1.+g*(3.2+6.6*g)))*(chip?.38:1.);
++  vec3 exposure=focus*mix(1.18,.32,night)+wall*mix(1.97,.302,night);
++  vec3 reflected=mix(response,min(vec3(2.24),sqrt(response)),night);
++  color=vec4(power*exposure*contact*reflected*(.05+paper.a),0.);
+diff --git a/dev/src/folio/opal/face.glsl b/dev/src/folio/opal/face.glsl
+--- a/dev/src/folio/opal/face.glsl
++++ b/dev/src/folio/opal/face.glsl
+@@ -4,7 +4,9 @@
+ vec3 litPorcelain(vec4 k,vec2 xy,vec3 refracted,float thickness,float inset,
+                   float view,float fired,float grain,float cut,float wall,vec2 uv,
+                   bool dark,bool decorated,bool reverse,vec3 pigment){
+-  float depth=max(.04,thickness-.126)/max(.24,-refracted.z);
++  // The fired cap closes over the diffuser at .126. The engraving
++  // removes part of it. Use the refracted path, including at the bevel.
++  float depth=max(.035,thickness-.126)/max(.24,-refracted.z);
+   vec2 exitPoint=xy+refracted.xy*depth-vec2(.063,.072);
+   // Solid angle of the finite diffuser as seen from the refracted hit.
+   float h2=depth*depth,area=.455*.455;
+@@ -15,9 +17,10 @@ vec3 litPorcelain(vec4 k,vec2 xy,vec3 refracted,float thickness,float inset,
+   // offsets in four directions smooth the wider footprint under the glaze.
+   vec2 texel=k.z/extent;
+   float pixels=texel.x*float(textureSize(glyphs,0).x);
+-  float lod=log2(max(1.,pixels*(.086+.11*depth)));
++  float scatterLength=sqrt(depth/.31);
++  float lod=log2(max(1.,pixels*(.048+.082*scatterLength)));
+   float shortWalk=textureLod(glyphs,uv,lod).b;
+-  vec2 r=texel*(.105+.22*depth);
++  vec2 r=texel*(.062+.135*scatterLength);
+   vec2 a=vec2(.91,.41)*r,c=vec2(-.41,.91)*r;
+   float longWalk=.25*(textureLod(glyphs,uv+a,lod+1.4).b+textureLod(glyphs,uv-a,lod+1.4).b+
+       textureLod(glyphs,uv+c,lod+1.4).b+textureLod(glyphs,uv-c,lod+1.4).b);
+@@ -26,17 +29,26 @@ vec3 litPorcelain(vec4 k,vec2 xy,vec3 refracted,float thickness,float inset,
+     k.w==0.?vec3(.79,.023,.008):
+     k.w==2.?vec3(.007,.103,.034):vec3(.016,.060,.81);
+   if(decorated)filterRGB=max(.002*vec3(1.),pigment*(reverse?.72:.16));
+-  float rho=clamp(1.+.22*grain+.17*fired,.72,1.27);
++  // A dense coloured skin over a scattering body. Light that travels
++  // sideways through the cap crosses more pigment. A clear inlay leaks
++  // into the surrounding body while an opaque engraving absorbs light.
++  float rho=clamp(1.+.32*grain+.23*fired,.64,1.36);
+   vec3 tau=-log(clamp(filterRGB,.001,1.))*rho;
+-  vec3 ballistic=exp(-tau*(.76+.82*depth));
+-  vec3 diffuse=exp(-tau*(.96+.47*depth));
+-  float chord=dot(exitPoint,exitPoint);
+-  float fill=exp(-.87*chord);
+-  vec3 body=ballistic*(.37*disk+.49*shortWalk)+diffuse*(.61*fill+.91*longWalk);
++  float radial=length(exitPoint);
++  float run=max(0.,radial-.455);
++  float path=length(vec2(run,depth));
++  vec3 ballistic=exp(-tau*(.50+1.45*depth));
++  vec3 diffuse=exp(-tau*(.67+1.26*path));
++  float fill=exp(-1.54*radial*radial);
++  float shortReturn=reverse?-.28:.52;
++  float longReturn=reverse?-.17:.97;
++  vec3 body=ballistic*(.46*disk+shortReturn*shortWalk)+
++            diffuse*(.68*fill+longReturn*longWalk);
++  body=max(body,vec3(0.));
+   // Return from the walls of the cut and from the rounded shoulder.
+   // Both lose energy at grazing angles. There is no perimeter emitter.
+-  float escape=(.38+.62*view)*smoothstep(-.012,.19,inset);
+-  body*=escape*(1.-.60*wall)*max(.45,1.+.25*fired);
++  float escape=(.36+.64*view)*smoothstep(-.015,.225,inset);
++  body*=escape*(1.-.60*wall)*max(.45,1.+.34*fired+.10*grain);
+   float inlay=exp(-.21*(depth-.31))*(1.+.075*fired+.048*grain);
+   float clearPath=reverse?0.:(1.68+.94*disk+.42*shortWalk)*inlay*(1.-.24*wall);
+   return lamp*mix(body,vec3(clearPath),cut);
+diff --git a/dev/src/folio/opal/film.glsl b/dev/src/folio/opal/film.glsl
+--- a/dev/src/folio/opal/film.glsl
++++ b/dev/src/folio/opal/film.glsl
+@@ -15,7 +15,11 @@ vec3 printDensity(vec3 exposure){
+   // A common toe, straight section and asymptotic shoulder. Each dye
+   // approaches paper white continuously as more photons reach its layer.
+   vec3 h=max(vec3(0.),exposure);
+-  return h*(3.3*h+.132)/(h*(3.3*h+1.)+.246);
++  vec3 print=h*(3.3*h+.132)/(h*(3.3*h+1.)+.246);
++  // A slightly softer shoulder above middle grey. Couple the channels
++  // as the highlights approach white, leaving coloured midtones intact.
++  float Y=dot(print,vec3(.2126,.7152,.0722));
++  return mix(print,vec3(Y),.09*smoothstep(.71,.985,Y));
+ }
+ void main(){
+   vec2 pixel=1./vec2(textureSize(negative,0)),uv=gl_FragCoord.xy*pixel;
+@@ -27,9 +31,11 @@ void main(){
+   vec3 veil=spread(uv,pixel,5.3+radius);
+   // Small-angle scatter in the lens, followed by a faint longer return
+   // from the film backing. No brightness threshold or per-note filter.
+-  vec3 lens=.993*centre+.0044*near+.0016*mid+.00075*far+.00025*veil;
+-  vec3 back=vec3(.0014,.00048,.00023);
+-  vec3 image=mix(lens,.70*mid+.30*far,back);
++  // Redistribute light instead of adding a second copy of it. A
++  // uniform field must be invariant, including in the linear toe.
++  vec3 lens=.987*centre+.0091*near+.0028*mid+.00082*far+.00028*veil;
++  vec3 back=vec3(.0035,.00104,.00037);
++  vec3 image=mix(lens,.54*near+.36*mid+.10*far,back);
+   // One fixed aperture and shutter, also during a chord or change of cue.
+   vec2 q=uv-.5;
+   float falloff=1./(1.+.118*dot(q,q));
+diff --git a/dev/render/realism/porcelain/pc/live/studio/render.js b/dev/render/realism/porcelain/pc/live/studio/render.js
+--- a/dev/render/realism/porcelain/pc/live/studio/render.js
++++ b/dev/render/realism/porcelain/pc/live/studio/render.js
+@@ -183,21 +183,27 @@ function studioPC(pc,o,src,printRules,spot){
+     const stride=24;
+     const instances=new Float32Array(256*stride),lamps=new Float32Array(6*4),energy=new Float32Array(6*4);
+     const neighbours=new Float32Array(6*6*4),secondLamps=new Float32Array(6*4);
++    // Only the prepared Crown shaders use signed radii. The sign passes
++    // the tracer's thin-chip flag without consuming more fragment uniforms.
++    function lightRadius(r,kind){return pc.crown&&r<10&&kind!==0&&kind!==3?-r:r}
+     // A six-entry ordered list for each of the six strongest emitters.
+     // Coordinates are measured relative to that moving piece in radii.
+     function blockers(count,n){
+       neighbours.fill(0);
+       for(let j=0;j<n;j++){
+-        const start=j*24,inv=1/lamps[4*j+2];
++        const start=j*24,inv=1/Math.abs(lamps[4*j+2]);
+         for(let m=0;m<count*stride;m+=stride){
+           const x=(instances[m]-lamps[4*j])*inv,y=(instances[m+1]-lamps[4*j+1])*inv;
+           const d=x*x+y*y;
+           if(d<.01||d>24)continue;
+           for(let k=start;k<start+24;k+=4){
+-            if(neighbours[k+3]&&neighbours[k+3]<d)continue;
++            // The fourth component carries clearance for the two
++            // desktop passes. Sort on the stored centre instead.
++            if(neighbours[k+2]&&neighbours[k]**2+neighbours[k+1]**2<d)continue;
+             neighbours.copyWithin(k+4,k,start+20);
+-            neighbours[k]=x;neighbours[k+1]=y;neighbours[k+2]=instances[m+2]*inv;
+-            neighbours[k+3]=d;break;
++            neighbours[k]=x;neighbours[k+1]=y;
++            neighbours[k+2]=lightRadius(instances[m+2],instances[m+15])*inv;
++            neighbours[k+3]=pc.crown?instances[m+6]*inv:d;break;
+           }
+         }
+       }
+@@ -287,7 +293,7 @@ function studioPC(pc,o,src,printRules,spot){
+         const lamp=pc.crown&&type===0&&kind===0?[1,.49,.185]:paint.lamp;
+         if(index>=0){
+           const a=4*index;
+-          lamps[a]=pos.x*u;lamps[a+1]=pos.y*u;lamps[a+2]=k.M*u;lamps[a+3]=height;
++          lamps[a]=pos.x*u;lamps[a+1]=pos.y*u;lamps[a+2]=lightRadius(k.M*u,kind);lamps[a+3]=height;
+           energy.set(lamp,a);energy[a+3]=intensity;
+           if(paint.secondLamp)secondLamps.set(paint.secondLamp,a);
+           else secondLamps[a+3]=0;

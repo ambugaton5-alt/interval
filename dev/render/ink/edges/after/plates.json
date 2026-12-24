@@ -1,0 +1,200 @@
+{
+  "app": {
+    "index.html": "90d9f1d6093a7daa493ffee7df38df647a87ec112ff7f822032288bd8a08bdb5",
+    "optics/folio.js": "f21431885a4abfb78e8cb23018358e730a23a6a00a09b3b45c4ec71d1cc7c853",
+    "optics/crown.bin": "79df10b0321ffbd57320385d51afe2a86e3cc3261727aeeb5724c76bcb13e20f",
+    "lenses.js": "9c0c0e6bceff303f5d5c5f7b21917b72e13838e3ad4d857c84872fd6fc7744b3",
+    "folio-lit.js": "ea27e2aff1da1304ae19d9ce61b274cad62726875ad512d578ab240195240626"
+  },
+  "route": "#/fretboard/shapes?box=all&seams=map",
+  "viewport": {
+    "width": 3440,
+    "height": 1440
+  },
+  "settings": {
+    "pose": [
+      {
+        "id": "3:9",
+        "label": "E",
+        "dy": -5.375
+      },
+      {
+        "id": "4:8",
+        "label": "G",
+        "dy": 0
+      }
+    ],
+    "gain": 1,
+    "lift": -0.6
+  },
+  "images": {
+    "dark-rest.png": "139aecbc217fd08d03e53741981634e70e4478b214f9d19151a6e91d993b6241",
+    "dark-rest-detail.png": "5eb62a06db6b9cbee6e98ef828456db6841e3befb78fd18743dcce44620ea080",
+    "dark-held.png": "84d8fda27bbac2df26ead4b51d1eae3bfd3b2c85f42737e9d86f412a007d9389",
+    "dark-held-detail.png": "cb8df9ae20d8de64d65065bdae8ec7b118fdaee8b8f197bf13c5739df6b45a0f",
+    "light-rest.png": "4ed919b7ee9ec74ada3ecb14c7d45d65f9099f27613b8f825d730ddecdc39dd9",
+    "light-rest-detail.png": "d4fc1ea51eb99a34b798b600b408bfb8eb4cca2d20bce3c2c02aa311e816fa6a",
+    "light-held.png": "fc4f4d3e814f8686254b848ff1021436957d9154125c89eaba4fbcb9d7423ca8",
+    "light-held-detail.png": "d15a8b844a64c18958ad17259d8c3a060979d8f898717c966f4c04ccca7347f9"
+  },
+  "errors": [],
+  "chrome": "158.0.8127.109",
+  "dark": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mode": "path-traced",
+    "spp": 256,
+    "size": [
+      4359,
+      1026
+    ],
+    "dark": true,
+    "unit": 0.8666666666666667,
+    "sheet": [
+      1453,
+      342
+    ],
+    "zoom": 2,
+    "dpr": 2,
+    "count": 84,
+    "ink": 98,
+    "lamps": [
+      {
+        "id": "3:9",
+        "label": "E",
+        "x": 1794,
+        "y": 674.75,
+        "stringY": 685.5,
+        "r": 30
+      },
+      {
+        "id": "4:8",
+        "label": "G",
+        "x": 1659.5999755859375,
+        "y": 597.5,
+        "stringY": 597.5,
+        "r": 30
+      }
+    ],
+    "crop": {
+      "x": 1367,
+      "y": 444,
+      "width": 720,
+      "height": 384,
+      "checkCRC": true,
+      "deflateChunkSize": 32768,
+      "deflateLevel": 9,
+      "deflateStrategy": 3,
+      "inputHasAlpha": true,
+      "bitDepth": 8,
+      "colorType": 6,
+      "inputColorType": 6
+    },
+    "frame": {
+      "active": [
+        {
+          "id": "3:9",
+          "z": -0.6,
+          "gain": 1,
+          "dx": 0,
+          "dy": -5.375,
+          "height": 0
+        },
+        {
+          "id": "4:8",
+          "z": -0.6,
+          "gain": 1,
+          "dx": 0,
+          "dy": 0,
+          "height": 0
+        }
+      ],
+      "lamps": [
+        "3:9",
+        "4:8"
+      ],
+      "spp": 256,
+      "motionSpp": 8,
+      "mode": "path-traced"
+    },
+    "restored": true
+  },
+  "light": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mode": "path-traced",
+    "spp": 256,
+    "size": [
+      4359,
+      1026
+    ],
+    "dark": false,
+    "unit": 0.8666666666666667,
+    "sheet": [
+      1453,
+      342
+    ],
+    "zoom": 2,
+    "dpr": 2,
+    "count": 84,
+    "ink": 98,
+    "lamps": [
+      {
+        "id": "3:9",
+        "label": "E",
+        "x": 1794,
+        "y": 674.75,
+        "stringY": 685.5,
+        "r": 30
+      },
+      {
+        "id": "4:8",
+        "label": "G",
+        "x": 1659.5999755859375,
+        "y": 597.5,
+        "stringY": 597.5,
+        "r": 30
+      }
+    ],
+    "crop": {
+      "x": 1367,
+      "y": 444,
+      "width": 720,
+      "height": 384,
+      "checkCRC": true,
+      "deflateChunkSize": 32768,
+      "deflateLevel": 9,
+      "deflateStrategy": 3,
+      "inputHasAlpha": true,
+      "bitDepth": 8,
+      "colorType": 6,
+      "inputColorType": 6
+    },
+    "frame": {
+      "active": [
+        {
+          "id": "3:9",
+          "z": -0.6,
+          "gain": 1,
+          "dx": 0,
+          "dy": -5.375,
+          "height": 0
+        },
+        {
+          "id": "4:8",
+          "z": -0.6,
+          "gain": 1,
+          "dx": 0,
+          "dy": 0,
+          "height": 0
+        }
+      ],
+      "lamps": [
+        "3:9",
+        "4:8"
+      ],
+      "spp": 256,
+      "motionSpp": 8,
+      "mode": "path-traced"
+    },
+    "restored": true
+  }
+}

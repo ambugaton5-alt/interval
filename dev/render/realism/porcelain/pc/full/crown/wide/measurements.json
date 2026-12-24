@@ -1,0 +1,268 @@
+{
+  "errors": [],
+  "dark": {
+    "initial": {
+      "route": "#/fretboard/shapes?box=all",
+      "tier": "high",
+      "ready": true,
+      "dark": true,
+      "ink": 75,
+      "study": "off",
+      "marks": 84,
+      "mode": "path-traced",
+      "spp": 256,
+      "motionSpp": 0,
+      "linkMs": 28385,
+      "canvases": 1
+    },
+    "requests": [
+      "/optics/folio.js",
+      "/optics/fibre.bin",
+      "/optics/night-light.bin",
+      "/optics/night-shadow.bin",
+      "/optics/night-face.bin",
+      "/optics/night-aux.bin",
+      "/optics/lens.bin",
+      "/optics/field-stop.bin",
+      "/optics/crown.bin"
+    ],
+    "note": {
+      "peak": 0.9734452903984125,
+      "body": 0.3003584221971405,
+      "contrast": 2.9211379705966882,
+      "letterWhite": 251,
+      "letterSpread": 1,
+      "shoulderWhite": 83
+    },
+    "degrees": {
+      "peak": 0.9816148105658316,
+      "body": 0.3386676207799698,
+      "contrast": 2.6542339917475224,
+      "letterWhite": 252,
+      "letterSpread": 1,
+      "shoulderWhite": 85
+    },
+    "both": {
+      "peak": 0.9734452903984125,
+      "body": 0.3341196795424544,
+      "contrast": 2.6643917115038036,
+      "letterWhite": 252,
+      "letterSpread": 0,
+      "shoulderWhite": 84
+    },
+    "red": {
+      "peak": 0.9753172886605308,
+      "body": 0.27894246447312016,
+      "contrast": 3.117011025933733,
+      "letterWhite": 252,
+      "letterSpread": 1,
+      "shoulderWhite": 150
+    },
+    "jade": {
+      "peak": 0.9816148105658316,
+      "body": 0.3631020080819216,
+      "contrast": 2.497239883571938,
+      "letterWhite": 252,
+      "letterSpread": 1,
+      "shoulderWhite": 119
+    },
+    "cobalt": {
+      "peak": 0.9753172886605308,
+      "body": 0.25854911771926464,
+      "contrast": 3.323027776710165,
+      "letterWhite": 252,
+      "letterSpread": 1,
+      "shoulderWhite": 74
+    },
+    "study": {
+      "route": "#/fretboard/explain?demo=D05&step=2",
+      "tier": "high",
+      "ready": true,
+      "dark": true,
+      "ink": 102,
+      "study": "566.277587890625,65.02487182617188,116.99445343017578,131.68505859375,1,0,629.6333618164062,130.43333435058594,629.6333618164062,130.43333435058594,0.8666666746139526",
+      "marks": 7,
+      "mode": "path-traced",
+      "spp": 256,
+      "motionSpp": 0,
+      "linkMs": 28385,
+      "canvases": 1
+    },
+    "playing": {
+      "route": "#/jam",
+      "tier": "high",
+      "ready": true,
+      "dark": true,
+      "ink": 75,
+      "study": "off",
+      "marks": 7,
+      "mode": "path-traced",
+      "spp": 256,
+      "motionSpp": 8,
+      "linkMs": 28385,
+      "canvases": 1
+    }
+  },
+  "light": {
+    "initial": {
+      "route": "#/fretboard/shapes?box=all",
+      "tier": "high",
+      "ready": true,
+      "dark": false,
+      "ink": 75,
+      "study": "off",
+      "marks": 84,
+      "mode": "path-traced",
+      "spp": 256,
+      "motionSpp": 0,
+      "linkMs": 871.8000000044703,
+      "canvases": 1
+    },
+    "requests": [
+      "/optics/folio.js",
+      "/optics/fibre.bin",
+      "/optics/day-light.bin",
+      "/optics/day-shadow.bin",
+      "/optics/day-face.bin",
+      "/optics/day-aux.bin",
+      "/optics/lens.bin",
+      "/optics/field-stop.bin",
+      "/optics/crown.bin"
+    ],
+    "note": {
+      "peak": 0.9816148105658316,
+      "body": 0.3632085355136186,
+      "contrast": 2.496596081403627,
+      "letterWhite": 252,
+      "letterSpread": 1,
+      "shoulderWhite": 160
+    },
+    "degrees": {
+      "peak": 0.9822505503331171,
+      "body": 0.3545756926629674,
+      "contrast": 2.5514398641666185,
+      "letterWhite": 252,
+      "letterSpread": 1,
+      "shoulderWhite": 159
+    },
+    "both": {
+      "peak": 0.9734452903984125,
+      "body": 0.3409687422223591,
+      "contrast": 2.6177164051041695,
+      "letterWhite": 252,
+      "letterSpread": 1,
+      "shoulderWhite": 159
+    },
+    "red": {
+      "peak": 0.9753172886605308,
+      "body": 0.2611009288082529,
+      "contrast": 3.295770580268776,
+      "letterWhite": 252,
+      "letterSpread": 0,
+      "shoulderWhite": 143
+    },
+    "jade": {
+      "peak": 0.9822505503331171,
+      "body": 0.39128582793535394,
+      "contrast": 2.339188083974309,
+      "letterWhite": 252,
+      "letterSpread": 1,
+      "shoulderWhite": 188
+    },
+    "cobalt": {
+      "peak": 0.9816148105658316,
+      "body": 0.2671410928531742,
+      "contrast": 3.252857588667751,
+      "letterWhite": 252,
+      "letterSpread": 1,
+      "shoulderWhite": 158
+    },
+    "study": {
+      "route": "#/fretboard/explain?demo=D05&step=2",
+      "tier": "high",
+      "ready": true,
+      "dark": false,
+      "ink": 102,
+      "study": "566.277587890625,65.02487182617188,116.99445343017578,131.68505859375,1,0,629.6333618164062,130.43333435058594,629.6333618164062,130.43333435058594,0.8666666746139526",
+      "marks": 7,
+      "mode": "path-traced",
+      "spp": 256,
+      "motionSpp": 0,
+      "linkMs": 871.8000000044703,
+      "canvases": 1
+    },
+    "playing": {
+      "route": "#/jam",
+      "tier": "high",
+      "ready": true,
+      "dark": false,
+      "ink": 75,
+      "study": "off",
+      "marks": 7,
+      "mode": "path-traced",
+      "spp": 256,
+      "motionSpp": 8,
+      "linkMs": 871.8000000044703,
+      "canvases": 1
+    }
+  },
+  "library": {
+    "route": "#/library/B03",
+    "tier": "high",
+    "ready": true,
+    "dark": false,
+    "ink": 20,
+    "study": "off",
+    "marks": 6,
+    "mode": "path-traced",
+    "spp": 4,
+    "motionSpp": 0,
+    "linkMs": 871.8000000044703,
+    "canvases": 1
+  },
+  "practice": {
+    "route": "#/practice/find-note?level=1",
+    "tier": "high",
+    "ready": true,
+    "dark": false,
+    "ink": 48,
+    "study": "off",
+    "marks": 1,
+    "mode": "path-traced",
+    "spp": 36,
+    "motionSpp": 0,
+    "linkMs": 871.8000000044703,
+    "canvases": 1
+  },
+  "standard": {
+    "requests": [],
+    "route": "#/fretboard/shapes?box=all",
+    "tier": "standard",
+    "canvases": 0
+  },
+  "phone": {
+    "requests": [],
+    "route": "#/fretboard/shapes?box=all",
+    "tier": "high",
+    "canvases": 0
+  },
+  "failedField": {
+    "requests": [
+      "/optics/folio.js",
+      "/optics/fibre.bin",
+      "/optics/night-light.bin",
+      "/optics/night-shadow.bin",
+      "/optics/night-face.bin",
+      "/optics/night-aux.bin",
+      "/optics/lens.bin",
+      "/optics/field-stop.bin"
+    ],
+    "route": "#/fretboard/shapes?box=all",
+    "tier": "high",
+    "ready": false,
+    "error": "TypeError: Failed to fetch",
+    "mode": "precomputed",
+    "spp": 0,
+    "canvases": 0
+  }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · Playback and return</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--paper:#f5f3ed;--ink:#27251f;--muted:#69645c;--rule:#cec8be;--accent:#922f21;--tab:#fffdf9}
+@media(prefers-color-scheme:dark){:root{--paper:#191917;--ink:#f3f0e8;--rule:#474641;--muted:#c0bbb0;--accent:#ff9c7d;--tab:#2b2926}}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(92%,1240px);margin:auto}header,footer{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--muted);font-size:.84rem;padding:18px 0}
+header{border-bottom:1px solid var(--rule)}
+header strong{font:600 1.4rem Georgia,serif;letter-spacing:-.04em;color:var(--ink)}
+header strong:before{display:inline-block;content:"";width:11px;height:11px;background:var(--accent);transform:rotate(45deg);margin:0 10px 2px 3px}
+article{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:4vw;padding:clamp(24px,4vw,56px) 0}
+h1{font:400 clamp(2rem,3.8vw,3.6rem)/1 Georgia,serif;letter-spacing:-.05em;text-wrap:balance;margin:.4em 0}
+small{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+p{max-width:42ch;text-wrap:pretty}
+nav{margin:26px 0;display:grid;gap:4px}
+button{background:none;text-align:left;border:1px solid transparent;border-radius:10px;padding:10px 14px;min-height:46px;font:600 .95rem system-ui;color:inherit;cursor:pointer}
+button:hover{background:var(--tab)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button[aria-pressed=true]:after{content:"→";float:right;margin-left:8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+figcaption{font-size:.86rem;font-weight:650;margin-bottom:10px}
+figure{margin:0;min-width:0}
+section{display:grid;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+section.wide{grid-template-columns:1fr}
+img{width:100%;height:auto;display:block;border-radius:14px;outline:1px solid var(--rule);box-shadow:0 12px 30px #201e1812}
+aside,footer{border-top:1px solid var(--rule);color:var(--muted);padding-top:16px;font-size:.88rem}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:920px){article{grid-template-columns:1fr}nav{display:flex;flex-wrap:wrap;margin:14px 0}p{max-width:70ch}button{padding:8px}section{max-width:760px;margin:auto;width:100%}}
+@media(max-width:580px){section{grid-template-columns:1fr;max-width:375px}nav{display:grid;grid-template-columns:repeat(2,1fr)}button[aria-pressed=true]:after{content:""}}
+</style>
+<main>
+<header><strong>Interval</strong><span>Design review &nbsp; / &nbsp; 14 December 2026</span></header>
+<article>
+<div>
+<small>Milestone 1 &nbsp; / &nbsp; Make room to play</small>
+<div aria-live="polite" aria-atomic="true">
+<h1>Play the lesson and find your way back</h1>
+<p>The saved loop and a temporary message competed with the lesson. The preview now shows the actual four bars and keeps Back to lesson within reach.</p>
+</div>
+<nav aria-label="Review a task"></nav>
+<aside id="check">Start the preview. Leave before it finishes. Check that playback stops and the same lesson link has focus.</aside>
+</div>
+<section aria-label="Screen captures">
+<figure><figcaption>Before · 375 × 667</figcaption><a href="before.png"><img src="before.png" alt="A dark notice covers the saved song while Em and Am are listed above it"></a></figure>
+<figure><figcaption>After · 375 × 667</figcaption><a href="preview-375-light.png"><img src="preview-375-light.png" alt="Em and Am in E minor at 72 bpm with a persistent return and Play preview"></a></figure>
+</section>
+</article>
+<footer><span>Actual Chrome captures · Muted, disposable profiles · Select an image for full size</span><a href="../next-phase.md">Read the plan and test evidence</a></footer>
+</main>
+<script>
+const title=document.querySelector('h1'),copy=document.querySelector('p'),check=document.querySelector('aside'),pair=document.querySelector('section');
+const views=[
+  ['Before and after','',title.textContent,copy.textContent,check.textContent],
+  ['Jam preview','preview-375','One progression, one Play button','The tempo and key belong to the preview. The saved song remains available after Discard. Keeping the progression creates a separate song.','Compare the four bars to the lesson. Start and stop playback without losing sight of the exit.'],
+  ['Backing tracks','tracks','Hear a track before scrolling','At 375 px, search now ends at y430. The first Hear it button fits at y556–600. A single row opens editing and export.','Try the cost of one extra tap. Can a player find Rename and Export as quickly as they can find a track?'],
+  ['Settings','input','Put the choice under its name','Input opens on Microphone and MIDI. The explanation states where listening starts. Search, categories and Close remain in reach.','Choose a source and close Settings. Check that no listening starts until the player explicitly asks for it.'],
+  ['Chord chart','chart','From a name to a grip','E33 has 84 playable links across twelve keys. The key column stays in view on narrow phones. Uppercase and lowercase keep their musical meaning.','Find D♯m in F♯ major. Open Chord Ear, change level, then return through Chord and Reference. Check the focused cell.'],
+  ['Landscape','preview-808','Turn the phone and keep playing','At 808 × 325 the bars sit alongside the title. Back, Keep as new, Discard and Play preview fit without scrolling.','Rotate during playback and check Stop. The separate track browser still needs vertical scrolling at this height.']
+];
+const first=pair.innerHTML;
+function choose(i){
+  const [label,src,h,p,c]=views[i];
+  title.textContent=h;copy.textContent=p;check.textContent=c;
+  buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+  pair.classList.toggle('wide',src==='preview-808');
+  if(i===0){pair.innerHTML=first;return}
+  [...pair.children].forEach((fig,n)=>{
+    const room=n?'Night':'Day',file=src+'-'+(n?'dark':'light')+'.png';
+    fig.querySelector('figcaption').textContent=room+' · '+(src==='preview-808'?'808 × 325':'375 × 667');
+    fig.querySelector('a').href=file;
+    const img=fig.querySelector('img');img.src=file;img.alt=label+' in '+room.toLowerCase()+' mode';
+  });
+}
+const buttons=views.map(([name],i)=>{
+  const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);
+  document.querySelector('nav').append(b);return b;
+});
+choose(0);
+</script>
+</html>

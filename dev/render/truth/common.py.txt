@@ -1,0 +1,55 @@
+"""R0 ground truth: what scene.py.txt and report.py.txt share (geometry of a card, its marks when it swells)."""
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+lin = lambda c: np.power(np.clip(c, 0, 1), 2.2)            # the shaders' toLin
+lum = lambda c: 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2]
+
+
+def outline(k, swell=1.0):
+    """The card's outline grown by half its stroke (css px, crop coordinates), counter-clockwise seen from above, and
+    its centre. A sounding card is grown by its swell about its centre."""
+    P = np.array(k["outline"], np.float64)
+    c = P.mean(0)
+    a = np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])
+    if a < 0: P = P[::-1]
+    t = np.roll(P, -1, 0) - np.roll(P, 1, 0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    n = np.stack([t[:, 1], -t[:, 0]], 1)
+    if np.mean(np.sum((P - c) * n, 1)) < 0: n = -n
+    P = P + n * (k.get("sw") or 0) / 2
+    if swell != 1.0: P = c + (P - c) * swell
+    return P, c
+
+
+def polymask(polys, N, D, off=0.0):
+    """Polygons (css px) rasterised at D device px per css px into an N x N mask (0..1, anti-aliased by 4x)."""
+    q = 4
+    im = Image.new("L", (N * q, N * q), 0); dr = ImageDraw.Draw(im)
+    for P in polys: dr.polygon([((x + off) * D * q, (y + off) * D * q) for x, y in P], fill=255)
+    return np.asarray(im.resize((N, N), Image.BOX), np.float64) / 255
+
+
+def swell_marks(mk, k, D, off=0.0):
+    """The marks as they are while card k sounds: its own print grown by its swell about its centre (the page scales
+    the whole card), everything else as it was. mk is device px, RGBA 0..1; off is the padding in css px."""
+    s = k.get("swell", 1.0)
+    if abs(s - 1.0) < 1e-3: return mk
+    P, c = outline(k, s)
+    N = mk.shape[0]
+    m = polymask([P], N, D, off) > 0.001
+    m = ndimage.binary_dilation(m, iterations=2)
+    yy, xx = np.nonzero(m)
+    cx, cy = (c[0] + off) * D - 0.5, (c[1] + off) * D - 0.5
+    sx, sy = cx + (xx - cx) / s, cy + (yy - cy) / s
+    out = mk.copy()
+    for ch in range(mk.shape[2]):
+        out[yy, xx, ch] = ndimage.map_coordinates(mk[..., ch], [sy, sx], order=1, mode="nearest")
+    return out
+
+
+def stencil(k):
+    """The lit layer's rule (glassPass): a light label on a dark, near-neutral card is opaque and lit through its cuts."""
+    if not k.get("label") or not k.get("fill"): return False
+    f = lin(np.array(k["fill"]) / 255); L = lum(lin(np.array(k["label"]) / 255))
+    return bool(L > 0.35 and f.max() < 0.08 and (f.max() - f.min()) / (f.max() + 0.02) < 0.3)

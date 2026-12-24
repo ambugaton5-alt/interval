@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jam · Porcelain markers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#efece5;color:#272820;font:16px/1.42 "Segoe UI",system-ui,sans-serif}
+main{width:min(100%,890px);margin:0 auto;padding:24px 16px 42px}
+header,.row,.switches{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(28px,4vw,38px)/1.2 Georgia,serif;letter-spacing:-.03em}
+h2,.kicker{font:600 12px/1.4 "Segoe UI",sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#22644e}
+.kicker{margin-bottom:4px}
+p{max-width:66ch;color:#565447;margin-top:8px}
+nav{display:flex;gap:2px;padding:3px;background:#dedbd1;border-radius:9px}
+button{border:0;min-height:40px;padding:0 14px;background:none;color:inherit;border-radius:6px;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+button:hover{background:#ffffff5c}
+button[aria-pressed=true]{background:#fffdf8;box-shadow:0 1px 4px #20171130}
+button:focus-visible{outline:3px solid #bd4625;outline-offset:2px}
+.row{border-top:1px solid #c8c5b9;margin:18px 0 15px;padding-top:16px}
+.switches{gap:4px}
+figure{margin:0;min-width:0}
+.panel{display:grid;grid-template-columns:repeat(2,minmax(0,412px));gap:24px;justify-content:center}
+.panel h2{padding-bottom:7px}
+.photo{overflow:hidden;border-radius:12px;box-shadow:0 2px 4px #231c0d20,0 0 0 1px #1615101f}
+img{width:100%;display:block;height:auto}
+#swap{display:none}
+#note{margin:8px 0 16px;font-size:15px}
+footer{font-size:13px;color:#605e53;padding-top:20px}
+body.dark{background:#232420;color:#f7f5ef}
+.dark p,.dark footer{color:#c4c4b9}.dark nav{background:#161712}.dark button[aria-pressed=true]{color:#20211e}
+.dark .kicker,.dark h2{color:#9ed8bd}.dark .row{border-color:#525249}
+@media(max-width:760px){
+main{max-width:444px;padding:14px 12px}
+.row{margin-top:12px;padding-top:12px;gap:8px}
+.row nav{width:100%}.row button{flex:1;padding:0 6px}
+#swap{display:flex}.panel{display:block}.panel figure{display:none}.panel figure.chosen{display:block}
+}
+</style></head>
+<body><main>
+<header>
+<div><div class="kicker">Interval &nbsp; / &nbsp; Jam</div><h1>Porcelain markers</h1></div>
+<nav aria-label="Lighting"><button data-theme="light">Day</button><button data-theme="dark">Night</button></nav>
+</header>
+<div class="row">
+<nav aria-label="Scene"><button data-stage="play">Play</button><button data-stage="rest">At rest</button><button data-stage="strike">Sounding</button><button data-stage="edit">F to Fm</button></nav>
+<nav aria-label="View" id="swap"><button data-side="0">Current</button><button data-side="1">Trial</button></nav>
+</div>
+<p id="note" aria-live="polite"></p>
+<div class="panel">
+<figure><h2></h2><div class="photo"><img width="824" height="1498" alt=""></div></figure>
+<figure><h2></h2><div class="photo"><img width="824" height="1498" alt=""></div></figure>
+</div>
+<footer>Local Chrome captures at 412 × 749 · Standard · Simulated phone · Still images</footer>
+</main>
+<script>
+const state={stage:'strike',theme:'light',side:'1'};
+const notes={
+  play:'Find the chord root on the neck, then check it against the key below the strings.',
+  rest:'In Write, each string is 22 pixels from the next. Look at the ring around C where it meets the two notes beside it.',
+  strike:'E and C sound together. Look at G below the jade C. Its top edge catches a green reflection while its centre stays unlit.',
+  edit:'Both views use porcelain. Follow the third on string 3 as A moves down one fret to A♭.'
+};
+function show(){
+  const edit=state.stage==='edit';
+  const titles=edit?['F · Major','Fm · Minor']:['Current','Porcelain'];
+  document.body.classList.toggle('dark',state.theme==='dark');
+  document.getElementById('note').textContent=notes[state.stage];
+  document.querySelectorAll('button').forEach(b=>{
+    const [key,value]=Object.entries(b.dataset)[0];
+    b.setAttribute('aria-pressed',String(state[key]===value));
+    if(key==='side')b.textContent=titles[value];
+  });
+  document.querySelectorAll('figure').forEach((f,i)=>{
+    f.classList.toggle('chosen',i===Number(state.side));
+    f.querySelector('h2').textContent=titles[i];
+    const img=f.querySelector('img');
+    img.alt=titles[i]+', '+state.theme+' theme. '+notes[state.stage];
+    img.src=frames[state.theme+'-'+(edit?['trial-F','trial-Fm'][i]:['production-','trial-'][i]+state.stage)];
+  });
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{Object.assign(state,b.dataset);show()});
+const frames=/*@@FRAMES@@*/null;
+show();
+</script></body></html>

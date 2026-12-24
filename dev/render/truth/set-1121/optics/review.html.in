@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Light through porcelain</title>
+<style>
+*{box-sizing:border-box}
+body{--paper:#f5f1e7;--ink:#29231d;--muted:#6a6056;--line:#d1c7b8;--accent:#9a3e25;margin:0;font:16px/1.45 "Segoe UI",sans-serif;background:var(--paper);color:var(--ink)}
+body.dark{--paper:#1e1b1a;--ink:#fff1dc;--muted:#cabaab;--line:#51463e;--accent:#efae81;color-scheme:dark}
+main{max-width:1290px;margin:auto;padding:22px 3vw 60px}
+header,.row,fieldset,.strip{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:15px}
+b,figcaption{font-size:12px;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+h1,h2{font:normal clamp(32px,4vw,54px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:18px 0 14px}
+h2{font-size:34px}
+p,small{max-width:80ch;color:var(--muted);margin:8px 0 14px}
+fieldset{border:0;padding:0;margin:0;gap:4px}
+button,span{display:inline-block;padding:8px 15px;border-radius:6px;background:transparent;border:1px solid var(--line);cursor:pointer;color:inherit;font:500 14px/1.4 "Segoe UI",sans-serif}
+span:hover,button:hover{border-color:var(--ink)}
+input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+input:checked+span,button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+input:focus-visible+span,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#stage{border-radius:9px;position:relative;aspect-ratio:3;overflow:hidden;cursor:pointer}
+#stage img,canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage.saved canvas{visibility:hidden}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.strip{justify-content:space-between;margin:0 0 12px}
+.controls{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:14px;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+input[type=range]{accent-color:var(--accent);width:min(44vw,285px)}
+output{font-variant-numeric:tabular-nums;min-width:48px}
+section{margin-top:26px;border-top:1px solid var(--line)}
+figure{min-width:0;margin:0}
+figcaption{margin-bottom:7px}
+figure img{display:block;border-radius:5px;width:100%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 8px}
+@media(max-width:760px){main{padding:14px}.pair{grid-template-columns:1fr}button,span{font-size:13px;padding:7px 10px}#keys{gap:4px}#keys button{padding:9px 0}header b{font-size:10px}.controls{gap:8px}small{font-size:13px}h2{font-size:28px}}
+</style>
+<body class="dark">
+<main>
+<header><b>Interval &nbsp; / &nbsp; Study 1121</b>
+<fieldset aria-label="Light">
+<label><input type="radio" name="theme" value="light"><span>Day</span></label>
+<label><input type="radio" name="theme" value="dark" checked><span>Night</span></label>
+</fieldset></header>
+<h1>Light through porcelain</h1>
+<div class="strip">
+<fieldset aria-label="Rendering">
+<label><input type="radio" name="version" value="old"><span>Previous</span></label>
+<label><input type="radio" name="version" value="new" checked><span>Refined</span></label>
+</fieldset>
+<div class="row"><button id="rest">At rest</button><button id="all">Light all four</button></div>
+</div>
+<div id="stage" class="saved"><img id="still" alt="Four coloured porcelain notes on a printed grid"></div>
+<div id="keys"><button>C · Vermilion</button><button>G · Jade</button><button>E · Ivory</button><button>B♭ · Cobalt</button></div>
+<p>Tap a piece to light it on its own. Switch between G and B♭ and watch the edges of E. Toggle Previous to compare the same instant under the earlier lighting.</p>
+<div class="controls">
+<label for="density">Optical density</label>
+<input type="range" min="60" max="160" step="5" value="100" id="density">
+<output for="density" id="amount">100%</output>
+<button id="reset">Reset</button><small id="status" role="status"></small>
+</div>
+<small>Higher density absorbs more light. The slider uses WebGL2 for the refined close-up. Saved frames use 100%. This study is silent.</small>
+<section>
+<h2>Jam Write</h2>
+<p>In this chord, C is the jade diamond. Check the green cast on the paper beside C and the amber pool around E. The guide rings stay in the same positions.</p>
+<div class="strip">
+<fieldset aria-label="Jam renderer">
+<label><input type="radio" name="renderer" value="pc" checked><span>PC trace</span></label>
+<label><input type="radio" name="renderer" value="phone"><span>Phone shader</span></label>
+</fieldset>
+<fieldset aria-label="Time after strike">
+<label><input type="radio" name="time" value="-1"><span>At rest</span></label>
+<label><input type="radio" name="time" value="180" checked><span>180 ms</span></label>
+<label><input type="radio" name="time" value="6500"><span>After 6.5 s</span></label>
+</fieldset></div>
+<div class="pair">
+<figure><figcaption>Previous</figcaption><img id="old" alt="Previous lighting on the Jam fretboard"></figure>
+<figure><figcaption>Refined</figcaption><img id="new" alt="New lighting on the same fretboard"></figure>
+</div>
+<small>Desktop Chrome, simulated 412 × 749 layout, 22 px string spacing. Live phone performance remains untested.</small>
+</section></main>
+<script>
+/*TRACER*/
+const photos=/*PHOTOS*/;
+const get=id=>document.getElementById(id);
+const value=group=>document.querySelector('input[name='+group+']:checked').value;
+const src=name=>'data:image/png;base64,'+photos[name+'.png'];
+/*PREPARE*/
+const keys=[...get('keys').children],density=get('density');
+let lit=4,epoch=0;
+function show(){
+  const theme=value('theme'),before=value('version')==='old',serial=++epoch;
+  const note=['rest','C','G','E','Bb','chord'][lit+1];
+  document.body.classList.toggle('dark',theme==='dark');
+  get('still').src=src([value('version'),theme,note].join('-'));
+  keys.forEach((k,i)=>k.setAttribute('aria-pressed',String(lit===i)));
+  get('all').setAttribute('aria-pressed',String(lit===4));
+  get('rest').setAttribute('aria-pressed',String(lit===-1));
+  density.disabled=before||!!window.traceError;
+  get('amount').textContent=before?'—':density.value+'%';
+  stage.classList.add('saved');
+  if(before||density.value==='100'||window.traceError){
+    s.traceReport=null;
+    get('status').textContent=window.traceError?'Saved frames only':before?'Previous lighting':'Saved trace · 96 samples';
+    return;
+  }
+  prepare();
+  s.density1121=Number(density.value)/100;
+  s.faces=marks.filter((m,i)=>lit===4||lit===i).map(k=>({k,I:.82,lift:4.5}));
+  window.trace1121(s);
+  function status(){
+    if(serial!==epoch)return;
+    if(window.traceError){density.value='100';show();return}
+    stage.classList.remove('saved');
+    get('status').textContent='Live trace · '+s.traceReport.spp+' / 96 samples';
+    if(!s.traceReport.done)requestAnimationFrame(status);
+  }
+  status();
+}
+function board(){
+  for(const version of ['old','new'])get(version).src=src([version,value('theme'),value('renderer'),value('time')].join('-'));
+}
+stage.onclick=e=>{const r=stage.getBoundingClientRect();keys[Math.floor(4*(e.clientX-r.left)/r.width)]?.click()};
+keys.forEach((btn,i)=>btn.onclick=()=>{lit=lit===i?-1:i;show()});
+get('rest').onclick=()=>{lit=-1;show()};
+get('all').onclick=()=>{lit=4;show()};
+get('reset').onclick=()=>{density.value='100';show()};
+density.oninput=show;
+document.querySelectorAll('input[type=radio]').forEach(el=>el.onchange=()=>{
+  if(['theme','version'].includes(el.name))show();
+  if(el.name!=='version')board();
+});
+show();board();
+</script></body></html>

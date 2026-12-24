@@ -1,0 +1,364 @@
+{
+  "chrome": "158.0.8127.109",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": {
+    "width": 3440,
+    "height": 1440
+  },
+  "view": [
+    1720,
+    720
+  ],
+  "dpr": 2,
+  "sr": 48000,
+  "optics": "b9c38668fafd9197864deefc48227b7ffbb56805e1e149045fe696594222da72",
+  "runs": [
+    {
+      "page": "42b667f2cfa0be6692b164bdc88b771bc2a6f7984342c1a49c51f4007f303455",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.6,
+        16.1,
+        16.4
+      ],
+      "gaps": [
+        16,
+        32.1,
+        158
+      ],
+      "delay": [
+        15.37,
+        64.01,
+        116.14
+      ],
+      "clickToQueue": 35.3,
+      "first": [
+        30.62,
+        null,
+        36.02
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 0,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          47,
+          32,
+          158
+        ],
+        "changes": [
+          43,
+          46.8,
+          76.8
+        ],
+        "between": [
+          306,
+          31.9,
+          78.5
+        ]
+      }
+    },
+    {
+      "page": "42b667f2cfa0be6692b164bdc88b771bc2a6f7984342c1a49c51f4007f303455",
+      "theme": "dark",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.5,
+        16.1,
+        16.2
+      ],
+      "gaps": [
+        15.6,
+        16.2,
+        94.8
+      ],
+      "delay": [
+        16.64,
+        51.14,
+        130.36
+      ],
+      "clickToQueue": 33.3,
+      "first": [
+        18.3,
+        null,
+        32.45
+      ],
+      "attacks": 309,
+      "lit": 308,
+      "underrun": 10,
+      "missed": [
+        [
+          95189,
+          0,
+          41
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          59,
+          31.5,
+          63.4
+        ],
+        "changes": [
+          56,
+          47,
+          94.8
+        ],
+        "between": [
+          389,
+          16.1,
+          46.3
+        ]
+      }
+    },
+    {
+      "page": "42b667f2cfa0be6692b164bdc88b771bc2a6f7984342c1a49c51f4007f303455",
+      "theme": "light",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        16,
+        16.1,
+        16.2
+      ],
+      "gaps": [
+        15.6,
+        16.2,
+        93.1
+      ],
+      "delay": [
+        16.33,
+        44.34,
+        123.05
+      ],
+      "clickToQueue": 25.4,
+      "first": [
+        1.65,
+        null,
+        6.65
+      ],
+      "attacks": 309,
+      "lit": 307,
+      "underrun": 30,
+      "missed": [
+        [
+          95189,
+          0,
+          41
+        ],
+        [
+          287291,
+          1,
+          48
+        ]
+      ],
+      "phaseGaps": {
+        "opening": [
+          60,
+          16.1,
+          32.1
+        ],
+        "changes": [
+          52,
+          46.5,
+          93.1
+        ],
+        "between": [
+          386,
+          16.1,
+          32
+        ]
+      }
+    },
+    {
+      "page": "479331670f2a6509f15e5408cc223b950a79cebc1d2211e85f1290b057a7f65e",
+      "theme": "light",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.8,
+        16,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        16.1,
+        46
+      ],
+      "delay": [
+        16.36,
+        42.4,
+        96.73
+      ],
+      "clickToQueue": 31.5,
+      "first": [
+        13.7,
+        null,
+        24.13
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 30,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          62,
+          16.1,
+          31.1
+        ],
+        "changes": [
+          57,
+          45,
+          46
+        ],
+        "between": [
+          393,
+          16.1,
+          31.5
+        ]
+      }
+    },
+    {
+      "page": "479331670f2a6509f15e5408cc223b950a79cebc1d2211e85f1290b057a7f65e",
+      "theme": "dark",
+      "visual": "standard",
+      "audio": "standard",
+      "canvas": [
+        3462,
+        602
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.5,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        15.6,
+        16.1,
+        47.6
+      ],
+      "delay": [
+        15.72,
+        46,
+        86.73
+      ],
+      "clickToQueue": 32.8,
+      "first": [
+        20.84,
+        null,
+        30.6
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 30,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          60,
+          30.4,
+          47
+        ],
+        "changes": [
+          58,
+          45,
+          47.6
+        ],
+        "between": [
+          391,
+          16.1,
+          32.2
+        ]
+      }
+    },
+    {
+      "page": "479331670f2a6509f15e5408cc223b950a79cebc1d2211e85f1290b057a7f65e",
+      "theme": "dark",
+      "visual": "high",
+      "audio": "standard",
+      "canvas": [
+        5193,
+        903
+      ],
+      "seconds": 8.25,
+      "lead": 110,
+      "latencyMs": 10,
+      "idle": [
+        15.9,
+        16.1,
+        16.1
+      ],
+      "gaps": [
+        16,
+        32.1,
+        124.7
+      ],
+      "delay": [
+        15.94,
+        53.05,
+        120.2
+      ],
+      "clickToQueue": 32.9,
+      "first": [
+        35.85,
+        null,
+        41.55
+      ],
+      "attacks": 309,
+      "lit": 309,
+      "underrun": 10,
+      "missed": [],
+      "phaseGaps": {
+        "opening": [
+          50,
+          47,
+          124.7
+        ],
+        "changes": [
+          44,
+          46.8,
+          63.6
+        ],
+        "between": [
+          303,
+          32,
+          48.1
+        ]
+      }
+    }
+  ]
+}

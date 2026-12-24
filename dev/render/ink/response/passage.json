@@ -1,0 +1,24 @@
+{
+  "duration": 10,
+  "events": [
+    {"at":0.375,"end":1.52,"s":0,"f":3,"midi":43,"velocity":0.94},
+    {"at":1.875,"end":2.25,"s":0,"f":3,"midi":43,"velocity":0.19},
+    {"at":2.25,"end":2.625,"s":0,"f":3,"midi":43,"velocity":0.82},
+    {"at":2.625,"end":3.375,"s":0,"f":5,"midi":45,"velocity":0.62,"art":"hammer-on",
+      "slides":[{"at":3,"f":7,"glide":64},{"at":3.083,"f":8,"glide":64}]},
+    {"at":3.375,"end":3.62,"s":1,"f":3,"midi":48,"velocity":0.78,"mute":1},
+    {"at":3.75,"end":3.95,"s":1,"f":5,"midi":50,"velocity":0.87,"mute":0.9},
+    {"at":4.125,"end":6.375,"s":0,"f":3,"midi":43,"velocity":0.72},
+    {"at":4.5,"end":6.375,"s":1,"f":5,"midi":50,"velocity":0.58},
+    {"at":4.875,"end":6.375,"s":2,"f":5,"midi":55,"velocity":0.55},
+    {"at":5.25,"end":6.375,"s":3,"f":4,"midi":59,"velocity":0.52},
+    {"at":5.625,"end":6.375,"s":4,"f":3,"midi":62,"velocity":0.60},
+    {"at":6,"end":6.375,"s":5,"f":3,"midi":67,"velocity":0.74},
+    {"at":6.375,"end":8.125,"s":0,"f":3,"midi":43,"velocity":0.89},
+    {"at":6.398,"end":8.125,"s":1,"f":5,"midi":50,"velocity":0.76},
+    {"at":6.420,"end":8.125,"s":2,"f":5,"midi":55,"velocity":0.71},
+    {"at":6.441,"end":8.125,"s":3,"f":4,"midi":59,"velocity":0.68},
+    {"at":6.460,"end":8.125,"s":4,"f":3,"midi":62,"velocity":0.65},
+    {"at":6.478,"end":8.125,"s":5,"f":3,"midi":67,"velocity":0.72}
+  ]
+}

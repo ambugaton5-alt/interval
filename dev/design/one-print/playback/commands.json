@@ -1,0 +1,219 @@
+{
+  "app": {
+    "index.html": "3164c19f85d7a068e66300a90b92385e2b473741ac51173812d0f9ffbbbf0246",
+    "optics/folio.js": "b9c38668fafd9197864deefc48227b7ffbb56805e1e149045fe696594222da72",
+    "fb-calliper.js": "c8a8dd62d3a387ba5d5d9d99a70e467789c7a944c76da8ee2f0e4d46378b3c86",
+    "sw.js": "99fe687227806b490c25ffb2c8c3e892b5d5ece36c7d54952c8d78da1ee0ee08"
+  },
+  "viewport": [
+    1366,
+    768
+  ],
+  "audio": "standard",
+  "theme": "dark",
+  "offlineLeadFrames": 256,
+  "before": {
+    "page": "1c24fa2791b8",
+    "high": {
+      "renderer": "path-traced",
+      "marks": [
+        "C",
+        "F",
+        "G",
+        "C"
+      ],
+      "sr": 48000,
+      "live": 436,
+      "offline": 436,
+      "matchedCommandsSHA256": "6d5720d1a9935b72e8bdf64a9f6049c52cf6c4462c34f8997d2be3ba4f107dc2",
+      "wav": {
+        "size": 2400300,
+        "header": "RIFF",
+        "sr": 48000,
+        "amped": true,
+        "nonSilent": true
+      },
+      "plucks": 309,
+      "lights": 308,
+      "ink": 308,
+      "missing": [
+        [
+          5269,
+          1,
+          48
+        ]
+      ],
+      "firstC": {
+        "firstSample": 0,
+        "firstObservedMs": 228.45
+      },
+      "postPaintDelayMs": {
+        "median": 10.16,
+        "p95": 74.05,
+        "worst": 228.45
+      },
+      "otherPositionsInUnlitFrames": [
+        "2:10",
+        "3:5",
+        "1:10",
+        "2:5",
+        "0:12"
+      ],
+      "queuedLeadMs": {
+        "seek": 701,
+        "edit": 696,
+        "stop": 689,
+        "leave": 690
+      }
+    },
+    "standard": {
+      "renderer": "standard",
+      "marks": [
+        "C",
+        "F",
+        "G",
+        "C"
+      ],
+      "sr": 48000,
+      "live": 436,
+      "offline": 436,
+      "matchedCommandsSHA256": "6d5720d1a9935b72e8bdf64a9f6049c52cf6c4462c34f8997d2be3ba4f107dc2",
+      "wav": {
+        "size": 2400300,
+        "header": "RIFF",
+        "sr": 48000,
+        "amped": true,
+        "nonSilent": true
+      },
+      "plucks": 309,
+      "lights": 307,
+      "ink": 307,
+      "missing": [
+        [
+          5269,
+          1,
+          48
+        ],
+        [
+          5705,
+          2,
+          52
+        ]
+      ],
+      "firstC": {
+        "firstSample": 0,
+        "firstObservedMs": 16.34
+      },
+      "postPaintDelayMs": {
+        "median": 10.37,
+        "p95": 51.39,
+        "worst": 139.79
+      },
+      "otherPositionsInUnlitFrames": [
+        "2:10",
+        "3:5",
+        "1:10"
+      ],
+      "queuedLeadMs": {
+        "seek": 720,
+        "edit": 683,
+        "stop": 709,
+        "leave": 689
+      }
+    }
+  },
+  "after": {
+    "high": {
+      "renderer": "path-traced",
+      "marks": [
+        "C",
+        "F",
+        "G",
+        "C"
+      ],
+      "sr": 48000,
+      "live": 436,
+      "offline": 436,
+      "matchedCommandsSHA256": "6d5720d1a9935b72e8bdf64a9f6049c52cf6c4462c34f8997d2be3ba4f107dc2",
+      "wav": {
+        "size": 2400300,
+        "header": "RIFF",
+        "sr": 48000,
+        "amped": true,
+        "nonSilent": true
+      },
+      "plucks": 309,
+      "lights": 309,
+      "ink": 309,
+      "missing": [],
+      "firstC": {
+        "firstSample": 0,
+        "firstObservedMs": 229.64
+      },
+      "postPaintDelayMs": {
+        "median": 8.82,
+        "p95": 62.37,
+        "worst": 229.64
+      },
+      "otherPositionsInUnlitFrames": [],
+      "queuedLeadMs": {
+        "seek": 685,
+        "edit": 667,
+        "stop": 681,
+        "leave": 678
+      },
+      "lateCue": [],
+      "nextGenerationControl": [
+        "0:8",
+        "1:3"
+      ],
+      "groupedFallback": []
+    },
+    "standard": {
+      "renderer": "standard",
+      "marks": [
+        "C",
+        "F",
+        "G",
+        "C"
+      ],
+      "sr": 48000,
+      "live": 436,
+      "offline": 436,
+      "matchedCommandsSHA256": "6d5720d1a9935b72e8bdf64a9f6049c52cf6c4462c34f8997d2be3ba4f107dc2",
+      "wav": {
+        "size": 2400300,
+        "header": "RIFF",
+        "sr": 48000,
+        "amped": true,
+        "nonSilent": true
+      },
+      "plucks": 309,
+      "lights": 309,
+      "ink": 309,
+      "missing": [],
+      "firstC": {
+        "firstSample": 0,
+        "firstObservedMs": 10.8
+      },
+      "postPaintDelayMs": {
+        "median": 8.93,
+        "p95": 57.08,
+        "worst": 143.38
+      },
+      "otherPositionsInUnlitFrames": [],
+      "queuedLeadMs": {
+        "seek": 698,
+        "edit": 693,
+        "stop": 698,
+        "leave": 687
+      },
+      "lateCue": [],
+      "nextGenerationControl": [
+        "0:8",
+        "1:3"
+      ],
+      "groupedFallback": []
+    }
+  }
+}

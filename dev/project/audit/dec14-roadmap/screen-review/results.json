@@ -1,0 +1,2184 @@
+{
+  "page": "9fa3b53e9857792032225a34edab4aaff18d7c2f1eec25603ef44bb6ae0d7f79",
+  "screens": [
+    {
+      "id": "small",
+      "width": 320,
+      "height": 600,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "small-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "small-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-flip-guitar-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "small-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "small-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-positions"
+          ],
+          "board": [
+            15,
+            206,
+            290,
+            306
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "small-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            14,
+            187,
+            292,
+            247
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "small-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am"
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1,
+        "cssZoom": 1,
+        "w": 320,
+        "h": 600,
+        "dpr": 1,
+        "short": false
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 2
+      }
+    },
+    {
+      "id": "phone360",
+      "width": 360,
+      "height": 655,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "phone360-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "phone360-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-flip-guitar-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "phone360-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "phone360-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-positions"
+          ],
+          "board": [
+            15,
+            206,
+            330,
+            306
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "phone360-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            14,
+            187,
+            332,
+            301
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "phone360-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am"
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1,
+        "cssZoom": 1,
+        "w": 360,
+        "h": 655,
+        "dpr": 1,
+        "short": false
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 2
+      }
+    },
+    {
+      "id": "phone",
+      "width": 375,
+      "height": 667,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "phone-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "phone-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-flip-guitar-path",
+            "lib-studies"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "phone-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "phone-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-positions"
+          ],
+          "board": [
+            15,
+            206,
+            345,
+            318
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "phone-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            14,
+            187,
+            347,
+            301
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "phone-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am"
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1,
+        "cssZoom": 1,
+        "w": 375,
+        "h": 667,
+        "dpr": 1,
+        "short": false
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 2
+      }
+    },
+    {
+      "id": "large",
+      "width": 412,
+      "height": 749,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "large-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "large-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-flip-guitar-path",
+            "lib-studies"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "large-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "large-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-positions"
+          ],
+          "board": [
+            15,
+            206,
+            382,
+            342
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "large-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            14,
+            187,
+            384,
+            301
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "large-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad"
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1,
+        "cssZoom": 1,
+        "w": 412,
+        "h": 749,
+        "dpr": 1,
+        "short": false
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 2
+      }
+    },
+    {
+      "id": "side",
+      "width": 808,
+      "height": 325,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "side-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "side-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "side-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "side-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest"
+          ],
+          "board": [
+            73,
+            106,
+            718,
+            234
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "side-jam.jpg",
+          "keys": [
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            72,
+            107,
+            720,
+            169
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "side-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here"
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1,
+        "cssZoom": 1,
+        "w": 808,
+        "h": 325,
+        "dpr": 1,
+        "short": false
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 2
+      }
+    },
+    {
+      "id": "tablet",
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "tablet-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "tablet-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-flip-guitar-path",
+            "lib-studies",
+            "lib-go-guitar-neck-path",
+            "lib-N01",
+            "lib-N02",
+            "lib-N03",
+            "lib-N04",
+            "lib-flip-guitar-neck-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "tablet-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "tablet-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here"
+          ],
+          "board": [
+            16,
+            224,
+            735,
+            342
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "tablet-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            15,
+            269,
+            737,
+            301
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "tablet-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad"
+          ],
+          "board": [
+            64,
+            645,
+            639,
+            301
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1,
+        "cssZoom": 1,
+        "w": 768,
+        "h": 1024,
+        "dpr": 1,
+        "short": false
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 2
+      }
+    },
+    {
+      "id": "laptop",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "laptop-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "laptop-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-flip-guitar-path",
+            "lib-studies",
+            "lib-go-guitar-neck-path",
+            "lib-go-guitar-heavy-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "laptop-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "laptop-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-nb-key:fb-calliper",
+            "at-nb-key:fb-compare",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here"
+          ],
+          "board": [
+            113,
+            183,
+            1224,
+            342
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "laptop-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            112,
+            216,
+            886,
+            301
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "laptop-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad"
+          ],
+          "board": [
+            357,
+            573,
+            735,
+            301
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1,
+        "cssZoom": 1,
+        "w": 1366,
+        "h": 768,
+        "dpr": 1,
+        "short": true
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 2
+      }
+    },
+    {
+      "id": "desk",
+      "width": 1720,
+      "height": 720,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "desk-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "desk-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-B02R",
+            "lib-flip-guitar-path",
+            "lib-studies"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "desk-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "desk-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-nb-key:fb-calliper",
+            "at-nb-key:fb-compare",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here"
+          ],
+          "board": [
+            151,
+            183,
+            1502,
+            342
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "desk-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            150,
+            216,
+            1164,
+            301
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "desk-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad"
+          ],
+          "board": [
+            534,
+            573,
+            735,
+            301
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1,
+        "cssZoom": 1,
+        "w": 1720,
+        "h": 720,
+        "dpr": 1,
+        "short": true
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 2
+      }
+    },
+    {
+      "id": "hd",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "hd-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "hd-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-B02R",
+            "lib-flip-guitar-path",
+            "lib-studies",
+            "lib-go-guitar-neck-path",
+            "lib-N01",
+            "lib-N02",
+            "lib-N03",
+            "lib-N04",
+            "lib-N05",
+            "lib-flip-guitar-neck-path",
+            "lib-go-guitar-heavy-path",
+            "lib-HV01",
+            "lib-HV02",
+            "lib-HV03",
+            "lib-HV04",
+            "lib-HV05",
+            "lib-flip-guitar-heavy-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "hd-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "hd-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-nb-key:fb-calliper",
+            "at-nb-key:fb-compare",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here",
+            "at-hear-chord",
+            "at-open-sheet",
+            "at-ho-see",
+            "at-ho-read",
+            "at-ho-practice",
+            "at-ho-jam"
+          ],
+          "board": [
+            251,
+            183,
+            1502,
+            378
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "hd-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            250,
+            398,
+            1504,
+            337
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "hd-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad",
+            "fig-fb-b03-ballad",
+            "fig-cb-b03-ballad"
+          ],
+          "board": [
+            634,
+            573,
+            735,
+            337
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1,
+        "cssZoom": 1,
+        "w": 1920,
+        "h": 1080,
+        "dpr": 1,
+        "short": false
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 2
+      }
+    },
+    {
+      "id": "qhd",
+      "width": 2560,
+      "height": 1440,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "qhd-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "qhd-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-B02R",
+            "lib-flip-guitar-path",
+            "lib-studies",
+            "lib-go-guitar-neck-path",
+            "lib-N01",
+            "lib-N02",
+            "lib-N03",
+            "lib-N04",
+            "lib-N05",
+            "lib-flip-guitar-neck-path",
+            "lib-go-guitar-heavy-path",
+            "lib-HV01",
+            "lib-HV02",
+            "lib-HV03",
+            "lib-HV04",
+            "lib-HV05",
+            "lib-flip-guitar-heavy-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "qhd-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "qhd-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-nb-key:fb-calliper",
+            "at-nb-key:fb-compare",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here",
+            "at-hear-chord",
+            "at-open-sheet"
+          ],
+          "board": [
+            144,
+            182,
+            1503,
+            378
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "qhd-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            143,
+            397,
+            1504,
+            337
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "qhd-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad",
+            "fig-fb-b03-ballad",
+            "fig-cb-b03-ballad"
+          ],
+          "board": [
+            528,
+            571,
+            735,
+            337
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1.5,
+        "cssZoom": 1.5,
+        "w": 1706.6666666666667,
+        "h": 960,
+        "dpr": 1.5,
+        "short": false
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 1.5
+      }
+    },
+    {
+      "id": "wide",
+      "width": 3440,
+      "height": 1440,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "wide-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "wide-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-B02R",
+            "lib-flip-guitar-path",
+            "lib-studies"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "wide-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "wide-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-nb-key:fb-calliper",
+            "at-nb-key:fb-compare",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here"
+          ],
+          "board": [
+            151,
+            183,
+            1502,
+            342
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "wide-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            150,
+            216,
+            1164,
+            301
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "wide-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad"
+          ],
+          "board": [
+            534,
+            573,
+            735,
+            301
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 2,
+        "cssZoom": 2,
+        "w": 1720,
+        "h": 720,
+        "dpr": 2,
+        "short": true
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 1.5
+      }
+    },
+    {
+      "id": "wide125",
+      "width": 2752,
+      "height": 1152,
+      "dpr": 1.25,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "wide125-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "wide125-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-B02R",
+            "lib-flip-guitar-path",
+            "lib-studies",
+            "lib-go-guitar-neck-path",
+            "lib-go-guitar-heavy-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "wide125-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "wide125-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-nb-key:fb-calliper",
+            "at-nb-key:fb-compare",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here"
+          ],
+          "board": [
+            208,
+            182,
+            1503,
+            342
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "wide125-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            207,
+            215,
+            1164,
+            301
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "wide125-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad"
+          ],
+          "board": [
+            592,
+            571,
+            735,
+            301
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1.5,
+        "cssZoom": 1.5,
+        "w": 1834.6666666666667,
+        "h": 768,
+        "dpr": 1.875,
+        "short": true
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 1.5
+      }
+    },
+    {
+      "id": "wideShort",
+      "width": 3440,
+      "height": 1262,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "wideShort-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "wideShort-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-B02R",
+            "lib-flip-guitar-path",
+            "lib-studies"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "wideShort-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "wideShort-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-nb-key:fb-calliper",
+            "at-nb-key:fb-compare",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here"
+          ],
+          "board": [
+            273,
+            182,
+            1503,
+            342
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "wideShort-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            273,
+            215,
+            1164,
+            301
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "wideShort-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad"
+          ],
+          "board": [
+            657,
+            571,
+            735,
+            301
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1.75,
+        "cssZoom": 1.75,
+        "w": 1965.7142857142858,
+        "h": 721.1428571428571,
+        "dpr": 1.75,
+        "short": true
+      },
+      "ratios": {
+        "standard": 1,
+        "high": 1.5
+      }
+    },
+    {
+      "id": "uhd150",
+      "width": 2560,
+      "height": 1440,
+      "dpr": 1.5,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "uhd150-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "uhd150-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-B02R",
+            "lib-flip-guitar-path",
+            "lib-studies",
+            "lib-go-guitar-neck-path",
+            "lib-N01",
+            "lib-N02",
+            "lib-N03",
+            "lib-N04",
+            "lib-N05",
+            "lib-flip-guitar-neck-path",
+            "lib-go-guitar-heavy-path",
+            "lib-HV01",
+            "lib-HV02",
+            "lib-HV03",
+            "lib-HV04",
+            "lib-HV05",
+            "lib-flip-guitar-heavy-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "uhd150-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "uhd150-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-nb-key:fb-calliper",
+            "at-nb-key:fb-compare",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here",
+            "at-hear-chord",
+            "at-open-sheet"
+          ],
+          "board": [
+            144,
+            182,
+            1503,
+            378
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "uhd150-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            143,
+            397,
+            1504,
+            337
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "uhd150-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad",
+            "fig-fb-b03-ballad",
+            "fig-cb-b03-ballad"
+          ],
+          "board": [
+            528,
+            571,
+            735,
+            337
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 1.5,
+        "cssZoom": 1.5,
+        "w": 1706.6666666666667,
+        "h": 960,
+        "dpr": 2.25,
+        "short": false
+      },
+      "ratios": {
+        "standard": 0.889,
+        "high": 1.333
+      }
+    },
+    {
+      "id": "uhd",
+      "width": 3840,
+      "height": 2160,
+      "dpr": 1,
+      "views": [
+        {
+          "route": "stand",
+          "shot": "uhd-stand.jpg",
+          "keys": [
+            "stand-clip-tuner",
+            "stand-clip-key",
+            "stand-clip-tempo",
+            "stand-today",
+            "stand-today-row-0",
+            "stand-chg-0",
+            "stand-today-row-1",
+            "stand-chg-1",
+            "stand-today-row-2",
+            "stand-chg-2",
+            "stand-card-hear",
+            "stand-next",
+            "stand-card-hide"
+          ]
+        },
+        {
+          "route": "library",
+          "shot": "uhd-library.jpg",
+          "keys": [
+            "lib-q",
+            "lib-go-guitar-path",
+            "lib-B00",
+            "lib-B01",
+            "lib-B01T",
+            "lib-B02",
+            "lib-B02R",
+            "lib-flip-guitar-path",
+            "lib-studies",
+            "lib-go-guitar-neck-path",
+            "lib-N01",
+            "lib-N02",
+            "lib-N03",
+            "lib-N04",
+            "lib-N05",
+            "lib-flip-guitar-neck-path",
+            "lib-go-guitar-heavy-path",
+            "lib-HV01",
+            "lib-HV02",
+            "lib-HV03",
+            "lib-HV04",
+            "lib-HV05",
+            "lib-flip-guitar-heavy-path"
+          ]
+        },
+        {
+          "route": "practice",
+          "shot": "uhd-practice.jpg",
+          "keys": [
+            "pr-find",
+            "pr-category:geo",
+            "pr-category:scales",
+            "pr-category:chords",
+            "pr-category:rhythm",
+            "pr-category:ears",
+            "pr-category:improv",
+            "pr-find-note",
+            "pr-build"
+          ]
+        },
+        {
+          "route": "fretboard",
+          "shot": "uhd-fretboard.jpg",
+          "keys": [
+            "at-box-all",
+            "at-tab-0",
+            "at-tab-1",
+            "at-tab-2",
+            "at-tab-3",
+            "at-tab-4",
+            "at-box-nearest",
+            "at-hear",
+            "at-nb-view:scale",
+            "at-nb-view:string",
+            "at-nb-show",
+            "at-nb-labels",
+            "at-nb-boxes",
+            "at-nb-listen",
+            "at-nb-more",
+            "at-nb-key:fb-calliper",
+            "at-nb-key:fb-compare",
+            "at-positions",
+            "at-th-q",
+            "stand-pin-here",
+            "at-hear-chord",
+            "at-open-sheet"
+          ],
+          "board": [
+            144,
+            183,
+            1502,
+            378
+          ]
+        },
+        {
+          "route": "jam",
+          "shot": "uhd-jam.jpg",
+          "keys": [
+            "ivs-song",
+            "jam-mode:play",
+            "jam-mode:write",
+            "jam-shapes",
+            "stand-pin-here",
+            "jam-bar-0",
+            "jam-bar-1",
+            "jam-bar-2",
+            "jam-bar-3",
+            "jg-nb-show",
+            "jg-nb-labels",
+            "jg-nb-more",
+            "jg-prev",
+            "jg-next",
+            "jam-play",
+            "jam-tempo-top-prev",
+            "jam-tempo-top-next",
+            "jam-meter-pill",
+            "jam-repeat",
+            "dock-listen"
+          ],
+          "board": [
+            143,
+            398,
+            1504,
+            337
+          ]
+        },
+        {
+          "route": "library/B03",
+          "shot": "uhd-library-B03.jpg",
+          "keys": [
+            "lib-back",
+            "stand-pin-here",
+            "listen-em",
+            "listen-am",
+            "fig-sel-b03-ballad",
+            "fig-play-b03-ballad",
+            "fig-fb-b03-ballad",
+            "fig-cb-b03-ballad"
+          ],
+          "board": [
+            528,
+            572,
+            735,
+            337
+          ]
+        }
+      ],
+      "layout": {
+        "zoom": 2.25,
+        "cssZoom": 2.25,
+        "w": 1706.6666666666667,
+        "h": 960,
+        "dpr": 2.25,
+        "short": false
+      },
+      "ratios": {
+        "standard": 0.889,
+        "high": 1.333
+      }
+    }
+  ],
+  "chrome": "158.0.8127.109"
+}

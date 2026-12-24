@@ -1,0 +1,242 @@
+{
+  "app": {
+    "index.html": "d362cb7a0d1e6483fc909543519e22968af164157a6f5b7d1a3d929129797540",
+    "optics/folio.js": "da84bed7b40d4295a3d8c0698d03accedbefac6a1b1ae4b1c2e83597f519b0bd"
+  },
+  "route": "index.html#/fretboard/shapes?box=all&seams=map",
+  "viewport": {
+    "width": 3440,
+    "height": 1440
+  },
+  "theme": "dark",
+  "chrome": "158.0.8127.109",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": [
+    4359,
+    1026
+  ],
+  "preparedFrames": 1,
+  "firstMs": 20.9,
+  "fullMs": 319.2,
+  "p95": 16.1,
+  "max": 156.9,
+  "over33": 1,
+  "ticks": [
+    {
+      "at": 0,
+      "gap": 0,
+      "weight": 0,
+      "spp": 0,
+      "gain": 1.02,
+      "height": 0
+    },
+    {
+      "at": 20.9,
+      "gap": 15.5,
+      "weight": 0.08333333333333333,
+      "spp": 4,
+      "gain": 0.99,
+      "height": 0
+    },
+    {
+      "at": 23.7,
+      "gap": 15.6,
+      "weight": 0.16666666666666666,
+      "spp": 4,
+      "gain": 0.96,
+      "height": 0
+    },
+    {
+      "at": 38.6,
+      "gap": 15,
+      "weight": 0.25,
+      "spp": 4,
+      "gain": 0.93,
+      "height": 0
+    },
+    {
+      "at": 54.5,
+      "gap": 16,
+      "weight": 0.3333333333333333,
+      "spp": 4,
+      "gain": 0.9,
+      "height": 0
+    },
+    {
+      "at": 70.5,
+      "gap": 16,
+      "weight": 0.4166666666666667,
+      "spp": 4,
+      "gain": 0.88,
+      "height": 0
+    },
+    {
+      "at": 87,
+      "gap": 16.1,
+      "weight": 0.5,
+      "spp": 4,
+      "gain": 0.85,
+      "height": 0
+    },
+    {
+      "at": 243.9,
+      "gap": 156.9,
+      "weight": 0.5833333333333334,
+      "spp": 4,
+      "gain": 0.69,
+      "height": 0
+    },
+    {
+      "at": 258.7,
+      "gap": 15,
+      "weight": 0.6666666666666666,
+      "spp": 4,
+      "gain": 0.68,
+      "height": 0
+    },
+    {
+      "at": 273.3,
+      "gap": 15,
+      "weight": 0.75,
+      "spp": 4,
+      "gain": 0.67,
+      "height": 0
+    },
+    {
+      "at": 289.2,
+      "gap": 15.9,
+      "weight": 0.8333333333333334,
+      "spp": 4,
+      "gain": 0.66,
+      "height": 0
+    },
+    {
+      "at": 304.3,
+      "gap": 15.1,
+      "weight": 0.9166666666666666,
+      "spp": 4,
+      "gain": 0.65,
+      "height": 0
+    },
+    {
+      "at": 319.2,
+      "gap": 14.9,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.64,
+      "height": 0
+    },
+    {
+      "at": 334.5,
+      "gap": 15.1,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.63,
+      "height": 0
+    },
+    {
+      "at": 350.2,
+      "gap": 16,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.61,
+      "height": 0
+    },
+    {
+      "at": 365.2,
+      "gap": 15,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.61,
+      "height": 0
+    },
+    {
+      "at": 381.4,
+      "gap": 16.1,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.59,
+      "height": 0
+    },
+    {
+      "at": 397.2,
+      "gap": 15.9,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.58,
+      "height": 0
+    },
+    {
+      "at": 413.6,
+      "gap": 16.1,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.57,
+      "height": 0
+    },
+    {
+      "at": 429.3,
+      "gap": 15.9,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.56,
+      "height": 0
+    },
+    {
+      "at": 445.2,
+      "gap": 16,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.56,
+      "height": 0
+    },
+    {
+      "at": 461.3,
+      "gap": 16.1,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.55,
+      "height": 0
+    },
+    {
+      "at": 477.4,
+      "gap": 16,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.54,
+      "height": 0
+    },
+    {
+      "at": 493.1,
+      "gap": 15.8,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.53,
+      "height": 0
+    },
+    {
+      "at": 508.9,
+      "gap": 15.1,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.52,
+      "height": 0
+    },
+    {
+      "at": 524.2,
+      "gap": 16,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.51,
+      "height": 0
+    },
+    {
+      "at": 540.3,
+      "gap": 16.1,
+      "weight": 1,
+      "spp": 4,
+      "gain": 0.5,
+      "height": 0
+    }
+  ]
+}

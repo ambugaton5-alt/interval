@@ -1,0 +1,101 @@
+{
+  "version": "afterlight-4f1caaf7272c54a5-q91",
+  "sha256": "7870b399165b67f2aaf46c9ba80a0a12e7374451d6dda7a874c05b9b9471d48a",
+  "width": 512,
+  "height": 1024,
+  "encoding": "log2(1+64*x)/log2(321)",
+  "hashes": {
+    "geometry": "73d293e00b3047cb8017ed2083823eac454bc8cb0ae85bfc25b7bf6ac4005b89",
+    "material": "aff02da35106528f8a32f1f367d2472723152be8060e73ac99bf12d522ebbbb1",
+    "room": "396e70a9d8c535ac5e7e90bdf0c94ca77c9c7665086b44b0fbecf56ea46b8e8a",
+    "encoding": "ba5c3f49c614114ba1ab55b26b6457f50d1e12c1f0c7a4f4a66ce5e944c77bcb"
+  },
+  "tile": 128,
+  "samples": 512,
+  "exposure": [
+    0.06,
+    -0.09
+  ],
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "compressed": 57354,
+  "quality": 91,
+  "decoded": 2097152,
+  "uploaded": 2796204,
+  "levels": [
+    [
+      512,
+      1024
+    ],
+    [
+      256,
+      512
+    ],
+    [
+      128,
+      256
+    ],
+    [
+      64,
+      128
+    ],
+    [
+      32,
+      64
+    ],
+    [
+      16,
+      32
+    ],
+    [
+      8,
+      16
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "decodeMs": 11.099999994039536,
+  "uploadMs": 20,
+  "metrics": {
+    "displayMAE": 1.412188071467708,
+    "darkMAE": 1.1513149571657812,
+    "p99": 9,
+    "peak": 2.4755756855010986,
+    "readPeak": 2.645718812942505,
+    "clipped": 0,
+    "maxMipError": 0.4999900445952079
+  },
+  "source": {
+    "file": "radiance.f32.gz",
+    "sha256": "1d296d760cf94536c352c8687e6383e58843db5d63abec89af055c7111c8c533",
+    "format": "RGBA32F LE top down, RGB only"
+  },
+  "control": {
+    "version": "afterlight-4f1caaf7272c54a5",
+    "sha256": "ae471eddfbca71158db8be95d97371af889fcf80f8277098d2f490c0b88aa1cc",
+    "compressed": 76562,
+    "quality": 94,
+    "metrics": {
+      "displayMAE": 1.1981789392630908,
+      "darkMAE": 1.0159458148833715,
+      "p99": 8,
+      "peak": 2.4755756855010986,
+      "readPeak": 2.586160898208618,
+      "clipped": 0,
+      "maxMipError": 0.499995627776201
+    }
+  }
+}

@@ -1,0 +1,3457 @@
+{
+  "route": "#/fretboard/shapes?box=all",
+  "repeats": 1,
+  "assets": {
+    "index.html": "f40dacb74f99acf5480465c88cb22d1b1ab18aff4cfd987bed00d9ffabc69031",
+    "folio.css": "9adead8aaca0ea6f3dd7404fc636f49b076b2eaa7b352c5c3594d13ef1e1496a",
+    "haptics.js": "ccb48b282bea358a2f61908e9de70af4ab8f95a1c49ffe85190bd9c8547b7ead",
+    "feel.js": "636135b45e9c67ea2632919471b1049d2a714fcc51e5d4e32a9e0a30027717b2",
+    "fonts/folio-instrument-normal-2ee17598a9.woff2": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971",
+    "gesture.js": "9c0d4c25431b9e983e03cda7003938e21f05480cfe717b8d0b4eab4e99151511",
+    "chords.js": "b1a02746839712f18e4d91bdaec7a2e03f977fa1a16f5be9230a9da165a3168d",
+    "folio-lit.js": "6c468582a5748eade30d474b89f689da09cb158114bd2d3a05e66a0721654931",
+    "folio-studio.js": "9902bd66eb2408239c0a50617f318288fb80fc5909f196b7b2262406f5e877f8",
+    "paper/folio/card-grain.webp": "c2935383d02e1688fc5538053fad920bdea16b0ac0cd50bdb80b692311074d9b",
+    "paper/folio/sheet-day.webp": "87ffd1f50b63bba160307d40f2ed1c108bda7b4e46e91f8708a8c044062db7d6",
+    "paper/key-day.png": "5d927c7c3b0dfe54fc01c03a871bab964f660502a93690a9ffcc4d8157bed559",
+    "paper/folio/bristol-day.webp": "3d2df03302f0d7a42e7ebc85a3e00dcf28ddbdd1b6f3edc7230801ffa939129e",
+    "paper/window-day.png": "4c75187bc2992db6b9c5ba0f3de3c40993d5a5e6aebe4fbba05f100869cde4d9",
+    "paper/well-day.png": "acd20e61e35a960dc25669cbb9c8c6aa70cef96c75822ef53ac2b6a0b2503406",
+    "fonts/folio-newsreader-normal-6e4f2958c3.woff2": "6e4f2958c3a7c4a80acde4e5a679abe7e01bc1e30b92be3c7a8b696ef401d101",
+    "lenses.js": "b0f9e3089f6fd658eeb8ae763be91f5f98d79009e69b48d89f8a7538bbda23f0",
+    "fb.js": "ebd49527d0c8d48b166a97872a48b70c6de7a7103070e6bec611929c5e82e8bb",
+    "paper/folio/linear-6c3f74ff86ca.webp": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+    "fonts/interval-sans-normal-4d357f0851.woff": "4d357f0851586ab7c3128af8d2229916bac8f48238fbb578a68fdf0980cb47f4",
+    "paper/folio/sheet-night.webp": "fc79090f683d962b2eaa4f8cb81cd09f6e062e413724e7ad2a890062ab1d636c",
+    "paper/bp-key-night.png": "740ff370d65f50ea38fbb00fab37c6c76ac4f731ce327c5acfe0583d01c86211",
+    "paper/folio/card-night.webp": "c4ba5cc69699f11946d186682a5290211cdb7ac4e161e3ae429b98cd22844303",
+    "paper/bp-window-night.png": "53cc7c97339f5369783b29debc8f96a50c8ad274d1e9fa159026d36407088550",
+    "paper/bp-well-night.png": "804aff7ddbfea3b37b276620dee66268223085333141c24287c2c8bf3090f5bf",
+    "paper/folio/linear-7616d5d562b3.webp": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1"
+  },
+  "layouts": {
+    "878deea266280b4b": [
+      [
+        "0:0",
+        "E",
+        184.29999923706055,
+        408,
+        15
+      ],
+      [
+        "0:1",
+        "F",
+        231.5,
+        408,
+        15
+      ],
+      [
+        "0:3",
+        "G",
+        352,
+        408,
+        15
+      ],
+      [
+        "0:5",
+        "A",
+        465.79998779296875,
+        408,
+        15
+      ],
+      [
+        "0:7",
+        "B",
+        573.2000122070312,
+        408,
+        15
+      ],
+      [
+        "0:8",
+        "C",
+        624.6000061035156,
+        408,
+        15
+      ],
+      [
+        "0:10",
+        "D",
+        723.0999755859375,
+        408,
+        15
+      ],
+      [
+        "0:12",
+        "E",
+        816,
+        408,
+        15
+      ],
+      [
+        "0:13",
+        "F",
+        860.5,
+        408,
+        15
+      ],
+      [
+        "0:15",
+        "G",
+        945.7000122070312,
+        408,
+        15
+      ],
+      [
+        "0:17",
+        "A",
+        1026.2000122070312,
+        408,
+        15
+      ],
+      [
+        "0:19",
+        "B",
+        1102.0999755859375,
+        408,
+        14.9
+      ],
+      [
+        "0:20",
+        "C",
+        1138.5,
+        408,
+        14.5
+      ],
+      [
+        "0:22",
+        "D",
+        1208.0999755859375,
+        408,
+        13.7
+      ],
+      [
+        "1:0",
+        "A",
+        184.29999923706055,
+        364,
+        15
+      ],
+      [
+        "1:2",
+        "B",
+        292.6000061035156,
+        364,
+        15
+      ],
+      [
+        "1:3",
+        "C",
+        352,
+        364,
+        15
+      ],
+      [
+        "1:5",
+        "D",
+        465.79998779296875,
+        364,
+        15
+      ],
+      [
+        "1:7",
+        "E",
+        573.2000122070312,
+        364,
+        15
+      ],
+      [
+        "1:8",
+        "F",
+        624.6000061035156,
+        364,
+        15
+      ],
+      [
+        "1:10",
+        "G",
+        723.0999755859375,
+        364,
+        15
+      ],
+      [
+        "1:12",
+        "A",
+        816,
+        364,
+        15
+      ],
+      [
+        "1:14",
+        "B",
+        903.7000122070312,
+        364,
+        15
+      ],
+      [
+        "1:15",
+        "C",
+        945.7000122070312,
+        364,
+        15
+      ],
+      [
+        "1:17",
+        "D",
+        1026.2000122070312,
+        364,
+        15
+      ],
+      [
+        "1:19",
+        "E",
+        1102.0999755859375,
+        364,
+        14.9
+      ],
+      [
+        "1:20",
+        "F",
+        1138.5,
+        364,
+        14.5
+      ],
+      [
+        "1:22",
+        "G",
+        1208.0999755859375,
+        364,
+        13.7
+      ],
+      [
+        "2:0",
+        "D",
+        184.29999923706055,
+        320,
+        15
+      ],
+      [
+        "2:2",
+        "E",
+        292.6000061035156,
+        320,
+        15
+      ],
+      [
+        "2:3",
+        "F",
+        352,
+        320,
+        15
+      ],
+      [
+        "2:5",
+        "G",
+        465.79998779296875,
+        320,
+        15
+      ],
+      [
+        "2:7",
+        "A",
+        573.2000122070312,
+        320,
+        15
+      ],
+      [
+        "2:9",
+        "B",
+        674.5,
+        320,
+        15
+      ],
+      [
+        "2:10",
+        "C",
+        723.0999755859375,
+        320,
+        15
+      ],
+      [
+        "2:12",
+        "D",
+        816,
+        320,
+        15
+      ],
+      [
+        "2:14",
+        "E",
+        903.7000122070312,
+        320,
+        15
+      ],
+      [
+        "2:15",
+        "F",
+        945.7000122070312,
+        320,
+        15
+      ],
+      [
+        "2:17",
+        "G",
+        1026.2000122070312,
+        320,
+        15
+      ],
+      [
+        "2:19",
+        "A",
+        1102.0999755859375,
+        320,
+        14.9
+      ],
+      [
+        "2:21",
+        "B",
+        1173.7999877929688,
+        320,
+        14.1
+      ],
+      [
+        "2:22",
+        "C",
+        1208.0999755859375,
+        320,
+        13.7
+      ],
+      [
+        "3:0",
+        "G",
+        184.29999923706055,
+        276,
+        15
+      ],
+      [
+        "3:2",
+        "A",
+        292.6000061035156,
+        276,
+        15
+      ],
+      [
+        "3:4",
+        "B",
+        409.6999969482422,
+        276,
+        15
+      ],
+      [
+        "3:5",
+        "C",
+        465.79998779296875,
+        276,
+        15
+      ],
+      [
+        "3:7",
+        "D",
+        573.2000122070312,
+        276,
+        15
+      ],
+      [
+        "3:9",
+        "E",
+        674.5,
+        276,
+        15
+      ],
+      [
+        "3:10",
+        "F",
+        723.0999755859375,
+        276,
+        15
+      ],
+      [
+        "3:12",
+        "G",
+        816,
+        276,
+        15
+      ],
+      [
+        "3:14",
+        "A",
+        903.7000122070312,
+        276,
+        15
+      ],
+      [
+        "3:16",
+        "B",
+        986.5,
+        276,
+        15
+      ],
+      [
+        "3:17",
+        "C",
+        1026.2000122070312,
+        276,
+        15
+      ],
+      [
+        "3:19",
+        "D",
+        1102.0999755859375,
+        276,
+        14.9
+      ],
+      [
+        "3:21",
+        "E",
+        1173.7999877929688,
+        276,
+        14.1
+      ],
+      [
+        "3:22",
+        "F",
+        1208.0999755859375,
+        276,
+        13.7
+      ],
+      [
+        "4:0",
+        "B",
+        184.29999923706055,
+        232,
+        15
+      ],
+      [
+        "4:1",
+        "C",
+        231.5,
+        232,
+        15
+      ],
+      [
+        "4:3",
+        "D",
+        352,
+        232,
+        15
+      ],
+      [
+        "4:5",
+        "E",
+        465.79998779296875,
+        232,
+        15
+      ],
+      [
+        "4:6",
+        "F",
+        520.2999877929688,
+        232,
+        15
+      ],
+      [
+        "4:8",
+        "G",
+        624.6000061035156,
+        232,
+        15
+      ],
+      [
+        "4:10",
+        "A",
+        723.0999755859375,
+        232,
+        15
+      ],
+      [
+        "4:12",
+        "B",
+        816,
+        232,
+        15
+      ],
+      [
+        "4:13",
+        "C",
+        860.5,
+        232,
+        15
+      ],
+      [
+        "4:15",
+        "D",
+        945.7000122070312,
+        232,
+        15
+      ],
+      [
+        "4:17",
+        "E",
+        1026.2000122070312,
+        232,
+        15
+      ],
+      [
+        "4:18",
+        "F",
+        1064.7000122070312,
+        232,
+        15
+      ],
+      [
+        "4:20",
+        "G",
+        1138.5,
+        232,
+        14.5
+      ],
+      [
+        "4:22",
+        "A",
+        1208.0999755859375,
+        232,
+        13.7
+      ],
+      [
+        "5:0",
+        "E",
+        184.29999923706055,
+        188,
+        15
+      ],
+      [
+        "5:1",
+        "F",
+        231.5,
+        188,
+        15
+      ],
+      [
+        "5:3",
+        "G",
+        352,
+        188,
+        15
+      ],
+      [
+        "5:5",
+        "A",
+        465.79998779296875,
+        188,
+        15
+      ],
+      [
+        "5:7",
+        "B",
+        573.2000122070312,
+        188,
+        15
+      ],
+      [
+        "5:8",
+        "C",
+        624.6000061035156,
+        188,
+        15
+      ],
+      [
+        "5:10",
+        "D",
+        723.0999755859375,
+        188,
+        15
+      ],
+      [
+        "5:12",
+        "E",
+        816,
+        188,
+        15
+      ],
+      [
+        "5:13",
+        "F",
+        860.5,
+        188,
+        15
+      ],
+      [
+        "5:15",
+        "G",
+        945.7000122070312,
+        188,
+        15
+      ],
+      [
+        "5:17",
+        "A",
+        1026.2000122070312,
+        188,
+        15
+      ],
+      [
+        "5:19",
+        "B",
+        1102.0999755859375,
+        188,
+        14.9
+      ],
+      [
+        "5:20",
+        "C",
+        1138.5,
+        188,
+        14.5
+      ],
+      [
+        "5:22",
+        "D",
+        1208.0999755859375,
+        188,
+        13.7
+      ]
+    ],
+    "5a0c8dd1db402106": [
+      [
+        "0:0",
+        "E",
+        227.79999923706055,
+        408,
+        15
+      ],
+      [
+        "0:1",
+        "F",
+        291.4000015258789,
+        408,
+        15
+      ],
+      [
+        "0:3",
+        "G",
+        453.3999938964844,
+        408,
+        15
+      ],
+      [
+        "0:5",
+        "A",
+        606.3999938964844,
+        408,
+        15
+      ],
+      [
+        "0:7",
+        "B",
+        750.7000122070312,
+        408,
+        15
+      ],
+      [
+        "0:8",
+        "C",
+        819.7999877929688,
+        408,
+        15
+      ],
+      [
+        "0:10",
+        "D",
+        952.2000122070312,
+        408,
+        15
+      ],
+      [
+        "0:12",
+        "E",
+        1077.2000122070312,
+        408,
+        15
+      ],
+      [
+        "0:13",
+        "F",
+        1137,
+        408,
+        15
+      ],
+      [
+        "0:15",
+        "G",
+        1251.5999755859375,
+        408,
+        15
+      ],
+      [
+        "0:17",
+        "A",
+        1359.699951171875,
+        408,
+        15
+      ],
+      [
+        "0:19",
+        "B",
+        1461.800048828125,
+        408,
+        15
+      ],
+      [
+        "0:20",
+        "C",
+        1510.699951171875,
+        408,
+        15
+      ],
+      [
+        "0:22",
+        "D",
+        1604.300048828125,
+        408,
+        15
+      ],
+      [
+        "1:0",
+        "A",
+        227.79999923706055,
+        364,
+        15
+      ],
+      [
+        "1:2",
+        "B",
+        373.6000061035156,
+        364,
+        15
+      ],
+      [
+        "1:3",
+        "C",
+        453.3999938964844,
+        364,
+        15
+      ],
+      [
+        "1:5",
+        "D",
+        606.3999938964844,
+        364,
+        15
+      ],
+      [
+        "1:7",
+        "E",
+        750.7000122070312,
+        364,
+        15
+      ],
+      [
+        "1:8",
+        "F",
+        819.7999877929688,
+        364,
+        15
+      ],
+      [
+        "1:10",
+        "G",
+        952.2000122070312,
+        364,
+        15
+      ],
+      [
+        "1:12",
+        "A",
+        1077.2000122070312,
+        364,
+        15
+      ],
+      [
+        "1:14",
+        "B",
+        1195.0999755859375,
+        364,
+        15
+      ],
+      [
+        "1:15",
+        "C",
+        1251.5999755859375,
+        364,
+        15
+      ],
+      [
+        "1:17",
+        "D",
+        1359.699951171875,
+        364,
+        15
+      ],
+      [
+        "1:19",
+        "E",
+        1461.800048828125,
+        364,
+        15
+      ],
+      [
+        "1:20",
+        "F",
+        1510.699951171875,
+        364,
+        15
+      ],
+      [
+        "1:22",
+        "G",
+        1604.300048828125,
+        364,
+        15
+      ],
+      [
+        "2:0",
+        "D",
+        227.79999923706055,
+        320,
+        15
+      ],
+      [
+        "2:2",
+        "E",
+        373.6000061035156,
+        320,
+        15
+      ],
+      [
+        "2:3",
+        "F",
+        453.3999938964844,
+        320,
+        15
+      ],
+      [
+        "2:5",
+        "G",
+        606.3999938964844,
+        320,
+        15
+      ],
+      [
+        "2:7",
+        "A",
+        750.7000122070312,
+        320,
+        15
+      ],
+      [
+        "2:9",
+        "B",
+        887,
+        320,
+        15
+      ],
+      [
+        "2:10",
+        "C",
+        952.2000122070312,
+        320,
+        15
+      ],
+      [
+        "2:12",
+        "D",
+        1077.2000122070312,
+        320,
+        15
+      ],
+      [
+        "2:14",
+        "E",
+        1195.0999755859375,
+        320,
+        15
+      ],
+      [
+        "2:15",
+        "F",
+        1251.5999755859375,
+        320,
+        15
+      ],
+      [
+        "2:17",
+        "G",
+        1359.699951171875,
+        320,
+        15
+      ],
+      [
+        "2:19",
+        "A",
+        1461.800048828125,
+        320,
+        15
+      ],
+      [
+        "2:21",
+        "B",
+        1558.0999755859375,
+        320,
+        15
+      ],
+      [
+        "2:22",
+        "C",
+        1604.300048828125,
+        320,
+        15
+      ],
+      [
+        "3:0",
+        "G",
+        227.79999923706055,
+        276,
+        15
+      ],
+      [
+        "3:2",
+        "A",
+        373.6000061035156,
+        276,
+        15
+      ],
+      [
+        "3:4",
+        "B",
+        531,
+        276,
+        15
+      ],
+      [
+        "3:5",
+        "C",
+        606.3999938964844,
+        276,
+        15
+      ],
+      [
+        "3:7",
+        "D",
+        750.7000122070312,
+        276,
+        15
+      ],
+      [
+        "3:9",
+        "E",
+        887,
+        276,
+        15
+      ],
+      [
+        "3:10",
+        "F",
+        952.2000122070312,
+        276,
+        15
+      ],
+      [
+        "3:12",
+        "G",
+        1077.2000122070312,
+        276,
+        15
+      ],
+      [
+        "3:14",
+        "A",
+        1195.0999755859375,
+        276,
+        15
+      ],
+      [
+        "3:16",
+        "B",
+        1306.4000244140625,
+        276,
+        15
+      ],
+      [
+        "3:17",
+        "C",
+        1359.699951171875,
+        276,
+        15
+      ],
+      [
+        "3:19",
+        "D",
+        1461.800048828125,
+        276,
+        15
+      ],
+      [
+        "3:21",
+        "E",
+        1558.0999755859375,
+        276,
+        15
+      ],
+      [
+        "3:22",
+        "F",
+        1604.300048828125,
+        276,
+        15
+      ],
+      [
+        "4:0",
+        "B",
+        227.79999923706055,
+        232,
+        15
+      ],
+      [
+        "4:1",
+        "C",
+        291.4000015258789,
+        232,
+        15
+      ],
+      [
+        "4:3",
+        "D",
+        453.3999938964844,
+        232,
+        15
+      ],
+      [
+        "4:5",
+        "E",
+        606.3999938964844,
+        232,
+        15
+      ],
+      [
+        "4:6",
+        "F",
+        679.6000061035156,
+        232,
+        15
+      ],
+      [
+        "4:8",
+        "G",
+        819.7999877929688,
+        232,
+        15
+      ],
+      [
+        "4:10",
+        "A",
+        952.2000122070312,
+        232,
+        15
+      ],
+      [
+        "4:12",
+        "B",
+        1077.2000122070312,
+        232,
+        15
+      ],
+      [
+        "4:13",
+        "C",
+        1137,
+        232,
+        15
+      ],
+      [
+        "4:15",
+        "D",
+        1251.5999755859375,
+        232,
+        15
+      ],
+      [
+        "4:17",
+        "E",
+        1359.699951171875,
+        232,
+        15
+      ],
+      [
+        "4:18",
+        "F",
+        1411.5,
+        232,
+        15
+      ],
+      [
+        "4:20",
+        "G",
+        1510.699951171875,
+        232,
+        15
+      ],
+      [
+        "4:22",
+        "A",
+        1604.300048828125,
+        232,
+        15
+      ],
+      [
+        "5:0",
+        "E",
+        227.79999923706055,
+        188,
+        15
+      ],
+      [
+        "5:1",
+        "F",
+        291.4000015258789,
+        188,
+        15
+      ],
+      [
+        "5:3",
+        "G",
+        453.3999938964844,
+        188,
+        15
+      ],
+      [
+        "5:5",
+        "A",
+        606.3999938964844,
+        188,
+        15
+      ],
+      [
+        "5:7",
+        "B",
+        750.7000122070312,
+        188,
+        15
+      ],
+      [
+        "5:8",
+        "C",
+        819.7999877929688,
+        188,
+        15
+      ],
+      [
+        "5:10",
+        "D",
+        952.2000122070312,
+        188,
+        15
+      ],
+      [
+        "5:12",
+        "E",
+        1077.2000122070312,
+        188,
+        15
+      ],
+      [
+        "5:13",
+        "F",
+        1137,
+        188,
+        15
+      ],
+      [
+        "5:15",
+        "G",
+        1251.5999755859375,
+        188,
+        15
+      ],
+      [
+        "5:17",
+        "A",
+        1359.699951171875,
+        188,
+        15
+      ],
+      [
+        "5:19",
+        "B",
+        1461.800048828125,
+        188,
+        15
+      ],
+      [
+        "5:20",
+        "C",
+        1510.699951171875,
+        188,
+        15
+      ],
+      [
+        "5:22",
+        "D",
+        1604.300048828125,
+        188,
+        15
+      ]
+    ]
+  },
+  "cases": [
+    {
+      "name": "light-1280-browser",
+      "repeat": 1,
+      "cold": {
+        "standalone": false,
+        "theme": "light",
+        "viewport": [
+          1280,
+          860
+        ],
+        "screen": [
+          1280,
+          860
+        ],
+        "zoom": 1,
+        "dpr": 1,
+        "scale": 1,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-6c3f74ff86ca.webp",
+          "sha256": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          113,
+          131,
+          1138,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 436,
+          "first-contentful-paint": 776,
+          "roomFetchAndDecode": 140.69999999925494,
+          "sampled": 4544.800000000745
+        },
+        "serviceWorker": false,
+        "layout": "878deea266280b4b",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "fonts/interval-sans-normal-4d357f0851.woff",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/folio/bristol-day.webp",
+          "paper/folio/card-grain.webp",
+          "paper/folio/linear-6c3f74ff86ca.webp",
+          "paper/folio/sheet-day.webp",
+          "paper/key-day.png",
+          "paper/well-day.png",
+          "paper/window-day.png"
+        ],
+        "pngHash": "6b83c3a7363d3b7b9a2e1c5533bb612291eaef34172f8583545445554c76654f",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      },
+      "reload": {
+        "standalone": false,
+        "theme": "light",
+        "viewport": [
+          1280,
+          860
+        ],
+        "screen": [
+          1280,
+          860
+        ],
+        "zoom": 1,
+        "dpr": 1,
+        "scale": 1,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-6c3f74ff86ca.webp",
+          "sha256": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          113,
+          131,
+          1138,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 96,
+          "first-contentful-paint": 164,
+          "roomFetchAndDecode": 44.5,
+          "sampled": 465
+        },
+        "serviceWorker": false,
+        "layout": "878deea266280b4b",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/folio/bristol-day.webp",
+          "paper/folio/card-grain.webp",
+          "paper/folio/linear-6c3f74ff86ca.webp",
+          "paper/folio/sheet-day.webp",
+          "paper/key-day.png",
+          "paper/well-day.png",
+          "paper/window-day.png"
+        ],
+        "pngHash": "6b83c3a7363d3b7b9a2e1c5533bb612291eaef34172f8583545445554c76654f",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "name": "light-1280-desktop",
+      "repeat": 1,
+      "cold": {
+        "standalone": true,
+        "theme": "light",
+        "viewport": [
+          1280,
+          860
+        ],
+        "screen": [
+          1280,
+          860
+        ],
+        "zoom": 1,
+        "dpr": 1,
+        "scale": 1,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-6c3f74ff86ca.webp",
+          "sha256": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          113,
+          131,
+          1138,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 144,
+          "first-contentful-paint": 344,
+          "roomFetchAndDecode": 62.600000001490116,
+          "sampled": 3981.800000000745
+        },
+        "serviceWorker": false,
+        "layout": "878deea266280b4b",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "fonts/interval-sans-normal-4d357f0851.woff",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/folio/bristol-day.webp",
+          "paper/folio/card-grain.webp",
+          "paper/folio/linear-6c3f74ff86ca.webp",
+          "paper/folio/sheet-day.webp",
+          "paper/key-day.png",
+          "paper/well-day.png",
+          "paper/window-day.png"
+        ],
+        "pngHash": "6b83c3a7363d3b7b9a2e1c5533bb612291eaef34172f8583545445554c76654f",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      },
+      "reload": {
+        "standalone": true,
+        "theme": "light",
+        "viewport": [
+          1280,
+          860
+        ],
+        "screen": [
+          1280,
+          860
+        ],
+        "zoom": 1,
+        "dpr": 1,
+        "scale": 1,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-6c3f74ff86ca.webp",
+          "sha256": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          113,
+          131,
+          1138,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 112,
+          "first-contentful-paint": 172,
+          "roomFetchAndDecode": 48.900000002235174,
+          "sampled": 470.30000000074506
+        },
+        "serviceWorker": false,
+        "layout": "878deea266280b4b",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/folio/bristol-day.webp",
+          "paper/folio/card-grain.webp",
+          "paper/folio/linear-6c3f74ff86ca.webp",
+          "paper/folio/sheet-day.webp",
+          "paper/key-day.png",
+          "paper/well-day.png",
+          "paper/window-day.png"
+        ],
+        "pngHash": "6b83c3a7363d3b7b9a2e1c5533bb612291eaef34172f8583545445554c76654f",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "name": "dark-1280-browser",
+      "repeat": 1,
+      "cold": {
+        "standalone": false,
+        "theme": "dark",
+        "viewport": [
+          1280,
+          860
+        ],
+        "screen": [
+          1280,
+          860
+        ],
+        "zoom": 1,
+        "dpr": 1,
+        "scale": 1,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-7616d5d562b3.webp",
+          "sha256": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          113,
+          131,
+          1138,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 212,
+          "first-contentful-paint": 420,
+          "roomFetchAndDecode": 147.69999999925494,
+          "sampled": 4072.099999997765
+        },
+        "serviceWorker": false,
+        "layout": "878deea266280b4b",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "fonts/interval-sans-normal-4d357f0851.woff",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/bp-key-night.png",
+          "paper/bp-well-night.png",
+          "paper/bp-window-night.png",
+          "paper/folio/card-grain.webp",
+          "paper/folio/card-night.webp",
+          "paper/folio/linear-7616d5d562b3.webp",
+          "paper/folio/sheet-night.webp"
+        ],
+        "pngHash": "62c515fda54b9dce0eeada12619a8c923bb8211a8fcf75019000148678c1db60",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      },
+      "reload": {
+        "standalone": false,
+        "theme": "dark",
+        "viewport": [
+          1280,
+          860
+        ],
+        "screen": [
+          1280,
+          860
+        ],
+        "zoom": 1,
+        "dpr": 1,
+        "scale": 1,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-7616d5d562b3.webp",
+          "sha256": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          113,
+          131,
+          1138,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 148,
+          "first-contentful-paint": 200,
+          "roomFetchAndDecode": 50.69999999925494,
+          "sampled": 489.69999999925494
+        },
+        "serviceWorker": false,
+        "layout": "878deea266280b4b",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/bp-key-night.png",
+          "paper/bp-well-night.png",
+          "paper/bp-window-night.png",
+          "paper/folio/card-grain.webp",
+          "paper/folio/card-night.webp",
+          "paper/folio/linear-7616d5d562b3.webp",
+          "paper/folio/sheet-night.webp"
+        ],
+        "pngHash": "62c515fda54b9dce0eeada12619a8c923bb8211a8fcf75019000148678c1db60",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "name": "dark-1280-desktop",
+      "repeat": 1,
+      "cold": {
+        "standalone": true,
+        "theme": "dark",
+        "viewport": [
+          1280,
+          860
+        ],
+        "screen": [
+          1280,
+          860
+        ],
+        "zoom": 1,
+        "dpr": 1,
+        "scale": 1,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-7616d5d562b3.webp",
+          "sha256": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          113,
+          131,
+          1138,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 156,
+          "first-contentful-paint": 396,
+          "roomFetchAndDecode": 64.90000000223517,
+          "sampled": 4137
+        },
+        "serviceWorker": false,
+        "layout": "878deea266280b4b",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "fonts/interval-sans-normal-4d357f0851.woff",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/bp-key-night.png",
+          "paper/bp-well-night.png",
+          "paper/bp-window-night.png",
+          "paper/folio/card-grain.webp",
+          "paper/folio/card-night.webp",
+          "paper/folio/linear-7616d5d562b3.webp",
+          "paper/folio/sheet-night.webp"
+        ],
+        "pngHash": "62c515fda54b9dce0eeada12619a8c923bb8211a8fcf75019000148678c1db60",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      },
+      "reload": {
+        "standalone": true,
+        "theme": "dark",
+        "viewport": [
+          1280,
+          860
+        ],
+        "screen": [
+          1280,
+          860
+        ],
+        "zoom": 1,
+        "dpr": 1,
+        "scale": 1,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-7616d5d562b3.webp",
+          "sha256": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          113,
+          131,
+          1138,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            2178,
+            654,
+            162,
+            131,
+            1089,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 140,
+          "first-contentful-paint": 220,
+          "roomFetchAndDecode": 67.80000000074506,
+          "sampled": 548.7000000029802
+        },
+        "serviceWorker": false,
+        "layout": "878deea266280b4b",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/bp-key-night.png",
+          "paper/bp-well-night.png",
+          "paper/bp-window-night.png",
+          "paper/folio/card-grain.webp",
+          "paper/folio/card-night.webp",
+          "paper/folio/linear-7616d5d562b3.webp",
+          "paper/folio/sheet-night.webp"
+        ],
+        "pngHash": "62c515fda54b9dce0eeada12619a8c923bb8211a8fcf75019000148678c1db60",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "name": "light-3440-browser",
+      "repeat": 1,
+      "cold": {
+        "standalone": false,
+        "theme": "light",
+        "viewport": [
+          1720,
+          720
+        ],
+        "screen": [
+          3440,
+          1440
+        ],
+        "zoom": 1,
+        "dpr": 2,
+        "scale": 2,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-6c3f74ff86ca.webp",
+          "sha256": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          151,
+          131,
+          1502,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 340,
+          "first-contentful-paint": 788,
+          "roomFetchAndDecode": 225.69999999925494,
+          "sampled": 4288.5
+        },
+        "serviceWorker": false,
+        "layout": "5a0c8dd1db402106",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "fonts/interval-sans-normal-4d357f0851.woff",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/folio/bristol-day.webp",
+          "paper/folio/card-grain.webp",
+          "paper/folio/linear-6c3f74ff86ca.webp",
+          "paper/folio/sheet-day.webp",
+          "paper/key-day.png",
+          "paper/well-day.png",
+          "paper/window-day.png"
+        ],
+        "pngHash": "3bd6731a5399893fe84b3af030d1bfce1e9ff5e00828dfc288616cd0e16565f6",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      },
+      "reload": {
+        "standalone": false,
+        "theme": "light",
+        "viewport": [
+          1720,
+          720
+        ],
+        "screen": [
+          3440,
+          1440
+        ],
+        "zoom": 1,
+        "dpr": 2,
+        "scale": 2,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-6c3f74ff86ca.webp",
+          "sha256": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          151,
+          131,
+          1502,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 108,
+          "first-contentful-paint": 196,
+          "roomFetchAndDecode": 48.399999998509884,
+          "sampled": 546.3000000007451
+        },
+        "serviceWorker": false,
+        "layout": "5a0c8dd1db402106",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/folio/bristol-day.webp",
+          "paper/folio/card-grain.webp",
+          "paper/folio/linear-6c3f74ff86ca.webp",
+          "paper/folio/sheet-day.webp",
+          "paper/key-day.png",
+          "paper/well-day.png",
+          "paper/window-day.png"
+        ],
+        "pngHash": "3bd6731a5399893fe84b3af030d1bfce1e9ff5e00828dfc288616cd0e16565f6",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "name": "light-3440-desktop",
+      "repeat": 1,
+      "cold": {
+        "standalone": true,
+        "theme": "light",
+        "viewport": [
+          1720,
+          720
+        ],
+        "screen": [
+          3440,
+          1440
+        ],
+        "zoom": 1,
+        "dpr": 2,
+        "scale": 2,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-6c3f74ff86ca.webp",
+          "sha256": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          151,
+          131,
+          1502,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 148,
+          "first-contentful-paint": 388,
+          "roomFetchAndDecode": 81.20000000298023,
+          "sampled": 4567.800000000745
+        },
+        "serviceWorker": false,
+        "layout": "5a0c8dd1db402106",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "fonts/interval-sans-normal-4d357f0851.woff",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/folio/bristol-day.webp",
+          "paper/folio/card-grain.webp",
+          "paper/folio/linear-6c3f74ff86ca.webp",
+          "paper/folio/sheet-day.webp",
+          "paper/key-day.png",
+          "paper/well-day.png",
+          "paper/window-day.png"
+        ],
+        "pngHash": "3bd6731a5399893fe84b3af030d1bfce1e9ff5e00828dfc288616cd0e16565f6",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      },
+      "reload": {
+        "standalone": true,
+        "theme": "light",
+        "viewport": [
+          1720,
+          720
+        ],
+        "screen": [
+          3440,
+          1440
+        ],
+        "zoom": 1,
+        "dpr": 2,
+        "scale": 2,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-6c3f74ff86ca.webp",
+          "sha256": "6c3f74ff86ca1d10acf204ab2ad3b43000bade80865eefc0c65283241e6c8363",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          151,
+          131,
+          1502,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 104,
+          "first-contentful-paint": 204,
+          "roomFetchAndDecode": 70.5,
+          "sampled": 634.4000000022352
+        },
+        "serviceWorker": false,
+        "layout": "5a0c8dd1db402106",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/folio/bristol-day.webp",
+          "paper/folio/card-grain.webp",
+          "paper/folio/linear-6c3f74ff86ca.webp",
+          "paper/folio/sheet-day.webp",
+          "paper/key-day.png",
+          "paper/well-day.png",
+          "paper/window-day.png"
+        ],
+        "pngHash": "3bd6731a5399893fe84b3af030d1bfce1e9ff5e00828dfc288616cd0e16565f6",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "name": "dark-3440-browser",
+      "repeat": 1,
+      "cold": {
+        "standalone": false,
+        "theme": "dark",
+        "viewport": [
+          1720,
+          720
+        ],
+        "screen": [
+          3440,
+          1440
+        ],
+        "zoom": 1,
+        "dpr": 2,
+        "scale": 2,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-7616d5d562b3.webp",
+          "sha256": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          151,
+          131,
+          1502,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 496,
+          "first-contentful-paint": 1028,
+          "roomFetchAndDecode": 158.59999999776483,
+          "sampled": 4866.900000002235
+        },
+        "serviceWorker": false,
+        "layout": "5a0c8dd1db402106",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "fonts/interval-sans-normal-4d357f0851.woff",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/bp-key-night.png",
+          "paper/bp-well-night.png",
+          "paper/bp-window-night.png",
+          "paper/folio/card-grain.webp",
+          "paper/folio/card-night.webp",
+          "paper/folio/linear-7616d5d562b3.webp",
+          "paper/folio/sheet-night.webp"
+        ],
+        "pngHash": "77593335a666e9956736624a5c2cf860730a57dbda3d781b4261c9c5f4018488",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      },
+      "reload": {
+        "standalone": false,
+        "theme": "dark",
+        "viewport": [
+          1720,
+          720
+        ],
+        "screen": [
+          3440,
+          1440
+        ],
+        "zoom": 1,
+        "dpr": 2,
+        "scale": 2,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-7616d5d562b3.webp",
+          "sha256": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          151,
+          131,
+          1502,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 116,
+          "first-contentful-paint": 244,
+          "roomFetchAndDecode": 51.19999999925494,
+          "sampled": 604.1000000014901
+        },
+        "serviceWorker": false,
+        "layout": "5a0c8dd1db402106",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/bp-key-night.png",
+          "paper/bp-well-night.png",
+          "paper/bp-window-night.png",
+          "paper/folio/card-grain.webp",
+          "paper/folio/card-night.webp",
+          "paper/folio/linear-7616d5d562b3.webp",
+          "paper/folio/sheet-night.webp"
+        ],
+        "pngHash": "14c5d00a0d0170b045993f8c7ce3db8b78d38ea856813ddf769e1deb99355969",
+        "delta": {
+          "frame": 2,
+          "board": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "name": "dark-3440-desktop",
+      "repeat": 1,
+      "cold": {
+        "standalone": true,
+        "theme": "dark",
+        "viewport": [
+          1720,
+          720
+        ],
+        "screen": [
+          3440,
+          1440
+        ],
+        "zoom": 1,
+        "dpr": 2,
+        "scale": 2,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Interval Sans",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-7616d5d562b3.webp",
+          "sha256": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          151,
+          131,
+          1502,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 388,
+          "first-contentful-paint": 388,
+          "roomFetchAndDecode": 132.60000000149012,
+          "sampled": 4399.199999999255
+        },
+        "serviceWorker": false,
+        "layout": "5a0c8dd1db402106",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "fonts/interval-sans-normal-4d357f0851.woff",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/bp-key-night.png",
+          "paper/bp-well-night.png",
+          "paper/bp-window-night.png",
+          "paper/folio/card-grain.webp",
+          "paper/folio/card-night.webp",
+          "paper/folio/linear-7616d5d562b3.webp",
+          "paper/folio/sheet-night.webp"
+        ],
+        "pngHash": "77593335a666e9956736624a5c2cf860730a57dbda3d781b4261c9c5f4018488",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      },
+      "reload": {
+        "standalone": true,
+        "theme": "dark",
+        "viewport": [
+          1720,
+          720
+        ],
+        "screen": [
+          3440,
+          1440
+        ],
+        "zoom": 1,
+        "dpr": 2,
+        "scale": 2,
+        "sizePreference": "auto",
+        "quality": [
+          "high",
+          "high"
+        ],
+        "probe": {
+          "cores": 16,
+          "mem": 32,
+          "desk": true,
+          "save": false,
+          "strong": true
+        },
+        "lighting": {
+          "state": "on",
+          "reason": "",
+          "governor": null
+        },
+        "fonts": [
+          "Instrument Sans",
+          "Interval Figures",
+          "Newsreader"
+        ],
+        "labelFont": "",
+        "room": {
+          "switches": {
+            "nightFinish": "ivory",
+            "smoke": true,
+            "neutral": 2,
+            "quiet": true,
+            "filter": true,
+            "linear": true,
+            "directional": true,
+            "inkLight": true
+          },
+          "url": "paper/folio/linear-7616d5d562b3.webp",
+          "sha256": "7616d5d562b31a47aa381ff281ae475690b415e8094de4b9b80f1f73d3d9d0e1",
+          "derivatives": true,
+          "mipBytes": [
+            1398100
+          ]
+        },
+        "board": [
+          151,
+          131,
+          1502,
+          327
+        ],
+        "home": 12,
+        "canvases": [
+          [
+            "ivl-under",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over fo-cards",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ],
+          [
+            "ivl-over ivl-glass",
+            4359,
+            981,
+            200,
+            131,
+            1453,
+            327
+          ]
+        ],
+        "timingMs": {
+          "first-paint": 60,
+          "first-contentful-paint": 180,
+          "roomFetchAndDecode": 86.80000000074506,
+          "sampled": 679.1000000014901
+        },
+        "serviceWorker": false,
+        "layout": "5a0c8dd1db402106",
+        "assets": [
+          "chords.js",
+          "fb.js",
+          "feel.js",
+          "folio-lit.js",
+          "folio-studio.js",
+          "folio.css",
+          "fonts/folio-instrument-normal-2ee17598a9.woff2",
+          "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+          "gesture.js",
+          "haptics.js",
+          "index.html",
+          "lenses.js",
+          "paper/bp-key-night.png",
+          "paper/bp-well-night.png",
+          "paper/bp-window-night.png",
+          "paper/folio/card-grain.webp",
+          "paper/folio/card-night.webp",
+          "paper/folio/linear-7616d5d562b3.webp",
+          "paper/folio/sheet-night.webp"
+        ],
+        "pngHash": "77593335a666e9956736624a5c2cf860730a57dbda3d781b4261c9c5f4018488",
+        "delta": {
+          "frame": 0,
+          "board": 0,
+          "peak": 0
+        }
+      }
+    }
+  ],
+  "manifest": {
+    "launcher": "e6f2e8dd85d700762632d1efbb976cea5758fd0eb6f6e52b8e6503367f277018",
+    "sources": null,
+    "outputs": {
+      "index.html": "f40dacb74f99acf5480465c88cb22d1b1ab18aff4cfd987bed00d9ffabc69031",
+      "sw.js": "98a94d3ef816824d9950358a34c51c87e6c3b82c80760e88ef25fff1a430de2a",
+      "folio-lit.js": "6c468582a5748eade30d474b89f689da09cb158114bd2d3a05e66a0721654931",
+      "folio-studio.js": "9902bd66eb2408239c0a50617f318288fb80fc5909f196b7b2262406f5e877f8",
+      "folio.css": "9adead8aaca0ea6f3dd7404fc636f49b076b2eaa7b352c5c3594d13ef1e1496a",
+      "lenses.js": "b0f9e3089f6fd658eeb8ae763be91f5f98d79009e69b48d89f8a7538bbda23f0",
+      "fb.js": "ebd49527d0c8d48b166a97872a48b70c6de7a7103070e6bec611929c5e82e8bb"
+    }
+  },
+  "engine": {
+    "browser": "158.0.8127.109",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.2147)"
+  }
+}

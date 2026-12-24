@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every role · Interval</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#191817;color:#f8f4e9;font:16px/1.45 system-ui,sans-serif}
+main{margin:auto;max-width:1372px;padding:24px 32px}
+header,nav,footer,aside{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
+header{border-bottom:1px solid #55504c;padding:0 0 20px}
+header small{letter-spacing:.06em;color:#efd6c5}h1{margin:5px 0 0;font:normal 38px/1.2 Georgia,serif}
+button{border:1px solid #615a53;border-radius:6px;padding:10px 15px;font:600 15px/1.2 system-ui;background:none;color:inherit;cursor:pointer}
+nav{gap:6px}
+button[aria-pressed="true"]{background:#fff6e6;color:#191817}
+:focus-visible{outline:3px solid #90b9fc}
+figure{margin:0}h2{font-size:15px;margin:20px 0 10px;font-weight:600;color:#f8efe3}
+.panel{overflow-x:auto;border-radius:10px}
+img{display:block;width:100%;min-width:1110px;aspect-ratio:1308/342}
+b{color:#ff6245;font-size:18px}b.blue{color:#90b9fc}
+footer{padding:18px 0 6px;font-size:15px;color:#eee5d6}
+aside{color:#cebfad;font-size:14px;margin:12px 0 0}
+@media(max-width:700px){main{padding:18px 14px}h1{font-size:30px}button{padding:9px 8px;font-size:14px}}
+</style><main>
+<header><div><small>Interval &nbsp; / &nbsp; Shapes &nbsp; / &nbsp; Every role</small><h1>G major in the key of C</h1></div>
+<nav aria-label="Lighting">
+  <button data-key="rest" aria-pressed="false">At rest</button>
+  <button aria-pressed="true" data-key="single">G note</button>
+  <button aria-pressed="false" data-key="outline">A note</button>
+  <button aria-pressed="false" data-key="chord">G chord</button>
+</nav></header>
+<figure><h2>Day</h2><div class="panel" tabindex="0"><img alt="C major fretboard by day" data-room="light" src="single-light.png"></div></figure>
+<figure><h2>Night</h2><div class="panel" tabindex="0"><img alt="C major fretboard at night" data-room="dark" src="single-dark.png"></div></figure>
+<footer><span><b>■</b> &nbsp; C &nbsp; Home</span>
+  <span><b>◆</b> &nbsp; G &nbsp; Chord root</span>
+  <span>● &nbsp; B, D &nbsp; Other chord tones</span>
+  <span><b class="blue">⬢</b> &nbsp; F &nbsp; Colour note</span>
+  <span>○ &nbsp; A, E &nbsp; Remaining pentatonic notes</span></footer>
+<aside><span role="status">G on the D string, fret 5</span>
+  <span>High &nbsp; / &nbsp; Controlled lighting samples</span></aside></main>
+<script>
+const descriptions = {
+  rest: 'At rest',
+  single: 'G on the D string, fret 5',
+  outline: 'A on the high E string, fret 5',
+  chord: 'Open G chord, all six strings lit together'
+};
+const buttons = document.querySelectorAll('button');
+const panels = document.querySelectorAll('.panel');
+for (const button of buttons) {
+  button.onclick = () => {
+    const key = button.dataset.key;
+    for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+    for (const img of document.images) {
+      img.src = key + '-' + img.dataset.room + '.png';
+    }
+    document.querySelector('[role=status]').textContent = descriptions[key];
+    // On narrow screens bring the relevant fret into view on both boards.
+    for (const panel of panels) {
+      if (key !== 'rest') panel.scrollLeft = key === 'chord' ? 0 : panel.scrollWidth * 411/1308 - panel.clientWidth/2;
+    }
+  };
+}
+for (const panel of panels) panel.addEventListener('scroll', () => {
+  for (const other of panels) if (other !== panel) other.scrollLeft = panel.scrollLeft;
+});
+document.querySelector('[aria-pressed=true]').click();
+</script>
+</html>
+

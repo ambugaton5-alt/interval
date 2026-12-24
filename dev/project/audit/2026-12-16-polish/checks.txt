@@ -1,0 +1,156 @@
+node:internal/modules/cjs/loader:1607
+  throw err;
+  ^
+
+Error: Cannot find module '../render/truth/set-1121/jam/build.cjs'
+Require stack:
+- %USERPROFILE%\AppData\Local\Temp\interval-candidate-VUy4YQ\dev\tests\common_tones.cjs
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/cjs/loader:1370:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1713:12)
+    at require (node:internal/modules/helpers:332:16)
+    at Object.<anonymous> (%USERPROFILE%\AppData\Local\Temp\interval-candidate-VUy4YQ\dev\tests\common_tones.cjs:12:23)
+    at Module._compile (node:internal/modules/cjs/loader:1968:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '%USERPROFILE%\\AppData\\Local\\Temp\\interval-candidate-VUy4YQ\\dev\\tests\\common_tones.cjs'
+  ]
+}
+
+Node.js v26.15.0
+✖ dev\tests\common_tones.cjs (227.9158ms)
+node:internal/modules/cjs/loader:1607
+  throw err;
+  ^
+
+Error: Cannot find module '../render/truth/set-1121/jam/build.cjs'
+Require stack:
+- %USERPROFILE%\AppData\Local\Temp\interval-candidate-VUy4YQ\dev\tests\folio_export.cjs
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/cjs/loader:1370:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1713:12)
+    at require (node:internal/modules/helpers:332:16)
+    at Object.<anonymous> (%USERPROFILE%\AppData\Local\Temp\interval-candidate-VUy4YQ\dev\tests\folio_export.cjs:5:23)
+    at Module._compile (node:internal/modules/cjs/loader:1968:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '%USERPROFILE%\\AppData\\Local\\Temp\\interval-candidate-VUy4YQ\\dev\\tests\\folio_export.cjs'
+  ]
+}
+
+Node.js v26.15.0
+✖ dev\tests\folio_export.cjs (225.2798ms)
+✔ rig save keeps the name and tweak on rejection, retries, restores and undoes (13040.6382ms)
+✔ keep and recover a Circle sketch across sessions without a microphone (13197.8507ms)
+✔ a third change leaves a slash-bass preview, active song and older saved original intact (8412.6315ms)
+✔ chord loops use the selected section, current band and exact changes through preview, Apply and Undo (10920.7881ms)
+✔ Cancel stops a chord preview even before the first bar loads (2441.2252ms)
+✔ switching parts or closing the track sheet cancels loading beat, band and strum previews (3627.8772ms)
+✔ restarting the same track ignores a late completion and restoring a version cancels its replacement (3436.3039ms)
+✔ phone chord swaps show whole cycles and preserve split bars across the catalogue (3305.1632ms)
+✔ failed version retains exact draft, retry and backup restore (4985.6391ms)
+✔ Library and deep links leave the song intact, B03 sounds leave review history intact (3748.6771ms)
+✔ Circle → receipt-undo → reload preserves selected song, section, bar and mix (2804.648ms)
+✔ Circle → jam-undo → reload preserves selected song, section, bar and mix (2360.6998ms)
+✔ Practice keeps Trade through a rejected write, reload, version recall and Undo (17111.11ms)
+✔ Clear Morning changes the sounding ending at a pass boundary, including before Keep (34172.0067ms)
+✔ Ending, transport and fret numbers stay in reach across rotations and resize (8200.8238ms)
+✔ MIDI and WAV leave the route back to this Practice visit in the header (11374.5243ms)
+✔ Clear Morning • edited chord, restored Trade copy and saved preview agree after reload (13552.8765ms)
+✔ a four-string comparison, the isolated third and real band follow the same change (18800.0981ms)
+✔ Library and Home reach both endings, saving one preserves the original (7740.4048ms)
+✔ a delayed fetch cannot reopen a departed session or take playback (6494.9044ms)
+locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-k="pr-showme"]:visible').first() to be visible[22m
+
+    at check (%USERPROFILE%\AppData\Local\Temp\interval-candidate-VUy4YQ\dev\tests\marker_privacy.cjs:58:29)
+    at async %USERPROFILE%\AppData\Local\Temp\interval-candidate-VUy4YQ\dev\tests\marker_privacy.cjs:147:13 {
+  log: [
+    `  - waiting for locator('[data-k="pr-showme"]:visible').first() to be visible`
+  ],
+  name: 'TimeoutError'
+}
+✖ dev\tests\marker_privacy.cjs (23956.4267ms)
+Local Degrees, map grab and drag, tags and both edges passed
+0 [ 18, 10.90481694521099, 'XXYYZZ', '+1+1', true, 320 ]
+1 [ 18, 8.626918898164273, 'ZXXXYY', '+2', true, 320 ]
+2 [ 18, 7.8736322371608125, 'YZZXXX', '+1', true, 320 ]
+3 [ 18, 6.333563570694794, 'XYYZZX', '+1+1', true, 320 ]
+4 [ 18, 7.092909340856151, 'XXXYYZ', '+1+1', true, 320 ]
+5 [ 18, 6.644147842715595, 'ZZXXXY', '+1+1', true, 320 ]
+6 [ 18, 6.697380031706768, 'YYZZXX', '+1', true, 320 ]
+Chord [ [ 2, 7, 11 ], 12, 0 ]
+Opening edge shapes?key=E&box=all&sys=nps 4.657624681247739
+Opening edge string?key=E 9.644899315773943
+Reset and string choice passed
+✔ dev\tests\phone_neck.cjs (13645.2884ms)
+✔ all ordered pairs keep spelled degrees, MIDI identity and exact bookmark round trips (22.3088ms)
+✔ all previous activity families resolve without loading a scheduler or writing history (0.4524ms)
+✔ a retained tool view cannot erase a review created in a second tab (1.6888ms)
+✔ Stop and Resume preserve first attempts and never submit a partial Wait round (2.7191ms)
+✔ a delayed rhythm prompt has a single owner and uses the shared pulse (0.9478ms)
+✔ rhythm checkpoints recreate the questions and start at the next unanswered beat (1.0511ms)
+✔ mic setup failure releases granted input and cancellation invalidates late grants (2.048ms)
+✔ start-only landmarks never label an answer across four real instrument families (41.5938ms)
+✔ each suggestion sits at the intended reference passage, without contacting YouTube (29848.6021ms)
+✔ every player and fallback link use the chosen recording and cue point (14101.3704ms)
+✔ inline player, timestamp, keyboard, mutual stop, cached route and offline fallback (7424.8317ms)
+✔ long title and embedded player on narrow dark paper (529.8244ms)
+✔ B03 → Compare → swap → same reading link → Home (7467.8881ms)
+✔ Ctrl-click keeps a copied comparison independent of same-visit Back (6920.2698ms)
+✔ a term is one Back step, with the word and the lens visit restored through Jam (9759.493ms)
+✔ Read in a definition leads back to its exact card, even after rebuilding the reader (6879.4683ms)
+✔ all four keyed definitions keep the open song, its bar and the shared key intact (12985.5031ms)
+✔ Back through a nested definition retains the related term and the sentence (7120.2079ms)
+✔ Home pin returns to its own button and preserves the selected fretboard tool (642.3375ms)
+✔ Jam → neck → browser Back lands on the chosen bar without playing or changing the song (1136.6452ms)
+✔ all major-key cells retain spelling and a two-step return selects the right chord (717.0994ms)
+✔ Chord book preserves supported roots and qualities without substituting unsupported grips (827.6332ms)
+✔ Find and Contents use a single Back step apiece (1301.2821ms)
+✔ lesson Jam preview shows the actual progression, stops on return and leaves song intact (1125.4335ms)
+✔ a long Find list leaves room to see and touch its scope controls (7309.3574ms)
+✔ Find puts chord lookup before an explicit key change and keeps the query (6873.7298ms)
+✔ Find from Tools opens grips, reference and comparison, returns to the same query and tunes without the microphone (8002.6913ms)
+✔ Library searches alternate spellings without matching partial words and flushes edits before Enter (7646.6528ms)
+✔ Terms filters aliases and letter groups, even on a direct filtered visit (6631.5902ms)
+✔ Settings header and keyboard navigation at 320 (6698.7314ms)
+✔ Settings header and keyboard navigation at 375 (6401.4162ms)
+✔ Settings header and keyboard navigation at 808 (6527.5134ms)
+✔ Settings header and keyboard navigation at 1366 (6537.8894ms)
+✔ Settings search goes to the setting and keeps an unfinished restore while changing volume (7280.5721ms)
+✔ Choose, cancel and reset one preference without touching a draft, progress or mute (6688.6409ms)
+✔ A settings change preserves newer preferences and instrument from another tab (6685.8884ms)
+✔ Blocked storage refuses a scoped reset and keeps it available for retry (6486.7956ms)
+✔ short return from a partial lane move, horizontal (1.5285ms)
+✔ short return from a partial lane move, vertical (0.4624ms)
+ℹ tests 63
+ℹ suites 0
+ℹ pass 60
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 429547.9937
+
+✖ failing tests:
+
+test at dev\tests\common_tones.cjs:1:1
+✖ dev\tests\common_tones.cjs (227.9158ms)
+  'test failed'
+
+test at dev\tests\folio_export.cjs:1:1
+✖ dev\tests\folio_export.cjs (225.2798ms)
+  'test failed'
+
+test at dev\tests\marker_privacy.cjs:1:1
+✖ dev\tests\marker_privacy.cjs (23956.4267ms)
+  'test failed'

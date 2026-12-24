@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One print · Interval</title>
+<style>
+@font-face{font-family:News;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Instrument;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2);font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}
+:root{--paper:#f8f5ee;--ink:#27241e;--quiet:#645e54;--accent:#9c3924;--rule:#c6c0b3;--pick:#225348;--type:#fffdf6}
+:root.dark{color-scheme:dark;--paper:#1d1b18;--ink:#f6efdf;--quiet:#c9beac;--accent:#ff9b77;--rule:#59554e;--pick:#abe0c9;--type:#162c23}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 Instrument,system-ui,sans-serif}
+main{margin:auto;max-width:940px;padding:14px 36px 36px}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-bottom:12px;border-bottom:1px solid var(--ink)}
+small,footer,.tag{font-size:12px;font-weight:650;letter-spacing:.105em;text-transform:uppercase}
+.tag{color:var(--accent)}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand strong{font:570 28px/1 News,Georgia,serif;letter-spacing:-.055em}
+nav{gap:4px}
+button{font:600 15px Instrument,system-ui,sans-serif;color:inherit;background:none;border:1px solid transparent;padding:8px 13px;min-height:44px;cursor:pointer;border-radius:4px}
+button:hover{border-color:var(--quiet)}
+button[aria-pressed=true]{background:var(--pick);color:var(--type)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2{font:450 clamp(42px,6vw,66px)/1 News,Georgia,serif;letter-spacing:-.045em;margin:0}
+h2{font-size:30px;line-height:1.1}
+.title{margin:30px 0 16px}
+p{margin:8px 0 12px}
+.choices{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.choices button{flex:1 0 auto}
+.bar{padding:9px 0;border-block:1px solid var(--rule);gap:8px}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,382px));justify-content:space-between;gap:24px;margin:18px 0}
+figure{margin:0}
+figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font-size:15px;font-weight:600}
+figcaption span{color:var(--quiet);font-weight:450;font-size:14px}
+img{width:100%;height:auto;display:block}
+.detail{overflow:hidden;position:relative;aspect-ratio:2.6;margin-top:9px;border-block:1px solid var(--rule)}
+.detail img{position:absolute;width:220%;left:var(--x);top:var(--y)}
+.mono img{filter:grayscale(1)}
+.focus{border-bottom:1px solid var(--rule);padding-bottom:12px}
+.focus button{font-size:14px}
+label,summary{cursor:pointer;display:flex;align-items:center;gap:7px;font-size:15px;min-height:44px}
+input{accent-color:var(--pick);width:18px;height:18px}
+summary{display:list-item;font-weight:650;color:var(--pick);padding-top:10px}
+.note{color:var(--quiet);font-size:14px;max-width:65ch}
+details{max-width:65ch}
+details p{margin-top:0}
+footer{margin-top:26px;border-top:1px solid var(--ink);padding:16px 0;font-size:11px}
+a{color:var(--pick);text-underline-offset:4px;min-height:44px;display:flex;align-items:center}
+.mobile{display:none}
+[hidden]{display:none!important}
+@media(max-width:845px){
+ main{padding:10px 14px 24px;max-width:585px}
+ .title{margin:12px 0 6px;gap:2px}
+ .title h1{font-size:clamp(23px,6.6vw,35px)}
+ #task{margin:4px 0 10px}
+ .bar{gap:2px;padding:5px 0}
+ #version button{padding-inline:5px;font-size:13px}
+ .plates{display:block;max-width:382px;margin:14px auto}
+ .mobile{display:flex}
+ .desktop,.plates figure:first-child{display:none}
+ .bar{justify-content:center}
+ .choices{width:100%}
+ .focus{gap:0}
+ button{font-size:14px;padding:8px 9px}
+ .brand{gap:8px}
+ .brand strong{font-size:24px}
+ .tag{font-size:11px}
+ #page button{padding-inline:7px}
+ .focus .choices button{padding-inline:6px;font-size:13px}
+ figcaption{margin-bottom:6px}
+ .detail{margin-top:5px}
+ footer{margin-top:12px}
+}
+@media(forced-colors:active){button[aria-pressed=true]{outline:2px solid CanvasText;outline-offset:-3px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><strong>Interval</strong><span class="tag">One print</span></div>
+<nav aria-label="Room" id="room"><button value="light" aria-pressed="true">Day</button><button value="dark">Night</button></nav>
+</header>
+<div class="row title">
+<h1 id="title">Three Cs, two paths</h1>
+<nav id="page" aria-label="Study"><button value="shapes" aria-pressed="true">Shapes</button><button value="jam">Jam</button></nav>
+</div>
+<p id="task"></p>
+<div class="bar row">
+<nav class="choices" id="version" aria-label="Print">
+<button value="original" class="mobile">Original</button><button value="line">Redrawn</button><button value="tint">Less tint</button><button value="jade" id="jade">Jade trial</button>
+</nav>
+<nav class="choices mobile" id="chord" aria-label="Chord"><button value="f">F major</button><button value="fm">F minor</button></nav>
+<span id="jamInfo" class="desktop tag">Jam Write · no study lamp</span>
+<nav class="choices" aria-label="Captured moment" id="phase"><button value="rest">At rest</button><button value="strike">Strike</button><button value="off" id="off">Lamp off</button></nav>
+</div>
+<div class="plates">
+<figure><figcaption id="leftName"></figcaption><img id="left" alt="" width="764" height="654"><div class="detail"><img alt=""></div></figure>
+<figure><figcaption id="rightName" aria-live="polite"></figcaption><img id="right" alt="" width="764" height="654"><div class="detail"><img alt=""></div></figure>
+</div>
+<div class="row focus">
+<nav class="choices" id="zoom" aria-label="Enlarged detail"><button value="home">Home mark</button><button value="middle">Shared lines</button><button value="third">Finger 3</button></nav>
+<span id="motion" class="note"></span>
+<label><input type="checkbox" id="grey">Greyscale</label>
+</div>
+<p class="note" id="note"></p>
+<details id="answer"><summary>Check your reading</summary><p></p></details>
+<footer>
+<a href="../index.html">Original strike study</a>
+<a href="README.md">Measurements</a>
+<span>Silent stills · 2× phone capture</span>
+</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const state={page:'shapes',room:'light',phase:'rest',version:'line',zoom:'home',chord:'f'};
+const phone=matchMedia('(max-width:845px)');
+const labels={line:'Redrawn',original:'Original',tint:'Lighter tint',jade:'Jade trial',f:'F major',fm:'F minor'};
+const points={home:[404,126],middle:[536,369],third:[486,404]};
+function show(){
+  const jam=state.page==='jam',dark=state.room==='dark';
+  if(!dark && state.version==='jade')state.version='line';
+  const jade=state.version==='jade';
+  el('jade').hidden=!dark;
+  document.documentElement.classList.toggle('dark',dark);
+  el('title').textContent=jam?'The moving third':'Three Cs, two paths';
+  el('task').textContent=jam?'Find the third on the G string. Which way does it move for F minor? Which notes stay put?':'Trace the three Cs from the lowest diamond. Which strings carry the solid line from the middle C?';
+  el('answer').querySelector('p').textContent=jam?'A on the G string moves down a fret to A♭. F and C stay put. Play the change back to F major, then try it with a different major chord.':'The three Cs are on low E at fret 8, D at fret 10 and high E at fret 8. From the middle C, play D, G and B strings at frets 10, 9 and 8. That gives you C, E and G. Look away and find those three notes again.';
+  for(const id of ['version','zoom','off'])el(id).hidden=jam;
+  for(const id of ['chord','jamInfo','motion'])el(id).hidden=!jam;
+  el('motion').textContent=jam?(state.phase==='strike'?'Five positions light up. The two other thirds stay quiet.':'Choose Strike to see which five positions sound.'):'';
+  for(const [id,value] of Object.entries(state))for(const b of el(id).querySelectorAll('button'))b.setAttribute('aria-pressed',b.value===value);
+  const [x,y]=points[state.zoom];
+  const phase=state.phase, stamp=phase==='strike'?(jam?'180 ms':'36 ms'):phase==='off'?'Study light off':jam?'At rest':'Study light on';
+  for(const id of ['left','right']){
+    const key=jam?(phone.matches?state.chord:id==='left'?'f':'fm'):id==='left'?(jade?'line':'original'):state.version;
+    const src=jam?'jam-'+state.room+'-'+key+'-'+phase+'.png':key+'-'+state.room+'-'+phase+'.webp';
+    const img=el(id), crop=img.nextElementSibling;
+    const title=labels[key]+(key==='line'?' · in app':'');
+    el(id+'Name').replaceChildren(title,Object.assign(document.createElement('span'),{textContent:stamp}));
+    img.src=src;
+    img.alt=title+', '+(dark?'night':'day')+', '+stamp+(jam?', Write chord diagram':', Shapes box one with octave arches and three triad shapes');
+    img.width=jam?768:764;img.height=jam?412:654;
+    crop.hidden=jam;
+    if(!jam){
+      crop.firstElementChild.src=src;
+      crop.style.setProperty('--x',(50-220*x/764)+'%');
+      crop.style.setProperty('--y',(50-220*2.6*y/764)+'%');
+    }
+  }
+  el('note').textContent=jam?'Keep your eye on the G string as you compare the two chords. The camera stays still.':jade?'Compare the 4 with Redrawn. A deeper green behind the numeral improves contrast. Does the shoulder still look like polished stone? This is a material test only.':{
+    home:'Look for a slip of paper between the last octave dash and the short mark beside the diamond. That mark says the chord root is also home in this key.',
+    middle:'Follow the two parallel lines into the middle diamond. One tick marks first inversion on a short line. Two mark second inversion.',
+    third:'Follow the lower arch past finger 3. It should reach the diamond without appearing to stop on the circle.'
+  }[state.zoom];
+}
+for(const id of Object.keys(state))el(id).onclick=e=>{
+  if(!e.target.matches('button'))return;
+  state[id]=e.target.value;
+  if(id==='version' && state.version==='jade')state.zoom='middle';
+  if(id==='page'){
+    el('answer').open=false;
+    if(state.phase==='off')state.phase='rest';
+  }
+  show();
+};
+el('grey').onchange=e=>document.body.classList.toggle('mono',e.target.checked);
+phone.onchange=()=>{if(!phone.matches && state.version==='original')state.version='line';show()};
+show();
+</script>
+</body>
+</html>

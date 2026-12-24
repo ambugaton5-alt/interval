@@ -1,0 +1,40 @@
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 2 (open B3) fret  1 -> C4   (MIDI 60)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 2 (open B3) fret  2 -> C♯4  (MIDI 61)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 2 (open B3) fret  3 -> D4   (MIDI 62)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 2 (open B3) fret  4 -> D♯4  (MIDI 63)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 1 (open E4) fret  0 -> E4   (MIDI 64)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 1 (open E4) fret  1 -> F4   (MIDI 65)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 1 (open E4) fret  2 -> F♯4  (MIDI 66)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 1 (open E4) fret  3 -> G4   (MIDI 67)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 1 (open E4) fret  4 -> G♯4  (MIDI 68)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 1 (open E4) fret  5 -> A4   (MIDI 69)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 1 (open E4) fret  6 -> A♯4  (MIDI 70)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 1 (open E4) fret  7 -> B4   (MIDI 71)
+
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 1 (open E4) fret  8 -> C5   (MIDI 72)
+Voicing on guitar (standard, capo 0): PLAYABLE
+  String 2 (open B3) fret  5 -> E4   (MIDI 64)

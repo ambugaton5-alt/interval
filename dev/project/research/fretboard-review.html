@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · One voice through a change</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#26251f;background:#e9e4da;font:16px/1.45 system-ui,sans-serif}
+main{max-width:31rem;margin:auto;padding:clamp(14px,4vw,26px);background:#fffaf0;min-height:100vh}
+h1,h2,p{margin:0 0 .65rem}h1,h2{font:normal 1.95rem/1.1 Georgia,serif}h2{font-size:1.35rem}
+small,header{font:600 .74rem/1.5 system-ui;letter-spacing:.08em;color:#695a48}
+header{border-bottom:1px solid #c6bba7;margin-bottom:1rem;padding-bottom:.5rem}
+nav{display:flex;gap:5px;margin:8px 0 12px}
+button{font:inherit;line-height:1.15;flex:1;min-height:46px;background:none;color:inherit;border:1px solid #9c927e;cursor:pointer;border-radius:5px;padding:5px 2px}
+button[aria-pressed=true]{color:#fffcf4;background:#253e3b;border-color:#253e3b}
+button:focus-visible{outline:3px solid #b52e18;outline-offset:2px}
+#bars button{font:1.37rem Georgia}#bars span{font:600 .69rem system-ui;display:block}
+svg{display:block;width:100%;height:auto}svg text{font:600 13px system-ui;text-anchor:middle}
+#caption{min-height:3.4em;font:1.14rem/1.45 Georgia,serif}
+aside{border-top:1px solid #c6bba7;padding-top:1em;font-size:.9rem}
+#explain{color:#514638;font-size:.91rem}
+</style>
+<main>
+<header>INTERVAL &nbsp; / &nbsp; PLAYING STUDY &nbsp; · &nbsp; 01</header>
+<h1>One voice through a change</h1>
+<p>Play the three chords. Keep the B string ringing. Listen for the step down on the G string.</p>
+<small>VIEW</small>
+<nav id="view" aria-label="Proposed cue">
+<button>Chords</button><button>Next note</button><button>Common tones</button>
+</nav>
+<nav id="bars" aria-label="Select a chord"><button></button><button></button><button></button></nav>
+<svg id="neck" viewBox="0 0 344 146" role="img"></svg>
+<p id="caption" aria-live="polite"></p>
+<nav id="keys" aria-label="Tonal centre"><button>In C</button><button>In D</button></nav>
+<p id="explain"></p>
+<aside>
+<h2>Try the same move in D</h2>
+<p><b>Next note · chosen for the first trial.</b> In C, play frets 2, 1 and open. In D, play 4, 3 and 2. The new key takes away the open string. Can you still hear where the line wants to go? Switch to Chords to try it without the ring.</p>
+<p>Silent sketch · Standard guitar · Three inner strings only. Tap the chords in order, then play them again looking away. The last chord begins the next pass.</p>
+<p>For the band in Interval, open Library → Practice → Major to minor → Repeat → Play with band. The sketch uses compact voicings to compare cues, with the same moving line in each view.</p>
+</aside>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+const state={view:1,bars:0,keys:0};
+const paper='#fffaf0',ink='#302e28',red='#cb2616',blue='#264e94';
+function paint(){
+  const {view,bars:i,keys:k}=state, offset=k*2;
+  const names=k?['G','Gm','D']:['F','Fm','C'];
+  const pitches=k?[['G','B','D'],['G','B♭','D'],['F♯','A','D']]:[['F','A','C'],['F','A♭','C'],['E','G','C']];
+  const stops=[[3,2,1],[3,1,1],[2,0,1]].map(a=>a.map(f=>f+offset));
+  for(const id in state) Array.from(get(id).children).forEach((b,j)=>{
+    b.setAttribute('aria-pressed',String(state[id]===j));
+    if(id==='bars') b.innerHTML='<span>'+['BAR 3','BAR 4','RETURN'][j]+'</span>'+names[j];
+    b.onclick=()=>{state[id]=j;paint()};
+  });
+  const x=f=>48+50*f,y=s=>108-34*s;
+  let art='';
+  for(let f=0;f<=5;f++) {
+    art+='<text x="'+x(f)+'" y="15" fill="#615846">'+(f||'0')+'</text>';
+    art+='<path d="M'+(x(f)+25)+' 25v98" stroke="#908571" stroke-width="'+(f?1:4)+'"/>';
+  }
+  const n=pitches[i], frets=stops[i], keep=i===0?[0,2]:[2];
+  for(let s=0;s<3;s++){
+    const xx=x(frets[s]),yy=y(s),root=i===2?s===2:s===0;
+    const shape=root?'<path d="M0 -17L17 0 0 17 -17 0Z" fill="'+red+'"/>':s===2?'<rect x="-13" y="-13" width="26" height="26" rx="2" fill="'+blue+'"/>':'<circle r="13" fill="'+ink+'"/>';
+    art+='<text x="12" y="'+(yy+5)+'">'+['D','G','B'][s]+'</text><path d="M25 '+yy+'h298" stroke="#776b57" stroke-width="'+(1+s*.4)+'"/>';
+    art+='<g transform="translate('+xx+' '+yy+')">'+shape+'<text y="4" fill="'+paper+'">'+n[s]+'</text>';
+    if(root && s===2) art+='<path d="M-8 19h16" stroke="'+blue+'" stroke-width="2.5"/>';
+    if(view===2 && keep.includes(s)) art+='<circle r="19" stroke="'+ink+'" fill="none"/>';
+    art+='</g>';
+  }
+  const next=i<2?pitches[i+1][1]:null;
+  if(view===1 && next) art+='<g transform="translate('+x(stops[i+1][1])+' '+y(1)+')"><circle r="14" fill="'+paper+'" stroke="'+ink+'" stroke-dasharray="3 2" stroke-width="2"/><text y="4">'+next+'</text></g>';
+  const comment=view===0?names[i]+' · '+n.join('  '):view===1?(next?'Play '+n[1]+' now. Land on '+next+' over '+names[i+1]+'.':'Land on '+n[1]+'. Let the chord settle.'):(i<2?'Hold '+keep.map(s=>n[s]).join(' and ')+' into '+names[i+1]+'.':'Hear '+n[2]+' become the root of '+names[i]+'.');
+  get('neck').innerHTML=art;
+  get('neck').setAttribute('aria-label',names[i]+'. '+n[2]+(i===2?', home and root. ':', home. '+n[0]+', root. ')+n.map((a,s)=>a+' on string '+(4-s)+', fret '+frets[s]).join('. ')+'. '+comment);
+  get('caption').textContent=comment;
+  get('explain').textContent=['Chord tones only. The diamond marks the chord root. The blue square marks home until it becomes the root.','The dashed ring shows the next note on string 3. It makes no sound.','Solid rings mark notes that can stay on the same strings and frets through the next change.'][view];
+}
+paint();
+</script>
+</html>

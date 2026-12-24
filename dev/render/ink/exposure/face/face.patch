@@ -1,0 +1,89 @@
+diff --git a/dev/src/folio/opal/face.glsl b/dev/src/folio/opal/face.glsl
+--- a/dev/src/folio/opal/face.glsl
++++ b/dev/src/folio/opal/face.glsl
+@@ -1,3 +1,18 @@
++// Mapped porcelain is partly transmitting. Its thin coloured skin sits
++// above a dark cavity, so only a fraction of the room light returns.
++// Reserve the polished reflection and the lettering for their own paths.
++vec3 firedSurface(vec3 pigment,bool opaqueCut){
++  return pigment*(opaqueCut?mix(.40,.175,night):.76);
++}
++// The pale glaze also admits diffuse room fill through its opal backing.
++// Integrate the broad field separately from the directional reflection.
++// This short path takes up less dye and closes at the rounded edge.
++vec3 backingFill(vec3 pigment,float roomFill,float inset){
++  vec3 ambientTint=vec3(.54,.423,.325);
++  float room=night*roomFill*(target.z>0.?.79:1.);
++  return sqrt(max(pigment,vec3(0.)))*ambientTint*(.93*room)*smoothstep(.0,.42,inset);
++}
++
+ // A single white opal source below the crown. The inlaid inscription is
+ // translucent through to that source. Surrounding fired clay filters the
+ // same radiance along longer paths. All distances are in marker radii.
+@@ -26,9 +41,15 @@ vec3 litPorcelain(vec4 k,vec2 xy,vec3 refracted,float thickness,float inset,
+       textureLod(glyphs,uv+c,lod+1.4).b+textureLod(glyphs,uv-c,lod+1.4).b);
+   vec3 lamp=vec3(1.,.956,.876);
+   vec3 filterRGB=dark?vec3(.22,.061,.014):
+-    k.w==0.?vec3(.79,.023,.008):
++    k.w==0.?vec3(.79,.030,.009):
+     k.w==2.?vec3(.007,.103,.034):vec3(.016,.060,.81);
+-  if(decorated)filterRGB=max(.002*vec3(1.),pigment*(reverse?.72:.16));
++  if(decorated){
++    // A backlit filter passes its own hue even if its diffuse reflection
++    // is dark. Bound the open channel separately from the other dyes.
++    float peak=max(pigment.r,max(pigment.g,pigment.b));
++    vec3 dye=pigment/max(.12,peak);
++    filterRGB=max(vec3(.002),reverse?.81*pow(dye,vec3(1.65)):.235*dye);
++  }
+   // A dense coloured skin over a scattering body. Light that travels
+   // sideways through the cap crosses more pigment. A clear inlay leaks
+   // into the surrounding body while an opaque engraving absorbs light.
+@@ -45,6 +66,14 @@ vec3 litPorcelain(vec4 k,vec2 xy,vec3 refracted,float thickness,float inset,
+   vec3 body=ballistic*(.46*disk+shortReturn*shortWalk)+
+             diffuse*(.68*fill+longReturn*longWalk);
+   body=max(body,vec3(0.));
++  if(decorated){
++    // Light scattered laterally in the body fills the curved face. The
++    // dense seat immediately under a clear inlay preserves its contrast.
++    float scatter=smoothstep(.10,.73,radial);
++    float seat=1.-smoothstep(.012,.33,shortWalk);
++    float bed=1.-.58*smoothstep(.025,.235,longWalk);
++    body*=reverse?1.23+.26*scatter:mix(.23,1.02+.57*scatter,seat)*bed;
++  }
+   // Return from the walls of the cut and from the rounded shoulder.
+   // Both lose energy at grazing angles. There is no perimeter emitter.
+   float escape=(.36+.64*view)*smoothstep(-.015,.225,inset);
+diff --git a/dev/src/folio/opal/crown.cjs b/dev/src/folio/opal/crown.cjs
+--- a/dev/src/folio/opal/crown.cjs
++++ b/dev/src/folio/opal/crown.cjs
+@@ -194,7 +194,10 @@ vec3 strip(vec3 dir){
+         }
+         // A slightly granular inlay sits below the mouth of the cut.
+         letter*=1.+.10*fired+.12*grainDepth;
+-        albedo=mix(base,letter,cut)*(1.-.39*wall);
++        vec3 diffuseFace=ivory?firedSurface(base,reverse):base;
++        albedo=mix(diffuseFace,letter,cut)*(1.-.39*wall);
++        if(ivory&&reverse&&!chip)
++          emission=backingFill(base,fillStops,inset)*(1.-cut)*(1.-.39*wall);
+         // Weak continuous backlight within the white inlay. This moves
+         // with the recess even at the darker end of the reading lamp.
+         if(!reverse)emission=cut*vec3(.22,.207,.181)*(1.-.24*wall);`);
+@@ -277,6 +280,7 @@ uniform highp sampler2D previousShare,controlShare;`);
+   const studio=require('../../../render/realism/porcelain/pc/live/studio/shaders.cjs')(study,
+     {...profile,gain,incident,incidentHeader:split+'uniform vec4 blockers[36];\n'+visibility,spill:read('prepared')});
+   const lamp=`
++  if(kind!=0&&negative&&stone.z>=10.)base+=backingFill(surface,fill,edgeDepth);
+   if(data.w>0.){
+     float type=stone.w==0.?1.:stone.w==1.?0.:stone.w==2.?2.:1.25;
+     vec3 flux=litPorcelain(vec4(stone.xyz,type),xy,refract(-V,N,1./1.51),z,edgeDepth,
+@@ -286,7 +290,9 @@ uniform highp sampler2D previousShare,controlShare;`);
+     name+=exitLight;
+   }`;
+   assert(studio.face.includes(profile.transmit));
+-  const warm=studio.face.replace(profile.transmit,lamp)
++  const warm=filterArc(studio.face,'base=enamel*shade*tintLight+',
++      'base=firedSurface(enamel,shell?night<.5:dot(enamel,luma)>.20)*shade*tintLight+')
++    .replace(profile.transmit,lamp)
+     .replace('void main(){','float outline(vec2 xy,float k){return shape(xy);}\n'+read('face')+'\nvoid main(){');
+   const project=filterArc(studio.spill,'void main(){',split+visibility+'\nvoid main(){');
+   const oldVisibility=project.slice(project.indexOf('  vec2 v=normalize(local+'),project.indexOf('  float h=data.z/stone.z;'));

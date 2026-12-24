@@ -1,0 +1,712 @@
+{
+  "source": {
+    "scene": "6fc5a960c80b0a4f6aaf71996d5eb3df378146f74bbd2c23a99d677d6867f98a",
+    "plate": "502faaeef37999834c6e724c34fec4fa3ce4cdfddb5ab5d43330b3f8c78f5f97",
+    "renderer": "ff34cb327c30cc19b70a5ed4a274ed5f51bbda51898defff4fee67da1982b9d2",
+    "archive": "a69c4449cc0d6a16eeeac61a5b426f188e74a5419507f6303f26ed657e290e64",
+    "room": "dfc8505761018d644997a803f332339328af2b53e82023fb3bec37cefdf43b83",
+    "fonts": {
+      "fonts/folio-instrument-normal-2ee17598a9.woff2": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971",
+      "fonts/folio-accidentals-normal-edc803650d.woff2": "edc803650db9e92292f53c3ebb601f3c350925cc39747dc7d2e0e6f5d1e33498"
+    }
+  },
+  "chrome": "158.0.8127.109",
+  "shots": {
+    "day-lit-0": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 102,
+      "elapsedMs": 1126,
+      "sha256": "4f57457449bc0d90ea94faa84cd296576c16428d922e5b2fd59a7d952d790ab6",
+      "rgba": "891b4d1457917d4684144df1d0e22f4ac94be848caa84354296626836bbed1ee",
+      "residual": "74b55612765fc7bceefa7f84b75fe29f1b4b489282730ba79cb9ba653d9fa314"
+    },
+    "day-lit-1": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 43,
+      "elapsedMs": 664,
+      "sha256": "946eea4e8d01fb501113169eb83e7ef30f2fedf02c484bc7d9a78882c2f5ae14",
+      "rgba": "7d8aa6faace1ce45204a3b22f9487907c7c327ae1d4f2057472ac861cb96f7e7",
+      "residual": "11f03b29c7893fef40ec7f61c5c1a0c047d294399d76349990a9baf63b54e57d"
+    },
+    "day-lit-2": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 38,
+      "elapsedMs": 655,
+      "sha256": "e15caebee0e670c2e52b26746ac9aadd7c5c4985772d789f658821858a6f4823",
+      "rgba": "ccc4ddce3e32898b139f281025f1ffdf0aa95bfdedb0691d4659620bb6504af3",
+      "residual": "485ed1749ae73c93c1d97f1cb88cb30a0d55315c1b06bd888d39d5e781539ec1"
+    },
+    "day-lit-3": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 42,
+      "elapsedMs": 662,
+      "sha256": "2a586cb704234b72440b3fb04acf19d8f7e48befff6bbca7292bbc32194d31c4",
+      "rgba": "73b1273974029f01355f8dee3e4ab6bd67ddc6e53310cdd1186587db4f9359e7",
+      "residual": "87b4a4013d6c0b895c6607dee35a52d2d24a99707a24b1c0b23b24caa6594d73"
+    },
+    "day-lit-4": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 34,
+      "elapsedMs": 648,
+      "sha256": "e24ad93b28bb74de10708ddd696b29fd02a0240e050f9b243f97fbd23007eb28",
+      "rgba": "e2ee445683b45f859707cfb81d091e2a632cd5946b9c501a908c4e835d7fe143",
+      "residual": "dc6f9bbac830760a03581e8dd8d375de84ae5f51b1c7f3cce3f0ecef401827bd"
+    },
+    "day-lit-5": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": -1,
+      "exposure1121": 0.06,
+      "faces": [
+        {
+          "label": "E",
+          "I": 0.82,
+          "lift": 1.91
+        }
+      ],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 35,
+      "elapsedMs": 652,
+      "sha256": "f017534f98258e3a73981958d04c0b9a22cb68db79895afb1ec4741231d69a6f",
+      "rgba": "708d0bc7852d45fd9559e6d35c087b507c9f1f1610e9071e0edaa6acd9be1443",
+      "residual": "52674920fab8a56b6dc33cb08e55dbda3e475a34756e1872fc6389c48057be51"
+    },
+    "day-reverse-rest-0": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": 1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 46,
+      "elapsedMs": 660,
+      "sha256": "324f34ebe1856ad88533562332cee83955ca5eeca16c0b27942ac5030610b58d",
+      "rgba": "b4e56b37dadb16fa8b759d009262339d82c675dd548b20721abba1a2229fbd3b",
+      "residual": "b92a4107a71504e17e2eeb79f9cf652652c078a2afd9d1985347e7cd30dede09"
+    },
+    "day-reverse-rest-1": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": 1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 35,
+      "elapsedMs": 652,
+      "sha256": "f1389fe4725f9cefced6b2ee90b89e6584a359633663b43e0c2532d6901a146f",
+      "rgba": "5329777a059f3023b0f1d64da5680869c6037e2b8884ffb5c4ab38fcad269daa",
+      "residual": "7ad897e834a07df4235a5577929aee7b7fe010d4b2b8d5fe8802c5786c0bbda5"
+    },
+    "day-reverse-rest-2": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": 1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 35,
+      "elapsedMs": 656,
+      "sha256": "7bf2df9ad0ef0cf83e1db8d7a9a9fbc39f8bf0d8a88eeb11469eb010b79142b5",
+      "rgba": "32a449c9d9ad23f00033677d535218a032d7a6f2cd1eeaeb3ff0672f086026b8",
+      "residual": "0a32bac10a1b07014af3bd90cd8f4d3f780dd335e9b8d9b328f7d962d3f9054e"
+    },
+    "day-reverse-rest-3": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": 1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 37,
+      "elapsedMs": 655,
+      "sha256": "9ad77e13eef6a34cf27ab56af12b52be8c6fd3c2e93eff719df6f84892111ba4",
+      "rgba": "17acfdcaf19436515b239de8605851d5f1a6677d0ced40cc6b516c80b571ee1f",
+      "residual": "0f1f28dc18d9ac1f47cf26c637b811a6224639cff3c3df001f7578178c3fb1df"
+    },
+    "day-reverse-rest-4": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": 1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 37,
+      "elapsedMs": 669,
+      "sha256": "ff10a283a796524a5f61bc452228cc7bb39f2e10839a976587d656b2d18c4699",
+      "rgba": "383a689b660202fb8a013a6b6674f78a0cd5321bfa1d8a7e0d38ff2bd5e764e4",
+      "residual": "5b759e5b20b00fb2a68804dc11a2454528e9df01a2df5f0339145731dd090ab0"
+    },
+    "day-reverse-rest-5": {
+      "marks": [
+        {
+          "label": "G",
+          "x": 18,
+          "y": 26,
+          "M": 13,
+          "type": 2,
+          "glass": true,
+          "fill": true,
+          "black": false
+        },
+        {
+          "label": "E",
+          "x": 48,
+          "y": 26,
+          "M": 13,
+          "type": 1,
+          "glass": true,
+          "fill": true,
+          "black": true
+        },
+        {
+          "label": "B♭",
+          "x": 78,
+          "y": 26,
+          "M": 13,
+          "type": 1.25,
+          "glass": true,
+          "fill": true,
+          "black": false
+        }
+      ],
+      "W": 96,
+      "H": 52,
+      "dpr": 16,
+      "cw": 1536,
+      "ch": 832,
+      "night": false,
+      "samples": 256,
+      "tilt": 0.296,
+      "stockDepth": 1,
+      "diffuser": 1,
+      "keySide": 1,
+      "exposure1121": 0.06,
+      "faces": [],
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "done": true,
+      "spp": 256,
+      "firstMs": 35,
+      "elapsedMs": 651,
+      "sha256": "3568b483f25329b3aad0db6f304a1d01e54bf5cf445622548f42c36b2d3f1724",
+      "rgba": "80d8d75259ae0b86ec12f978248ec7ce7366263ab39f06feaffabb02fdf49f54",
+      "residual": "35d2cf0b2101e0507fc8824dd24f5b49a8c01761daf7910bb24bb12e05fd4765"
+    }
+  }
+}

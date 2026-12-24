@@ -1,0 +1,421 @@
+{
+  "inputs": {
+    "index.html": "001ed44b861a8a581918a5e773ec07357b9ff82e7c8a30ac68e3a80d421bf573",
+    "folio-lit.js": "0a78f116120124ae3307d187fdd28a4dce430577324c3492886a51fc15ea6f87",
+    "folio.css": "09790dfc4166ba1580bc4410b807a94ce32629a7e74f8fd13c33726ca12b6f2e",
+    "fb.js": "23980760bd897c46adf42112d831ea4b56055ea841b3524d940da2ad374810e4",
+    "stand.js": "1be7fdbcae93646c7c289d1894d3155356458530b45a8ee6bbe414553d7e4323"
+  },
+  "query": "markers=porcelain&nightFinish=ivory&smoke=1&neutral=2&quiet=1&filter=1&linear=1&directional=1",
+  "theme": "dark",
+  "size": [
+    1366,
+    768
+  ],
+  "instruments": {
+    "standard": {
+      "id": "guitar",
+      "starts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strings": 6,
+      "tuning": [
+        40,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "outside": [],
+      "notes": 16,
+      "marks": 16,
+      "painted": 16,
+      "roles": [
+        6,
+        8
+      ],
+      "export": {
+        "parsed": true,
+        "shapeCount": 16,
+        "labels": 16,
+        "matching": true,
+        "canvas": 0,
+        "glazeFlags": 0,
+        "viewBox": "0 0 886 301",
+        "sha256": "201dec834488fc79b10f42c6516dfbe778c5e2b12c27f79cbca30484a9eb965d"
+      }
+    },
+    "sevenString": {
+      "id": "guitar7",
+      "starts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strings": 7,
+      "tuning": [
+        35,
+        40,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "outside": [],
+      "notes": 56,
+      "marks": 56,
+      "painted": 56,
+      "roles": [
+        8,
+        6
+      ],
+      "export": {
+        "parsed": true,
+        "shapeCount": 56,
+        "labels": 56,
+        "matching": true,
+        "canvas": 0,
+        "glazeFlags": 0,
+        "viewBox": "0 0 886 317",
+        "sha256": "60bc080829aa96fcb052fda865bf0d426cb7544a3ce90b9d9a2692a1a4ee00fd"
+      }
+    },
+    "eightString": {
+      "id": "guitar8",
+      "starts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strings": 8,
+      "tuning": [
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "outside": [],
+      "notes": 63,
+      "marks": 63,
+      "painted": 63,
+      "roles": [
+        6,
+        8
+      ],
+      "export": {
+        "parsed": true,
+        "shapeCount": 63,
+        "labels": 63,
+        "matching": true,
+        "canvas": 0,
+        "glazeFlags": 0,
+        "viewBox": "0 0 886 357",
+        "sha256": "15eedaad4b81776c334bed91020a27ca67ed5307a3949fb3fe6afcb3c4819833"
+      }
+    },
+    "bassStandard": {
+      "id": "bass",
+      "starts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "strings": 4,
+      "tuning": [
+        28,
+        33,
+        38,
+        43
+      ],
+      "outside": [],
+      "notes": 32,
+      "marks": 32,
+      "painted": 32,
+      "roles": [
+        6,
+        8
+      ],
+      "export": {
+        "parsed": true,
+        "shapeCount": 32,
+        "labels": 32,
+        "matching": true,
+        "canvas": 0,
+        "glazeFlags": 0,
+        "viewBox": "0 0 886 237",
+        "sha256": "8e5aeb486dd29c3650dbabde6279c51bd45ff4249e1cd0fc4b3a82bb0370bad5"
+      }
+    },
+    "bass5": {
+      "id": "bass",
+      "starts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strings": 5,
+      "tuning": [
+        23,
+        28,
+        33,
+        38,
+        43
+      ],
+      "outside": [],
+      "notes": 40,
+      "marks": 40,
+      "painted": 40,
+      "roles": [
+        8,
+        6
+      ],
+      "export": {
+        "parsed": true,
+        "shapeCount": 40,
+        "labels": 40,
+        "matching": true,
+        "canvas": 0,
+        "glazeFlags": 0,
+        "viewBox": "0 0 886 287",
+        "sha256": "0cbbc1754bbdd6502be430e7b9ba457d63139b37fbf50bfbe2c5d3898bf750bc"
+      }
+    },
+    "bass6": {
+      "id": "bass",
+      "starts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strings": 6,
+      "tuning": [
+        23,
+        28,
+        33,
+        38,
+        43,
+        48
+      ],
+      "outside": [],
+      "notes": 48,
+      "marks": 48,
+      "painted": 48,
+      "roles": [
+        8,
+        6
+      ],
+      "export": {
+        "parsed": true,
+        "shapeCount": 48,
+        "labels": 48,
+        "matching": true,
+        "canvas": 0,
+        "glazeFlags": 0,
+        "viewBox": "0 0 886 337",
+        "sha256": "4c14819e8d17702d705f20a5d6a01c6ae28c023c2f51db5c4e53f51c005b73f4"
+      }
+    },
+    "ukuleleHighG": {
+      "id": "ukulele",
+      "starts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "strings": 4,
+      "tuning": [
+        67,
+        60,
+        64,
+        69
+      ],
+      "outside": [],
+      "notes": 8,
+      "marks": 8,
+      "painted": 8,
+      "roles": [
+        8,
+        6
+      ],
+      "export": {
+        "parsed": true,
+        "shapeCount": 8,
+        "labels": 8,
+        "matching": true,
+        "canvas": 0,
+        "glazeFlags": 0,
+        "viewBox": "0 0 886 229",
+        "sha256": "d57bfb70fd351a928daa79831b089fd335a1217d8003b0801cdd7807f60ed30e"
+      }
+    },
+    "banjoOpenG": {
+      "id": "banjo",
+      "starts": [
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strings": 5,
+      "tuning": [
+        62,
+        50,
+        55,
+        59,
+        62
+      ],
+      "outside": [
+        {
+          "id": "0:0",
+          "midi": 62,
+          "label": "D",
+          "painted": false,
+          "exported": false,
+          "inView": false
+        },
+        {
+          "id": "0:2",
+          "midi": 64,
+          "label": "E",
+          "painted": false,
+          "exported": false,
+          "inView": false
+        },
+        {
+          "id": "0:3",
+          "midi": 65,
+          "label": "F",
+          "painted": false,
+          "exported": false,
+          "inView": false
+        }
+      ],
+      "notes": 40,
+      "marks": 37,
+      "painted": 37,
+      "roles": [
+        6,
+        8
+      ],
+      "export": {
+        "parsed": true,
+        "shapeCount": 37,
+        "labels": 37,
+        "matching": true,
+        "canvas": 0,
+        "glazeFlags": 0,
+        "viewBox": "0 0 886 267",
+        "sha256": "53f7b0337422534f829341fe2aaeee71e09eec0a19b7c58217d049e4e7e5847d"
+      }
+    }
+  },
+  "hosts": {
+    "shapes": {
+      "url": "#/fretboard/shapes?box=all",
+      "heading": "Fretboard",
+      "overflow": 0,
+      "boards": [
+        {
+          "host": "iv-ln-neck iv-at-neck  has-map",
+          "marks": 84,
+          "glaze": 84,
+          "canvas": 1,
+          "tone": "ivory",
+          "visits": 0
+        }
+      ],
+      "legend": [
+        [
+          "mk-sym is-home",
+          "rgb(228, 94, 66)"
+        ],
+        [
+          "mk-sym is-tone",
+          "url(\"#fo-n-face\") rgb(196, 190, 179)"
+        ]
+      ]
+    },
+    "lesson": {
+      "url": "#/library/B00",
+      "heading": "Library",
+      "overflow": 0,
+      "boards": [
+        {
+          "host": "iv-fig-stage",
+          "marks": 6,
+          "glaze": 6,
+          "canvas": 1,
+          "tone": "ivory",
+          "visits": 0
+        }
+      ],
+      "legend": []
+    },
+    "finder": {
+      "url": "#/practice/find-note?level=2",
+      "heading": "Practice",
+      "overflow": 0,
+      "boards": [
+        {
+          "host": "iv-pr-neck",
+          "marks": 0,
+          "glaze": 0,
+          "canvas": 1,
+          "visits": 0
+        }
+      ],
+      "legend": []
+    },
+    "stand": {
+      "url": "#/stand",
+      "heading": "Stand",
+      "overflow": 0,
+      "boards": [],
+      "legend": []
+    }
+  },
+  "issues": [],
+  "images": {
+    "standard.png": "8f18cfdbe2eb5dfa56f93ef0fb0537e4d6cee4e965455ddb5426dd0bc933e2a4",
+    "sevenString.png": "fc67145bdcb47df8d2a387e7d7b47a70ed22ea83a3c85a75138bc261816879e8",
+    "eightString.png": "b60f109b6cbc8fd346eef27d6c7b2597dc4c74a5b1ba0f60517114a8d824441e",
+    "bassStandard.png": "e314303cc92ba7e23bb86dec51e52a37c718a5abb3a2e19694427b3763c0369b",
+    "bass5.png": "5da6d25c073693e49f76803825f11f2f58b75aea3611c3e1b3c97255e21556b8",
+    "bass6.png": "ff16a3452643bff11c38894758889943b25325e026bcdfb7bf745dfff4ac1a71",
+    "ukuleleHighG.png": "6ed880a36875da2da88c7baf9d54a1af5433b6d69d558bc38431f20bb599614a",
+    "banjoOpenG.png": "1f94182e300a5e3a7e45945dc0f0409336e55e2ed6b46e16a2c82922a2f3c3bd",
+    "shapes.png": "06ba2706b6a7979c0429e758efb6401d83fbfd4a0e00ad99caf5e5ef9380bcaa",
+    "lesson.png": "6e09f6b23927c7180b2184f5a9b3b944aca828cfb47bd5240b4f63924ed57582",
+    "finder.png": "b798f03d8ff88eaeb71553f46acca75644efe7a1358586bf9fc51029a55404d3",
+    "stand.png": "b53c288932dfd570df1925dce568038f8f3ba5e8609e8127b4c7bb989315d554"
+  },
+  "chrome": "158.0.8127.109"
+}

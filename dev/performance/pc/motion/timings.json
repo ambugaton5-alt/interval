@@ -1,0 +1,1308 @@
+{
+  "night-old": {
+    "app": {
+      "index.html": "a343ec6ebeae860d5d5f1ab126f9fcea0e917f629afb3482373343f800862f5f",
+      "optics/folio.js": "4ee160d0ef1b93c37dfe40f9f0487a812d0bc095dced8e11d80e1b25f60692b7"
+    },
+    "route": "index.html#/fretboard/shapes?box=all&seams=map",
+    "theme": "dark",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "chrome": "158.0.8127.109",
+    "trace": [
+      2350,
+      684
+    ],
+    "canvas": [
+      2350,
+      684
+    ],
+    "range": 0,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "timer": true,
+    "runs": [
+      {
+        "mode": "idle",
+        "seconds": 6,
+        "frames": {
+          "n": 387,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.1,
+          "max": 16.2
+        },
+        "raf": {
+          "n": 387,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.1,
+          "max": 16.2
+        },
+        "over16_7": 0,
+        "over25": 0,
+        "over50": 0,
+        "chords": 0,
+        "minimumLeadMs": null,
+        "firstSixObservedMs": null,
+        "sixFrames": 0,
+        "maxLamps": 0,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 0,
+        "counts": {
+          "0": 388
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          58.5,
+          60.15
+        ],
+        "samples": []
+      },
+      {
+        "mode": "audio",
+        "seconds": 5.99,
+        "frames": {
+          "n": 385,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.2,
+          "max": 16.2
+        },
+        "raf": {
+          "n": 385,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.2,
+          "max": 16.3
+        },
+        "over16_7": 0,
+        "over25": 0,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": null,
+        "sixFrames": 0,
+        "maxLamps": 0,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 0,
+        "counts": {
+          "0": 386
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          60.33,
+          46.3
+        ],
+        "samples": []
+      },
+      {
+        "mode": "light",
+        "seconds": 5.98,
+        "frames": {
+          "n": 329,
+          "p50": 16.7,
+          "p95": 23.8,
+          "p99": 26.8,
+          "max": 73.5
+        },
+        "raf": {
+          "n": 329,
+          "p50": 15.6,
+          "p95": 31.1,
+          "p99": 32.1,
+          "max": 63.5
+        },
+        "over16_7": 164,
+        "over25": 7,
+        "over50": 1,
+        "chords": 5,
+        "minimumLeadMs": null,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 13.3,
+          "p95": 24.28,
+          "p99": 24.28,
+          "max": 24.28
+        },
+        "sixFrames": 330,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 4620,
+        "counts": {
+          "8": 330
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          46.88,
+          48.31
+        ],
+        "samples": []
+      },
+      {
+        "mode": "six",
+        "seconds": 6,
+        "frames": {
+          "n": 363,
+          "p50": 16.4,
+          "p95": 18.3,
+          "p99": 18.9,
+          "max": 21.2
+        },
+        "raf": {
+          "n": 363,
+          "p50": 15.5,
+          "p95": 30.4,
+          "p99": 31.4,
+          "max": 31.6
+        },
+        "over16_7": 91,
+        "over25": 0,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": 398.67,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 24.86,
+          "p95": 26.52,
+          "p99": 26.52,
+          "max": 26.52
+        },
+        "sixFrames": 364,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 5096,
+        "counts": {
+          "8": 364
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          48.38,
+          48.03
+        ],
+        "samples": []
+      },
+      {
+        "mode": "pan",
+        "seconds": 6.06,
+        "frames": {
+          "n": 97,
+          "p50": 63.7,
+          "p95": 71,
+          "p99": 76.6,
+          "max": 76.6
+        },
+        "raf": {
+          "n": 97,
+          "p50": 62.1,
+          "p95": 77.7,
+          "p99": 78.1,
+          "max": 78.1
+        },
+        "over16_7": 91,
+        "over25": 91,
+        "over50": 91,
+        "chords": 5,
+        "minimumLeadMs": 380,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 25.44,
+          "p95": 61.53,
+          "p99": 61.53,
+          "max": 61.53
+        },
+        "sixFrames": 98,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": 127,
+        "edits": [],
+        "draws": 6468,
+        "counts": {
+          "8": 98
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          51.29,
+          50.62
+        ],
+        "samples": []
+      },
+      {
+        "mode": "edit",
+        "seconds": 6.18,
+        "frames": {
+          "n": 98,
+          "p50": 63,
+          "p95": 133.9,
+          "p99": 197.6,
+          "max": 197.6
+        },
+        "raf": {
+          "n": 98,
+          "p50": 62.2,
+          "p95": 139.9,
+          "p99": 203.4,
+          "max": 203.4
+        },
+        "over16_7": 80,
+        "over25": 78,
+        "over50": 73,
+        "chords": 5,
+        "minimumLeadMs": 332,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 19.93,
+          "p95": 76.08,
+          "p99": 76.08,
+          "max": 76.08
+        },
+        "sixFrames": 99,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 4,
+        "spanPx": 126,
+        "edits": [
+          {
+            "label": "degrees",
+            "at": 0.72,
+            "before": "E",
+            "menuMs": 2.3,
+            "selectMs": 35.3,
+            "after": "3",
+            "changeMs": 133.9
+          },
+          {
+            "label": "notes",
+            "at": 3.2,
+            "before": "3",
+            "menuMs": 1.1,
+            "selectMs": 28.7,
+            "after": "E",
+            "changeMs": 130
+          }
+        ],
+        "draws": 6546,
+        "counts": {
+          "8": 99
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          51,
+          49.08
+        ],
+        "samples": []
+      }
+    ],
+    "sound": {
+      "audio": "studio",
+      "visual": "high",
+      "rate": 48000,
+      "engine": "audio worklet",
+      "scale": 1
+    },
+    "panTrace": [
+      2746,
+      684
+    ]
+  },
+  "night-new": {
+    "app": {
+      "index.html": "af2b06eaa292c0aa097428d0e2a21cf1cf5b64f685560e74e1632f5a6bda2a8f",
+      "optics/folio.js": "43261c6873ebbbdc0fc37c78d6a35d3916df1ccb6e96323f45415d14d251551f"
+    },
+    "route": "index.html#/fretboard/shapes?box=all&seams=map",
+    "theme": "dark",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "chrome": "158.0.8127.109",
+    "trace": [
+      2350,
+      684
+    ],
+    "canvas": [
+      2350,
+      684
+    ],
+    "range": 0,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "timer": true,
+    "runs": [
+      {
+        "mode": "idle",
+        "seconds": 5.99,
+        "frames": {
+          "n": 385,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.4,
+          "max": 16.6
+        },
+        "raf": {
+          "n": 385,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.3,
+          "max": 16.5
+        },
+        "over16_7": 0,
+        "over25": 0,
+        "over50": 0,
+        "chords": 0,
+        "minimumLeadMs": null,
+        "firstSixObservedMs": null,
+        "sixFrames": 0,
+        "maxLamps": 0,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 0,
+        "counts": {
+          "0": 386
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          98.24,
+          98.19
+        ],
+        "samples": []
+      },
+      {
+        "mode": "audio",
+        "seconds": 6,
+        "frames": {
+          "n": 385,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.1,
+          "max": 16.3
+        },
+        "raf": {
+          "n": 385,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.2,
+          "max": 16.3
+        },
+        "over16_7": 0,
+        "over25": 0,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": null,
+        "sixFrames": 0,
+        "maxLamps": 0,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 0,
+        "counts": {
+          "0": 386
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          98.37,
+          46.27
+        ],
+        "samples": []
+      },
+      {
+        "mode": "light",
+        "seconds": 5.99,
+        "frames": {
+          "n": 388,
+          "p50": 15.4,
+          "p95": 16.3,
+          "p99": 17.7,
+          "max": 21.3
+        },
+        "raf": {
+          "n": 388,
+          "p50": 15.4,
+          "p95": 16,
+          "p99": 16.1,
+          "max": 16.2
+        },
+        "over16_7": 13,
+        "over25": 0,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": null,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 15.15,
+          "p95": 22.09,
+          "p99": 22.09,
+          "max": 22.09
+        },
+        "sixFrames": 389,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 3112,
+        "counts": {
+          "8": 389
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          46.79,
+          47.91
+        ],
+        "samples": []
+      },
+      {
+        "mode": "six",
+        "seconds": 6,
+        "frames": {
+          "n": 391,
+          "p50": 15.3,
+          "p95": 16.1,
+          "p99": 16.3,
+          "max": 16.4
+        },
+        "raf": {
+          "n": 391,
+          "p50": 15.3,
+          "p95": 16,
+          "p99": 16.1,
+          "max": 16.2
+        },
+        "over16_7": 0,
+        "over25": 0,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 15.25,
+          "p95": 24.16,
+          "p99": 24.16,
+          "max": 24.16
+        },
+        "sixFrames": 392,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 3136,
+        "counts": {
+          "8": 392
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          47.36,
+          49.04
+        ],
+        "samples": []
+      },
+      {
+        "mode": "pan",
+        "seconds": 6,
+        "frames": {
+          "n": 386,
+          "p50": 15.5,
+          "p95": 16.3,
+          "p99": 23.2,
+          "max": 24.7
+        },
+        "raf": {
+          "n": 386,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.1,
+          "max": 16.2
+        },
+        "over16_7": 9,
+        "over25": 0,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 10.65,
+          "p95": 16.79,
+          "p99": 16.79,
+          "max": 16.79
+        },
+        "sixFrames": 387,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": 127,
+        "edits": [],
+        "draws": 3096,
+        "counts": {
+          "8": 387
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          49.75,
+          48.88
+        ],
+        "samples": []
+      },
+      {
+        "mode": "edit",
+        "seconds": 6.01,
+        "frames": {
+          "n": 374,
+          "p50": 15.5,
+          "p95": 16.3,
+          "p99": 27.6,
+          "max": 114.9
+        },
+        "raf": {
+          "n": 374,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 31.5,
+          "max": 78.4
+        },
+        "over16_7": 12,
+        "over25": 4,
+        "over50": 2,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 18.68,
+          "p95": 26.19,
+          "p99": 26.19,
+          "max": 26.19
+        },
+        "sixFrames": 374,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 4,
+        "spanPx": 127,
+        "edits": [
+          {
+            "label": "degrees",
+            "at": 0.71,
+            "before": "E",
+            "menuMs": 2.5,
+            "selectMs": 38.4,
+            "after": "3",
+            "changeMs": 114.9
+          },
+          {
+            "label": "notes",
+            "at": 3.21,
+            "before": "3",
+            "menuMs": 1.1,
+            "selectMs": 33,
+            "after": "E",
+            "changeMs": 108.1
+          }
+        ],
+        "draws": 3102,
+        "counts": {
+          "0": 1,
+          "8": 374
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          49.78,
+          49.25
+        ],
+        "samples": []
+      }
+    ],
+    "sound": {
+      "audio": "studio",
+      "visual": "high",
+      "rate": 48000,
+      "engine": "audio worklet",
+      "scale": 1
+    },
+    "panTrace": [
+      2746,
+      684
+    ]
+  },
+  "day-old": {
+    "app": {
+      "index.html": "a343ec6ebeae860d5d5f1ab126f9fcea0e917f629afb3482373343f800862f5f",
+      "optics/folio.js": "4ee160d0ef1b93c37dfe40f9f0487a812d0bc095dced8e11d80e1b25f60692b7"
+    },
+    "route": "index.html#/fretboard/shapes?box=all&seams=map",
+    "theme": "light",
+    "viewport": {
+      "width": 3440,
+      "height": 1440
+    },
+    "chrome": "158.0.8127.109",
+    "trace": [
+      4359,
+      1026
+    ],
+    "canvas": [
+      4359,
+      1026
+    ],
+    "range": 0,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "timer": true,
+    "runs": [
+      {
+        "mode": "idle",
+        "seconds": 5.98,
+        "frames": {
+          "n": 386,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.2,
+          "max": 16.2
+        },
+        "raf": {
+          "n": 386,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.1,
+          "max": 16.2
+        },
+        "over16_7": 0,
+        "over25": 0,
+        "over50": 0,
+        "chords": 0,
+        "minimumLeadMs": null,
+        "firstSixObservedMs": null,
+        "sixFrames": 0,
+        "maxLamps": 0,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 0,
+        "counts": {
+          "0": 387
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          98.01,
+          97.87
+        ],
+        "samples": []
+      },
+      {
+        "mode": "audio",
+        "seconds": 6,
+        "frames": {
+          "n": 385,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.2,
+          "max": 16.5
+        },
+        "raf": {
+          "n": 385,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.1,
+          "max": 16.3
+        },
+        "over16_7": 0,
+        "over25": 0,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": 388,
+        "firstSixObservedMs": null,
+        "sixFrames": 0,
+        "maxLamps": 0,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 0,
+        "counts": {
+          "0": 386
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          98.05,
+          46.39
+        ],
+        "samples": []
+      },
+      {
+        "mode": "light",
+        "seconds": 6,
+        "frames": {
+          "n": 159,
+          "p50": 36.1,
+          "p95": 48,
+          "p99": 52.6,
+          "max": 110.4
+        },
+        "raf": {
+          "n": 159,
+          "p50": 31.4,
+          "p95": 47.1,
+          "p99": 61.2,
+          "max": 108.3
+        },
+        "over16_7": 154,
+        "over25": 154,
+        "over50": 3,
+        "chords": 5,
+        "minimumLeadMs": null,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 18.31,
+          "p95": 36.98,
+          "p99": 36.98,
+          "max": 36.98
+        },
+        "sixFrames": 160,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 2240,
+        "counts": {
+          "8": 160
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          46.88,
+          47.6
+        ],
+        "samples": []
+      },
+      {
+        "mode": "six",
+        "seconds": 6,
+        "frames": {
+          "n": 169,
+          "p50": 35.6,
+          "p95": 41.6,
+          "p99": 46,
+          "max": 47.2
+        },
+        "raf": {
+          "n": 169,
+          "p50": 31.1,
+          "p95": 46.7,
+          "p99": 47.2,
+          "max": 47.3
+        },
+        "over16_7": 162,
+        "over25": 162,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": 401.33,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 19.52,
+          "p95": 32.28,
+          "p99": 32.28,
+          "max": 32.28
+        },
+        "sixFrames": 170,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 2380,
+        "counts": {
+          "8": 170
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          47.55,
+          47.23
+        ],
+        "samples": []
+      },
+      {
+        "mode": "pan",
+        "seconds": 6.1,
+        "frames": {
+          "n": 35,
+          "p50": 181.3,
+          "p95": 227.6,
+          "p99": 229.9,
+          "max": 229.9
+        },
+        "raf": {
+          "n": 35,
+          "p50": 185.8,
+          "p95": 229.7,
+          "p99": 232.2,
+          "max": 232.2
+        },
+        "over16_7": 31,
+        "over25": 31,
+        "over50": 31,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 219.08,
+          "p95": 342.96,
+          "p99": 342.96,
+          "max": 342.96
+        },
+        "sixFrames": 36,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": 152,
+        "edits": [],
+        "draws": 3888,
+        "counts": {
+          "8": 36
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          48.03,
+          49.06
+        ],
+        "samples": []
+      },
+      {
+        "mode": "edit",
+        "seconds": 6.04,
+        "frames": {
+          "n": 35,
+          "p50": 179.5,
+          "p95": 368,
+          "p99": 403.2,
+          "max": 403.2
+        },
+        "raf": {
+          "n": 35,
+          "p50": 185.2,
+          "p95": 345.5,
+          "p99": 401.3,
+          "max": 401.3
+        },
+        "over16_7": 27,
+        "over25": 27,
+        "over50": 27,
+        "chords": 5,
+        "minimumLeadMs": 249.33,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 186.09,
+          "p95": 212.91,
+          "p99": 212.91,
+          "max": 212.91
+        },
+        "sixFrames": 35,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 4,
+        "spanPx": 75.5,
+        "edits": [
+          {
+            "label": "degrees",
+            "at": 0.72,
+            "before": "E",
+            "menuMs": 1.9,
+            "selectMs": 30.8,
+            "after": "3",
+            "changeMs": 362.7
+          },
+          {
+            "label": "notes",
+            "at": 3.21,
+            "before": "3",
+            "menuMs": 1.1,
+            "selectMs": 28.8,
+            "after": "E",
+            "changeMs": 368
+          }
+        ],
+        "draws": 3928,
+        "counts": {
+          "0": 1,
+          "8": 35
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          48.91,
+          49.73
+        ],
+        "samples": []
+      }
+    ],
+    "sound": {
+      "audio": "studio",
+      "visual": "high",
+      "rate": 48000,
+      "engine": "audio worklet",
+      "scale": 2
+    },
+    "panTrace": [
+      5103,
+      1026
+    ]
+  },
+  "day-new": {
+    "app": {
+      "index.html": "af2b06eaa292c0aa097428d0e2a21cf1cf5b64f685560e74e1632f5a6bda2a8f",
+      "optics/folio.js": "43261c6873ebbbdc0fc37c78d6a35d3916df1ccb6e96323f45415d14d251551f"
+    },
+    "route": "index.html#/fretboard/shapes?box=all&seams=map",
+    "theme": "light",
+    "viewport": {
+      "width": 3440,
+      "height": 1440
+    },
+    "chrome": "158.0.8127.109",
+    "trace": [
+      4359,
+      1026
+    ],
+    "canvas": [
+      4359,
+      1026
+    ],
+    "range": 0,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "timer": true,
+    "runs": [
+      {
+        "mode": "idle",
+        "seconds": 5.99,
+        "frames": {
+          "n": 389,
+          "p50": 15.3,
+          "p95": 16,
+          "p99": 16.1,
+          "max": 16.5
+        },
+        "raf": {
+          "n": 389,
+          "p50": 15.4,
+          "p95": 16,
+          "p99": 16.1,
+          "max": 16.4
+        },
+        "over16_7": 0,
+        "over25": 0,
+        "over50": 0,
+        "chords": 0,
+        "minimumLeadMs": null,
+        "firstSixObservedMs": null,
+        "sixFrames": 0,
+        "maxLamps": 0,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 0,
+        "counts": {
+          "0": 390
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          97.92,
+          97.1
+        ],
+        "samples": []
+      },
+      {
+        "mode": "audio",
+        "seconds": 6,
+        "frames": {
+          "n": 387,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.1,
+          "max": 16.2
+        },
+        "raf": {
+          "n": 387,
+          "p50": 15.5,
+          "p95": 16.1,
+          "p99": 16.1,
+          "max": 16.2
+        },
+        "over16_7": 0,
+        "over25": 0,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": null,
+        "sixFrames": 0,
+        "maxLamps": 0,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 0,
+        "counts": {
+          "0": 388
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          97.29,
+          46.33
+        ],
+        "samples": []
+      },
+      {
+        "mode": "light",
+        "seconds": 6,
+        "frames": {
+          "n": 203,
+          "p50": 29,
+          "p95": 34.5,
+          "p99": 52.2,
+          "max": 102.7
+        },
+        "raf": {
+          "n": 203,
+          "p50": 31,
+          "p95": 46.7,
+          "p99": 48,
+          "max": 108.2
+        },
+        "over16_7": 194,
+        "over25": 170,
+        "over50": 4,
+        "chords": 5,
+        "minimumLeadMs": null,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 21.25,
+          "p95": 35.82,
+          "p99": 35.82,
+          "max": 35.82
+        },
+        "sixFrames": 204,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 2448,
+        "counts": {
+          "8": 204
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          47.08,
+          46.92
+        ],
+        "samples": []
+      },
+      {
+        "mode": "six",
+        "seconds": 6,
+        "frames": {
+          "n": 214,
+          "p50": 27.8,
+          "p95": 33.4,
+          "p99": 49.2,
+          "max": 62.4
+        },
+        "raf": {
+          "n": 214,
+          "p50": 30.6,
+          "p95": 47.1,
+          "p99": 47.8,
+          "max": 63.1
+        },
+        "over16_7": 202,
+        "over25": 171,
+        "over50": 2,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 22.54,
+          "p95": 39.98,
+          "p99": 39.98,
+          "max": 39.98
+        },
+        "sixFrames": 215,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": null,
+        "edits": [],
+        "draws": 2580,
+        "counts": {
+          "8": 215
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          47.58,
+          47.6
+        ],
+        "samples": []
+      },
+      {
+        "mode": "pan",
+        "seconds": 6,
+        "frames": {
+          "n": 218,
+          "p50": 27,
+          "p95": 34.3,
+          "p99": 39,
+          "max": 41.4
+        },
+        "raf": {
+          "n": 218,
+          "p50": 30.6,
+          "p95": 46.7,
+          "p99": 47.1,
+          "max": 47.4
+        },
+        "over16_7": 209,
+        "over25": 179,
+        "over50": 0,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 22.77,
+          "p95": 29.45,
+          "p99": 29.45,
+          "max": 29.45
+        },
+        "sixFrames": 219,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 256,
+        "spanPx": 160.5,
+        "edits": [],
+        "draws": 2628,
+        "counts": {
+          "8": 219
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          47.62,
+          47.77
+        ],
+        "samples": []
+      },
+      {
+        "mode": "edit",
+        "seconds": 6.02,
+        "frames": {
+          "n": 224,
+          "p50": 26.2,
+          "p95": 38.5,
+          "p99": 85.2,
+          "max": 94.2
+        },
+        "raf": {
+          "n": 224,
+          "p50": 16.1,
+          "p95": 47.2,
+          "p99": 78.1,
+          "max": 92.6
+        },
+        "over16_7": 203,
+        "over25": 162,
+        "over50": 11,
+        "chords": 5,
+        "minimumLeadMs": 420,
+        "firstSixObservedMs": {
+          "n": 5,
+          "p50": 20.74,
+          "p95": 33.56,
+          "p99": 33.56,
+          "max": 33.56
+        },
+        "sixFrames": 225,
+        "maxLamps": 6,
+        "missed": 0,
+        "lowSpp": 4,
+        "spanPx": 160.5,
+        "edits": [
+          {
+            "label": "degrees",
+            "at": 0.7,
+            "before": "E",
+            "menuMs": 2.1,
+            "selectMs": 31.6,
+            "after": "3",
+            "changeMs": 58.3
+          },
+          {
+            "label": "notes",
+            "at": 3.22,
+            "before": "3",
+            "menuMs": 1.2,
+            "selectMs": 29.1,
+            "after": "E",
+            "changeMs": 58.7
+          }
+        ],
+        "draws": 2760,
+        "counts": {
+          "8": 225
+        },
+        "underruns": 0,
+        "underrunMs": 0,
+        "heapMB": [
+          49.31,
+          53.24
+        ],
+        "samples": []
+      }
+    ],
+    "sound": {
+      "audio": "studio",
+      "visual": "high",
+      "rate": 48000,
+      "engine": "audio worklet",
+      "scale": 2
+    },
+    "panTrace": [
+      5103,
+      1026
+    ]
+  }
+}

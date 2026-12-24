@@ -1,0 +1,36 @@
+{
+  "versions": {
+    "control": {
+      "index.html": "1e5127cbd4fd3e014a6bcf74c48f62072f152fceca43f82599205819ca7aa9c0",
+      "optics/folio.js": "0e814446e25d7e13b5646f3f2b8a3a5f89c24bfd6c5140cb39ec301fad49ba01",
+      "optics/crown.bin": "79df10b0321ffbd57320385d51afe2a86e3cc3261727aeeb5724c76bcb13e20f",
+      "lenses.js": "555ef89e662dee0f0f8f8ccb9cf63c9e176b2f12c79402350a5bd11663195189"
+    },
+    "capture": {
+      "index.html": "691d4d3be83409ac1d965f5af1b8b5706f99fbacfee964eec64e3049c49a00da",
+      "optics/folio.js": "e58c78ef9aba25b086d54b117f7dd6283ede5fa92f10798be24daf428d041b44",
+      "optics/crown.bin": "79df10b0321ffbd57320385d51afe2a86e3cc3261727aeeb5724c76bcb13e20f",
+      "lenses.js": "555ef89e662dee0f0f8f8ccb9cf63c9e176b2f12c79402350a5bd11663195189"
+    },
+    "current": {
+      "index.html": "e32096bf7c4e4cecaf469fc61030172f3f306532f0825a7e08cf1d8739658356",
+      "optics/folio.js": "e58c78ef9aba25b086d54b117f7dd6283ede5fa92f10798be24daf428d041b44",
+      "optics/crown.bin": "79df10b0321ffbd57320385d51afe2a86e3cc3261727aeeb5724c76bcb13e20f",
+      "lenses.js": "555ef89e662dee0f0f8f8ccb9cf63c9e176b2f12c79402350a5bd11663195189"
+    }
+  },
+  "stationary": [
+    256
+  ],
+  "motion": [
+    0,
+    12,
+    8
+  ],
+  "observations": 752,
+  "allVisible": true,
+  "frames": 316,
+  "durationMs": 13942,
+  "continuousHeldObservations": 128,
+  "video": "940e70e976c4b1ad134466684a4296a64f1b206563ef42b2e4ff04484b8fc1a2"
+}

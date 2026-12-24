@@ -1,0 +1,141 @@
+{
+ "sr": 32000,
+ "license": "CC0-1.0",
+ "from": "Meta Open Sound steel-string guitar (Meta Platforms, Inc.)",
+ "source": "https://github.com/facebookincubator/Meta-open-sound",
+ "zones": [
+  {
+   "root": 40,
+   "start": 0,
+   "len": 102400,
+   "tune": -3.67,
+   "gain": 0.413
+  },
+  {
+   "root": 44,
+   "start": 102400,
+   "len": 102400,
+   "tune": -8.72,
+   "gain": 0.411
+  },
+  {
+   "root": 45,
+   "start": 204800,
+   "len": 102400,
+   "tune": -1.93,
+   "gain": 0.444
+  },
+  {
+   "root": 49,
+   "start": 307200,
+   "len": 102400,
+   "tune": -1.9,
+   "gain": 0.453
+  },
+  {
+   "root": 50,
+   "start": 409600,
+   "len": 102400,
+   "tune": -1.8,
+   "gain": 0.362
+  },
+  {
+   "root": 52,
+   "start": 512000,
+   "len": 102400,
+   "tune": -1.4,
+   "gain": 0.523
+  },
+  {
+   "root": 54,
+   "start": 614400,
+   "len": 102400,
+   "tune": -1.11,
+   "gain": 0.488
+  },
+  {
+   "root": 55,
+   "start": 716800,
+   "len": 102400,
+   "tune": -3.99,
+   "gain": 0.529
+  },
+  {
+   "root": 57,
+   "start": 819200,
+   "len": 102400,
+   "tune": -5.25,
+   "gain": 0.437
+  },
+  {
+   "root": 59,
+   "start": 921600,
+   "len": 102400,
+   "tune": -4.72,
+   "gain": 0.616
+  },
+  {
+   "root": 62,
+   "start": 1024000,
+   "len": 102400,
+   "tune": 3.37,
+   "gain": 0.482
+  },
+  {
+   "root": 63,
+   "start": 1126400,
+   "len": 102400,
+   "tune": -4.57,
+   "gain": 0.59
+  },
+  {
+   "root": 64,
+   "start": 1228800,
+   "len": 102400,
+   "tune": -5.16,
+   "gain": 0.675
+  },
+  {
+   "root": 67,
+   "start": 1331200,
+   "len": 102400,
+   "tune": -10,
+   "gain": 0.597
+  },
+  {
+   "root": 68,
+   "start": 1433600,
+   "len": 102400,
+   "tune": -3.8,
+   "gain": 0.58
+  },
+  {
+   "root": 71,
+   "start": 1536000,
+   "len": 102400,
+   "tune": -5.26,
+   "gain": 0.591
+  },
+  {
+   "root": 76,
+   "start": 1638400,
+   "len": 102400,
+   "tune": -4.64,
+   "gain": 0.769
+  },
+  {
+   "root": 80,
+   "start": 1740800,
+   "len": 102400,
+   "tune": 1.83,
+   "gain": 0.496
+  },
+  {
+   "root": 83,
+   "start": 1843200,
+   "len": 88830,
+   "tune": -2.97,
+   "gain": 0.832
+  }
+ ]
+}

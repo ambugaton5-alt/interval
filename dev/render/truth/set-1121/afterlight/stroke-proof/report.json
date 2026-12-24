@@ -1,0 +1,209 @@
+{
+  "trial": {
+    "index.html": "4a645300b79895b0d433c23700e85a1b52b5639a7bbf8f7b87dc270ec3260957",
+    "folio-lit.js": "8b4158ae29ac55a84c32ff145c934a7d88eac8709491162896fe65c4d014ba36",
+    "folio.css": "09790dfc4166ba1580bc4410b807a94ce32629a7e74f8fd13c33726ca12b6f2e",
+    "sw.js": "7d4241e0e7093c52d945f7ba57aca7307f934488b0249c679dc3ecef7faca1ba",
+    "dev/src/folio/page-light.json": "8a19807b2bc4399ec43ce6f2dad2c0e42528dfc8759da5efa4ac2bd1241b15b8",
+    "fb-export.js": "5de1766acdc05dffcc50c21a4a774726dbc83359b8c7e6f4b218c868bf023999",
+    "gesture.js": "c3527c8e3c7899305b0745010ccd398bfa4f3a353daadd85192e5579b0abb25c",
+    "fb.js": "23980760bd897c46adf42112d831ea4b56055ea841b3524d940da2ad374810e4",
+    "fb-calliper.js": "d9621e1b15d03f10e665568df2a2130d5ee60291c977b03cf325128cd14afd89"
+  },
+  "modules": {
+    "dev/src/folio/afterlight/bend.cjs": "a185ae90de294ee45e6d57de6f6fa32b9e243977aaab1db60b8c5f25fae36843",
+    "dev/src/folio/afterlight/bend.js": "8f27ea9a5bdd3ba9631a33b8731c631e5cbea31647efb62804a095dc501e5466",
+    "dev/src/folio/afterlight/context.cjs": "63790a3c8bdd7b22f8b8af5a587196ba5b753c1bf8b0b76bcdf1dd836be3ca22",
+    "dev/src/folio/afterlight/curve.glsl": "fa01c3f05690ce6aa7eca946c4fb7fdbd0e14b63a4d3695d0ebfd146af4373ed",
+    "dev/src/folio/afterlight/face.glsl": "9ec88c3fb19ae26b6a17a6dc5e4c493751bb01de50b0f355e81df16977de1e0d",
+    "dev/src/folio/afterlight/hooks.patch": "c2e633550d3e366f3c59c1072b2e19c601db84b435dd7f610e391f11676c7b8b",
+    "dev/src/folio/afterlight/legend.css": "87d5f045ec22b97e2505f00f904175e81aef99dc382742d71c2eb25eb2cfb2b4",
+    "dev/src/folio/afterlight/material.js": "3dfd15e7b191fb9cfbe9dec4d76d5e45fa496bd26b49fbfe04d33c0eb73a43ab",
+    "dev/src/folio/afterlight/paper.glsl": "04450563faa9cc62395d68499b7eb235c235b9c0f9216b382947e02f3fd9ba86",
+    "dev/src/folio/afterlight/print.js": "a1d5ed1275041bceb7b3a3677ac2270edf92d6954effd6243b1327d474b9282f",
+    "dev/src/folio/afterlight/reflection.glsl": "d7f723c403fd8fca58d45d3af2f81cf927ea89004c5a04bc3ebef93c6df4c5b4",
+    "dev/src/folio/afterlight/scene.css": "d85a7118ca0fc628f9d91f5d26cdeba0a6530ccb7d50b43ab128bcce87f6fa90",
+    "dev/src/folio/afterlight/stroke.glsl": "75d4d908f3b4f27f69770cde4d56575ed0260ac327236dee5b2ffbe82d38c4ae",
+    "dev/src/folio/afterlight/studio.js": "e1a6e419453899d4d6922b22607ded7abc89dd811261b7bc42277ff23dc2fcf0"
+  },
+  "bytes": {
+    "production": {
+      "index.html": 1502501,
+      "folio-lit.js": 34943,
+      "folio.css": 25792,
+      "sw.js": 8332,
+      "dev/src/folio/page-light.json": 472,
+      "fb-export.js": 6991,
+      "gesture.js": 17192,
+      "fb.js": 28116,
+      "fb-calliper.js": 14234
+    },
+    "porcelain": {
+      "index.html": 1505617,
+      "folio-lit.js": 53832,
+      "folio.css": 25792,
+      "sw.js": 8332,
+      "dev/src/folio/page-light.json": 472,
+      "fb-export.js": 6991,
+      "gesture.js": 17192,
+      "fb.js": 28425,
+      "fb-calliper.js": 15326
+    },
+    "afterlight": {
+      "index.html": 1509038,
+      "folio-lit.js": 65779,
+      "folio.css": 25792,
+      "sw.js": 8332,
+      "dev/src/folio/page-light.json": 472,
+      "fb-export.js": 7023,
+      "gesture.js": 17921,
+      "fb.js": 28425,
+      "fb-calliper.js": 15326
+    },
+    "optional": 57354
+  },
+  "light": [
+    {
+      "sheet": {
+        "peak": 0,
+        "pixels": 0,
+        "core": 0,
+        "far": 0
+      },
+      "cards": {
+        "peak": 0,
+        "pixels": 0,
+        "core": 0,
+        "far": 0
+      }
+    },
+    {
+      "sheet": {
+        "peak": 7,
+        "pixels": 252,
+        "core": 240,
+        "far": 0
+      },
+      "cards": {
+        "peak": 51,
+        "pixels": 1093,
+        "core": 0,
+        "far": 0
+      }
+    },
+    {
+      "sheet": {
+        "peak": 15,
+        "pixels": 296,
+        "core": 274,
+        "far": 0
+      },
+      "cards": {
+        "peak": 51,
+        "pixels": 1181,
+        "core": 0,
+        "far": 0
+      }
+    },
+    {
+      "sheet": {
+        "peak": 14,
+        "pixels": 206,
+        "core": 205,
+        "far": 0
+      },
+      "cards": {
+        "peak": 51,
+        "pixels": 1121,
+        "core": 0,
+        "far": 0
+      }
+    },
+    {
+      "sheet": {
+        "peak": 0,
+        "pixels": 0,
+        "core": 0,
+        "far": 0
+      },
+      "cards": {
+        "peak": 0,
+        "pixels": 0,
+        "core": 0,
+        "far": 0
+      }
+    }
+  ],
+  "dark": [
+    {
+      "sheet": {
+        "peak": 0,
+        "pixels": 0,
+        "core": 0,
+        "far": 0
+      },
+      "cards": {
+        "peak": 0,
+        "pixels": 0,
+        "core": 0,
+        "far": 0
+      }
+    },
+    {
+      "sheet": {
+        "peak": 2,
+        "pixels": 185,
+        "core": 171,
+        "far": 0
+      },
+      "cards": {
+        "peak": 24,
+        "pixels": 941,
+        "core": 0,
+        "far": 0
+      }
+    },
+    {
+      "sheet": {
+        "peak": 3,
+        "pixels": 252,
+        "core": 222,
+        "far": 0
+      },
+      "cards": {
+        "peak": 26,
+        "pixels": 1095,
+        "core": 0,
+        "far": 0
+      }
+    },
+    {
+      "sheet": {
+        "peak": 2,
+        "pixels": 172,
+        "core": 148,
+        "far": 0
+      },
+      "cards": {
+        "peak": 85,
+        "pixels": 1211,
+        "core": 0,
+        "far": 0
+      }
+    },
+    {
+      "sheet": {
+        "peak": 0,
+        "pixels": 0,
+        "core": 0,
+        "far": 0
+      },
+      "cards": {
+        "peak": 0,
+        "pixels": 0,
+        "core": 0,
+        "far": 0
+      }
+    }
+  ]
+}

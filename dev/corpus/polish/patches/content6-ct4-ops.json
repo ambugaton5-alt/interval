@@ -1,0 +1,114 @@
+[
+ {
+  "op": "insert",
+  "id": "E06",
+  "after": 13,
+  "why": "CT4: something to play inside the 450 silent words of “Articulation, dynamics and timbre”",
+  "block": {
+   "t": "check",
+   "html": "The first. An accent changes the attack; shortening a note changes its articulation. The third note started on beat 3 both times."
+  }
+ },
+ {
+  "op": "insert",
+  "id": "E06",
+  "after": 13,
+  "why": "CT4: the question the check answers",
+  "block": {
+   "t": "p",
+   "html": "Play C4, string 2 at fret 1, four times on the beat, and make the third one louder. Then play the four again and make the third one shorter instead. Which time was it accented?"
+  }
+ },
+ {
+  "op": "insert",
+  "id": "E06",
+  "after": 16,
+  "why": "CT4: something to play in “Picks, fingers and strums”",
+  "block": {
+   "t": "check",
+   "html": "Usually the upstroke. It starts on the thin strings and often skips the lowest ones, so less of the low E comes through."
+  }
+ },
+ {
+  "op": "insert",
+  "id": "E06",
+  "after": 16,
+  "why": "CT4: the question the check answers",
+  "block": {
+   "t": "p",
+   "html": "Strum an open E minor chord once down and once up, at the same strength. Which sounds brighter?"
+  }
+ },
+ {
+  "op": "insert",
+  "id": "E08",
+  "after": 31,
+  "why": "CT4: the minor key’s two fifth chords, heard instead of only described",
+  "block": {
+   "t": "p",
+   "html": "Switch from <strong>Natural</strong> to <strong>Harmonic</strong> while the band plays. One note differs, G against G♯, and G♯ sits a semitone under home."
+  }
+ },
+ {
+  "op": "insert",
+  "id": "E08",
+  "after": 31,
+  "why": "CT4: the band plays both minor-key endings",
+  "block": {
+   "t": "tool",
+   "tool": "play",
+   "key": "A",
+   "mode": "minor",
+   "tempo": 80,
+   "name": "Two fifth chords in A minor",
+   "style": "ballad",
+   "vars": "Natural: i iv v i | Harmonic: i iv V i"
+  }
+ },
+ {
+  "op": "insert",
+  "id": "E08",
+  "after": 34,
+  "why": "CT4: a secondary dominant, heard before it is explained",
+  "block": {
+   "t": "p",
+   "html": "Play <strong>Diatonic</strong>, then <strong>Secondary</strong>. Dm becomes D7, written II7 on the cards: F rises to F♯, and C joins the chord. Does G sound more like an arrival the second time?"
+  }
+ },
+ {
+  "op": "insert",
+  "id": "E08",
+  "after": 34,
+  "why": "CT4: the band plays ii and V7/V side by side (II7 in the band’s numerals is D7 in C)",
+  "block": {
+   "t": "tool",
+   "tool": "play",
+   "key": "C",
+   "mode": "major",
+   "tempo": 80,
+   "name": "Five of five",
+   "style": "ballad",
+   "vars": "Diatonic: I ii V I | Secondary: I II7 V I"
+  }
+ },
+ {
+  "op": "insert",
+  "id": "E06",
+  "after": 32,
+  "why": "CT4: something to play inside the muting and bends stretch",
+  "block": {
+   "t": "check",
+   "html": "The one at the bridge. Further in, the palm stops more of the string, so the note turns to more thud and less pitch."
+  }
+ },
+ {
+  "op": "insert",
+  "id": "E06",
+  "after": 32,
+  "why": "CT4: the question the check answers",
+  "block": {
+   "t": "p",
+   "html": "Play the open low E four times with the edge of your palm on the bridge, then four times with it a finger’s width further in. Which version keeps more of its pitch?"
+  }
+ }
+]

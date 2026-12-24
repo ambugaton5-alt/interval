@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Fretboard and markers</title>
+<style>
+@font-face{font-family:Book;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Grotesk;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}
+:root{--paper:#f3f0e9;--ink:#251f19;--mid:#5f584f;--line:#c9c2b7;--accent:#99401e}
+:root.night{color-scheme:dark;--paper:#151512;--ink:#f3efe6;--mid:#cfc7bc;--line:#585449;--accent:#f69969}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 Grotesk,system-ui,sans-serif}
+main{width:min(100% - 32px,1366px);margin:20px auto 40px}
+header,nav,section,footer,aside{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+header,nav,footer{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:10px;color:var(--mid)}
+strong{color:var(--accent);letter-spacing:.1em;font-size:13px;text-transform:uppercase}
+h1{margin:20px 0 12px;font:500 clamp(30px,4.7vw,48px)/1.05 Book,Georgia,serif;letter-spacing:-.035em}
+button{font:inherit;font-weight:550;cursor:pointer;padding:9px 14px;border:1px solid var(--line);border-radius:7px;background:transparent;color:inherit}
+button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button:hover{border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--accent);text-underline-offset:.2em}
+figure{margin:12px 0;box-shadow:0 1px 6px #0002}
+img,video{display:block;width:100%;height:auto;aspect-ratio:1366/768}
+footer,p{color:var(--mid);margin:8px 0}
+[hidden]{display:none}
+</style>
+<main>
+<header><strong>Interval · Desktop</strong><span>14 December 2026 · Chrome 158 · RTX 4080</span></header>
+<h1>Fretboard and markers</h1>
+<nav aria-label="Choose an example">
+<section aria-label="View">
+<button data-view="map" aria-pressed="true">CAGED</button>
+<button data-view="nps">Three per string</button>
+<button data-view="grip">C grip</button>
+<button data-view="change">F → Fm</button>
+</section>
+<aside aria-label="Room"><button data-room="day" aria-pressed="true">Day</button><button data-room="night">Night</button></aside>
+<aside aria-label="Playback" hidden><button data-play="major">F</button><button data-play="minor">Fm</button><button data-play="take">Watch both takes</button></aside>
+</nav>
+<p id="intro" aria-live="polite"></p>
+<figure>
+<a id="open" href="map-day.png"><img width="1366" height="768" src="map-day.png" alt="C major scale with nine overlapping box spans"></a>
+<video src="comparison.mp4" controls playsinline muted preload="none" hidden aria-label="Hold five followed by Strum both in F major"></video>
+</figure>
+<footer><span id="details"></span><a id="file" href="map-day.png">Open original</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const captions={
+ map:'Follow the brackets across the top. The open C shape covers the open strings through fret 3.',
+ nps:'In E major, each label sits midway along its own span. Shared frets line up across the two rows.',
+ grip:'The C grip label has its own space above the outline. The study light is set to Auto.',
+ major:'Six strings sound in F major. The rings identify the five that will keep sounding.',
+ minor:'On string 3, A moves to A♭. The other five markers keep their original start times.',
+ take:'Hold five changes just the third string. Strum both strikes all six strings twice. This screen recording is silent.'
+};
+let view='map',room='day',play='major';
+function draw(){
+ const changing=view==='change',movie=changing && play==='take';
+ const file=movie?'comparison.mp4':(changing?play:view+'-'+room)+'.png';
+ document.documentElement.classList.toggle('night',!changing && room==='night');
+ for(const b of document.querySelectorAll('button')){
+   const d=b.dataset;
+   b.setAttribute('aria-pressed',String(d.view===view || d.room===room || d.play===play));
+ }
+ $('[data-room]').parentNode.hidden=changing;
+ $('[data-play]').parentNode.hidden=!changing;
+ $('#open').hidden=movie;
+ $('video').hidden=!movie;
+ if(!movie){
+   $('video').pause();
+   $('#open').href=$('img').src=file;
+   $('img').alt=captions[changing?play:view];
+ }
+ $('#intro').textContent=captions[changing?play:view];
+ $('#details').textContent='1366 × 768 · High · '+(changing?'Day · 256 samples at rest with live marker lighting':'256 samples per pixel · Settled');
+ $('#file').href=file;
+}
+document.querySelector('nav').onclick=e=>{
+ const d=e.target.dataset;
+ if(d.view)view=d.view;
+ if(d.room)room=d.room;
+ if(d.play)play=d.play;
+ draw();
+ if(d.play==='take')$('video').play().catch(()=>{});
+};
+draw();
+</script>
+</html>

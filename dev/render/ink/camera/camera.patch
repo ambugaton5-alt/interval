@@ -1,0 +1,95 @@
+diff --git a/dev/src/folio/opal/film.glsl b/dev/src/folio/opal/film.glsl
+--- a/dev/src/folio/opal/film.glsl
++++ b/dev/src/folio/opal/film.glsl
+@@ -1,46 +1,52 @@
+ #version 300 es
+ precision highp float;
+ uniform highp sampler2D negative;
++uniform vec2 extent;
+ out vec4 color;
+ 
+-// The complete optical image, including the printing and lights reflected
+-// from other pieces, reaches one lens. All samples are still scene-linear.
+-vec3 spread(vec2 uv,vec2 pixel,float lod){
+-  vec2 d=exp2(lod)*pixel*.43;
+-  vec2 x=vec2(d.x,.38*d.y),y=vec2(-.38*d.x,d.y);
++// Each lobe integrates a rotated footprint on the linear image pyramid.
++// Work in physical sheet units so turning the neck or changing the number
++// of frets does not change the spread relative to the engraving.
++vec3 spread(vec2 uv,vec2 pixel,float lod,vec2 axis){
++  lod=max(0.,lod);
++  vec2 d=exp2(lod)*pixel;
++  vec2 x=d*axis,y=d*vec2(-axis.y,axis.x);
+   return .25*(textureLod(negative,uv+x,lod).rgb+textureLod(negative,uv-x,lod).rgb+
+               textureLod(negative,uv+y,lod).rgb+textureLod(negative,uv-y,lod).rgb);
+ }
++vec3 throughLens(vec2 uv,vec2 pixel){
++  float stop=log2(max(1.,13./(pixel.x*extent.x)));
++  vec3 ray=textureLod(negative,uv,0.).rgb;
++  vec3 fine=spread(uv,pixel,stop-3.65,vec2(.41,.17));
++  vec3 close=spread(uv,pixel,stop-2.18,vec2(.17,.41));
++  vec3 wide=spread(uv,pixel,stop-.61,vec2(.41,-.17));
++  // Keep within the prepared pass's two-texel border at stop + 1.45.
++  vec3 veil=spread(uv,pixel,stop+.95,vec2(.17,-.41));
++  // Every ray, including the print, contributes to small-angle flare.
++  // Reallocate a share from the direct image, preserving a flat field.
++  vec3 lens=ray+.012*(fine-ray)+.007*(close-ray)+.007*(wide-ray)+.005*(veil-ray);
++  // A weak return through the base exposes the red layer over a longer
++  // path. Most of the blue is absorbed close to the original ray.
++  vec3 back=mix(fine,close,vec3(.78,.54,.30));
++  back=mix(back,wide,vec3(.32,.16,.06));
++  return mix(lens,back,vec3(.008,.0029,.0011));
++}
+ vec3 printDensity(vec3 exposure){
+-  // A common toe, straight section and asymptotic shoulder. Each dye
+-  // approaches paper white continuously as more photons reach its layer.
++  // Couple the layers before compression. A hot white inlay can lose
++  // chroma gradually while a thin saturated reflection retains its hue.
+   vec3 h=max(vec3(0.),exposure);
+-  vec3 print=h*(3.3*h+.132)/(h*(3.3*h+1.)+.246);
+-  // A slightly softer shoulder above middle grey. Couple the channels
+-  // as the highlights approach white, leaving coloured midtones intact.
+-  float Y=dot(print,vec3(.2126,.7152,.0722));
+-  return mix(print,vec3(Y),.09*smoothstep(.71,.985,Y));
++  float Y=dot(h,vec3(.2126,.7152,.0722));
++  h=mix(h,vec3(Y),.20*Y*Y/(1.85+Y*Y));
++  // A gentle toe, steeper midtones and a shoulder with no hard white
++  // clip. Preserve black exactly.
++  vec3 slope=4.5*h;
++  return h*(slope+.16)/(h*(slope+1.06)+.416);
+ }
+ void main(){
+   vec2 pixel=1./vec2(textureSize(negative,0)),uv=gl_FragCoord.xy*pixel;
+-  float radius=log2(max(1.,1./(pixel.x*1550.)));
+-  vec3 centre=textureLod(negative,uv,0.).rgb;
+-  vec3 near=spread(uv,pixel,.9+radius);
+-  vec3 mid=spread(uv,pixel,2.4+radius);
+-  vec3 far=spread(uv,pixel,3.7+radius);
+-  vec3 veil=spread(uv,pixel,5.3+radius);
+-  // Small-angle scatter in the lens, followed by a faint longer return
+-  // from the film backing. No brightness threshold or per-note filter.
+-  // Redistribute light instead of adding a second copy of it. A
+-  // uniform field must be invariant, including in the linear toe.
+-  vec3 lens=.987*centre+.0091*near+.0028*mid+.00082*far+.00028*veil;
+-  vec3 back=vec3(.0035,.00104,.00037);
+-  vec3 image=mix(lens,.54*near+.36*mid+.10*far,back);
+-  // One fixed aperture and shutter, also during a chord or change of cue.
+   vec2 q=uv-.5;
+   float falloff=1./(1.+.118*dot(q,q));
+-  vec3 exposed=image*(.765*falloff*falloff);
+-  vec3 linear=printDensity(exposed);
++  vec3 linear=printDensity(throughLens(uv,pixel)*(.765*falloff*falloff));
+   vec3 display=mix(12.92*linear,1.055*pow(linear,vec3(1./2.4))-.055,step(vec3(.0031308),linear));
+   color=vec4(display,1.);
+ }
+diff --git a/dev/src/folio/opal/trace.js b/dev/src/folio/opal/trace.js
+--- a/dev/src/folio/opal/trace.js
++++ b/dev/src/folio/opal/trace.js
+@@ -155,6 +155,7 @@ async function crownPC(options){
+     bind(0,scene);
+     gl.generateMipmap(gl.TEXTURE_2D);
+     gl.useProgram(film.id);
++    gl.uniform2f(film.at('extent'),s.W*s.unit,s.H*s.unit);
+     gl.drawArrays(gl.TRIANGLES,0,3);
+     bind(0,images[2]);
+     control.draws+=2;
