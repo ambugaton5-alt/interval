@@ -24,7 +24,7 @@ ok("the store is the page's first script", bool(m) and page_html.index("<script"
 STORE = m.group(1) if m else ""
 T = H.BASE + "__store_test.html"
 
-USER = {"interval.practice.v3": '{"v":3,"log":[1,2,3],"note":"caf\\u00e9 \\ud83c\\udfb8"}', "interval.practice.v1": '{"old":true}', "interval.band.v1": '{"songs":{"verse":{"title":"A \\"quoted\\" song"}}}',
+USER = {"interval.caged": '{"text":"C Am F G"}', "interval.practice.v3": '{"v":3,"log":[1,2,3],"note":"caf\\u00e9 \\ud83c\\udfb8"}', "interval.practice.v1": '{"old":true}', "interval.band.v1": '{"songs":{"verse":{"title":"A \\"quoted\\" song"}}}',
         "interval.trackBrowser.v1": '{"recents":[],"favs":[],"versions":[]}',
         "iv.userRigs.v1": '{"user_verse":{"name":"Verse","userPreset":true,"pre":{},"post":{}}}',
         "interval.jam.v1": '{"preset":"metal"}', "interval.stand.v1": '{"pins":["a","b"]}', "interval.library.v1": '{"read":{"B01":1}}', "interval.context.v1": '{"key":"G"}',

@@ -77,12 +77,12 @@ test('the sheet under the sticky search reaches both edges', async t => {
   assert.ok(g.left <= 0 && g.right >= g.page && g.sideways <= 0, JSON.stringify(g));
 });
 
-test('the Practice row names all five studies and each opens its own', async t => {
+test('the Practice row names every study and each opens its own', async t => {
   const p = await open(t, 1720, 1000, 'library?tab=reference');
   assert.deepEqual(await p.locator('.iv-s3-practice a').evaluateAll(as => as.map(a => [a.textContent, a.hash])), [
     ['Major to minor','#/library/practice'], ['Quick change','#/library/practice?step=shuffle'],
     ['Five frets','#/library/practice?step=position'], ['Parallel modes','#/library/practice?step=modes'],
-    ['One note','#/library/practice?step=one'],
+    ['One note','#/library/practice?step=one'], ['Follow the light','#/library/practice?step=caged'],
   ]);
   await p.click('[data-k="shelf-practice-position"]');
   await p.waitForURL(/#\/library\/practice\?step=position/);

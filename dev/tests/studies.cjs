@@ -1,4 +1,4 @@
-// The five Practice studies as one place: names, the row between them, Pin, Back, Start over and the marks.
+// The Practice studies as one place: names, the row between them, Pin, Back, Start over and the marks.
 const {test,before,after} = require('node:test');
 const {once} = require('node:events');
 const {spawn} = require('node:child_process');
@@ -20,7 +20,8 @@ const studies = [
   ['shuffle','Quick change','#/library/practice?step=shuffle'],
   ['position','Five frets','#/library/practice?step=position'],
   ['modes','Parallel modes','#/library/practice?step=modes'],
-  ['one','One note','#/library/practice?step=one']];
+  ['one','One note','#/library/practice?step=one'],
+  ['caged','Follow the light','#/library/practice?step=caged']];
 const names = studies.map(s=>s[1]);
 const passage = '#/library/practice?step=modes&home=E&pair=3&song=green-line&bar=3';
 
@@ -136,7 +137,7 @@ test('the end of each study offers Start over and the next one, at the tempo you
   assert.equal(await p.locator(key('study-again')+':visible').count(),0);
   await p.click(key('study-on'));
   await at(p,'One note');
-  assert.equal(await on(),'Next · Major to minor');
+  assert.equal(await on(),'Next · Follow the light');
 });
 
 test('Back leaves for the page you came from, however many studies you opened',async t=>{
@@ -154,7 +155,7 @@ test('Back leaves for the page you came from, however many studies you opened',a
     await p.click(key('study-one'));
     await at(p,'One note');
     await p.click(key('study-on'));
-    await at(p,'Major to minor');
+    await at(p,'Follow the light');
     assert.match(await p.innerText(key('lib-back')),new RegExp(label),from);
     await p.click(key('lib-back'));
     await p.waitForFunction(from=>location.hash.startsWith(from),from.split('?')[0]);
@@ -210,6 +211,7 @@ test('home is the one shared blue square in the studies and on both Mode rulers'
   }
 });
 
+// Follow the light has the whole neck in place of this sheet.
 test('the sheet, its row and its main key stay put in every study, at rest and with the band',async t=>{
   for (const [width,height,theme] of [[3440,1360,'dark'],[1720,1360,'light'],[1366,768,'light']]) {
     const p = await open(t,{width,height,theme});
@@ -224,7 +226,7 @@ test('the sheet, its row and its main key stay put in every study, at rest and w
       assert.deepEqual([now.scrolls,now.spill],[false,false],name+' at '+width);
       now.place.forEach((v,i)=>assert.ok(Math.abs(v-(first ||= now.place)[i])<=1,name+' at '+width+' '+now.place+' beside '+first));
     };
-    for (const [,name,href] of [...studies,[null,'Parallel modes',passage]]) {
+    for (const [,name,href] of [...studies.filter(s=>s[0]!=='caged'),[null,'Parallel modes',passage]]) {
       await p.goto(base+href);
       await at(p,name);
       await p.waitForSelector('.is-sheet>*');

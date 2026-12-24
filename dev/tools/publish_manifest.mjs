@@ -55,6 +55,7 @@ export const ALLOW_FILES = [
   'practice.css',
   'practice.js',
   'practice-session.js',
+  'caged.js',
   'pulse.js',
   'readtools.js',
   'rhythm.js',

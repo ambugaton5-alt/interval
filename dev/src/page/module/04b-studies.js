@@ -1,4 +1,4 @@
-// The five practice studies, in the order every page lists them. The studies,
+// The practice studies, in the order every page lists them. The studies,
 // Home, recents, pins, the Library and Find all take a study's name, address
 // and search words from here.
 const ivPractice = "#/library/practice";
@@ -12,7 +12,9 @@ const ivStudies = [
   { step:"modes", name:"Parallel modes", hint:"Keep the home note and move one other.",
     kw:"dorian lydian mixolydian phrygian aeolian locrian ionian brighter darker drone" },
   { step:"one", name:"One note", hint:"Hold one note while the chords change under it.",
-    kw:"chord tones common tone changes guide tone hold" }
+    kw:"chord tones common tone changes guide tone hold" },
+  { step:"caged", name:"Follow the light", hint:"One line through the five CAGED shapes, up the neck and back.",
+    kw:"caged shapes connect positions whole neck C A G E D chord shapes pentatonic line follow the light spotlight" }
 ].map(s => ({ ...s, href:ivPractice + (s.step && "?step=" + s.step) }));
 
 // Read the name from the address, so a pin saved under another name is still

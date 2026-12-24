@@ -169,7 +169,7 @@ test('each Practice study is found by its name', async t => {
   assert.deepEqual(studies, [
     {title:'Major to minor', href:'#/library/practice'}, {title:'Quick change', href:'#/library/practice?step=shuffle'},
     {title:'Five frets', href:'#/library/practice?step=position'}, {title:'Parallel modes', href:'#/library/practice?step=modes'},
-    {title:'One note', href:'#/library/practice?step=one'},
+    {title:'One note', href:'#/library/practice?step=one'}, {title:'Follow the light', href:'#/library/practice?step=caged'},
   ]);
   for (const {title, href} of studies) {
     await shelf(p, title.toLowerCase());
@@ -179,5 +179,6 @@ test('each Practice study is found by its name', async t => {
   await p.locator('[data-k="find"]:visible').first().click();
   for (const {title} of studies) assert.equal((await find(p, title.toLowerCase()))[0].title, title);
   const practice = await find(p, 'practice');
-  assert.deepEqual(practice.filter(row => row.group === 'Practice').map(row => row.title), studies.map(s => s.title));
+  // Find lists five rows to a group.
+  assert.deepEqual(practice.filter(row => row.group === 'Practice').map(row => row.title), studies.slice(0, 5).map(s => s.title));
 });

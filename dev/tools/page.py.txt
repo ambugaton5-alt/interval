@@ -682,6 +682,7 @@ def build_standalone_scripts(write):
         ("library/tess.js", "--minify"),
         ("library/compare.js", "--minify"),
         ("library/practice-session.js", "--minify"),
+        ("library/caged.js", "--minify"),
         ("band/band-response.js", "--minify"),
         ("interaction/feel.js", "--minify"),
         ("interaction/gesture.js", "--minify"),

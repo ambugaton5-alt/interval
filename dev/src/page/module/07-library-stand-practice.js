@@ -61,6 +61,10 @@ var IV_LIB_MOVED = {
   "E08.two-five-one.1": "N10",
   "LX-CAGED.use.1": "LX-CAGED",
 };
+// Follow the light plays on the app's own neck. It shares the other studies' page and styles.
+function ivCagedLoad() {
+  return Promise.all([ivLate("caged.js?v=@@HASH:caged.js@@", () => !!window.IVCaged), ivStudyLoad()]).then(() => window.IVCaged({l, W, Be, ivPinButton}));
+}
 function ivStudyLoad() {
   return Promise.all([ivLate("practice-session.js?v=@@HASH:practice-session.js@@", () => !!window.IVStudy), window.IVChordsLoad()])
     .then(() => window.IVStudy({l, W, Be, ivTools, ivPinButton}));
@@ -166,7 +170,7 @@ var qi = {
       this.api.setLocalNav("library", null);
       const current = () => this._loadGen === loadGen && !this.host.hidden;
       be(this.view, l("div", {class:"iv-lx-wait", "aria-busy":"true"}));
-      ivStudyLoad().then(study => {
+      (e.step === "caged" ? ivCagedLoad() : ivStudyLoad()).then(study => {
         if (!current()) return;
         this.endStudy = study.mount(this.view, this.api, e);
         if (!this.api.restoreLibrary(this.view)) document.getElementById("iv-main").scrollTop = 0;

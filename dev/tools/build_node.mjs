@@ -315,6 +315,7 @@ function buildStandaloneScripts(write) {
     ['library/tess.js', '--minify'],
     ['library/compare.js', '--minify'],
     ['library/practice-session.js', '--minify'],
+    ['library/caged.js', '--minify'],
     ['band/band-response.js', '--minify'],
     ['band/co-composer.js', '--minify'],
     ['interaction/feel.js', '--minify'],
