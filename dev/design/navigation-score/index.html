@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval navigation · fifth round</title>
+<meta name="claude:search" content="A design study of navigation bars for a guitar learning app, shown as five live phone mock-ups on warm paper. Tap between five places, start a backing band and watch the bar fold. Compares rehearsal-mark tabs, ribbon bookmarks, a running head and a folding bar, with research notes and a comparison table.">
+<style>
+@font-face{font-family:Text;src:url(assets/newsreader.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:Text;src:url(assets/newsreader-italic.woff2) format('woff2');font-weight:200 800;font-style:italic}
+@font-face{font-family:Sans;src:url(assets/instrument.woff2) format('woff2');font-weight:400 800}
+@font-face{font-family:Music;src:url(assets/accidentals.woff2) format('woff2');unicode-range:U+266D-266F}
+:root{
+ --paper:#F4F2ED;--surface:#FCFBF8;--sunken:#E9E6DF;--raised:#FFFFFF;
+ --ink:#22211F;--ink2:#57534C;--ink3:#6B665D;--rule:rgba(34,33,31,.15);--rule2:rgba(34,33,31,.32);
+ --root:#C9452B;--char:#2F5DA8;--home:#E8DEC6;--away:#D2DDCF;--tension:#CDD8E3;
+ --sheet:url(assets/sheet-day.webp);--shade:rgba(40,30,20,.16);
+ --satin-a:#26221f;--satin-b:#5b534b;--satin-c:#a59b90;
+ --serif:Music,Text,Georgia,serif;--sans:Music,Sans,system-ui,sans-serif;
+ color-scheme:light;
+}
+[data-theme=night],[data-theme=dark]{
+ --paper:#121211;--surface:#1A1A18;--sunken:#0B0B0A;--raised:#21211F;
+ --ink:#EEEAE1;--ink2:#BDB8AE;--ink3:#98938A;--rule:rgba(238,234,225,.13);--rule2:rgba(238,234,225,.3);
+ --root:#F0694A;--char:#86A9EC;--home:#3B3529;--away:#2F3A31;--tension:#2D3643;
+ --sheet:none;--shade:rgba(0,0,0,.55);
+ --satin-a:#9d968b;--satin-b:#d9d3c8;--satin-c:#fffaf0;
+ color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper) var(--sheet);background-size:512px;-webkit-font-smoothing:antialiased;line-height:1.5}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--char);outline-offset:2px}
+
+/* ---------- the study page ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+.mast{display:flex;align-items:center;gap:14px;border-bottom:3px double var(--rule2);padding-bottom:14px}
+.mast .mark{font:600 26px/1 var(--serif);letter-spacing:-.01em}
+.mast .mark i{display:inline-block;width:9px;height:9px;background:var(--root);transform:rotate(45deg) translateY(-14px);margin-right:-4px}
+.mast .run{font:600 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.mast .sp{flex:1}
+.tog{border:1px solid var(--rule2);border-radius:999px;padding:8px 14px;font:600 13px/1 var(--sans);min-height:40px;background:var(--surface)}
+h1{font:500 clamp(38px,6vw,64px)/1.02 var(--serif);letter-spacing:-.02em;margin:34px 0 14px}
+h1 em{font-style:italic}
+.lede{font:400 clamp(19px,2.2vw,23px)/1.4 var(--serif);max-width:760px;margin:0 0 10px;color:var(--ink)}
+.small{font-size:14px;color:var(--ink2)}
+h2{font:500 34px/1.1 var(--serif);margin:0 0 8px;letter-spacing:-.01em}
+h3{font:600 12px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:22px 0 8px}
+.sec{margin-top:64px;padding-top:26px;border-top:1px solid var(--rule2)}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--root);margin-bottom:12px}
+.pitch{font:italic 400 21px/1.35 var(--serif);margin:0 0 14px;max-width:560px}
+p{margin:0 0 12px;max-width:640px}
+ul.plain{margin:0;padding:0 0 0 18px}
+ul.plain li{margin:0 0 8px}
+.cite{font-size:13px;color:var(--ink3)}
+.cite a{color:var(--ink2)}
+
+.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:18px 0 4px}
+.round{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.round b{display:block;font:600 14px/1.3 var(--sans)}
+.round span{display:block;font-size:13px;color:var(--ink2);line-height:1.4;margin-top:4px}
+.round .v{color:var(--ink3);font-style:italic;font-family:var(--serif);font-size:14.5px}
+
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:18px}
+.q .n{font:500 44px/1 var(--serif);color:var(--root)}
+.q b{display:block;font:500 22px/1.2 var(--serif);margin:6px 0 4px}
+.q span{font-size:15px;color:var(--ink2)}
+
+.concept{display:grid;grid-template-columns:minmax(0,412px) minmax(0,1fr);gap:44px;align-items:start}
+@media (max-width:860px){.concept{grid-template-columns:minmax(0,1fr);gap:20px}}
+.stage{position:sticky;top:14px}
+@media (max-width:860px){.stage{position:static}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.ctl .tog{font-size:13px}
+.ctl .tog[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.meter{font:500 13px/1.3 var(--sans);color:var(--ink2);margin-top:10px}
+.meter b{color:var(--ink);font-variant-numeric:tabular-nums}
+.try{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin:4px 0 6px;max-width:640px}
+.try b{font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:6px}
+.try ol{margin:0;padding-left:20px}.try ol b{display:inline;font:inherit;font-weight:650;letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+.try li{margin-bottom:4px}
+.facts{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 6px}
+.facts div{min-width:110px}
+.facts b{display:block;font:500 30px/1 var(--serif);font-variant-numeric:tabular-nums}
+.facts span{font-size:12.5px;color:var(--ink3)}
+.risk{border-left:0;padding:0;margin-top:8px}
+
+table.score{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+.score th,.score td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.score th{font:600 11.5px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.score td:first-child{font:500 16px/1.3 var(--serif);white-space:nowrap}
+.dots{letter-spacing:2px;font-size:13px;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+
+.research{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:16px}
+.rc{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.rc b{display:block;font:500 18px/1.25 var(--serif);margin-bottom:6px}
+.rc p{font-size:14.5px;color:var(--ink2);margin:0 0 8px}
+.rc .so{font-size:12.5px;color:var(--ink3)}
+
+.askq{counter-reset:q;list-style:none;padding:0;margin:14px 0 0;max-width:680px}
+.askq li{counter-increment:q;position:relative;padding:0 0 16px 40px;font:400 19px/1.4 var(--serif)}
+.askq li::before{content:counter(q);position:absolute;left:0;top:2px;width:26px;height:24px;border:1.25px solid var(--ink2);border-radius:3px;display:grid;place-items:center;font:600 13px/1 var(--sans)}
+.askq li span{display:block;font:400 14.5px/1.45 var(--sans);color:var(--ink2);margin-top:3px}
+
+/* ---------- the phone ---------- */
+.fit{width:100%;max-width:412px;overflow:clip;overflow-clip-margin:40px}
+.frame{width:412px;height:749px;transform-origin:0 0;border-radius:30px;box-shadow:0 0 0 1px var(--rule2),0 18px 40px -18px var(--shade),0 2px 6px var(--shade);overflow:hidden}
+.scr{position:relative;width:412px;height:749px;display:flex;flex-direction:column;background:var(--paper) var(--sheet);background-size:512px;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+.hd{flex:none;display:flex;align-items:center;gap:6px;height:56px;padding:0 10px 0 16px;border-bottom:1px solid var(--rule);position:relative;z-index:3}
+.hd .ttl{font:500 24px/1 var(--serif);letter-spacing:-.01em;flex:1;white-space:nowrap;min-width:0}
+.chip{display:flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--rule),0 1px 2px var(--shade);font:600 14px/1 var(--sans);white-space:nowrap}
+.chip i{width:8px;height:8px;background:var(--root);border-radius:1.5px}
+.chip.t{background:transparent;box-shadow:0 0 0 1px var(--rule)}
+.ib{width:34px;height:40px;display:grid;place-items:center;color:var(--ink2)}
+.ib svg,.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.mn{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none;overscroll-behavior:contain}
+.mn::-webkit-scrollbar{display:none}
+.pg{padding:14px 16px 28px}
+.dock{flex:none;position:relative;z-index:4}
+.nv{flex:none;position:relative;z-index:5}
+
+/* page furniture */
+.date{font-size:14px;color:var(--ink2);margin:2px 0 12px}
+.date b{color:var(--ink)}
+.card{background:var(--surface);border-radius:14px;padding:16px;box-shadow:0 0 0 1px var(--rule),0 1px 2px var(--shade)}
+.kick{font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.kick em{font-style:normal;color:var(--root)}
+.card h4{font:500 25px/1.1 var(--serif);margin:8px 0 4px}
+.pills{display:flex;gap:6px;margin:10px 0 12px;flex-wrap:wrap}
+.pill{font:500 13px/1 var(--sans);padding:8px 11px;border-radius:999px;box-shadow:0 0 0 1px var(--rule)}
+.keys{display:flex;gap:8px}
+.key{flex:1;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px/1 var(--sans);background:var(--surface);box-shadow:0 0 0 1px var(--rule),0 2px 3px var(--shade)}
+.key.ink{background:var(--ink);color:var(--paper);flex:1.7}
+.key svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.h5{font:500 23px/1.1 var(--serif);margin:22px 0 2px}
+.sub{font-size:13.5px;color:var(--ink2);margin-bottom:8px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--rule)}
+.row:first-of-type{border-top:1.5px solid var(--ink)}
+.row .no{font:400 26px/1 var(--serif);width:22px;text-align:center}
+.row .tx{flex:1}
+.row .tx b{display:block;font:600 15px/1.25 var(--sans)}
+.row .tx span{font-size:13px;color:var(--ink2)}
+.row .ch{font-size:13.5px;color:var(--ink2)}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--rule);margin:0 -16px 12px;padding:0 16px;overflow:hidden}
+.tabs span{font:500 14px/1 var(--sans);padding:12px 0 10px;color:var(--ink2);white-space:nowrap;border-bottom:2px solid transparent}
+.tabs span.on{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.track{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.track .chip{display:flex}.track b{font:500 21px/1.1 var(--serif)}
+.track span{font-size:12.5px;color:var(--ink2);display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.cc{border-radius:9px;padding:8px 9px 9px;box-shadow:0 0 0 1px var(--rule),0 1px 2px var(--shade);transition:transform .18s,box-shadow .18s}
+.cc b{font:600 20px/1 var(--serif);display:block}
+.cc span{font-size:11px;color:var(--ink2)}
+.cc.home{background:var(--home)}.cc.away{background:var(--away)}.cc.tension{background:var(--tension)}
+.cc.now{box-shadow:0 0 0 2px var(--ink),0 6px 10px -4px var(--shade);transform:translateY(-2px)}
+.neck{display:block;width:100%;height:auto}
+.tp{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -6px 14px -12px var(--shade)}
+.tp .play{width:46px;height:42px;border-radius:10px;background:var(--ink);color:var(--paper);display:grid;place-items:center}
+.tp .play svg{width:16px;height:16px;fill:currentColor}
+.tp .v{font:600 14px/1 var(--sans);padding:0 4px}
+.tp .v small{font-weight:500;color:var(--ink2)}
+.tp .sp{flex:1}
+.tp .beats,.mini .beats{display:flex;gap:5px}
+.tp .beats i,.foot .beats i,.mini .beats i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.25px var(--ink2)}
+.tp .beats i.on,.foot .beats i.on,.mini .beats i.on{background:var(--root);box-shadow:none}
+.lib .item{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
+.lib .item .num{font:500 14px/1.4 var(--sans);color:var(--ink3);width:30px}
+.lib .item b{font:500 18px/1.25 var(--serif);display:block}
+.lib .item span{font-size:13px;color:var(--ink2)}
+.lib .item .bm{margin-left:auto;font-size:12px;color:var(--ink3);white-space:nowrap;padding-top:3px}
+.sect{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--rule)}
+.sect b{font:600 15px/1.2 var(--sans)}
+.sect span{font-size:13px;color:var(--ink2)}
+.toolbar{display:flex;gap:6px;margin:10px 0}
+.toolbar span{font:500 12.5px/1.15 var(--sans);padding:7px 10px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--rule),0 1px 2px var(--shade)}
+.toolbar span small{display:block;font-size:10.5px;color:var(--ink3)}
+.ask{font:500 19px/1.25 var(--serif);margin:6px 0 0}
+
+/* ---------- 1 · Rehearsal marks ---------- */
+.marks{height:58px;display:flex;border-top:1px solid var(--rule2);background:var(--paper) var(--sheet);background-size:512px;padding:0 4px;transition:height .3s cubic-bezier(.2,.8,.2,1)}
+.marks .sl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;min-width:0}
+.mk{width:30px;height:25px;border:1.25px solid var(--ink3);border-radius:3px;display:grid;place-items:center;font:600 14px/1 var(--sans);color:var(--ink2);transition:background-color .14s,color .14s,border-color .14s}
+.marks .lb{font:500 11.5px/1 var(--sans);color:var(--ink2);letter-spacing:.01em}
+.marks .on .mk{background:var(--ink);border-color:var(--ink);color:var(--paper);animation:stamp .22s cubic-bezier(.3,1.6,.5,1)}
+.marks .on .lb{color:var(--ink);font-weight:650}
+@keyframes stamp{0%{transform:scale(.82)}100%{transform:scale(1)}}
+
+/* ---------- 2 · Ribbons ---------- */
+.ribbons{height:74px;display:flex;background:var(--sunken);position:relative;padding:0 2px}
+.ribbons::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:linear-gradient(var(--shade),transparent);pointer-events:none}
+.ribbons .sl{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:22px;min-width:0}
+.rbw{position:absolute;top:-1px;left:50%;margin-left:-5.5px;filter:drop-shadow(0 1.5px .8px rgba(0,0,0,.28));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.rb{width:11px;height:17px;background:linear-gradient(90deg,var(--satin-a) 0%,var(--satin-b) 34%,var(--satin-c) 50%,var(--satin-b) 64%,var(--satin-a) 100%);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);transition:height .32s cubic-bezier(.2,.9,.25,1.15)}
+.ribbons .lb{font:500 12.5px/1.1 var(--sans);color:var(--ink2);margin-top:2px}
+.ribbons .mem{font:400 11px/1.25 var(--sans);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78px;margin-top:3px}
+.ribbons .mem b{color:var(--ink);font-weight:650}
+.ribbons .on .rb{height:34px}
+.ribbons .on .rbw{margin-left:-6.5px}
+.ribbons .on .rb{width:13px}
+.ribbons .on .lb,.ribbons .on .mem{opacity:0}
+.ribbons .on .here{opacity:1}
+.ribbons .here{position:absolute;top:42px;font:italic 500 15px/1 var(--serif);opacity:0;color:var(--ink)}
+.ribbons .sl:not(.on) .here{display:none}
+.mem .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--root);margin-right:4px;vertical-align:1px}
+
+/* ---------- 3 · Running head ---------- */
+.rh{flex:none;border-bottom:3px double var(--rule2);position:relative;z-index:3}
+.rh .top{display:flex;align-items:center;gap:6px;height:48px;padding:0 10px 0 16px}
+.rh .word{font:600 22px/1 var(--serif);flex:1;letter-spacing:-.01em;position:relative}
+.rh .word i{position:absolute;left:-1px;top:-5px;width:6px;height:6px;background:var(--root);transform:rotate(45deg)}
+.rh .places{display:flex;justify-content:space-between;padding:0 16px;height:38px;align-items:stretch}
+.rh .places button{font:500 14.5px/1 var(--sans);color:var(--ink2);position:relative;padding:0 2px}
+.rh .places button.on{color:var(--ink);font-weight:650}
+.rh .places button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--ink);transform:scaleX(0);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.rh .places button.on::after{transform:scaleX(1)}
+.rh-title{font:500 30px/1.05 var(--serif);margin:4px 0 10px;letter-spacing:-.015em}
+.thumb{padding:10px 12px;background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -6px 14px -12px var(--shade)}
+.thumb .key{height:50px}
+.mini{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -6px 14px -12px var(--shade)}
+
+/* ---------- 4 · Page turner (today's bar, folding) ---------- */
+.bar{height:72px;display:flex;background:var(--sunken);border-top:1px solid var(--rule);padding:6px 6px 8px;gap:2px}
+.bar .sl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:12px;color:var(--ink2);position:relative}
+.bar .sl .lb{font:500 12.5px/1 var(--sans)}
+.bar .on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--rule),0 2px 5px var(--shade)}
+.bar .on::before{content:"";position:absolute;top:0;left:14px;right:14px;height:2.5px;background:var(--root);border-radius:0 0 2px 2px}
+.bar .on .lb{font-weight:650}
+.fold{position:relative;overflow:hidden;transition:height .32s cubic-bezier(.2,.8,.2,1)}
+.fold>.full,.fold>.foot{position:absolute;left:0;right:0;bottom:0;transition:opacity .2s,transform .32s cubic-bezier(.2,.8,.2,1)}
+.fold>.foot{height:32px;display:flex;align-items:center;gap:10px;padding:0 14px;border-top:1px solid var(--rule2);background:var(--paper) var(--sheet);background-size:512px;opacity:0;transform:translateY(8px);pointer-events:none;width:100%;text-align:left}
+.fold.folded>.foot{opacity:1;transform:none;pointer-events:auto}
+.fold.folded>.full{opacity:0;transform:translateY(20px);pointer-events:none}
+.foot .pl{font:italic 500 16px/1 var(--serif)}
+.foot .mkx{width:20px;height:17px;border-radius:2.5px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 10.5px/1 var(--sans)}
+.foot .beats{display:flex;gap:5px}
+.foot .cho{font:600 15px/1 var(--serif);margin-left:auto}
+.foot .up{width:14px;height:14px;stroke:var(--ink3);fill:none;stroke-width:2}
+.slip{position:absolute;right:12px;z-index:6;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-radius:11px;box-shadow:0 0 0 1px var(--rule),0 8px 18px -8px var(--shade),0 1px 2px var(--shade);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1),bottom .32s cubic-bezier(.2,.8,.2,1);opacity:0;transform:translateY(12px);pointer-events:none}
+.slip.show{opacity:1;transform:none;pointer-events:auto}
+.slip.home{background:var(--home)}.slip.away{background:var(--away)}.slip.tension{background:var(--tension)}
+.slip .nm{font:600 21px/1 var(--serif);min-width:36px}
+.slip .rn{font-size:11.5px;color:var(--ink2);line-height:1.2}
+.slip .stop{width:34px;height:34px;border-radius:8px;background:var(--surface);display:grid;place-items:center;box-shadow:0 0 0 1px var(--rule)}
+.slip .stop svg{width:12px;height:12px;fill:var(--ink)}
+
+/* ---------- 5 · Recommended: marks that remember ---------- */
+.marks .tail{position:absolute;top:-1px;left:50%;margin-left:17px;filter:drop-shadow(0 1px .6px rgba(0,0,0,.25))}
+.marks .tail i{display:block;width:7px;height:13px;background:linear-gradient(90deg,var(--satin-a),var(--satin-c) 50%,var(--satin-a));clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
+.marks .on .tail{display:none}
+.tip{position:absolute;bottom:64px;left:50%;transform:translateX(-50%) translateY(6px);background:var(--surface);border-radius:10px;padding:9px 12px;white-space:nowrap;box-shadow:0 0 0 1px var(--rule),0 10px 22px -10px var(--shade);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:9;text-align:left}
+.tip b{display:block;font:500 16px/1.2 var(--serif)}
+.tip span{font-size:12px;color:var(--ink2)}
+.sl.peek .tip{opacity:1;transform:translateX(-50%)}
+.sl:first-child .tip{left:8px;transform:translateY(6px)}.sl:first-child.peek .tip{transform:none}
+.sl:last-child .tip{left:auto;right:8px;transform:translateY(6px)}.sl:last-child.peek .tip{transform:none}
+
+/* desk sketch */
+.desk{width:100%;max-width:1000px;margin-top:18px;overflow:clip;overflow-clip-margin:40px}
+.deskf{width:1366px;height:640px;transform-origin:0 0;display:flex;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--rule2),0 18px 40px -20px var(--shade);background:var(--paper) var(--sheet);background-size:512px}
+.rail{width:230px;border-right:1px solid var(--rule);padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+.rail .mark{font:600 24px/1 var(--serif);margin:0 0 22px 6px}
+.rail button{display:flex;align-items:flex-start;gap:10px;padding:9px 8px;border-radius:9px;text-align:left;position:relative}
+.rail button .mk{flex:none}
+.rail button b{display:block;font:600 14px/1.15 var(--sans);color:var(--ink2)}
+.rail button span{display:block;font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.25}
+.rail button.on b{color:var(--ink)}
+.rail button.on .mk{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rail button .tail{position:absolute;left:28px;top:-2px}
+.rail button .tail i{display:block;width:7px;height:12px;background:linear-gradient(90deg,var(--satin-a),var(--satin-c) 50%,var(--satin-a));clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
+.deskmain{flex:1;padding:22px 30px;display:flex;flex-direction:column;gap:14px}
+.deskhd{display:flex;align-items:center;gap:10px}
+.deskhd .ttl{font:500 30px/1 var(--serif);flex:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="mast">
+  <span class="mark"><i></i>interval</span>
+  <span class="run">Navigation · fifth round · 13 December</span>
+  <span class="sp"></span>
+  <button class="tog" id="theme" aria-pressed="false">Night</button>
+ </header>
+
+ <h1>Stop dressing the bar. <em>Give it a job.</em></h1>
+ <p class="lede">Nine designs in four rounds have each changed what the five buttons are made of. This round keeps the paper and changes what the bar knows, when it steps aside, and where it lives.</p>
+ <p class="small">Every phone below is live. Tap the places, start the band, scroll the page. Shown at 412 × 749, the size of your phone held upright.</p>
+
+ <section class="sec">
+  <div class="eyebrow">Where we have been</div>
+  <h2>Nine bars, one variable</h2>
+  <div class="rounds">
+   <div class="round"><b>A · Paper index</b><span>A notch marks the place.</span><span class="v">Too quiet: the notch is missed.</span></div>
+   <div class="round"><b>B · Porcelain keys</b><span>Pressed, lit keys.</span><span class="v">Heavy. Fights Jam’s own keys.</span></div>
+   <div class="round"><b>C · Studio strip</b><span>Names and a brass light.</span><span class="v">Generic hardware.</span></div>
+   <div class="round"><b>D · One string</b><span>A dot travels a string.</span><span class="v">Reads as a slider.</span></div>
+   <div class="round"><b>E · In print</b><span>Small drawings from the mark.</span><span class="v">Charming, not decisive.</span></div>
+   <div class="round"><b>F · Inlays</b><span>A diamond on a wound string.</span><span class="v">Looks like a note.</span></div>
+   <div class="round"><b>G · Songbooks</b><span>A cloth cover for each place.</span><span class="v">Five colours fight the chords.</span></div>
+   <div class="round"><b>Glide</b><span>Hold and slide to preview.</span><span class="v">Clever, but you have to learn it.</span></div>
+   <div class="round"><b>Contents · Margin</b><span>An index, or names in the margin.</span><span class="v">Two taps, or eats width.</span></div>
+  </div>
+  <p class="small" style="margin-top:12px">Your verdicts asked for two things: more of Interval in it (after A–C) and “a more intelligent and precise interaction” (after D–G). Seven of the nine changed the material. Glide changed the gesture. No round changed what the bar <em>tells you</em> or what it <em>gives back</em> to the music.</p>
+
+  <h3>So this round tests three things</h3>
+  <div class="qs">
+   <div class="q"><span class="n">1</span><b>What does the bar know?</b><span>Each place keeps your spot when you leave it (STAND.md rule 5). So far nothing shows it. A bar that shows it tells you where a tap will land before you make it.</span></div>
+   <div class="q"><span class="n">2</span><b>When does it step aside?</b><span>Jam has shown four of six strings on your phone, and Note Finder’s answers have fallen under the bar. While the music plays, the bar could hand that room back.</span></div>
+   <div class="q"><span class="n">3</span><b>Where does it live?</b><span>Most of the time your thumb plays, stops and answers. You switch places much less often. So the thumb’s spot may belong to the music.</span></div>
+  </div>
+ </section>
+
+ <!-- 1 -->
+ <section class="sec">
+  <div class="concept">
+   <div class="stage"><div class="fit" data-phone="marks"></div></div>
+   <div>
+    <div class="eyebrow">Study 1 · the look</div>
+    <h2>Rehearsal marks</h2>
+    <p class="pitch">In a score, a boxed letter is how a band finds its place: “from letter C”. Interval has five places. Give each one a mark.</p>
+    <p>Five boxed letters set in Instrument Sans, with the name under each. The place you are in is printed solid in ink, and the others stay as outlines. When you tap, the fill lands like a stamp. The bar has no slab, no colour and no icon set to keep up. It is type on the same paper as the page, under one hairline.</p>
+    <div class="facts"><div><b>58</b><span>px tall, from 72</span></div><div><b>1</b><span>cue: filled or not</span></div><div><b>0</b><span>colours in the bar</span></div></div>
+    <h3>Why it might work</h3>
+    <ul class="plain">
+     <li><b>The place you are in shows at a glance.</b> A solid box among outlines differs in fill and lightness. The eye picks that up before reading, even in black and white, at night, or out of the corner of the eye while you play. A notch (A) or a colour (G) is easier to miss.</li>
+     <li><b>It comes from music engraving.</b> Players already read boxed rehearsal letters as “a place to start from”. It is Interval’s own print language, not a borrowed material.</li>
+     <li><b>It is precise.</b> Every box has the same size, stroke and baseline, so nothing in the bar is decoration.</li>
+    </ul>
+    <h3>Risk</h3>
+    <p>Letters are abstract. F, L, S, P and J only mean something after a few days. The words stay under them for that reason, and should never be dropped. A ukulele player may read “F” as a chord name.</p>
+   </div>
+  </div>
+ </section>
+
+ <!-- 2 -->
+ <section class="sec">
+  <div class="concept">
+   <div class="stage"><div class="fit" data-phone="ribbons"></div></div>
+   <div>
+    <div class="eyebrow">Study 2 · what it knows</div>
+    <h2>Ribbons</h2>
+    <p class="pitch">A missal has five ribbons so you can keep your place in five parts of the book at once. Interval already remembers five places. Let the bar show it.</p>
+    <p>The page sits on the board, and five satin ribbons hang out from under its bottom edge. Each one carries its place’s name and the spot it is holding, such as “B04 · ¶ 3”, “Triads · 2” or “C G Am F”. Your ribbon is drawn out long, and its label gives way to the place’s name in italic. Start the band and Jam’s ribbon goes live with the chord being played, wherever you are.</p>
+    <div class="facts"><div><b>74</b><span>px tall</span></div><div><b>5</b><span>spots held, all visible</span></div><div><b>0</b><span>gestures to learn</span></div></div>
+    <h3>Why it might work</h3>
+    <ul class="plain">
+     <li><b>Your next tap is predictable.</b> Today, tapping Library might land you anywhere. Here the ribbon tells you first. That answers “more intelligent and precise” without any new gesture.</li>
+     <li><b>It fits the book idea.</b> Running heads say where you are, and ribbons say where you were. Interval is a book you play from, so both belong.</li>
+     <li><b>It has real depth.</b> The satin catches the one light, and the page casts a shadow onto the board. Folio’s depth rule says a raised object is something you can press. The ribbons hang, so you pull them.</li>
+    </ul>
+    <h3>Risk</h3>
+    <p>Five memory lines at 11 px are a lot to read on a phone, and the bar grows by 2 px. The lines must stay short (12 characters), or they turn into a second menu.</p>
+   </div>
+  </div>
+ </section>
+
+ <!-- 3 -->
+ <section class="sec">
+  <div class="concept">
+   <div class="stage"><div class="fit" data-phone="head"></div></div>
+   <div>
+    <div class="eyebrow">Study 3 · where it lives</div>
+    <h2>Running head</h2>
+    <p class="pitch">Books and scores keep their wayfinding at the top of the page. The bottom belongs to whatever you are holding.</p>
+    <p>The five places move into a running head under the masthead, the way they sat in Editions, closed off by a double rule. The thumb’s spot at the bottom goes to each place’s own main action. On the Stand that is Start, in Jam the transport, and in Note Finder the answers. If you leave Jam while the band plays, a small transport follows you at the bottom, like a now-playing bar.</p>
+    <div class="facts"><div><b>0</b><span>px of nav at the bottom</span></div><div><b>+38</b><span>px on top</span></div><div><b>1</b><span>reach for Start</span></div></div>
+    <h3>Why it might work</h3>
+    <ul class="plain">
+     <li><b>Your thumb goes to what you use most.</b> In Hoober’s field study, about half of phone users held the phone in one hand, and the bottom of the screen is the easy reach. In Interval the thumb plays, stops and answers far more often than it changes place.</li>
+     <li><b>It looks like Interval.</b> A masthead with a ruled running head is how music journals and books carry their sections, and it is the part of Editions that felt most like a publication.</li>
+     <li><b>The places stay visible.</b> In NN/g’s study, visible navigation beat hidden navigation, and the cost of hiding it was clearest on desktop. A running head hides nothing.</li>
+    </ul>
+    <h3>Risk</h3>
+    <p>It breaks the phone convention of a bottom tab bar, and the top corners are a stretch with one hand. It only pays off if every place really puts its main action at the bottom.</p>
+   </div>
+  </div>
+ </section>
+
+ <!-- 4 -->
+ <section class="sec">
+  <div class="concept">
+   <div class="stage"><div class="fit" data-phone="turner"></div></div>
+   <div>
+    <div class="eyebrow">Study 4 · when it steps aside</div>
+    <h2>The page turner</h2>
+    <p class="pitch">A good page turner is there between pieces and gone while you play.</p>
+    <p>This is today’s bar, unchanged, plus one behaviour. When the band plays or you scroll down, the bar folds into a 32 px running foot. The foot shows the place in italic, the beat, and the chord. A tap opens the bar again for a few seconds. If you leave Jam while the band is playing, the current chord follows you on its own paper (sand, sage or mist). Tap it to go back to Jam, or stop the band from it.</p>
+    <div class="facts"><div><b>+40</b><span>px for the neck while playing</span></div><div><b>0</b><span>changes to the look</span></div></div>
+    <h3>Why it might work</h3>
+    <ul class="plain">
+     <li><b>The platforms are moving this way.</b> In iOS 26 the tab bar can shrink while you scroll down (<code>tabBarMinimizeBehavior</code>), and an accessory above it holds what is playing. Music apps use it for their mini player.</li>
+     <li><b>Musicians’ apps already work like this.</b> Score readers such as forScore hide their toolbars while you read and bring them back with a tap. The music gets the screen.</li>
+     <li><b>It works with any look.</b> It stacks with Study 1, 2 or 3. It is also the only study that you could ship without a design decision.</li>
+    </ul>
+    <h3>Risk</h3>
+    <p>Moving chrome can feel jumpy. The fold must follow scroll direction rather than a timer, and it must never fold while a finger is on the bar. With reduced motion turned on, it switches instead of sliding.</p>
+   </div>
+  </div>
+ </section>
+
+ <!-- 5 -->
+ <section class="sec">
+  <div class="concept">
+   <div class="stage"><div class="fit" data-phone="combo"></div></div>
+   <div>
+    <div class="eyebrow">Recommended</div>
+    <h2>Marks that remember</h2>
+    <p class="pitch">Rehearsal marks for the look, ribbons for the memory, and the page turner for the music, kept quiet enough to share one 58 px bar.</p>
+    <p>At rest the bar shows five marks, with the one you are in filled. A short satin tail hangs from any place that is holding something unfinished, such as a lesson half read, a level mid-ladder or a loop. Hold a mark (or hover over it on a computer) to read what its ribbon holds. While the band plays, the bar folds to the foot, and the chord follows you on its paper.</p>
+    <div class="facts"><div><b>58</b><span>px at rest</span></div><div><b>32</b><span>px while playing</span></div><div><b>+40</b><span>px for the neck vs today</span></div></div>
+    <h3>Try</h3>
+    <div class="try"><ol>
+     <li>Tap <b>J</b>, then start the band with the play key.</li>
+     <li>Watch the bar fold. Tap the foot to bring it back, then tap <b>S</b>.</li>
+     <li>The chord follows you. Tap it to go back to Jam.</li>
+     <li>Press and hold <b>L</b> to see what its ribbon is holding.</li>
+    </ol></div>
+    <h3>On a computer</h3>
+    <p>A computer has width to spare, so the rail can show what a phone only shows on a hold. Each mark gets its ribbon line, like Material 3’s expanded rail (which now replaces the navigation drawer). The marks keep the same order and the same single cue.</p>
+   </div>
+  </div>
+  <div class="desk" id="desk"></div>
+ </section>
+
+ <section class="sec">
+  <div class="eyebrow">Side by side</div>
+  <h2>How they compare</h2>
+  <div class="tblwrap"><table class="score">
+   <thead><tr><th>Study</th><th>Interval identity</th><th>Precise</th><th>Room for music</th><th>Convention</th><th>Cost to build</th></tr></thead>
+   <tbody>
+    <tr><td>Today’s bar</td><td class="dots">●●○○○</td><td class="dots">●●○○○</td><td class="dots">●●○○○</td><td class="dots">●●●●●</td><td>—</td></tr>
+    <tr><td>1 · Rehearsal marks</td><td class="dots">●●●●○</td><td class="dots">●●●●○</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td><td>Small: CSS and five letters</td></tr>
+    <tr><td>2 · Ribbons</td><td class="dots">●●●●○</td><td class="dots">●●●●●</td><td class="dots">●●○○○</td><td class="dots">●●●○○</td><td>Medium: each place reports its spot</td></tr>
+    <tr><td>3 · Running head</td><td class="dots">●●●●●</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td><td class="dots">●●○○○</td><td>Large: every place re-docks its action</td></tr>
+    <tr><td>4 · Page turner</td><td class="dots">●●○○○</td><td class="dots">●●●○○</td><td class="dots">●●●●●</td><td class="dots">●●●●○</td><td>Small: one behaviour in the shell</td></tr>
+    <tr><td>Marks that remember</td><td class="dots">●●●●○</td><td class="dots">●●●●●</td><td class="dots">●●●●●</td><td class="dots">●●●●○</td><td>Medium: 1 and 4 first, then the tails</td></tr>
+   </tbody>
+  </table></div>
+  <p class="small" style="margin-top:10px">These are my ratings, not measurements, except the heights. Every study keeps the five places in their order, equal slots, labels always, and the rule that tapping the place you are in takes you to its top.</p>
+ </section>
+
+ <section class="sec">
+  <div class="eyebrow">Research</div>
+  <h2>What the studies rest on</h2>
+  <div class="research">
+   <div class="rc"><b>Show the places, don’t hide them</b><p>NN/g tested hidden navigation (a hamburger menu) against visible and combined menus with 179 people. Hidden navigation was found less and used more slowly. The gap was smaller on phones. This is why Contents (two taps) was a risk, and why every study here keeps all five names on screen.</p><div class="so"><a href="https://www.nngroup.com/articles/find-navigation-mobile-even-hamburger/">NN/g, Hamburger menus and hidden navigation</a></div></div>
+   <div class="rc"><b>Fold, don’t vanish</b><p>In iOS 26 a tab bar can shrink as you scroll down. A bottom accessory then sits beside it and holds what is playing. That pattern is Study 4.</p><div class="so"><a href="https://developer.apple.com/videos/play/wwdc2025/323/">WWDC25, Build a SwiftUI app with the new design</a> · <a href="https://www.donnywals.com/exploring-tab-bars-on-ios-26-with-liquid-glass/">Donny Wals on iOS 26 tab bars</a></div></div>
+   <div class="rc"><b>Shorter bars, wider rails</b><p>Material 3 Expressive offers a shorter, flexible navigation bar (64 dp against 80) for phones. On larger screens an expanded navigation rail takes over from the drawer. Interval’s rail can grow to show what the phone hides.</p><div class="so"><a href="https://9to5google.com/2025/05/14/material-3-expressive-navigation/">9to5Google on M3 Expressive navigation</a> · <a href="https://developer.android.com/develop/ui/compose/components/navigation-rail">Android, Navigation rail</a></div></div>
+   <div class="rc"><b>Let the eye find it first</b><p>Fill and lightness pop out before reading does. A small notch or a hue change does not, which is the feature integration account of Treisman and Gelade. WCAG also asks that state never rely on colour alone (1.4.1), and that a state indicator reach 3:1 contrast (1.4.11). A solid ink box meets both by day and by night.</p><div class="so">Treisman &amp; Gelade, 1980 · WCAG 2.2, 1.4.1 and 1.4.11</div></div>
+   <div class="rc"><b>Give the thumb to the music</b><p>Steven Hoober watched 1,333 people using phones in the street. About half held the phone in one hand, with the thumb doing the work, and the bottom of the screen was the easy reach. That reach is what Studies 3 and 4 argue over.</p><div class="so">Hoober, “How Do Users Really Hold Mobile Devices?”, UXmatters, 2013</div></div>
+   <div class="rc"><b>Borrow from print, not from props</b><p>Rehearsal marks, running heads, folios and ribbon markers are how books and scores answer “where am I?” and “where was I?”. Cut Paper bans props such as tape and torn edges. These are a book’s own working parts, and each one has a job.</p><div class="so">Engraving practice (e.g. Gould, <i>Behind Bars</i>, on rehearsal marks) · Bringhurst, <i>The Elements of Typographic Style</i>, on running heads</div></div>
+  </div>
+  <h3>Considered and set aside</h3>
+  <ul class="plain small">
+   <li><b>A capo across the current place.</b> It is a fretboard object again, and D and F showed those read as music, not navigation.</li>
+   <li><b>An amp’s channel knob</b> (one rotary control). It makes you turn to choose, so it is slower than a tap, and it is hardware cosplay.</li>
+   <li><b>A five-line staff, one place per line.</b> It is clever, but stacked lines eat height on a phone, and it repeats One string.</li>
+   <li><b>A thumb index cut into the page edge.</b> It is close to A. It would suit only the computer rail.</li>
+  </ul>
+ </section>
+
+ <section class="sec">
+  <div class="eyebrow">Your call</div>
+  <h2>Three quick questions</h2>
+  <ol class="askq">
+   <li>Start the band in the recommended phone and walk to the Stand. Does the folding bar feel calm or fidgety?<span>If it feels fidgety, Study 4 can fold only in Jam and only while playing.</span></li>
+   <li>Glance at Study 1 and Study 2 from arm’s length. In which one do you find the place you are in faster?<span>The filled box or the long ribbon.</span></li>
+   <li>Would you try places at the top (Study 3) if the Start key, the transport and the answers all lived under your thumb?<span>That is the one structural change in this round. Everything else keeps the bar where it is.</span></li>
+  </ol>
+ </section>
+</div>
+
+<script>
+'use strict';
+const PLACES=[
+ {id:'fretboard',name:'Fretboard',L:'F',mem:'Neck · box 2',long:'The Neck, box 2 of C major',open:false},
+ {id:'library',name:'Library',L:'L',mem:'B04 · ¶ 3',long:'B04 Borrowed chords, paragraph 3',open:true},
+ {id:'stand',name:'Stand',L:'S',mem:'1 of 3 today',long:'Today’s set, round 1 of 3',open:false},
+ {id:'practice',name:'Practice',L:'P',mem:'Triads · 2',long:'Triads, level 2 of 6',open:true},
+ {id:'jam',name:'Jam',L:'J',mem:'C G Am F',long:'Four-chord loop, bar 1',open:true}];
+const CH=[{n:'C',r:'I',f:'home'},{n:'G',r:'V',f:'tension'},{n:'Am',r:'vi',f:'home'},{n:'F',r:'IV',f:'away'}];
+const BEAT=Math.round(60000/92);
+const svg=(d,c='ico')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC={
+ fretboard:'<path d="M3 7h18M3 12h18M3 17h18M7 5v14M14 5v14"/><circle cx="10.5" cy="12" r="2" fill="currentColor"/>',
+ library:'<path d="M5 5v14M9 5v14M13.5 6l4 13M3.5 19.5h17"/>',
+ stand:'<path d="M6.5 4h11l-1 7h-9z"/><path d="M9 6.8h6M9.3 8.6h5.4M12 11v8M8.5 21l3.5-2 3.5 2"/>',
+ practice:'<path d="M6 5v14" stroke-width="3"/><path d="M10 5v14"/><circle cx="14.5" cy="9.5" r="1.3"/><circle cx="14.5" cy="14.5" r="1.3"/>',
+ jam:'<path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/>'};
+const PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
+const STOP='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg>';
+const ph=(id)=>PLACES.find(p=>p.id===id);
+
+function neck(w,rows,marks){
+ const sp=20,top=16,h=top*2+(rows-1)*sp+10,x0=24,fw=(w-x0-8)/8,Y=r=>top+r*sp;
+ let s=`<svg class="neck" viewBox="0 0 ${w} ${h}" aria-hidden="true">`;
+ s+=`<rect x="${x0}" y="${top-9}" width="${w-x0-2}" height="${(rows-1)*sp+18}" rx="3" fill="var(--surface)" stroke="var(--rule)"/>`;
+ for(let f=0;f<=8;f++){const x=x0+f*fw;s+=`<line x1="${x}" y1="${top-9}" x2="${x}" y2="${Y(rows-1)+9}" stroke="${f?'var(--rule2)':'var(--ink2)'}" stroke-width="${f?1:3.5}"/>`}
+ for(let r=0;r<rows;r++)s+=`<line x1="${x0}" y1="${Y(r)}" x2="${w-2}" y2="${Y(r)}" stroke="var(--ink3)" stroke-width="${.7+r*.28}"/><text x="${x0-8}" y="${Y(r)+4}" text-anchor="end" font-family="Sans" font-size="10" fill="var(--ink3)">${'EBGDAE'[r]}</text>`;
+ [3,5,7].forEach(f=>s+=`<circle cx="${x0+(f-.5)*fw}" cy="${Y(rows-1)+17}" r="2.2" fill="var(--ink3)"/>`);
+ marks.forEach(([r,f,t,k])=>{const y=Y(r),x=x0+(f-.5)*fw;
+  if(k==='root')s+=`<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="1.5" transform="rotate(45 ${x} ${y})" fill="var(--root)"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Sans" font-weight="700" font-size="10.5" fill="#fff">${t}</text>`;
+  else s+=`<circle cx="${x}" cy="${y}" r="9" fill="${k==='ch'?'var(--char)':'var(--surface)'}" stroke="${k==='ch'?'none':'var(--ink3)'}"/><text x="${x}" y="${y+3.8}" text-anchor="middle" font-family="Sans" font-weight="650" font-size="10.5" fill="${k==='ch'?'#fff':'var(--ink)'}">${t}</text>`;});
+ return s+'</svg>';
+}
+const NECK_C=[[0,3,'G','ch'],[1,1,'C','root'],[2,2,'A',''],[3,2,'E','ch'],[4,3,'C','root'],[5,3,'G','ch'],[1,3,'D',''],[2,4,'B',''],[3,3,'F',''],[0,1,'F',''],[4,2,'B','']];
+
+function page(p,c,st){
+ const title = c==='head' ? `<div class="rh-title">${ph(p).name}</div>` : '';
+ if(p==='stand') return `<div class="pg">${title}<div class="date"><b>Sunday 13 December</b> · 12 minutes this week</div>
+  <div class="card"><div class="kick"><em>Practice</em> · next in today’s set</div><h4>Note Finder</h4><div style="font-size:15px">Name the note</div>
+  <div class="pills"><span class="pill">Guitar · Standard</span><span class="pill">C major</span><span class="pill">92 bpm</span></div>
+  ${c==='head'?'':`<div class="keys"><span class="key ink">${PLAY} Start</span><span class="key">Hear it</span></div>`}</div>
+  <div class="h5">Today’s set</div><div class="sub">Three short rounds · about 8 min</div>
+  <div class="row"><span class="no">1</span><span class="tx"><b>Note Finder</b><span>Name the note · not tried yet</span></span><span class="ch">Change</span></div>
+  <div class="row"><span class="no">2</span><span class="tx"><b>Hear the degree</b><span>Level 2 · last time 6 of 8</span></span><span class="ch">Change</span></div>
+  <div class="row"><span class="no">3</span><span class="tx"><b>Call and answer</b><span>To end on music</span></span><span class="ch">Change</span></div>
+  <div class="h5">Pinned</div><div class="sub">Pin anything from the Library or Practice to keep it here.</div>
+  <div class="row"><span class="tx"><b>B04 · Borrowed chords</b><span>Reading · 6 min</span></span></div>
+  <div class="row"><span class="tx"><b>Strumming · Sixteenths</b><span>Practice · level 4</span></span></div></div>`;
+ if(p==='jam') return `<div class="pg">${title}<div class="track"><div style="flex:1"><b>Four-chord loop</b><span>Loop · C major · 92 bpm · 4/4</span></div><span class="chip t">Write</span></div>
+  <div class="cards">${CH.map((x,i)=>`<div class="cc ${x.f}" data-ci="${i}"><b>${x.n}</b><span>${x.r} · ${x.f}</span></div>`).join('')}</div>
+  ${neck(380,6,NECK_C)}
+  <div class="toolbar"><span><small>Show</small>Scale</span><span><small>Labels</small>Notes</span><span><small>Hand</small>Frets 1–4</span></div>
+  <div class="ask">Aim for E and C. G stays put.</div>
+  <div class="sub" style="margin-top:6px">C · I · home. The next chord is G: C and E sink to B and D.</div></div>`;
+ if(p==='fretboard') return `<div class="pg">${title}<div class="tabs"><span class="on">Neck</span><span>Boxes</span><span>Chords</span><span>Intervals</span><span>Keys</span></div>
+  ${neck(380,6,NECK_C)}<div class="toolbar"><span><small>View</small>Scale</span><span><small>Show</small>Scale</span><span><small>Labels</small>Notes</span><span>⋯</span></div>
+  <div class="ask">Where does the scale live?</div><div class="sub" style="margin-top:6px">Box 2 of five. Tap a note to hear it.</div></div>`;
+ if(p==='library') return `<div class="pg lib">${title}<div class="tabs"><span class="on">Lessons</span><span>Reference</span><span>Chords</span><span>Terms</span></div>
+  ${[['B01','The open chords','12 min'],['B02','Changing cleanly','9 min'],['B03','Why I–IV–V works','11 min'],['B04','Borrowed chords','6 min'],['B05','The minor key','10 min'],['B06','Dominant sevenths','8 min']].map(([n,t,m])=>`<div class="item"><span class="num">${n}</span><span><b>${t}</b><span>Lesson · ${m}</span></span>${n==='B04'?'<span class="bm">¶ 3 of 7</span>':''}</div>`).join('')}</div>`;
+ return `<div class="pg">${title}<div class="tabs"><span class="on">Exercises</span><span>Paths</span></div>
+  <div class="card" style="padding:14px"><div class="kick">Today</div><div style="font:500 20px/1.2 var(--serif);margin:6px 0 2px">Three rounds · 1 of 3 done</div><div class="sub" style="margin:0">Next: Hear the degree, level 2</div></div>
+  ${[['Fretboard','Find the note · Build it'],['Scales & arpeggios','Scale shapes · Arpeggios · CAGED'],['Chords','Chord changes · Triads, level 2'],['Rhythm & picking','Strumming · Keep the time'],['Ears','Five listening exercises'],['Improvise','Land on the chord · Call and answer']].map(([a,b])=>`<div class="sect"><span><b>${a}</b><br><span>${b}</span></span><span>›</span></div>`).join('')}</div>`;
+}
+
+class Phone{
+ constructor(host){
+  this.c=host.dataset.phone; this.host=host; this.place='stand'; this.playing=false; this.beat=-1; this.ci=0;
+  this.scrollFold=false; this.peekUntil=0; this.lastY=0;
+  host.innerHTML=`<div class="frame"><div class="scr" role="region" aria-label="Study phone"><div class="hdw"></div><main class="mn"></main><div class="dock"></div><nav class="nv" aria-label="Places"></nav><button class="slip" aria-label="Back to Jam"></button></div></div>`;
+  const ctl=document.createElement('div'); ctl.className='ctl';
+  ctl.innerHTML=`<button class="tog band" aria-pressed="false">Start the band</button><span class="meter"></span>`;
+  host.after(ctl); this.ctl=ctl;
+  this.f=host.querySelector('.frame'); this.s=host.querySelector('.scr');
+  this.hdw=this.s.querySelector('.hdw'); this.mn=this.s.querySelector('.mn'); this.dock=this.s.querySelector('.dock'); this.nv=this.s.querySelector('.nv'); this.slip=this.s.querySelector('.slip');
+  ctl.querySelector('.band').onclick=()=>this.toggle();
+  this.mn.addEventListener('scroll',()=>this.onScroll(),{passive:true});
+  this.slip.addEventListener('click',e=>{ if(e.target.closest('.stop')){this.toggle();return;} this.go('jam'); });
+  new ResizeObserver(()=>this.fit()).observe(host); this.fit();
+  this.build();
+ }
+ fit(){const w=this.host.clientWidth||412,k=Math.min(1,w/412);this.f.style.transform=`scale(${k})`;this.host.style.height=(749*k)+'px';}
+ folds(){return this.c==='turner'||this.c==='combo'}
+ get folded(){ if(!this.folds())return false; if(Date.now()<this.peekUntil)return false; return (this.playing&&true)||this.scrollFold; }
+ go(id){ if(id===this.place){this.mn.scrollTo({top:0,behavior:'smooth'});return;} this.place=id; this.scrollFold=false; this.peekUntil=0; this.build(); this.mn.scrollTop=0; }
+ toggle(){ this.playing=!this.playing; if(this.playing){this.beat=-1;this.ci=0;this.started=false;} this.peekUntil=0; this.build(); }
+ onScroll(){ if(!this.folds())return; const y=this.mn.scrollTop, d=y-this.lastY; this.lastY=y;
+  if(d>6&&y>30&&!this.scrollFold){this.scrollFold=true;this.peekUntil=0;this.apply();}
+  else if(d<-6&&this.scrollFold){this.scrollFold=false;this.apply();} }
+ header(){
+  const tools=`<span class="ib">${svg('<path d="M9 3v7a3 3 0 0 0 6 0V3M12 13v8"/>')}</span><span class="ib">${svg('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>')}</span><span class="ib">${svg('<circle cx="12" cy="12" r="7.2" stroke-width="3.2" stroke-dasharray="2.7 2.95"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2.2"/>')}</span>`;
+  if(this.c==='head') return `<div class="rh"><div class="top"><span class="word"><i></i>interval</span><span class="chip"><i></i>C major</span><span class="chip t">92</span>${tools}</div>
+   <div class="places">${PLACES.map(p=>`<button data-go="${p.id}" class="${p.id===this.place?'on':''}" ${p.id===this.place?'aria-current="page"':''}>${p.name}</button>`).join('')}</div></div>`;
+  return `<div class="hd"><span class="ttl">${ph(this.place).name}</span><span class="chip"><i></i>C major</span><span class="chip t">92</span>${tools}</div>`;
+ }
+ transport(){ return `<div class="tp"><button class="play" data-act="play" aria-label="${this.playing?'Stop':'Play'}">${this.playing?STOP:PLAY}</button><span class="v">92 <small>bpm</small></span><span class="v"><small>4/4</small></span><span class="sp"></span><span class="beats">${'<i></i>'.repeat(4)}</span></div>`; }
+ dockHTML(){
+  if(this.place==='jam') return this.transport();
+  if(this.c==='head'){
+   if(this.playing) return `<div class="mini"><button class="play" data-act="play" aria-label="Stop" style="width:40px;height:38px;border-radius:9px;background:var(--ink);color:var(--paper);display:grid;place-items:center">${STOP}</button><span style="flex:1"><b style="font:600 18px/1 var(--serif)" class="cho">${CH[this.ci].n}</b> <span style="font-size:12px;color:var(--ink2)">Four-chord loop · tap for Jam</span></span><span class="beats">${'<i></i>'.repeat(4)}</span></div>`;
+   if(this.place==='stand') return `<div class="thumb"><div class="keys"><span class="key ink">${PLAY} Start Note Finder</span><span class="key">Hear it</span></div></div>`;
+  }
+  return '';
+ }
+ navHTML(){
+  const P=this.place, c=this.c;
+  const foot=`<button class="foot" data-act="peek" aria-label="Show places"><span class="mkx">${ph(P).L}</span><span class="pl">${ph(P).name}</span><span class="beats">${'<i></i>'.repeat(4)}</span><span class="cho">${this.playing?CH[this.ci].n:''}</span><svg class="up" viewBox="0 0 14 14"><path d="M3 9l4-4 4 4"/></svg></button>`;
+  if(c==='marks'||c==='combo'){
+   const full=`<div class="full marks">${PLACES.map(p=>`<button class="sl ${p.id===P?'on':''}" data-go="${p.id}" ${p.id===P?'aria-current="page"':''} aria-label="${p.name}${c==='combo'&&p.open?', holding '+p.long:''}">${c==='combo'&&p.open?'<span class="tail"><i></i></span>':''}<span class="mk">${p.L}</span><span class="lb">${p.name}</span>${c==='combo'?`<span class="tip"><b>${p.long}</b><span>${p.id===P?'You are here':'Tap to open it there'}</span></span>`:''}</button>`).join('')}</div>`;
+   return c==='combo'?`<div class="fold">${full}${foot}</div>`:full.replace('class="full marks"','class="marks"');
+  }
+  if(c==='ribbons') return `<div class="ribbons">${PLACES.map(p=>`<button class="sl ${p.id===P?'on':''}" data-go="${p.id}" ${p.id===P?'aria-current="page"':''} aria-label="${p.name}, ${p.long}"><span class="rbw"><span class="rb" style="display:block"></span></span><span class="lb">${p.name}</span><span class="mem">${p.id==='jam'&&this.playing?`<span class="pulse"></span><b class="cho">${CH[this.ci].n}</b> · bar <span class="barn">1</span>`:p.mem}</span><span class="here">${p.name}</span></button>`).join('')}</div>`;
+  if(c==='turner') return `<div class="fold"><div class="full bar">${PLACES.map(p=>`<button class="sl ${p.id===P?'on':''}" data-go="${p.id}" ${p.id===P?'aria-current="page"':''}>${svg(IC[p.id])}<span class="lb">${p.name}</span></button>`).join('')}</div>${foot}</div>`;
+  return '';
+ }
+ build(){
+  this.hdw.innerHTML=this.header();
+  this.mn.innerHTML=page(this.place,this.c,this);
+  this.dock.innerHTML=this.dockHTML();
+  this.nv.innerHTML=this.navHTML();
+  this.s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>this.go(b.dataset.go));
+  this.s.querySelectorAll('[data-act=play]').forEach(b=>b.onclick=()=>this.toggle());
+  const mini=this.s.querySelector('.mini'); if(mini) mini.onclick=e=>{ if(!e.target.closest('[data-act]')) this.go('jam'); };
+  const pk=this.s.querySelector('[data-act=peek]'); if(pk) pk.onclick=()=>{this.peekUntil=Date.now()+4000;this.scrollFold=false;this.apply();setTimeout(()=>this.apply(),4050);};
+  if(this.c==='combo') this.s.querySelectorAll('.marks .sl').forEach(b=>{let t;
+   const on=()=>{t=setTimeout(()=>{b.classList.add('peek');b.dataset.held=1;},380)}, off=()=>{clearTimeout(t);setTimeout(()=>b.classList.remove('peek'),900)};
+   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);
+   b.addEventListener('mouseenter',e=>{if(e.pointerType!=='touch')b.classList.add('peek')});b.addEventListener('mouseleave',()=>b.classList.remove('peek'));
+   b.addEventListener('click',e=>{if(b.dataset.held){delete b.dataset.held;e.stopImmediatePropagation();}},true);
+   b.addEventListener('contextmenu',e=>e.preventDefault());});
+  this.ctl.querySelector('.band').setAttribute('aria-pressed',this.playing);
+  this.ctl.querySelector('.band').textContent=this.playing?'Stop the band':'Start the band';
+  this.apply(); this.tick(true);
+ }
+ apply(){
+  const fold=this.nv.querySelector('.fold');
+  if(fold){const f=this.folded; fold.classList.toggle('folded',f); fold.style.height=(f?32:(this.c==='combo'?58:72))+'px';}
+  const showSlip=this.folds()&&this.playing&&this.place!=='jam';
+  const x=CH[this.ci];
+  this.slip.className='slip '+x.f+(showSlip?' show':'');
+  this.slip.innerHTML=`<span class="nm">${x.n}</span><span class="rn">${x.r} · ${x.f}<br>Four-chord loop</span><span class="stop" role="button" aria-label="Stop the band">${STOP}</span>`;
+  const navH=fold?(this.folded?32:(this.c==='combo'?58:72)):this.nv.offsetHeight;
+  this.slip.style.bottom=(navH+this.dock.offsetHeight+10)+'px';
+  requestAnimationFrame(()=>setTimeout(()=>this.measure(),340));
+ }
+ measure(){
+  const m=this.mn.clientHeight; this.ctl.querySelector('.meter').innerHTML=`Room for the page: <b>${m}</b> px of 749`;
+ }
+ tick(force){
+  if(!this.playing&&!force)return;
+  if(this.playing&&!force){this.beat=(this.beat+1)%4; if(this.beat===0&&this.started)this.ci=(this.ci+1)%4; this.started=true;}
+  this.s.querySelectorAll('.beats').forEach(b=>[...b.children].forEach((d,i)=>d.classList.toggle('on',this.playing&&i===this.beat)));
+  this.s.querySelectorAll('.cho').forEach(e=>e.textContent=this.playing?CH[this.ci].n:'');
+  this.s.querySelectorAll('.barn').forEach(e=>e.textContent=this.ci+1);
+  this.s.querySelectorAll('.cc').forEach(e=>e.classList.toggle('now',this.playing&&+e.dataset.ci===this.ci));
+  if(this.playing&&this.beat===0&&!force) this.apply();
+ }
+}
+const phones=[...document.querySelectorAll('[data-phone]')].map(h=>new Phone(h));
+setInterval(()=>phones.forEach(p=>p.tick(false)),BEAT);
+
+/* desk sketch */
+(function(){
+ const host=document.getElementById('desk'); let cur='jam';
+ const draw=()=>{host.innerHTML=`<div class="deskf"><nav class="rail" aria-label="Places">
+  <div class="mark">interval</div>
+  ${PLACES.map(p=>`<button class="${p.id===cur?'on':''}" data-d="${p.id}" ${p.id===cur?'aria-current="page"':''}>${p.open&&p.id!==cur?'<span class="tail"><i></i></span>':''}<span class="mk">${p.L}</span><span><b>${p.name}</b><span>${p.long}</span></span></button>`).join('')}
+  <div style="flex:1"></div><button><span class="mk" style="border-style:dashed">⚙</span><span><b>Settings</b></span></button></nav>
+  <div class="deskmain"><div class="deskhd"><span class="ttl">${ph(cur).name}</span><span class="chip"><i></i>C major · Guitar</span><span class="chip t">92 · 4/4</span></div>
+  ${cur==='jam'?`<div class="cards" style="max-width:720px">${CH.map((x,i)=>`<div class="cc ${x.f} ${i===0?'now':''}"><b>${x.n}</b><span>${x.r} · ${x.f}</span></div>`).join('')}</div>${neck(900,6,NECK_C)}`:`<div style="font:400 20px/1.5 var(--serif);max-width:640px;color:var(--ink2)">${ph(cur).long}. The rail keeps the line for every place, so the computer shows what the phone shows on a hold.</div>`}
+  </div></div>`;
+  host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{cur=b.dataset.d;draw();});
+  const f=host.querySelector('.deskf'),k=Math.min(1,host.clientWidth/1366);f.style.transform=`scale(${k})`;host.style.height=(640*k)+'px';};
+ new ResizeObserver(draw).observe(host); draw();
+})();
+
+const tb=document.getElementById('theme');
+const setTheme=n=>{document.documentElement.dataset.theme=n?'night':'';tb.setAttribute('aria-pressed',n);tb.textContent=n?'Day':'Night';};
+tb.onclick=()=>setTheme(!/night|dark/.test(document.documentElement.dataset.theme||''));
+if(location.hash==='#night')setTheme(true);
+</script>
+</body>
+</html>

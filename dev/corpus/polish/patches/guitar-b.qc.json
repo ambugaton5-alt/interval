@@ -1,0 +1,152 @@
+[
+ {
+  "id": "B06",
+  "old": "Everything up to the checkpoint was about when: beats, rests, strums, changes that land on time. Today the clock is left alone and you measure the other way, in pitch: how far apart two notes are.",
+  "new": "The first stage was about hands and when: chords, beats, rests, strums, changes that land on time. Today the clock is left alone and you measure the other way, in pitch: how far apart two notes are.",
+  "why": "QC: the first stage was hands and time, as BC1 says"
+ },
+ {
+  "id": "B06",
+  "old": "On string 1, play <strong>open, then fret 3</strong>: E to G. Then <strong>open, then fret 4</strong>: E to G♯. Alternate <strong>E4–G4 · minor third</strong> and <strong>E4–G♯4 · major third</strong> at the same pace, and try to sing or imagine the second note before you hear it, because a distance you can predict is one you have started to own. The pair with G♯ is the wider one, and the brighter.",
+  "new": "On string 1, play <strong>open, then fret 3</strong>: E to G. Then <strong>open, then fret 4</strong>: E to G♯. Alternate <strong>E4–G4 · minor third</strong> and <strong>E4–G♯4 · major third</strong> at the same pace, and try to sing or imagine the second note before you hear it, because a distance you can predict is one you have started to own. The pair with G♯ is the wider one, and to most ears the brighter.",
+  "why": "voice: no claim about what the player heard"
+ },
+ {
+  "id": "B07",
+  "old": "<a href=\"#/fretboard/shapes?box=all&amp;key=G&amp;scale=major\">The Neck</a> shows G major across the whole neck. Set Labels to Degrees to see where the 1s, 3s and 5s sit. You’ll need them next time.",
+  "new": "<a href=\"#/fretboard/shapes?box=all&amp;key=G&amp;scale=major\">The Neck</a> shows G major across the whole neck. Set Labels to Degrees to see where the 1s, 3s and 5s sit, because next time three of them stack into a chord.",
+  "why": "QC: link names the place; reason for the step"
+ },
+ {
+  "id": "B08",
+  "old": "You built G major one step at a time, and found out why F needs a sharp. Notes from a scale can also sound at once, and that’s where chords come from.",
+  "new": "You built G major one step at a time, and found out why F needs a sharp. Notes from a scale can also sound at once, and that’s where chords come from. Press Play on the first version below: G, B and D from that scale, picked one at a time and then struck together. Three scale notes, and out comes a G chord.",
+  "why": "pedagogy: the first sound is named, not left unexplained"
+ },
+ {
+  "id": "B08",
+  "old": "C is the tune’s root and E its third, so this is the chord trick again, applied everywhere the third appears. That’s what “major” and “minor” mean for a whole piece: which third the music keeps coming back to.",
+  "new": "C is the tune’s home note and E is the third above it, so this is the chord trick again, applied everywhere the third appears. That’s what “major” and “minor” mean for a whole piece: which third the music keeps coming back to.",
+  "why": "QC: a tune has a home note; root names a chord"
+ },
+ {
+  "id": "B08",
+  "old": "Next time: where a note lives. Most notes on the guitar have more than one address, and some of those addresses are the exact same pitch.",
+  "new": "Next time: where a note lives. Most notes on the guitar have more than one address, all at exactly the same pitch, and the one you pick decides what else can keep ringing.",
+  "why": "engagement: close names the next lesson’s payoff clearly"
+ },
+ {
+  "id": "B09",
+  "old": "On a piano each note has one key. On a guitar, most notes have two or three addresses, which is either generous or careless, depending on the day. That sounds like more to learn. It’s really more choice, and the choices are a large part of what makes one guitarist sound different from another.",
+  "new": "On a piano each note has one key. On a guitar, most notes have more than one address, and some have five, which is either generous or careless, depending on the day. That sounds like more to learn. It’s really more choice, and the choices are a large part of what makes one guitarist sound different from another.",
+  "why": "QC: the lens on this page finds five Bs"
+ },
+ {
+  "id": "B09",
+  "old": "Play <strong>string 3, fret 4</strong>, then the <strong>open second string</strong>. Same pitch, or a hair apart? Both are B, at exactly the same height, and two sources for one pitch is a <strong>unison</strong>. Hear <strong>B twice · two strings</strong>. They won’t sound quite identical, though: the strings have different thicknesses, so the same pitch comes out a little rounder on one and a little brighter on the other.",
+  "new": "Play <strong>string 3, fret 4</strong>, then the <strong>open B string</strong>. Same pitch, or a hair apart? Both are B, at exactly the same height, and two sources for one pitch is a <strong>unison</strong>. Hear <strong>B twice · two strings</strong>. They won’t sound quite identical, though: the strings have different thicknesses, so the same pitch comes out a little rounder on one and a little brighter on the other.",
+  "why": "voice: canon string names, no “second string”"
+ },
+ {
+  "id": "B09",
+  "old": "Find the same E as the open first string somewhere else on the neck.",
+  "new": "The thinnest string plays E open. Find that same E somewhere else on the neck.",
+  "why": "voice: says which end instead of “first string”"
+ },
+ {
+  "id": "B09F",
+  "old": "<strong>The alternating thumb · C, G, Am, Em</strong> gives each chord one bar. The fingers never change strings. Only the thumb’s first string changes, 5, 6, 5, 6, following each chord’s lowest note. When it holds together, play it with the band. Keep the thumb on the beat and the band will sit around it.",
+  "new": "<strong>The alternating thumb · C, G, Am, Em</strong> gives each chord one bar. The fingers never change strings. Only the first of the thumb’s two strings changes, 5, 6, 5, 6, following each chord’s lowest note. When it holds together, play it with the band. Keep the thumb on the beat and the band will sit around it.",
+  "why": "voice: “first string” misread as string 1"
+ },
+ {
+  "id": "B10",
+  "old": "<strong>G</strong> is open string 3. <strong>B</strong> is open string 2. <strong>D</strong> is string 2, fret 3. Count four beats per bar.",
+  "new": "<strong>G</strong> is open string 3. <strong>B</strong> is open string 2. <strong>D</strong> is string 2, fret 3. Count four beats per bar. Before you play, guess: which of the three should the tune end on to sound finished?",
+  "why": "engagement: question before block 6 answers it"
+ },
+ {
+  "id": "B10",
+  "old": "<strong>G rings under the opening</strong> is a third option for the first bar: G keeps sounding while B–D–B moves above it, the two-string route from last time. Stop the G when the reply begins.",
+  "new": "<strong>G rings under the opening</strong> is a third option for the first bar: G keeps sounding while B–D–B moves above it, the two-string route from two lessons back. Stop the G when the reply begins.",
+  "why": "QC: the two-string route was B09, not B09F"
+ },
+ {
+  "id": "B11",
+  "old": "Now <strong>Low E under it</strong>: the open sixth string instead. Keep the upper G and its timing exactly the same, so the only thing that changes is underneath. Same note on top. Does it still sound like the same ending?",
+  "new": "Now <strong>Low E under it</strong>: the thickest string, open, instead. Keep the upper G and its timing exactly the same, so the only thing that changes is underneath. Same note on top. Does it still sound like the same ending?",
+  "why": "voice: canon string naming"
+ },
+ {
+  "id": "B13",
+  "old": "Play <strong>Am, G, F, E</strong> and follow the lowest note of each chord. Which way is it heading? Down, a letter at a time: A, G, F, E. Theory books call it the Andalusian cadence. It’s the backbone of flamenco, of <em>Hit the Road Jack</em>, of surf guitar and a long list of others, and it has been around for at least four hundred years.",
+  "new": "Press Play on the first version and follow the lowest note of each chord. Which way is it heading? Down, a letter at a time: A, G, F, E. Theory books call it the Andalusian cadence. It’s the backbone of flamenco, of <em>Hit the Road Jack</em>, of surf guitar and a long list of others, and it has been around for at least four hundred years.",
+  "why": "QC: bold matched no label; listen before fingering"
+ },
+ {
+  "id": "B13B",
+  "old": "A7, D7 and E7 each lean, and with a seventh on every chord nothing quite settles. The blues gives that restlessness a shape: twelve bars, always in the same order, round and round. Learn the order once and you can play with any blues musician anywhere, with no chart.",
+  "new": "A7, D7 and E7 each lean, and with a seventh on every chord nothing quite settles. The blues gives that restlessness a shape: twelve bars, always in the same order, round and round. Learn the order once and you can follow most blues players without a chart.",
+  "why": "QC: overpromise; variations exist, as E27 shows"
+ },
+ {
+  "id": "B13B",
+  "old": "If the long-short keeps straightening out, <a href=\"#/practice/strum?level=5\">Strumming</a> has a Shuffle level: the band swings under you, then leaves you to hold it.",
+  "new": "If the long-short keeps straightening out, <a href=\"#/practice/strum?level=5\">Strum Lab</a> has a Shuffle level: the band swings under you, then leaves you to hold it.",
+  "why": "QC: link text names the exercise"
+ },
+ {
+  "id": "B14L",
+  "old": "You have five notes in a box and phrases that ask and answer. So far every note has started with the pick, which is a little like speaking with a gap after every word. Today the fretting hand starts some of the notes itself and the words run together. The smooth result is called <strong>legato</strong>, Italian for “tied together”.",
+  "new": "You have five notes in a box and phrases that work as question and answer. So far every note has started with the pick, which is a little like speaking with a gap after every word. Today the fretting hand starts some of the notes itself and the words run together. The smooth result is called <strong>legato</strong>, Italian for “tied together”.",
+  "why": "voice: phrases don’t ask"
+ },
+ {
+  "id": "B14B",
+  "old": "A figure can’t bend a string, so these play the note you start on and the note you’re aiming for.",
+  "new": "Each version plays where the bend starts and where it has to arrive. The climb in between is your hands’ job, and your ear’s.",
+  "why": "utility: stops repeating the figure description"
+ },
+ {
+  "id": "B15",
+  "old": "Did that sound finished? It ends on D and not on home, so no. It’s a question, left hanging until someone replies.",
+  "new": "Did that sound finished? If not, blame the last note: it stops on D, away from home, a question left hanging until someone replies.",
+  "why": "voice: conditional, no claim about what was heard"
+ },
+ {
+  "id": "B15",
+  "old": "Answer <strong>The call</strong> with a phrase that ends on G instead of A.",
+  "new": "Answer <strong>The call</strong> with a phrase that ends on G instead of A. Does the conversation close, or carry on?",
+  "why": "pedagogy: the task gets the question its check answers"
+ },
+ {
+  "id": "BC3",
+  "old": "This is the last checkpoint of the first steps, and it comes with a piece to play. Everything since the last one fits inside a single twelve-bar blues: the notes on the low strings, power chords, sevenths, the shuffle, the box, and a fretting hand that can hammer, slide and bend.",
+  "new": "This is the last checkpoint of the first steps, and it comes with a piece to play. Everything since the last one fits inside a single twelve-bar blues: the notes on the low strings, power chords, sevenths, the shuffle, the box, and a fretting hand that can hammer, slide and bend. If you’d rather read with the shuffle going, the band is waiting under the list: start it, then come back up.",
+  "why": "engagement: a sound inside the first screen"
+ },
+ {
+  "id": "BC3",
+  "old": "<strong>Name a note on string 6 or 5 in about two seconds.</strong> A few rounds of <a href=\"#/practice/find-note?level=1\">Name the note</a>.",
+  "new": "<strong>Name a note on string 6 or 5 in about two seconds.</strong> A few rounds of <a href=\"#/practice/find-note?level=1\">Note Finder</a>.",
+  "why": "QC: link text names the exercise"
+ },
+ {
+  "id": "BC3",
+  "old": "<strong>Get every string of the F barre to ring</strong>, or play little F in time while the full one is still coming. Count a minute of <a href=\"#/practice/changes?level=3&amp;set=Am,F\">Am to F</a> and compare it with your number from the first time.",
+  "new": "<strong>Get every string of the F barre to ring</strong>, or play little F in time while the full one is still coming. Count a minute of <a href=\"#/practice/changes?level=3&amp;set=Am,F\">Am to F</a> and compare it with your number from the barre-chord lesson.",
+  "why": "QC: says which earlier count to beat"
+ },
+ {
+  "id": "BC3",
+  "old": "That’s the end of the first steps on guitar. You can tune, keep time, change between eight open chords, strum in four and in three, fingerpick, hear thirds and chord qualities, build a scale and its chords, name the low strings, play power chords, sevenths and a barre chord, hold down a twelve-bar blues and improvise over it. <a href=\"#/jam\">Jam</a> is where to keep playing, and the second path, <a href=\"#/library/N01\">Guitar, the whole neck</a>, starts by making that barre chord move. For reading in between, <a href=\"#/library/E27\">The blues</a> and <a href=\"#/library/E29\">Playing over changes</a> carry on from the last three lessons, <a href=\"#/library/E31\">Minor keys in practice</a> opens up the other half of the chord chart, and <a href=\"#/library/LX-PENTA\">The pentatonic is a skeleton</a> shows what the box has been hiding.",
+  "new": "That’s the end of the first steps on guitar. You can tune, keep time, change between eight open chords, strum in four and in three, fingerpick, hear thirds and chord qualities, build a scale and its chords, name the low strings, play power chords, sevenths and a barre chord, hold down a twelve-bar blues and improvise over it. <a href=\"#/jam\">Jam</a> is where to keep playing, and the second path, <a href=\"#/library/N01\">Guitar, the whole neck</a>, starts by turning that barre chord minor. For reading in between, <a href=\"#/library/E27\">The blues</a> and <a href=\"#/library/E29\">Playing over changes</a> carry on from the last three lessons, <a href=\"#/library/E31\">Minor keys in practice</a> opens up the other half of the chord chart, and <a href=\"#/library/LX-PENTA\">The pentatonic is a skeleton</a> shows what the box has been hiding.",
+  "why": "QC: N01 turns the barre minor first"
+ },
+ {
+  "id": "B12",
+  "old": "The short chords are short on purpose. Ease the pressure off the fretted strings straight after each strum. On E5, string 6 is open and there is no finger on it to ease, so touch it with your picking hand as well. Both moves come from Ode to Joy, and they give the riff its punch. Now hear <strong>The riff · everything left ringing</strong>: same chords, same timing, nothing stopped. It turns to soup. With power chords, the silence between strums is half the sound.",
+  "new": "The short chords are short on purpose. Ease the pressure off the fretted strings straight after each strum. On E5, string 6 is open and there is no finger on it to ease, so touch it with your picking hand as well. Both moves come from Ode to Joy, your very first tune, and they give the riff its punch. Now hear <strong>The riff · everything left ringing</strong>: same chords, same timing, nothing stopped. It turns to soup. With power chords, the silence between strums is half the sound.",
+  "why": "QC: names the lesson the two moves came from"
+ }
+]

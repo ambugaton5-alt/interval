@@ -1,0 +1,536 @@
+[
+ {
+  "id": "B00",
+  "old": "Next time you play a tune, Beethoven’s as it happens, and find out that where a note stops matters as much as where it starts.",
+  "new": "Then comes a tune, Beethoven’s as it happens, and the discovery that where a note stops matters as much as where it starts.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B01",
+  "old": "Next time you count five frets and let the guitar check its own tuning. It works on every pair of strings but one, and that one exception is why so many guitar shapes have a kink in them.",
+  "new": "Coming up, the guitar checks its own tuning while you count five frets. It works on every pair of strings but one, and that one exception is why so many guitar shapes have a kink in them.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B01T",
+  "old": "Next time, a rhythm everyone knows, and the beat in it where you play nothing at all.",
+  "new": "Ahead is a rhythm everyone knows, and the beat in it where you play nothing at all.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B02",
+  "old": "Next time, the three kinds of picture that tell you where to put your fingers, and which way up each one is. They don’t all face the same way.",
+  "new": "Before any chord, three kinds of picture that tell you where to put your fingers, and which way up each one is. They don’t all face the same way.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B02R",
+  "old": "Next time, six strings ringing at once with only two fingers on the neck, then this Am, reached while one of those fingers stays put.",
+  "new": "Six strings ringing at once with only two fingers on the neck: that’s where the chords begin, and this Am is reached while one of those fingers stays put.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B04",
+  "old": "Next time your strums move off the beat, into the gaps between the numbers, and Em starts to sound like it’s going somewhere.",
+  "new": "What happens when your strums move off the beat, into the gaps between the numbers? Em starts to sound like it’s going somewhere.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B05",
+  "old": "Next time, one more chord, an old sea shanty, and the strum you just made up turns into a song.",
+  "new": "Keep the strum you just made up: one more chord and an old sea shanty turn it into a song.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B05S",
+  "old": "Next time, two more chords, C and G, and a tune that brass bands play on the way home from a funeral.",
+  "new": "Two more chords are waiting, C and G, with a tune that brass bands play on the way home from a funeral.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B05C",
+  "old": "Next time, three more chords that take up very little room, and the reason one of them turns out to be a shape you already know.",
+  "new": "Three more chords follow, each taking up very little room, and one of them turns out to be a shape you already know.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B05A",
+  "old": "Next time, the strum most players reach for first, and the stroke in the middle of it that you miss on purpose.",
+  "new": "After this, the strum most players reach for first, and the stroke in the middle of it that you miss on purpose.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B05F",
+  "old": "Next time, a bar with three beats in it instead of four, and a hymn nearly everyone can hum.",
+  "new": "Three beats in a bar instead of four, and a hymn nearly everyone can hum, make the waltz you play next.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B05W",
+  "old": "Next time is a checkpoint. Nothing new: ten minutes to find out which of all this is solid.",
+  "new": "A checkpoint follows. Nothing new: ten minutes to find out which of all this is solid.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "BC1",
+  "old": "Next time the clock is left alone and you measure pitch instead, starting with the distance between two notes, and the songs you already know those distances from.",
+  "new": "From here the clock is left alone and you measure pitch instead, starting with the distance between two notes and the songs you already know those distances from.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B06",
+  "old": "Next time you hear a third, ask which song it starts. Saints or lullaby is the whole question, and your ear usually knows before you do.",
+  "new": "Whenever you hear a third, ask which song it starts. Saints or lullaby is the whole question, and your ear usually knows before you do.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B06",
+  "old": "Next time you put seven of these steps in one particular order and get the major scale, the one most of the tunes you know are built from.",
+  "new": "Put seven of these steps in one particular order and you get the major scale, the one most of the tunes you know are built from.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B07",
+  "old": "Next time you stack three notes of a scale into a chord and move just one of them by a single fret. A famous composer used the same move to turn a nursery rhyme into a funeral march.",
+  "new": "Stack three notes of a scale into a chord and move just one of them by a single fret: a famous composer used that move to turn a nursery rhyme into a funeral march, and you try it in the next lesson.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B08",
+  "old": "Next time, a song from the 1500s that makes this exact move, Em to E, inside its tune.",
+  "new": "A song from the 1500s makes this exact move, Em to E, inside its tune, and you get to play it.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B08S",
+  "old": "Next time: where a note lives. Most notes on the guitar have more than one address, all at exactly the same pitch, and the one you pick decides what else can keep ringing.",
+  "new": "Where does a note live? Most notes on the guitar have more than one address, all at exactly the same pitch, and the one you pick decides what else can keep ringing.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B09",
+  "old": "Next time you put the pick down and give each of those ringing strings a finger of its own.",
+  "new": "The pick goes down soon, and each of those ringing strings gets a finger of its own.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B09F",
+  "old": "Next time the pattern gets a song: five chords, one hand shape for the fingers, and a guess to make about string 1.",
+  "new": "This pattern is about to get a song: five chords, one hand shape for the fingers, and a guess to make about string 1.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B09S",
+  "old": "Next time you take G, B and D and write something with them: two bars, a question and a reply.",
+  "new": "G, B and D are enough to write something of your own: two bars, a question and a reply. That comes next.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B10",
+  "old": "Next time you leave the melody alone and change one low note underneath it, and the same final G ends up meaning something else.",
+  "new": "Leave the melody alone, change one low note underneath it, and the same final G ends up meaning something else. Hear that happen in the optional lesson.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B11",
+  "old": "Next time is the second checkpoint: your ear, your tune and your picking hand, and nothing new to learn.",
+  "new": "The second checkpoint is your ear, your tune and your picking hand, with nothing new to learn.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "BC2",
+  "old": "Next time the lessons head up the neck, starting with the two thick strings and the name of every note on them. It takes seven letters and less memorising than you’d think.",
+  "new": "The lessons head up the neck now, starting with the two thick strings and the name of every note on them. It takes seven letters and less memorising than you’d think.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B11R",
+  "old": "Next time, a chord that’s almost all bass: a low note and its fifth, in one shape that moves anywhere on the neck.",
+  "new": "A chord that’s almost all bass is on its way: a low note and its fifth, in one shape that moves anywhere on the neck.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B12",
+  "old": "Next time a power chord grows into a full chord, and your index finger has to do something it’s never done: hold down every string at once.",
+  "new": "Grow this power chord into a full chord and your index finger has to do something it’s never done: hold down every string at once.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B13",
+  "old": "Next time the barre gets a rest. You take one finger off a chord you know, and the chord starts to lean.",
+  "new": "Give the barre a rest: take one finger off a chord you know, and the chord starts to lean.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B13S",
+  "old": "Next time those three chords get twelve bars to live in, and a rhythm that limps on purpose.",
+  "new": "Those three chords get twelve bars to live in next, and a rhythm that limps on purpose.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B13B",
+  "old": "Next time you put the chords down and make up a line of your own over the top, starting with three notes.",
+  "new": "Now the chords can go down, and a line of your own goes over the top, starting with three notes.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B14",
+  "old": "Next time the fretting hand starts some of the notes itself, and your phrases stop sounding like separate words.",
+  "new": "What if the fretting hand started some of the notes itself? Your phrases would stop sounding like separate words.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B14L",
+  "old": "Next time, the notes that aren’t on any fret: you push a string sideways until it reaches the pitch you’re hearing.",
+  "new": "Some notes aren’t on any fret: you push a string sideways until it reaches the pitch you’re hearing.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B14B",
+  "old": "Next time someone else plays the question and you answer it, with everything your fretting hand has just learned.",
+  "new": "It becomes a conversation: someone else plays the question and you answer it, with everything your fretting hand has just learned.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "B15",
+  "old": "Next time is the last checkpoint of the first steps: twelve bars with the band, and you taking a turn on top.",
+  "new": "The last checkpoint of the first steps closes the path: twelve bars with the band, and you taking a turn on top.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u00",
+  "old": "Next time you play a first tune, and get particular about something beginners rarely think about: exactly when each note stops.",
+  "new": "Your first tune is next, and with it something beginners rarely think about: exactly when each note stops.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u01",
+  "old": "Next time you’ll meet a rhythm people have knocked on doors for over a century, and learn that the most important beat in it is the one where you play nothing.",
+  "new": "People have knocked one rhythm on doors for over a century, and the most important beat in it is the one where you play nothing. You play it next.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u02",
+  "old": "Next time all four strings sound at once, with a single finger on the neck, and the chord they make holds fewer notes than your ukulele has strings.",
+  "new": "Coming up, all four strings sound at once with a single finger on the neck, and the chord they make holds fewer notes than your ukulele has strings.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u03",
+  "old": "Next time you change chords in time with the beat, and one finger gets to stay exactly where it is while the chord changes around it.",
+  "new": "Changing chords in time with the beat comes after this, and one finger gets to stay exactly where it is while the chord changes around it.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u04",
+  "old": "Next time your strum learns to land between the beats as well as on them, with a three-strum rhythm that turns up in everything from rock and roll to reggaeton.",
+  "new": "Can a strum land between the beats as well as on them? A three-strum rhythm does, and it turns up in everything from rock and roll to reggaeton.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u05",
+  "old": "Next time you switch from time to pitch: you measure the distance between two notes, and find two of those distances hiding in a song you’ve sung for years.",
+  "new": "Your first whole song is waiting, with one new chord that leans so hard toward home you can hear it land.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u05S",
+  "old": "Next time, the strum rests and you measure the other way, in pitch: how far apart two notes are.",
+  "new": "After the song, the strum rests and you measure the other way, in pitch: how far apart two notes are.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u06",
+  "old": "Next time you put seven of these steps in one particular order, and get the major scale, the one most of the tunes you know are built from.",
+  "new": "Seven of these steps in one particular order make the major scale, the one most of the tunes you know are built from.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u07",
+  "old": "Next time you take three notes of this scale, play them together, and move just one of them by a single fret. It changes the chord, and a famous composer once used the same trick to turn a nursery rhyme into a funeral march.",
+  "new": "Take three notes of this scale, play them together, and move just one of them by a single fret. It changes the chord, and a famous composer once used the same trick to turn a nursery rhyme into a funeral march.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u08",
+  "old": "Next time: where a note lives. Two notes with the same name can be the same pitch or an octave apart, and on a ukulele it depends on your G string.",
+  "new": "Where does a note live? Two notes with the same name can be the same pitch or an octave apart, and on a ukulele it depends on your G string.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u09",
+  "old": "Next time you take a few of these notes, add a rest, and make a short tune that is nobody’s but yours.",
+  "new": "A few of these notes and a rest make a short tune, and the one you make next is nobody’s but yours.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u10",
+  "old": "Next time: one more chord, G, and the four-chord loop under it. Then your strum has a song to play.",
+  "new": "One more chord, G, brings the four-chord loop with it. Then your strum has a song to play.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u11",
+  "old": "Next time, a song a princess wrote in 1878, with the island strum and two seventh chords that lean one into the next.",
+  "new": "A princess wrote the song ahead in 1878, with the island strum and two seventh chords that lean one into the next.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "u11S",
+  "old": "Next time you put the chords down and pick up five notes that fit over all of them. Then you get to improvise with a band.",
+  "new": "The chords go down soon, and five notes that fit over all of them come up. Then you get to improvise with a band.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N01",
+  "old": "Next time string 5 gets its turn, and the long slides get much shorter.",
+  "new": "String 5 gets its turn soon, and the long slides get much shorter.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N02",
+  "old": "Next time the chords rest and the lead hand gets more room, starting with the box next door to fret 5.",
+  "new": "The chords rest after this and the lead hand gets more room, starting with the box next door to fret 5.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N03",
+  "old": "Next time, three more boxes, which is all of them, and a way to keep five shapes in your head.",
+  "new": "Three more boxes complete the set, with a way to keep all five shapes in your head.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N04",
+  "old": "Next time the chords come back. They’ve been inside these boxes all along.",
+  "new": "Bring the chords back: they’ve been inside these boxes all along.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N05",
+  "old": "Next time the shapes shrink to three strings, and that is where they are most useful.",
+  "new": "Shrink these shapes to three strings and they get more useful, not less.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N06",
+  "old": "Next time, the scale all of this comes from, held in one hand position.",
+  "new": "Every box so far comes from one scale, and the next lesson holds it in one hand position.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N07",
+  "old": "Next time is a checkpoint: nothing new, and the whole neck in one blues.",
+  "new": "A checkpoint follows: nothing new, and the whole neck in one blues.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N08",
+  "old": "Next time these chords each gain a fourth note and lose most of their strings.",
+  "new": "Coming up, these chords each gain a fourth note and lose most of their strings.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N09",
+  "old": "Next time three of these shells line up into the most travelled road in harmony.",
+  "new": "Line up three of these shells and you’re on the most travelled road in harmony.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N10",
+  "old": "Next time a chord turns up that the key doesn’t own, and it’s the best bar in the song.",
+  "new": "A chord the key doesn’t own turns up ahead, and it’s the best bar in the song.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N11",
+  "old": "Next time minor keys get the same treatment the major ones have had: chords, a position, and one note to watch.",
+  "new": "Minor keys are next for the same treatment the major ones have had: chords, a position, and one note to watch.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N12",
+  "old": "Next time is a checkpoint, and it comes with a jazz standard’s chords.",
+  "new": "Then a checkpoint, and it comes with a jazz standard’s chords.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N13",
+  "old": "Next time the picking hand slows down again and plays two notes where it used to play one.",
+  "new": "Slow the picking hand down again and it can play two notes where it used to play one.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N14",
+  "old": "Next time the notes of a chord come one after another, and that makes the best map a soloist can have.",
+  "new": "Play the notes of a chord one after another and you have the best map a soloist can have.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N15",
+  "old": "Next time the arpeggios stop being exercises and start steering a solo.",
+  "new": "The arpeggios are about to stop being exercises and start steering a solo.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N16",
+  "old": "Next time, two scales with famous names, each one fret from something you already play.",
+  "new": "Two scales with famous names come next, each one fret from something you already play.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N17",
+  "old": "Next time is the last lesson: a tune and its chords, played by one pair of hands.",
+  "new": "One lesson is left: a tune and its chords, played by one pair of hands.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "N18",
+  "old": "Next time is the last checkpoint, and after it the path hands you over to your own songs.",
+  "new": "Only the last checkpoint remains, and after it the path hands you over to your own songs.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "HV01",
+  "old": "Next time the right hand gets its turn: the same chords, with the edge of your palm resting on the bridge.",
+  "new": "The right hand gets its turn after this: the same chords, with the edge of your palm resting on the bridge.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "HV02",
+  "old": "Next time: why punk and thrash players pick every one of those strokes downward, even when it would be easier not to.",
+  "new": "Why do punk and thrash players pick every one of those strokes downward, even when it would be easier not to? That’s next.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "HV03",
+  "old": "Next time the right hand learns a rhythm with a name: the gallop.",
+  "new": "The right hand’s next rhythm has a name: the gallop.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "HV04",
+  "old": "Next time the fretting hand finally moves: one fret, and then six.",
+  "new": "Then the fretting hand finally moves: one fret, and then six.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "HV05",
+  "old": "Next time everything slows down without the tempo changing: the breakdown.",
+  "new": "Coming up, everything slows down without the tempo changing: the breakdown.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "HV06",
+  "old": "Next time the guitar itself changes: one string, tuned down two frets.",
+  "new": "The guitar itself changes in the next lesson: one string, tuned down two frets.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "HV07",
+  "old": "Next time, the last right-hand technique in this path, and the fastest: one note picked until it blurs.",
+  "new": "One right-hand technique is left in this path, and it’s the fastest: one note picked until it blurs.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bs00",
+  "old": "Next time, the most important note in any chord, played exactly on the beat.",
+  "new": "The most important note in any chord comes next, played exactly on the beat.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bs01",
+  "old": "Next time, the root’s closest neighbour, and a bass line that walks between them.",
+  "new": "The root has a close neighbour, and the bass line ahead walks between them.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bs02",
+  "old": "Next time, the same note an octave up, and a bass line built for dancing.",
+  "new": "Take the same note an octave up and you have a bass line built for dancing.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bs03",
+  "old": "Next time you leave some of the beats empty on purpose, and the bass starts to lock with the drummer.",
+  "new": "Leave some of the beats empty on purpose and the bass starts to lock with the drummer.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bs04",
+  "old": "Next time a single note on beat 4 walks you into the next chord.",
+  "new": "Coming up, a single note on beat 4 walks you into the next chord.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bs05",
+  "old": "Next time, a bass line that’s been holding up the blues for a century, on three chords.",
+  "new": "A bass line that’s held up the blues for a century is waiting, on three chords.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bs06",
+  "old": "Next time, five notes, one riff, and a bass line that ends on a question.",
+  "new": "Five notes, one riff and a bass line that ends on a question close the path.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bj00",
+  "old": "Next time your thumb and middle finger play at the same moment, and you have your first accompaniment.",
+  "new": "Let your thumb and middle finger play at the same moment and you have your first accompaniment.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bj01",
+  "old": "Next time all three fingers take turns, and the banjo starts to sound like a banjo.",
+  "new": "Then all three fingers take turns, and the banjo starts to sound like a banjo.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bj02",
+  "old": "Next time the left hand joins in: three chords under the same roll.",
+  "new": "The left hand joins in after this: three chords under the same roll.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bj03",
+  "old": "Next time you play a tune, and it’s one with a banjo in its first line.",
+  "new": "Your first tune comes next, and it has a banjo in its first line.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "bj04",
+  "old": "Next time the left hand makes a note without the right hand, and you’ll learn a lick that’s been in bluegrass since the 1940s.",
+  "new": "Can the left hand make a note without the right? It can, and the lick that proves it has been in bluegrass since the 1940s.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "ub00",
+  "old": "Next time you play a tune on the two thinnest strings, and get fussy about how long each note lasts.",
+  "new": "A tune on the two thinnest strings comes next, and it gets fussy about how long each note lasts.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "ub01",
+  "old": "Next time, your first two chords and a slow ballad to play them in. One of them costs a single finger.",
+  "new": "Your first two chords are ahead, with a slow ballad to play them in. One of them costs a single finger.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "ub02",
+  "old": "Next time, two more chords and a sea shanty.",
+  "new": "Two more chords and a sea shanty follow.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "ub03",
+  "old": "Next time, a strum with a little more bounce, and the four chords under a great many of the songs on the radio.",
+  "new": "Then a strum with a little more bounce, and the four chords under a great many of the songs on the radio.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ },
+ {
+  "id": "ub04",
+  "old": "Next time you put the chords down and make up your own lines, with five notes and none of them wrong.",
+  "new": "Put the chords down after this and make up your own lines, with five notes and none of them wrong.",
+  "why": "CT6: vary the “Next time” close; same promise, new form"
+ }
+]

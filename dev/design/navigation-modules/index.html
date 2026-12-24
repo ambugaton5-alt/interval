@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval navigation · seventh round</title>
+<meta name="claude:search" content="A design study of a modular navigation bar for a guitar learning app: the five places stay fixed while each page lays out only the keys it needs, drawn from a small kit, in the app's own cut-paper material. A live phone mock-up shows every page by day and night.">
+<style>
+@font-face{font-family:Text;src:url(assets/newsreader.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:Text;src:url(assets/newsreader-italic.woff2) format('woff2');font-weight:200 800;font-style:italic}
+@font-face{font-family:Sans;src:url(assets/instrument.woff2) format('woff2');font-weight:400 800}
+@font-face{font-family:Music;src:url(assets/accidentals.woff2) format('woff2');unicode-range:U+266D-266F}
+:root{
+ --paper:#F4F2ED;--surface:#FCFBF8;--sunken:#E9E6DF;--raised:#FFFFFF;--ink:#22211F;--ink2:#57534C;--ink3:#6B665D;
+ --rule:rgba(34,33,31,.13);--rule2:rgba(34,33,31,.3);--root:#C9452B;--char:#2F5DA8;
+ --home:#E8DEC6;--away:#D2DDCF;--tension:#CDD8E3;
+ --edge:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(60,45,30,.1);
+ --edge-ink:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.4);
+ --press:0 0 0 .5px rgba(40,30,20,.28),0 .5px 1px rgba(40,30,20,.22);
+ --bi-key:url(assets/paper/key-day.png);--bi-lift:url(assets/paper/key-lift-day.png);--bi-tab:url(assets/paper/tab-day.png);
+ --bi-card:url(assets/paper/card-day.png);--bi-sheet:url(assets/paper/sheet-day.png);--bi-well:url(assets/paper/well-day.png);
+ --tooth:url(assets/paper/tooth-day.png);--sheetbg:url(assets/sheet-day.webp);
+ --serif:Music,Text,Georgia,serif;--sans:Music,Sans,system-ui,sans-serif;color-scheme:light}
+[data-theme=night]{
+ --paper:#121211;--surface:#1A1A18;--sunken:#0B0B0A;--raised:#21211F;--ink:#EEEAE1;--ink2:#BDB8AE;--ink3:#98938A;
+ --rule:rgba(238,234,225,.12);--rule2:rgba(238,234,225,.28);--root:#F0694A;--char:#86A9EC;
+ --home:#3B3529;--away:#2F3A31;--tension:#2D3643;
+ --edge:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.5);
+ --edge-ink:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.25);
+ --press:0 0 0 .5px rgba(0,0,0,.7),0 .5px 1px rgba(0,0,0,.6);
+ --bi-key:url(assets/paper/key-night.png);--bi-lift:url(assets/paper/key-lift-night.png);--bi-tab:url(assets/paper/tab-night.png);
+ --bi-card:url(assets/paper/card-night.png);--bi-sheet:url(assets/paper/sheet-night.png);--bi-well:url(assets/paper/well-night.png);
+ --tooth:url(assets/paper/tooth-night.png);--sheetbg:none;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;font:16px/1.55 var(--sans);color:var(--ink);background:var(--paper) var(--sheetbg);background-size:512px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--char);outline-offset:2px}
+
+/* ---------- the app's own stocks ---------- */
+.k{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:44px;padding:0 12px;border-radius:10px;background:var(--surface);color:var(--ink);font:550 14px/1 var(--sans);white-space:nowrap;
+ border:0 solid transparent;border-image:var(--bi-key) 52/26px/14px stretch;box-shadow:var(--edge);transition:transform .18s cubic-bezier(.2,.9,.2,1)}
+.k:active,.k.down{border-image-source:none;box-shadow:var(--edge),var(--press);transform:translate(.5px,.7px);transition-duration:.07s}
+.k.ink{background:var(--ink);color:var(--paper);font-weight:600;box-shadow:var(--edge-ink)}
+.k.quiet{border-image-source:none;box-shadow:none;background:none;color:var(--ink2);font-weight:500}
+.k svg{width:20px;height:20px;flex:none}
+.k .sq{width:9px;height:9px;border-radius:1.5px;background:var(--root);flex:none}
+.k .two{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1}
+.k .two small{font:500 11px/1 var(--sans);color:var(--ink3)}
+.k.ink .two small{color:inherit;opacity:.7}
+.k .chev{width:14px;height:14px;opacity:.65}
+.well{display:inline-flex;align-items:center;gap:2px;border-radius:10px;background:var(--sunken);border:0 solid transparent;border-image:var(--bi-well) 22/11px/0 stretch;padding:3px}
+.card{background:var(--raised);border-radius:12px;border:0 solid transparent;border-image:var(--bi-card) 56/28px/14px stretch;box-shadow:var(--edge)}
+.flat{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--rule)}
+
+/* ---------- page shell ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 80px}
+.mast{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--rule2)}
+.mast .mark{font:600 24px/1 var(--serif)}
+.mast .run{font:500 13px/1.3 var(--sans);color:var(--ink3)}
+.mast .sp{flex:1}
+h1{font:500 clamp(36px,5.6vw,56px)/1.04 var(--serif);letter-spacing:-.02em;margin:30px 0 12px;max-width:900px}
+.lede{font:400 clamp(18px,2.1vw,22px)/1.42 var(--serif);max-width:740px;margin:0 0 8px}
+.small{font-size:14px;color:var(--ink2)}
+h2{font:500 34px/1.08 var(--serif);margin:0 0 10px;letter-spacing:-.015em}
+h3{font:600 15px/1.3 var(--sans);margin:22px 0 6px}
+p{margin:0 0 12px;max-width:640px}
+.sec{margin-top:56px;padding-top:24px;border-top:1px solid var(--rule2)}
+.num{font:italic 500 18px/1 var(--serif);color:var(--root);margin-bottom:8px}
+ul.plain{margin:0;padding:0 0 0 18px;max-width:640px}ul.plain li{margin:0 0 8px}
+.concept{display:grid;grid-template-columns:minmax(0,412px) minmax(0,1fr);gap:46px;align-items:start}
+@media(max-width:860px){.concept{grid-template-columns:minmax(0,1fr);gap:20px}}
+.stage{position:sticky;top:14px}@media(max-width:860px){.stage{position:static}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center;font-size:13px;color:var(--ink2)}
+.ctl .k{height:40px;font-size:13.5px}
+.ctl .well .k{height:34px;padding:0 12px}
+.ctl .well .k:not(.on){border-image-source:none;box-shadow:none;background:none;color:var(--ink2);font-weight:500}
+.meter{font-variant-numeric:tabular-nums}
+.now-on{margin:0 0 14px;padding:14px 16px}
+.now-on .kk{font:650 11.5px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.now-on .vv{font:500 21px/1.25 var(--serif);margin:4px 0 4px}
+.now-on .ww{font-size:14px;color:var(--ink2);margin:0}
+.askq{padding:0 0 0 22px;margin:12px 0 0;max-width:660px}
+.askq li{margin-bottom:14px;font:400 19px/1.4 var(--serif)}
+.askq span{display:block;font:14.5px/1.45 var(--sans);color:var(--ink2)}
+
+/* kit */
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:20px}
+.mod{padding:16px 16px 14px}
+.mod .demo{display:flex;gap:6px;align-items:center;min-height:52px;margin:2px 0 12px;flex-wrap:wrap}
+.mod b{font:600 15px/1.3 var(--sans);display:block}
+.mod p{font-size:13.5px;line-height:1.45;color:var(--ink2);margin:4px 0 0}
+.mod .use{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.mod .use span{font:500 11.5px/1 var(--sans);padding:5px 7px;border-radius:6px;background:var(--sunken);color:var(--ink2)}
+table.mx{border-collapse:collapse;margin-top:18px;font-size:14px;min-width:560px}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.mx th{font:650 11.5px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+table.mx td:first-child{font-weight:600}
+.scrollx{overflow-x:auto;max-width:100%}
+.rules{counter-reset:r;list-style:none;padding:0;margin:14px 0 0;max-width:680px}
+.rules li{counter-increment:r;position:relative;padding:0 0 12px 34px}
+.rules li::before{content:counter(r);position:absolute;left:0;top:-2px;font:500 22px/1 var(--serif);color:var(--root)}
+.budget{display:grid;gap:8px;margin:16px 0 6px;max-width:640px}
+.brow{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.bcell{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px;align-items:center}
+.btrack{height:12px;border-radius:3px;background:var(--sunken);overflow:hidden}
+.bfill{display:block;height:100%;background:var(--ink2)}
+.brow.today .bfill{background:var(--ink3);opacity:.5}
+.bcell span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bhead{font:650 11.5px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+
+/* ---------- phone ---------- */
+.fit{width:100%;max-width:412px;overflow:clip;overflow-clip-margin:40px}
+.frame{width:412px;height:749px;transform-origin:0 0;border-radius:32px;overflow:hidden;box-shadow:0 0 0 1px var(--rule2),0 22px 44px -22px rgba(40,30,20,.35)}
+.scr{position:relative;width:412px;height:749px;display:flex;flex-direction:column;background:var(--paper) var(--sheetbg);background-size:512px;overflow:hidden;color:var(--ink)}
+.scr::after{content:"";position:absolute;inset:0;background:var(--tooth);background-size:240px;mix-blend-mode:soft-light;pointer-events:none;z-index:20;opacity:.9}
+.mn{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;position:relative}
+.mn::-webkit-scrollbar{display:none}
+.pg{padding:4px 16px 24px}
+.ico{width:22px;height:22px;flex:none}
+
+/* header */
+.hd{display:flex;align-items:center;gap:6px;padding:0 8px 0 18px;height:56px;flex:none}
+.hd .t{font:500 30px/1 var(--serif);letter-spacing:-.02em;flex:1;min-width:0;white-space:nowrap}
+.hd .k{height:40px;min-width:40px;padding:0 9px}
+.hd .k.quiet{padding:0;width:40px;color:var(--ink2)}
+.scr.top .hd{border-bottom:1px solid var(--rule)}
+.scr.top .hd .k:not(.quiet){font-size:13.5px}
+.hd .grp{display:flex;gap:6px;align-items:center}
+
+/* shelf: the page's own keys (bottom) */
+.shelf{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px 7px;border-top:1px solid var(--rule);background:var(--paper) var(--sheetbg);background-size:512px;position:relative;z-index:3;overflow:hidden;transition:height .32s cubic-bezier(.2,.9,.2,1),padding .32s cubic-bezier(.2,.9,.2,1)}
+.shelf.none{height:0;padding-top:0;padding-bottom:0;border-top-color:transparent}
+.shelf:not(.none){height:60px}
+.shelf .sp{flex:1}
+.shelf .grow{flex:1;min-width:0}
+.shelf .k .lbl{overflow:hidden;text-overflow:ellipsis}
+.search{flex:1;height:44px;display:flex;align-items:center;gap:9px;padding:0 14px;color:var(--ink3);font:500 15px/1 var(--sans);border-radius:10px;background:var(--sunken);border:0 solid transparent;border-image:var(--bi-well) 22/11px/0 stretch}
+.search svg{width:19px;height:19px}
+.beats{display:inline-flex;gap:3px}
+.beats i{width:6px;height:6px;border-radius:1.5px;background:var(--rule2);transition:background .06s}
+.beats i.on{background:var(--ink)}
+.k.ink .beats i{background:rgba(255,255,255,.3)}.k.ink .beats i.on{background:var(--paper)}
+[data-theme=night] .k.ink .beats i{background:rgba(0,0,0,.25)}
+.tempo{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tempo b{font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums}
+.nowk{flex:0 1 auto;min-width:0}
+.nowk .two b{font:650 15px/1 var(--sans)}
+.prog{display:inline-flex;gap:3px;margin-left:2px}
+.prog i{width:14px;height:5px;border-radius:1.5px;background:var(--rule2)}.prog i.on{background:var(--ink)}
+
+/* places */
+.places{flex:none;height:66px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px 8px 7px;border-top:1px solid var(--rule);background:var(--paper) var(--sheetbg);background-size:512px;position:relative;z-index:3}
+.places button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;color:var(--ink2);font:500 12px/1 var(--sans);position:relative;--ico-accent:currentColor;transition:color .2s}
+.places button svg{width:22px;height:22px}
+.places button.on{color:var(--ink);font-weight:650;background:var(--raised);border:0 solid transparent;border-image:var(--bi-tab) 72/36px/22px stretch;box-shadow:var(--edge);transform:translateY(-3px);--ico-accent:var(--root)}
+.places button .live{position:absolute;top:3px;left:calc(50% - 9px);width:18px;height:2.5px;border-radius:1.5px;background:var(--ink);opacity:0;transition:opacity .2s}
+.places button.playing .live{opacity:1}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(20,15,10,.12);opacity:0;pointer-events:none;transition:opacity .2s;z-index:8}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:10px;right:10px;border-radius:18px;padding:14px 16px 16px;background:var(--raised);border:0 solid transparent;border-image:var(--bi-sheet) 128/64px/44px stretch;box-shadow:var(--edge);z-index:9;transform:translateY(12px);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .18s}
+.sheet.show{transform:none;opacity:1;pointer-events:auto}
+.sheet h5{font:600 20px/1.2 var(--serif);margin:0 0 10px}
+.sheet .r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--rule)}
+.sheet .r:first-of-type{border-top:0}
+.sheet .r .l{flex:1;font:650 11.5px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.sheet .well .k{height:36px;min-width:38px;padding:0 9px;font-size:14px}
+.sheet .well .k:not(.on){border-image-source:none;box-shadow:none;background:none;color:var(--ink2);font-weight:500}
+.sheet .note{font-size:13px;color:var(--ink2);margin:10px 0 0}
+
+/* page furniture */
+.date{font-size:14px;color:var(--ink2);margin:6px 0 12px}.date b{color:var(--ink)}
+.hero{padding:16px 16px 16px}
+.kick{font:650 11px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}.kick em{font-style:normal;color:var(--root)}
+.hero h4{font:500 27px/1.1 var(--serif);margin:6px 0 4px}
+.hero .keys{display:flex;gap:8px;margin-top:14px}.hero .keys .k{height:46px;flex:1}.hero .keys .k.ink{flex:1.7}
+.h5{font:500 24px/1.1 var(--serif);margin:24px 0 2px}
+.sub{font-size:13.5px;color:var(--ink2);margin-bottom:8px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--rule)}
+.row.first{border-top:1.5px solid var(--ink)}
+.row .no{font:400 26px/1 var(--serif);width:22px;text-align:center}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font:600 15px/1.25 var(--sans)}.row .tx span{font-size:13px;color:var(--ink2)}
+.row .ch{font-size:13.5px;color:var(--ink2)}
+.itabs{display:flex;gap:4px;margin:6px -16px 12px;padding:0 12px;border-bottom:1px solid var(--rule)}
+.itabs span{font:500 14px/1 var(--sans);padding:12px 12px 11px;color:var(--ink2);white-space:nowrap;border-radius:10px 10px 0 0}
+.itabs span.on{color:var(--ink);font-weight:650;background:var(--raised);box-shadow:0 0 0 1px var(--rule);margin-bottom:-1px}
+.track{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.track .k{flex:1;justify-content:space-between;height:50px;font:500 20px/1 var(--serif)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.cc{border-radius:10px;padding:8px 10px 10px;box-shadow:var(--edge),0 0 0 1px var(--rule);transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden}
+.cc b{font:650 21px/1 var(--sans);display:block}.cc span{font:500 13px/1.2 var(--serif);color:var(--ink2)}
+.cc.home{background:var(--home)}.cc.away{background:var(--away)}.cc.tension{background:var(--tension)}
+.cc.now{transform:translateY(-2px);box-shadow:var(--edge),0 0 0 1px var(--rule),0 6px 10px -5px rgba(40,30,20,.35)}
+.cc.now::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--ink)}
+.neckw{border-radius:12px;background:var(--surface);box-shadow:inset 0 1px 3px rgba(40,30,20,.25),0 0 0 1px var(--rule);padding:4px 0}
+.neck{display:block;width:100%;height:auto}
+.mbtns{display:flex;gap:6px;margin:12px 0}
+.mbtns .k{height:46px;padding:0 11px}
+.ask{font:500 20px/1.25 var(--serif);margin:8px 0 0}
+.lib .item{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--rule);cursor:pointer}
+.lib .item .n{font:500 13px/1.6 var(--sans);color:var(--ink3);width:32px}
+.lib .item b{font:500 18px/1.25 var(--serif);display:block}.lib .item span{font-size:13px;color:var(--ink2)}
+.read .back{font:500 14px/1 var(--sans);color:var(--ink2);margin:8px 0 10px;display:inline-block}
+.read h3{font:500 30px/1.1 var(--serif);margin:4px 0 6px;letter-spacing:-.01em}
+.read p{font:400 17px/1.6 var(--serif);margin:0 0 14px}
+.read .fig{height:150px;border-radius:12px;margin:4px 0 16px;display:grid;place-items:center;color:var(--ink3);font-size:13px}
+.sect{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-top:1px solid var(--rule)}
+.sect b{font:600 15px/1.2 var(--sans)}.sect span span{font-size:13px;color:var(--ink2)}
+.ladder{display:flex;gap:6px;margin:12px 0}.ladder .k{width:44px;padding:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="mast"><span class="mark">interval</span><span class="run">Navigation, seventh round · a modular bar</span><span class="sp"></span><button class="k" id="theme" aria-pressed="false">Black paper</button></header>
+
+ <h1>Five places that never move, and a shelf that holds only what each page uses.</h1>
+ <p class="lede">The bottom bar keeps the five places exactly where your thumb learned them. Directly above it sits a shelf, and each page sets out on it only the keys it needs, from one small kit. The Stand needs none, so it has no shelf. In Jam, it holds the band’s controls.</p>
+ <p class="small">It is built from the app’s own materials: the baked keys, wells, sheets and lifted place tab that the app ships today, with 10 and 12 px corners and no pills. Nothing glows, because in Interval light means a note is sounding.</p>
+
+ <section class="sec"><div class="concept">
+  <div class="stage"><div class="fit" data-phone="main"></div><div class="ctl" id="ctl"></div></div>
+  <div>
+   <div class="num">The bar</div><h2>Try each place</h2>
+   <div class="now-on card" id="nowon"></div>
+   <p>Tap through all five places on the phone. On the Library, open a lesson, and the shelf changes from search to the reading’s own controls. Start the band in Jam and then leave: a small key comes with you, so you can see the chord and stop the band from anywhere, then tap it to go back.</p>
+   <p>The switch under the phone moves the page’s keys to the header instead, so you can compare. That is the smaller change to the app as it is today.</p>
+   <h3>What moved</h3>
+   <ul class="plain">
+    <li><b>Key chip and tempo</b> leave the header. They appear on the pages that use them, under your thumb.</li>
+    <li><b>Tuner</b> goes inside the key sheet, next to the instrument and tuning it checks.</li>
+    <li><b>Jam’s play bar</b> becomes Jam’s shelf. It is the same idea, now available to every page.</li>
+    <li><b>Find</b> moves to the shelf in the Library, where most searches start. On every other page it stays in the header with Settings.</li>
+    <li><b>The header</b> holds only the title, Find and Settings, and it scrolls away with the page.</li>
+   </ul>
+  </div>
+ </div></section>
+
+ <section class="sec">
+  <div class="num">The kit</div><h2>Seven modules, one material</h2>
+  <p>A page chooses modules from this kit and never invents its own. Each one either owns a setting or opens the place that does, so the rule of one owner per setting still holds.</p>
+  <div class="kit" id="kit"></div>
+  <div class="scrollx"><table class="mx" id="mx"></table></div>
+ </section>
+
+ <section class="sec">
+  <div class="num">The rules</div><h2>What keeps it simple</h2>
+  <ol class="rules">
+   <li>The five places never move, change size or lose their names. Tapping the place you are in takes you to its top.</li>
+   <li>A page sets out between none and two modules, and no more than five keys. If a page has nothing to set out, it has no shelf.</li>
+   <li>The main action (Play, Start) is an ink key at the right end of the shelf, nearest your thumb. Everything else is white stock.</li>
+   <li>Values are printed on the keys (C major, 92). Pressing a key opens a sheet to change the value, in the same place every time.</li>
+   <li>While the band plays away from Jam, its small key goes first on the shelf. If the shelf is full, the page’s last key moves into the key sheet. Nothing else moves.</li>
+   <li>Ink and height show state. Colour stays with the music, and light means only that a note is sounding.</li>
+  </ol>
+ </section>
+
+ <section class="sec">
+  <div class="num">Room</div><h2>How much of the phone the bars take</h2>
+  <p>Measured on the phone above, with the page scrolled down so the header has gone. Today’s numbers come from the app at 412 × 749, where the header stays on screen.</p>
+  <div class="budget" id="budget"></div>
+ </section>
+
+ <section class="sec">
+  <h2>Three quick questions</h2>
+  <ol class="askq">
+   <li>Does this look like it belongs in Interval?<span>If anything looks foreign, a screenshot or a word is enough.</span></li>
+   <li>Shelf at the bottom, or the page’s keys in the header?<span>The switch under the phone shows both.</span></li>
+   <li>Is anything missing from a page’s shelf, or on one that should not have a shelf?<span>For example, should Practice keep its tempo, or should the Fretboard have a play key?</span></li>
+  </ol>
+ </section>
+</div>
+
+<script>
+{
+const PL=[{id:'fretboard',n:'Fretboard'},{id:'library',n:'Library'},{id:'stand',n:'Stand'},{id:'practice',n:'Practice'},{id:'jam',n:'Jam'}];
+const CH=[{n:'C',r:'I',f:'home'},{n:'G',r:'V',f:'tension'},{n:'Am',r:'vi',f:'home'},{n:'F',r:'IV',f:'away'}];
+const BEAT=Math.round(60000/92);
+const A='style="fill:var(--ico-accent,currentColor)"';
+const sv=(d,sw=1.75)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const fl=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+// the app's own place icons (dev/src/page/blocks/15-fw-icons.js)
+const IC={
+ fretboard:fl(`<rect x="2.6" y="4.2" width="2.4" height="15.6" rx="1.2" fill="currentColor"/><rect x="4" y="6.4" width="17.4" height="1.5" rx=".75" fill="currentColor"/><rect x="4" y="11.25" width="17.4" height="1.5" rx=".75" fill="currentColor"/><rect x="4" y="16.1" width="17.4" height="1.5" rx=".75" fill="currentColor"/><circle cx="14.2" cy="12" r="3.6" ${A}/>`),
+ library:fl(`<rect x="3.6" y="5.2" width="4.3" height="14.4" rx="1" fill="currentColor"/><rect x="9.1" y="3.4" width="4.3" height="16.2" rx="1" ${A}/><rect x="14.6" y="5.9" width="3.9" height="13.9" rx="1" transform="rotate(12 14.6 19.8)" fill="currentColor"/><rect x="2.6" y="20.1" width="18.8" height="1.5" rx=".75" fill="currentColor"/>`),
+ stand:sv(`<path d="M5 3.8h14l-1.3 8.4H6.3z" ${A}/><path d="M8.6 6.9h6.8M8.9 9.3h6.2" stroke-width="1.35" stroke="var(--paper)"/><path d="M5.6 12.2h12.8"/><path d="M12 12.2v6.4"/><path d="M12 18.6l-4.3 2.4M12 18.6l4.3 2.4M12 18.6v2.6"/>`),
+ practice:fl(`<rect x="4.9" y="3.4" width="3.7" height="17.2" rx="1" fill="currentColor"/><rect x="10.4" y="3.4" width="1.8" height="17.2" rx=".9" fill="currentColor"/><circle cx="16.9" cy="9" r="2.35" ${A}/><circle cx="16.9" cy="15" r="2.35" fill="currentColor"/>`),
+ jam:fl(`<path fill="currentColor" fill-rule="evenodd" d="M12 21.6c-1.15 0-7.05-7.9-7.75-12.4C3.66 5.4 7.6 2.6 12 2.6s8.34 2.8 7.75 6.6c-.7 4.5-6.6 12.4-7.75 12.4zm0-2.3c.72-.52 5.3-7.02 5.82-10.35.42-2.66-2.55-4.55-5.82-4.55s-6.24 1.89-5.82 4.55c.52 3.33 5.1 9.83 5.82 10.35z"/><circle cx="12" cy="10.1" r="2.55" ${A}/>`)};
+const gear=(()=>{const p=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2-Math.PI/2,w=.2;for(const[g,r]of[[a-w*1.35,6.9],[a-w,9],[a+w,9],[a+w*1.35,6.9]])p.push([12+r*Math.cos(g),12+r*Math.sin(g)])}return 'M'+p.map(q=>q.map(v=>v.toFixed(2)).join(' ')).join('L')+'Z'})();
+const G={
+ gear:sv(`<path d="${gear}"/><circle cx="12" cy="12" r="2.6"/>`,1.6),
+ search:sv(`<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/>`),
+ tuner:sv(`<path d="M8.6 2.8v7.4a3.4 3.4 0 0 0 6.8 0V2.8"/><path d="M12 13.6v4.4"/><circle cx="12" cy="20.2" r="2" stroke="none" fill="currentColor"/>`),
+ play:fl(`<path d="M7.5 5.4v13.2a.9.9 0 0 0 1.37.77l10.5-6.6a.9.9 0 0 0 0-1.54L8.87 4.63A.9.9 0 0 0 7.5 5.4z" fill="currentColor"/>`),
+ stop:fl(`<rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor"/>`),
+ loop:sv(`<path d="M16.5 3l3 3-3 3"/><path d="M4.5 11.5V10A4 4 0 0 1 8.5 6h11"/><path d="M7.5 21l-3-3 3-3"/><path d="M19.5 12.5V14a4 4 0 0 1-4 4h-11"/>`),
+ prev:sv(`<path d="M14.5 5.5L8 12l6.5 6.5"/>`),next:sv(`<path d="M9.5 5.5L16 12l-6.5 6.5"/>`),
+ down:sv(`<path d="M5.5 9.5L12 16l6.5-6.5"/>`),
+ list:sv(`<path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.6" cy="6.5" r="1" fill="currentColor"/><circle cx="4.6" cy="12" r="1" fill="currentColor"/><circle cx="4.6" cy="17.5" r="1" fill="currentColor"/>`),
+ text:sv(`<path d="M3.5 18.5L8 6.5l4.5 12M5.2 14h5.6"/><path d="M14.5 18.5l3-8 3 8M15.6 15.6h3.8"/>`,1.6),
+ mic:sv(`<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>`),
+ metro:fl(`<path fill="currentColor" fill-rule="evenodd" d="M9.6 3h4.8c.46 0 .86.31.97.76l4.2 16.24a.8.8 0 0 1-.77 1H5.2a.8.8 0 0 1-.77-1L8.63 3.76A1 1 0 0 1 9.6 3zm.95 2.1L7.35 17.6h9.3L13.45 5.1zM6.7 18.8h10.6v1.1H6.7z"/><g transform="rotate(14 12 17.6)"><rect x="11.32" y="5.6" width="1.36" height="12.1" rx=".68" fill="currentColor"/><rect x="10.35" y="8.6" width="3.3" height="2.3" rx=".6" fill="currentColor"/></g>`)};
+const chev=`<span class="chev">${G.down}</span>`;
+const beats=()=>`<span class="beats"><i></i><i></i><i></i><i></i></span>`;
+const nm=id=>PL.find(p=>p.id===id).n;
+
+/* ---------- the kit ---------- */
+const MOD={
+ key:{name:'Key',owns:'Owns key, scale, instrument and tuning. The tuner is inside.',sheet:'key',
+  keys:(s,c)=>[`<button class="k" data-sheet="key" aria-label="Key, instrument and tuner: C major, guitar"><span class="sq"></span><span class="two"><span class="lbl">C major</span>${c?'':'<small>Guitar · Standard</small>'}</span>${chev}</button>`]},
+ tempo:{name:'Tempo',owns:'Owns tempo and metre for whatever is playing on this page.',sheet:'tempo',
+  keys:(s)=>[`<button class="k" data-sheet="tempo" aria-label="Tempo 92, four four"><span class="tempo"><b>92</b>${beats()}</span></button>`]},
+ transport:{name:'Play',owns:'Starts and stops the band. The main action, in ink, nearest your thumb.',
+  keys:(s)=>[`<button class="k" data-act="loop" aria-label="Loop" style="width:44px;padding:0">${G.loop}</button>`,`<button class="k" aria-label="Listen to me" style="width:44px;padding:0">${G.mic}</button>`,`<button class="k ink" data-act="play" style="width:96px" aria-label="${s.playing?'Stop':'Play'}">${s.playing?G.stop:G.play}<span>${s.playing?'Stop':'Play'}</span></button>`]},
+ now:{name:'Now playing',owns:'Travels with you while the band plays. Tap the chord to go back to Jam.',
+  keys:(s)=>[`<button class="k ink" data-act="play" aria-label="Stop the band" style="width:44px;padding:0">${G.stop}</button>`,`<button class="k nowk" data-go="jam" aria-label="Back to Jam, playing ${CH[s.ci].n}"><span class="two"><b class="chn">${CH[s.ci].n}</b><small>Jam · bar <span class="barn">${s.ci+1}</span></small></span>${beats()}</button>`]},
+ find:{name:'Find',owns:'Search, where it is used most. It stays in the header on other pages.',
+  keys:()=>[`<button class="search" aria-label="Find a lesson, chord or term">${G.search}<span>Find a lesson, chord or term</span></button>`]},
+ reading:{name:'Reading',owns:'Contents, page and text size for the reading in front of you.',
+  keys:()=>[`<button class="k" aria-label="Contents">${G.list}<span>Contents</span></button>`,`<span class="grow"></span>`,`<button class="k" aria-label="Previous page" style="width:44px;padding:0">${G.prev}</button>`,`<span class="small" style="font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13.5px">2 of 6</span>`,`<button class="k" aria-label="Next page" style="width:44px;padding:0">${G.next}</button>`,`<button class="k" aria-label="Text size" style="width:44px;padding:0">${G.text}</button>`]},
+ set:{name:'Today’s set',owns:'Progress through today’s rounds, with Start.',
+  keys:()=>[`<span class="grow"></span>`,`<span class="small" style="color:var(--ink2);font-size:13.5px;display:flex;align-items:center;gap:6px">1 of 3<span class="prog"><i class="on"></i><i></i><i></i></span></span>`,`<button class="k ink" style="width:96px">${G.play}<span>Start</span></button>`]}
+};
+// which modules each page sets out, in order
+function plan(s){
+ const P=s.place;let m=[];
+ if(P==='fretboard')m=['key'];
+ if(P==='library')m=s.reading?['reading']:['find'];
+ if(P==='stand')m=[];
+ if(P==='practice')m=['tempo','set'];
+ if(P==='jam')m=['key','tempo','transport'];
+ if(s.playing&&P!=='jam')m=['now',...m.filter(x=>x!=='tempo'&&x!=='set')];
+ return m;
+}
+const WHY={
+ fretboard:['Key','The Fretboard needs to know the key and the instrument. The tuner sits inside the key sheet, next to the tuning it checks. The neck has its own play key, so the shelf does not need one.'],
+ library:['Find, then Reading','On the shelves, Find sits under your thumb. Open a lesson and Find gives way to the reading’s own keys: contents, page and text size.'],
+ stand:['No shelf','The Stand is home. Its cards already carry Start, so the bar is the five places and nothing more.'],
+ practice:['Tempo · Today’s set','Exercises run at a tempo, and Today’s set shows how far you are, with Start under your thumb.'],
+ jam:['Key · Tempo · Play','Today’s Jam play bar, moved down to sit on the place bar. Play is in ink at the right end. Listen and Loop sit beside it.']
+};
+
+/* ---------- page bodies ---------- */
+function neck(w,marks){const rows=6,sp=21,top=16,h=top*2+(rows-1)*sp+8,x0=26,fw=(w-x0-10)/6,Y=r=>top+r*sp;
+ let s=`<svg class="neck" viewBox="0 0 ${w} ${h}" aria-hidden="true">`;
+ for(let f=0;f<=6;f++){const x=x0+f*fw;s+=`<line x1="${x}" y1="${top-8}" x2="${x}" y2="${Y(5)+8}" stroke="${f?'var(--rule2)':'var(--ink2)'}" stroke-width="${f?1:3.2}"/>`}
+ for(let r=0;r<rows;r++)s+=`<line x1="${x0}" y1="${Y(r)}" x2="${w-6}" y2="${Y(r)}" stroke="var(--ink3)" stroke-width="${.7+r*.28}"/><text x="${x0-10}" y="${Y(r)+4}" text-anchor="end" font-family="Sans" font-size="10.5" fill="var(--ink3)">${'EBGDAE'[r]}</text>`;
+ marks.forEach(([r,f,t,k])=>{const y=Y(r),x=x0+(f-.5)*fw;
+  s+=k==='root'?`<rect x="${x-9}" y="${y-9}" width="18" height="18" rx="2.5" fill="var(--root)"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Sans" font-weight="700" font-size="11" fill="#fff">${t}</text>`
+  :`<circle cx="${x}" cy="${y}" r="9.5" fill="var(--ink)"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Sans" font-weight="650" font-size="11" fill="var(--paper)">${t}</text>`;});
+ return s+'</svg>';}
+const NK=[[0,1,'F'],[0,3,'G'],[0,5,'A'],[1,1,'C','root'],[1,3,'D'],[1,5,'E'],[2,2,'A'],[2,4,'B'],[2,5,'C','root'],[3,2,'E'],[3,3,'F'],[3,5,'G'],[4,2,'B'],[4,3,'C','root'],[4,5,'D'],[5,1,'F'],[5,3,'G'],[5,5,'A']];
+function body(s){const p=s.place;
+ if(p==='stand')return `<div class="date"><b>Sunday 13 December</b> · no playing time yet this week</div>
+  <div class="card hero"><div class="kick"><em>Practice</em> · next in today’s set</div><h4>Note Finder</h4><div style="font-size:15px;color:var(--ink2)">Name the note · Guitar · C major</div>
+  <div class="keys"><button class="k ink">${G.play} Start</button><button class="k">Hear it</button></div></div>
+  <div class="h5">Today’s set</div><div class="sub">Three short rounds · about 8 min · 92 bpm</div>
+  <div class="row first"><span class="no">1</span><span class="tx"><b>Note Finder</b><span>Name the note · not tried yet</span></span><span class="ch">Change</span></div>
+  <div class="row"><span class="no">2</span><span class="tx"><b>Tonal Gravity</b><span>1–2–3 gravity · not tried yet</span></span><span class="ch">Change</span></div>
+  <div class="row"><span class="no">3</span><span class="tx"><b>Target the Chord</b><span>To end on music</span></span><span class="ch">Change</span></div>
+  <div class="h5">Pinned</div><div class="sub">Pin anything from the Library or Practice to keep it here.</div>
+  <div class="row first"><span class="tx"><b>B04 · Borrowed chords</b><span>Reading · 6 min</span></span></div>
+  <div class="row"><span class="tx"><b>Strumming · Sixteenths</b><span>Practice · level 4</span></span></div>`;
+ if(p==='jam')return `<div class="track"><button class="k"><span>Four-chord loop</span>${chev}</button><span class="well"><button class="k" style="height:42px">Play</button><button class="k quiet" style="height:42px">Write</button></span></div>
+  <div class="cards">${CH.map((x,i)=>`<div class="cc ${x.f}" data-ci="${i}"><b>${x.n}</b><span>${x.r}</span></div>`).join('')}</div>
+  <div class="neckw">${neck(380,NK)}</div>
+  <div class="ask">Aim for E and C. G stays put.</div><div class="sub" style="margin-top:6px">C · I · home. Next is G: C and E sink to B and D.</div>
+  <div class="sub">Tap a chord to hear it alone, or Write to change the loop.</div>`;
+ if(p==='fretboard')return `<div class="itabs"><span class="on">Neck</span><span>Boxes</span><span>Chords</span><span>Intervals</span><span>Keys</span></div>
+  <div class="neckw">${neck(380,NK)}</div>
+  <div class="mbtns"><span class="well"><button class="k" style="height:40px">Whole neck</button><button class="k quiet" style="height:40px">One string</button></span><button class="k"><span class="two"><small>Show</small>Scale</span></button><button class="k"><span class="two"><small>Labels</small>Notes</span></button></div>
+  <div class="ask">Where does the scale live?</div><div class="sub" style="margin-top:6px">Box 2 of five. Tap a note to hear it.</div>`;
+ if(p==='library'&&s.reading)return `<div class="read"><button class="back" data-act="unread">← Library</button><div class="kick">Lesson B04 · 6 min</div><h3>Borrowed chords</h3>
+  <p>Play C, then F, then F minor, then back to C. One note changed between the two F chords, and the room went darker.</p>
+  <div class="fig flat">Figure: F to F minor, one note moves</div>
+  <p>That note is A♭. It belongs to C minor, not C major. The F minor chord is borrowed from the parallel key, and it is still home in C.</p>
+  <p>If the change sounds sudden, try it slower and listen for the A falling to A♭ on string 3.</p></div>`;
+ if(p==='library')return `<div class="lib"><div class="itabs"><span class="on">Lessons</span><span>Reference</span><span>Chords</span><span>Terms</span></div>
+  ${[['B01','The open chords','12 min'],['B02','Changing cleanly','9 min'],['B03','Why I–IV–V works','11 min'],['B04','Borrowed chords','6 min'],['B05','The minor key','10 min'],['B06','Dominant sevenths','8 min'],['B07','Playing in E♭','7 min']].map(([n,t,m])=>`<div class="item" data-act="read"><span class="n">${n}</span><span><b>${t}</b><span>Lesson · ${m}</span></span></div>`).join('')}</div>`;
+ return `<div class="itabs"><span class="on">Exercises</span><span>Paths</span></div>
+  <div class="card hero" style="padding:14px 16px"><div class="kick">Note Finder</div><div style="font:500 22px/1.2 var(--serif);margin:6px 0 2px">Name the note</div><div class="sub" style="margin:0">Level 2 · natural notes on strings 5 and 6</div>
+  <div class="ladder">${[1,2,3,4,5].map(n=>`<button class="k ${n===2?'ink':''}">${n}</button>`).join('')}</div></div>
+  ${[['Neck','Find the note · Build it'],['Hands','Chord changes · Strumming'],['Time','Keep the time · Subdivide'],['Ears','Five listening exercises'],['Language','Land on the chord · Call and answer']].map(([a,b])=>`<div class="sect"><span><b>${a}</b><br><span>${b}</span></span><span>›</span></div>`).join('')}`;
+}
+
+const SHEETS={
+ key:`<h5>Key and instrument</h5>
+  <div class="r"><span class="l">Key</span><span class="well"><button class="k">G</button><button class="k on">C</button><button class="k">D</button><button class="k">Am</button><button class="k">Em</button></span></div>
+  <div class="r"><span class="l">Instrument</span><button class="k">Guitar · Standard ${chev}</button></div>
+  <div class="r"><span class="l">Tuning</span><button class="k">${G.tuner}<span>Tune up</span></button></div>
+  <p class="note">The tuner lives here, next to the tuning it checks.</p>`,
+ tempo:`<h5>Tempo</h5>
+  <div class="r"><span class="l">Beats a minute</span><span class="well"><button class="k" aria-label="Slower">−</button><button class="k on" style="min-width:64px">92</button><button class="k" aria-label="Faster">+</button></span></div>
+  <div class="r"><span class="l">Metre</span><span class="well"><button class="k on">4/4</button><button class="k">3/4</button><button class="k">6/8</button></span></div>
+  <div class="r"><span class="l">Count-in</span><span class="well"><button class="k">Off</button><button class="k on">1 bar</button></span></div>`
+};
+
+class Phone{
+ constructor(host){
+  this.host=host;this.place='stand';this.playing=false;this.beat=-1;this.ci=0;this.reading=false;this.sheet=null;this.where='bottom';
+  host.innerHTML=`<div class="frame"><div class="scr"></div></div>`;
+  this.f=host.querySelector('.frame');this.s=host.querySelector('.scr');
+  this.ctl=document.getElementById('ctl');
+  this.ctl.innerHTML=`<button class="k band" aria-pressed="false">Start the band</button>
+   <span class="well" role="group" aria-label="Where the page keys go"><button class="k on" data-where="bottom">Shelf at the bottom</button><button class="k" data-where="top">In the header</button></span>
+   <span class="meter"></span>`;
+  this.ctl.querySelector('.band').onclick=()=>this.toggle();
+  this.ctl.querySelectorAll('[data-where]').forEach(b=>b.onclick=()=>{this.where=b.dataset.where;this.ctl.querySelectorAll('[data-where]').forEach(x=>x.classList.toggle('on',x===b));this.sheet=null;this.build()});
+  new ResizeObserver(()=>this.fit()).observe(host);this.fit();this.build();
+ }
+ fit(){const k=Math.min(1,(this.host.clientWidth||412)/412);this.f.style.transform=`scale(${k})`;this.host.style.height=749*k+'px';}
+ go(id){if(id===this.place){this.s.querySelector('.mn').scrollTo({top:0,behavior:'smooth'});return}this.place=id;this.reading=false;this.sheet=null;this.build();}
+ toggle(){this.playing=!this.playing;if(this.playing){this.beat=-1;this.ci=0;this.started=false}this.sheet=null;this.build();}
+ build(){
+  const s=this,P=this.place,top=this.where==='top',mods=plan(this);
+  this.s.classList.toggle('top',top);
+  const compact=top||mods.length>1;
+  let keys=mods.map(m=>MOD[m].keys(this,compact)).flat();
+  // the shelf's main action goes last, nearest the thumb
+  const shelfHTML=keys.join('');
+  const hasFind=mods.includes('find');
+  let hdKeys='';
+  if(top){
+   // header carries the page keys, compact; Jam's transport stays in Jam's own bar
+   const hm=mods.filter(m=>m!=='transport'&&m!=='find'&&m!=='reading'&&m!=='set');
+   hdKeys=hm.map(m=>MOD[m].keys(this,true)).flat().join('');
+  }
+  const header=`<header class="hd"><span class="t">${P==='library'&&this.reading?'':nm(P)}</span>${top?`<span class="grp">${hdKeys}</span>`:''}${hasFind&&!top?'':`<button class="k quiet" aria-label="Find">${G.search}</button>`}<button class="k quiet" aria-label="Settings">${G.gear}</button></header>`;
+  let shelf;
+  if(top){
+   const own=mods.filter(m=>m==='transport'||m==='find'||m==='reading'||m==='set');
+   shelf=own.length?`<div class="shelf"><span class="grow"></span>${own.map(m=>MOD[m].keys(this,true)).flat().join('')}</div>`:`<div class="shelf none"></div>`;
+  } else shelf=`<div class="shelf ${mods.length?'':'none'}">${shelfHTML}</div>`;
+  this.s.innerHTML=`${top?header:''}<main class="mn">${top?'':header}<div class="pg">${body(this)}</div></main>
+   <div class="scrim ${this.sheet?'show':''}" data-act="close"></div>
+   <div class="sheet ${this.sheet?'show':''}" role="dialog" aria-label="${this.sheet||''}">${this.sheet?SHEETS[this.sheet]:''}</div>
+   ${shelf}
+   <nav class="places" aria-label="Places">${PL.map(p=>`<button class="${p.id===P?'on':''} ${p.id==='jam'&&this.playing&&P!=='jam'?'playing':''}" data-go="${p.id}" ${p.id===P?'aria-current="page"':''}>${IC[p.id]}<span>${p.n}</span>${p.id==='jam'?'<span class="live"></span>':''}</button>`).join('')}</nav>`;
+  // sheet sits above the shelf (or under the header)
+  const sh=this.s.querySelector('.sheet');
+  if(top&&this.sheet){sh.style.top='62px';sh.style.bottom='auto';}else{sh.style.top='auto';sh.style.bottom=(749-this.s.querySelector(top?'.places':'.shelf').offsetTop+10)+'px';}
+  this.s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>this.go(b.dataset.go));
+  this.s.querySelectorAll('[data-act=play]').forEach(b=>b.onclick=()=>this.toggle());
+  this.s.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>{this.sheet=this.sheet===b.dataset.sheet?null:b.dataset.sheet;this.build()});
+  this.s.querySelectorAll('[data-act=close]').forEach(b=>b.onclick=()=>{this.sheet=null;this.build()});
+  this.s.querySelectorAll('[data-act=read]').forEach(b=>b.onclick=()=>{this.reading=true;this.build()});
+  this.s.querySelectorAll('[data-act=unread]').forEach(b=>b.onclick=()=>{this.reading=false;this.build()});
+  const band=this.ctl.querySelector('.band');band.setAttribute('aria-pressed',this.playing);band.textContent=this.playing?'Stop the band':'Start the band';band.classList.toggle('down',this.playing);
+  this.describe(mods);this.tick(true);setTimeout(()=>this.measure(),380);
+ }
+ describe(mods){const w=WHY[this.place];const extra=this.playing&&this.place!=='jam'?' While the band plays, its small key goes first.':'';
+  const lib=this.place==='library'&&this.reading?['Reading','A reading puts its contents, page and text size under your thumb. ← Library takes you back to the shelves.']:w;
+  document.getElementById('nowon').innerHTML=`<div class="kk">${nm(this.place)} · shelf</div><div class="vv">${mods.length?mods.map(m=>MOD[m].name).join(' · '):'No shelf'}</div><p class="ww">${lib[1]}${extra}</p>`;}
+ measure(){const mn=this.s.querySelector('.mn');this.chrome=749-mn.clientHeight;
+  const hd=this.where==='top'?0:this.s.querySelector('.hd').offsetHeight;
+  this.ctl.querySelector('.meter').textContent=`Bars: ${this.chrome} px fixed${hd?`, plus a ${hd} px header that scrolls away`:''}`;}
+ tick(force){
+  if(this.playing&&!force){this.beat=(this.beat+1)%4;if(this.beat===0&&this.started)this.ci=(this.ci+1)%4;this.started=true;}
+  this.s.querySelectorAll('.beats').forEach(l=>[...l.children].forEach((d,i)=>d.classList.toggle('on',this.playing&&i===this.beat)));
+  this.s.querySelectorAll('.chn').forEach(e=>e.textContent=CH[this.ci].n);
+  this.s.querySelectorAll('.barn').forEach(e=>e.textContent=this.ci+1);
+  this.s.querySelectorAll('.cc').forEach(e=>e.classList.toggle('now',this.playing&&+e.dataset.ci===this.ci));
+ }
+}
+const phone=new Phone(document.querySelector('[data-phone]'));
+setInterval(()=>phone.tick(false),BEAT);
+window.__phone=phone;
+
+/* kit cards and matrix */
+const demoState={playing:true,ci:1};
+const USE={key:['Fretboard','Jam'],tempo:['Practice','Jam'],transport:['Jam'],now:['Anywhere but Jam, while playing'],find:['Library'],reading:['A reading'],set:['Practice']};
+document.getElementById('kit').innerHTML=['key','tempo','transport','now','find','reading','set'].map(m=>`<div class="mod card"><div class="demo">${MOD[m].keys(m==='transport'?{playing:false}:demoState,m!=='key').join('')}</div><b>${MOD[m].name}</b><p>${MOD[m].owns}</p><div class="use">${USE[m].map(u=>`<span>${u}</span>`).join('')}</div></div>`).join('');
+const cols=['key','tempo','transport','find','reading','set'];
+const rows=[['Stand',[]],['Fretboard',['key']],['Library',['find']],['A reading',['reading']],['Practice',['tempo','set']],['Jam',['key','tempo','transport']]];
+document.getElementById('mx').innerHTML=`<tr><th>Page</th>${cols.map(c=>`<th>${MOD[c].name}</th>`).join('')}</tr>`+rows.map(([n,m])=>`<tr><td>${n}</td>${cols.map(c=>`<td>${m.includes(c)?'●':''}</td>`).join('')}</tr>`).join('');
+
+/* budget: measured on a hidden copy of the phone for each place */
+function budget(){
+ const today={Stand:130,Fretboard:130,Library:130,Practice:130,Jam:210};
+ const host=document.createElement('div');host.style.cssText='position:absolute;left:-9999px;top:0;width:412px';document.body.appendChild(host);
+ const saved=document.getElementById('ctl').innerHTML;
+ const p=Object.create(Phone.prototype);p.host=host;host.innerHTML='<div class="frame"><div class="scr"></div></div>';p.f=host.querySelector('.frame');p.s=host.querySelector('.scr');
+ p.ctl={querySelector:()=>({setAttribute(){},classList:{toggle(){}},set textContent(v){}}),querySelectorAll:()=>[]};
+ p.describe=()=>{};p.measure=()=>{};p.playing=false;p.ci=0;p.beat=-1;p.reading=false;p.sheet=null;
+ const out=[];
+ for(const pl of ['stand','fretboard','library','practice','jam']){p.place=pl;const r={n:nm(pl),today:today[nm(pl)]};
+  for(const w of ['bottom','top']){p.where=w;p.build();const sh=p.s.querySelector('.shelf');sh.style.transition='none';
+   r[w]=749-p.s.querySelector('.mn').clientHeight-(sh.classList.contains('none')?0:0);}
+  out.push(r);}
+ host.remove();
+ const max=210;
+ document.getElementById('budget').innerHTML=`<div class="brow"><span></span><span class="bhead">Today</span><span class="bhead">Shelf at the bottom</span></div>`+
+  out.map(r=>`<div class="brow"><b>${r.n}</b><span class="bcell today"><span class="btrack"><span class="bfill" style="width:${r.today/max*100}%;opacity:.45"></span></span><span>${r.today} px</span></span><span class="bcell"><span class="btrack"><span class="bfill" style="width:${r.bottom/max*100}%"></span></span><span>${r.bottom} px</span></span></div>`).join('')+
+  `<p class="small" style="margin-top:10px">With the keys in the header instead: ${out.map(r=>`${r.n} ${r.top}`).join(' · ')} px, all of it fixed.</p>`;
+}
+setTimeout(budget,400);
+
+const tb=document.getElementById('theme');
+const setTheme=n=>{document.documentElement.dataset.theme=n?'night':'';tb.setAttribute('aria-pressed',n);tb.classList.toggle('down',n);tb.textContent=n?'Paper':'Black paper'};
+tb.onclick=()=>setTheme(document.documentElement.dataset.theme!=='night');
+if(location.hash==='#night')setTheme(true);
+}
+</script>
+</body>
+</html>

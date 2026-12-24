@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One more chorus · Interval</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f9f5eb;color:#25251f;font:1rem/1.45 system-ui,sans-serif}
+main{max-width:32rem;margin:auto;padding:24px 16px}
+small{color:#81522a;font-weight:650;letter-spacing:.1em}
+h1{font:2.3rem Georgia,serif;margin:8px 0}
+p{margin:6px 0 16px}
+nav,footer{display:flex;gap:8px}
+button,input,textarea{font:inherit;border:1px solid #b9b5a9;border-radius:8px;background:#fffdf8;color:inherit}
+button{min-height:46px;flex:1;cursor:pointer}
+nav button{font:bold 1.4rem Georgia,serif}
+button[aria-pressed=true]{background:#214c83;color:white;border-color:#214c83}
+#play{color:white;background:#11624f;border:0;font-weight:650}
+#seek{width:100%;accent-color:#214c83;margin:10px 0 0;padding:0}
+footer{align-items:center;justify-content:space-between;margin-top:10px}
+output{font-variant-numeric:tabular-nums;font-size:.9rem}
+footer button{flex:none;padding:0 14px}
+label{display:block}
+label:has(input){padding:12px 0}
+input[type=checkbox]{accent-color:#214c83;width:1.1rem;height:1.1rem;vertical-align:middle}
+h2{font:1.5rem Georgia,serif;border-top:1px solid #bbb4a5;padding-top:14px;margin:12px 0}
+fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}
+legend{padding:0 0 6px}
+fieldset div{display:flex;gap:6px}
+input[type=text],textarea{display:block;width:100%;padding:10px;margin-top:6px}
+textarea{height:8rem}
+summary{cursor:pointer;padding:16px 0;color:#214c83;font-weight:600}
+</style>
+<main>
+<small>INTERVAL &nbsp; / &nbsp; BLIND LISTEN</small>
+<h1>One more chorus</h1>
+<p>Blues in A · 12 bars · 114 bpm</p>
+<p>Press Play. Switch takes as you listen to compare the same passage. Keep the volume steady.</p>
+<nav aria-label="Take"></nav>
+<audio preload="auto" aria-label="Blues"></audio>
+<footer><button id="play">Play</button><button id="again">Restart</button><label><input id="loop" type="checkbox"> Loop</label></footer>
+<input id="seek" type="range" min="0" max="1" value="0" step="0.01" aria-label="Playback position">
+<output></output>
+<p id="error" role="alert" hidden></p>
+<noscript>Open Blues.html in Chrome or Edge to play the three takes.</noscript>
+<h2></h2>
+<section></section>
+<details><summary>All three takes</summary>
+<label>Copy your notes before closing this page.
+<textarea readonly></textarea></label></details>
+</main>
+<script>
+const $=s=>document.querySelector(s), player=$('audio');
+const audioSources=/* audio */[];
+const letters=['A','B','C'], answers=letters.map(()=>['','','']);
+let current;
+function update(){
+  const duration=Number.isFinite(player.duration)?player.duration:0;
+  const time=t=>'0:'+String(Math.floor(t)).padStart(2,'0');
+  $('#play').textContent=player.paused?'Play':'Pause';
+  $('#seek').max=duration||1;
+  $('#seek').value=player.currentTime;
+  $('output').textContent=time(player.currentTime)+' / '+(duration?time(duration):'–:––');
+}
+function failure(){
+  $('#error').textContent='Playback unavailable. Open the full Blues.html file in Chrome or Edge.';
+  $('#error').hidden=false;
+  update();
+}
+async function start(){
+  const take=current;
+  $('#error').hidden=true;
+  try{
+    if(player.error) player.load();
+    await player.play();
+  }catch(error){
+    if(take===current && error.name!=='AbortError') failure();
+  }
+}
+for(const event of ['loadedmetadata','timeupdate','play','pause','ended','emptied'])
+  player.addEventListener(event,update);
+player.onerror=failure;
+$('#play').onclick=()=>player.paused?start():player.pause();
+$('#seek').oninput=e=>{if(Number.isFinite(player.duration))player.currentTime=Number(e.target.value)};
+function summary(){
+  $('textarea').value=letters.map((letter,i)=>letter+' · '+answers[i].map(a=>a||'___').join(' / ')).join('\n');
+}
+function choose(i){
+  if(i===current)return;
+  const switching=current!==undefined && !player.paused && !player.ended;
+  const position=player.currentTime;
+  player.pause();
+  current=i;
+  $('#error').hidden=true;
+  player.src=audioSources[i]||letters[i]+'.wav';
+  if(switching){
+    player.currentTime=position;
+    start();
+  }
+  player.setAttribute('aria-label','Take '+letters[i]);
+  [...$('nav').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  $('h2').textContent='Take '+letters[i];
+  const form=$('section');
+  form.replaceChildren();
+  const row=answers[i];
+  [['Would you play another chorus?','Yes','No'],['How easy was it to find the beat?','Easy','Took a bar','Hard']].forEach(([q,...opts],k)=>{
+    const field=document.createElement('fieldset');
+    field.innerHTML='<legend>'+q+'</legend><div></div>';
+    const box=field.lastChild;
+    for(const opt of opts){
+      const button=document.createElement('button');
+      button.textContent=opt;
+      button.setAttribute('aria-pressed',row[k]===opt);
+      button.onclick=()=>{
+        row[k]=opt;
+        for(const b of box.children)b.setAttribute('aria-pressed',b===button);
+        summary();
+      };
+      box.append(button);
+    }
+    form.append(field);
+  });
+  const label=document.createElement('label');
+  label.textContent='What caught your ear, good or bad?';
+  const note=document.createElement('input');
+  note.type='text';
+  note.value=row[2];
+  note.oninput=()=>{row[2]=note.value;summary()};
+  label.append(note);
+  form.append(label);
+  summary();
+}
+letters.forEach((letter,i)=>{
+  const b=document.createElement('button');
+  b.textContent=letter;
+  b.onclick=()=>choose(i);
+  $('nav').append(b);
+});
+$('#loop').onchange=e=>player.loop=e.target.checked;
+$('#again').onclick=()=>{player.currentTime=0;start()};
+$('textarea').onclick=e=>e.target.select();
+choose(0);
+</script>
+</html>

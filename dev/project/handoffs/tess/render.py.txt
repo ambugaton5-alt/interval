@@ -1,0 +1,52 @@
+"""Offline Tess audition. Run from the checkout. See README for dependencies."""
+import os, json, hashlib, subprocess, math, wave
+from pathlib import Path
+import numpy as np
+from kokoro_onnx import Kokoro
+from imageio_ffmpeg import get_ffmpeg_exe
+
+home = Path(os.environ['KOKORO_HOME'])
+out = Path(__file__).resolve().parent / 'takes'
+out.mkdir(exist_ok=True)
+tts = Kokoro(str(home/'kokoro-v1.0.onnx'),str(home/'voices-v1.0.bin'))
+voices = tts.voices
+bank = {
+    "A": (voices['af_heart'], .994),
+    "B": (.7*voices['af_bella'] + .3*voices['af_heart'], .965),
+}
+# Leave space for an actual reply. No guitar is baked into app speech.
+lines = {
+    'finger': "Listen to these two chords. I'm going to lift one finger.",
+    'finger-move': "This time, I'll move one note down a fret. See if you can catch me.",
+    'ask': "Which string gave me away? Tap one. I'll play just that string, both times.",
+    'third': "That's the third. Drop it one fret, and major becomes minor.",
+    'proof': "Now, leave that string out altogether. Can you still tell which chord I meant?",
+    'five': "Five strings left, and the guitar's lost its opinion.",
+    'match': "I'll play one note. Find its twin on the next thicker string.",
+    'pick': "Pick a fret. Listen for the two notes to melt into one.",
+    'four': "There it is. From G to B, it's only four frets. That's why one finger can miss by a fret when you move a shape across those strings.",
+    'span': "Same pitch. Two different strings. The thicker string starts five frets lower, so you travel five frets farther to catch up.",
+    'anchor': "Hum the last note of each little climb. Keep humming when the chord changes underneath you.",
+    'moved': "Did your note move? Or was that all happening downstairs?",
+    'jobs': "One note, three jobs. It's the third of the first chord, the fifth of the next, and the root of the last one.",
+    'sing': "Your turn. I'll play the chords. You sing the missing note.",
+    'time': "Keep a little downstroke going on your knee. I'll give you four clicks, then leave you a bar on your own.",
+    'time-long': "Same game. This time, you've got two whole bars to yourself.",
+    'return': "Tap where you think the next one will land. Don't wait to hear me.",
+    'time-why': "The click can check your time, but it can't keep it for you. Try saying and, halfway between the beats. Now you've got twice as many places to check.",
+    'intro': "Hi. I'm Tess. Can I borrow your ear for a second?"
+}
+def render(path, samples, sr):
+    args = [get_ffmpeg_exe(),'-v','error','-y','-f','f32le','-ar',str(sr),'-ac','1','-i','pipe:0',
+            '-af','loudnorm=I=-19:TP=-3:LRA=7,aresample=24000','-c:a','libmp3lame','-b:a','80k',str(path)]
+    subprocess.run(args,input=samples.astype('<f4').tobytes(),check=True)
+for label,(voice,rate) in bank.items():
+    for key,line in lines.items():
+        tag = hashlib.sha256((line+str(rate)+label).encode()+voice.tobytes()).hexdigest()[:10]
+        path = out / f'{label}-{key}-{tag}.mp3'
+        if not path.exists():
+            samples,sr = tts.create(line,voice=voice,speed=rate,lang='en-us')
+            assert sr==24000 and np.isfinite(samples).all() and len(samples)>sr
+            render(path,samples,sr)
+            print(path.name,round(len(samples)/sr,2),flush=True)
+(out/'lines.json').write_text(json.dumps(lines,indent=2),encoding='utf-8')

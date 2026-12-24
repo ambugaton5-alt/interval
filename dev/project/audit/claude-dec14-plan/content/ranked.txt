@@ -1,0 +1,131 @@
+# Worst 30 readings (score = 100 - penalty)
+1. 58 E07.sharps.1 [question/child] 215w q=0 inter=0 wait=215 :: wait=20.0 sparse=10.0 noQuestion=3.0 distant=5.0 because=4.0
+2. 58 E28.pressure.1 [question/child] 202w q=0 inter=0 wait=202 :: presume=4.0 wait=20.0 sparse=10.0 noQuestion=3.0 distant=5.0
+3. 60.5 E30.strings.1 [question/child] 215w q=0 inter=0 wait=215 :: wait=20.0 sparse=10.0 noQuestion=3.0 longSent=1.5 distant=5.0
+4. 66.4 BTS-CREEP [song/songs] 1642w q=9 inter=31 wait=119 :: wait=1.4 longSent=3.3 distant=5.0 length=19.8 because=4.0
+5. 66.7 E04 [reference/reference] 1465w q=1 inter=5 wait=303 :: presume=12.0 wait=10.7 noQuestion=3.0 distant=5.0 length=2.6
+6. 67 LX-CAGED.use.1 [question/child] 252w q=0 inter=0 wait=252 :: wait=20.0 sparse=10.0 noQuestion=3.0
+7. 68.9 E30 [reference/reference] 1018w q=1 inter=2 wait=536 :: wait=15.0 sparse=4.1 noQuestion=3.0 distant=5.0 because=4.0
+8. 73 E05 [reference/reference] 1123w q=0 inter=7 wait=330 :: wait=12.0 noQuestion=8.0 distant=5.0 boiler=2.0
+9. 77.6 E03 [reference/reference] 1577w q=2 inter=15 wait=203 :: presume=4.0 wait=5.7 noQuestion=3.0 distant=5.0 length=3.8 boiler=1.0
+10. 78 E31 [reference/reference] 994w q=0 inter=5 wait=38 :: noQuestion=8.0 distant=5.0 because=4.0 boiler=5.0
+11. 78.2 E18 [reference/reference] 871w q=1 inter=3 wait=345 :: wait=12.8 noQuestion=3.0 distant=2.0 because=4.0
+12. 78.6 NC2 [lesson/guitar-neck-path] 352w q=0 inter=3 wait=178 :: wait=4.4 noQuestion=8.0 distant=5.0 because=4.0
+13. 78.9 E17 [reference/reference] 889w q=3 inter=2 wait=326 :: presume=4.0 wait=11.8 sparse=3.3 distant=2.0
+14. 79.1 E16 [reference/reference] 882w q=0 inter=3 wait=169 :: wait=4.0 noQuestion=8.0 distant=5.0 because=4.0
+15. 79.2 E12 [reference/reference] 965w q=0 inter=2 wait=74 :: presume=4.0 sparse=3.8 noQuestion=8.0 distant=5.0
+16. 79.2 E12.scale-sound.1 [question/child] 219w q=0 inter=2 wait=195 :: wait=6.8 noQuestion=3.0 distant=5.0 because=4.0 personify=2.0
+17. 80 B03 [lesson/guitar-path] 687w q=5 inter=2 wait=55 :: presume=8.0 sparse=1.3 distant=2.0 length=0.7 because=4.0 boiler=4.0
+18. 80.7 E13 [reference/reference] 963w q=5 inter=2 wait=300 :: wait=10.5 sparse=3.8 distant=5.0
+19. 81.4 NC1 [lesson/guitar-neck-path] 374w q=1 inter=4 wait=202 :: presume=4.0 wait=5.6 distant=5.0 because=4.0
+20. 81.6 LX-LENSES [reference/reference] 427w q=0 inter=6 wait=130 :: wait=2.0 noQuestion=8.0 longSent=3.4 distant=5.0
+21. 82 HV04 [lesson/guitar-heavy-path] 265w q=1 inter=4 wait=39 :: presume=4.0 distant=5.0 length=5.0 because=4.0
+22. 82.2 E11 [reference/reference] 873w q=0 inter=3 wait=125 :: presume=8.0 wait=1.8 noQuestion=8.0
+23. 83 E27 [reference/reference] 1034w q=0 inter=5 wait=47 :: noQuestion=8.0 distant=5.0 because=4.0
+24. 83 E32 [reference/reference] 286w q=0 inter=4 wait=65 :: noQuestion=8.0 distant=5.0 boiler=4.0
+25. 83.1 HX-RIFF [reference/reference] 437w q=1 inter=2 wait=247 :: wait=7.8 distant=5.0 because=4.0
+26. 84.9 E35 [reference/reference] 904w q=2 inter=2 wait=104 :: wait=0.7 sparse=3.4 distant=5.0 personify=2.0 boiler=4.0
+27. 85.2 E23 [reference/reference] 599w q=4 inter=1 wait=187 :: wait=4.8 sparse=5.0 distant=5.0
+28. 85.3 E15 [reference/reference] 919w q=2 inter=4 wait=203 :: wait=5.7 distant=5.0 because=4.0
+29. 85.4 E33 [reference/reference] 246w q=0 inter=3 wait=121 :: wait=1.6 noQuestion=8.0 distant=5.0
+30. 85.6 E01 [reference/reference] 1442w q=1 inter=7 wait=62 :: noQuestion=3.0 distant=5.0 length=2.4 boiler=4.0
+
+# Worst 15 terms (heuristic penalty)
+20.0 chord-diagram :: A picture of a chord on the neck, standing upright: strings are the vertical lines, frets the horizontal ones, dots show fingers, O an open string and X a strin
+16.0 d-beat :: The hardcore punk drum beat named after the band Discharge: snare on two and four, kick on one, the “and” of two and the “and” of three, under a wash of cymbal.
+13.0 campanella :: Italian for “little bell”: playing consecutive scale notes across different strings instead of along one string, using the high fourth string so each note rings
+13.0 slash-notation :: Slashes on the staff with chord symbols above: play the chord in that rhythm, or in your own style if the slashes just mark the beats.
+12.0 bridge :: A contrasting section, usually heard once, before the last chorus or A section: new chords, often a new key centre, so the return feels fresh.
+11.0 metre :: How beats group into bars, in twos, threes or fours, and whether each beat splits in two (simple metre) or in three (compound metre).
+11.0 chord-melody :: Playing a tune and its harmony together on one guitar: the melody on top, with a bass note and a few chord tones underneath.
+10.0 beam :: The thick line joining eighth and sixteenth notes into groups, usually one beat per group, so you can see where the beats fall.
+9.0 fill :: A short break from the pattern at the end of a phrase, often from the drums, that signals to everyone that a change is coming.
+8.0 circle-of-fifths :: The twelve keys arranged so neighbours are a fifth apart and differ by one sharp or flat. It shows which keys are close, how signatures grow, and where chord pr
+8.0 pachelbel :: I–V–vi–iii–IV–I–IV–V: the chords of Pachelbel’s Canon, a ground that keeps turning up under ballads and wedding marches.
+8.0 counter-melody :: A second melody played against the main one, with its own shape and rhythm, so the two lines answer each other.
+8.0 bass-clef :: The clef that fixes the staff’s fourth line as the F below middle C. Bass guitar parts are written in it, and the bass sounds an octave lower than written.
+7.0 hook :: The catchiest part of a song, the bit people leave humming, usually in the chorus or the riff.
+7.0 pre-chorus :: A short section between verse and chorus that raises the tension, so the chorus lands harder.
+
+# Worst 15 facts (heuristic penalty)
+18.0 b-bender :: The B-bender, a lever inside the guitar that pulls the B string up a whole step, was built in the late 1960s by Gene Parsons for Clarence White, to copy pedal s
+15.0 iz :: Israel Kamakawiwoʻole recorded his ukulele medley of “Over the Rainbow” and “What a Wonderful World” in a single take, in a Honolulu studio in the small hours o
+11.0 cents :: The cent, a hundredth of a semitone, was devised by Alexander Ellis in the 1880s so that tunings from anywhere in the world could be compared on one ruler.
+11.0 jaco :: Jaco Pastorius pulled the frets out of his Fender Jazz Bass, filled the slots and coated the fingerboard in boat epoxy so that roundwound strings wouldn’t chew 
+11.0 sabbath-tritone :: The riff that opens Black Sabbath’s first album, released on Friday 13 February 1970, is three notes: a G, the G an octave above it, and the D♭ a tritone away.
+9.0 mayfield :: Curtis Mayfield taught himself guitar tuned to the black keys of a piano, F♯ A♯ C♯ F♯ A♯ F♯, and kept the tuning for his whole career.
+9.0 low-b :: The low B of a five-string bass vibrates about 31 times a second, close to the bottom edge of what people hear as a pitch at all.
+6.0 perfect-names :: Unisons, fourths, fifths and octaves are called perfect because their frequency ratios are the simplest there are: 1:1, 4:3, 3:2 and 2:1.
+6.0 travis :: Travis picking is named after Merle Travis, who kept a steady alternating bass going with his thumb while his index finger picked the tune on top.
+5.0 campanella-uke :: On a high-G ukulele, campanella (“little bell”) fingering puts consecutive scale notes on different strings so they ring across each other like a small harp.
+4.5 octave-lower :: Guitar music is written an octave higher than it sounds, to keep it on one staff. Middle C on paper is the third fret of the A string; the middle C you hear is 
+4.0 frying-pan :: The first commercially made electric guitar was a lap steel: the Rickenbacker “Frying Pan”, designed by George Beauchamp and built from 1932.
+2.0 tuning-fork :: The tuning fork was invented in 1711 by John Shore, a trumpeter. It rings an almost pure tone, which is why it stayed the reference for two and a half centuries
+2.0 seventh-harmonic :: The harmonic just behind the third fret of a string is a minor seventh that sounds flat. It isn’t wrong. It is the pure seventh of the overtone series, about a 
+2.0 scales-2048 :: With twelve notes there are 2,048 possible scales that include their root. Most of the world’s music uses a few dozen of them.
+
+# Worst 15 why (heuristic penalty)
+26.0 motown :: The doo-wop loop with ii7 in place of IV. ii7 holds every note of IV plus one, so the colour barely changes, but the bass now falls in fifths from vi to ii to V
+24.0 filmlift :: Minor, its iv, the warm ♭VI, then a major V. iv and ♭VI share two notes, so the music softens before the drop, and ♭VI to V moves every note down a half step at
+18.0 fivedorian :: The Dorian vamp in five, three beats and two. i7 and IV7 share two notes, and IV7’s major third is Dorian’s raised sixth, so each change brightens the minor wit
+17.0 twoforfive :: The axis progression with ii where vi would be: a minor chord a fourth under V that shares two notes with the IV after it, so the second half of the loop barely
+11.0 mindesc :: A minor chord over a falling bass (1, ♭7, ♭6, 5): the descending tetrachord that baroque laments were built on, and the folk-rock cousin of the Andalusian caden
+11.0 turnaround :: I, then a chain of falling fifths back to I: the turnaround at the end of countless standards, and the A section of rhythm changes in slow motion.
+10.0 fourlate :: The same four chords again, with the minor held back to third place and V left hanging at the end, so every repeat arrives as an answer.
+9.0 gregorywalker :: The "American Gregory Walker": the old passamezzo ground with each IV turned straight back to I, as parlour guitarists and old-time bands played it.
+9.0 jazzblues :: The twelve-bar as jazz players play it: a ii–V into IV, a passing diminished chord, a secondary dominant into the ii–V, and a turnaround.
+9.0 pachelbel :: Pachelbel's Canon: the bass falls a fourth and rises a step, over and over, and every chord is a short, satisfying move from the last.
+7.0 breakdownsting :: Three bars on one chord so the rhythm does all the work, then ♭II and the tritone as a sting before it starts again.
+7.0 karsilama :: Phrygian dominant in 9/8, two-two-two-three: the major third over a flat two, as in a Turkish karşılama or a Greek wedding tune.
+7.0 wholestep :: A ii–V–I, then the same cadence a whole step lower, and again, before coming home: the classic way to practice ii–Vs through moving keys.
+6.0 creep :: A major III where the key has a minor iii, then IV going minor. III to IV lifts every note a half step, and IV to iv sinks just one, the third: two colours from
+6.0 dbeatriff :: Power chords a minor third above home and a whole step below it: plain minor-pentatonic moves, played as fast as the drummer can hold the beat.
+
+# Worst 15 licks (heuristic penalty)
+7.0 cw-twang :: Hammer-ons and pull-offs make a line roll without extra pick strokes, which is why country players use them in fast passages: the picking hand saves its effort 
+6.0 rk-climb :: Two steps forward and one back is slower than a straight scale, so the line sounds like it is working its way up, and the bend at the top arrives with more weig
+5.2 jz-altdown :: A dominant scale with its 6th and 2nd both lowered, so each altered note sits a half step above a chord tone and falls onto it. The 5th, 3rd and root land on th
+4.3 jz-m9 :: Starting an arpeggio from the 9th puts the colour first and the root last, the reverse of how most players learn chords, and a good way to make an arpeggio soun
+4.3 fk-ninth :: The dominant ninth chord is a funk staple, and putting the 9th on the beat in a lead line borrows its colour: high, bright, a whole step above the root. / Over th
+4.3 jz-third7 :: Thirds stacked from the ♭3 of a minor chord give its ♭3, 5th, ♭7, 9th and 11th, and never touch the root. The first four are a major seventh chord in their own 
+4.0 sl-fall :: Passing through the ♭3 on the way from the 3rd to the 2nd fills the gap with a half step, the chromatic move that gives gospel lines their slide. / X, X, X, then 
+3.8 jz-bebop8 :: The bebop dominant scale adds one chromatic note, between the root and the ♭7, to the Mixolydian mode. That makes eight notes to the octave, so a run down it in
+3.8 cw-grun :: This shape is close kin to the bluegrass “G run”, the phrase Lester Flatt used to close vocal lines, which climbs chromatically through the ♭3 to the 3rd before
+3.7 cw-run :: Country players fill gaps with fast runs down, and the ♭3 to 3rd move in the middle keeps this one from sounding like a scale. / Sixteenths falling from X through
+3.5 bl-tbone :: T-Bone Walker, one of the first players to put electric lead guitar at the front of a blues band in the 1940s, leaned on the 6th and on the move from the minor 
+3.5 jz-short :: Chromatic passing notes between chord tones are the glue of bebop lines. Each sits off the beat and moves on by a half step, so the ear hears it as on the way s
+3.4 jz-round :: The first three notes are an enclosure of the root: the note above it, the note a half step below it, then the root. From there the line climbs the minor scale 
+3.3 jz-encm :: An enclosure built from scale notes uses the note above and the note below the target in the key, so the steps can be a whole step on one side and a half step o
+3.3 fk-push :: Starting a line on the last sixteenth before a beat pushes it forward, and funk players use that to make a line feel urgent without speeding up. / Off-beat sixtee
+
+# Top repeated phrases (doc freq)
+16 one at a time :: E03 E15 E20 HLS-READING B03 B04 B08 u03 LX-SHAPES E25 ub02 E29
+13 middle finger on string :: B03 B08 u03 u04 B05S B13 bj01 u11 B05C B13S N02 N07
+13 a great deal of :: E08 B01 B05 u05 u08 LX-POLY B14 E26 bs02 bs04 E31 N13
+13 note at a time :: E02 E07 E18 E21 HLS-LISTEN B07 B09 LX-PENTA LX-CAGED LX-SHAPES N09 N10
+12 and listen for the :: E02 E08 E20 HLS-PRACTICE B00 bs00 u00 B13B B13S E31 N09 BTS-EVERLONG
+12 one note at a time :: E07 E18 E21 HLS-LISTEN B07 B09 LX-PENTA LX-CAGED LX-SHAPES N09 N10 u13
+11 ring finger on string :: B03 u03 B05S B12 B13 u11 ub02 B05C B13B B14B N02
+11 the end of the :: E10 E21 B07 bj05 bs07 ub05 B05F BC3 E30 E31 NC3
+10 chords and chord symbols :: E01 E02 E10 E14 E19 ML10 B13S E03.seventh.1 E27 E32
+10 behind the fret wire :: B01 u01 u03 u04 bj05 bs01 ub01 E28 E28.pressure.1 E28.barre.1
+10 press play on the :: B08 B13 bj00 bs00 bs03 N05 N07 N08 N09 N13
+10 the rest of the :: E01 MINI16 LX-HOME LX-CAGED LX-SHAPES B13 E25.capo-key.1 E28.pressure.1 E31 N18
+9 chord progressions and harmonic function :: E03 LX-HOME E08.number-system.1 E31 E32 E33 E34 N08 N11
+9 before you read on :: E04 E11 E21 u03 B02R B12 ub02 N17 N18
+9 at a time and :: E20 E21 HLS-READING B03 B08 HLS-RIFF E30.strings.1 E35 N04
+8 root third and fifth :: E01 E05 E19 B08 ML10 bs06 E29 BTS-CREEP
+8 the same seven notes :: E01 E02 E07 u01 LX-MODES E31 E31.relative.1 HX-SCALES
+8 is the open string :: B06 u01 u07 u09 u10 B11R E05.octave.1 N04
+8 and listen to the :: E03 B01 B00 B12 bs00 bs04 u00 BTS-EVERLONG
+8 at the same fret :: E01 E20 E01.registered-third.1 LX-BSTRING bs00 N02 N08 N12
+8 string at a time :: B03 u03 LX-SHAPES B05S ub02 B09F BC1 E30
+8 in the middle of :: u03 bs01 B05A E28 E28.pressure.1 E34 NC1 LX-PENTA.boxes.1
+7 the b string moves your shapes :: E05 LX-CAGED B01T E26 E05.octave.1 E32 E35
+7 what makes home feel like home :: E08 E22 LX-ONENOTE LX-PENTA LX-NAMES E31 E31.relative.1
+7 string by string then together :: B03 u03 ub02 B05A B05C B13S N02
+7 why the b string moves your :: E05 LX-CAGED B01T E26 E05.octave.1 E32 E35
+7 minor keys in practice :: E02 BC3 E31.relative.1 E32 E33 E34 N12
+7 every key at a glance :: E07.sharps.1 E08.number-system.1 E25.capo-key.1 E32 E35 N08 NC2
+7 count 1 and 2 and 3 :: B05 HLS-RIFF u05 bj02 bs03 bs04 ub04
+7 sound like the same :: B11 HLS-RIFF u01 LX-MODES bs01 ub01 N10

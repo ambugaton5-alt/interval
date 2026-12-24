@@ -1,0 +1,373 @@
+"""Typography audit: sweeps places, sheets and drills at several viewports and reports text that is clipped, out of
+bounds, over other things, wrapped inside a key, cramped against its edges, too small or too tightly leaded.
+
+python3 -I typo_audit.py <build_dir> <out_dir> [viewport,...] [scenario-substring]
+Writes <out_dir>/audit.json and crops of each distinct finding (<out_dir>/crops/*.png); prints a grouped summary.
+"""
+import sys, os, json, re
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import harness as H
+from playwright.sync_api import sync_playwright
+
+app, out = sys.argv[1], sys.argv[2]
+VP_ONLY = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] != "all" else None
+SC_ONLY = sys.argv[4] if len(sys.argv) > 4 else None
+os.makedirs(out + "/crops", exist_ok=True)
+
+VIEWPORTS = {
+    "small": dict(kind="phone", w=360, h=740),
+    "phone": dict(kind="phone", w=390, h=844),
+    "land": dict(kind="phone", w=844, h=390),
+    "tablet": dict(kind="phone", w=820, h=1180),
+    "laptop": dict(kind="desktop", w=1024, h=768),
+    "desktop": dict(kind="desktop", w=1366, h=900),
+}
+
+CLICK_TEXT = """(re) => { const rx = new RegExp(re, 'i');
+  const els = [...document.querySelectorAll('button, a, [role=button], [role=tab], summary')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  const hit = els.find(e => rx.test((e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '') + ' ' + e.textContent));
+  if (hit) { hit.click(); return true; } return false; }"""
+
+# name: (route, [actions]); actions: ("click", css) | ("text", regex) | ("wait", ms) | ("tour", None)
+SCEN = {
+    "fretboard-map": ("#/fretboard/map", []),
+    "fretboard-intervals": ("#/fretboard/intervals", []),
+    "fretboard-modes": ("#/fretboard/modes", []),
+    "fretboard-keys": ("#/fretboard/keys", []),
+    "fretboard-chords": ("#/fretboard/chords", []),
+    "fretboard-lenses": ("#/fretboard/lenses", []),
+    "fretboard-compare": ("#/fretboard/compare", []),
+    "fretboard-shapes": ("#/fretboard/shapes?box=all&seams=split", []),
+    "fretboard-shapes-box": ("#/fretboard/shapes?box=E&seams=overlap", []),
+    "library": ("#/library", []),
+    "library-az": ("#/library", [("text", "^\\s*A.Z\\s*$")]),
+    "article-B03": ("#/library/B03", []),
+    "article-E03": ("#/library/E03", []),
+    "article-ML10": ("#/library/ML10", []),
+    "chord-book": ("#/library/chords", []),
+    "chord-C": ("#/library/chords/C", []),
+    "chord-F#m7b5": ("#/library/chords/F%23m7b5", []),
+    "practice": ("#/practice", []),
+    "drill-name": ("#/practice", [("text", "name the note"), ("wait", 1500)]),
+    "drill-changes": ("#/practice", [("text", "chord changes"), ("wait", 1500)]),
+    "drill-echo": ("#/practice", [("text", "rhythm echo"), ("wait", 1500)]),
+    "drill-partner": ("#/practice", [("text", "call and answer"), ("wait", 1800)]),
+    "drill-partner-book": ("#/practice", [("text", "call and answer"), ("wait", 1800), ("click", ".pa-book summary"), ("wait", 900)]),
+    "jam": ("#/jam", []),
+    "jam-song": ("#/jam/song", []),
+    "jam-iivi": ("#/jam/ii-v-i", []),
+    "jam-drums": ("#/jam/drums", []),
+    "jam-chords-sheet": ("#/jam", [("click", ".ivj-progbtn"), ("wait", 900)]),
+    "jam-shapes": ("#/jam", [("click", ".ivj-shapesbtn"), ("wait", 900)]),
+    "jam-title-menu": ("#/jam", [("click", ".ivj-titlebtn"), ("wait", 900)]),
+    "jam-build": ("#/jam", [("click", ".ivj-buildbtn"), ("wait", 1800)]),
+    "keypanel": ("#/jam", [("click", ".iv-ctxchip"), ("wait", 900)]),
+    "settings": ("#/jam", [("text", "^\\s*settings\\s*$|settings"), ("wait", 900)]),
+    "search": ("#/library", [("text", "^search$|search"), ("wait", 900)]),
+    "tour": ("#/fretboard", [("tour", None)]),
+}
+CORE = {"chord-book", "chord-C", "fretboard-map", "fretboard-chords", "fretboard-lenses", "fretboard-shapes", "fretboard-shapes-box", "library", "practice", "jam", "jam-build", "keypanel",
+        "settings", "drill-partner", "drill-partner-book", "jam-drums"}
+
+AUDIT = r"""() => {
+  const vw = innerWidth, vh = innerHeight, F = [];
+  const cssPath = (el) => { const parts = []; let e = el; for (let i = 0; e && e.nodeType === 1 && i < 4; i++, e = e.parentElement) {
+      let s = e.tagName.toLowerCase(); const cls = [...e.classList].filter(c => !/^(is-|has-)/.test(c)).slice(0, 2); if (cls.length) s += '.' + cls.join('.');
+      parts.unshift(s); if (cls.length && /^(iv|udf|ivj|ivst|ivt|fw|ivdr|pa|ivs|ivb)-/.test(cls[0]) && i >= 1) break; }
+    return parts.join(' > '); };
+  const vis = (el) => { if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) return false;
+    const dc = el.closest('details:not([open])'); if (dc && !el.closest('summary')) return false;
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false; if (e.hasAttribute('inert') || e.getAttribute('aria-hidden') === 'true' && e !== document.body) return false; } return true; };
+  const srOnly = (el) => { for (let e = el, i = 0; e && e.nodeType === 1 && i < 4; e = e.parentElement, i++) { const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+      if ((cs.overflow !== 'visible' || cs.clip !== 'auto' || cs.clipPath !== 'none') && (r.width <= 2 || r.height <= 2)) return true;
+      if (parseFloat(cs.fontSize) === 0 || /rgba\(.*, 0\)$/.test(cs.color) || cs.color === 'transparent') return true;
+      if (/(^| )(iv-sr|sr-only|visually-hidden|iv-skip)( |$)/.test(e.className || '')) return true; } return false; };
+  const fullyClipped = (el, r) => { for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const cs = getComputedStyle(a);
+      const hx = /(hidden|clip)/.test(cs.overflowX), hy = /(hidden|clip)/.test(cs.overflowY);
+      // an inner box that scrolls down (a rail of bars): what it has scrolled past is out of sight by design
+      if (/(auto|scroll)/.test(cs.overflowY) && a.scrollHeight > a.clientHeight + 1 && a.clientHeight < innerHeight * 0.8 && !a.matches('.iv-main, body')) { const ar = a.getBoundingClientRect(); if (r.top < ar.top - 0.5 || r.bottom > ar.bottom + 0.5) return true; }
+      // a rail narrower than the screen paints nothing outside its own box: text scrolled wholly past its edge is out of
+      // sight (Shapes' box bar keeps Whole neck beside its rail, where the boxes scrolled past would otherwise "sit")
+      if (/(auto|scroll)/.test(cs.overflowX) && a.scrollWidth > a.clientWidth + 1) { const ar = a.getBoundingClientRect(); if (r.right <= ar.left + 0.5 || r.left >= ar.right - 0.5) return true; }
+      if (/(auto|scroll)/.test(cs.overflowX + cs.overflowY)) return false;  // scrolled away is not hidden
+      if (!hx && !hy) continue; const ar = a.getBoundingClientRect();
+      const ix = Math.min(r.right, ar.right) - Math.max(r.left, ar.left), iy = Math.min(r.bottom, ar.bottom) - Math.max(r.top, ar.top);
+      if ((hx && ix <= 0.5) || (hy && iy <= 0.5)) return true; } return false; };
+  const CHROME = 'nav, .iv-nav, .iv-rail, .iv-dock, .iv-receipt, .iv-toast, .iv-sheet-head, .iv-topbar, .iv-head, .iv-appbar, .ivj-head, header.iv-bar, .iv-fb-nav';
+  const inChrome = (e) => { for (let a = e; a && a.nodeType === 1 && a !== layer; a = a.parentElement) { if (a.matches(CHROME)) return true; const p = getComputedStyle(a).position; if (p === 'fixed' || p === 'sticky') return a.matches('header, nav, [class*=receipt], [class*=toast], [class*=head], [class*=bar], [class*=dock]') || a.getBoundingClientRect().width > innerWidth * 0.5; } return false; };
+  // the top layer: an open sheet, panel or dialog if any, else the page
+  const sheets = [...document.querySelectorAll('.iv-sheet-in, .iv-panel-in, .iv-find-in, .udf-sheet, .ivj-sheet, .ivst-sheet-in, .ivj-menu, .ivj-pop, .ivst-menu, .ivt-card, dialog[open], [role=dialog]')]
+    .filter(e => { const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 40 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw && vis(e); });
+  const layer = sheets.length ? sheets[sheets.length - 1] : document.body;
+  const isControl = (e) => e.closest('button, a.iv-chip, [role=button], [role=tab], [role=radio], label, select, .iv-chip, .udf-chip, .iv-lx-chip, .iv-ctxchip, .iv-navitem');
+  const scrollerX = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a);
+      if (/(auto|scroll)/.test(cs.overflowX) && a.scrollWidth > a.clientWidth + 1) return a; } return null; };
+  const runs = [];
+  const tw = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  for (let n; (n = tw.nextNode());) {
+    const el = n.parentElement; if (!el || el.closest('svg, script, style, noscript, template, .udf-board, canvas, .iv-sr, .sr-only, .visually-hidden, [hidden]')) continue;
+    if (!vis(el) || srOnly(el)) continue;
+    const cs = getComputedStyle(el);
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    const rects = [...rg.getClientRects()].filter(r => r.width > 0.5 && r.height > 0.5 && !fullyClipped(el, r));
+    if (!rects.length) continue;
+    runs.push({ n, el, cs, rects, text: n.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 60) });
+  }
+  const add = (kind, run, r, extra) => F.push(Object.assign({ kind, sel: cssPath(run.el), text: run.text, fs: parseFloat(run.cs.fontSize), ff: run.cs.fontFamily.split(',')[0].replace(/"/g, ''),
+    rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }, extra || {}));
+  for (const run of runs) {
+    const { el, cs, rects } = run;
+    const fs = parseFloat(cs.fontSize);
+    // tiny text
+    if (fs < 11 && !el.closest('sup, sub')) add('tiny', run, rects[0], { note: fs + 'px' });
+    const sx = scrollerX(el);
+    for (const r of rects) {
+      // cut by a horizontal scroller's edge at rest (a segmented control or a row of keys that runs off)
+      if (sx) { const ar = sx.getBoundingClientRect(); if ((r.left < ar.left - 1 && r.right > ar.left + 1) || (r.right > ar.right + 1 && r.left < ar.right - 1)) add('scroll-cut', run, r, { by: cssPath(sx), note: 'scroller ' + Math.round(sx.scrollWidth - sx.clientWidth) + 'px wider' }); }
+      // past the viewport, outside a horizontal scroller
+      if (!sx && (r.right > vw + 1 || r.left < -1) && r.bottom > 0 && r.top < vh * 6) add('viewport', run, r, { note: r.right > vw ? 'right +' + Math.round(r.right - vw) : 'left ' + Math.round(r.left) });
+      // clipped by an ancestor
+      for (let a = el; a && a !== document.body; a = a.parentElement) {
+        const acs = getComputedStyle(a);
+        const clipX = /(hidden|clip)/.test(acs.overflowX), clipY = /(hidden|clip)/.test(acs.overflowY);
+        const scrollX = /(auto|scroll)/.test(acs.overflowX), scrollY = /(auto|scroll)/.test(acs.overflowY);
+        if (!(clipX || clipY)) { if (scrollX || scrollY) break; continue; }
+        const ar = a.getBoundingClientRect();
+        const bl = parseFloat(acs.borderLeftWidth), br = parseFloat(acs.borderRightWidth), bt = parseFloat(acs.borderTopWidth), bb = parseFloat(acs.borderBottomWidth);
+        const tol = Math.max(1.5, fs * 0.2);
+        const ox = clipX && (r.right > ar.right - br + 1 || r.left < ar.left + bl - 1), oy = clipY && (r.bottom > ar.bottom - bb + tol || r.top < ar.top + bt - tol);
+        if (ox || oy) { const ell = cs.textOverflow === 'ellipsis' || acs.textOverflow === 'ellipsis';
+          add(ell ? 'truncated' : 'clipped', run, r, { by: cssPath(a), note: (ox ? 'x ' : '') + (oy ? 'y' : '') }); }
+        break;
+      }
+      // out of its control
+      const ctl = isControl(el);
+      if (ctl && ctl !== el.closest('label') ) { const cr = ctl.getBoundingClientRect();
+        if (r.right > cr.right + 1 || r.left < cr.left - 1 || r.bottom > cr.bottom + 2 || r.top < cr.top - 2) add('outside-control', run, r, { by: cssPath(ctl) }); }
+    }
+    // a short label that wraps inside a key
+    const ctl = isControl(el);
+    const tops = [...new Set(rects.map(r => Math.round(r.top)))];
+    if (ctl && tops.length > 1 && run.text.length <= 28) add('wrapped-label', run, rects[0], { by: cssPath(ctl), note: tops.length + ' lines' });
+    // tight leading on wrapped text
+    const lh = cs.lineHeight === 'normal' ? fs * 1.2 : parseFloat(cs.lineHeight);
+    if (tops.length > 1 && fs < 22 && lh / fs < 1.18) add('tight-leading', run, rects[0], { note: (lh / fs).toFixed(2) });
+  }
+  // cramped: text against the inside edge of a key, chip or card
+  const ctls = [...layer.querySelectorAll('button, [role=tab], [role=radio], select, a.iv-chip, .iv-chip, .udf-chip, .iv-lx-chip, .iv-ctxchip, .iv-jam-bar button, .iv-lx-box, .udf-readout, .ivst-chip, .ivst-pill')]
+    .filter(c => vis(c) && c.getBoundingClientRect().width > 0);
+  for (const c of ctls) {
+    const cr = c.getBoundingClientRect(); const ccs = getComputedStyle(c);
+    const bg = ccs.backgroundColor !== 'rgba(0, 0, 0, 0)' || ccs.borderImageSource !== 'none' || ccs.boxShadow !== 'none';
+    if (!bg || cr.width < 24) continue;
+    const rs = []; const tw3 = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() && !srOnly(n.parentElement) && vis(n.parentElement) ? 1 : 2 });
+    for (let n; (n = tw3.nextNode());) { const g = document.createRange(); g.selectNodeContents(n); rs.push(...[...g.getClientRects()].filter(r => r.width > 1 && r.height > 1)); }
+    const ic0 = [...c.querySelectorAll('svg, img')].map(i => i.getBoundingClientRect()).filter(r => r.width > 4); rs.push(...ic0);
+    if (!rs.length) continue;
+    const L = Math.min(...rs.map(r => r.left)), R = Math.max(...rs.map(r => r.right)), T = Math.min(...rs.map(r => r.top)), B = Math.max(...rs.map(r => r.bottom));
+    const pad = Math.min(L - cr.left, cr.right - R);
+    if (pad < 5 && c.textContent.trim()) F.push({ kind: 'cramped', sel: cssPath(c), text: c.textContent.trim().replace(/\s+/g, ' ').slice(0, 60), fs: parseFloat(ccs.fontSize), ff: ccs.fontFamily.split(',')[0],
+      rect: [Math.round(cr.left), Math.round(cr.top), Math.round(cr.width), Math.round(cr.height)], note: 'pad ' + pad.toFixed(1) });
+    // text touching an icon inside the same control
+    const icons = [...c.querySelectorAll('svg, img, .iv-ico')].filter(i => { const r = i.getBoundingClientRect(); return r.width > 4 && r.height > 4; });
+    const trs = [];
+    const tw2 = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() && !n.parentElement.closest('svg') && !srOnly(n.parentElement) && vis(n.parentElement) ? 1 : 2 });
+    for (let n; (n = tw2.nextNode());) { const g = document.createRange(); g.selectNodeContents(n); trs.push(...[...g.getClientRects()].filter(r => r.width > 1)); }
+    for (const ic of icons) { const ir = ic.getBoundingClientRect();
+      for (const t of trs) { const vOver = Math.min(ir.bottom, t.bottom) - Math.max(ir.top, t.top) > 2;
+        const gap = Math.max(t.left - ir.right, ir.left - t.right);
+        if (vOver && gap < 3) { F.push({ kind: 'icon-touch', sel: cssPath(c), text: c.textContent.trim().slice(0, 40), fs: 0, ff: '', rect: [Math.round(cr.left), Math.round(cr.top), Math.round(cr.width), Math.round(cr.height)], note: 'gap ' + gap.toFixed(1) }); break; } } }
+  }
+  // text over text, across elements (stacking)
+  const lines = []; for (const run of runs) for (const r of run.rects) lines.push({ run, r });
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+    const a = lines[i], b = lines[j]; if (a.run.el === b.run.el) continue;
+    if (a.chrome === undefined) a.chrome = inChrome(a.run.el); if (b.chrome === undefined) b.chrome = inChrome(b.run.el);
+    if (a.chrome !== b.chrome) continue;
+    const ix = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), iy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    const minH = Math.min(a.r.height, b.r.height);
+    if (ix > 2 && iy > minH * 0.35) F.push({ kind: 'text-over-text', sel: cssPath(a.run.el) + '  ×  ' + cssPath(b.run.el), text: a.run.text + ' / ' + b.run.text, fs: 0, ff: '',
+      rect: [Math.round(Math.min(a.r.left, b.r.left)), Math.round(Math.min(a.r.top, b.r.top)), Math.round(Math.max(a.r.right, b.r.right) - Math.min(a.r.left, b.r.left)), Math.round(Math.max(a.r.bottom, b.r.bottom) - Math.min(a.r.top, b.r.top))] });
+  }
+  // crowding: separate blocks of text closer than their own line spacing allows
+  const blockOf = (e) => { while (e && e.parentElement && /^(inline|contents)$/.test(getComputedStyle(e).display)) e = e.parentElement; return e; };
+  for (const l of lines) l.blk = blockOf(l.run.el);
+  for (let i = 0; i < lines.length; i++) for (let j = 0; j < lines.length; j++) {
+    if (i === j) continue; const a = lines[i], b = lines[j];
+    if (a.blk === b.blk || a.blk.contains(b.blk) || b.blk.contains(a.blk)) continue;
+    if (a.chrome !== undefined && b.chrome !== undefined && a.chrome !== b.chrome) continue;
+    const fa = parseFloat(a.run.cs.fontSize), fb = parseFloat(b.run.cs.fontSize), f = Math.min(fa, fb);
+    const ix = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+    const vOverlap = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    // a above b
+    if (a.r.top < b.r.top && ix > 8) { const gap = b.r.top - a.r.bottom;
+      if (gap < -0.1 * f && gap > -0.35 * Math.min(a.r.height, b.r.height)) F.push({ kind: 'crowded-v', sel: cssPath(a.run.el) + '  /  ' + cssPath(b.run.el), text: a.run.text.slice(0, 28) + ' / ' + b.run.text.slice(0, 28), fs: f, ff: '',
+        rect: [Math.round(Math.min(a.r.left, b.r.left)), Math.round(a.r.top), Math.round(Math.max(a.r.right, b.r.right) - Math.min(a.r.left, b.r.left)), Math.round(b.r.bottom - a.r.top)], note: 'gap ' + gap.toFixed(1) }); }
+    // a left of b on one line
+    if (a.r.left < b.r.left && vOverlap > 0.6 * Math.min(a.r.height, b.r.height)) { const gap = b.r.left - a.r.right;
+      if (gap > -2 && gap < 0.3 * f) F.push({ kind: 'crowded-h', sel: cssPath(a.run.el) + '  |  ' + cssPath(b.run.el), text: a.run.text.slice(-24) + ' | ' + b.run.text.slice(0, 24), fs: f, ff: '',
+        rect: [Math.round(a.r.left), Math.round(Math.min(a.r.top, b.r.top)), Math.round(b.r.right - a.r.left), Math.round(Math.max(a.r.bottom, b.r.bottom) - Math.min(a.r.top, b.r.top))], note: 'gap ' + gap.toFixed(1) }); }
+  }
+  return { F, layer: layer === document.body ? 'page' : cssPath(layer) };
+}"""
+
+# text hidden under something else (stacking), sampled in view
+OCCLUDED = r"""() => {
+  const vw = innerWidth, vh = innerHeight, F = [];
+  const sheets = [...document.querySelectorAll('.iv-sheet-in, .iv-panel-in, .iv-find-in, .udf-sheet, .ivj-sheet, .ivst-sheet-in, .ivj-menu, .ivj-pop, .ivst-menu, .ivt-card, dialog[open], [role=dialog]')]
+    .filter(e => { const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 40 && r.bottom > 0 && r.top < vh && getComputedStyle(e).visibility !== 'hidden'; });
+  const layer = sheets.length ? sheets[sheets.length - 1] : document.body;
+  const srOnly = (el) => { for (let e = el, i = 0; e && e.nodeType === 1 && i < 4; e = e.parentElement, i++) { const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+      if ((cs.overflow !== 'visible' || cs.clip !== 'auto' || cs.clipPath !== 'none') && (r.width <= 2 || r.height <= 2)) return true;
+      if (parseFloat(cs.fontSize) === 0 || /rgba\(.*, 0\)$/.test(cs.color) || cs.color === 'transparent') return true;
+      if (/(^| )(iv-sr|sr-only|visually-hidden|iv-skip)( |$)/.test(e.className || '')) return true; } return false; };
+  const fullyClipped = (el, r) => { for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const cs = getComputedStyle(a);
+      const hx = /(hidden|clip)/.test(cs.overflowX), hy = /(hidden|clip)/.test(cs.overflowY);
+      // an inner box that scrolls down (a rail of bars): what it has scrolled past is out of sight by design
+      if (/(auto|scroll)/.test(cs.overflowY) && a.scrollHeight > a.clientHeight + 1 && a.clientHeight < innerHeight * 0.8 && !a.matches('.iv-main, body')) { const ar = a.getBoundingClientRect(); if (r.top < ar.top - 0.5 || r.bottom > ar.bottom + 0.5) return true; }
+      // a rail narrower than the screen paints nothing outside its own box: text scrolled wholly past its edge is out of
+      // sight (Shapes' box bar keeps Whole neck beside its rail, where the boxes scrolled past would otherwise "sit")
+      if (/(auto|scroll)/.test(cs.overflowX) && a.scrollWidth > a.clientWidth + 1) { const ar = a.getBoundingClientRect(); if (r.right <= ar.left + 0.5 || r.left >= ar.right - 0.5) return true; }
+      if (/(auto|scroll)/.test(cs.overflowX + cs.overflowY)) return false;  // scrolled away is not hidden
+      if (!hx && !hy) continue; const ar = a.getBoundingClientRect();
+      const ix = Math.min(r.right, ar.right) - Math.max(r.left, ar.left), iy = Math.min(r.bottom, ar.bottom) - Math.max(r.top, ar.top);
+      if ((hx && ix <= 0.5) || (hy && iy <= 0.5)) return true; } return false; };
+  const CHROME = 'nav, .iv-nav, .iv-rail, .iv-dock, .iv-receipt, .iv-toast, .iv-sheet-head, .iv-topbar, .iv-head, .iv-appbar, .ivj-head, header.iv-bar, .iv-fb-nav';
+  const inChrome = (e) => { for (let a = e; a && a.nodeType === 1 && a !== layer; a = a.parentElement) { if (a.matches(CHROME)) return true; const p = getComputedStyle(a).position; if (p === 'fixed' || p === 'sticky') return a.matches('header, nav, [class*=receipt], [class*=toast], [class*=head], [class*=bar], [class*=dock]') || a.getBoundingClientRect().width > innerWidth * 0.5; } return false; };
+  const tw = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() ? 1 : 2 });
+  for (let n; (n = tw.nextNode());) {
+    const el = n.parentElement; if (!el || el.closest('svg, script, style, .udf-board, [hidden], .iv-sr, .sr-only')) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < 0.05 || srOnly(el)) continue;
+    if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) continue;
+    { const dc = el.closest('details:not([open])'); if (dc && !el.closest('summary')) continue; }
+    const elChrome = inChrome(el);
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    for (const r of rg.getClientRects()) {
+      if (fullyClipped(el, r)) continue;
+      if (r.width < 4 || r.height < 4 || r.top < 2 || r.bottom > vh - 2 || r.left < 2 || r.right > vw - 2) continue;
+      let hidden = 0, by = null;
+      for (const fx of [0.15, 0.5, 0.85]) { const x = r.left + r.width * fx, y = r.top + r.height / 2; const t = document.elementFromPoint(x, y);
+        if (!t) continue; if (t === el || el.contains(t) || t.contains(el)) continue;
+        // a sibling inside the same key is fine (icon, badge)
+        const ctl = el.closest('button, a, label, [role=tab], [role=radio]'); if (ctl && ctl.contains(t)) continue;
+        if (!elChrome && inChrome(t)) continue;
+        hidden++; by = t; }
+      if (hidden >= 2) { let s = by.tagName.toLowerCase() + '.' + [...by.classList].slice(0, 2).join('.');
+        F.push({ kind: 'occluded', sel: (el.className && typeof el.className === 'string' ? el.tagName.toLowerCase() + '.' + el.className.split(' ').slice(0, 2).join('.') : el.tagName.toLowerCase()), text: n.nodeValue.trim().slice(0, 50), by: s, fs: 0, ff: '',
+          rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }); }
+    }
+  }
+  return F;
+}"""
+
+
+def run_actions(pg, actions):
+    for kind, arg in actions:
+        if kind == "click":
+            try:
+                pg.click(arg, timeout=2500)
+            except Exception:
+                return f"no {arg}"
+        elif kind == "text":
+            if not pg.evaluate(CLICK_TEXT, arg):
+                return f"no /{arg}/"
+        elif kind == "wait":
+            pg.wait_for_timeout(arg)
+        pg.wait_for_timeout(500)
+    return None
+
+
+def scroll_box(pg):
+    return pg.evaluate("""() => { const c = [...document.querySelectorAll('.iv-main, .iv-sheet-in, .ivst-sheet-in, .ivj-sheet, .iv-panel-in')].reverse()
+        .find(e => e.scrollHeight > e.clientHeight + 20 && e.getBoundingClientRect().height > 100); if (!c) return null;
+        c.setAttribute('data-audit-scroll', '1'); return [c.scrollHeight, c.clientHeight]; }""")
+
+
+results = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+    for vpn, vp in VIEWPORTS.items():
+        if VP_ONLY and vpn not in VP_ONLY:
+            continue
+        for name, (route, actions) in SCEN.items():
+            if SC_ONLY and SC_ONLY not in name:
+                continue
+            if vpn not in ("phone", "desktop") and name not in CORE:
+                continue
+            tour = any(a[0] == "tour" for a in actions)
+            init = "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:'light', text:'%s'}))}catch(e){}" % os.environ.get("AUDIT_TEXT", "standard")
+            if tour:
+                init += ";try{localStorage.removeItem('interval.tour.v1')}catch(e){}"
+            if vp["kind"] == "phone":
+                ctx = H.phone(b, app, init, w=vp["w"], h=vp["h"])
+            else:
+                ctx = b.new_context(viewport={"width": vp["w"], "height": vp["h"]})
+                ctx.route("**/*", H.router(app)); ctx.add_init_script(H.NO_TOUR + init)
+            if tour:
+                ctx.add_init_script("try{localStorage.removeItem('interval.tour.v1')}catch(e){}")
+            pg = ctx.new_page()
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+            pg.goto(H.BASE + "index.html" + route, wait_until="load")
+            pg.wait_for_timeout(3200 if not tour else 4500)
+            miss = run_actions(pg, [a for a in actions if a[0] != "tour"])
+            res = pg.evaluate(AUDIT)
+            F = res["F"]
+            occ = []
+            sb = scroll_box(pg)
+            steps = 1 if not sb else min(8, 1 + int((sb[0] - sb[1]) / max(200, sb[1] * 0.8)))
+            for s in range(steps):
+                if s:
+                    pg.evaluate(f"""() => {{ const c = document.querySelector('[data-audit-scroll]'); c.scrollTop = {s} * c.clientHeight * 0.8; }}""")
+                    pg.wait_for_timeout(350)
+                for f in pg.evaluate(OCCLUDED):
+                    f["scroll"] = s
+                    occ.append(f)
+                if s == 0:
+                    shot0 = pg.screenshot(full_page=False)
+            # crops of in-view findings (scroll 0)
+            pg.evaluate("""() => { const c = document.querySelector('[data-audit-scroll]'); if (c) c.scrollTop = 0; }""")
+            pg.wait_for_timeout(300)
+            for f in F + occ:
+                f.update(vp=vpn, scen=name, layer=res["layer"])
+            results.extend(F + occ)
+            # one crop per finding signature per scenario, if in view
+            seen = set()
+            for i, f in enumerate(F + [o for o in occ if o.get("scroll") == 0]):
+                key = (f["kind"], f["sel"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                x, y, w, h = f["rect"]
+                if y < 0 or y + h > vp["h"] or x + w < 0 or x > vp["w"]:
+                    continue
+                pad = 24
+                clip = dict(x=max(0, x - pad), y=max(0, y - pad), width=min(vp["w"], x + w + pad) - max(0, x - pad), height=min(vp["h"], y + h + pad) - max(0, y - pad))
+                if clip["width"] > 4 and clip["height"] > 4:
+                    fn = f"{vpn}-{name}-{f['kind']}-{len(seen)}.png"
+                    try:
+                        pg.screenshot(path=f"{out}/crops/{fn}", clip=clip)
+                        f["crop"] = fn
+                    except Exception:
+                        pass
+            print(f"{vpn:8} {name:20} {len(F):4} geometry  {len(occ):3} occluded  {('MISS ' + miss) if miss else ''} {('ERR ' + errs[0]) if errs else ''}", flush=True)
+            ctx.close()
+    b.close()
+
+json.dump(results, open(out + "/audit.json", "w"), indent=0)
+# grouped summary
+from collections import defaultdict
+g = defaultdict(list)
+for f in results:
+    g[(f["kind"], re.sub(r"\d+", "#", f["sel"]))].append(f)
+order = ["occluded", "text-over-text", "viewport", "crowded-v", "crowded-h", "scroll-cut", "outside-control", "clipped", "wrapped-label", "icon-touch", "cramped", "tight-leading", "truncated", "tiny"]
+for kind in order:
+    items = [(k, v) for k, v in g.items() if k[0] == kind]
+    if not items:
+        continue
+    print(f"\n== {kind} ({sum(len(v) for _, v in items)})")
+    for (k, sel), v in sorted(items, key=lambda kv: -len(kv[1]))[:40]:
+        where = sorted({f"{f['vp']}:{f['scen']}" for f in v})
+        ex = v[0]
+        print(f"  {len(v):3}  {sel[:110]}\n       \"{ex['text'][:50]}\" {ex.get('note', '')} {('by ' + ex.get('by', '')) if ex.get('by') else ''}  [{', '.join(where[:6])}{' …' if len(where) > 6 else ''}]")

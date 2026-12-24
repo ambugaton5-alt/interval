@@ -1,0 +1,137 @@
+"""Build the phone brief from neon-phase-24.md with reportlab and pypdf."""
+from pathlib import Path
+from xml.sax.saxutils import escape
+import os, re
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.pdfbase import pdfmetrics as fm
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.colors import HexColor
+from reportlab.platypus import Paragraph
+from reportlab.lib.styles import ParagraphStyle
+from pypdf import PdfReader
+
+root = Path(__file__).resolve().parent
+data = (root/'neon-phase-24.md').read_text(encoding='utf8')
+pages = data.split('\n## ')[1:]
+file = root/'output/pdf/Interval-Neon-Phase-24.pdf'
+file.parent.mkdir(parents=True,exist_ok=True)
+fonts = Path(os.environ.get('INTERVAL_BOOK_FONTS', 'C:/Windows/Fonts'))
+for name,face in [('Book','georgia'),('Text','segoeui'),('Bold','segoeuib')]:
+    fm.registerFont(TTFont(name,str(fonts/(face+'.ttf'))))
+w,h,m = 420,806,26
+a = w-2*m
+ink,muted,linecol,link = '#212822','#525854','#D5D6CD','#204F89'
+c=Canvas(str(file),pagesize=(w,h),invariant=1)
+c.setAuthor('Interval')
+c.setTitle('Interval Phase 24, adaptive musicianship for Neon, edition 3')
+def text(x,y,t,sz=12,f='Text',color=ink,align=0):
+    width=fm.stringWidth(t,f,sz)
+    x-=align*width
+    assert 0<=x and x+width<=w,t
+    c.setFont(f,sz)
+    c.setFillColor(HexColor(color))
+    c.drawString(x,h-y,t)
+def rule(x,y,b,col=linecol,weight=.65):
+    c.setStrokeColor(HexColor(col))
+    c.setLineWidth(weight)
+    c.line(x,h-y,b,h-y)
+def box(x,y,b,d,col):
+    c.setFillColor(HexColor(col))
+    c.rect(x,h-y-d,b,d,stroke=0,fill=1)
+def jump(x,y,b,d,target):
+    c.linkRect('',str(target),(x,h-y-d,b,h-y),thickness=0)
+def markup(match):
+    label,url=match.groups()
+    if url.startswith('https:'):
+        return f'<link href="{url}" color="{link}"><u>{label}</u></link>'
+    assert (root/url).is_file(),url
+    return label
+def para(s,size,face='Text',leading=1.31):
+    s = re.sub(r'\[([^\]]+)\]\((.*?)\)',markup,escape(s)).replace(chr(96),'')
+    p=Paragraph(s, ParagraphStyle('body',fontName=face,fontSize=size,leading=size*leading,textColor=HexColor(ink)))
+    return p,p.wrap(a,h)[1]
+def harmony(top):
+    for j,name in enumerate(chart):
+        x=m+(j%4)*a/4
+        y=top+(j//4)*33
+        col='#E1EEE7' if j!=3 else '#F4E4DA'
+        box(x,y,a/4-2,30,col)
+        text(x+6,y+18,str(j+1),9,'Text',muted)
+        text(x+a/8+4,y+20,name,13.2,'Bold',ink,.5)
+chart = re.search(r'^Bars 1 to 8: (.+)$',data,re.M)[1].split(' / ')
+assert len(chart)==8
+sections=['Proposal, edition 3','Goals','Experiment','Theory','Ensemble','Ensemble','Ensemble','Ensemble','Partner','Composition','Genre','Metal','Sources','Listening','Handoff']
+assert len(sections)==len(pages)
+for i,page in enumerate(pages):
+    title,*rows=page.strip().split('\n\n### ')
+    section=sections[i]
+    accent={'Metal':'#9F321E','Ensemble':'#175E55','Sources':'#244E87'}.get(section,'#30505D')
+    c.bookmarkPage(str(i))
+    c.addOutlineEntry(title,str(i))
+    box(0,0,w,h,'#FCFAF4')
+    text(m,35,'Interval',19,'Book')
+    text(w-m,34,'NEON    /    PHASE 24',11,'Bold',muted,1)
+    rule(m,48,w-m)
+    text(m,73,section.upper(),11,'Bold',accent)
+    text(w-m,73,f'{i+1:02}   /   {len(pages)}',11,'Bold',muted,1)
+    p,ph=para(title,25,'Book',1.16)
+    p.drawOn(c,m,h-86-ph)
+    y=86+ph+19
+    bottom=624 if i==0 else 739
+    for k in range(40):
+        size=15.1-.08*k
+        groups=[]
+        for row in rows:
+            head,body=row.split('\n\n',1)
+            if '\n\nBars 1 to 8: ' in body:
+                body=body.split('\n\nBars 1 to 8: ')[0]
+                pp,hh=para(body,size)
+                groups.append((head,pp,hh+22))
+                groups.append((None,None,64))
+                continue
+            pp,hh=para(body,size)
+            groups.append((head,pp,hh+22))
+        gap=(bottom-y-sum(g[2] for g in groups))/(len(groups)-1)
+        if gap>=12:break
+    else:raise ValueError(title)
+    print(i+1,round(size,2),title)
+    for head,p,height in groups:
+        if head is None:
+            harmony(y)
+            y+=height+min(gap,24)
+            continue
+        assert fm.stringWidth(head,'Bold',13.6)<a
+        text(m,y+13,head,13.6,'Bold',accent)
+        p.drawOn(c,m,h-y-height)
+        y+=height+min(gap,24)
+    if i==0:
+        for j,(to,label) in enumerate([(2,'First experiment'),(4,'Four designs'),(8,'Partner'),(9,'Backing tracks'),(10,'Genres and metal'),(14,'Neon’s brief')]):
+            x=m+(j%2)*191
+            top=635+(j//2)*36
+            rule(x,top,x+177)
+            text(x,top+23,label+'   ›',13,'Bold',link)
+            jump(x,top,x+177,35,to)
+    rule(m,754,w-m)
+    if i:
+        text(m,784,'‹  Back',12,'Bold',accent)
+        jump(0,755,117,50,i-1)
+        text(w/2,784,'Brief',12,'Bold',accent,.5)
+        jump(140,755,280,50,0)
+    else:text(m,784,'Private research proposal',12,'Text',muted)
+    if i+1<len(pages):
+        text(w-m,784,'Next  ›',12,'Bold',accent,1)
+        jump(300,755,w,50,i+1)
+    c.showPage()
+c.save()
+pdf=PdfReader(file)
+assert len(pdf.pages)==len(pages)
+urls=set()
+for pg in pdf.pages:
+    words=pg.extract_text()
+    assert len(words)>500 and '\ufffd' not in words
+    for annot in pg['/Annots']:
+        obj=annot.get_object()
+        if '/Dest' in obj:assert obj['/Dest'][0].get_object()['/Type']=='/Page'
+        else:urls.add(obj['/A']['/URI'])
+assert urls==set(re.findall(r'\]\((https://[^)]+)\)',data))
+print(file,len(urls),'verified links')

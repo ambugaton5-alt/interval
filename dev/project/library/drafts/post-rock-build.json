@@ -1,0 +1,312 @@
+{
+  "$draft": "S-M batch 1 · research/post-rock.md",
+  "id": "v2:post-rock-build",
+  "title": "Post-Rock Crescendo",
+  "subtitle": "D major over a pedal · shimmer, a build that fakes its peak and drops, a second wave, a climax with new material, afterglow",
+  "tempo": 84,
+  "seed": 3112,
+  "arc": "swell",
+  "previewSection": 7,
+  "altPreviewSection": 1,
+  "sections": [
+    {
+      "name": "Shimmer",
+      "bars": 8,
+      "energy": 1,
+      "roman": "Iadd9 IV/1 Imaj7 IV/1 vi/1 IV/1 bVII/1 Iadd9",
+      "mute": {
+        "drums": true,
+        "bass": true
+      }
+    },
+    {
+      "name": "Motif",
+      "bars": 8,
+      "energy": 2,
+      "roman": "Iadd9 IV/1 Imaj7 IV/1 vi/1 IV/1 bVII/1 Iadd9",
+      "beat": "pulse",
+      "mute": {
+        "bass": true
+      }
+    },
+    {
+      "name": "Build",
+      "bars": 16,
+      "energy": 4,
+      "roman": "I V/7 vi7 I/5 IVmaj7 I/3 ii7 Vsus4 I V/7 vi7 I/5 IVmaj7 I/3 ii7 Vsus4",
+      "beat": "build"
+    },
+    {
+      "name": "False peak",
+      "bars": 1,
+      "energy": 5,
+      "roman": "vi",
+      "beat": "falsepeak",
+      "parts": {
+        "gtr": "strum"
+      },
+      "fill": false
+    },
+    {
+      "name": "Drop",
+      "bars": 7,
+      "energy": 1,
+      "roman": "vi IVadd9 I/3 V/7 vi IVadd9 Vsus4",
+      "beat": "pulse",
+      "mute": {
+        "bass": true
+      }
+    },
+    {
+      "name": "Second wave",
+      "bars": 12,
+      "energy": 3,
+      "roman": "vi IVadd9 I/3 V/7 vi bVI bVII Vsus4 vi IVadd9 I/3 V/7",
+      "beat": "build"
+    },
+    {
+      "name": "Snare roll",
+      "bars": 4,
+      "energy": 4,
+      "roman": "vi bVI bVII Vsus4",
+      "beat": "roll",
+      "fill": false
+    },
+    {
+      "name": "Climax",
+      "bars": 8,
+      "energy": 5,
+      "roman": "IVadd9 I/3 V vi7 IV iv bVII I",
+      "beat": "climaxA",
+      "parts": {
+        "gtr": "strum"
+      }
+    },
+    {
+      "name": "Climax, marching",
+      "bars": 8,
+      "energy": 5,
+      "roman": "IVadd9 I/3 V vi7 IV iv bVII I",
+      "beat": "climaxB",
+      "parts": {
+        "gtr": "power"
+      }
+    },
+    {
+      "name": "Afterglow",
+      "bars": 6,
+      "energy": 1,
+      "roman": "IV/1 I iv/1 I IV/1 I",
+      "beat": "after",
+      "mute": {
+        "bass": true
+      },
+      "loopable": false
+    }
+  ],
+  "patterns": {
+    "pulse": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.........o....."
+        },
+        "X": {
+          "s": "........o......."
+        },
+        "R": {
+          "s": "o...o...o...o..."
+        }
+      }
+    },
+    "build": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.....x...x....."
+        },
+        "S": {
+          "s": "....x..g....x..."
+        },
+        "F": {
+          "s": "x.o.x.o.x.o.x.o."
+        },
+        "R": {
+          "s": "x...x...x...x..."
+        }
+      }
+    },
+    "falsepeak": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X..............."
+        },
+        "K": {
+          "s": "X..............."
+        }
+      }
+    },
+    "roll": {
+      "bars": 4,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x...x...x...x...",
+          "len": 16
+        },
+        "S": {
+          "s": "o...o...o...o...o.o.o.o.o.o.o.o.x.x.xxxxx.x.xxxxxxxxxxxxXXXXXXXX"
+        },
+        "T": {
+          "s": "............................................................x..."
+        },
+        "M": {
+          "s": ".............................................................x.."
+        },
+        "F": {
+          "s": "..............................................................xX"
+        }
+      }
+    },
+    "climaxA": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.x...x.x.x...x."
+        },
+        "S": {
+          "s": "....X.......X..."
+        },
+        "C": {
+          "s": "X.x.x.x.X.x.x.x."
+        }
+      }
+    },
+    "climaxB": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.x.x.x.x.x.x.x."
+        },
+        "S": {
+          "s": "X...X...X...X..."
+        },
+        "C": {
+          "s": "X.......X......."
+        },
+        "B": {
+          "s": "..x...x...x...x."
+        }
+      }
+    },
+    "after": {
+      "bars": 6,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X..............................................................................................."
+        },
+        "K": {
+          "s": "X..............................................................................................."
+        },
+        "R": {
+          "s": "................o.......o.......o.......o.......o.......o.......o.......o.......o.......o......."
+        }
+      }
+    }
+  },
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "vintage",
+      "vol": 0.74
+    },
+    "bass": {
+      "on": true,
+      "voice": "finger",
+      "vol": 0.58
+    },
+    "gtr": {
+      "on": true,
+      "voice": "clean",
+      "part": "arp",
+      "vol": 0.5,
+      "pan": -0.28
+    },
+    "keys": {
+      "on": true,
+      "voice": "strings",
+      "part": "pad",
+      "vol": 0.4,
+      "pan": 0.26
+    },
+    "synth": {
+      "on": true,
+      "voice": "a_bell",
+      "part": "arp",
+      "vol": 0.2,
+      "pan": 0.12
+    }
+  },
+  "invitation": {
+    "template": "In the Shimmer, play a two-note motif and leave long gaps over {c0} and {c1}. Each time the band grows, play the same motif higher. The bar that sounds like the peak on {c32} isn’t one: hold back until the Climax on {c56}.",
+    "barRefs": [
+      0,
+      1,
+      32,
+      56
+    ]
+  },
+  "mixChain": {
+    "rigId": "ambient_post_rock",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "hall",
+    "room": 0.38,
+    "bleed": 0.04,
+    "targetLufs": -16,
+    "truePeakMaxDbTP": -1,
+    "notes": "Close and quiet at the start, overwhelming at the climax: the drums arrive late, the bass waits for the Build, strings carry the swell and a bell arp stands in for glockenspiel."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/post-rock.md",
+    "heard": false,
+    "assetNote": "Recorded vintage kit, finger bass, clean electric through the ambient rig, recorded string section, synth bell arp. No tremolo picking, EBow, mallets or real glockenspiel.",
+    "traits": [
+      {
+        "claim": "terminally climactic form: the weight and the new material arrive at the end, not in a returning chorus",
+        "source": "published",
+        "ref": "Osborn, Beyond Verse and Chorus (PhD, University of Washington, 2010)"
+      },
+      {
+        "claim": "a quiet–loud–quiet arc built by adding layers; drums arrive late and move from ride and floor tom to crash on every quarter",
+        "source": "published",
+        "ref": "Wikipedia, Post-rock; Guitar.com on Explosions in the Sky; Las Vegas Weekly, Chris Hrasky interview"
+      },
+      {
+        "claim": "a stop and rebuild before the real climax",
+        "source": "published",
+        "ref": "NME, Godspeed You! Black Emperor review"
+      },
+      {
+        "claim": "open-string pedals: IV and ♭VII over the tonic bass, add9 and maj7 colour, stepwise slash-chord bass, iv borrowed near the end",
+        "source": "inferred",
+        "ref": "research/post-rock.md §5"
+      },
+      {
+        "claim": "the two guitars augment each other rather than double; strings take the swell",
+        "source": "published",
+        "ref": "Premier Guitar, Mogwai’s Post-Rock Roar"
+      }
+    ],
+    "exceptions": {
+      "rest": "A crescendo grows without stopping; its breaths are the late drums, the bass that waits for the Build, the false peak and the Drop."
+    }
+  }
+}

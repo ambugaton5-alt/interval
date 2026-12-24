@@ -1,0 +1,10 @@
+// Inverse of packGrooves / pack_grooves. Each call creates a fresh
+// mutable instrument part. Only the strings are shared between patterns.
+// The fifteen unused letters stand for runs of two through sixteen rests.
+const ivGrids = '@@GRIDS@@'.replace(/[efhijklnpqrstvw]/g,
+  c => '.'.repeat(2 + 'efhijklnpqrstvw'.indexOf(c))).split(' ');
+const ivGrid = id => ivGrids[parseInt(id,36)];
+const ivLevels = ([low,mid,high]) => ({low,mid,high});
+const ivLine = ids => ivLevels(ids.match(/../g).map(ivGrid));
+const ivKit = rows => ivLevels(rows.split(' ').map(row =>
+  Object.fromEntries(row.match(/.../g).map(x => [x[0],ivGrid(x.slice(1))]))));

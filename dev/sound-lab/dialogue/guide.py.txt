@@ -1,0 +1,253 @@
+"""Render the Sessions 08 phone charts. With no arguments render all three."""
+import argparse
+from bisect import bisect_right
+from fractions import Fraction
+from functools import lru_cache
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import subprocess
+import wave
+
+from PIL import Image, ImageDraw, ImageFont
+
+OUT = Path(__file__).resolve().parents[1] / 'out/08'
+FONTS = Path(os.getenv('WINDIR', 'C:/Windows')) / 'Fonts'
+W, H, RATE = 720, 1280, 48000
+FOUR, SEVEN = [2, 2, 2, 2], [3, 2, 2]
+# Tempo, pictures per eighth, style, ink, paper, chord, next, quiet, rule
+EDITION = {
+    'pop': (112, 4, 'POP', '#161933', '#FFF7E8', '#FF987F', '#90E8F3', '#BAC0D7', '#39405F'),
+    'soul': (84, 5, 'NEO-SOUL', '#251923', '#FFF4DA', '#FFD16B', '#FF9A89', '#D6BBB2', '#563843'),
+    'prog': (120, 4, 'PROG ROCK', '#09252D', '#F3FAEE', '#85F4C5', '#A1C8FF', '#AECBD0', '#325463'),
+}
+
+
+@lru_cache(maxsize=128)
+def font(face, size):
+    return ImageFont.truetype(str(FONTS / (face + '.ttf')), size)
+
+
+def put(d, x, y, word, size, color, face='seguisb', anchor='lm', width=620):
+    while size > 24 and d.textlength(word, font=font(face, size)) > width:
+        size -= 2
+    if d.textlength(word, font=font(face, size)) > width:
+        raise ValueError(f'Caption too long: {word}')
+    d.text((x, y), word, fill=color, font=font(face, size), anchor=anchor)
+
+
+def cover(style):
+    """Three small original sleeves. Draw oversize so diagonals stay smooth."""
+    _, _, _, ink, paper, bright, pale, _, shadow = EDITION[style]
+    tile = Image.new('RGB', (640, 640), ink)
+    d = ImageDraw.Draw(tile)
+    if style == 'pop':
+        # A sun moves through three successive exposures.
+        for i, tint in enumerate((shadow, pale, bright)):
+            x, y = 18 + i*80, 182 - i*80
+            d.rectangle((x, y, x+425, y+425), fill=ink, outline=tint, width=12)
+            d.ellipse((x+68, y+97, x+257, y+286), fill=tint)
+            d.polygon([(x+12, y+372), (x+305, y+190),
+                       (x+413, y+306), (x+413, y+413), (x+12, y+413)], tint)
+        d.rectangle((580, 2, 626, 68), ink)
+        d.line((580, 24, 605, 24, 605, 68), paper, width=12)
+    elif style == 'soul':
+        # Late sunlight between the blinds and an archway.
+        d.rounded_rectangle((90, 18, 550, 750), 230, fill=pale)
+        d.rounded_rectangle((128, 56, 512, 750), 192, fill=ink)
+        d.rounded_rectangle((156, 86, 484, 750), 164, fill=shadow)
+        d.ellipse((194, 153, 446, 405), bright)
+        for y in range(252, 552, 50):
+            d.rectangle((156, y, 484, y+7+(y-252)//12), ink)
+        d.rectangle((88, 550, 561, 640), ink)
+        for x, y, w in [(60, 566, 520), (16, 602, 608)]:
+            d.rectangle((x, y, x+w, y+13), pale)
+    else:
+        # Concentric orbits behind a tilted plane.
+        for r in (113, 175, 234, 297):
+            d.ellipse((320-r, 320-r, 320+r, 320+r), outline=pale, width=6)
+        d.ellipse((245, 245, 395, 395), bright)
+        d.ellipse((444, 105, 496, 157), paper)
+        for i in range(9):
+            y = 166 + i*30
+            d.line((16, y+144, 320, y-92, 628, y+144), ink, width=34)
+            d.line((16, y+144, 320, y-92, 628, y+144), bright, width=6)
+    return tile.resize((178, 178), Image.Resampling.LANCZOS)
+
+
+def layout(style, title):
+    bpm, _, genre, ink, paper, bright, pale, quiet, rule = EDITION[style]
+    bg = Image.new('RGB', (W, H), ink)
+    d = ImageDraw.Draw(bg)
+    bg.paste(cover(style), (498, 48))
+    put(d, 50, 71, 'INTERVAL   /   SESSIONS 08', 24, pale, 'consolab')
+    put(d, 47, 141, title, 69, paper, 'georgiai', width=440)
+    put(d, 51, 205, f'{genre}     {bpm} BPM', 26, quiet, 'consolab')
+    for y in (263, 808, 971):
+        d.line((52, y, 668, y), rule, width=2)
+    return bg
+
+
+def timeline(data, audio):
+    """Use absolute sample boundaries, including at every 4/4 to 7/8 turn."""
+    bpm, eighth = EDITION[data['style']][:2]
+    fps = Fraction(bpm*eighth, 30)
+    if (data['rate'], data['tempo']) != (RATE, bpm):
+        raise ValueError('Unexpected sample rate or tempo for this edition')
+    if (audio.getnchannels(), audio.getframerate(), audio.getnframes()) != (2, RATE, data['frames']):
+        raise ValueError('The WAV and cue sheet have different clocks')
+    cues = data['cues']
+    if not cues:
+        raise ValueError('Empty cue sheet')
+    starts, tick = [], 8*eighth
+    for i, cue in enumerate(cues):
+        if cue['groups'] not in (FOUR, SEVEN) or not cue['name'] or not cue['section']:
+            raise ValueError(f'Invalid grouping, section or chord in bar {i+1}')
+        if cue['bar'] != i+1 or cue['offset'] != 0:
+            raise ValueError(f'Expected a single change on beat one in bar {i+1}')
+        starts.append(tick)
+        if round(tick*RATE/fps) != cue['frame']:
+            raise ValueError(f'Start of bar {i+1} is off the beat')
+        tick += sum(cue['groups'])*eighth
+        expected = round(tick*RATE/fps) if i+1 < len(cues) else data['frames']
+        if cue['endFrame'] != expected:
+            raise ValueError(f'Invalid end of bar {i+1}')
+    if round(tick*RATE/fps) > data['frames']:
+        raise ValueError('Audio ends before the final bar')
+    total = data['frames']*fps//RATE
+    if round(total*RATE/fps) < data['frames']:
+        total += 1
+    return fps, starts, tick, total
+
+
+def caption(d, message, paper):
+    words = message.split()
+    if d.textlength(message, font=font('seguisb', 36)) <= 616 or len(words) < 2:
+        put(d, 360, 1057, message, 38, paper, anchor='mm')
+        return
+    # Balance line widths instead of leaving the last word on its own.
+    pairs = [(' '.join(words[:k]), ' '.join(words[k:])) for k in range(1, len(words))]
+    a, b = min(pairs, key=lambda pair: max(d.textlength(t, font=font('seguisb', 36)) for t in pair))
+    put(d, 360, 1031, a, 36, paper, anchor='mm')
+    put(d, 360, 1080, b, 36, paper, anchor='mm')
+
+
+def bar_page(bg, data, i, held):
+    cues = data['cues']
+    _, _, _, _, paper, accent, pale, quiet, rule = EDITION[data['style']]
+    c = cues[i] if i >= 0 else None
+    groups = c['groups'] if c else FOUR
+    nxt = cues[i+1] if i+1 < len(cues) else None
+    im = bg.copy()
+    d = ImageDraw.Draw(im)
+    put(d, 51, 321, c['section'].capitalize() if c else 'Count in', 44, paper, width=395)
+    put(d, 668, 325, f'BAR {i+1:02} / {len(cues)}' if c else '4 BEATS', 26, quiet, 'consolab', 'rm')
+    meter = '4/4' if groups == FOUR else '7/8     3 + 2 + 2'
+    word = 'HOLD' if held else 'NOW' if c else 'COUNT'
+    put(d, 360, 420, f'{word}    /    {meter}', 29, accent, 'consolab', 'mm')
+    if c:
+        put(d, 360, 537, c['name'], 166, accent, 'georgia', 'mm')
+    put(d, 52, 860, 'NEXT' if nxt else 'END', 26, pale, 'consolab')
+    if nxt:
+        where = 'Bar 1' if not c else nxt['section'].capitalize() if c['section'] != nxt['section'] else 'Next bar'
+        if groups != nxt['groups']:
+            where += '  /  7/8' if nxt['groups'] == SEVEN else '  /  4/4'
+        put(d, 52, 911, where, 29, quiet, width=253)
+    put(d, 668, 879, nxt['name'] if nxt else 'Hold', 83, pale, 'georgia', 'rm', 342)
+    caption(d, 'Let it ring.' if held else c['direction'] if c else 'Count four taps.', paper)
+
+    # One slot per bar with a little extra space at section boundaries.
+    breaks = {k for k in range(1, len(cues)) if cues[k-1]['section'] != cues[k]['section']}
+    width = (616-6*len(breaks))/len(cues)
+    x = 52
+    for j in range(len(cues)):
+        if j in breaks:
+            x += 6
+        color = accent if j == i else pale if j < i else rule
+        d.rounded_rectangle((round(x), 1150 if i == j else 1156, round(x+width)-3, 1177), 2, color)
+        x += width
+    return im
+
+
+def frame(page, data, i, elapsed, held):
+    _, eighth, _, ink, paper, accent, pale, quiet, rule = EDITION[data['style']]
+    groups = data['cues'][i]['groups'] if i >= 0 else FOUR
+    im = page.copy()
+    d = ImageDraw.Draw(im)
+    if i < 0:
+        put(d, 360, 537, str(1+elapsed//(2*eighth)), 166, accent, 'georgia', 'mm')
+    unit = 630 / sum(groups)
+    start = 0
+    for j, length in enumerate(groups):
+        x = 52 + start*unit
+        right = x + unit*length - 14
+        progress = min(1, max(0, (elapsed+1-start*eighth)/(length*eighth)))
+        count = 1 if groups == FOUR else length
+        for k in range(count):
+            when = start + k*length/count
+            active = not held and when <= elapsed/eighth < when+length/count
+            cx = (x+(right-x)*(k+.5)/count)
+            if active:
+                r = 36 if count == 1 else 32
+                d.ellipse((cx-r, 701-r, cx+r, 701+r), accent)
+            number = j+1 if count == 1 else k+1
+            hint = paper if k == 0 else quiet
+            put(d, cx, 699, str(number), 44 if k == 0 else 36, ink if active else hint, anchor='mm')
+        d.rounded_rectangle((x, 751, right, 760), 4, rule)
+        if progress:
+            d.rounded_rectangle((x, 751, x+(right-x)*progress, 760), 4, pale if progress == 1 else accent)
+        start += length
+    return im
+
+
+def render(folder):
+    music, video = folder/'Play-Along.wav', folder/'Guide.mp4'
+    data = json.loads((folder/'guide.json').read_text(encoding='utf8'))
+    if folder.name != data['style']:
+        raise ValueError('Wrong style for this folder')
+    with wave.open(str(music), 'rb') as audio:
+        fps, starts, stop, total = timeline(data, audio)
+    bg = layout(data['style'], data['title'])
+    # song/wave.mjs embeds attribution and processing notes in ICMT.
+    with music.open('rb') as stream:
+        header = stream.read(65536)
+    pos = header.index(b'ICMT')+4
+    n = int.from_bytes(header[pos:pos+4], 'little')
+    credits = header[pos+4:pos+4+n].rstrip(b'\0')
+    if not credits:
+        raise ValueError('Missing WAV credits')
+    cmd = [os.getenv('FFMPEG', 'ffmpeg'), '-v', 'error', '-y', '-f', 'image2pipe',
+           '-framerate', str(fps), '-vcodec', 'png', '-i', 'pipe:0', '-i', str(music),
+           '-map', '0:v:0', '-map', '1:a:0', '-map_metadata', '1',
+           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p',
+           '-g', str(round(4*fps)), '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', str(video)]
+    last = None
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
+        try:
+            for tick in range(total):
+                i = bisect_right(starts, tick)-1
+                held = tick >= stop
+                if last != (i, held):
+                    page = bar_page(bg, data, i, held)
+                    last = i, held
+                elapsed = tick-starts[i] if i >= 0 else tick
+                image = frame(page, data, i, elapsed, held)
+                packet = BytesIO()
+                image.save(packet, 'PNG', compress_level=1)
+                proc.stdin.write(packet.getbuffer())
+        finally:
+            proc.stdin.close()
+        if proc.wait():
+            raise RuntimeError('FFmpeg could not encode the chart')
+    if credits not in video.read_bytes():
+        raise ValueError('Missing credits in MP4')
+    print(f'{video}  {video.stat().st_size:,} bytes  {total} frames  {fps} fps')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('style', nargs='?', choices=list(EDITION))
+    style = parser.parse_args().style
+    for key in [style] if style else EDITION:
+        render(OUT/key)

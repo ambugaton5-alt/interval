@@ -1,0 +1,112 @@
+desc:Interval Match
+tags:analysis meter
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+slider1:0<0,5,1{Idle,Start,Measuring,Finished,Too little audio,Requires 48 kHz}>Measure
+slider2:-120<-120,24,0.01>Integrated loudness (LUFS)
+slider3:-120<-120,24,0.01>Sample peak (dBFS)
+slider4:0<0,100,0.1>Progress (%)
+slider5:460800<76800,2880000,1>-Measurement frames
+
+@init
+// One instance per stereo return, before the track fader. No gain or delay.
+ext_nodenorm = 1;
+ext_noinit = 1;
+absolute_gate = 10 ^ ((-70 + 0.691) / 10);
+powers = 0; // Up to 597 overlapping window energies for a 60-second pass.
+
+// The two K-weighting biquads at 48 kHz from dev/tools/loudness.mjs.
+function clear_filter() instance(h1 h2 p1 p2)
+(
+  h1 = h2 = p1 = p2 = 0;
+);
+
+function weighted_power(x) instance(h1 h2 p1 p2) local(h y)
+(
+  h = 1.53512485958697*x + h1;
+  h1 = -2.69169618940638*x + 1.69065929318241*h + h2;
+  h2 = 1.19839281085285*x - 0.73248077421585*h;
+  y = h + p1;
+  p1 = -2*h + 1.99004745483398*y + p2;
+  p2 = h - 0.99007225036621*y;
+  y*y;
+);
+
+function gated_mean(threshold) local(i total)
+(
+  i = total = accepted = 0;
+  loop(windows,
+    powers[i] > threshold ? (
+      total += powers[i];
+      accepted += 1;
+    );
+    i += 1;
+  );
+  total / max(1, accepted);
+);
+
+@slider
+slider1 == 0 ? (
+  running = 0;
+  slider2 = slider3 = -120;
+  slider4 = 0;
+);
+
+@block
+slider1 == 1 ? (
+  left.clear_filter();
+  right.clear_filter();
+  frames = total_frames = hops = windows = peak = 0;
+  duration = min(2880000, max(76800, floor(slider5+0.5)));
+  energy = prev1 = prev2 = prev3 = 0;
+  slider2 = slider3 = -120;
+  slider4 = 0;
+  running = 1;
+  slider1 = 2;
+  sliderchange(15);
+);
+running && srate != 48000 ? (
+  running = 0;
+  slider1 = 5;
+  sliderchange(slider1);
+);
+
+@sample
+running ? (
+  peak = max(peak, max(abs(spl0), abs(spl1)));
+  energy += left.weighted_power(spl0) + right.weighted_power(spl1);
+  frames += 1;
+  total_frames += 1;
+  frames == 4800 ? (
+    // Four adjacent 100 ms sums form each complete 400 ms window.
+    hops += 1;
+    hops >= 4 ? (
+      powers[windows] = (prev3 + prev2 + prev1 + energy) / 19200;
+      windows += 1;
+    );
+    prev3 = prev2;
+    prev2 = prev1;
+    prev1 = energy;
+    energy = frames = 0;
+  );
+  // Meter peaks through the final sample. Loudness uses only complete windows.
+  frames == 0 || total_frames >= duration ? (
+    slider3 = min(24, 20*log10(max(0.000001, peak)));
+    slider4 = 100*total_frames / duration;
+    total_frames >= duration ? (
+      running = 0;
+      first_mean = gated_mean(absolute_gate);
+      power = gated_mean(max(absolute_gate, first_mean * 0.1));
+      // Avoid basing a whole-loop match on a single short transient.
+      accepted >= 10 ? (
+        slider2 = min(24, -0.691 + 10*log10(power));
+        slider1 = 3;
+      ) : (
+        slider1 = 4;
+      );
+      sliderchange(15);
+    ) : sliderchange(12);
+  );
+);

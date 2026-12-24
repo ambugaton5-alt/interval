@@ -1,0 +1,298 @@
+{
+  "$draft": "S-M batch 2 · research/punk.md",
+  "id": "v2:hardcore-punk",
+  "subtitle": "E minor, d-beat and two-step · a Phrygian ♭II riff, a chromatic climb, a gang section, stop-start hits and a half-time breakdown",
+  "tempo": 180,
+  "seed": 1981,
+  "previewSection": 1,
+  "altPreviewSection": 9,
+  "sections": [
+    {
+      "name": "Riff",
+      "bars": 4,
+      "energy": 4,
+      "roman": "i5 bVI5 bVII5 i5",
+      "beat": "dbeat"
+    },
+    {
+      "name": "Fast A",
+      "bars": 16,
+      "energy": 5,
+      "roman": "i5 bVI5 bVII5 i5 i5 bIII5 bVII5 i5 i5 bVI5 bVII5 i5 i5 bIII5 bVII5 i5",
+      "beat": "dbeat"
+    },
+    {
+      "name": "Two-step",
+      "bars": 8,
+      "energy": 4,
+      "roman": "i5 bII5 i5 bVII5 i5 bII5 i5 bVII5",
+      "beat": "twostep"
+    },
+    {
+      "name": "Climb",
+      "bars": 2,
+      "energy": 4,
+      "roman": "i5,bII5 II5,bIII5",
+      "beat": "skank",
+      "fill": false
+    },
+    {
+      "name": "Gang section",
+      "bars": 8,
+      "energy": 5,
+      "roman": "bIII5 bVII5 i5 i5 bIII5 bVII5 bVI5 V5",
+      "beat": "skank"
+    },
+    {
+      "name": "Hits",
+      "bars": 2,
+      "energy": 2,
+      "roman": "i5 i5",
+      "beat": "hits",
+      "mute": {
+        "gtr": true,
+        "bass": true
+      },
+      "fill": false
+    },
+    {
+      "name": "Fast A again",
+      "bars": 16,
+      "energy": 5,
+      "roman": "i5 bVI5 bVII5 i5 i5 bIII5 bVII5 i5 i5 bVI5 bVII5 i5 i5 bIII5 bVII5 i5",
+      "beat": "dbeat"
+    },
+    {
+      "name": "Two-step 2",
+      "bars": 8,
+      "energy": 4,
+      "roman": "i5 bII5 i5 bVII5 i5 bII5 i5 bVII5",
+      "beat": "twostep"
+    },
+    {
+      "name": "Gang section 2",
+      "bars": 8,
+      "energy": 5,
+      "roman": "bIII5 bVII5 i5 i5 bIII5 bVII5 bVI5 V5",
+      "beat": "skank"
+    },
+    {
+      "name": "Breakdown",
+      "bars": 16,
+      "energy": 3,
+      "roman": "i5 i5 bII5 i5 i5 i5 bV5 i5 i5 i5 bII5 i5 i5 i5 bV5 i5",
+      "beat": "breakdown",
+      "parts": {
+        "gtr": "chug"
+      }
+    },
+    {
+      "name": "Mosh out",
+      "bars": 4,
+      "energy": 5,
+      "roman": "i5 bII5 i5 bVI5",
+      "beat": "breakdown2",
+      "parts": {
+        "gtr": "chug"
+      },
+      "fill": false
+    },
+    {
+      "name": "Cut",
+      "bars": 1,
+      "energy": 2,
+      "roman": "i5",
+      "beat": "cut",
+      "mute": {
+        "bass": true
+      },
+      "fill": false,
+      "loopable": false
+    }
+  ],
+  "patterns": {
+    "dbeat": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X.x.o.x.X.x.o.x."
+        },
+        "S": {
+          "s": "....X..g....X..."
+        },
+        "K": {
+          "s": "x.....x...x....."
+        }
+      }
+    },
+    "twostep": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "R": {
+          "s": "X.x.o.x.X.x.o.x."
+        },
+        "S": {
+          "s": "....X.......X..."
+        },
+        "K": {
+          "s": "x.......x.x....."
+        }
+      }
+    },
+    "skank": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X.x.X.x.X.x.X.x."
+        },
+        "S": {
+          "s": "..x...x...x...x."
+        },
+        "K": {
+          "s": "x...x...x...x..."
+        }
+      }
+    },
+    "hits": {
+      "bars": 2,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X.....X.........X.....X........."
+        },
+        "S": {
+          "s": "X.....X.........X.....X...xxXXXX"
+        },
+        "K": {
+          "s": "X.....X.........X.....X........."
+        }
+      }
+    },
+    "breakdown": {
+      "bars": 16,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "x...x...x...x...",
+          "len": 16
+        },
+        "S": {
+          "s": "........X.......",
+          "len": 16
+        },
+        "K": {
+          "s": "x..x..x...x..x..x..x..x...x..x..x..x..x...x..x..x..x..x...x..x..x..x..x...x..x..x..x..x...x..x..x..x..x...x..x..x..x..x...x..x..xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x.xxxx..x."
+        }
+      }
+    },
+    "breakdown2": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...x...X...x..."
+        },
+        "S": {
+          "s": "........X......."
+        },
+        "K": {
+          "s": "xxxx..x.xxxx..x."
+        }
+      }
+    },
+    "cut": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X..............."
+        },
+        "K": {
+          "s": "X..............."
+        },
+        "S": {
+          "s": "X..............."
+        }
+      }
+    }
+  },
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "tight",
+      "vol": 0.82
+    },
+    "bass": {
+      "on": true,
+      "voice": "pick",
+      "vol": 0.6
+    },
+    "gtr": {
+      "on": true,
+      "voice": "crunch",
+      "part": "power",
+      "vol": 0.6,
+      "pan": -0.28
+    },
+    "keys": {
+      "on": false,
+      "voice": "o_rock",
+      "part": "pad",
+      "vol": 0.2
+    },
+    "synth": {
+      "on": false,
+      "voice": "p_dark",
+      "part": "pad",
+      "vol": 0.2
+    }
+  },
+  "invitation": {
+    "template": "Fast A is a d-beat: down-pick {c4} and {c5} as eighth notes and keep your wrist loose. The riff’s menace is {c21}, a half step above home. When the breakdown drops to half time, chug the open low string and hit {c78} on the off-beat.",
+    "barRefs": [
+      4,
+      5,
+      21,
+      78
+    ]
+  },
+  "mixChain": {
+    "rigId": "tweed_garage_fuzz",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "room",
+    "room": 0.24,
+    "bleed": 0.08,
+    "targetLufs": -14,
+    "truePeakMaxDbTP": -1,
+    "notes": "Middy, roomy and raw: one crunchy guitar through a sagging fuzz, a pick bass doubling the riff, a tight kit on d-beat and skank, then a half-time breakdown with double kick."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/punk.md",
+    "heard": false,
+    "assetNote": "Recorded tight kit, pick bass, crunch guitar through the tweed fuzz rig. The hardcore style does not lock chugs to the written kick, and there are no gang vocals.",
+    "exceptions": {
+      "rest": "Hardcore runs flat out; its breaths are the two-bar hits, the half-time breakdown and the final cut."
+    },
+    "traits": [
+      {
+        "claim": "d-beat and full-tilt skank beats, two-step verses, stop-start hits and a half-time breakdown with double kick",
+        "source": "published",
+        "ref": "research/punk.md §2, §4, with sources there"
+      },
+      {
+        "claim": "songs that cut between sections rather than repeat, often under two minutes, ending abruptly",
+        "source": "published",
+        "ref": "research/punk.md §3 (Wikipedia, Black Flag; Paste)"
+      },
+      {
+        "claim": "minor and Phrygian riffs on ♭II, a chromatic climb into the gang section, a breakdown on an open-string pedal with ♭II and ♭V stabs",
+        "source": "inferred",
+        "ref": "research/punk.md §5"
+      }
+    ]
+  }
+}

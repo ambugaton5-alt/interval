@@ -1,0 +1,151 @@
+"""Make the private phone roadmap from the current chapter of ../ROADMAP.md.
+Run with Python, reportlab and pypdf. No external services or player data.
+"""
+from pathlib import Path
+from xml.sax.saxutils import escape
+import os
+import re
+
+from pypdf import PdfReader
+from reportlab.lib.colors import HexColor
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.platypus import Paragraph
+
+here = Path(__file__).resolve().parent
+source = (here.parent / 'ROADMAP.md').read_text(encoding='utf-8')
+source = source.split('<!-- end current roadmap -->')[0]
+date = re.search(r'^([0-9]+ [A-Za-z]+ [0-9]{4}) ·', source, re.M)[1]
+out = here / 'output/pdf/Interval-roadmap.pdf'
+out.parent.mkdir(exist_ok=True, parents=True)
+font_dir = Path(os.getenv('INTERVAL_BOOK_FONTS', os.getenv('WINDIR', 'C:/Windows') + '/Fonts'))
+for name, f in [('Book','georgia'), ('Text','segoeui'), ('Bold','segoeuib'), ('Note','seguisym')]:
+    pdfmetrics.registerFont(TTFont(name, str(font_dir / (f+'.ttf'))))
+
+def plain(s):
+    s = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', s)
+    return s.replace('–','-').replace('—','-').replace('`','')
+
+pages = []
+for group in re.split(r'^## ', source, flags=re.M)[1:]:
+    title, body = group.strip().split('\n', 1)
+    blocks = re.sub(r'<!--.*?-->', '', body).strip().split('\n\n')
+    rows = []
+    for block in blocks:
+        m = re.fullmatch(r'\*\*(.*?)\*\* (.+)', block)
+        if not m:
+            raise ValueError(block)
+        rows.append((plain(m[1].rstrip('.')), plain(m[2])))
+    pages.append((plain(title), rows))
+
+W, H, M = 380, 712, 25
+A = W - M*2
+paper, ink, quiet = '#FCFAF4', '#262622', '#565751'
+red, blue, jade, rule = '#B32C19', '#2A4781', '#206357', '#D4D1C5'
+c = Canvas(str(out), pagesize=(W,H), pageCompression=1, invariant=1)
+c.setTitle('Interval | Roadmap and Gemini Neon brief | '+date)
+c.setAuthor('Interval')
+def text(x,y,s,size=11,font='Text',color=ink,align='left'):
+    width = pdfmetrics.stringWidth(s,font,size)
+    if align=='right':
+        x -= width
+    if align=='center':
+        x -= width/2
+    assert x >= 0 and x+width <= W, s
+    c.setFont(font,size)
+    c.setFillColor(HexColor(color))
+    c.drawString(x,H-y,s)
+
+def line(x,y,x2,y2,color=rule,w=.65):
+    c.setLineWidth(w)
+    c.setStrokeColor(HexColor(color))
+    c.line(x,H-y,x2,H-y2)
+
+def go(n,x1,y1,x2,y2):
+    c.linkRect('', 'p'+str(n), (x1,H-y2,x2,H-y1), relative=0, thickness=0)
+
+def para(s,size,leading,width=A,font='Text'):
+    s = re.sub('[♭♯]', r'<font name="Note">\g<0></font>', escape(s))
+    p = Paragraph(s, ParagraphStyle('p',fontName=font,fontSize=size,leading=leading,
+                                    textColor=HexColor(ink),splitLongWords=False))
+    return p,p.wrap(width,H)[1]
+
+def phrase(y):
+    # Guide-tone movement over F, F minor and C.
+    for x, chord in [(49,'F'),(183,'Fm'),(319,'C')]:
+        text(x,y+10,chord,13,'Bold',ink,'center')
+    line(49,y+25,183,y+33,red,1.4)
+    line(183,y+33,319,y+41,red,1.4)
+    for x,d,n in [(49,25,'A'),(183,33,'A♭'),(319,41,'G')]:
+        c.setFillColor(HexColor(red))
+        c.circle(x,H-y-d,3.3,stroke=0,fill=1)
+        text(x,y+60,n,13,'Note',red,'center')
+
+for i,(name,rows) in enumerate(pages):
+    c.bookmarkPage('p'+str(i))
+    c.addOutlineEntry(name,'p'+str(i))
+    c.setFillColor(HexColor(paper))
+    c.rect(0,0,W,H,fill=1,stroke=0)
+    phase,sep,title = name.partition(' / ')
+    color = red if i in (0,3) else blue if i in (1,2,4,9) else jade
+    label = phase if sep else ('Planning' if i < 3 else 'Review')
+    text(M,33,'Interval',18,'Book')
+    text(W-M,32,date,11,'Text',quiet,'right')
+    line(M,46,W-M,46)
+    text(M,70,'ROADMAP    /    '+label.upper(),10.4,'Bold',color)
+    text(W-M,70,f'{i+1:02}   /   {len(pages):02}',10.4,'Bold',quiet,'right')
+    title = title or name
+    heading,ht = para(title,25,29,font='Book')
+    heading.drawOn(c,M,H-83-ht)
+    top = 83+ht+17
+    if i==0:
+        phrase(top)
+        top += 84
+    bottom = 552 if i==0 else 651
+    for k in range(19):
+        size = 14.6 - k*.1
+        lead = size*1.28
+        items = [(h,*para(s,size,lead)) for h,s in rows]
+        space = (bottom-top-sum(21+h for _,_,h in items))/(len(items)-1)
+        if space >= 13:
+            break
+    else:
+        raise ValueError((name,space))
+    for j,(h,p,height) in enumerate(items):
+        if j:
+            line(M,top-7,M+18,top-7,color,1.1)
+        assert pdfmetrics.stringWidth(h,'Bold',13.3) < A, h
+        text(M,top+12,h,13.3,'Bold',color)
+        p.drawOn(c,M,H-top-18-height)
+        top += 21+height+min(25,space)
+    if i==0:
+        for j,(n,label) in enumerate([(1,'Three-day plan'),(2,'Gemini Neon'),(3,'Milestones'),(10,'Release checks')]):
+            x=M+(j%2)*171
+            y=568+38*(j//2)
+            line(x,y,x+155,y)
+            text(x,y+24,label+'   ›',12.2,'Bold',blue)
+            go(n,x,y,x+155,y+37)
+    line(M,664,W-M,664)
+    if i:
+        text(M,691,'‹  Back',11.7,'Bold',color)
+        go(i-1,0,665,99,H)
+        text(W/2,691,'Roadmap',11.7,'Bold',color,'center')
+        go(0,114,665,265,H)
+    else:
+        text(M,691,'Local review  ·  Release held',11.5,'Text',quiet)
+    if i+1 < len(pages):
+        text(W-M,691,'Next  ›',11.7,'Bold',color,'right')
+        go(i+1,279,665,W,H)
+    c.showPage()
+c.save()
+pdf=PdfReader(out)
+assert len(pdf.pages)==len(pages)
+for page in pdf.pages:
+    txt=page.extract_text()
+    assert len(txt)>480 and '\ufffd' not in txt and '\x00' not in txt
+    for ref in page['/Annots']:
+        assert ref.get_object()['/Dest'][0].get_object()['/Type']=='/Page'
+assert 'A♭' in pdf.pages[0].extract_text()
+print(out, len(pdf.pages), 'pages', out.stat().st_size, 'bytes')

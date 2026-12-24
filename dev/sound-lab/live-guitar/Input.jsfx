@@ -1,0 +1,55 @@
+desc:Interval Input
+tags:analysis meter
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+slider1:-120<-120,12,0.01>Input peak (dBFS)
+slider2:0<0,1,1{Clear,Clip}>Clip latch
+slider3:0<0,1,1{Idle,Reset}>Reset input meters
+slider4:0<0,60000,0.01>Active time (ms)
+slider5:0<0,1000000,1>-Audio tick
+
+@init
+// Keep the readings across Play and Stop. Leave the mono DI untouched.
+ext_noinit = 1;
+ext_nodenorm = 1;
+clip_level = 10 ^ (-0.1 / 20);
+active_level = 10 ^ (-50 / 20);
+
+@slider
+slider3 >= 0.5 ? (
+  held = hold_ms = clipped = active_ms = refresh_ms = 0;
+  slider1 = -120;
+  slider2 = slider3 = slider4 = 0;
+  sliderchange(15);
+);
+
+@block
+step_ms = 1000 / srate;
+release_mul = 10 ^ (-1 / srate); // 20 dB per second
+
+@sample
+// A mono REAPER input is present on spl0. Never combine it with a second input.
+level = abs(spl0);
+level >= clip_level ? clipped = 1;
+level > active_level ? active_ms = min(60000, active_ms + step_ms);
+level >= held ? (
+  held = level;
+  hold_ms = 400;
+) : hold_ms > 0 ? (
+  hold_ms -= step_ms;
+) : (
+  held = max(0.000001, held * release_mul);
+);
+
+// Report a clip immediately and otherwise refresh the panel at 50 Hz.
+refresh_ms -= step_ms;
+refresh_ms <= 0 || clipped > slider2 ? (
+  slider1 = min(12, 20 * log10(max(0.000001, held)));
+  slider2 = clipped;
+  slider4 = active_ms;
+  refresh_ms = 20;
+  slider5 = (slider5 + 1) % 1000001;
+  sliderchange(27);
+);
