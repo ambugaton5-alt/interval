@@ -1,0 +1,18 @@
+module.exports=async open=>{
+const {go,p,hit,k,rest,shot,write}=await open()
+p.setDefaultTimeout(13000)
+await go('stand','[data-k=stand-practice]')
+await p.evaluate(()=>interval.context.set({instrument:'ukulele',tuning:'ukuleleHighG',capo:0}))
+await rest();await hit('stand-practice')
+await p.evaluate(()=>{window.scores=[];const old=interval.audio.playScore; interval.audio.playScore=function(s,...rest){window.scores.push(s);return old.apply(this,[s,...rest])}})
+await hit('study-hear');await rest(1200);await hit('study-line');await rest(1400);await hit('study-improvise')
+write({grips:await p.locator('.is-chord').evaluateAll(a=>a.map(e=>[e.dataset.midis,e.ariaLabel])),scores:await p.evaluate(()=>window.scores)})
+await shot('uke-improvise')
+await go('library/u04','[data-k=fig-play-u04-am-f]');await k('fig-play-u04-am-f').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await hit('fig-play-u04-am-f');await shot('uke-play')
+await p.setViewportSize({width:808,height:325});await rest();await hit('settings-rail');await hit('set-scale:room')
+await shot('room-settings');await hit('set-close')
+await p.setViewportSize({width:412,height:749});await rest()
+await go('library/B04','[data-k=lib-back]')
+await p.getByText(/Press Start and listen/).first().evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+await rest();await shot('big-guide')
+}
