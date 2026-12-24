@@ -1,0 +1,4282 @@
+{
+ "build": "a8e944f4db39cc1d",
+ "browser": "158.0.8127.109",
+ "states": {
+  "home": {
+   "route": "",
+   "viewport": [
+    360,
+    640
+   ],
+   "pageWidth": 360,
+   "targets": [
+    [
+     "nav-fretboard",
+     4,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-library",
+     74,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-stand",
+     145,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-practice",
+     215,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-jam",
+     286,
+     583,
+     70,
+     50
+    ],
+    [
+     "ctx-chip",
+     57,
+     11,
+     101,
+     36
+    ],
+    [
+     "pulse-chip",
+     161,
+     11,
+     53,
+     36
+    ],
+    [
+     "tuner",
+     216,
+     7,
+     44,
+     44
+    ],
+    [
+     "find",
+     260,
+     7,
+     44,
+     44
+    ],
+    [
+     "settings",
+     304,
+     7,
+     44,
+     44
+    ],
+    [
+     "stand-instrument",
+     25,
+     106,
+     310,
+     44
+    ],
+    [
+     "stand-string-6",
+     20,
+     153,
+     53,
+     59
+    ],
+    [
+     "stand-string-5",
+     73,
+     153,
+     53,
+     59
+    ],
+    [
+     "stand-string-4",
+     127,
+     153,
+     53,
+     59
+    ],
+    [
+     "stand-string-3",
+     180,
+     153,
+     53,
+     59
+    ],
+    [
+     "stand-string-2",
+     233,
+     153,
+     53,
+     59
+    ],
+    [
+     "stand-string-1",
+     287,
+     153,
+     53,
+     59
+    ],
+    [
+     "stand-clip-tuner",
+     25,
+     220,
+     65,
+     44
+    ],
+    [
+     "stand-clip-key",
+     135,
+     220,
+     78,
+     44
+    ],
+    [
+     "stand-clip-tempo",
+     259,
+     220,
+     76,
+     44
+    ],
+    [
+     "stand-practice",
+     12,
+     289,
+     336,
+     55
+    ],
+    [
+     "stand-guide",
+     267,
+     356,
+     81,
+     44
+    ],
+    [
+     "Chord book",
+     12,
+     407,
+     162,
+     48
+    ],
+    [
+     "Compare chords",
+     186,
+     407,
+     162,
+     48
+    ],
+    [
+     "Scale map",
+     12,
+     455,
+     162,
+     48
+    ],
+    [
+     "Circle of fifths",
+     186,
+     455,
+     162,
+     48
+    ],
+    [
+     "Musical terms",
+     12,
+     503,
+     162,
+     48
+    ],
+    [
+     "Jam",
+     186,
+     503,
+     162,
+     48
+    ]
+   ],
+   "text": [
+    [
+     "Fretboard",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     13,
+     613,
+     53,
+     15
+    ],
+    [
+     "Library",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     91,
+     613,
+     37,
+     15
+    ],
+    [
+     "Home",
+     12,
+     "13.92px",
+     "660",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-navitem-t",
+     164,
+     613,
+     33,
+     15
+    ],
+    [
+     "Tools",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     236,
+     613,
+     28,
+     15
+    ],
+    [
+     "Jam",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     310,
+     613,
+     22,
+     15
+    ],
+    [
+     "C major",
+     14.5,
+     "21.025px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-ctxchip-key",
+     77,
+     19,
+     53,
+     18
+    ],
+    [
+     "92",
+     14.5,
+     "21.025px",
+     "650",
+     "\"UDF Accidentals\", \"Interval Figures\"",
+     "rgb(28, 26, 24)",
+     "iv-pulsechip-bpm",
+     189,
+     19,
+     18,
+     18
+    ],
+    [
+     "Open strings",
+     12,
+     "14.4px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(196, 59, 33)",
+     "iv-sth-kick",
+     51,
+     85,
+     99,
+     15
+    ],
+    [
+     "Guitar · Standard",
+     20,
+     "22.4px",
+     "560",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "iv-sth-instrument",
+     25,
+     118,
+     141,
+     20
+    ],
+    [
+     "6",
+     12,
+     "15px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     43,
+     161,
+     7,
+     15
+    ],
+    [
+     "E2",
+     20,
+     "25px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     35,
+     179,
+     24,
+     24
+    ],
+    [
+     "5",
+     12,
+     "15px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     97,
+     161,
+     7,
+     15
+    ],
+    [
+     "A2",
+     20,
+     "25px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     87,
+     179,
+     26,
+     24
+    ],
+    [
+     "4",
+     12,
+     "15px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     150,
+     161,
+     7,
+     15
+    ],
+    [
+     "D3",
+     20,
+     "25px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     140,
+     179,
+     26,
+     24
+    ],
+    [
+     "3",
+     12,
+     "15px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     203,
+     161,
+     7,
+     15
+    ],
+    [
+     "G3",
+     20,
+     "25px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     193,
+     179,
+     27,
+     24
+    ],
+    [
+     "2",
+     12,
+     "15px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     257,
+     161,
+     7,
+     15
+    ],
+    [
+     "B3",
+     20,
+     "25px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     248,
+     179,
+     24,
+     24
+    ],
+    [
+     "1",
+     12,
+     "15px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     311,
+     161,
+     5,
+     15
+    ],
+    [
+     "E4",
+     20,
+     "25px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     301,
+     179,
+     24,
+     24
+    ],
+    [
+     "Tuner",
+     14.5,
+     "18.125px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-sth-setbtn",
+     50,
+     233,
+     40,
+     18
+    ],
+    [
+     "C major",
+     14.5,
+     "18.125px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-sth-setbtn",
+     160,
+     233,
+     53,
+     18
+    ],
+    [
+     "92 bpm",
+     14.5,
+     "18.125px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-sth-setbtn",
+     284,
+     233,
+     51,
+     18
+    ],
+    [
+     "Practice · 10 min",
+     12,
+     "14.4px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(196, 59, 33)",
+     "",
+     12,
+     292,
+     120,
+     15
+    ],
+    [
+     "Major to minor",
+     20,
+     "22.4px",
+     "560",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "",
+     12,
+     314,
+     126,
+     20
+    ],
+    [
+     "Quick access",
+     20,
+     "29px",
+     "560",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "iv-h",
+     12,
+     368,
+     104,
+     20
+    ],
+    [
+     "Quick guide",
+     14.5,
+     "18.125px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(35, 80, 156)",
+     "iv-sth-guide",
+     267,
+     369,
+     81,
+     18
+    ],
+    [
+     "Chord book",
+     14.5,
+     "18.125px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     38,
+     421,
+     80,
+     18
+    ],
+    [
+     "Compare chords",
+     14.5,
+     "18.125px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     212,
+     421,
+     113,
+     18
+    ],
+    [
+     "Scale map",
+     14.5,
+     "18.125px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     38,
+     469,
+     70,
+     18
+    ],
+    [
+     "Circle of fifths",
+     14.5,
+     "18.125px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     212,
+     469,
+     95,
+     18
+    ],
+    [
+     "Musical terms",
+     14.5,
+     "18.125px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     38,
+     517,
+     95,
+     18
+    ],
+    [
+     "Jam",
+     14.5,
+     "18.125px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     212,
+     517,
+     28,
+     18
+    ]
+   ]
+  },
+  "library": {
+   "route": "#/library",
+   "viewport": [
+    360,
+    640
+   ],
+   "pageWidth": 360,
+   "targets": [
+    [
+     "nav-fretboard",
+     4,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-library",
+     74,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-stand",
+     145,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-practice",
+     215,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-jam",
+     286,
+     583,
+     70,
+     50
+    ],
+    [
+     "lib-tab:reference",
+     12,
+     52,
+     73,
+     44
+    ],
+    [
+     "lib-tab:lessons",
+     89,
+     52,
+     52,
+     44
+    ],
+    [
+     "lib-tab:chords",
+     145,
+     52,
+     54,
+     44
+    ],
+    [
+     "lib-tab:terms",
+     203,
+     52,
+     48,
+     44
+    ],
+    [
+     "ctx-chip",
+     57,
+     10,
+     101,
+     36
+    ],
+    [
+     "pulse-chip",
+     161,
+     10,
+     53,
+     36
+    ],
+    [
+     "tuner",
+     216,
+     6,
+     44,
+     44
+    ],
+    [
+     "find",
+     260,
+     6,
+     44,
+     44
+    ],
+    [
+     "settings",
+     304,
+     6,
+     44,
+     44
+    ],
+    [
+     "lib-q",
+     14,
+     109,
+     332,
+     46
+    ],
+    [
+     "shelf-practice",
+     14,
+     173,
+     332,
+     52
+    ],
+    [
+     "tess-open",
+     14,
+     235,
+     332,
+     64
+    ],
+    [
+     "ref-chip-all",
+     16,
+     323,
+     50,
+     44
+    ],
+    [
+     "ref-chip-theory",
+     74,
+     323,
+     97,
+     44
+    ],
+    [
+     "ref-chip-fretboard",
+     179,
+     323,
+     117,
+     44
+    ],
+    [
+     "lib-t-theory",
+     14,
+     387,
+     159,
+     162
+    ],
+    [
+     "lib-t-fretboard",
+     187,
+     387,
+     159,
+     162
+    ]
+   ],
+   "text": [
+    [
+     "Fretboard",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     13,
+     613,
+     53,
+     15
+    ],
+    [
+     "Library",
+     12,
+     "13.92px",
+     "660",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-navitem-t",
+     91,
+     613,
+     38,
+     15
+    ],
+    [
+     "Home",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     164,
+     613,
+     33,
+     15
+    ],
+    [
+     "Tools",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     236,
+     613,
+     28,
+     15
+    ],
+    [
+     "Jam",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     310,
+     613,
+     22,
+     15
+    ],
+    [
+     "Reference",
+     13,
+     "18.85px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "is-on",
+     17,
+     69,
+     63,
+     16
+    ],
+    [
+     "Guides",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     94,
+     69,
+     42,
+     16
+    ],
+    [
+     "Chords",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     150,
+     69,
+     44,
+     16
+    ],
+    [
+     "Terms",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     208,
+     69,
+     38,
+     16
+    ],
+    [
+     "C major",
+     14.5,
+     "21.025px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-ctxchip-key",
+     77,
+     18,
+     53,
+     18
+    ],
+    [
+     "92",
+     14.5,
+     "21.025px",
+     "650",
+     "\"UDF Accidentals\", \"Interval Figures\"",
+     "rgb(28, 26, 24)",
+     "iv-pulsechip-bpm",
+     189,
+     18,
+     18,
+     18
+    ],
+    [
+     "Practice",
+     17,
+     "24.65px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     59,
+     189,
+     68,
+     20
+    ],
+    [
+     "Major to minor · 10 min",
+     14.5,
+     "21.025px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     152,
+     189,
+     148,
+     18
+    ],
+    [
+     "Compare sounds",
+     20,
+     "20px",
+     "580",
+     "Newsreader, Georgia",
+     "rgb(28, 26, 24)",
+     "",
+     78,
+     249,
+     133,
+     20
+    ],
+    [
+     "Major and minor",
+     13,
+     "15.6px",
+     "500",
+     "\"Instrument Sans\", system-ui",
+     "rgb(28, 26, 24)",
+     "",
+     78,
+     271,
+     99,
+     16
+    ],
+    [
+     "All",
+     14,
+     "20.3px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(233, 233, 233)",
+     "iv-lx-chip",
+     32,
+     336,
+     18,
+     18
+    ],
+    [
+     "Theory",
+     14,
+     "20.3px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-lx-chip",
+     90,
+     336,
+     47,
+     18
+    ],
+    [
+     "17",
+     12,
+     "17.4px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     143,
+     337,
+     11,
+     15
+    ],
+    [
+     "Fretboard",
+     14,
+     "20.3px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-lx-chip",
+     195,
+     336,
+     65,
+     18
+    ],
+    [
+     "10",
+     12,
+     "17.4px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     267,
+     337,
+     13,
+     15
+    ],
+    [
+     "Theory",
+     20,
+     "23px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     28,
+     430,
+     67,
+     24
+    ],
+    [
+     "Intervals, scales, keys, rhythm and notation",
+     12.5,
+     "17.25px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-s3-tile-d",
+     28,
+     459,
+     123,
+     15
+    ],
+    [
+     "17 pages",
+     12,
+     "17.4px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "iv-s3-tile-f",
+     28,
+     521,
+     47,
+     15
+    ],
+    [
+     "Fretboard",
+     20,
+     "23px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     201,
+     430,
+     93,
+     24
+    ],
+    [
+     "Where the notes live on the neck, and why sh",
+     12.5,
+     "17.25px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-s3-tile-d",
+     201,
+     459,
+     118,
+     15
+    ],
+    [
+     "10 pages",
+     12,
+     "17.4px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "iv-s3-tile-f",
+     201,
+     521,
+     49,
+     15
+    ]
+   ]
+  },
+  "fm": {
+   "route": "#/library/chords/Fm",
+   "viewport": [
+    360,
+    640
+   ],
+   "pageWidth": 360,
+   "targets": [
+    [
+     "nav-fretboard",
+     4,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-library",
+     74,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-stand",
+     145,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-practice",
+     215,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-jam",
+     286,
+     583,
+     70,
+     50
+    ],
+    [
+     "lib-tab:reference",
+     12,
+     52,
+     72,
+     44
+    ],
+    [
+     "lib-tab:lessons",
+     88,
+     52,
+     52,
+     44
+    ],
+    [
+     "lib-tab:chords",
+     144,
+     52,
+     55,
+     44
+    ],
+    [
+     "lib-tab:terms",
+     203,
+     52,
+     48,
+     44
+    ],
+    [
+     "ctx-chip",
+     57,
+     10,
+     101,
+     36
+    ],
+    [
+     "pulse-chip",
+     161,
+     10,
+     53,
+     36
+    ],
+    [
+     "tuner",
+     216,
+     6,
+     44,
+     44
+    ],
+    [
+     "find",
+     260,
+     6,
+     44,
+     44
+    ],
+    [
+     "settings",
+     304,
+     6,
+     44,
+     44
+    ],
+    [
+     "ch-back",
+     14,
+     109,
+     130,
+     44
+    ],
+    [
+     "ch-hear",
+     14,
+     248,
+     96,
+     44
+    ],
+    [
+     "ch-fam-full",
+     14,
+     302,
+     148,
+     44
+    ],
+    [
+     "ch-fam-triad",
+     170,
+     302,
+     89,
+     44
+    ],
+    [
+     "Hear Fm · E shape, first position · strings 1 3 3 1 1 1. Root on strings 6, 4, 1. string 6, finger 1. string 5, finger 3. string 4, finger 4. string 3, finger 1. string 2, finger 1. string 1, finger 1",
+     14,
+     354,
+     148,
+     204
+    ],
+    [
+     "Hear Fm · D shape, fret 3 · strings x x 3 5 6 4. Root on strings 4, 2. string 4, finger 1. string 3, finger 3. string 2, finger 4. string 1, finger 2",
+     174,
+     354,
+     148,
+     204
+    ]
+   ],
+   "text": [
+    [
+     "Fretboard",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     13,
+     613,
+     53,
+     15
+    ],
+    [
+     "Library",
+     12,
+     "13.92px",
+     "660",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-navitem-t",
+     91,
+     613,
+     38,
+     15
+    ],
+    [
+     "Home",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     164,
+     613,
+     33,
+     15
+    ],
+    [
+     "Tools",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     236,
+     613,
+     28,
+     15
+    ],
+    [
+     "Jam",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     310,
+     613,
+     22,
+     15
+    ],
+    [
+     "Reference",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     17,
+     69,
+     62,
+     16
+    ],
+    [
+     "Guides",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     93,
+     69,
+     42,
+     16
+    ],
+    [
+     "Chords",
+     13,
+     "18.85px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "is-on",
+     149,
+     69,
+     45,
+     16
+    ],
+    [
+     "Terms",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     208,
+     69,
+     38,
+     16
+    ],
+    [
+     "C major",
+     14.5,
+     "21.025px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-ctxchip-key",
+     77,
+     18,
+     53,
+     18
+    ],
+    [
+     "92",
+     14.5,
+     "21.025px",
+     "650",
+     "\"UDF Accidentals\", \"Interval Figures\"",
+     "rgb(28, 26, 24)",
+     "iv-pulsechip-bpm",
+     189,
+     18,
+     18,
+     18
+    ],
+    [
+     "Chord book",
+     14.5,
+     "21.025px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-btn-t",
+     53,
+     121,
+     79,
+     18
+    ],
+    [
+     "Fm",
+     30,
+     "33.6px",
+     "560",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "iv-h ivc-h1",
+     14,
+     160,
+     41,
+     30
+    ],
+    [
+     "F minor · also written Fmin, Fmi, F-",
+     15,
+     "21.75px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "ivc-sub",
+     14,
+     198,
+     141,
+     19
+    ],
+    [
+     "F",
+     20,
+     "24px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     209,
+     181,
+     12,
+     24
+    ],
+    [
+     "1",
+     12,
+     "14.4px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(157, 40, 23)",
+     "",
+     213,
+     204,
+     5,
+     15
+    ],
+    [
+     "A",
+     20,
+     "24px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     259,
+     181,
+     15,
+     24
+    ],
+    [
+     "♭",
+     16,
+     "19.2px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "fw-c-acc",
+     274,
+     179,
+     5,
+     20
+    ],
+    [
+     "♭3",
+     12,
+     "14.4px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     264,
+     204,
+     10,
+     15
+    ],
+    [
+     "C",
+     20,
+     "24px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     316,
+     181,
+     15,
+     24
+    ],
+    [
+     "5",
+     12,
+     "14.4px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     320,
+     204,
+     7,
+     15
+    ],
+    [
+     "Hear it",
+     14.5,
+     "21.025px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(233, 233, 233)",
+     "iv-btn-t",
+     53,
+     261,
+     45,
+     18
+    ],
+    [
+     "16 grips on Guitar · standard tuning",
+     13,
+     "18.85px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "ivc-count",
+     122,
+     262,
+     205,
+     16
+    ],
+    [
+     "Barre & CAGED",
+     14,
+     "20.3px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(233, 233, 233)",
+     "iv-lx-chip ivc-tab",
+     30,
+     315,
+     101,
+     18
+    ],
+    [
+     "4",
+     12,
+     "17.4px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(233, 233, 233)",
+     "",
+     138,
+     316,
+     7,
+     15
+    ],
+    [
+     "Triads",
+     14,
+     "20.3px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-lx-chip ivc-tab",
+     186,
+     315,
+     39,
+     18
+    ],
+    [
+     "12",
+     12,
+     "17.4px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "",
+     232,
+     316,
+     11,
+     15
+    ],
+    [
+     "E shape",
+     16,
+     "20px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     26,
+     365,
+     58,
+     20
+    ],
+    [
+     "first position",
+     13,
+     "16.25px",
+     "450",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(102, 96, 85)",
+     "",
+     26,
+     386,
+     75,
+     16
+    ],
+    [
+     "D shape",
+     16,
+     "20px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     186,
+     365,
+     60,
+     20
+    ],
+    [
+     "fret 3",
+     13,
+     "16.25px",
+     "450",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(102, 96, 85)",
+     "",
+     186,
+     386,
+     32,
+     16
+    ]
+   ]
+  },
+  "article": {
+   "route": "#/library/B03",
+   "viewport": [
+    360,
+    640
+   ],
+   "pageWidth": 360,
+   "targets": [
+    [
+     "nav-fretboard",
+     4,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-library",
+     74,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-stand",
+     145,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-practice",
+     215,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-jam",
+     286,
+     583,
+     70,
+     50
+    ],
+    [
+     "lib-tab:reference",
+     12,
+     52,
+     72,
+     44
+    ],
+    [
+     "lib-tab:lessons",
+     88,
+     52,
+     53,
+     44
+    ],
+    [
+     "lib-tab:chords",
+     145,
+     52,
+     54,
+     44
+    ],
+    [
+     "lib-tab:terms",
+     203,
+     52,
+     48,
+     44
+    ],
+    [
+     "lib-toc",
+     304,
+     52,
+     44,
+     44
+    ],
+    [
+     "ctx-chip",
+     57,
+     10,
+     101,
+     36
+    ],
+    [
+     "pulse-chip",
+     161,
+     10,
+     53,
+     36
+    ],
+    [
+     "tuner",
+     216,
+     6,
+     44,
+     44
+    ],
+    [
+     "find",
+     260,
+     6,
+     44,
+     44
+    ],
+    [
+     "settings",
+     304,
+     6,
+     44,
+     44
+    ],
+    [
+     "lib-back",
+     14,
+     109,
+     98,
+     44
+    ],
+    [
+     "stand-pin-here",
+     237,
+     177,
+     66,
+     36
+    ],
+    [
+     "fret",
+     259,
+     409,
+     29,
+     20
+    ]
+   ],
+   "text": [
+    [
+     "Fretboard",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     13,
+     613,
+     53,
+     15
+    ],
+    [
+     "Library",
+     12,
+     "13.92px",
+     "660",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-navitem-t",
+     91,
+     613,
+     38,
+     15
+    ],
+    [
+     "Home",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     164,
+     613,
+     33,
+     15
+    ],
+    [
+     "Tools",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     236,
+     613,
+     28,
+     15
+    ],
+    [
+     "Jam",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     310,
+     613,
+     22,
+     15
+    ],
+    [
+     "Reference",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     17,
+     69,
+     62,
+     16
+    ],
+    [
+     "Guides",
+     13,
+     "18.85px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "is-on",
+     93,
+     69,
+     43,
+     16
+    ],
+    [
+     "Chords",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     150,
+     69,
+     44,
+     16
+    ],
+    [
+     "Terms",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     208,
+     69,
+     38,
+     16
+    ],
+    [
+     "C major",
+     14.5,
+     "21.025px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-ctxchip-key",
+     77,
+     18,
+     53,
+     18
+    ],
+    [
+     "92",
+     14.5,
+     "21.025px",
+     "650",
+     "\"UDF Accidentals\", \"Interval Figures\"",
+     "rgb(28, 26, 24)",
+     "iv-pulsechip-bpm",
+     189,
+     18,
+     18,
+     18
+    ],
+    [
+     "Library",
+     14.5,
+     "21.025px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-btn-t",
+     53,
+     121,
+     47,
+     18
+    ],
+    [
+     "Chords & Harmony",
+     12,
+     "15.6px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "iv-kicker",
+     31,
+     187,
+     142,
+     15
+    ],
+    [
+     "4 min",
+     12,
+     "15.6px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "iv-kicker",
+     187,
+     187,
+     36,
+     15
+    ],
+    [
+     "Pin",
+     14.5,
+     "14.5px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     269,
+     186,
+     22,
+     18
+    ],
+    [
+     "Play your first two chords",
+     28,
+     "30.24px",
+     "560",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "iv-h iv-article-title",
+     31,
+     228,
+     300,
+     28
+    ],
+    [
+     "Strum E minor and A minor. One finger can st",
+     18.02,
+     "27.931px",
+     "400",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(78, 74, 67)",
+     "iv-article-lede",
+     31,
+     275,
+     289,
+     18
+    ],
+    [
+     "Put two fingers on the second",
+     20.14,
+     "31.217px",
+     "400",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "",
+     14,
+     409,
+     245,
+     20
+    ],
+    [
+     "fret",
+     20.14,
+     "31.217px",
+     "400",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "iv-term",
+     259,
+     409,
+     29,
+     20
+    ],
+    [
+     ". Your index goes on string 5, the second th",
+     20.14,
+     "31.217px",
+     "400",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "",
+     289,
+     409,
+     47,
+     20
+    ],
+    [
+     "Strum all six strings.",
+     20.14,
+     "31.217px",
+     "650",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "",
+     85,
+     503,
+     177,
+     20
+    ],
+    [
+     "That’s E minor, written",
+     20.14,
+     "31.217px",
+     "400",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "",
+     263,
+     503,
+     71,
+     20
+    ],
+    [
+     "Em",
+     20.14,
+     "31.217px",
+     "650",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "",
+     136,
+     534,
+     30,
+     20
+    ],
+    [
+     ".",
+     20.14,
+     "31.217px",
+     "400",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "",
+     166,
+     534,
+     4,
+     20
+    ]
+   ]
+  },
+  "study": {
+   "route": "#/library/practice",
+   "viewport": [
+    360,
+    640
+   ],
+   "pageWidth": 360,
+   "targets": [
+    [
+     "nav-fretboard",
+     4,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-library",
+     74,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-stand",
+     145,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-practice",
+     215,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-jam",
+     286,
+     583,
+     70,
+     50
+    ],
+    [
+     "tuner",
+     216,
+     7,
+     44,
+     44
+    ],
+    [
+     "find",
+     260,
+     7,
+     44,
+     44
+    ],
+    [
+     "settings",
+     304,
+     7,
+     44,
+     44
+    ],
+    [
+     "lib-back",
+     3,
+     56,
+     98,
+     44
+    ],
+    [
+     "stand-pin-here",
+     281,
+     60,
+     66,
+     36
+    ],
+    [
+     "study-compare",
+     13,
+     171,
+     82,
+     52
+    ],
+    [
+     "study-repeat",
+     95,
+     171,
+     76,
+     52
+    ],
+    [
+     "study-improvise",
+     171,
+     171,
+     94,
+     52
+    ],
+    [
+     "study-transfer",
+     265,
+     171,
+     82,
+     52
+    ],
+    [
+     "Hear F major. Strings muted, muted, 3, 2, 1, 1",
+     21,
+     247,
+     159,
+     140
+    ],
+    [
+     "Hear F minor. Strings muted, muted, 3, 1, 1, 1",
+     180,
+     247,
+     159,
+     140
+    ],
+    [
+     "note-0",
+     112,
+     402,
+     76,
+     52
+    ],
+    [
+     "note-1",
+     188,
+     402,
+     76,
+     52
+    ],
+    [
+     "note-2",
+     263,
+     402,
+     76,
+     52
+    ],
+    [
+     "study-hear",
+     64,
+     469,
+     125,
+     44
+    ],
+    [
+     "study-line",
+     201,
+     469,
+     95,
+     44
+    ]
+   ],
+   "text": [
+    [
+     "Fretboard",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     13,
+     613,
+     53,
+     15
+    ],
+    [
+     "Library",
+     12,
+     "13.92px",
+     "660",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-navitem-t",
+     91,
+     613,
+     38,
+     15
+    ],
+    [
+     "Home",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     164,
+     613,
+     33,
+     15
+    ],
+    [
+     "Tools",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     236,
+     613,
+     28,
+     15
+    ],
+    [
+     "Jam",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     310,
+     613,
+     22,
+     15
+    ],
+    [
+     "Library",
+     14.5,
+     "20.3px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-btn-t",
+     42,
+     69,
+     47,
+     18
+    ],
+    [
+     "Practice · 10 min",
+     12,
+     "15.6px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "iv-kicker",
+     131,
+     70,
+     120,
+     15
+    ],
+    [
+     "Pin",
+     14.5,
+     "14.5px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     313,
+     69,
+     22,
+     18
+    ],
+    [
+     "Major to minor",
+     28,
+     "28.56px",
+     "560",
+     "Newsreader, Georgia",
+     "rgb(28, 26, 24)",
+     "iv-h",
+     13,
+     106,
+     171,
+     28
+    ],
+    [
+     "C major · 76 bpm · 4/4",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     13,
+     143,
+     126,
+     16
+    ],
+    [
+     "Compare",
+     13,
+     "18.2px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     25,
+     180,
+     58,
+     16
+    ],
+    [
+     "2 min",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     38,
+     198,
+     33,
+     16
+    ],
+    [
+     "Repeat",
+     13,
+     "18.2px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     111,
+     180,
+     44,
+     16
+    ],
+    [
+     "3 min",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     116,
+     198,
+     33,
+     16
+    ],
+    [
+     "Improvise",
+     13,
+     "18.2px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     187,
+     180,
+     61,
+     16
+    ],
+    [
+     "3 min",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     201,
+     198,
+     33,
+     16
+    ],
+    [
+     "Transfer",
+     13,
+     "18.2px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     280,
+     180,
+     52,
+     16
+    ],
+    [
+     "2 min",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     289,
+     198,
+     33,
+     16
+    ],
+    [
+     "From",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     33,
+     257,
+     33,
+     16
+    ],
+    [
+     "F",
+     26,
+     "36.4px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     154,
+     249,
+     14,
+     32
+    ],
+    [
+     "To",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     193,
+     257,
+     15,
+     16
+    ],
+    [
+     "Fm",
+     26,
+     "36.4px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     289,
+     249,
+     38,
+     32
+    ],
+    [
+     "String 3",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     21,
+     420,
+     47,
+     16
+    ],
+    [
+     "A",
+     16,
+     "16px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(253, 251, 246)",
+     "",
+     144,
+     408,
+     12,
+     20
+    ],
+    [
+     "Fret 2",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     132,
+     436,
+     35,
+     16
+    ],
+    [
+     "A♭",
+     16,
+     "16px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(253, 251, 246)",
+     "",
+     217,
+     408,
+     16,
+     20
+    ],
+    [
+     "Fret 1",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     209,
+     436,
+     33,
+     16
+    ],
+    [
+     "G",
+     16,
+     "16px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(253, 251, 246)",
+     "",
+     295,
+     408,
+     12,
+     20
+    ],
+    [
+     "Open",
+     13,
+     "18.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     284,
+     436,
+     34,
+     16
+    ],
+    [
+     "Hear change",
+     16,
+     "22.4px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-btn-t",
+     79,
+     481,
+     95,
+     20
+    ],
+    [
+     "Hear line",
+     16,
+     "22.4px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-btn-t",
+     216,
+     481,
+     65,
+     20
+    ],
+    [
+     "Play F, then Fm. Keep F and C ringing as A f",
+     19,
+     "24.7px",
+     "500",
+     "Newsreader, Georgia",
+     "rgb(28, 26, 24)",
+     "is-tip",
+     13,
+     539,
+     326,
+     19
+    ]
+   ]
+  },
+  "tools": {
+   "route": "#/practice",
+   "viewport": [
+    360,
+    640
+   ],
+   "pageWidth": 360,
+   "targets": [
+    [
+     "nav-fretboard",
+     4,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-library",
+     74,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-stand",
+     145,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-practice",
+     215,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-jam",
+     286,
+     583,
+     70,
+     50
+    ],
+    [
+     "ctx-chip",
+     57,
+     11,
+     101,
+     36
+    ],
+    [
+     "pulse-chip",
+     161,
+     11,
+     53,
+     36
+    ],
+    [
+     "tuner",
+     216,
+     7,
+     44,
+     44
+    ],
+    [
+     "find",
+     260,
+     7,
+     44,
+     44
+    ],
+    [
+     "settings",
+     304,
+     7,
+     44,
+     44
+    ],
+    [
+     "stand-pin-here",
+     280,
+     82,
+     66,
+     36
+    ],
+    [
+     "cmp-root",
+     14,
+     146,
+     79,
+     45
+    ],
+    [
+     "cmp-from",
+     97,
+     146,
+     99,
+     45
+    ],
+    [
+     "cmp-swap",
+     199,
+     145,
+     44,
+     44
+    ],
+    [
+     "cmp-to",
+     247,
+     146,
+     99,
+     45
+    ],
+    [
+     "cmp-a",
+     39,
+     203,
+     50,
+     44
+    ],
+    [
+     "Hear F major. Strings muted, muted, 3, 2, 1, 1",
+     14,
+     247,
+     100,
+     113
+    ],
+    [
+     "cmp-both",
+     118,
+     273,
+     124,
+     44
+    ],
+    [
+     "cmp-b",
+     264,
+     203,
+     65,
+     44
+    ],
+    [
+     "Hear F minor. Strings muted, muted, 3, 1, 1, 1",
+     246,
+     247,
+     100,
+     113
+    ],
+    [
+     "cmp-voice-2",
+     14,
+     404,
+     332,
+     62
+    ],
+    [
+     "cmp-voice-1",
+     14,
+     466,
+     332,
+     62
+    ],
+    [
+     "cmp-voice-0",
+     14,
+     528,
+     332,
+     62
+    ]
+   ],
+   "text": [
+    [
+     "Fretboard",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     13,
+     613,
+     53,
+     15
+    ],
+    [
+     "Library",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     91,
+     613,
+     37,
+     15
+    ],
+    [
+     "Home",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     164,
+     613,
+     33,
+     15
+    ],
+    [
+     "Tools",
+     12,
+     "13.92px",
+     "660",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-navitem-t",
+     236,
+     613,
+     29,
+     15
+    ],
+    [
+     "Jam",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     310,
+     613,
+     22,
+     15
+    ],
+    [
+     "C major",
+     14.5,
+     "21.025px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-ctxchip-key",
+     77,
+     19,
+     53,
+     18
+    ],
+    [
+     "92",
+     14.5,
+     "21.025px",
+     "650",
+     "\"UDF Accidentals\", \"Interval Figures\"",
+     "rgb(28, 26, 24)",
+     "iv-pulsechip-bpm",
+     189,
+     19,
+     18,
+     18
+    ],
+    [
+     "Compare chords",
+     22,
+     "24.64px",
+     "550",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(28, 26, 24)",
+     "iv-h",
+     14,
+     88,
+     149,
+     22
+    ],
+    [
+     "Pin",
+     14.5,
+     "14.5px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     312,
+     90,
+     22,
+     18
+    ],
+    [
+     "Root",
+     12,
+     "13.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "iv-mbtn-l",
+     32,
+     150,
+     26,
+     15
+    ],
+    [
+     "F",
+     15.5,
+     "18.6px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-mbtn-v",
+     32,
+     166,
+     9,
+     19
+    ],
+    [
+     "From",
+     12,
+     "13.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "iv-mbtn-l",
+     123,
+     150,
+     30,
+     15
+    ],
+    [
+     "Major",
+     15.5,
+     "18.6px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-mbtn-v",
+     117,
+     166,
+     42,
+     19
+    ],
+    [
+     "⇄",
+     23,
+     "33.35px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     212,
+     153,
+     19,
+     28
+    ],
+    [
+     "To",
+     12,
+     "13.2px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(104, 99, 90)",
+     "iv-mbtn-l",
+     281,
+     150,
+     14,
+     15
+    ],
+    [
+     "Minor",
+     15.5,
+     "18.6px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-mbtn-v",
+     267,
+     166,
+     43,
+     19
+    ],
+    [
+     "F",
+     20,
+     "22px",
+     "500",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(78, 74, 67)",
+     "iv-btn-t",
+     70,
+     215,
+     12,
+     20
+    ],
+    [
+     "1 · 3 · 5",
+     14.5,
+     "21.75px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     45,
+     367,
+     37,
+     18
+    ],
+    [
+     "Hear change",
+     14.5,
+     "21.025px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(233, 233, 233)",
+     "iv-btn-t",
+     149,
+     286,
+     86,
+     18
+    ],
+    [
+     "Fm",
+     20,
+     "22px",
+     "500",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(78, 74, 67)",
+     "iv-btn-t",
+     295,
+     215,
+     27,
+     20
+    ],
+    [
+     "1 · ♭3 · 5",
+     14.5,
+     "21.75px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     275,
+     367,
+     42,
+     18
+    ],
+    [
+     "Same fifth",
+     13,
+     "14.95px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     159,
+     426,
+     63,
+     16
+    ],
+    [
+     "Down 1 semitone",
+     13,
+     "14.95px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(196, 59, 33)",
+     "is-move",
+     138,
+     488,
+     104,
+     16
+    ],
+    [
+     "Same root",
+     13,
+     "14.95px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     159,
+     550,
+     63,
+     16
+    ]
+   ]
+  },
+  "neck": {
+   "route": "#/fretboard",
+   "viewport": [
+    360,
+    640
+   ],
+   "pageWidth": 360,
+   "targets": [
+    [
+     "nav-fretboard",
+     4,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-library",
+     74,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-stand",
+     145,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-practice",
+     215,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-jam",
+     286,
+     583,
+     70,
+     50
+    ],
+    [
+     "fb-lens:shapes",
+     12,
+     52,
+     42,
+     44
+    ],
+    [
+     "fb-lens:boxes",
+     58,
+     52,
+     46,
+     44
+    ],
+    [
+     "fb-lens:chords",
+     108,
+     52,
+     54,
+     44
+    ],
+    [
+     "fb-lens:intervals",
+     166,
+     52,
+     62,
+     44
+    ],
+    [
+     "fb-lens:keys",
+     231,
+     52,
+     66,
+     44
+    ],
+    [
+     "ctx-chip",
+     57,
+     10,
+     101,
+     36
+    ],
+    [
+     "pulse-chip",
+     161,
+     10,
+     53,
+     36
+    ],
+    [
+     "tuner",
+     216,
+     6,
+     44,
+     44
+    ],
+    [
+     "find",
+     260,
+     6,
+     44,
+     44
+    ],
+    [
+     "settings",
+     304,
+     6,
+     44,
+     44
+    ],
+    [
+     "at-box-all",
+     14,
+     158,
+     40,
+     44
+    ],
+    [
+     "at-tab-0",
+     56,
+     158,
+     49,
+     44
+    ],
+    [
+     "at-tab-1",
+     107,
+     158,
+     49,
+     44
+    ],
+    [
+     "at-tab-2",
+     158,
+     158,
+     49,
+     44
+    ],
+    [
+     "at-tab-3",
+     208,
+     158,
+     49,
+     44
+    ],
+    [
+     "at-tab-4",
+     259,
+     158,
+     49,
+     44
+    ],
+    [
+     "at-box-nearest",
+     310,
+     158,
+     36,
+     44
+    ],
+    [
+     "at-hear",
+     15,
+     519,
+     44,
+     44
+    ],
+    [
+     "at-positions",
+     14,
+     103,
+     332,
+     49
+    ]
+   ],
+   "text": [
+    [
+     "Fretboard",
+     12,
+     "13.92px",
+     "660",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-navitem-t",
+     12,
+     613,
+     54,
+     15
+    ],
+    [
+     "Library",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     91,
+     613,
+     37,
+     15
+    ],
+    [
+     "Home",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     164,
+     613,
+     33,
+     15
+    ],
+    [
+     "Tools",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     236,
+     613,
+     28,
+     15
+    ],
+    [
+     "Jam",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     310,
+     613,
+     22,
+     15
+    ],
+    [
+     "Neck",
+     13,
+     "18.85px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "is-on",
+     17,
+     69,
+     32,
+     16
+    ],
+    [
+     "Boxes",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     63,
+     69,
+     36,
+     16
+    ],
+    [
+     "Chords",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     113,
+     69,
+     44,
+     16
+    ],
+    [
+     "Intervals",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     171,
+     69,
+     52,
+     16
+    ],
+    [
+     "Harmony",
+     13,
+     "18.85px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     236,
+     69,
+     56,
+     16
+    ],
+    [
+     "C major",
+     14.5,
+     "21.025px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-ctxchip-key",
+     77,
+     18,
+     53,
+     18
+    ],
+    [
+     "92",
+     14.5,
+     "21.025px",
+     "650",
+     "\"UDF Accidentals\", \"Interval Figures\"",
+     "rgb(28, 26, 24)",
+     "iv-pulsechip-bpm",
+     189,
+     18,
+     18,
+     18
+    ],
+    [
+     "All",
+     14.5,
+     "21.025px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(255, 255, 255)",
+     "iv-at-tab is-all is-on",
+     25,
+     170,
+     19,
+     18
+    ],
+    [
+     "C",
+     15.5,
+     "17.05px",
+     "800",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     75,
+     163,
+     12,
+     19
+    ],
+    [
+     "open",
+     11,
+     "12.87px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     67,
+     181,
+     26,
+     14
+    ],
+    [
+     "A",
+     15.5,
+     "17.05px",
+     "800",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     125,
+     163,
+     11,
+     19
+    ],
+    [
+     "fr 2",
+     11,
+     "12.87px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     123,
+     181,
+     16,
+     14
+    ],
+    [
+     "G",
+     15.5,
+     "17.05px",
+     "800",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     176,
+     163,
+     12,
+     19
+    ],
+    [
+     "fr 5",
+     11,
+     "12.87px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     174,
+     181,
+     17,
+     14
+    ],
+    [
+     "E",
+     15.5,
+     "17.05px",
+     "800",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     228,
+     163,
+     10,
+     19
+    ],
+    [
+     "fr 7",
+     11,
+     "12.87px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     225,
+     181,
+     16,
+     14
+    ],
+    [
+     "D",
+     15.5,
+     "17.05px",
+     "800",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     278,
+     163,
+     12,
+     19
+    ],
+    [
+     "fr 10",
+     11,
+     "12.87px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     273,
+     181,
+     22,
+     14
+    ],
+    [
+     "Notes by string and fret",
+     17,
+     "24.65px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     32,
+     117,
+     182,
+     20
+    ]
+   ]
+  },
+  "jam": {
+   "route": "#/jam",
+   "viewport": [
+    360,
+    640
+   ],
+   "pageWidth": 360,
+   "targets": [
+    [
+     "nav-fretboard",
+     4,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-library",
+     74,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-stand",
+     145,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-practice",
+     215,
+     583,
+     70,
+     50
+    ],
+    [
+     "nav-jam",
+     286,
+     583,
+     70,
+     50
+    ],
+    [
+     "ctx-chip",
+     57,
+     11,
+     101,
+     36
+    ],
+    [
+     "pulse-chip",
+     161,
+     11,
+     53,
+     36
+    ],
+    [
+     "tuner",
+     216,
+     7,
+     44,
+     44
+    ],
+    [
+     "find",
+     260,
+     7,
+     44,
+     44
+    ],
+    [
+     "settings",
+     304,
+     7,
+     44,
+     44
+    ],
+    [
+     "ivs-song",
+     14,
+     62,
+     127,
+     50
+    ],
+    [
+     "jam-mode:play",
+     150,
+     65,
+     54,
+     44
+    ],
+    [
+     "jam-mode:write",
+     207,
+     65,
+     63,
+     44
+    ],
+    [
+     "jam-mode:studio",
+     273,
+     65,
+     70,
+     44
+    ],
+    [
+     "jam-bar-0",
+     14,
+     118,
+     83,
+     53
+    ],
+    [
+     "jam-bar-1",
+     97,
+     118,
+     83,
+     53
+    ],
+    [
+     "jam-bar-2",
+     180,
+     118,
+     83,
+     53
+    ],
+    [
+     "jam-bar-3",
+     263,
+     118,
+     83,
+     53
+    ],
+    [
+     "Now\nC\n3\n2\n1\nR\n3\n5\nR\n3",
+     14,
+     172,
+     166,
+     92
+    ],
+    [
+     "Next\nG\n2\n1\n3\nR\n3\n5\nR\n3\nR",
+     180,
+     172,
+     166,
+     92
+    ],
+    [
+     "jam-play",
+     4,
+     468,
+     52,
+     52
+    ],
+    [
+     "jam-tempo-top-prev",
+     67,
+     472,
+     44,
+     44
+    ],
+    [
+     "jam-tempo-top-next",
+     147,
+     472,
+     44,
+     44
+    ],
+    [
+     "jam-meter-pill",
+     202,
+     472,
+     44,
+     44
+    ],
+    [
+     "jam-repeat",
+     257,
+     472,
+     44,
+     44
+    ],
+    [
+     "dock-listen",
+     312,
+     472,
+     44,
+     44
+    ],
+    [
+     "jam-response",
+     232,
+     526,
+     124,
+     44
+    ]
+   ],
+   "text": [
+    [
+     "Fretboard",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     13,
+     613,
+     53,
+     15
+    ],
+    [
+     "Library",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     91,
+     613,
+     37,
+     15
+    ],
+    [
+     "Home",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     164,
+     613,
+     33,
+     15
+    ],
+    [
+     "Tools",
+     12,
+     "13.92px",
+     "525",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-navitem-t",
+     236,
+     613,
+     28,
+     15
+    ],
+    [
+     "Jam",
+     12,
+     "13.92px",
+     "660",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-navitem-t",
+     310,
+     613,
+     22,
+     15
+    ],
+    [
+     "C major",
+     14.5,
+     "21.025px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "iv-ctxchip-key",
+     77,
+     19,
+     53,
+     18
+    ],
+    [
+     "92",
+     14.5,
+     "21.025px",
+     "650",
+     "\"UDF Accidentals\", \"Interval Figures\"",
+     "rgb(28, 26, 24)",
+     "iv-pulsechip-bpm",
+     189,
+     19,
+     18,
+     18
+    ],
+    [
+     "Four-chord loop",
+     14.4,
+     "16.992px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "ivj-trackbar-n",
+     23,
+     69,
+     36,
+     18
+    ],
+    [
+     "Play",
+     15.5,
+     "22.475px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "is-on",
+     161,
+     77,
+     31,
+     19
+    ],
+    [
+     "Write",
+     15.5,
+     "22.475px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     218,
+     77,
+     41,
+     19
+    ],
+    [
+     "Studio",
+     15.5,
+     "22.475px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "",
+     284,
+     77,
+     48,
+     19
+    ],
+    [
+     "C",
+     20,
+     "22px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-jam-sym",
+     48,
+     120,
+     15,
+     24
+    ],
+    [
+     "I",
+     17,
+     "20.4px",
+     "500",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(78, 74, 67)",
+     "iv-jam-num",
+     52,
+     147,
+     6,
+     17
+    ],
+    [
+     "G",
+     20,
+     "22px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-jam-sym",
+     131,
+     120,
+     15,
+     24
+    ],
+    [
+     "V",
+     17,
+     "20.4px",
+     "500",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(78, 74, 67)",
+     "iv-jam-num",
+     133,
+     147,
+     12,
+     17
+    ],
+    [
+     "Am",
+     20,
+     "22px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-jam-sym",
+     205,
+     120,
+     33,
+     24
+    ],
+    [
+     "vi",
+     17,
+     "20.4px",
+     "500",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(78, 74, 67)",
+     "iv-jam-num",
+     215,
+     147,
+     14,
+     17
+    ],
+    [
+     "F",
+     20,
+     "22px",
+     "600",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "iv-jam-sym",
+     299,
+     120,
+     12,
+     24
+    ],
+    [
+     "IV",
+     17,
+     "20.4px",
+     "500",
+     "\"Folio Accidentals\", Newsreader",
+     "rgb(78, 74, 67)",
+     "iv-jam-num",
+     296,
+     147,
+     18,
+     17
+    ],
+    [
+     "Now",
+     13,
+     "18.85px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     28,
+     200,
+     27,
+     16
+    ],
+    [
+     "C",
+     17,
+     "20.4px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     36,
+     218,
+     12,
+     20
+    ],
+    [
+     "Next",
+     13,
+     "18.85px",
+     "550",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     194,
+     200,
+     29,
+     16
+    ],
+    [
+     "G",
+     17,
+     "20.4px",
+     "700",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(37, 34, 31)",
+     "",
+     202,
+     218,
+     13,
+     20
+    ],
+    [
+     "92",
+     17,
+     "24.65px",
+     "600",
+     "\"UDF Accidentals\", \"Interval Figures\"",
+     "rgb(28, 26, 24)",
+     "",
+     119,
+     484,
+     21,
+     20
+    ],
+    [
+     "4/4",
+     12,
+     "17.4px",
+     "600",
+     "\"UDF Accidentals\", \"Interval Figures\"",
+     "rgb(78, 74, 67)",
+     "ivj-meter-pill",
+     213,
+     486,
+     20,
+     15
+    ],
+    [
+     "Next G:",
+     14.5,
+     "18.85px",
+     "650",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(28, 26, 24)",
+     "",
+     8,
+     529,
+     50,
+     18
+    ],
+    [
+     "G stays put. C and E sink to B and D.",
+     14.5,
+     "18.85px",
+     "400",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "ivj-cue",
+     58,
+     529,
+     134,
+     18
+    ],
+    [
+     "Band response",
+     14.5,
+     "21.025px",
+     "500",
+     "\"Folio Accidentals\", \"UDF Accidentals\"",
+     "rgb(78, 74, 67)",
+     "iv-btn-t",
+     244,
+     538,
+     100,
+     18
+    ]
+   ]
+  }
+ }
+}

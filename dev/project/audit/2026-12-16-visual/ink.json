@@ -1,0 +1,360 @@
+{
+ "build": "a8e944f4db39cc1d",
+ "browser": "158.0.8127.109",
+ "samples": [
+  {
+   "night": false,
+   "label": "Open strings",
+   "x": 25,
+   "y": 83,
+   "w": 340,
+   "h": 20,
+   "font": "11px",
+   "ink": [
+    196,
+    59,
+    33
+   ],
+   "bg": [
+    255,
+    255,
+    255
+   ],
+   "contrast": 5.26,
+   "proposed": 8.81
+  },
+  {
+   "night": false,
+   "label": "Practice",
+   "x": 12,
+   "y": 289,
+   "w": 113,
+   "h": 13,
+   "font": "11px",
+   "ink": [
+    196,
+    59,
+    33
+   ],
+   "bg": [
+    230,
+    230,
+    230
+   ],
+   "contrast": 4.21,
+   "proposed": 7.06
+  },
+  {
+   "night": false,
+   "label": "Quick guide",
+   "x": 305,
+   "y": 349,
+   "w": 73,
+   "h": 44,
+   "font": "13px",
+   "ink": [
+    35,
+    80,
+    156
+   ],
+   "bg": [
+    225,
+    225,
+    225
+   ],
+   "contrast": 5.95,
+   "proposed": 6.73
+  },
+  {
+   "night": false,
+   "label": "Down 1 semitone",
+   "x": 14,
+   "y": 471,
+   "w": 362,
+   "h": 62,
+   "font": "13px",
+   "ink": [
+    196,
+    59,
+    33
+   ],
+   "bg": [
+    223,
+    220,
+    214
+   ],
+   "contrast": 3.84,
+   "proposed": 6.44
+  },
+  {
+   "night": true,
+   "label": "Open strings",
+   "x": 25,
+   "y": 83,
+   "w": 340,
+   "h": 20,
+   "font": "11px",
+   "ink": [
+    228,
+    94,
+    66
+   ],
+   "bg": [
+    33,
+    33,
+    31
+   ],
+   "contrast": 4.59,
+   "proposed": 13.43
+  },
+  {
+   "night": true,
+   "label": "Practice",
+   "x": 12,
+   "y": 289,
+   "w": 113,
+   "h": 13,
+   "font": "11px",
+   "ink": [
+    228,
+    94,
+    66
+   ],
+   "bg": [
+    26,
+    26,
+    26
+   ],
+   "contrast": 4.95,
+   "proposed": 14.5
+  },
+  {
+   "night": true,
+   "label": "Quick guide",
+   "x": 305,
+   "y": 349,
+   "w": 73,
+   "h": 44,
+   "font": "13px",
+   "ink": [
+    94,
+    142,
+    226
+   ],
+   "bg": [
+    17,
+    17,
+    17
+   ],
+   "contrast": 5.79,
+   "proposed": 15.73
+  },
+  {
+   "night": true,
+   "label": "Down 1 semitone",
+   "x": 14,
+   "y": 471,
+   "w": 362,
+   "h": 62,
+   "font": "13px",
+   "ink": [
+    228,
+    94,
+    66
+   ],
+   "bg": [
+    13,
+    13,
+    11
+   ],
+   "contrast": 5.54,
+   "proposed": 16.2
+  }
+ ],
+ "sizes": {
+  "normal": [
+   [
+    "1",
+    [
+     "Fretboard",
+     "12px"
+    ],
+    [
+     "Library",
+     "12px"
+    ],
+    [
+     "Home",
+     "12px"
+    ],
+    [
+     "Tools",
+     "12px"
+    ],
+    [
+     "Jam",
+     "12px"
+    ],
+    [
+     "Guitar · S",
+     "18px"
+    ]
+   ],
+   [
+    "1",
+    [
+     "Fretboard",
+     "12px"
+    ],
+    [
+     "Library",
+     "12px"
+    ],
+    [
+     "Home",
+     "12px"
+    ],
+    [
+     "Tools",
+     "12px"
+    ],
+    [
+     "Jam",
+     "12px"
+    ],
+    [
+     "All",
+     "14px"
+    ],
+    [
+     "Theory\n17",
+     "14px"
+    ],
+    [
+     "Fretboard\n",
+     "14px"
+    ],
+    [
+     "Chords & H",
+     "14px"
+    ],
+    [
+     "Technique\n",
+     "14px"
+    ],
+    [
+     "Improvisat",
+     "14px"
+    ],
+    [
+     "Songwritin",
+     "14px"
+    ],
+    [
+     "Intervals,",
+     "12.5px"
+    ],
+    [
+     "Where the ",
+     "12.5px"
+    ],
+    [
+     "What a cho",
+     "12.5px"
+    ]
+   ]
+  ],
+  "room": [
+   [
+    "1",
+    [
+     "Fretboard",
+     "12px"
+    ],
+    [
+     "Library",
+     "12px"
+    ],
+    [
+     "Home",
+     "12px"
+    ],
+    [
+     "Tools",
+     "12px"
+    ],
+    [
+     "Jam",
+     "12px"
+    ],
+    [
+     "Guitar · S",
+     "20px"
+    ]
+   ],
+   [
+    "1",
+    [
+     "Fretboard",
+     "12px"
+    ],
+    [
+     "Library",
+     "12px"
+    ],
+    [
+     "Home",
+     "12px"
+    ],
+    [
+     "Tools",
+     "12px"
+    ],
+    [
+     "Jam",
+     "12px"
+    ],
+    [
+     "All",
+     "14px"
+    ],
+    [
+     "Theory\n17",
+     "14px"
+    ],
+    [
+     "Fretboard\n",
+     "14px"
+    ],
+    [
+     "Chords & H",
+     "14px"
+    ],
+    [
+     "Technique\n",
+     "14px"
+    ],
+    [
+     "Improvisat",
+     "14px"
+    ],
+    [
+     "Songwritin",
+     "14px"
+    ],
+    [
+     "Intervals,",
+     "12.5px"
+    ],
+    [
+     "Where the ",
+     "12.5px"
+    ],
+    [
+     "What a cho",
+     "12.5px"
+    ]
+   ]
+  ]
+ }
+}

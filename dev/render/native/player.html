@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Strum the light</title>
+<style>
+:root{--bg:#141210;--fg:#e2dccf;--line:#4a443b}body.day{--bg:#d9d5cd;--fg:#26221d;--line:#a39c90}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:500 16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;box-sizing:border-box}
+canvas{width:min(100%,1200px,calc((100vh - 170px)*1.367));height:auto;border-radius:6px;cursor:pointer;touch-action:none;display:block}body.small canvas{width:410px}
+nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;padding:9px 18px;cursor:pointer}button[aria-pressed=true]{background:var(--fg);color:var(--bg)}button:focus-visible{outline:3px solid #d9962f;outline-offset:2px}p{margin:0;text-align:center}
+</style>
+<canvas id="c" width="1200" height="878" aria-label="Guitar neck, frets 3 to 7. Drag across the strings to strum."></canvas>
+<nav><button id="g" aria-pressed="true">G7</button><button id="m" aria-pressed="false">Gm7</button><button id="s">Strum</button><button id="r">Day</button><button id="z">Playing size</button></nav>
+<p id="t">Drag across the strings, or press Space to strum.</p>
+<script>
+const SETS=/*SETS*/null,W=1200,H=878,MM=[99.4,72.7],WY=[6.303,18.424,30.545,42.667,54.788,66.909],$=i=>document.getElementById(i),c=$('c'),gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});
+let chord='g',room='night';const lv=[0,0,0,0,0,0],t0=[-1,-1,-1,-1,-1,-1],hit=[0,0,0,0,0,0];
+const fs=`precision highp float;varying vec2 u;uniform sampler2D A,N0,N1,N2,N3,N4,N5;uniform vec2 P[6];uniform float L[6],T[6],top,ex;
+vec3 un(vec3 v,float s){return pow(v,vec3(2.6))*s;}
+vec3 note(sampler2D n,vec2 mm,int i){vec2 q=(mm-P[i]+15.)/30.;vec2 e=smoothstep(vec2(0.),vec2(.12),q)*smoothstep(vec2(0.),vec2(.12),1.-q);return e.x*e.y<=0.?vec3(0.):un(texture2D(n,q).rgb,T[i])*L[i]*e.x*e.y;}
+void main(){vec2 mm=u*vec2(99.4,72.7);vec3 h=un(texture2D(A,u).rgb,top);
+h+=note(N0,mm,0)+note(N1,mm,1)+note(N2,mm,2)+note(N3,mm,3)+note(N4,mm,4)+note(N5,mm,5);h*=ex;
+float y=dot(h,vec3(.2126,.7152,.0722));h=mix(h,vec3(y),.16*y*y/(3.4+y*y));vec3 k=4.5*h;h=h*(k+.16)/(h*(k+1.06)+.416);
+gl_FragColor=vec4(mix(1.055*pow(max(h,0.),vec3(1./2.4))-.055,12.92*h,vec3(lessThan(h,vec3(.0031308)))),1.);}`;
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n);['A','N0','N1','N2','N3','N4','N5'].forEach((n,i)=>gl.uniform1i(U(n),i));
+const tex=src=>new Promise(ok=>{const im=new Image;im.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);ok(t)};im.src=src});
+let raf=0;function draw(now){raf=0;const s=SETS[chord+room];if(!s.tex)return;let live=false;
+ for(let i=0;i<6;i++){if(t0[i]<0){lv[i]=0;continue}const t=(now-t0[i])/1000;if(t<0){live=true;lv[i]=0;continue}   // a struck note flares, settles, then fades as the string does
+  lv[i]=hit[i]*Math.min(1,t/.012)*(.75*Math.exp(-t/.09)+.95*Math.exp(-t/1.5));if(t>.1&&lv[i]<.004){lv[i]=0;t0[i]=-1}else live=true}
+ s.tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});gl.uniform2fv(U('P'),s.notes.flatMap(n=>n.p));gl.uniform1fv(U('T'),s.notes.map(n=>n.top));gl.uniform1fv(U('L'),lv);gl.uniform1f(U('top'),s.top);gl.uniform1f(U('ex'),room==='night'?.75:.40);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(live)ask()}
+const ask=()=>{raf=raf||requestAnimationFrame(draw)};
+let ac;const bufs={};function sound(i,at){ac=ac||new AudioContext;ac.resume();const midi=[67,62,chord==='g'?59:58,53,50,43][i];
+ if(!bufs[midi]){const f=440*2**((midi-69)/12),R=ac.sampleRate,n=Math.floor(R*3.2),b=ac.createBuffer(1,n,R),d=b.getChannelData(0),N=R/f-.5,I=Math.floor(N),fr=N-I,l=new Float32Array(I+2);let q=0;for(let k=0;k<l.length;k++){q=.55*q+.45*(Math.random()*2-1);l[k]=q}let p=0,z=0;for(let k=0;k<n;k++){const a=l[p%l.length],b2=l[(p+1)%l.length],v=a*(1-fr)+b2*fr,o=.9965*(.5*v+.5*z);z=v;d[k]=v*Math.min(1,(n-k)/4000);l[p%l.length]=o;p++}bufs[midi]=b}
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bufs[midi];g.gain.value=.5;s.connect(g).connect(ac.destination);s.start(ac.currentTime+at)}
+function pluck(i,delay=0,v=1){sound(i,delay/1000);hit[i]=v;t0[i]=performance.now()+delay;ask()}
+const strum=()=>{for(let i=5;i>=0;i--)pluck(i,(5-i)*28)};
+async function show(){const s=SETS[chord+room];if(!s.tex)s.tex=await Promise.all([s.still,...s.notes.map(n=>n.src)].map(tex));document.body.classList.toggle('day',room==='day');$('g').setAttribute('aria-pressed',chord==='g');$('m').setAttribute('aria-pressed',chord==='m');$('r').textContent=room==='night'?'Day':'Night';ask()}
+$('g').onclick=async()=>{chord='g';await show();strum()};$('m').onclick=async()=>{chord='m';await show();strum()};$('s').onclick=strum;$('r').onclick=()=>{room=room==='night'?'day':'night';show()};$('z').onclick=()=>{$('z').textContent=document.body.classList.toggle('small')?'Large':'Playing size'};
+let ly=null;const my=e=>{const b=c.getBoundingClientRect();return (e.clientY-b.top)/b.height*MM[1]};c.onpointerdown=e=>{ly=my(e);c.setPointerCapture(e.pointerId);const i=WY.reduce((a,y,k)=>Math.abs(y-ly)<Math.abs(WY[a]-ly)?k:a,0);pluck(i)};c.onpointermove=e=>{if(ly===null)return;const y=my(e);WY.forEach((s,i)=>{if((ly-s)*(y-s)<0)pluck(i,0,Math.min(1.25,.75+Math.abs(y-ly)*.06))});ly=y};c.onpointerup=c.onpointercancel=()=>{ly=null};
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();strum()}});show();
+</script></html>

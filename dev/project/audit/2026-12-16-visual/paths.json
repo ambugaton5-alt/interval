@@ -1,0 +1,1981 @@
+{
+ "320": [
+  {
+   "name": "fresh",
+   "route": "",
+   "focus": "BODY",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "stand-practice": [
+     12,
+     285,
+     296,
+     51
+    ]
+   }
+  },
+  {
+   "name": "from Home",
+   "route": "#/library/practice",
+   "focus": "BODY",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "study-hear": [
+     44,
+     460,
+     125,
+     44
+    ]
+   }
+  },
+  {
+   "name": "browser back",
+   "route": "",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "stand-practice": [
+     12,
+     285,
+     296,
+     51
+    ]
+   }
+  },
+  {
+   "name": "library",
+   "route": "#/library/practice",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "study-hear": [
+     44,
+     460,
+     125,
+     44
+    ]
+   }
+  },
+  {
+   "name": "tools",
+   "route": "#/practice",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "cmp-both": [
+     102,
+     262,
+     115,
+     44
+    ],
+    "tool-neck": [
+     14,
+     797,
+     292,
+     60
+    ]
+   }
+  },
+  {
+   "name": "find",
+   "route": "#/practice",
+   "focus": "find-input",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "cmp-both": [
+     102,
+     262,
+     115,
+     44
+    ],
+    "tool-neck": [
+     14,
+     797,
+     292,
+     60
+    ],
+    "find-input": [
+     64,
+     6,
+     176,
+     52
+    ]
+   }
+  },
+  {
+   "name": "closed",
+   "route": "#/practice",
+   "focus": "find",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "cmp-both": [
+     102,
+     262,
+     115,
+     44
+    ],
+    "tool-neck": [
+     14,
+     797,
+     292,
+     60
+    ]
+   }
+  },
+  {
+   "name": "neck options",
+   "route": "#/fretboard",
+   "focus": "at-nb-more:fb-calliper",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     10,
+     96,
+     36
+    ]
+   }
+  },
+  {
+   "name": "neck closed",
+   "route": "#/fretboard",
+   "focus": "at-nb-more",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     10,
+     96,
+     36
+    ]
+   }
+  },
+  {
+   "name": "play",
+   "route": "#/jam",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "ivs-song": [
+     14,
+     62,
+     95,
+     50
+    ],
+    "jam-mode:play": [
+     118,
+     65,
+     54,
+     44
+    ],
+    "jam-mode:write": [
+     175,
+     65,
+     59,
+     44
+    ],
+    "jam-mode:studio": [
+     238,
+     65,
+     65,
+     44
+    ],
+    "jam-play": [
+     4,
+     396,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "playing",
+   "route": "#/jam",
+   "focus": "jam-play",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "ivs-song": [
+     14,
+     62,
+     95,
+     50
+    ],
+    "jam-mode:play": [
+     118,
+     65,
+     54,
+     44
+    ],
+    "jam-mode:write": [
+     175,
+     65,
+     59,
+     44
+    ],
+    "jam-mode:studio": [
+     238,
+     65,
+     65,
+     44
+    ],
+    "jam-play": [
+     4,
+     396,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "live write",
+   "route": "#/jam",
+   "focus": "jam-mode:write",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "ivs-song": [
+     14,
+     4,
+     95,
+     50
+    ],
+    "jam-mode:play": [
+     118,
+     7,
+     54,
+     44
+    ],
+    "jam-mode:write": [
+     175,
+     7,
+     59,
+     44
+    ],
+    "jam-mode:studio": [
+     238,
+     7,
+     65,
+     44
+    ],
+    "jam-play": [
+     4,
+     423,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "live studio",
+   "route": "#/jam",
+   "focus": "jam-mode:studio",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "ivs-song": [
+     14,
+     62,
+     95,
+     50
+    ],
+    "jam-mode:play": [
+     118,
+     65,
+     54,
+     44
+    ],
+    "jam-mode:write": [
+     175,
+     65,
+     59,
+     44
+    ],
+    "jam-mode:studio": [
+     238,
+     65,
+     65,
+     44
+    ],
+    "jam-play": [
+     4,
+     423,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "outside",
+   "route": "#/stand",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "stand-practice": [
+     12,
+     285,
+     296,
+     51
+    ],
+    "dock-stop": [
+     14,
+     454,
+     91,
+     44
+    ]
+   }
+  },
+  {
+   "name": "stopped",
+   "route": "#/stand",
+   "focus": "BODY",
+   "els": {
+    "nav-library": [
+     66,
+     511,
+     62,
+     50
+    ],
+    "nav-stand": [
+     129,
+     511,
+     62,
+     50
+    ],
+    "nav-jam": [
+     254,
+     511,
+     62,
+     50
+    ],
+    "ctx-chip": [
+     24,
+     11,
+     96,
+     36
+    ],
+    "stand-practice": [
+     12,
+     285,
+     296,
+     51
+    ]
+   }
+  }
+ ],
+ "390": [
+  {
+   "name": "fresh",
+   "route": "",
+   "focus": "BODY",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     95,
+     11,
+     96,
+     36
+    ],
+    "stand-practice": [
+     12,
+     285,
+     366,
+     51
+    ]
+   }
+  },
+  {
+   "name": "from Home",
+   "route": "#/library/practice",
+   "focus": "BODY",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "study-hear": [
+     79,
+     480,
+     125,
+     44
+    ]
+   }
+  },
+  {
+   "name": "browser back",
+   "route": "",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "stand-practice": [
+     12,
+     285,
+     366,
+     51
+    ]
+   }
+  },
+  {
+   "name": "library",
+   "route": "#/library/practice",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "study-hear": [
+     79,
+     480,
+     125,
+     44
+    ]
+   }
+  },
+  {
+   "name": "tools",
+   "route": "#/practice",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "cmp-both": [
+     137,
+     274,
+     115,
+     44
+    ],
+    "tool-neck": [
+     14,
+     821,
+     362,
+     60
+    ]
+   }
+  },
+  {
+   "name": "find",
+   "route": "#/practice",
+   "focus": "find-input",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "cmp-both": [
+     137,
+     274,
+     115,
+     44
+    ],
+    "tool-neck": [
+     14,
+     821,
+     362,
+     60
+    ],
+    "find-input": [
+     64,
+     6,
+     246,
+     52
+    ]
+   }
+  },
+  {
+   "name": "closed",
+   "route": "#/practice",
+   "focus": "find",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "cmp-both": [
+     137,
+     274,
+     115,
+     44
+    ],
+    "tool-neck": [
+     14,
+     821,
+     362,
+     60
+    ]
+   }
+  },
+  {
+   "name": "neck options",
+   "route": "#/fretboard",
+   "focus": "at-nb-more:fb-calliper",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     10,
+     96,
+     36
+    ]
+   }
+  },
+  {
+   "name": "neck closed",
+   "route": "#/fretboard",
+   "focus": "at-nb-more",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     10,
+     96,
+     36
+    ]
+   }
+  },
+  {
+   "name": "play",
+   "route": "#/jam",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "ivs-song": [
+     14,
+     62,
+     165,
+     50
+    ],
+    "jam-mode:play": [
+     188,
+     65,
+     54,
+     44
+    ],
+    "jam-mode:write": [
+     245,
+     65,
+     59,
+     44
+    ],
+    "jam-mode:studio": [
+     308,
+     65,
+     65,
+     44
+    ],
+    "jam-play": [
+     4,
+     672,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "playing",
+   "route": "#/jam",
+   "focus": "jam-play",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "ivs-song": [
+     14,
+     62,
+     165,
+     50
+    ],
+    "jam-mode:play": [
+     188,
+     65,
+     54,
+     44
+    ],
+    "jam-mode:write": [
+     245,
+     65,
+     59,
+     44
+    ],
+    "jam-mode:studio": [
+     308,
+     65,
+     65,
+     44
+    ],
+    "jam-play": [
+     4,
+     672,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "live write",
+   "route": "#/jam",
+   "focus": "jam-mode:write",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "ivs-song": [
+     14,
+     62,
+     165,
+     50
+    ],
+    "jam-mode:play": [
+     188,
+     65,
+     54,
+     44
+    ],
+    "jam-mode:write": [
+     245,
+     65,
+     59,
+     44
+    ],
+    "jam-mode:studio": [
+     308,
+     65,
+     65,
+     44
+    ],
+    "jam-play": [
+     4,
+     699,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "live studio",
+   "route": "#/jam",
+   "focus": "jam-mode:studio",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "ivs-song": [
+     14,
+     62,
+     165,
+     50
+    ],
+    "jam-mode:play": [
+     188,
+     65,
+     54,
+     44
+    ],
+    "jam-mode:write": [
+     245,
+     65,
+     59,
+     44
+    ],
+    "jam-mode:studio": [
+     308,
+     65,
+     65,
+     44
+    ],
+    "jam-play": [
+     4,
+     699,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "outside",
+   "route": "#/stand",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "stand-practice": [
+     12,
+     285,
+     366,
+     51
+    ],
+    "dock-stop": [
+     14,
+     730,
+     91,
+     44
+    ]
+   }
+  },
+  {
+   "name": "stopped",
+   "route": "#/stand",
+   "focus": "BODY",
+   "els": {
+    "nav-library": [
+     83,
+     787,
+     75,
+     50
+    ],
+    "nav-stand": [
+     158,
+     787,
+     75,
+     50
+    ],
+    "nav-jam": [
+     307,
+     787,
+     75,
+     50
+    ],
+    "ctx-chip": [
+     94,
+     11,
+     96,
+     36
+    ],
+    "stand-practice": [
+     12,
+     285,
+     366,
+     51
+    ]
+   }
+  }
+ ],
+ "1440": [
+  {
+   "name": "fresh",
+   "route": "",
+   "focus": "BODY",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "stand-practice": [
+     188,
+     416,
+     560,
+     53
+    ]
+   }
+  },
+  {
+   "name": "from Home",
+   "route": "#/library/practice",
+   "focus": "BODY",
+   "els": {
+    "nav-library": [
+     515,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     652,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     925,
+     11,
+     137,
+     44
+    ],
+    "study-hear": [
+     403,
+     655,
+     125,
+     44
+    ]
+   }
+  },
+  {
+   "name": "browser back",
+   "route": "",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "stand-practice": [
+     188,
+     416,
+     560,
+     53
+    ]
+   }
+  },
+  {
+   "name": "library",
+   "route": "#/library/practice",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     515,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     652,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     925,
+     11,
+     137,
+     44
+    ],
+    "study-hear": [
+     403,
+     655,
+     125,
+     44
+    ]
+   }
+  },
+  {
+   "name": "tools",
+   "route": "#/practice",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "cmp-both": [
+     428,
+     362,
+     138,
+     44
+    ],
+    "tool-neck": [
+     887,
+     194,
+     375,
+     61
+    ]
+   }
+  },
+  {
+   "name": "find",
+   "route": "#/practice",
+   "focus": "find-input",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "cmp-both": [
+     428,
+     362,
+     138,
+     44
+    ],
+    "tool-neck": [
+     887,
+     194,
+     375,
+     61
+    ],
+    "find-input": [
+     426,
+     78,
+     572,
+     52
+    ]
+   }
+  },
+  {
+   "name": "closed",
+   "route": "#/practice",
+   "focus": "find",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "cmp-both": [
+     428,
+     362,
+     138,
+     44
+    ],
+    "tool-neck": [
+     887,
+     194,
+     375,
+     61
+    ]
+   }
+  },
+  {
+   "name": "neck options",
+   "route": "#/fretboard",
+   "focus": "at-nb-more",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ]
+   }
+  },
+  {
+   "name": "neck closed",
+   "route": "#/fretboard",
+   "focus": "at-nb-more",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ]
+   }
+  },
+  {
+   "name": "play",
+   "route": "#/jam",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "ivs-song": [
+     28,
+     74,
+     755,
+     58
+    ],
+    "jam-mode:play": [
+     794,
+     81,
+     58,
+     44
+    ],
+    "jam-mode:write": [
+     855,
+     81,
+     65,
+     44
+    ],
+    "jam-mode:studio": [
+     923,
+     81,
+     71,
+     44
+    ],
+    "jam-play": [
+     347,
+     842,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "playing",
+   "route": "#/jam",
+   "focus": "jam-play",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "ivs-song": [
+     28,
+     74,
+     755,
+     58
+    ],
+    "jam-mode:play": [
+     794,
+     81,
+     58,
+     44
+    ],
+    "jam-mode:write": [
+     855,
+     81,
+     65,
+     44
+    ],
+    "jam-mode:studio": [
+     923,
+     81,
+     71,
+     44
+    ],
+    "jam-play": [
+     347,
+     842,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "live write",
+   "route": "#/jam",
+   "focus": "jam-mode:write",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "ivs-song": [
+     28,
+     74,
+     878,
+     58
+    ],
+    "jam-mode:play": [
+     917,
+     81,
+     58,
+     44
+    ],
+    "jam-mode:write": [
+     978,
+     81,
+     65,
+     44
+    ],
+    "jam-mode:studio": [
+     1046,
+     81,
+     71,
+     44
+    ],
+    "jam-play": [
+     347,
+     842,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "live studio",
+   "route": "#/jam",
+   "focus": "jam-mode:studio",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "ivs-song": [
+     28,
+     74,
+     1087,
+     58
+    ],
+    "jam-mode:play": [
+     1126,
+     81,
+     58,
+     44
+    ],
+    "jam-mode:write": [
+     1187,
+     81,
+     65,
+     44
+    ],
+    "jam-mode:studio": [
+     1255,
+     81,
+     71,
+     44
+    ],
+    "jam-play": [
+     347,
+     842,
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "name": "outside",
+   "route": "#/stand",
+   "focus": "MAIN",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "stand-practice": [
+     188,
+     416,
+     560,
+     53
+    ],
+    "dock-stop": [
+     375,
+     850,
+     91,
+     44
+    ]
+   }
+  },
+  {
+   "name": "stopped",
+   "route": "#/stand",
+   "focus": "BODY",
+   "els": {
+    "nav-library": [
+     381,
+     11,
+     137,
+     44
+    ],
+    "nav-stand": [
+     517,
+     11,
+     137,
+     44
+    ],
+    "nav-jam": [
+     791,
+     11,
+     137,
+     44
+    ],
+    "ctx-chip": [
+     995,
+     10,
+     159,
+     44
+    ],
+    "stand-practice": [
+     188,
+     416,
+     560,
+     53
+    ]
+   }
+  }
+ ],
+ "build": "a8e944f4db39cc1d",
+ "browser": "158.0.8127.109"
+}

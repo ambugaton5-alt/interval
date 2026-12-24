@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One ink</title>
+<style>/*FONTS*/
+:root{--bg:#131110;--fg:#e2dccf;--line:#4a443b}body.day{--bg:#d9d5cc;--fg:#26221d;--line:#a39c90}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:500 16px/1.5 F,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;box-sizing:border-box}
+canvas{width:min(100%,calc((100vh - 150px)*1.1004));aspect-ratio:80/72.7;border-radius:6px;cursor:pointer;touch-action:none;display:block}body.small canvas{width:330px}
+nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;padding:9px 18px;cursor:pointer}button[aria-pressed=true]{background:var(--fg);color:var(--bg)}button:focus-visible{outline:3px solid #d9962f;outline-offset:2px}p{margin:0;text-align:center}
+</style>
+<canvas id="c" aria-label="Guitar neck, frets 3 to 6. Drag across the strings to strum."></canvas>
+<nav><button data-c="bare">Bare neck</button><button data-c="g7">G7</button><button data-c="gm7">Gm7</button><button data-c="c7">C7</button><button id="s">Strum</button><button id="l" aria-pressed="false">Play the changes</button><button id="r">Day</button><button id="z">Playing size</button></nav>
+<p id="t">Drag across the strings, or press Space to strum.</p>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+if(!gl||!gl.getExtension('EXT_color_buffer_float')){$('t').textContent='This test needs WebGL 2 with float textures.';throw Error('no float targets')}gl.getExtension('OES_texture_float_linear');
+const MM=[80,72.7],SW=1120,SH=1018,DX='0.0714286',FW=1600,FH=1454,WY=[6.303,18.424,30.545,42.667,54.788,66.909],FX=[10.667,30.788,50.182,69.091],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clock=()=>window.__clock??performance.now();let room='night';
+// Every place a chord note can appear: string (0 = high E), column (fret 3 to 6), name, pitch.
+const SL=[[0,0,'G',67],[0,3,'B♭',70],[1,0,'D',62],[1,2,'E',64],[1,3,'F',65],[2,0,'B♭',58],[2,1,'B',59],[2,2,'C',60],[3,0,'F',53],[3,2,'G',55],[4,0,'C',48],[4,2,'D',50],[5,0,'G',43],[5,3,'B♭',46]],N=SL.length,P=SL.map(s=>[FX[s[1]],WY[s[0]],0,0,s[2]]);
+// Role by note name, and the slots that are played.
+const CH={bare:{r:{},p:[]},g7:{r:{G:'root',B:'maj',D:'fifth',F:'sev'},p:[0,2,6,8,11,12]},gm7:{r:{G:'root','B♭':'min',D:'fifth',F:'sev'},p:[0,2,5,8,11,12]},c7:{r:{C:'root',E:'maj',G:'fifth','B♭':'sev'},p:[0,3,5,9,10]}};
+const SHAPE={root:2,maj:4,min:5,fifth:0,sev:3},TINT={root:[1,0,0],maj:[0,1,0],min:[0,1,0],fifth:[0,0,0],sev:[0,0,1]};
+/*SHEET*/
+/*LETTERS*/
+/*GPU*/
+// ---- One body of ink: strings, frets, pools and loops are a single outline ----
+const BODY=`const float WY[6]=float[6](6.303,18.424,30.545,42.667,54.788,66.909);const float FR[5]=float[5](.35,20.848,40.727,59.879,78.303);
+uniform vec4 S[${N}],R[${N}],Q[6];uniform vec3 C[${N}],QC[6];uniform sampler2D letters;
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float ngon(vec2 p,float R_,float n){float an=3.14159265/n,a=atan(p.y,p.x);a=abs(a-2.*an*floor(a/(2.*an)+.5));vec2 q=length(p)*vec2(cos(a),sin(a)),v=vec2(R_,0.),e=R_*vec2(cos(2.*an),sin(2.*an))-v,w=q-v;float d=length(w-e*clamp(dot(w,e)/dot(e,e),0.,1.));return e.x*w.y-e.y*w.x>0.?-d:d;}
+float shape(vec2 q,float k){if(k<.5)return length(q)-4.;if(k>3.5){vec2 c=vec2(abs(q.x),k<4.5?-q.y:q.y);const float r1=3.85,r2=.55,h=4.6;float b=(r1-r2)/h,a=sqrt(1.-b*b),w=dot(c,vec2(-b,a));return w<0.?length(c)-r1:w>a*h?length(c-vec2(0.,h))-r2:dot(c,vec2(a,b))-r1;}
+ float r=k<2.5?1.:.9,n=k<2.5?4.:6.,R_=k<2.5?5.25:4.4;return ngon(q,R_-r/cos(3.14159265/n)+r*.18,n)-r;}
+// A pool starts as a swelling along its string and rounds out into its shape.
+float slot(vec2 q,int i,float m){vec2 s=vec2(mix(.30,1.,min(m,1.))*max(1.,m),max(m,.03));q/=s;vec4 r=R[i];float d=r.z<=0.?shape(q,r.x):r.z>=1.?shape(q,r.y):mix(shape(q,r.x),shape(q,r.y),r.z);return d*min(s.x,s.y);}
+void body(vec2 mm,out vec4 A,out vec4 B){float dS=9.,dm=9.,stain=0.;for(int i=0;i<6;i++)dS=min(dS,abs(mm.y-WY[i])-(.115+.036*float(i)));
+ float dF=9.;for(int i=0;i<5;i++)dF=min(dF,max(abs(mm.x-FR[i])-.10,abs(mm.y-36.606)-30.3));
+ int id=-1;float ds=9.;for(int i=0;i<${N};i++){vec2 q=mm-S[i].xy;if(dot(q,q)>64.)continue;if(S[i].w>.01)dS=max(dS,-slot(q,i,S[i].w));if(R[i].w>.003)stain=max(stain,R[i].w*smoothstep(.4,-.5,slot(q,i,1.)));if(max(S[i].z,S[i].w)>.01&&dot(q,q)<ds*ds||id<0){id=i;ds=length(q);}}
+ float D=smin(dS,dF,.45),isF=dF<.05&&dS>.12?1.:0.,ws=0.;vec3 col=vec3(0.);
+ for(int i=0;i<6;i++){float z=Q[i].z;if(z<.02)continue;vec2 q=mm-Q[i].xy;float d=(length(q/vec2(z*2.8,z))-1.)*z;D=smin(D,d,1.3);dm=min(dm,d);float w=exp(-max(0.,d)/1.1);col+=QC[i]*w;ws+=w;}
+ for(int i=0;i<${N};i++){vec2 q=mm-S[i].xy;if(dot(q,q)>150.)continue;float m=S[i].z,o_=S[i].w,w=0.;
+  if(m>.01){float d=slot(q,i,m);D=smin(D,d,.15+1.5*min(m,1.));dm=min(dm,d);w=exp(-max(0.,d)/1.5)*min(1.,m*1.6);}
+  if(o_>.01){float d=slot(q,i,o_);D=smin(D,abs(d)-.17*min(1.,o_*2.),.5);w=max(w,exp(-max(0.,d)/.7)*min(1.,o_*1.6));}
+  if(R[i].w>.003){float z=R[i].w*smoothstep(.4,-.5,slot(q,i,1.))*step(0.,D);w=max(w,z);}col+=C[i]*w;ws+=w;}
+ col/=max(1.,ws);
+ if(id>=0&&ds<4.6){float L=texture(letters,mm/MM).r,r=smoothstep(.66,.98,S[id].z),l=smoothstep(.6,1.,S[id].w);if(r>0.)D=max(D,-.62*(1.-r)-L);if(l>0.&&S[id].z<.3)D=min(D,L+.5*(1.-l)+.02);}
+ float t=clamp(-D/.95,0.,1.);A=vec4(D,.52*sqrt(t*(2.-t)),dm,stain);B=vec4(col,isF);}`;
+const FA=prog('outline',BODY+`void main(){vec4 a,b;body(u*MM,a,b);o=a;}`),FB=prog('pigment',BODY+`void main(){vec4 a,b;body(u*MM,a,b);o=b;}`);
+// ---- Waves on that body: they run round the letter, out into the string, and stop where the ink stops. ----
+const WAVE=prog('waves',`uniform sampler2D st,fa,fb;uniform float dt,time,env[${N}],om[${N}],kick[${N}];uniform vec4 S[${N}];
+vec4 T(ivec2 i){return texelFetch(st,clamp(i,ivec2(0),SZ-1),0);}bool wet(ivec2 i){return texture(fa,(vec2(i)+.5)/vec2(SZ)).x<.03;}
+void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec2 q=u;vec4 s=T(i),a=texture(fa,q);if(a.x>=.03){o=vec4(0.,0.,s.z*exp(-dt*30.),1.);return;}
+ float lap=0.,le=0.;const ivec2 K[4]=ivec2[4](ivec2(1,0),ivec2(-1,0),ivec2(0,1),ivec2(0,-1));for(int k=0;k<4;k++){if(!wet(i+K[k]))continue;vec4 n=T(i+K[k]);lap+=n.x-s.x;le+=n.z-s.z;}
+ float pool=smoothstep(.7,-.1,a.z),c=mix(52.,19.,pool),g=texture(fb,q).w>.5?60.:mix(3.2,1.3,pool),F=0.;vec2 mm=q*MM;
+ for(int k=0;k<${N};k++){vec2 z=mm-S[k].xy;if(dot(z,z)>49.)continue;F+=env[k]*sin(om[k]*time)*exp(-a.z*a.z/.35)*115.+kick[k]*exp(-a.z*a.z/1.2)*60.;}
+ float v=s.y+dt*(c*c*lap/(DX*DX)-2.*g*s.y-90.*s.x+F);v=clamp(v,-30.,30.);float x=clamp(s.x+dt*v,-.4,.4);
+ // Stirred ink glows. That is the only light a note makes.
+ float w=min(1.6,abs(v)*.42),e=s.z+dt*(max(0.,w-s.z)*26.-s.z*2.4)+dt*.8*le/(DX*DX);o=vec4(x,v,clamp(e,0.,2.),1.);}`);
+const GLOWS=`const vec3 G0=vec3(1.,.84,.58),G1=vec3(1.,.10,.04),G2=vec3(1.,.46,.05),G3=vec3(.07,.92,.34);vec3 mixr(vec3 w,vec3 a,vec3 b,vec3 c,vec3 d){return a*max(0.,1.-w.x-w.y-w.z)+b*w.x+c*w.y+d*w.z;}`;
+const EMIT=prog('emit',GLOWS+`uniform sampler2D fa,fb,st;void main(){vec4 a=texture(fa,u);o=vec4(mixr(texture(fb,u).rgb,G0*.7,G1,G2,G3)*texture(st,u).z*smoothstep(.03,-.05,a.x)*smoothstep(.0,.3,a.y),1.);}`);
+const BLUR=prog('blur',`uniform sampler2D src;uniform vec2 dir;void main(){vec3 c=vec3(0.);float w=0.;for(int k=-12;k<=12;k++){float x=float(k)/12.,g=exp(-x*x*4.);c+=g*texture(src,u+dir*x).rgb;w+=g;}o=vec4(c/w,1.);}`);
+const DRAW=prog('draw',GLOWS+`uniform sampler2D fa,fb,st,fibre,near,far;uniform float night,ex,still;
+vec4 bi(sampler2D t,vec2 q){vec2 z=vec2(SZ),p=q*z-.5,f=fract(p);p-=f;vec2 a=f*f*f/6.,b=(1.-f)*(1.-f)*(1.-f)/6.,c=(3.*f*f*f-6.*f*f+4.)/6.,d=1.-a-b-c,s0=b+c,s1=d+a,o0=p-.5+c/s0,o1=p+1.5+a/s1;o0/=z;o1/=z;
+ return s0.y*(s0.x*texture(t,vec2(o0.x,o0.y))+s1.x*texture(t,vec2(o1.x,o0.y)))+s1.y*(s0.x*texture(t,vec2(o0.x,o1.y))+s1.x*texture(t,vec2(o1.x,o1.y)));}
+/*SKY*/
+float top(vec2 q){vec4 a=texture(fa,q);return a.y+still*.9*bi(st,q).x*smoothstep(.0,.3,a.y);}
+void main(){vec2 q=vec2(u.x,1.-u.y),mm=q*MM;vec4 a=texture(fa,q),b=texture(fb,q),w=bi(st,q);float D=a.x,aa=max(fwidth(D)*.75,.02),cov=smoothstep(aa,-aa,D);
+ vec3 l=night>.5?normalize(vec3(-200.,-226.,430.)):normalize(vec3(-470.,-556.,620.)),key=night>.5?vec3(1.,.86,.70)*3.1:vec3(1.,.965,.91)*3.4,amb=night>.5?vec3(.14,.125,.115):vec3(1.25);
+ vec2 e=vec2(.075)/MM;vec3 n=normalize(vec3(top(q-vec2(e.x,0.))-top(q+vec2(e.x,0.)),top(q-vec2(0.,e.y))-top(q+vec2(0.,e.y)),.15));
+ vec2 fu=mm/34.;float fx=texture(fibre,fu+vec2(.0008,0.)).r-texture(fibre,fu-vec2(.0008,0.)).r,fy=texture(fibre,fu+vec2(0.,.0008)).r-texture(fibre,fu-vec2(0.,.0008)).r;vec3 np=normalize(vec3(-fx*.42,-fy*.42,1.));
+ vec3 stock=(night>.5?vec3(.0225,.0205,.0185):vec3(.80,.765,.70))*(.93+.14*texture(fibre,fu*.31).r);
+ vec3 pig=night>.5?mixr(b.rgb,vec3(.74,.67,.55),vec3(.95,.15,.085),vec3(.96,.49,.075),vec3(.14,.66,.33)):mixr(b.rgb,vec3(.020,.018,.020),vec3(.36,.013,.010),vec3(.235,.070,.005),vec3(.006,.092,.046));
+ vec3 glow=mixr(b.rgb,G0*.7,G1,G2,G3),gn=texture(near,q).rgb,gf=texture(far,q).rgb,spill=(gn*1.1+gf*3.2)*(night>.5?5.5:4.5);
+ // Paper: damp beside the ink, stained for a moment where ink has just sunk in, lightly shaded by the ink's own height.
+ float damp=exp(-max(0.,D)/.7),sh=1.-.45*smoothstep(.22,-.22,texture(fa,q+l.xy/l.z*.34/MM).x);vec3 alb=stock*(1.-.07*damp)*mix(vec3(1.),pig/max(max(pig.r,pig.g),max(pig.b,.05)),night>.5?0.:.30*a.w)+pig*(night>.5?.07*a.w:0.);
+ float in_=smoothstep(.3,-.2,a.z);if(night<.5){sh=mix(sh,1.,in_);alb=mix(alb,vec3(.90,.875,.82),in_);}vec3 paper=alb/3.14159*(key*max(0.,dot(np,l))*sh+amb)+(alb+.010)*spill*.5*mix(1.,night>.5?.25:.8,in_);
+ // Ink: pigment hides the paper as it deepens; its surface is wet.
+ float h=max(0.,a.y+still*.9*w.x),hide=1.-exp(-(night>.5?9.:11.)*(h+.10));vec3 rd=reflect(vec3(0.,0.,-1.),n);float F0=.04+.96*pow(1.-max(0.,n.z),5.);
+ float rip=still*w.x,edge=exp(-max(0.,-(night>.5?D:min(a.z,0.)))/(night>.5?.85:.62));vec3 body=mix(alb,pig*(1.+2.2*clamp(rip,-.25,.25)),hide)/3.14159*(key*(.35*l.z+.65*max(0.,dot(n,l)))+amb);
+ vec3 em=glow*w.z*(night>.5?.55+1.0*edge:(.02+1.5*edge*edge)*mix(.16,1.,in_)*mix(1.,.30,clamp(1.-b.r-b.g-b.b,0.,1.)))*(1.+3.*clamp(rip,-.2,.25))*(night>.5?1.15:1.5);
+ vec3 ink=body*(1.-F0)+em+sky(rd)*F0*(night>.5?.8:1.)*smoothstep(.02,.16,a.y);
+ vec3 c=mix(paper,ink,cov)*ex;float y=dot(c,vec3(.2126,.7152,.0722));c=mix(c,vec3(y),.16*y*y/(3.4+y*y));vec3 kk=4.5*c;c=max(c*(kk+.16)/(c*(kk+1.06)+.416),0.);
+ o=vec4(mix(1.055*pow(c,vec3(1./2.4))-.055,12.92*c,vec3(lessThan(c,vec3(.0031308)))),1.);}`);
+
+// ---- Motion ------------------------------------------------------------------
+const fa=target(FW,FH,gl.RGBA16F),fb=target(FW,FH,gl.RGBA16F);let st=[target(SW,SH),target(SW,SH)];const em=target(400,364,gl.RGBA16F),b1=target(400,364,gl.RGBA16F),near=target(400,364,gl.RGBA16F),far=target(400,364,gl.RGBA16F),tex={};
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+const anim=v=>({a:v,b:v,t:-1e9,d:1,k:0}),at=(q,now)=>{const x=(now-q.t)/q.d;if(x<=0)return q.a;if(x>=1)return q.b;return q.a+(q.b-q.a)*(q.k?1-Math.exp(-8*x)*Math.cos(9*x):ease(x))};
+const go=(q,v,now,delay,d,k)=>{q.a=at(q,now);q.b=v;q.t=now+delay;q.d=calm?1:d;q.k=k&&!calm?1:0;if(calm)q.t=now};
+const M=SL.map(()=>anim(0)),O=SL.map(()=>anim(0)),X=SL.map(()=>anim(1)),sA=Array(N).fill(0),sB=Array(N).fill(0),cA=SL.map(()=>[0,0,0]),cB=SL.map(()=>[0,0,0]),sank=Array(N).fill(-1e9),drops=[];let chord='bare';
+const hit=Array(N).fill(0),t0=Array(N).fill(-1),env=Array(N).fill(0),kick=Array(N).fill(0),mid=SL.map(s=>s[3]),om=mid.map(m=>2*Math.PI*(8+(m-43)/27*6)),mPrev=Array(N).fill(0);
+const played=(c,s)=>CH[c].p.find(i=>SL[i][0]===s);
+function change(c){if(c===chord)return 0;const now=clock(),old=chord;chord=c;let lead=0;
+ for(let i=0;i<N;i++){const r=CH[c].r[SL[i][2]];if(r===undefined)continue;const shown=at(M[i],now)>.05||at(O[i],now)>.05;const x=at(X[i],now);cA[i]=cA[i].map((v,k)=>v+(cB[i][k]-v)*x);sA[i]=x>.5?sB[i]:sA[i];sB[i]=SHAPE[r];cB[i]=TINT[r];X[i].a=X[i].b=shown?0:1;if(shown)go(X[i],1,now,60,320)}
+ for(let s=0;s<6;s++){const a=played(old,s),b=played(c,s),w=(5-s)*22;
+  if(a!==undefined&&a!==b){go(M[a],0,now,w,230);sank[a]=now+w+120;lead=Math.max(lead,250)}
+  if(b!==undefined&&a!==b){go(M[b],1,now,w+(a!==undefined?290:90),520,1);t0[b]=-1;if(a!==undefined&&!calm)drops.push({s,x0:FX[SL[a][1]],x1:FX[SL[b][1]],t:now+w+110,d:300,a:[...cA[a]],b:cB[b]});lead=Math.max(lead,a!==undefined?470:330)}}
+ for(let i=0;i<N;i++){const ring=CH[c].r[SL[i][2]]!==undefined&&!CH[c].p.includes(i);if((O[i].b===1)!==ring)go(O[i],ring?1:0,now,ring?(CH[old].p.includes(i)?330:140):0,ring?420:200,ring)}
+ document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));return lead}
+let simT=0,left=0,last=0;const stats={ms:[]},DT=.0006;
+function pose(now,el){const S=[],R=[],C=[],Q=[],QC=[];for(let i=0;i<N;i++){const m=at(M[i],now),x=at(X[i],now);kick[i]=el?Math.max(-1,Math.min(1,(m-mPrev[i])/el*.10)):0;mPrev[i]=m;const k=now-sank[i];S.push(P[i][0],P[i][1],m,at(O[i],now));R.push(sA[i],sB[i],x,k>0&&k<1000?.7*(1-ease(k/1000))*(1-Math.min(1,m)):0);for(let j=0;j<3;j++)C.push(cA[i][j]+(cB[i][j]-cA[i][j])*x)}
+ for(let k=drops.length;k--;)if(now>drops[k].t+drops[k].d+260)drops.splice(k,1);
+ for(let s=0;s<6;s++){const d=drops.findLast(d=>d.s===s);if(!d){Q.push(0,0,0,0);QC.push(0,0,0);continue}const x=(now-d.t)/d.d;Q.push(d.x0+(d.x1-d.x0)*ease(x),WY[s],1.05*ease(x*3+.15)*(1-ease((x-1)*1.4)),0);for(let j=0;j<3;j++)QC.push(d.a[j]+(d.b[j]-d.a[j])*clamp(x))}
+ pose.S=S;const un=p=>{gl.uniform4fv(p.at('S'),S);gl.uniform4fv(p.at('R'),R);gl.uniform3fv(p.at('C'),C);gl.uniform4fv(p.at('Q'),Q);gl.uniform3fv(p.at('QC'),QC)};pass(FA,fa,{letters:tex.letters},un);pass(FB,fb,{letters:tex.letters},un)}
+function levels(now){for(let i=0;i<N;i++){if(t0[i]<0){env[i]=0;continue}const t=(now-t0[i])/1000;env[i]=t<0?0:hit[i]*Math.min(1,t/.012)*(.55*Math.exp(-t/.12)+.85*Math.exp(-t/1.3))*clamp(at(M[i],now));if(t>.2&&env[i]<.003)t0[i]=-1}}
+function step(){simT+=DT;pass(WAVE,st[1],{st:st[0].t,fa:fa.t,fb:fb.t},p=>{gl.uniform4fv(p.at('S'),pose.S);gl.uniform1fv(p.at('env'),env);gl.uniform1fv(p.at('om'),om);gl.uniform1fv(p.at('kick'),kick);gl.uniform1f(p.at('dt'),DT);gl.uniform1f(p.at('time'),simT)});st.reverse()}
+function advance(now,el){levels(now);pose(now,el);left+=el;let n=0;while(left>=DT&&n++<58){step();left-=DT}if(left>DT)left=0}
+function draw(){const q=cv.clientWidth*devicePixelRatio,ss=Math.max(1,Math.min(3,Math.round(1300/q))),w=Math.round(q*ss),h=Math.round(cv.clientHeight*devicePixelRatio*ss);if(w&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h}
+ pass(EMIT,em,{fa:fa.t,fb:fb.t,st:st[0].t});const bl=(d,r,src)=>{pass(BLUR,b1,{src},p=>gl.uniform2f(p.at('dir'),r/80,0));pass(BLUR,d,{src:b1.t},p=>gl.uniform2f(p.at('dir'),0,r/72.7))};bl(near,2.2,em.t);bl(far,9,near.t);
+ pass(DRAW,null,{fa:fa.t,fb:fb.t,st:st[0].t,fibre:tex.fibre,near:near.t,far:far.t},p=>{gl.uniform1f(p.at('night'),room==='night'?1:0);gl.uniform1f(p.at('still'),calm?0:1);gl.uniform1f(p.at('ex'),room==='night'?.80:.62)})}
+function frame(now){if(window.__clock!==undefined)return;now=performance.now();if(last){stats.ms.push(now-last);if(stats.ms.length>2000)stats.ms.shift()}const el=last?Math.max(0,Math.min(.034,(now-last)/1000)):.01;last=now;advance(now,el);draw();requestAnimationFrame(frame)}
+
+// ---- Playing -----------------------------------------------------------------
+/*SOUND*/
+function pluck(s,delay=0,v=1){const i=played(chord,s);if(i===undefined)return;sound(mid[i],delay);hit[i]=v;t0[i]=clock()+delay}
+const strum=(d=0)=>{for(let s=5;s>=0;s--)pluck(s,d+(5-s)*28)};
+const pick=c=>{const l=change(c);if(c!=='bare')strum(l)};document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pick(b.dataset.c));$('s').onclick=()=>strum();
+let loop=0;const turn=()=>pick({g7:'gm7',gm7:'c7'}[chord]||'g7');$('l').onclick=()=>{if(loop){clearInterval(loop);loop=0}else{turn();loop=setInterval(turn,2600)}$('l').setAttribute('aria-pressed',!!loop);$('l').textContent=loop?'Stop':'Play the changes'};
+$('r').onclick=()=>{room=room==='night'?'day':'night';document.body.classList.toggle('day',room==='day');$('r').textContent=room==='night'?'Day':'Night'};$('z').onclick=()=>{$('z').textContent=document.body.classList.toggle('small')?'Large':'Playing size'};
+let ly=null;const my=e=>{const b=cv.getBoundingClientRect();return (e.clientY-b.top)/b.height*MM[1]};cv.onpointerdown=e=>{ly=my(e);cv.setPointerCapture(e.pointerId);pluck(WY.reduce((a,y,k)=>Math.abs(y-ly)<Math.abs(WY[a]-ly)?k:a,0))};cv.onpointermove=e=>{if(ly===null)return;const y=my(e);WY.forEach((s,i)=>{if((ly-s)*(y-s)<0)pluck(i,0,Math.min(1.25,.75+Math.abs(y-ly)*.06))});ly=y};cv.onpointerup=cv.onpointercancel=()=>{ly=null};
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();strum()}});
+(async()=>{await Promise.all([document.fonts.load('650 40px F'),document.fonts.load('650 40px A','♭')]);tex.lf=letterField();tex.letters=image(tex.lf);tex.fibre=image(fibres(),true,gl.REPEAT);
+ document.querySelector('[data-c=bare]').setAttribute('aria-pressed',true);pose(clock(),0);draw();window.__ink={lf:tex.lf,TW,TH,P,stats,advance,step,draw,change,strum,pick,get st(){return st},gl,SW,SH,CH,get chord(){return chord},setRoom:r=>{room=r;document.body.classList.toggle('day',r==='day')}};window.__ready=true;requestAnimationFrame(frame);setTimeout(()=>{if(window.__clock===undefined&&chord==='bare')change('g7')},900)})();
+</script></html>
