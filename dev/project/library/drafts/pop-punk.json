@@ -1,0 +1,324 @@
+{
+  "$draft": "S-M batch 2 · research/punk.md",
+  "id": "v2:pop-punk",
+  "subtitle": "B major, downstroke drive · palm-muted verses that open into a ringing chorus, a walk-up, a half-time bridge with a stop, a last chorus up a whole step",
+  "tempo": 164,
+  "seed": 1994,
+  "previewSection": 3,
+  "altPreviewSection": 1,
+  "sections": [
+    {
+      "name": "Intro riff",
+      "bars": 4,
+      "energy": 4,
+      "roman": "IV5 I5 V5 vi5",
+      "beat": "chorus"
+    },
+    {
+      "name": "Verse",
+      "bars": 16,
+      "energy": 3,
+      "roman": "I5 IV5 I5 V5 I5 IV5 I5 V5 I5 IV5 I5 V5 I5 IV5 V5 V5",
+      "beat": "verseHat",
+      "parts": {
+        "gtr": "chug"
+      }
+    },
+    {
+      "name": "Pre-chorus",
+      "bars": 8,
+      "energy": 4,
+      "roman": "vi5 IV5 I5 V5 vi5 IV5 IV5,#IV5 V5",
+      "beat": "pre",
+      "fill": false
+    },
+    {
+      "name": "Chorus",
+      "bars": 16,
+      "energy": 5,
+      "roman": "IV5 I5 V5 vi5 IV5 I5 V5 vi5 IV5 I5 V5 vi5 IV5 I5 V5 V5",
+      "beat": "chorus"
+    },
+    {
+      "name": "Verse 2",
+      "bars": 16,
+      "energy": 3,
+      "roman": "I5 IV5 I5 V5 I5 IV5 I5 V5 I5 IV5 I5 V5 I5 IV5 V5 V5",
+      "beat": "verseTom",
+      "parts": {
+        "gtr": "chug"
+      }
+    },
+    {
+      "name": "Pre-chorus 2",
+      "bars": 8,
+      "energy": 4,
+      "roman": "vi5 IV5 I5 V5 vi5 IV5 IV5,#IV5 V5",
+      "beat": "pre",
+      "fill": false
+    },
+    {
+      "name": "Chorus 2",
+      "bars": 16,
+      "energy": 5,
+      "roman": "IV5 I5 V5 vi5 IV5 I5 V5 vi5 IV5 I5 V5 vi5 IV5 I5 V5 V5",
+      "beat": "skank"
+    },
+    {
+      "name": "Half-time bridge",
+      "bars": 8,
+      "energy": 3,
+      "roman": "bVI5 bVII5 I5 I5 bVI5 bVII5 V5 V5",
+      "beat": "half"
+    },
+    {
+      "name": "Stop",
+      "bars": 2,
+      "energy": 2,
+      "roman": "VI5 VI5",
+      "beat": "stop",
+      "mute": {
+        "bass": true
+      },
+      "fill": false
+    },
+    {
+      "name": "Last chorus, up a tone",
+      "bars": 16,
+      "energy": 5,
+      "roman": "V5 II5 VI5 vii5 V5 II5 VI5 vii5 V5 II5 VI5 vii5 V5 II5 VI5 VI5",
+      "beat": "chorus"
+    },
+    {
+      "name": "Last hit",
+      "bars": 2,
+      "energy": 2,
+      "roman": "II5 II5",
+      "beat": "end",
+      "mute": {
+        "bass": true
+      },
+      "fill": false,
+      "loopable": false
+    }
+  ],
+  "patterns": {
+    "verseHat": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "H": {
+          "s": "x.x.x.x.x.x.x.x."
+        },
+        "S": {
+          "s": "....X..g....X..."
+        },
+        "K": {
+          "s": "x.....x.x.x....."
+        }
+      }
+    },
+    "verseTom": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "F": {
+          "s": "x.x.x.x.x.x.x.x."
+        },
+        "S": {
+          "s": "....X.......X..."
+        },
+        "K": {
+          "s": "x...x...x...x..."
+        }
+      }
+    },
+    "pre": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.x...x.x.x...x.",
+          "len": 16
+        },
+        "S": {
+          "s": "....X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X...x.x.x.x.xxxxXXXX"
+        },
+        "O": {
+          "s": "x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x................."
+        }
+      }
+    },
+    "chorus": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...............................................................................................................................",
+          "len": 128
+        },
+        "O": {
+          "s": "x.x.x.x.x.x.x.x.",
+          "len": 16
+        },
+        "S": {
+          "s": "....X.......X...",
+          "len": 16
+        },
+        "K": {
+          "s": "x.x...x.x.x...x.",
+          "len": 16
+        }
+      }
+    },
+    "skank": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...............................................................................................................................",
+          "len": 128
+        },
+        "R": {
+          "s": "x.x.x.x.x.x.x.x.",
+          "len": 16
+        },
+        "S": {
+          "s": "..x...x...x...x.",
+          "len": 16
+        },
+        "K": {
+          "s": "x...x...x...x...",
+          "len": 16
+        }
+      }
+    },
+    "half": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "x...x...x...x..."
+        },
+        "S": {
+          "s": "........X......."
+        },
+        "K": {
+          "s": "x..x..x...x.x..."
+        }
+      }
+    },
+    "stop": {
+      "bars": 2,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...............................",
+          "len": 32
+        },
+        "K": {
+          "s": "X...............................",
+          "len": 32
+        },
+        "S": {
+          "s": "........................xxxxXXXX",
+          "len": 32
+        }
+      }
+    },
+    "end": {
+      "bars": 2,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...............................",
+          "len": 32
+        },
+        "K": {
+          "s": "X...............................",
+          "len": 32
+        },
+        "S": {
+          "s": "X...............................",
+          "len": 32
+        }
+      }
+    }
+  },
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "drs",
+      "vol": 0.8
+    },
+    "bass": {
+      "on": true,
+      "voice": "pick",
+      "vol": 0.6
+    },
+    "gtr": {
+      "on": true,
+      "voice": "crunch",
+      "part": "power",
+      "vol": 0.6,
+      "pan": -0.28
+    },
+    "keys": {
+      "on": false,
+      "voice": "piano",
+      "part": "pulse",
+      "vol": 0.2
+    },
+    "synth": {
+      "on": false,
+      "voice": "p_warm",
+      "part": "pad",
+      "vol": 0.2
+    }
+  },
+  "invitation": {
+    "template": "Downstrokes only. Palm-mute the verse on {c4} and {c5}, then lift your hand off for the chorus on {c28} and let it ring. After the two-bar stop, the last chorus jumps up a whole step to {c95}: same shapes, two frets higher.",
+    "barRefs": [
+      4,
+      5,
+      28,
+      95
+    ]
+  },
+  "mixChain": {
+    "rigId": "pop_punk_mid_bite",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "room",
+    "room": 0.2,
+    "bleed": 0.05,
+    "targetLufs": -14,
+    "truePeakMaxDbTP": -1,
+    "notes": "Bright and tight: doubled medium-gain power chords, palm-muted chugs in the verses, a pick bass on root eighths, a studio kit (drs) that opens from hats or floor tom into open hats and crash."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/punk.md",
+    "heard": false,
+    "assetNote": "Recorded studio kit, pick bass, crunch guitar through the pop-punk rig. No octave lead, melodic bass runs or gang vocals.",
+    "exceptions": {
+      "rest": "Pop-punk drives straight through by design; it breathes with the palm-muted verses, the half-time bridge, a two-bar stop and a last hit."
+    },
+    "traits": [
+      {
+        "claim": "all-downstroke eighth-note power chords, palm-muted verses opening into ringing choruses, doubled guitars",
+        "source": "published",
+        "ref": "research/punk.md §2, with sources there"
+      },
+      {
+        "claim": "verse on hats or floor tom, skank and open-hat choruses, half-time bridge, a stop with a snare pickup (Tré Cool, Travis Barker)",
+        "source": "published",
+        "ref": "research/punk.md §2, §4"
+      },
+      {
+        "claim": "a chorus that starts on IV, a IV–♯IV–V walk-up, ♭VI–♭VII–I in the bridge, a last chorus up a whole step",
+        "source": "inferred",
+        "ref": "research/punk.md §5"
+      }
+    ]
+  }
+}

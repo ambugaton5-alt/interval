@@ -1,0 +1,166 @@
+diff --git a/dev/src/library/practice-session.js b/dev/src/library/practice-session.js
+--- a/dev/src/library/practice-session.js
++++ b/dev/src/library/practice-session.js
+@@ -479,10 +479,10 @@ window.IVStudy = function ({l, W, Be, ivTools, ivPinButton}) {
+     const line=l("div",{class:"is-five-line"});
+     const message=l("p",{class:"is-tip"});
+     const lo=l("span"), rows=l("span");
+-    const prev=tap("lower","One fret lower","−",()=>adjust({lo:q.lo-1}));
+-    const next=tap("higher","One fret higher","+",()=>adjust({lo:q.lo+1}));
+-    const down=tap("down","Toward higher string numbers","↓",()=>adjust({row:q.row-1}));
+-    const up=tap("up","Toward lower string numbers","↑",()=>adjust({row:q.row+1}));
++    const prev=tap("lower","One fret lower",Be("minus"),()=>adjust({lo:q.lo-1}));
++    const next=tap("higher","One fret higher",Be("plus"),()=>adjust({lo:q.lo+1}));
++    const down=tap("down","Toward higher string numbers",Be("down"),()=>adjust({row:q.row-1}));
++    const up=tap("up","Toward lower string numbers",Be("up"),()=>adjust({row:q.row+1}));
+     const windowRow=l("div",{class:"is-five-window"},l("div",null,prev,lo,next),l("div",null,down,rows,up));
+     const hear=!band && W({k:"five-hear",label:"Hear line",onClick:()=>play(sequence)});
+     const pulse=band && l("div",{class:"is-count","aria-label":"Beat"},[1,2,3,4].map(n=>l("span",null,n)));
+@@ -1332,7 +1332,7 @@ window.IVStudy = function ({l, W, Be, ivTools, ivPinButton}) {
+   & .is-five-window {margin:12px 0 8px;gap:6px}
+   & .is-five-window span {text-wrap:balance}
+   & .is-five-window>div {flex:1;gap:1px;font-size:14px;font-weight:600;text-align:center;border-block:1px solid var(--rule)}
+-  & .is-five-window button[data-k] {min-width:44px;font-size:22px}
++  & .is-five-window button[data-k] {min-width:44px;display:grid;place-items:center}
+   & .is-sounds .iv-btn {min-height:50px}
+   & .is-tip {font-size:19px;margin:13px 0 10px}
+   & details p {max-width:44ch}
+diff --git a/dev/src/lenses/src/practice.js b/dev/src/lenses/src/practice.js
+--- a/dev/src/lenses/src/practice.js
++++ b/dev/src/lenses/src/practice.js
+@@ -73,7 +73,7 @@ function renderProgram(api, pid0) {
+     head(`Guided path · ${p.sessions.length} sessions`, p.title, p.outcome),
+     l('ol', { class: 'iv-ln-sessions' }, p.sessions.map((s, i) => l('li', { class: done.includes(i) ? 'is-done' : '' },
+       l('a', { class: 'iv-ln-session', href: `#/practice/lens.${p.id}.${i}?fresh=1`, 'data-k': `ln-ses-${i}` },
+-        l('span', { class: 'iv-ln-session-n', 'aria-hidden': 'true' }, done.includes(i) ? '✓' : String(i + 1)),
++        l('span', { class: 'iv-ln-session-n', 'aria-hidden': 'true' }, done.includes(i) ? Be('check') : String(i + 1)),
+         l('span', { class: 'iv-ln-session-t' }, l('strong', null, s.t), l('span', null, s.note || ''), l('small', null, [s.demo ? 'Watch, then play' : null, s.transfer ? 'New conditions' : null, s.recall ? 'From memory' : null].filter(Boolean).join(' · ') || EX.byId[s.ex].title)),
+         Be('arrow'))))),
+     l('p', { class: 'iv-note' }, 'Sessions are a suggested order, not a schedule. A session counts once you finish its round; your own judgement is the record when you play on the guitar.'));
+diff --git a/dev/src/tour/tour.js b/dev/src/tour/tour.js
+--- a/dev/src/tour/tour.js
++++ b/dev/src/tour/tour.js
+@@ -114,7 +114,7 @@
+           el('div',{class:'ivt-kicker'},'More to try'),
+           Object.entries(paths).filter(([id])=>id!=='jam').map(([id,[name,sub]])=>
+             btn(id,'ivt-path'+(visited.has(id)?' ivt-seen':''),()=>enter(id),
+-              el('span',{class:'ivt-sketch',html:sketch(id)}),el('span',null,el('b',null,name),el('small',null,sub)),icon('next'))));
++              el('span',{class:'ivt-sketch',html:sketch(id)}),el('span',null,el('b',null,name,visited.has(id) ? icon('check') : null),el('small',null,sub)),icon('next'))));
+         picker.replaceChildren(header,el('div',{class:'ivt-page'},hero,list),warning,nav);
+       }
+       warning.textContent = '';
+@@ -423,7 +423,7 @@
+     .iv .ivt-path .iv-ico { margin-left:auto; }
+     .iv .ivt-path b { font:560 var(--iv-t-l)/1.15 var(--ivt-type); }
+     .iv .ivt-path small { display:block; font:450 var(--iv-t-s)/1.35 var(--iv-sans); margin-top:4px; color:var(--c-ink-2); }
+-    .iv .ivt-seen b::after { content:"✓"; color:var(--ivt-jade); font:600 var(--iv-t-s)/1 var(--iv-sans); margin-left:6px; }
++    .iv .ivt-seen b .iv-ico { color:var(--ivt-jade); width:16px; height:16px; margin-left:6px; vertical-align:middle; }
+     .iv .ivt-places { display:grid; grid-template-columns:repeat(5,1fr); border-top:1px solid var(--c-rule); padding:5px var(--ivt-pad); }
+     .iv .ivt-guide .ivt-place { color:var(--c-ink-2); font-size:var(--iv-t-s); }
+     .iv .ivt-overview { max-width:39rem; margin:auto; padding:var(--ivt-pad); }
+diff --git a/dev/src/band/co-composer.js b/dev/src/band/co-composer.js
+--- a/dev/src/band/co-composer.js
++++ b/dev/src/band/co-composer.js
+@@ -525,9 +525,9 @@
+           el('div', { class: 'ivcw-group' },
+             el('span', { class: 'ivcw-lbl' }, 'Seed'),
+             el('div', { class: 'ivst-stepper', role: 'group', 'aria-label': 'Seed' },
+-              el('button', { type: 'button', 'aria-label': 'Previous seed', onclick: () => { state.seed = Math.max(1, state.seed - 1); paint(); } }, '−'),
++              el('button', { type: 'button', 'aria-label': 'Previous seed', onclick: () => { state.seed = Math.max(1, state.seed - 1); paint(); } }, window.IVHost.icon('minus')),
+               el('output', { 'data-k': 'ivcw-seed' }, String(state.seed)),
+-              el('button', { type: 'button', 'aria-label': 'Next seed', onclick: () => { state.seed += 1; paint(); } }, '+')),
++              el('button', { type: 'button', 'aria-label': 'Next seed', onclick: () => { state.seed += 1; paint(); } }, window.IVHost.icon('plus'))),
+             el('button', {
+               type: 'button',
+               class: 'ivst-tog is-plain is-small',
+@@ -540,9 +540,9 @@
+             el('div', { class: 'ivcw-group' },
+               el('span', { class: 'ivcw-lbl' }, 'Bar'),
+               el('div', { class: 'ivst-stepper', role: 'group', 'aria-label': 'Turn start bar' },
+-                el('button', { type: 'button', 'aria-label': 'Previous bar', onclick: () => { state.turnBar = Math.max(0, (state.turnBar | 0) - 1); paint(); } }, '−'),
++                el('button', { type: 'button', 'aria-label': 'Previous bar', onclick: () => { state.turnBar = Math.max(0, (state.turnBar | 0) - 1); paint(); } }, window.IVHost.icon('minus')),
+                 el('output', { 'data-k': 'ivcw-turn-bar' }, String((state.turnBar | 0) + 1)),
+-                el('button', { type: 'button', 'aria-label': 'Next bar', onclick: () => { state.turnBar = Math.min(maxBar, (state.turnBar | 0) + 1); paint(); } }, '+'))),
++                el('button', { type: 'button', 'aria-label': 'Next bar', onclick: () => { state.turnBar = Math.min(maxBar, (state.turnBar | 0) + 1); paint(); } }, window.IVHost.icon('plus')))),
+             el('div', { class: 'ivcw-group' },
+               el('span', { class: 'ivcw-lbl' }, 'Length'),
+               el('div', { class: 'iv-seg is-small', role: 'radiogroup', 'aria-label': 'Turn length' },
+diff --git a/dev/src/fretboard/chords.js b/dev/src/fretboard/chords.js
+--- a/dev/src/fretboard/chords.js
++++ b/dev/src/fretboard/chords.js
+@@ -1200,7 +1200,7 @@
+       lazy(d, () => { d.replaceChildren(chart(g, Object.assign({ chordObj: c }, opts))); });
+       return d;
+     };
+-    const chordLink = (c, extra) => l('a', { class: 'ivc-name', href: c.href, 'data-k': `ch-go-${c.ascii}`, html: `<span>${sup(c.sym)}</span>` + (extra ? `<small>${esc(extra)}</small>` : '') });
++    const chordLink = (c, extra, next = false) => l('a', { class: 'ivc-name', href: c.href, 'data-k': `ch-go-${c.ascii}`, html: `<span>${sup(c.sym)}</span>` + (extra ? `<small>${esc(extra)}</small>` : '') + (next ? root.IntervalIcons.render('next',14) : '') });
+     return {
+       // shelf v3: the Library's Chords tab draws chHome itself, so the styles can be asked for on their own
+       chCss() { if (!document.getElementById('ivc-css')) { const s = document.createElement('style'); s.id = 'ivc-css'; s.textContent = '@layer components{' + CSS + '}'; document.head.appendChild(s); } },
+@@ -1234,7 +1234,7 @@
+         const common = l('div', { class: 'ivc-grid', role: 'list' }, list.map((s) => {
+           const c = parse(s), g = c && primary(c, I);
+           if (!g) return null;
+-          return l('div', { class: 'ivc-tile', role: 'listitem' }, card(g, c, { sym: c.sym }), chordLink(c));
++          return l('div', { class: 'ivc-tile', role: 'listitem' }, card(g, c, { sym: c.sym }), chordLink(c, null, true));
+         }));
+         // the key in hand
+         let keyRow = null;
+@@ -1462,7 +1462,7 @@
+ .iv .ivc-name{display:inline-flex;align-items:baseline;gap:5px;min-height:36px;padding:4px 10px;color:var(--c-ink,var(--iv-ink));text-decoration:none;font-family:var(--iv-serif);font-size:18px;border-radius:9px;border:1px solid transparent;transition:background-color .14s,border-color .14s}
+ .iv .ivc-name small{font-family:var(--iv-sans);font-size:12px;color:var(--c-ink-3,var(--iv-ink-3))}
+ .iv .ivc-name:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+-.iv .ivc-tile .ivc-name::after{content:"›";font-family:var(--iv-sans);font-size:14px;color:var(--c-ink-3,var(--iv-ink-3));line-height:1}
++.iv .ivc-tile .ivc-name svg{align-self:center;color:var(--c-ink-3,var(--iv-ink-3))}
+ .iv .ivc-tile .ivc-name:hover,.iv .ivc-tile .ivc-name:focus-visible{text-decoration:none;background:var(--c-raised,var(--iv-surface));border-color:var(--iv-rule);box-shadow:var(--cp-edge,inset 0 0 0 1px var(--iv-rule))}
+ .iv .ivc-name .fw-c-acc,.iv .ivc-type .fw-c-acc,.iv .ivc-chip .fw-c-acc,.iv .ivc-tone .fw-c-acc,.iv .ivc-root .fw-c-acc{font-size:.8em;position:relative;top:-.3em}
+ .iv .ivc-tile .fw-chart figcaption{display:none}
+diff --git a/dev/src/page/blocks/12-iv-studio.js b/dev/src/page/blocks/12-iv-studio.js
+--- a/dev/src/page/blocks/12-iv-studio.js
++++ b/dev/src/page/blocks/12-iv-studio.js
+@@ -285,17 +285,17 @@
+           h('button', { type: 'button', class: 'ivst-round', 'aria-label': 'More section actions', onclick: () => openSectionMenu(jam, i) }, icon('more')))),
+       h('div', { class: 'ivst-seccontrols' },
+         h('div', { class: 'ivst-stepper', role: 'group', 'aria-label': 'Bars' },
+-          h('button', { type: 'button', 'aria-label': 'Fewer bars', onclick: () => commit(jam, (s) => { const x = s.sections[i]; x.bars = Math.max(1, x.bars - 1); x.chords.splice(x.bars); }) }, '−'),
++          h('button', { type: 'button', 'aria-label': 'Fewer bars', onclick: () => commit(jam, (s) => { const x = s.sections[i]; x.bars = Math.max(1, x.bars - 1); x.chords.splice(x.bars); }) }, window.IVHost.icon('minus')),
+           h('output', null, `${sec.bars} bars`),
+-          h('button', { type: 'button', 'aria-label': 'More bars', onclick: () => commit(jam, (s) => { const x = s.sections[i]; x.bars = Math.min(32, x.bars + 1); }) }, '+')),
++          h('button', { type: 'button', 'aria-label': 'More bars', onclick: () => commit(jam, (s) => { const x = s.sections[i]; x.bars = Math.min(32, x.bars + 1); }) }, window.IVHost.icon('plus'))),
+         h('div', { class: 'ivst-energywrap', role: 'group', 'aria-label': 'Energy' },
+           h('div', { class: 'ivst-energy' }, [1, 2, 3, 4, 5].map((e) => h('button', { type: 'button', class: e <= sec.energy ? 'is-on' : '', style: `height:${10 + e * 4.8}px`, 'aria-label': `Energy ${e}: ${ENERGY[e]}`, 'aria-pressed': e === sec.energy ? 'true' : 'false',
+             onclick: () => commit(jam, (s) => (s.sections[i].energy = e), `${sec.name}: ${ENERGY[e].toLowerCase()}`) }))),
+           h('span', { class: 'ivst-energylabel' }, ENERGY[sec.energy])),
+         h('div', { class: 'ivst-stepper', role: 'group', 'aria-label': 'Section tempo' },
+-          h('button', { type: 'button', 'data-k': 'ivs-sec-tempo-prev', 'aria-label': 'Slower section tempo', onclick: () => commit(jam, (s) => { const x = s.sections[i]; const next = Math.max(40, (Number.isFinite(x.tempo) ? x.tempo : s.tempo) - 4); if (next === s.tempo) delete x.tempo; else x.tempo = next; }) }, '−'),
++          h('button', { type: 'button', 'data-k': 'ivs-sec-tempo-prev', 'aria-label': 'Slower section tempo', onclick: () => commit(jam, (s) => { const x = s.sections[i]; const next = Math.max(40, (Number.isFinite(x.tempo) ? x.tempo : s.tempo) - 4); if (next === s.tempo) delete x.tempo; else x.tempo = next; }) }, window.IVHost.icon('minus')),
+           h('output', null, Number.isFinite(sec.tempo) ? `${sec.tempo} bpm` : `${song.tempo} bpm`),
+-          h('button', { type: 'button', 'data-k': 'ivs-sec-tempo-next', 'aria-label': 'Faster section tempo', onclick: () => commit(jam, (s) => { const x = s.sections[i]; const next = Math.min(240, (Number.isFinite(x.tempo) ? x.tempo : s.tempo) + 4); if (next === s.tempo) delete x.tempo; else x.tempo = next; }) }, '+')),
++          h('button', { type: 'button', 'data-k': 'ivs-sec-tempo-next', 'aria-label': 'Faster section tempo', onclick: () => commit(jam, (s) => { const x = s.sections[i]; const next = Math.min(240, (Number.isFinite(x.tempo) ? x.tempo : s.tempo) + 4); if (next === s.tempo) delete x.tempo; else x.tempo = next; }) }, window.IVHost.icon('plus'))),
+         h('select', {
+           class: 'ivst-pill',
+           'data-k': 'ivs-sec-meter',
+diff --git a/dev/src/page/module/08-jam-boot.js b/dev/src/page/module/08-jam-boot.js
+--- a/dev/src/page/module/08-jam-boot.js
++++ b/dev/src/page/module/08-jam-boot.js
+@@ -3805,7 +3805,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
+                   ),
+                   W({
+                     k: "ivs-more-quals",
+-                    label: this.moreQuals ? "−" : "+",
++                    icon: this.moreQuals ? "minus" : "plus",
+                     pressed: !!this.moreQuals,
+                     kind: "is-small is-quiet",
+                     title: this.moreQuals ? "Show common chord qualities" : "More chord qualities (add9, 9, m9, 13, m7♭5, dim7)",
+diff --git a/dev/src/page/blocks/11-iv-studio-style.css b/dev/src/page/blocks/11-iv-studio-style.css
+--- a/dev/src/page/blocks/11-iv-studio-style.css
++++ b/dev/src/page/blocks/11-iv-studio-style.css
+@@ -391,7 +391,7 @@
+ .iv :is(.ivst, .ivst-sheet) .ivst-round { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--st-key-edge); background: var(--st-key); display: inline-grid; place-items: center; padding: 0; }
+ .iv :is(.ivst, .ivst-sheet) .ivst-seccontrols { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+ .iv :is(.ivst, .ivst-sheet) .ivst-stepper { display: inline-flex; align-items: center; border: 1px solid var(--st-key-edge); border-radius: 999px; overflow: hidden; background: var(--st-key); }
+-.iv :is(.ivst, .ivst-sheet) .ivst-stepper button { border: 0; background: transparent; width: 36px; height: 36px; font-size: var(--iv-t-l); }
++.iv :is(.ivst, .ivst-sheet) .ivst-stepper button { display:inline-grid; place-items:center; border: 0; background: transparent; width: 36px; height: 36px; font-size: var(--iv-t-l); }
+ .iv :is(.ivst, .ivst-sheet) .ivst-stepper button:active { background: var(--iv-sunken); }
+ .iv :is(.ivst, .ivst-sheet) .ivst-stepper output { min-width: 66px; text-align: center; font-size: var(--iv-t-k); font-variant-numeric: tabular-nums; }
+ .iv :is(.ivst, .ivst-sheet) .ivst-energywrap { display: flex; align-items: center; gap: 8px; }

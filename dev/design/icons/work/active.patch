@@ -1,0 +1,1371 @@
+diff --git a/dev/src/page/blocks/15-fw-icons.js b/dev/src/page/blocks/15-fw-icons.js
+--- a/dev/src/page/blocks/15-fw-icons.js
++++ b/dev/src/page/blocks/15-fw-icons.js
+@@ -1,134 +1,172 @@
+-
+-/* Interval · Fieldwork pen icons — one set for the whole app
+-   Grid 24, live area 20 (2 px margin), 1.75 stroke, round caps and joins, drawn in currentColor.
+-   One rule borrowed from the neck: where an icon has a solid part, it is one of the app's own marks —
+-   the root square, the note circle, the chord-root diamond — and it carries var(--ico-accent), which
+-   is ink everywhere except where a place is current (the nav lights it in the accent).
+-   Metaphors: gear = the app's settings; sliders = options for the view in front of you.
+-   Back is an arrow (leave this view), prev/next are chevrons (step within it). */
++/* Interval · Folio pen. 24 units, 20 live. Keep the counters open at 18 px.
++   The five places take their fill from the selected tab. Other controls inherit
++   their ink, including in forced colours. Markers on the music belong to IntervalMarks. */
+ (() => {
+-  const A = 'style="fill:var(--ico-accent,currentColor)"';
+-  const svg = (d, sw = 1.75) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+-  const fill = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+-  // an 8-tooth gear with rounded teeth, drawn once
+-  const gear = (() => {
+-    const cx = 12, cy = 12, R = 9, r = 6.9, n = 8, pts = [];
+-    for (let i = 0; i < n; i++) {
+-      const a = (i / n) * Math.PI * 2 - Math.PI / 2, w = 0.2;
+-      for (const [ang, rad] of [[a - w * 1.35, r], [a - w, R], [a + w, R], [a + w * 1.35, r]]) pts.push([cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)]);
++  const pen = 'stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"';
++  const ink = 'stroke="none" fill="currentColor"';
++  const accent = 'stroke="none" fill="var(--ico-accent,currentColor)"';
++  const face = 'fill="var(--g-fill,none)"', cut = 'stroke="var(--g-cut,currentColor)"';
++  const svg = (body, cls = '') => `<svg viewBox="0 0 24 24" ${pen} aria-hidden="true" focusable="false"${cls ? ' class="' + cls + '"' : ''}>${body}</svg>`;
++  const path = (d, a = '') => `<path d="${d}" ${a}/>`;
++  const circle = (x,y,r,a='') => `<circle cx="${x}" cy="${y}" r="${r}" ${a}/>`;
++  const dot = (x,y,r=2.25) => circle(x,y,r,ink);
++  const note = (x,y,r=2.5) => circle(x,y,r,accent);
++  const box = (x,y,w,h,r=1.75,a='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${a}/>`;
++  const stroke = d => svg(path(d));
++  const solid = d => svg(path(d,ink));
++  const diamond = (x,y,r=2.7) => box(x-r,y-r,2*r,2*r,.8,accent+' transform="rotate(45 '+x+' '+y+')"');
++  const head = (x,y) => `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="2.6" transform="rotate(-16 ${x} ${y})" ${face}/>`;
++  const loop = path('M3.5 11V9a3 3 0 0 1 3-3H20m-3-3 3 3-3 3M20.5 13v2a3 3 0 0 1-3 3H4m3 3-3-3 3-3');
++  const speaker = path('M3 9h4l5-4v14l-5-4H3Z');
++  const grid = box(3,4.5,18,15) + path('M9 5v14M15 5v14M3 12h18','stroke-width="1.5"');
++  const i = {
++    // Places. Tools is the directory, Practice is the repeat sign inside Library.
++    fretboard: svg(box(3,5,18,14,2,face)+path('M8 5.5v13M8 12h12.5',cut)+circle(14.5,12,2.7,'fill="var(--g-cut,currentColor)" stroke="none"')),
++    library: svg(path('M12 6.5Q8.5 4 3 5v13q5.5-1 9 1.5 3.5-2.5 9-1.5V5q-5.5-1-9 1.5Z',face)+path('M12 6.5v13',cut)),
++    home: svg(path('M3.5 10 12 3l8.5 7v8.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2Z',face)+path('M9.5 20v-5a2.5 2.5 0 0 1 5 0v5',cut+' fill="var(--g-door,none)"')+path('M9.5 20.5h5','stroke="var(--g-door,none)" stroke-width="2"')),
++    tools: svg(box(3.5,3.5,6.5,6.5,1.5,face)+circle(17.25,6.75,3.3,face)+box(3.5,14,6.5,6.5,1.5,face)+box(14,14,6.5,6.5,1.5,face)),
++    jam: svg(path('M9.5 16.5V6l10-2v10.5')+path('M9.5 6l10-2v3l-10 2Z',ink)+head(6.4,17.2)+head(16.4,15.2)),
++    practice: svg(box(4.5,3,3.75,18,.85,ink)+path('M11.25 4v16')+circle(17.5,8.75,2.2,'class="iv-rep-dot" '+ink)+circle(17.5,15.25,2.2,'class="iv-rep-dot" '+ink),'iv-ico-practice'),
++    stand: svg(path('M4 4h16l-1.5 9h-13ZM3.5 13h17M12 13v5l-5 3m5-3 5 3M9 8.5h6')),
++    // Global utilities. A cog for Settings and faders for local options.
++    gear: svg(path('M10 3h4l.6 2.3 1.8.8 2.1-1.2 2.6 2.6-1.2 2.1.8 1.8L23 12v4l-2.3.6-.8 1.8 1.2 2.1-2.6 2.6-2.1-1.2-1.8.8L14 25h-4l-.6-2.3-1.8-.8-2.1 1.2-2.6-2.6 1.2-2.1-.8-1.8L1 16v-4l2.3-.6.8-1.8-1.2-2.1 2.6-2.6 2.1 1.2 1.8-.8Z','transform="translate(2.16 .52) scale(.82)" stroke-width="2"')+circle(12,12,3.25)),
++    sliders: svg(path('M3 7h9m5.5 0H21M3 17h3.5m5.5 0h9')+circle(14.75,7,2.75)+circle(9.25,17,2.75)),
++    search: svg(circle(10.5,10.5,7)+path('M15.5 15.5 21 21')),
++    pin: svg(path('M7.5 4h9l-1 6 3 3v1H5.5v-1l3-3Z','class="iv-pin-head"')+path('M12 14v7')),
++    star: svg(path('m12 3 2.8 5.7 6.3.9-4.55 4.45 1.08 6.25L12 17.35 6.37 20.3l1.08-6.25L2.9 9.6l6.3-.9Z','fill="var(--star-fill,none)"')),
++    // Sound. Keep the pendulum pivot in sync with the Pulse chip.
++    play: solid('M6.5 5.4A1.2 1.2 0 0 1 8.3 4.36l11.4 6.6a1.2 1.2 0 0 1 0 2.08l-11.4 6.6a1.2 1.2 0 0 1-1.8-1.04Z'),
++    pause: svg(box(6,4.5,4.25,15,1,ink)+box(13.75,4.5,4.25,15,1,ink)),
++    stop: svg(box(5.25,5.25,13.5,13.5,2,ink)),
++    start: svg(path('M5 5v14')+path('M18 5 8 12l10 7Z',ink)),
++    loop: svg(loop),
++    'loop-one': svg(loop+path('M10.5 10.5 12.5 9v6')),
++    'loop-song': svg(loop+path('M13.5 12.5V9l2 1')+dot(12,13.25,1.85)),
++    once: stroke('M3 12h13m-5-5 5 5-5 5M20 5v14'),
++    hold: svg(path('M3 16a9 9 0 0 1 18 0')+note(12,15,2.3)),
++    metronome: svg(path('M9 3.5h6L20.5 20H3.5ZM5 16.75h14')+
++      '<g class="iv-metro-arm" transform="rotate(14 12 17.6)">'+path('M12 16.75V5.5')+box(10.15,9,3.7,2.8,.6,'class="iv-metro-tip" '+accent)+'</g>','iv-ico-metro'),
++    tuner: svg(path('M7.5 3v7a4.5 4.5 0 0 0 9 0V3M12 14.5v5')+note(12,19.75,2.1)),
++    sound: svg(speaker+path('M15.5 9a4.25 4.25 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12')),
++    mute: svg(speaker+path('M16 9.5l5 5m0-5-5 5')),
++    listen: svg(box(8.75,3,6.5,10,3.25)+path('M5.5 10a6.5 6.5 0 0 0 13 0M12 16.5V21M9 21h6')),
++    ear: stroke('M5 10a7 7 0 1 1 12.8 3.9c-1.5 2-3.1 2.1-4.1 4.7-1.3 3.5-6.2 3.1-7-.6M9 10a3 3 0 1 1 5 2.25L12 14'),
++    // Motion and editing. An arrow leaves the view. A chevron steps inside it.
++    back: stroke('M21 12H4m7-7-7 7 7 7'),
++    arrow: stroke('M3 12h17m-7-7 7 7-7 7'),
++    external: stroke('M5 19 18.5 5.5M7 5.5h11.5V17'),
++    prev: stroke('m15 5.5-6.5 6.5 6.5 6.5'),
++    next: stroke('m9 5.5 6.5 6.5L9 18.5'),
++    down: stroke('M5.5 9 12 15.5 18.5 9'),
++    up: stroke('M5.5 15 12 8.5 18.5 15'),
++    close: stroke('M5.5 5.5l13 13m0-13-13 13'),
++    carry: stroke('M3 7h8a5 5 0 0 1 5 5v8m-5-5 5 5 5-5'),
++    shuffle: stroke('M3 6h5q3 0 5 3l3 4q2 3 5 3m-3-3 3 3-3 3M3 18h5q2 0 3-2m4-9q1-1 3-1h3m-3-3 3 3-3 3'),
++    undo: stroke('M9 4 3.5 9.5 9 15m-5.5-5.5H15a5.5 5.5 0 0 1 0 11h-3'),
++    redo: stroke('M15 4l5.5 5.5L15 15m5.5-5.5H9a5.5 5.5 0 0 0 0 11h3'),
++    reset: stroke('M4 4v6h6M4 10a8.5 8.5 0 1 1 .75 6'),
++    check: stroke('m4 12 5 5L20 6'),
++    plus: stroke('M12 4.5v15M4.5 12h15'),
++    minus: stroke('M4.5 12h15'),
++    more: svg(dot(5,12,1.9)+dot(12,12,1.9)+dot(19,12,1.9)),
++    fit: stroke('M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5'),
++    collapse: stroke('M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3'),
++    download: stroke('M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'),
++    open: stroke('M12 15V3M7 8l5-5 5 5M4 16v4h16v-4'),
++    save: stroke('M4 4h12l4 4v12H4ZM8 4v6h7V4M8 20v-6h8v6'),
++    trash: stroke('M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'),
++    copy: svg(box(8,8,12,13)+path('M4 16V5a2 2 0 0 1 2-2h10')),
++    write: stroke('M5 15 17 3l4 4L9 19l-6 2ZM14 6l4 4'),
++    folder: stroke('M3 5h7l2 3h9v11H3Z'),
++    split: svg(box(3,4.5,18,15)+path('M12 5v14')),
++    list: svg(path('M9 6h12M9 12h12M9 18h12')+dot(4,6,1.35)+dot(4,12,1.35)+dot(4,18,1.35)),
++    present: svg(box(3,4,18,12.5)+path('M12 16.5V20M8 20.5h8')),
++    eye: svg(path('M2.8 12Q12-.5 21.2 12 12 24.5 2.8 12Z')+note(12,12,2.75)),
++    sun: svg(circle(12,12,4.5)+path('M12 2.75v2m0 14.5v2M2.75 12h2m14.5 0h2M5.5 5.5 7 7m10 10 1.5 1.5m0-13L17 7M7 17l-1.5 1.5')),
++    moon: stroke('M20.7 14.3A9.1 9.1 0 0 1 9.7 3.3a9 9 0 1 0 11 11Z'),
++    read: stroke('M4 5h16M4 10h16M4 15h16M4 20h9'),
++    info: svg(circle(12,12,9)+path('M11 11.5h1v5')+dot(12,7.75,1.15)),
++    key: svg(path('M9 5v16M15 3v16')+path('M5 10l14-3M5 17l14-3','stroke-width="2.5"')),
++    // Compare two chords, follow one voice, or see the common pitch.
++    changes: stroke('M3.5 8H20l-4.5-4.5M20.5 16H4l4.5 4.5'),
++    common: svg(circle(8,12,5.25)+circle(16,12,5.25)+note(12,12,2.25)),
++    'note-map': svg(path('M3 6h18M3 12h18M3 18h18','stroke-width="1.5"')+dot(7,6)+note(16,12)+dot(11,18)),
++    'chord-book': svg(box(5,3,14,18,1.6)+path('M5 9h14M5 15h14M12 3v18','stroke-width="1.35"')+note(12,12,2.35)),
++    'compare-scales': svg(box(3,5,11,14,2)+path('M17.5 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1.5M10 6v12')),
++    octaves: svg(circle(6,18,3)+path('m8.25 15.75 7.5-7.5')+note(18,6,3.15)),
++    strum: stroke('M7.5 4v16L4 16.5m3.5 3.5 3.5-3.5M16.5 20V4L13 7.5M16.5 4 20 7.5'),
++    echo: svg(note(4.5,7,1.8)+dot(9.5,7,1.8)+dot(14.5,7,1.8)+dot(19.5,7,1.8)+path('M20 12v1a4 4 0 0 1-4 4H5l3-3m-3 3 3 3')),
++    answer: svg(path('M3 4h12v7H9l-4 3v-3H3ZM19 10h2v8h-2v3l-4-3H9v-3')),
++    spot: svg(path('M3 12h3m12 0h3')+circle(12,12,6)+note(12,12,2.4)),
++    build: svg(path('M8 16 16 8')+box(3,15,6,6,1,accent)+dot(12,12,2.3)+circle(18,6,2.65)),
++    arpeggio: svg(path('M6 16Q11 1 19 13')+diamond(5.5,17,2.35)+dot(12,8.3,2.45)+circle(19,15.5,2.25)),
++    triad: svg(path('M3 6h18M3 12h18M3 18h18','stroke-width="1.4"')+dot(16,6)+dot(9,12)+diamond(13,18,2.2)),
++    caged: svg(box(3,6,7,12)+box(14,6,7,12)+box(8.5,9,7,6,1,accent)),
++    shape: svg(box(3.5,4,17,16,2.25)+box(7,12,4.5,4.5,.8,accent)+dot(14.75,9.25,2.25)),
++    interval: svg(path('M5 12a8 8 0 0 1 13-5l-4 1M18 7V3')+note(5.5,17.5,2.9)+circle(18.5,13,2.6)),
++    chords: svg(circle(12,5.25,2.3)+circle(12,12,2.3)+diamond(12,19,2.25)),
++    phrase: svg(path('m4.5 16 5-7 5 5 5-7')+note(4.5,16,2)+dot(9.5,9,2)+dot(14.5,14,2)+dot(19.5,7,2)),
++    target: svg(path('M3.5 3.5 10 10V5m0 5H5')+diamond(15.5,15.5,4.1)),
++    // Improvise shows the handoff between two phrases.
++    improvise: svg(path('M3 8h3l2-4 3.5 8 2-4h3M7 16h4l2-3 2.5 7 2.5-4h3')),
++    'tone-rack': svg(box(3,4.5,18,15)+path('M3 12h18M12 8h5m-5 8h5')+dot(7.5,8,1.4)+note(7.5,16,1.4)),
++    'spice-dial': svg(circle(12,13.5,7)+path('m12 13.5 4.8-5M4 5l1 1m7-3v.75M19 6l1-1')),
++    'band-arc': svg(path('M3 18c11 0 11-12 18-12M3 21h18')+note(15.5,9,2.5)),
++    'pocket-grid': svg(box(3,4.5,18,15)+path('M3 12h18M12 5v14')+note(7.5,8.25,2)),
++    'fifths-compass': svg(circle(12,12,9)+path('m16.5 6.5-2.1 7.1-6.9 3.9L10 10Z',accent)),
++    'area-geo': svg(circle(12,12,7.5)+path('M12 3v4m0 10v4M3 12h4m10 0h4')+box(9.75,9.75,4.5,4.5,.8,accent)),
++    'area-scales': svg(path('M3 19h6v-6h6V7h6')+note(19,7,2.25)),
++    'area-chords': svg(dot(6,5)+dot(6,12)+dot(6,19)+path('M11 5h5m-5 7h5m-5 7h5')+path('M20 4v16')),
++    'area-rhythm': svg(path('M4 18V7l16-3v11M9 6v11m6-12v11')+dot(4.3,18.5,2)+note(19.5,15.5,2)),
++    'area-ears': svg(path('M4 5a10 10 0 0 1 0 14M8 8a6 6 0 0 1 0 8m2-4h6')+box(15.5,9.25,5.5,5.5,1,accent)),
++    'area-improv': svg(path('M3 16Q7 5 16 10m-2-4 3 4-4 2')+note(18.5,17)),
++    'chord-xray': svg(circle(12,12,9,'stroke-dasharray="3.3 2.35"')+dot(10,9,1.9)+dot(15.75,12,1.9)+diamond(9.5,15,1.95)),
++    'mode-rule': svg(box(3,6,18,12)+path('M7.5 6v4M12 6v6m4.5-6v4')+box(9.5,14.5,5,4,.75,accent)),
++    'formula-ribbon': svg(box(3,7,18,10)+path('M9 7v10m6-10v10')+note(6,12,1.6)),
++    'fade-carry': svg(box(3,5,4,14,1,accent)+box(10.25,5,3.5,14,1)+path('M19 5v14','stroke-dasharray="2 3"')),
++    picking: svg(path('M3 17h18M6 6h12l-6 8Z')+note(12,17,2)),
++    gravity: svg(circle(6,6,2.75)+path('M7 9q2 8 9 8')+diamond(18,17,2.7)),
++    campanella: svg(path('M3 5h18M3 10h18M3 15h18M3 20h18','stroke-width="1.35"')+note(6,5,2.25)+dot(18,10,2)+dot(10,15,2)+dot(15,20,2)),
++    'behind-song': svg(path('M3 6h10M3 11h9M3 16h5M17.5 16V4l3.5 2')+note(14.75,17.25,3.25)),
++    unfold: svg(path('M5 6h12a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h14')+box(3,3.5,5,5,.9,accent)),
++    'prog-xray': svg(box(3,6.5,18,11)+path('M9 6.5v11m6-11v11')+diamond(12,12,1.55)),
++    calliper: svg(circle(12,5.3,2.3)+path('M11 7.5 5 20m8-12.5L19 20M7 12a8 8 0 0 0 10 0')+note(5,19.5,2.2)),
++    // Studio and Arrange use the same instruments.
++    drums: svg(path('M4 9v8c0 4 16 4 16 0V9M5 3l5 5m9-5-5 5M9 12v7m6-7v7')+'<ellipse cx="12" cy="9" rx="8" ry="3"/>'),
++    bass: svg(path('M10 13 19 4m-1-1 3 3M9 9c-4-1-7 4-5 8s7 5 10 1l2-4-4 1')+dot(8.5,15.5,1.75)),
++    guitar: svg(path('M13 11 20 4m-2 0 1-1 2 2-1 1M13 10c-1.9-2-5-1.2-5.8 1.3-.5 1.5-2.6.9-3.6 3.3-1.6 4 1.8 7.4 5.8 5.8 2.4-1 1.8-3.1 3.3-3.6C15.2 16 16 13 14 11Z')+dot(9,15,1.65)),
++    synth: svg(box(3,5,18,14)+path('m6 14 4-5v6l4-6v6l4-5')),
++    keys: svg(box(3,5.5,18,13)+path('M9 12v6m6-6v6')+box(7.5,6,3,7,.5,ink)+box(13.5,6,3,7,.5,ink)),
++    mix: stroke('M5 3v11m0 4v3M12 3v3m0 4v11M19 3v9m0 4v5M3 16h4m3-8h4m3 6h4'),
++    band: stroke('M3 9v6M7.5 6v12M12 3v18m4.5-15v12M21 9v6'),
++    grid: svg(grid),
++    // The nine stages on the Studio signal strip.
++    'rig-gate': stroke('M3 16h5l6-8h7M7 4v16M17 4v16'),
++    'rig-comp': stroke('M4 3.5v17h17M4 20l10-11 7-2.5'),
++    'rig-drive': svg(box(5,3,14,18)+dot(9.5,7,1.4)+dot(14.5,7,1.4)+box(8.5,12,7,5,.8,ink)),
++    'rig-amp': svg(box(3,6,18,14)+path('M8 6V3h8v3M3 13h18')+dot(7,9.5,1.1)+dot(11,9.5,1.1)+dot(15,9.5,1.1)),
++    'rig-cab': svg(box(4,3,16,18)+circle(12,12,5.25)+dot(12,12,1.7)),
++    'rig-eq': stroke('M5 3v18M12 3v18M19 3v18M3 9h4m3 6h4m3-9h4'),
++    'rig-chorus': stroke('M3 8q4.5-7 9 0t9 0M3 16q4.5-7 9 0t9 0'),
++    'rig-delay': stroke('M3 3v18M9 6v12M15 8v8M21 10v4'),
++    'rig-reverb': stroke('M3 9v6m3.6-10v14m3.6-16v18m3.6-14v10m3.6-12v14m3.6-10v6'),
++  };
++
++  // Historical API spellings. Only local instrument options use the fader alias.
++  i.settings = i.sliders;
++  i.chevron = i.down;
++  const udf = {...i, gear:i.sliders};
++  const rail = {'#/stand':i.home,'#/fretboard':i.fretboard,'#/library':i.library,'#/practice':i.tools,'#/jam':i.jam,settings:i.gear};
++  // Fixed class names and dimensions are supplied by the calling controls.
++  const render = (name, size, cls = '') => {
++    const drawing = Object.hasOwn(i,name) && i[name];
++    if (!drawing) return '';
++    const dims = size ? ' width="' + Number(size) + '" height="' + Number(size) + '"' : '';
++    const classes = cls && /^[a-z0-9 _-]+$/i.test(cls) ? ' class="' + cls + '"' : '';
++    if (classes && /^<svg [^>]+ class=/.test(drawing)) {
++      return drawing.replace('<svg', '<svg' + dims).replace(' class="', ' class="' + cls + ' ');
+     }
+-    return 'M' + pts.map((p) => p.map((v) => v.toFixed(2)).join(' ')).join('L') + 'Z';
+-  })();
+-  const I = {
+-    // ---- the four places + the app's settings (nav)
+-    fretboard: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="4.2" width="2.4" height="15.6" rx="1.2" fill="currentColor"/><rect x="4" y="6.4" width="17.4" height="1.5" rx=".75" fill="currentColor"/><rect x="4" y="11.25" width="17.4" height="1.5" rx=".75" fill="currentColor"/><rect x="4" y="16.1" width="17.4" height="1.5" rx=".75" fill="currentColor"/><circle cx="14.2" cy="12" r="3.6" style="fill:var(--ico-accent,currentColor)"/></svg>',
+-    library: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5.2" width="4.3" height="14.4" rx="1" fill="currentColor"/><rect x="9.1" y="3.4" width="4.3" height="16.2" rx="1" style="fill:var(--ico-accent,currentColor)"/><rect x="14.6" y="5.9" width="3.9" height="13.9" rx="1" transform="rotate(12 14.6 19.8)" fill="currentColor"/><rect x="2.6" y="20.1" width="18.8" height="1.5" rx=".75" fill="currentColor"/></svg>',
+-    practice: '<svg class="iv-ico-practice" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.9" y="3.4" width="3.7" height="17.2" rx="1" fill="currentColor"/><rect x="10.4" y="3.4" width="1.8" height="17.2" rx=".9" fill="currentColor"/><circle class="iv-rep-dot" cx="16.9" cy="9" r="2.35" fill="currentColor"/><circle class="iv-rep-dot" cx="16.9" cy="15" r="2.35" fill="currentColor"/></svg>',
+-    jam: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 21.6c-1.15 0-7.05-7.9-7.75-12.4C3.66 5.4 7.6 2.6 12 2.6s8.34 2.8 7.75 6.6c-.7 4.5-6.6 12.4-7.75 12.4zm0-2.3c.72-.52 5.3-7.02 5.82-10.35.42-2.66-2.55-4.55-5.82-4.55s-6.24 1.89-5.82 4.55c.52 3.33 5.1 9.83 5.82 10.35z"/><circle cx="12" cy="10.1" r="2.55" style="fill:var(--ico-accent,currentColor)"/></svg>',
+-    gear: svg(`<path d="${gear}"/><circle cx="12" cy="12" r="2.6"/>`, 1.6),
+-    home: svg(`<path d="M2.5 11.3 12 3l9.5 8.3M5 10v10h5v-6h4v6h5V10"/>`, 1.9),
+-    stand: svg(`<path class="iv-stand-desk" d="M5 3.8h14l-1.3 8.4H6.3z"/><path class="iv-stand-lines" d="M8.6 6.9h6.8M8.9 9.3h6.2" stroke-width="1.35"/><path d="M5.6 12.2h12.8"/><path d="M12 12.2v6.4"/><path d="M12 18.6l-4.3 2.4M12 18.6l4.3 2.4M12 18.6v2.6"/>`, 1.75),
+-    pin: svg(`<path d="M9 4h6l-.8 5 2.8 3.2H7L9.8 9z"/><path d="M12 12.2V20"/>`, 1.75),
+-    sliders: svg(`<path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.4"/><circle cx="9" cy="16" r="2.4" stroke="none" ${A}/>`),
+-    search: svg(`<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/>`),
+-    // ---- transport
+-    play: fill(`<path d="M7.5 5.4v13.2a.9.9 0 0 0 1.37.77l10.5-6.6a.9.9 0 0 0 0-1.54L8.87 4.63A.9.9 0 0 0 7.5 5.4z" fill="currentColor"/>`),
+-    pause: fill(`<rect x="6.5" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/>`),
+-    stop: fill(`<rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor"/>`),
+-    loop: svg(`<path d="M16.5 3l3 3-3 3"/><path d="M4.5 11.5V10A4 4 0 0 1 8.5 6h11"/><path d="M7.5 21l-3-3 3-3"/><path d="M19.5 12.5V14a4 4 0 0 1-4 4h-11"/>`),
+-    hold: svg(`<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><circle cx="12" cy="15.6" r="1.8" stroke="none" ${A}/>`),
+-    metronome: '<svg class="iv-ico-metro" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.6 3h4.8c.46 0 .86.31.97.76l4.2 16.24a.8.8 0 0 1-.77 1H5.2a.8.8 0 0 1-.77-1L8.63 3.76A1 1 0 0 1 9.6 3zm.95 2.1L7.35 17.6h9.3L13.45 5.1zM6.7 18.8h10.6v1.1H6.7z"/><g class="iv-metro-arm" transform="rotate(14 12 17.6)"><rect x="11.32" y="5.6" width="1.36" height="12.1" rx=".68" fill="currentColor"/><rect class="iv-metro-tip" x="10.35" y="8.6" width="3.3" height="2.3" rx=".6" fill="currentColor"/></g></svg>',
+-    tuner: svg(`<path d="M8.6 2.8v7.4a3.4 3.4 0 0 0 6.8 0V2.8"/><path d="M12 13.6v4.4"/><circle cx="12" cy="20.2" r="2" stroke="none" ${A}/>`),
+-    sound: svg(`<path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>`),
+-    mute: svg(`<path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>`),
+-    // ---- moving about
+-    back: svg(`<path d="M19 12H5.5M11 6l-6 6 6 6"/>`),
+-    arrow: svg(`<path d="M5 12h13.5M13 6l6 6-6 6"/>`),
+-    prev: svg(`<path d="M14.5 5.5L8 12l6.5 6.5"/>`),
+-    next: svg(`<path d="M9.5 5.5L16 12l-6.5 6.5"/>`),
+-    down: svg(`<path d="M5.5 9.5L12 16l6.5-6.5"/>`),
+-    close: svg(`<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>`),
+-    carry: svg(`<path d="M4 8h13.5M14 4.5L17.5 8 14 11.5"/><path d="M20 16H6.5M10 12.5L6.5 16l3.5 3.5"/>`),
+-    // ---- edits and states
+-    undo: svg(`<path d="M9 13.5L4.5 9 9 4.5"/><path d="M4.5 9H15a5 5 0 0 1 0 10h-4"/>`),
+-    reset: svg(`<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/>`),
+-    check: svg(`<path d="M5 12.6l4.4 4.4L19 7.4"/>`),
+-    plus: svg(`<path d="M12 5v14M5 12h14"/>`),
+-    minus: svg(`<path d="M5 12h14"/>`),
+-    fit: svg(`<path d="M4 9V5.6A1.6 1.6 0 0 1 5.6 4H9M15 4h3.4A1.6 1.6 0 0 1 20 5.6V9M20 15v3.4a1.6 1.6 0 0 1-1.6 1.6H15M9 20H5.6A1.6 1.6 0 0 1 4 18.4V15"/>`),
+-    download: svg(`<path d="M12 4v10.5M7.5 10l4.5 4.5 4.5-4.5M5 19.5h14"/>`),
+-    present: svg(`<rect x="3" y="4" width="18" height="12.5" rx="1.8"/><path d="M12 16.5V20M8.5 20.5h7"/>`),
+-    eye: svg(`<path d="M2.8 12s3.4-6.3 9.2-6.3 9.2 6.3 9.2 6.3-3.4 6.3-9.2 6.3S2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.6" stroke="none" ${A}/>`),
+-    // ---- reading and listening
+-    read: svg(`<path d="M5 6h14M5 10h14M5 14h14M5 18h8.5"/>`),
+-    info: svg(`<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/>`),
+-    ear: svg(`<path d="M7.6 9.4a4.9 4.9 0 1 1 9.3 2.2c-.9 1.6-2.3 2.3-2.8 4-.5 1.7-1.5 3.1-3.3 3.1-1.4 0-2.3-.8-2.7-1.9"/><path d="M10.4 10.3a2.3 2.3 0 1 1 3.9 1.7"/>`),
+-    // key = tonality: the sharp sign, the mark a key signature is made of
+-    key: svg(`<path d="M10 4.5v15M14.5 4.5v15M6.5 10l11-2.3M6.5 16.3l11-2.3"/>`),
+-    // ---- Practice's own (29 Nov 2026): a session never wears a place's icon
+-    // changes: back and forth between two grips
+-    changes: svg(`<path d="M4.5 8.5h13"/><path d="M15 5.5l3 3-3 3"/><path d="M19.5 15.5h-13"/><path d="M9 12.5l-3 3 3 3"/>`),
+-    // echo: a bar of four beats, and the way back to its start
+-    // strum: down, then up
+-    strum: svg(`<path d="M8 4.2v14.6"/><path d="M4.9 15.7 8 18.8l3.1-3.1"/><path d="M16 19.8V5.2"/><path d="M12.9 8.3 16 5.2l3.1 3.1"/>`),
+-    echo: svg(`<circle cx="5" cy="7.6" r="1.7" stroke="none" ${A}/><circle cx="9.7" cy="7.6" r="1.7" stroke="none" fill="currentColor"/><circle cx="14.3" cy="7.6" r="1.7" stroke="none" fill="currentColor"/><circle cx="19" cy="7.6" r="1.7" stroke="none" fill="currentColor"/><path d="M19.2 12.6v1.4a3.6 3.6 0 0 1-3.6 3.6H6.4"/><path d="M8.8 15.1l-2.5 2.5 2.5 2.5"/>`),
+-    // answer: a phrase, and one back
+-    answer: svg(`<path d="M5.2 3.6h7.6a2 2 0 0 1 2 2v3.2a2 2 0 0 1-2 2H8.4l-3 2.6v-2.6h-.2a2 2 0 0 1-2-2V5.6a2 2 0 0 1 2-2z"/><path d="M18.8 11.8h-7.6a2 2 0 0 0-2 2V17a2 2 0 0 0 2 2h4.4l3 2.4V19h.2a2 2 0 0 0 2-2v-3.2a2 2 0 0 0-2-2z"/><circle cx="15" cy="15.4" r="1.7" stroke="none" ${A}/>`),
+-    // spot: a note found on a string (the Fretboard drills; the Fretboard place keeps its own icon)
+-    spot: svg(`<path d="M2.8 12h4M17.2 12h4"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2.3" stroke="none" ${A}/>`),
+-    // ---- practice v3 (1 Dec 2026): one per exercise
+-    // build: a scale climbed note by note from its root
+-    build: svg(`<path d="M7.8 15.6l2.4-2.1M13.8 10.6l2.4-2.1"/><circle cx="6" cy="17.2" r="2.3" stroke="none" ${A}/><circle cx="12" cy="12" r="2.3"/><circle cx="18" cy="6.8" r="2.3"/>`),
+-    // arpeggio (practice next v1): a chord taken one note at a time, up and back: the root (the app's root square),
+-    // two notes climbing and one coming down, joined by the hand's arc
+-    arpeggio: svg(`<path d="M7.4 14.6C9 10.2 11.6 7.4 14.2 7.2c2.4-.2 4.2 1.6 5 4"/><rect x="3.6" y="15.2" width="4.4" height="4.4" rx="1" stroke="none" ${A}/><circle cx="10.4" cy="11" r="1.9" stroke="none" fill="currentColor"/><circle cx="15" cy="7.2" r="1.9" stroke="none" fill="currentColor"/><circle cx="19.6" cy="13.2" r="1.9"/>`),
+-    // triad (practice next v1): three notes on three neighbouring strings, the root the app's root square
+-    triad: svg(`<path d="M3 7h18M3 12h18M3 17h18" stroke-width="1.2"/><rect x="5.6" y="14.8" width="4.4" height="4.4" rx="1" stroke="none" ${A}/><circle cx="12" cy="12" r="2.1" stroke="none" fill="currentColor"/><circle cx="17.4" cy="7" r="2.1" stroke="none" fill="currentColor"/>`),
+-    // caged (practice next v1): three of the five shapes overlapping along the neck, the one in hand solid
+-    caged: svg(`<rect x="2.6" y="6.4" width="8.2" height="11.2" rx="2"/><rect x="13.2" y="6.4" width="8.2" height="11.2" rx="2"/><rect x="7.9" y="5" width="8.2" height="14" rx="2" stroke="none" ${A}/>`),
+-    // shape: a hand position, its root square low in the box
+-    shape: svg(`<rect x="3.4" y="4.2" width="17.2" height="15.6" rx="2.2"/><circle cx="12" cy="9" r="1.5" stroke="none" fill="currentColor"/><circle cx="16.4" cy="9" r="1.5" stroke="none" fill="currentColor"/><circle cx="12" cy="15" r="1.5" stroke="none" fill="currentColor"/><circle cx="16.4" cy="15" r="1.5" stroke="none" fill="currentColor"/><rect x="6.1" y="13.4" width="3.2" height="3.2" rx=".5" stroke="none" ${A}/>`),
+-    // interval: two notes and the leap between them
+-    interval: svg(`<path d="M7.2 13.2C7.6 8.6 10.6 6.4 14.4 6.6"/><path d="M12.6 4.4l2.2 2.2-2.2 2.2"/><circle cx="7" cy="17.4" r="2.4" stroke="none" ${A}/><circle cx="18" cy="6.8" r="2.4"/>`),
+-    // chords: a triad stacked on its root
+-    chords: svg(`<circle cx="12" cy="5.8" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="18.2" r="2.4" stroke="none" ${A}/>`),
+-    // phrase: a short line of notes, heard and played back
+-    phrase: svg(`<path d="M4.6 15.4l5-6.2 5 3.8 4.8-6"/><circle cx="4.6" cy="15.4" r="1.9" stroke="none" fill="currentColor"/><circle cx="9.6" cy="9.2" r="1.9" stroke="none" fill="currentColor"/><circle cx="14.6" cy="13" r="1.9" stroke="none" fill="currentColor"/><circle cx="19.4" cy="7" r="2.2" stroke="none" ${A}/>`),
+-    // target: a line that lands on the chord (the chord-root diamond)
+-    target: svg(`<path d="M3.6 4.6l6.2 6.2"/><path d="M9.8 6.2v4.6H5.2"/><path d="M15 9.6l4.6 4.6-4.6 4.6-4.6-4.6z" stroke="none" ${A}/>`),
+-    // ---- Lexicon & Icon System Phase 1 (Conv 06 · N2/N3): Jam & Harmony Studio branded tools (zero shared glyphs)
+-    'tone-rack': svg(`<rect x="2.8" y="5.2" width="18.4" height="13.6" rx="2.2"/><path d="M2.8 9.8h18.4"/><circle cx="7.2" cy="14.3" r="1.8"/><circle cx="12" cy="14.3" r="1.8"/><circle cx="16.8" cy="14.3" r="1.8"/><circle cx="17.6" cy="7.5" r="1.35" stroke="none" ${A}/>`),
+-    'spice-dial': svg(`<circle cx="12" cy="13.2" r="6.6"/><path d="M3.4 13.2h1.6M12 3.8v1.7M19 13.2h1.6"/><path d="M12 13.2l3.4-3.4"/><circle cx="15.6" cy="9.6" r="1.7" stroke="none" ${A}/>`),
+-    'band-arc': svg(`<path d="M3.5 17.6C8.2 17.2 12.2 13.8 16.4 8.2L19.4 6"/><path d="M3.5 19.4h16.2"/><path d="M9.5 19.4v-2.4M14.5 19.4v-6.2"/><path d="M19.4 3.4l2.4 2.6-2.4 2.6-2.4-2.6z" stroke="none" ${A}/>`),
+-    'pocket-grid': svg(`<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.2"/><path d="M9.1 3.4v17.2M14.9 3.4v17.2M3.4 9.1h17.2M3.4 14.9h17.2" stroke-width="1.35"/><rect x="4.5" y="4.5" width="3.6" height="3.6" rx=".7" stroke="none" ${A}/>`),
+-    'fifths-compass': svg(`<circle cx="12" cy="12" r="8.4" stroke-width="1.35"/><circle cx="12" cy="12" r="3.8" stroke-width="1.35"/><path d="M5.6 6.6A8.4 8.4 0 1 1 16.2 19.3" stroke-width="2.1"/><path d="M12 2.3v1.3M21.7 12h-1.3M12 21.7v-1.3M2.3 12h1.3"/><circle cx="12" cy="3.6" r="1.9" stroke="none" ${A}/>`),
+-    // ---- Lexicon & Icon System Phase 2 (Conv 07 · N2/N3): Practice v4 Area Emblems, FB3/SR2/U1 Tools & Behind the Song
+-    'area-geo': svg(`<circle cx="12" cy="12" r="7.8" stroke-width="1.4"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4"/><rect x="9.7" y="9.7" width="4.6" height="4.6" rx="1" stroke="none" ${A}/>`),
+-    'area-scales': svg(`<rect x="3.2" y="13.8" width="6.2" height="6.2" rx="1.4"/><rect x="8.9" y="8.9" width="6.2" height="6.2" rx="1.4"/><rect x="14.6" y="4" width="6.2" height="6.2" rx="1.4" stroke="none" ${A}/>`),
+-    'area-chords': svg(`<circle cx="6.2" cy="6.4" r="1.8"/><circle cx="6.2" cy="12" r="1.8"/><circle cx="6.2" cy="17.6" r="1.8"/><path d="M8.4 6.4c3.4 0 3.8 2.2 7.2 2.2M8.4 12h7.2M8.4 17.6c3.4 0 3.8-2.2 7.2-2.2"/><path d="M18 6.4l2.3 2.2-2.3 2.2-2.3-2.2z" stroke="none" ${A}/><circle cx="18" cy="12" r="1.8"/><circle cx="18" cy="15.4" r="1.8"/>`),
+-    'area-rhythm': svg(`<path d="M4.6 17V7.4l14.4-2V15"/><path d="M9.4 16.4V6.8M14.2 15.7V6.1"/><circle cx="4.6" cy="17.4" r="1.8"/><circle cx="9.4" cy="16.8" r="2.1" stroke="none" ${A}/><circle cx="14.2" cy="16.1" r="1.8"/><circle cx="19" cy="15.4" r="1.8"/>`),
+-    'area-ears': svg(`<path d="M4.2 8.4a6.4 6.4 0 0 1 0 7.2M7.6 10.1a3.4 3.4 0 0 1 0 3.8"/><path d="M10.8 12h4.2"/><rect x="15.6" y="9.5" width="5" height="5" rx="1.1" stroke="none" ${A}/>`),
+-    'area-improv': svg(`<path d="M3.6 16.8c2.2-6.8 6.2-9.6 11.4-6.2"/><path d="M13.2 7.6l2.4 3.2-3.6.8"/><path d="M18.2 12.6l3 3-3 3-3-3z" stroke="none" ${A}/>`),
+-    'chord-xray': svg(`<circle cx="12" cy="12" r="8.2" stroke-dasharray="2.4 2.6"/><path d="M12 6.6l5.4 5.4-5.4 5.4-5.4-5.4z" stroke="none" ${A}/>`),
+-    'mode-rule': svg(`<rect x="2.8" y="6.2" width="18.4" height="11.6" rx="2"/><path d="M2.8 10.6h18.4M6.5 10.6v7.2M10.2 10.6v7.2M13.8 10.6v7.2M17.5 10.6v7.2" stroke-width="1.35"/><rect x="4.4" y="7.5" width="3.2" height="2" rx=".5" stroke="none" ${A}/>`),
+-    'formula-ribbon': svg(`<rect x="2.6" y="8" width="18.8" height="8" rx="1.8"/><path d="M7.4 8v8M11 8v8M14.6 8v8M18.2 8v8" stroke-width="1.3"/><rect x="3.8" y="9.7" width="2.6" height="4.6" rx=".6" stroke="none" ${A}/>`),
+-    'fade-carry': svg(`<rect x="3" y="6.4" width="3.6" height="11.2" rx=".9" stroke="none" ${A}/><rect x="8.1" y="6.4" width="3.6" height="11.2" rx=".9"/><rect x="13.2" y="6.4" width="3.6" height="11.2" rx=".9" stroke-dasharray="2 2.2"/><path d="M18.5 7.4v9.2" stroke-dasharray="1.6 2.6"/>`),
+-    picking: svg(`<path d="M3.2 12h17.6" stroke-width="1.3"/><path d="M8.4 4.6v10.2M5.9 12.3l2.5 2.5 2.5-2.5"/><path d="M15.6 19.4V9.2M13.1 11.7l2.5-2.5 2.5 2.5"/><circle cx="8.4" cy="4.6" r="1.7" stroke="none" ${A}/>`),
+-    gravity: svg(`<circle cx="7.4" cy="6.2" r="2.1"/><path d="M8.6 8.2c1.4 3.4 3.2 5.4 5.6 6.6"/><path d="M12.2 15.8l2.5-.7-.8-2.5"/><rect x="15.8" y="14.6" width="4.8" height="4.8" rx="1" stroke="none" ${A}/>`),
+-    campanella: svg(`<path d="M3.4 7h17.2M3.4 11h17.2M3.4 15h17.2M3.4 19h17.2" stroke-width="1.15"/><path d="M6.2 19c2.2-5.4 5.2-8 9-8M9.4 15c2.2-4.8 5-8 8.4-8"/><circle cx="6.2" cy="19" r="1.9" stroke="none" ${A}/><circle cx="15.2" cy="11" r="1.7" stroke="none" fill="currentColor"/><circle cx="17.8" cy="7" r="1.7" stroke="none" fill="currentColor"/>`),
+-    'behind-song': svg(`<path d="M3.2 7.2h12.4M3.2 11h10.2M3.2 14.8h10.8" stroke-width="1.35"/><circle cx="15.4" cy="13.6" r="4.4"/><path d="M18.6 16.8l2.4 2.4"/><circle cx="15.4" cy="13.6" r="1.7" stroke="none" ${A}/>`),
+-    unfold: svg(`<path d="M4 7.2h11.5a2.4 2.4 0 0 1 0 4.8H8.5a2.4 2.4 0 0 0 0 4.8H20"/><rect x="3.2" y="5.1" width="4.2" height="4.2" rx=".9" stroke="none" ${A}/>`),
+-    'prog-xray': svg(`<rect x="2.8" y="7.4" width="18.4" height="9.2" rx="1.8"/><path d="M7.4 7.4v9.2M12 7.4v9.2M16.6 7.4v9.2" stroke-width="1.3"/><path d="M9.7 10l2 2-2 2-2-2z" stroke="none" ${A}/>`),
+-    // ---- Lexicon & Icon System Phase 3 (Conv 08 · FB4): Interval Calliper & Live Listen audio input badge
+-    calliper: svg(`<circle cx="12" cy="5.2" r="1.9"/><path d="M10.8 6.8L6.2 17.2M13.2 6.8l4.6 10.4"/><path d="M8.4 12.2a6.2 6.2 0 0 0 7.2 0" stroke-width="1.35"/><circle cx="5.8" cy="18.6" r="2.1" stroke="none" ${A}/><circle cx="18.2" cy="18.6" r="2.1"/>`),
+-    listen: svg(`<rect x="9.2" y="3.4" width="5.6" height="9.4" rx="2.8"/><path d="M6.2 10.4a5.8 5.8 0 0 0 11.6 0M12 16.2v4.2M8.8 20.4h6.4"/><circle cx="12" cy="8.1" r="1.75" stroke="none" ${A}/>`),
++    return drawing.replace('<svg', '<svg' + dims + classes);
+   };
+-  I.settings = I.sliders;
+-  I.chevron = I.down;
+-  // the module's names (app), the fretboard component's names (udf), the rail's routes
+-  const app = { ...I, gear: I.gear, settings: I.sliders };
+-  const udf = { play: I.play, pause: I.pause, stop: I.stop, prev: I.prev, next: I.next, reset: I.reset, sound: I.sound, mute: I.mute, gear: I.sliders, plus: I.plus, minus: I.minus, fit: I.fit, close: I.close, chevron: I.down, download: I.download, present: I.present, eye: I.eye };
+-  const rail = { '#/stand': I.home, '#/fretboard': I.fretboard, '#/library': I.library, '#/practice': I.practice, '#/jam': I.jam, settings: I.gear };
+-  window.IntervalIcons = { all: I, app, udf, rail };
++  window.IntervalIcons = {all:i, app:i, udf, rail, render};
+ })();
+-
+diff --git a/dev/src/page/index.html b/dev/src/page/index.html
+--- a/dev/src/page/index.html
++++ b/dev/src/page/index.html
+@@ -19,39 +19,6 @@
+ <!-- 99zw practice v1 --></head>
+ <body>
+ <div id="app"></div>
+-<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
+-  <defs>
+-    <!-- Unified 24x24 dual-state monoline glyphs for phone and rail places. -->
+-    <g id="iv-place-glyph-fretboard" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+-      <rect x="3" y="5" width="18" height="14" rx="2.2" fill="var(--g-fill,none)" stroke-width="1.75"/>
+-      <path d="M7.2 5.4v13.2" stroke="var(--g-cut,currentColor)" stroke-width="1.75"/>
+-      <path d="M14 5.4v13.2" stroke="var(--g-cut,currentColor)" stroke-width="1.25" opacity=".5"/>
+-      <path d="M7.2 9.6H20.3M7.2 14.4H20.3" stroke="var(--g-cut,currentColor)" stroke-width="1.25" opacity=".68"/>
+-      <circle cx="10.6" cy="9.6" r="1.9" fill="var(--g-cut,currentColor)" stroke="none"/>
+-    </g>
+-    <g id="iv-place-glyph-library" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+-      <path d="M12 6.5C10.2 5.2 7.2 4.8 3.5 5.3v12.9c3.7-.5 6.7-.1 8.5 1.3 1.8-1.4 4.8-1.8 8.5-1.3V5.3c-3.7-.5-6.7-.1-8.5 1.2Z" fill="var(--g-fill,none)" stroke-width="1.75"/>
+-      <path d="M12 6.5v13" stroke="var(--g-cut,currentColor)" stroke-width="1.65"/>
+-    </g>
+-    <g id="iv-place-glyph-stand" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+-      <path d="M4 10.6L12 4l8 6.6v8.2a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.8Z" fill="var(--g-fill,none)" stroke-width="1.75"/>
+-      <path d="M9.8 20.2v-5.2a2.2 2.2 0 0 1 4.4 0v5.2" fill="var(--g-door,none)" stroke="var(--g-cut,currentColor)" stroke-width="1.65"/>
+-      <rect x="8.95" y="19.3" width="6.1" height="2" fill="var(--g-door,none)" stroke="none"/>
+-    </g>
+-    <g id="iv-place-glyph-practice" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+-      <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="var(--g-fill,none)"/>
+-      <circle cx="16.75" cy="7.25" r="3.45" fill="var(--g-fill,none)"/>
+-      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="var(--g-fill,none)"/>
+-      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="var(--g-fill,none)"/>
+-    </g>
+-    <g id="iv-place-glyph-jam" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+-      <path d="M9.5 16.6V6.2l9.5-1.8v10.3" stroke-width="1.75"/>
+-      <path d="M9.5 6.2l9.5-1.8v2.5l-9.5 1.8Z" fill="var(--g-beam,none)" stroke="none"/>
+-      <ellipse cx="6.8" cy="17.2" rx="2.9" ry="2.3" transform="rotate(-14 6.8 17.2)" fill="var(--g-fill,none)" stroke-width="1.75"/>
+-      <ellipse cx="16.3" cy="15.3" rx="2.9" ry="2.3" transform="rotate(-14 16.3 15.3)" fill="var(--g-fill,none)" stroke-width="1.75"/>
+-    </g>
+-  </defs>
+-</svg>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="fw-cvd-deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.011820 0.042940 0.968881 0 0 0 0 0 1 0"/></filter><filter id="fw-cvd-protan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0"/></filter></defs></svg>
+ <script id="iv-store">@@BLOCK 00-iv-store.js@@</script>
+ <script id="iv-scale">@@BLOCK 68-iv-scale.js@@</script>
+diff --git a/dev/src/page/blocks/19-fw-script.js b/dev/src/page/blocks/19-fw-script.js
+--- a/dev/src/page/blocks/19-fw-script.js
++++ b/dev/src/page/blocks/19-fw-script.js
+@@ -519,20 +519,11 @@
+   else root.FWChart = api;
+ })(typeof window !== 'undefined' ? window : globalThis);
+ 
+-/* Interval · Fieldwork chrome: pen-line place icons, the wordmark, and theme names.
++/* Interval · Fieldwork chrome: wordmark and theme names.
+    Purely presentational; re-applies itself if the app re-renders the rail. */
+ (() => {
+-  const S = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+-  const ICONS = {
+-    '#/fretboard': S('<path d="M3 7h18M3 11h18M3 15h18M3 19h18M8 5v16M15 5v16"/><rect x="9.8" y="11.3" width="3.4" height="3.4" fill="currentColor" stroke="none"/>'),
+-    '#/library': S('<path d="M5 4v15M9 4v15M13.5 5l4 14M3 20h18"/>'),
+-    '#/practice': S('<path d="M9.5 3h5l4.5 18H5L9.5 3zM12 16l5-9M8 16h8"/>'),
+-    '#/jam': S('<path d="M2.5 12h2.5l2-5 3 10 3-14 3 12 2-3h3.5"/>'),
+-    settings: S('<circle cx="12" cy="13.5" r="6.5"/><path d="M12 13.5l3.2-3.2M4.6 6.1l1.4 1.4M19.4 6.1L18 7.5M12 3v2"/>'),
+-  };
+-  if (window.IntervalIcons) Object.assign(ICONS, window.IntervalIcons.rail);
+-  const MARK = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 36\" aria-hidden=\"true\"><rect x=\"3.7\" y=\"24.9\" width=\"42\" height=\"4.4\" rx=\"2.2\" fill=\"#1F1C18\" fill-opacity=\".2\"/><rect x=\"3\" y=\"24\" width=\"42\" height=\"4.4\" rx=\"2.2\" fill=\"currentColor\"/><rect x=\"9\" y=\"19.5\" width=\"13\" height=\"13\" rx=\"2.6\" transform=\"rotate(45 15.5 26)\" fill=\"#1F1C18\" fill-opacity=\".2\"/><rect x=\"8.3\" y=\"18.6\" width=\"13\" height=\"13\" rx=\"2.6\" transform=\"rotate(45 14.8 25.1)\" style=\"fill:var(--c-root,#CF4326)\"/><circle cx=\"33.2\" cy=\"13.7\" r=\"8.4\" fill=\"#1F1C18\" fill-opacity=\".2\"/><circle cx=\"32.4\" cy=\"12.7\" r=\"8.4\" style=\"fill:var(--c-char,#2C5DB0)\"/></svg>";
+-  const FAVICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cstyle%3E.k%7Bfill%3A%231F1E1C%7D.r%7Bfill%3A%23C9452B%7D.b%7Bfill%3A%232F5DA8%7D%40media%20%28prefers-color-scheme%3Adark%29%7B.k%7Bfill%3A%23F1EDE4%7D.r%7Bfill%3A%23F0694A%7D.b%7Bfill%3A%2386A9EC%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22k%22%20x%3D%221.5%22%20y%3D%2219.5%22%20width%3D%2229%22%20height%3D%223.6%22%20rx%3D%221.8%22%2F%3E%3Crect%20class%3D%22r%22%20x%3D%224.6%22%20y%3D%2215.2%22%20width%3D%229.6%22%20height%3D%229.6%22%20rx%3D%222%22%20transform%3D%22rotate%2845%209.4%2020%29%22%2F%3E%3Ccircle%20class%3D%22b%22%20cx%3D%2222%22%20cy%3D%2210.2%22%20r%3D%226.4%22%2F%3E%3C%2Fsvg%3E";
++  const MARK = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 36\" aria-hidden=\"true\"><path d=\"M5 25h38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"8\" y=\"18\" width=\"14\" height=\"14\" rx=\"2.5\" transform=\"rotate(45 15 25)\" style=\"fill:var(--mark-root,#CB2616)\"/><circle cx=\"33\" cy=\"11\" r=\"8.75\" style=\"fill:var(--mark-home,#264E94)\"/></svg>";
++  const FAVICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-6%2048%2048%22%3E%3Cstyle%3Esvg%7Bcolor%3A%231C1A18%7D%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bcolor%3A%23EBE5D8%3B--mark-root%3A%23FF6245%3B--mark-home%3A%2390B9FC%7D%7D%3C%2Fstyle%3E%3Cpath%20d%3D%22M5%2025h38%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2218%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%222.5%22%20transform%3D%22rotate(45%2015%2025)%22%20style%3D%22fill%3Avar(--mark-root%2C%23CB2616)%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2211%22%20r%3D%228.75%22%20style%3D%22fill%3Avar(--mark-home%2C%23264E94)%22%2F%3E%3C%2Fsvg%3E";
+ 
+   // wordmark: "interval" in Newsreader italic; the i's dot is replaced by a small root square,
+   // placed by measuring the real dot of whichever font actually rendered
+@@ -586,12 +577,6 @@
+     labels();
+     diagrams();
+     charts();
+-    for (const a of document.querySelectorAll('a.iv-navitem[href]')) {
+-      const href = a.getAttribute('href');
+-      const key = Object.keys(ICONS).find((k) => k.startsWith('#') && (href === k || href.startsWith(k + '/')));
+-      if (key) setIco(a.querySelector('.iv-ico'), ICONS[key]);
+-    }
+-    for (const b of document.querySelectorAll('.iv-navitem.iv-rail-set, .iv-navitem[data-k^="settings"]')) setIco(b.querySelector('.iv-ico'), ICONS.settings);
+     for (const m of document.querySelectorAll('.iv-brand-mark')) setIco(m, MARK);
+     for (const t of document.querySelectorAll('.iv-brand-t')) wordmark(t);
+     if (!document.querySelector('link[data-fw-icon]')) {
+diff --git a/icon.svg b/icon.svg
+--- a/icon.svg
++++ b/icon.svg
+@@ -1,19 +1,8 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+-  <rect width="512" height="512" rx="108" fill="#1C1A18"/>
+-  <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="#EAE9E5" stroke-opacity=".16" stroke-width="4"/>
+-  <g stroke="#EAE9E5" stroke-opacity=".35" stroke-width="10" stroke-linecap="round">
+-    <line x1="96" y1="156" x2="416" y2="156"/>
+-    <line x1="96" y1="222" x2="416" y2="222"/>
+-    <line x1="96" y1="288" x2="416" y2="288"/>
+-    <line x1="96" y1="354" x2="416" y2="354"/>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
++  <rect width="64" height="64" rx="13" fill="#1C1A18"/>
++  <g transform="translate(8 14)" color="#EBE5D8">
++  <path d="M5 25h38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
++  <rect x="8" y="18" width="14" height="14" rx="2.5" transform="rotate(45 15 25)" fill="#FF6245"/>
++  <circle cx="33" cy="11" r="8.75" fill="#90B9FC"/>
+   </g>
+-  <g stroke="#EAE9E5" stroke-opacity=".22" stroke-width="6">
+-    <line x1="176" y1="128" x2="176" y2="384"/>
+-    <line x1="256" y1="128" x2="256" y2="384"/>
+-    <line x1="336" y1="128" x2="336" y2="384"/>
+-  </g>
+-  <rect x="148" y="128" width="56" height="56" rx="14" fill="#C43B21"/>
+-  <circle cx="256" cy="222" r="26" fill="#D19E36"/>
+-  <circle cx="336" cy="288" r="26" fill="#23509C"/>
+-  <circle cx="176" cy="354" r="24" fill="#EAE9E5"/>
+ </svg>
+diff --git a/dev/src/page/module/01-core-dom-theory.js b/dev/src/page/module/01-core-dom-theory.js
+--- a/dev/src/page/module/01-core-dom-theory.js
++++ b/dev/src/page/module/01-core-dom-theory.js
+@@ -2,9 +2,7 @@ var oa = Object.defineProperty;
+ var ia = (t, e) => {
+   for (var n in e) oa(t, n, { get: e[n], enumerable: !0 });
+ };
+-var Ce = (t, e = "") =>
+-    `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"${e}>${t}</svg>`,
+-  ho = window.IntervalIcons.app;
++var ho = window.IntervalIcons.app;
+ function l(t, e = {}, ...n) {
+   let o = document.createElement(t);
+   for (let [s, i] of Object.entries(e || {}))
+diff --git a/dev/src/page/module/04-shell-chrome.js b/dev/src/page/module/04-shell-chrome.js
+--- a/dev/src/page/module/04-shell-chrome.js
++++ b/dev/src/page/module/04-shell-chrome.js
+@@ -12,7 +12,7 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
+     c = l(
+       "a",
+       { class: "iv-brand", href: `#/${homePlace.id}`, "aria-label": "Interval \u2014 home" },
+-      l("span", { class: "iv-brand-mark", "aria-hidden": "true", html: Fa }),
++      l("span", { class: "iv-brand-mark", "aria-hidden": "true" }),
+       l("span", { class: "iv-brand-t" }, "Interval"),
+     ),
+     d = l("nav", { class: "iv-nav", "aria-label": "Places" }),
+@@ -255,12 +255,8 @@ function Ro(t, { places: e, content: n, home: homeId, ...o }) {
+           l(
+             "span",
+             { class: "iv-navitem-pill" },
+-            placeBar && document.getElementById("iv-place-glyph-" + g.id)
+-              ? l("span", {
+-                  class: "iv-ico", "data-fw": "1", "aria-hidden": "true",
+-                  html: `<svg class="iv-place-cut" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><use href="#iv-place-glyph-${g.id}"/></svg>`,
+-                })
+-              : Be(g.icon),
++            placeBar ? l("span", { class: "iv-ico", "aria-hidden": "true",
++              html: window.IntervalIcons.render(g.icon, null, "iv-place-cut") }) : Be(g.icon),
+           ),
+           l("span", { class: "iv-navitem-t", "data-label": g.title }, g.title),
+           G ? l("span", { class: "iv-navitem-live", "aria-hidden": "true" }) : null,
+diff --git a/dev/src/page/module/05-udf-studio.js b/dev/src/page/module/05-udf-studio.js
+--- a/dev/src/page/module/05-udf-studio.js
++++ b/dev/src/page/module/05-udf-studio.js
+@@ -10,8 +10,6 @@ function Na(t) {
+     sessionStorage.setItem("interval.routes", JSON.stringify(t));
+   } catch {}
+ }
+-var Fa =
+-  '<svg viewBox="0 0 28 28"><path d="M3 18.5h22M3 13.5h22" stroke="currentColor" stroke-width="1.1" opacity=".45"/><ellipse cx="9.5" cy="18.5" rx="3.6" ry="2.7" transform="rotate(-18 9.5 18.5)" fill="currentColor"/><ellipse cx="18.5" cy="9" rx="3.6" ry="2.7" transform="rotate(-18 18.5 9)" fill="var(--iv-accent)"/></svg>';
+ function Oo(t) {
+   let e = t,
+     n = new Set();
+@@ -4091,19 +4089,7 @@ function Or(t, e, n, o) {
+ }
+ var Mn = { map: Bs, build: ii, compare: gi, chords: bi },
+   Br = ["map", "build", "compare", "chords"],
+-  Dr = {
+-    map: '<svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.2" opacity=".55"/><circle cx="7" cy="7" r="2" fill="currentColor"/><rect x="11" y="10" width="4" height="4" rx="1" fill="currentColor"/><circle cx="17" cy="17" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/></svg>',
+-    build:
+-      '<svg viewBox="0 0 24 24"><rect x="3" y="15" width="8" height="4" rx="2" fill="currentColor"/><rect x="7" y="10" width="8" height="4" rx="2" fill="currentColor" opacity=".75"/><rect x="12" y="5" width="8" height="4" rx="2" fill="currentColor" opacity=".5"/></svg>',
+-    compare:
+-      '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="11" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="10" y="6" width="11" height="12" rx="3" fill="currentColor" opacity=".35"/></svg>',
+-    modes:
+-      '<svg viewBox="0 0 24 24"><path d="M3 12h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M5 9v6M9 9v6M13 9v6M17 9v6" stroke="currentColor" stroke-width="1.1" opacity=".5"/><rect x="11" y="6" width="5" height="12" rx="2.5" fill="currentColor"/></svg>',
+-    chords:
+-      '<svg viewBox="0 0 24 24"><path d="M12 4l3.5 3.5L12 11 8.5 7.5z" fill="currentColor"/><circle cx="7" cy="16" r="3" fill="currentColor" opacity=".7"/><circle cx="17" cy="16" r="3" fill="currentColor" opacity=".45"/></svg>',
+-    octaves:
+-      '<svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2.4 2"/><path d="M9.4 14.6l5.2-5.2" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2.2"/></svg>',
+-  };
++  Dr = {map:se["note-map"], build:se.build, compare:se["compare-scales"], modes:se["mode-rule"], chords:se.triad, octaves:se.octaves};
+ function Ws(t, e = {}) {
+   let n = e.persist === !1 ? structuredClone(Jt) : Ho(),
+     o = Ms(Ks(n, e.state || {})),
+@@ -4130,7 +4116,7 @@ function Ws(t, e = {}) {
+         b("span", {
+           class: "udf-mark",
+           "aria-hidden": "true",
+-          html: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9.5h18M3 14.5h18" stroke="currentColor" stroke-width="1"/><path d="M9 5v14M15 5v14" stroke="currentColor" stroke-width="1" opacity=".55"/><rect x="7.4" y="7.7" width="3.2" height="3.2" rx=".8" fill="var(--udf-tonic)"/><circle cx="15" cy="12" r="1.8" fill="currentColor"/></svg>',
++          html: se.fretboard,
+         }),
+         b("span", { class: "udf-brand-t" }, e.title || "Fretboard"),
+       ),
+diff --git a/dev/src/page/module/02-context-audio.js b/dev/src/page/module/02-context-audio.js
+--- a/dev/src/page/module/02-context-audio.js
++++ b/dev/src/page/module/02-context-audio.js
+@@ -664,7 +664,7 @@ function wa(t) {
+       "Library \xB7 Chord book",
+       "Every grip for every chord, on the instrument in your hands",
+       "#/library/chords",
+-      "library",
++      "chord-book",
+       "chord chords grips grip shapes voicings dictionary chart barre open caged triads drop shell power arpeggio",
+       !0,
+     ],
+@@ -672,7 +672,7 @@ function wa(t) {
+       "Library \xB7 Terms",
+       "Musical terms explained in plain language for your instrument",
+       "#/library/terms",
+-      "library",
++      "read",
+       "terms glossary dictionary words definitions vocabulary what is meaning",
+       !0,
+     ],
+@@ -680,7 +680,7 @@ function wa(t) {
+       "Tools",
+       "Compare chords, find notes and explore sounds",
+       "#/practice",
+-      "practice",
++      "tools",
+       "tools toolbox compare chord changes notes",
+     ],
+     [
+@@ -696,7 +696,7 @@ function wa(t) {
+       "Fretboard \xB7 Neck",
+       "Follow the blue home squares from box to box across the neck",
+       "#/fretboard",
+-      "fretboard",
++      "note-map",
+       "neck whole neck scale shapes scale shapes positions step walk caged pentatonic 3 per string three notes per string 3nps map notes where",
+       !0,
+     ],
+@@ -704,7 +704,7 @@ function wa(t) {
+       "Fretboard \xB7 Boxes",
+       "Every box of the scale: stacked up the neck, close up, and joined to its neighbours",
+       "#/fretboard/boxes",
+-      "fretboard",
++      "shape",
+       "boxes box sheet shapes scale shapes caged positions patterns pentatonic boxes 3 per string three notes per string 3nps fingering fingers finger box one box one shape hand memorise memorize stack close-ups",
+       !0,
+     ],
+@@ -712,7 +712,7 @@ function wa(t) {
+       "Fretboard \xB7 Boxes: Joins",
+       "Each pair of neighbouring boxes in one drawing, and the notes they share",
+       "#/fretboard/boxes?mode=join",
+-      "fretboard",
++      "caged",
+       "joins join connect route bridge next shape shift position change seams seam overlap shared notes doorway doorways compare neighbours other fingerings alternative routes slide",
+       !0,
+     ],
+@@ -720,7 +720,7 @@ function wa(t) {
+       "Fretboard \xB7 Boxes: How 3 per string is built",
+       "Three notes per string, fragment by fragment",
+       "#/fretboard/build",
+-      "fretboard",
++      "build",
+       "build 3nps three notes per string construct pattern shape how it is built",
+       !0,
+     ],
+@@ -728,7 +728,7 @@ function wa(t) {
+       "Fretboard \xB7 Neck: Same note elsewhere",
+       "Tap a note to find the same pitch and its octaves",
+       "#/fretboard/shapes?box=all&matches=1",
+-      "fretboard",
++      "octaves",
+       "same note elsewhere map notes octaves octave unison where repeats",
+       !0,
+     ],
+@@ -736,7 +736,7 @@ function wa(t) {
+       "Fretboard \xB7 Neck: One string",
+       "The scale laid out along a single string",
+       "#/fretboard/string",
+-      "fretboard",
++      "spot",
+       "one string single string linear horizontal along the string",
+       !0,
+     ],
+@@ -744,7 +744,7 @@ function wa(t) {
+       "Fretboard \xB7 Chords",
+       "Chords of the key, CAGED chord shapes, voice leading",
+       "#/fretboard/chords",
+-      "fretboard",
++      "triad",
+       "chords caged voice leading triads inversions chord box",
+       !0,
+     ],
+@@ -752,7 +752,7 @@ function wa(t) {
+       "Fretboard \xB7 Chords: What stays",
+       "The notes two chords share, held in place",
+       "#/fretboard/common",
+-      "fretboard",
++      "common",
+       "common tones what stays shared notes pivot chord change voice leading",
+       !0,
+     ],
+@@ -760,7 +760,7 @@ function wa(t) {
+       "Fretboard \xB7 Chords: Guide tones",
+       "Thirds and sevenths leading through ii\u2013V\u2013I",
+       "#/fretboard/guide",
+-      "fretboard",
++      "phrase",
+       "guide tones voice leading lines thirds sevenths ii v i jazz",
+       !0,
+     ],
+@@ -768,7 +768,7 @@ function wa(t) {
+       "Fretboard \xB7 Intervals",
+       "How far apart? Every place an interval lands, its shape, spelling and sound",
+       "#/fretboard/intervals",
+-      "fretboard",
++      "interval",
+       "interval guide distance third fifth octave tritone shape inversion fragment pattern patterns repeat motif sequence g b shift seam b string major third tuning bend",
+       !0,
+     ],
+@@ -776,7 +776,7 @@ function wa(t) {
+       "Fretboard \xB7 Harmony · Mode ruler",
+       "Compare modes with the same root or the same notes",
+       "#/fretboard/modes",
+-      "fretboard",
++      "mode-rule",
+       "harmony modes mode ruler mode rule scale ruler mode atlas slide rule dorian lydian mixolydian phrygian aeolian locrian parallel relative chords stacked thirds exotic scales scale names melodic minor harmonic minor harmonic major altered lydian dominant phrygian dominant spanish gypsy hungarian byzantine hirajoshi neapolitan",
+       !0,
+     ],
+@@ -784,7 +784,7 @@ function wa(t) {
+       "Fretboard \xB7 Harmony · Circle of Fifths",
+       "Find nearby keys and the chords they share",
+       "#/fretboard/keys",
+-      "fretboard",
++      "fifths-compass",
+       "harmony fifths compass circle of fifths keys key signature relative minor sharps flats",
+       !0,
+     ],
+@@ -792,7 +792,7 @@ function wa(t) {
+       "Jam \xB7 Follow the chords",
+       "Each chord\u2019s tones, marked on your scale as the progression moves",
+       "#/jam?follow=1&fit=1",
+-      "jam",
++      "target",
+       "follow the changes follow chords chord tones progression targets arpeggio",
+       !0,
+     ],
+@@ -800,7 +800,7 @@ function wa(t) {
+       "Jam \xB7 ii\u2013V\u2013I study",
+       "Three chords, one set of notes, three perspectives",
+       "#/jam/ii-v-i",
+-      "jam",
++      "prog-xray",
+       "ii v i two five one jazz dorian mixolydian improvise",
+       !0,
+     ],
+@@ -808,7 +808,7 @@ function wa(t) {
+       "Jam \xB7 Dorian vamp",
+       "Improvise over a vamp that carries the major 6th",
+       "#/jam/vamp-dorian",
+-      "jam",
++      "loop",
+       "dorian vamp modal improvise",
+       !0,
+     ],
+@@ -864,7 +864,7 @@ function wa(t) {
+           window.__ivSessionCheck = v === "off" ? null : v;
+           document.documentElement.dataset.check = v;
+         },
+-        icon: "gear",
++        icon: "eye",
+         kw: "colour color check preview blind blindness cvd accessibility greyscale grayscale deutan protan red green " + v,
+       })),
+       {
+@@ -881,7 +881,7 @@ function wa(t) {
+         title: "Feel diagnostics",
+         sub: "Tap-to-sound delay, light and sound sync, timing",
+         run: () => window.IntervalFeel?.diagnostics?.open(),
+-        icon: "gear",
++        icon: "band",
+         kw: "feel diagnostics latency delay lag timing sync calibration tap",
+       },
+     ),
+diff --git a/dev/src/page/module/06-fretboard-place.js b/dev/src/page/module/06-fretboard-place.js
+--- a/dev/src/page/module/06-fretboard-place.js
++++ b/dev/src/page/module/06-fretboard-place.js
+@@ -2128,7 +2128,7 @@ function co(t, e, { title: n } = {}) {
+           W({
+             k: `fig-pr-${t.id}`,
+             label: "Intervals on the neck",
+-            icon: "practice",
++            icon: "interval",
+             kind: "is-quiet is-small",
+             href: "#/fretboard/intervals",
+           }),
+diff --git a/dev/src/page/module/07-library-stand-practice.js b/dev/src/page/module/07-library-stand-practice.js
+--- a/dev/src/page/module/07-library-stand-practice.js
++++ b/dev/src/page/module/07-library-stand-practice.js
+@@ -610,16 +610,16 @@ const ivTools = (() => {
+   const directory = {
+     compare: ["Compare chords", "Hear what moves and what stays", "#/practice/compare", "changes", "switch chords chord changes major minor suspended thirds"],
+     routine: ["Practice", "Major to minor · 10 min", "#/library/practice", "practice", "routine improvise F Fm minor iv borrowed chord"],
+-    neck: ["Note map", "Notes across the neck", "#/fretboard/shapes", "fretboard", "find note scale shapes"],
+-    book: ["Chord book", "Fingerings and voicings", "#/library/chords", "library", "triads frets grip"],
++    neck: ["Note map", "Notes across the neck", "#/fretboard/shapes", "note-map", "find note scale shapes"],
++    book: ["Chord book", "Fingerings and voicings", "#/library/chords", "chord-book", "triads frets grip"],
+     intervals: ["Intervals", "Distances between notes", "#/fretboard/intervals", "interval", "ear semitone"],
+     keys: ["Circle of Fifths", "Keys and their neighbours", "#/fretboard/keys", "fifths-compass", "related key signatures"],
+-    modes: ["Mode ruler", "Seven colours of a scale", "#/fretboard/modes", "shape", "modes dorian lydian"],
+-    changes: ["Common tones", "Shared notes on the neck", "#/fretboard/common", "chords", "chord tones changes"],
+-    pulse: ["Pulse", "Tempo and subdivisions", () => window.IntervalRhythm.open(), "hold", "metronome rhythm click"],
+-    tune: ["Tune by ear", "Open string reference tones", () => window.IntervalTunerOpen({mode:"ear"}), "tuner", "tuning tuner pitch"],
++    modes: ["Mode ruler", "Seven colours of a scale", "#/fretboard/modes", "mode-rule", "modes dorian lydian"],
++    changes: ["Common tones", "Shared notes on the neck", "#/fretboard/common", "common", "chord tones changes"],
++    pulse: ["Pulse", "Tempo and subdivisions", () => window.IntervalRhythm.open(), "metronome", "metronome rhythm click"],
++    tune: ["Tune by ear", "Open string reference tones", () => window.IntervalTunerOpen({mode:"ear"}), "ear", "tuning tuner pitch"],
+     jam: ["Jam", "A band in your key", "#/jam?fit=1", "jam", "groove loop backing track"],
+-    improvise: ["Improvise", "Short replies, Trade and Listen", "#/jam?improvise=1", "jam", "jam improviser improvisor partner trade trading call and answer call-and-response solo band response mic interface live input"],
++    improvise: ["Improvise", "Short replies, Trade and Listen", "#/jam?improvise=1", "improvise", "jam improviser improvisor partner trade trading call and answer call-and-response solo band response mic interface live input"],
+   };
+   const entries = () => Object.entries(directory).map(([key, [title, sub, target, icon, kw]]) =>
+     ({key, title, sub, icon, kw, group:key === "routine" ? "Library" : "Tools", task:key === "compare" ? "change chords" : key === "tune" || key === "routine" ? key : null,
+@@ -1427,7 +1427,7 @@ function ivPinButton() {
+         else if (window.ivStandLoad) window.ivStandLoad().then(toggle, () => {});
+       },
+     },
+-    l("span", { class: "iv-st-ico" }, Be("pin")),
++    Be("pin"),
+     l("span", null, pinned ? "Pinned" : "Pin"),
+   );
+   return btn;
+@@ -1630,7 +1630,7 @@ var ivStandPlace = {
+ };
+ // Tools still resolve old addresses and Find entries before the view is loaded.
+ var Qi = {
+-  id:"practice", title:"Tools", icon:"practice",
++  id:"practice", title:"Tools", icon:"tools",
+   mount(host, api) { this.host = host; this.api = api; },
+   get pair() { return this.tool?.pair; },
+   deactivate() { this.tool?.deactivate(); },
+diff --git a/dev/src/page/module/08-jam-boot.js b/dev/src/page/module/08-jam-boot.js
+--- a/dev/src/page/module/08-jam-boot.js
++++ b/dev/src/page/module/08-jam-boot.js
+@@ -3197,13 +3197,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
+           chord: "Staying on this chord",
+           off: "Playing through to the end",
+         },
+-        ico = {
+-          section:
+-            '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9V7.5a2 2 0 0 1 2-2h10"/><path d="M13 3l2.5 2.5L13 8"/><path d="M16.5 11v1.5a2 2 0 0 1-2 2h-10"/><path d="M7 17l-2.5-2.5L7 12"/></svg>',
+-          chord:
+-            '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9V7.5a2 2 0 0 1 2-2h10"/><path d="M13 3l2.5 2.5L13 8"/><path d="M16.5 11v1.5a2 2 0 0 1-2 2h-10"/><path d="M7 17l-2.5-2.5L7 12"/><path d="M9.2 8.8l1.3-.8v4.2" stroke-width="1.5"/></svg>',
+-          off: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h10.5"/><path d="M10.5 6.5 14 10l-3.5 3.5"/><path d="M17 5.5v9"/></svg>',
+-        };
++        ico = { song: ho["loop-song"], section: ho.loop, chord: ho["loop-one"], off: ho.once };
+       return l(
+         "button",
+         {
+@@ -3250,7 +3244,7 @@ var fo = (t, e) => (t.scale ? t.scale === e : (t.mode === "major") === Il.has(e)
+         l("span", {
+           class: "ivj-shapesico",
+           "aria-hidden": "true",
+-          html: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="11" height="14" rx="1.2"/><path d="M4.5 7.2h11M4.5 11.4h11M8.2 3v14M11.8 3v14"/><circle cx="8.2" cy="9.3" r="1.35" fill="currentColor" stroke="none"/><circle cx="11.8" cy="13.5" r="1.35" fill="currentColor" stroke="none"/></svg>',
++          html: ho["chord-book"],
+         }),
+         l("span", { class: "ivj-shapes-t" }, "Shapes"),
+       );
+diff --git a/dev/src/page/blocks/34-iv-cut-paper.css b/dev/src/page/blocks/34-iv-cut-paper.css
+--- a/dev/src/page/blocks/34-iv-cut-paper.css
++++ b/dev/src/page/blocks/34-iv-cut-paper.css
+@@ -346,10 +346,8 @@
+ .iv .iv-navitem[data-k="nav-jam"]{--tab-cloth:var(--cloth-jam,var(--c-root))}
+ .iv .iv-navitem.is-on, .iv .iv-navitem[aria-current=page]{background-color:var(--c-raised);color:var(--c-ink);font-weight:600;
+   margin-top:-1px;padding-top:1px;border-radius:0 0 11px 11px;box-shadow:inset 0 2.5px 0 0 var(--tab-cloth,var(--c-ink)), 0 0 0 1px rgb(var(--cp-sh) / .11), 1px 3px 8px -4px rgb(var(--cp-sh) / .28);transform:none;--ico-accent:var(--tab-cloth,var(--c-ink))}
+-.iv .iv-navitem.is-on .iv-stand-desk, .iv .iv-navitem[aria-current=page] .iv-stand-desk{fill:var(--tab-cloth,currentColor);stroke:var(--tab-cloth,currentColor)}
+-.iv .iv-navitem.is-on .iv-stand-lines, .iv .iv-navitem[aria-current=page] .iv-stand-lines{stroke:var(--c-raised)}
+ svg.iv-ico-practice circle.iv-rep-dot, svg.iv-ico-metro rect.iv-metro-tip{fill:var(--ico-accent,currentColor)}
+-.iv .iv-navitem:not(.is-on):not([aria-current=page]) svg.iv-ico-practice circle.iv-rep-dot{fill:transparent;stroke:currentColor;stroke-width:1.5;r:1.75px}
++.iv [aria-pressed=true] .iv-pin-head{fill:currentColor}
+ .iv .iv-navitem:not(.is-on):not([aria-current=page]){--ico-accent:currentColor}
+ @media (hover: hover) and (pointer: fine) {
+   .iv .iv-navitem:not(.is-on):not([aria-current=page]):hover{background-color:var(--c-surface);color:var(--c-ink);box-shadow:var(--cp-edge), var(--cp-laid)}
+diff --git a/dev/src/page/blocks/12-iv-studio.js b/dev/src/page/blocks/12-iv-studio.js
+--- a/dev/src/page/blocks/12-iv-studio.js
++++ b/dev/src/page/blocks/12-iv-studio.js
+@@ -31,19 +31,9 @@
+     kids.forEach(add);
+     return el;
+   }
+-  const ICONS = {
+-    drums: '<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M6 3.5l4.5 4.5M18 3.5l-4.5 4.5"/>',
+-    bass: '<circle cx="7" cy="17" r="4"/><path d="M9.8 14.2L20 4"/><path d="M18 2.5l3.5 3.5"/>',
+-    gtr: '<circle cx="8" cy="16.5" r="4.5"/><circle cx="11" cy="12" r="2.8"/><path d="M12.8 10.2L20 3"/>',
+-    synth: '<rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="M5.5 15l3.5-6v6l3.5-6v6l3.5-6v6l2.5-4"/>',
+-    keys: '<rect x="2.5" y="6" width="19" height="12" rx="1.5"/><path d="M7.5 6v7M12 6v7M16.5 6v7"/>',
+-    more: '<circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+-    loop: '<path d="M17 4l3 3-3 3"/><path d="M20 7H8a4 4 0 0 0-4 4v1M7 20l-3-3 3-3"/><path d="M4 17h12a4 4 0 0 0 4-4v-1"/>',
+-    plus: '<path d="M12 5v14M5 12h14"/>',
+-  };
+-  function icon(name, cls = 'ivst-ic') {
++  function icon(name) {
+     const d = document.createElement('div');
+-    d.innerHTML = `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
++    d.innerHTML = window.IntervalIcons.render(name === 'gtr' ? 'guitar' : name, null, 'ivst-ic');
+     return d.firstChild;
+   }
+   const INST_NAMES = { drums: 'Drums', bass: 'Bass', gtr: 'Guitar', keys: 'Keys', synth: 'Synth' };
+diff --git a/dev/src/page/blocks/61-iv-search.js b/dev/src/page/blocks/61-iv-search.js
+--- a/dev/src/page/blocks/61-iv-search.js
++++ b/dev/src/page/blocks/61-iv-search.js
+@@ -117,21 +117,21 @@
+     var trimmed = String(q || '').trim();
+     if (!trimmed) {
+       return COMMON_CHORDS.map(function (c) {
+-        return { group: 'Chords', title: c, sub: 'Chord book · every grip for your instrument', href: '#/library/chords/' + encodeURIComponent(c), icon: 'chords' };
++        return { group: 'Chords', title: c, sub: 'Chord book · every grip for your instrument', href: '#/library/chords/' + encodeURIComponent(c), icon: 'chord-book' };
+       });
+     }
+     var out = [], seen = {};
+     var parsed = normChord(trimmed);
+     if (parsed) {
+       seen[parsed.urlSym] = 1;
+-      out.push({ group: 'Chords', title: parsed.sym, sub: 'Chord book · grips, notes and sound', href: '#/library/chords/' + encodeURIComponent(parsed.urlSym), icon: 'chords', score: 260, exact: true });
++      out.push({ group: 'Chords', title: parsed.sym, sub: 'Chord book · grips, notes and sound', href: '#/library/chords/' + encodeURIComponent(parsed.urlSym), icon: 'chord-book', score: 260, exact: true });
+     }
+     var low = trimmed.toLowerCase().replace(/♯/g, '#').replace(/♭/g, 'b');
+     COMMON_CHORDS.forEach(function (c) {
+       if (seen[c]) return;
+       if (c.toLowerCase().indexOf(low) === 0 || (low === 'chord' || low === 'chords')) {
+         seen[c] = 1;
+-        out.push({ group: 'Chords', title: c, sub: 'Chord book · common grip', href: '#/library/chords/' + encodeURIComponent(c), icon: 'chords', score: 110 });
++        out.push({ group: 'Chords', title: c, sub: 'Chord book · common grip', href: '#/library/chords/' + encodeURIComponent(c), icon: 'chord-book', score: 110 });
+       }
+     });
+     return out;
+diff --git a/dev/src/library/compare.js b/dev/src/library/compare.js
+--- a/dev/src/library/compare.js
++++ b/dev/src/library/compare.js
+@@ -42,7 +42,7 @@ function ivDiagram(name, height) {
+ }
+ 
+ return {
+-  id:"practice", title:"Tools", icon:"practice",
++  id:"practice", title:"Tools", icon:"tools",
+   mount(host, api) {
+     this.api = api;
+     this.sheet = ivDiagram("triads", 202);
+@@ -72,7 +72,7 @@ return {
+     const quick = [
+       tools.find(t => t.key === "pulse"),
+       {key:"tuner", title:"Tuner", icon:"tuner", run:() => window.IntervalTunerOpen()},
+-      {...tools.find(t => t.key === "tune"), icon:"ear"}
++      tools.find(t => t.key === "tune")
+     ];
+     this.directory = l("nav", {id:"iv-all-tools", class:"iv-tool-list", "aria-label":"All tools",
+       onkeydown:e => {
+@@ -88,7 +88,7 @@ return {
+       tools.filter(t => t.href).map(({key, title, sub, href, icon}) =>
+         l("a", {href, "data-k":"tool-"+key}, Be(icon),
+           l("span", null, l("strong", null, title), l("small", null, sub)),
+-          l("span", {class:"iv-tool-place"}, places[href.split("/")[1]], l("span", {"aria-hidden":"true"}, " ›")))));
++          l("span", {class:"iv-tool-place"}, places[href.split("/")[1]], Be("next")))));
+   },
+   deactivate() {
+     if (this.api.audio.current()?.owner === "Compare chords") this.api.audio.stopAll(60);
+@@ -167,7 +167,7 @@ return {
+       l("div", {class:"iv-cmp-side"},
+         select("root", "Root", roots),
+         select("from", "From", qualities)),
+-      l("button", {type:"button", title:"Swap chords", "aria-label":"Swap chords", "data-k":"cmp-swap", onclick:swap}, "⇄"),
++      l("button", {type:"button", title:"Swap chords", "aria-label":"Swap chords", "data-k":"cmp-swap", onclick:swap}, Be("changes")),
+       l("div", {class:"iv-cmp-side"},
+         select("toRoot", "To root", roots),
+         select("to", "To", toChoices)));
+diff --git a/dev/src/page/blocks/59-iv-practice-v2.css b/dev/src/page/blocks/59-iv-practice-v2.css
+--- a/dev/src/page/blocks/59-iv-practice-v2.css
++++ b/dev/src/page/blocks/59-iv-practice-v2.css
+@@ -85,8 +85,9 @@
+ .iv-tools .iv-tool-list strong { font:600 var(--iv-t-m)/1.3 var(--iv-sans); }
+ .iv-tools .iv-tool-list small { color:var(--iv-ink-2); font-size:var(--iv-t-s); }
+ .iv-tools .iv-tool-place { color:var(--iv-ink-2); font:500 var(--iv-t-s)/1.3 var(--iv-sans); }
+-.iv-tools .iv-tool-place span { font-size:19px; vertical-align:-1px; }
+-.iv-tools .iv-tool-list .iv-ico { color:var(--iv-accent); }
++.iv-tools .iv-tool-list .iv-tool-place .iv-ico { width:14px; height:14px; vertical-align:-2px; margin-left:3px; color:inherit; }
++.iv-tools .iv-cmp-pick > button .iv-ico { display:block; margin:auto; }
++.iv-tools .iv-tool-list .iv-ico { color:inherit; }
+ .iv-tools :is(a,button,select):focus-visible { outline:2px solid var(--iv-accent); outline-offset:1px; }
+ @media (hover:hover) {
+   .iv-tools .iv-tool-list :is(a,button):hover, .iv-tools .iv-cmp-pick button:hover { color:var(--iv-accent); }
+diff --git a/dev/src/library/lib2.js b/dev/src/library/lib2.js
+--- a/dev/src/library/lib2.js
++++ b/dev/src/library/lib2.js
+@@ -6,8 +6,8 @@ window.IVLX = function (h) {
+   "use strict";
+   var l = h.el || h.l, be = h.setChildren || h.be, W = h.button || h.W, Ne = h.segmented || h.Ne, Be = h.icon || h.Be, wl = h.libraryTopics || h.wl, HO = h.handoff; /* IVHost v1 */
+   var IVLXDIA = new RegExp("[" + String.fromCharCode(768) + "-" + String.fromCharCode(879) + "]", "g"),
+-    IVLXS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+-    IVLXX = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
++    IVLXS = window.IntervalIcons.render("search",18),
++    IVLXX = window.IntervalIcons.render("close",16),
+     STYLE = `/*@@CSS@@*/`;
+   // These come from songs.json at build time. Opening an article never fetches a player or thumbnail.
+   const recordings = /*@@SONGS@@*/[];
+diff --git a/dev/src/library/tess.js b/dev/src/library/tess.js
+--- a/dev/src/library/tess.js
++++ b/dev/src/library/tess.js
+@@ -20,7 +20,7 @@ window.IVTess = function ({slot, l, api, id, standard, close, reading}) {
+     document.querySelector(".iv")?.dataset.motion !== "reduce";
+   const box = (cls,...children) => l("div",{class:"ts-"+cls},children);
+   const key = (k,label,click,props={}) => l("button",{type:"button","data-k":"tess-"+k,onclick:click,...props},label);
+-  const icon = d => l("span",{"aria-hidden":"true",html:'<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="'+d+'"/></svg>'});
++  const icon = name => l("span",{"aria-hidden":"true",html:window.IntervalIcons.render(name,16)});
+   const tabs = box("tabs"), stage = box("stage"), picture = box("picture"), cue = box("cue"),
+     title = l("h2"), prompt = l("p"), extra = box("extra"), choices = box("choices"),
+     tools = box("tools"), status = l("div",{class:"ts-status",role:"status"}),
+@@ -39,7 +39,7 @@ window.IVTess = function ({slot, l, api, id, standard, close, reading}) {
+   const cast = l("select",{"data-iv-native":true,"aria-label":"Tess’s voice",title:"Compare two synthetic readings",hidden:!showCast,onchange:()=>stop()},
+     l("option",{value:"B"},"Voice B"),l("option",{value:"A"},"Voice A"));
+   const caption = box("caption");
+-  const exit = key("close",icon("M4 2.6 10 8.6 16 2.6 17.4 4 11.4 10 17.4 16 16 17.4 10 11.4 4 17.4 2.6 16 8.6 10 2.6 4Z"),()=>close(),{"aria-label":"Close sound comparison"});
++  const exit = key("close",icon("close"),()=>close(),{"aria-label":"Close sound comparison"});
+   let active, slow = false, state, view;
+   const dir = "inst/tess/";
+   let manifest;
+@@ -70,7 +70,7 @@ window.IVTess = function ({slot, l, api, id, standard, close, reading}) {
+   function buttons() {
+     main.dataset.short = active ? "Stop":"Play";
+     main.setAttribute("aria-label",active ? "Stop":view.playLabel);
+-    main.replaceChildren(icon(active ? "M4 4H16V16H4Z":"M5 2L18 10 5 18Z"),
++    main.replaceChildren(icon(active ? "stop" : "play"),
+       document.createTextNode(active ? "Stop" : view.playLabel));
+     main.setAttribute("aria-busy",String(!!active?.loading));
+     rate.textContent = id === "time" ? (slow ? "72 bpm":"96 bpm") : (slow ? "Slow":"1×");
+@@ -182,7 +182,7 @@ window.IVTess = function ({slot, l, api, id, standard, close, reading}) {
+   }
+   function handoff(targets) {
+     tools.replaceChildren(...targets.filter(([,href])=>href!=="#/library/"+reading).map(([name,href],i)=>
+-      l("a",{"data-k":"tess-tool-"+i,href},name,icon("M4 4H16V16H14V7.4L5 16.4 3.6 15 12.6 6H4Z"))));
++      l("a",{"data-k":"tess-tool-"+i,href},name,icon("external"))));
+   }
+   function intro(heading,words) {
+     title.textContent = heading;
+diff --git a/dev/src/stand/stand.js b/dev/src/stand/stand.js
+--- a/dev/src/stand/stand.js
++++ b/dev/src/stand/stand.js
+@@ -26,14 +26,6 @@
+     rhythm: 'rhythm', ear: 'ear training', improv: 'improvising', technique: 'technique', gear: 'gear', history: 'history', notation: 'reading music', caged: 'CAGED',
+     harmonics: 'harmonics', keys: 'keys' };
+   var KIND = { fact: 'Worth knowing', history: 'History', quip: 'A thought' };
+-  // STAND.md §6: redrawn music stand icon (tilted desk with lip, two staff lines, mast, three feet)
+-  var ICON = {
+-    stand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.8h14l-1.3 8.4H6.3z"/><path d="M8.6 6.9h6.8M8.9 9.3h6.2" stroke-width="1.35"/><path d="M5.6 12.2h12.8"/><path d="M12 12.2v6.4"/><path d="M12 18.6l-4.3 2.4M12 18.6l4.3 2.4M12 18.6v2.6"/></svg>',
+-    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-.8 5 2.8 3.2H7L9.8 9z"/><path d="M12 12.2V20"/></svg>',
+-    hear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>',
+-    stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor" stroke="none"/></svg>',
+-  };
+-  var icon = function (n) { return el('span', { class: 'iv-st-ico', html: ICON[n] || '' }); };
+ 
+   // ---------------------------------------------------------------- the store (IntervalStore only)
+   var S;
+@@ -572,7 +564,7 @@
+     var pinned = find(here());
+     btn.setAttribute('aria-pressed', String(!!pinned));
+     btn.setAttribute('title', pinned ? 'Unpin from Home' : 'Pin to Home');
+-    btn.replaceChildren(icon('pin'), el('span', null, pinned ? 'Pinned' : 'Pin'));
++    btn.replaceChildren(H.icon('pin'), el('span', null, pinned ? 'Pinned' : 'Pin'));
+     if (!btn.dataset.ivPinBound) {
+       btn.dataset.ivPinBound = '1';
+       btn.onclick = function () {
+@@ -743,9 +735,9 @@
+ 
+   function shortcuts() {
+     const links = [
+-      ['library/chords', 'chord-xray', 'Chord book'],
++      ['library/chords', 'chord-book', 'Chord book'],
+       ['practice/compare', 'changes', 'Compare chords'],
+-      ['fretboard/shapes?box=all', 'fretboard', 'Scale map'],
++      ['fretboard/shapes?box=all', 'note-map', 'Scale map'],
+       ['fretboard/keys', 'fifths-compass', 'Circle of Fifths'],
+       ['library/terms', 'read', 'Musical terms'],
+       ['jam', 'jam', 'Jam']
+diff --git a/dev/src/stand/stand.css b/dev/src/stand/stand.css
+--- a/dev/src/stand/stand.css
++++ b/dev/src/stand/stand.css
+@@ -17,8 +17,6 @@
+ .iv .iv-st-key strong { display: block; font-family: var(--iv-title, var(--iv-serif)); font-size: var(--iv-t-m); font-weight: 560; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+ .iv .iv-st-key small { display: block; font-size: var(--iv-t-s); font-weight: 400; color: var(--c-ink-2); line-height: 1.3; }
+ .iv .iv-st-key-cue { display: block; margin-top: 4px; font-family: var(--iv-read, var(--iv-serif)); font-style: italic; font-size: var(--iv-t-s); color: var(--iv-b); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+-.iv .iv-st-ico { display: inline-grid; place-items: center; width: 20px; height: 20px; }
+-.iv .iv-st-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+ 
+ .iv .iv-st-note { margin: 10px 0 0; font-size: var(--iv-t-s); color: var(--c-ink-2); max-width: 48ch; }
+ .iv .iv-st-edit { display: flex; gap: 6px; }
+@@ -35,8 +33,6 @@
+ 
+ /* universal Pin button in ivToolHead beside ? and deep room heads */
+ .iv .iv-st-pinbtn { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--c-rule); background: transparent; color: var(--c-ink-2); font: 600 var(--iv-t-s)/1 var(--iv-sans); cursor: pointer; flex: none; -webkit-tap-highlight-color: transparent; }
+-.iv .iv-st-pinbtn .iv-st-ico { width: 16px; height: 16px; }
+-.iv .iv-st-pinbtn .iv-st-ico svg { width: 15px; height: 15px; }
+ .iv .iv-st-pinbtn:hover { border-color: var(--c-ink-3); color: var(--c-ink); }
+ .iv .iv-st-pinbtn[aria-pressed=true] { color: var(--iv-accent); border-color: var(--iv-accent); background: color-mix(in srgb, var(--iv-accent) 7%, transparent); }
+ .iv .iv-st-pinbtn:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+diff --git a/dev/src/page/blocks/60-iv-nav.css b/dev/src/page/blocks/60-iv-nav.css
+--- a/dev/src/page/blocks/60-iv-nav.css
++++ b/dev/src/page/blocks/60-iv-nav.css
+@@ -57,7 +57,7 @@
+ .iv-th-q[aria-expanded=true]{background:var(--c-ink,var(--iv-ink));color:var(--c-surface,var(--iv-surface));border-color:transparent}
+ /* Slice S2: universal .iv-st-pinbtn inside ivToolHead beside ? (styled before stand.js lazy-loads) */
+ .iv .iv-st-pinbtn{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--iv-rule);background:transparent;color:var(--c-ink-2,var(--iv-ink-2));font:600 var(--iv-t-s)/1 var(--iv-sans);cursor:pointer;flex:none}
+-.iv .iv-st-pinbtn .iv-ico,.iv .iv-st-pinbtn .iv-st-ico{width:15px;height:15px;display:inline-grid;place-items:center}
++.iv .iv-st-pinbtn .iv-ico{width:15px;height:15px;display:inline-grid;place-items:center}
+ .iv .iv-st-pinbtn svg{width:15px;height:15px}
+ .iv .iv-st-pinbtn:hover{border-color:var(--c-ink-3,var(--iv-ink-3));color:var(--c-ink,var(--iv-ink))}
+ .iv .iv-st-pinbtn[aria-pressed=true]{color:var(--iv-accent);border-color:var(--iv-accent);background:color-mix(in srgb,var(--iv-accent) 7%,transparent)}
+@@ -110,9 +110,9 @@ select.iv-native-hidden{position:absolute;width:1px;height:1px;padding:0;margin:
+ .iv .ivst .ivst-kitkey { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 12px 2px 6px; border-radius: 10px; border: 1px solid var(--st-key-edge); background: var(--st-key); font: inherit; color: inherit; }
+ .iv .ivst .ivst-kitkey b { font-weight: 650; font-size: var(--iv-t-k); }
+ .iv :is(.ivst, .ivst-sheet) .ivst-kit-i { display: grid; place-items: center; width: 42px; height: 30px; color: var(--st-ink-2, var(--iv-ink-2)); }
+-.iv :is(.ivst, .ivst-sheet) .ivst-kit-i svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
++.iv :is(.ivst, .ivst-sheet) .ivst-kit-i svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+ .iv :is(.ivst, .ivst-sheet) .ivst-kit-i svg .f { fill: currentColor; stroke: none; }
+-.iv :is(.ivst, .ivst-sheet) .ivst-kit-i svg .t { stroke-width: 1.2; opacity: .6; }
++.iv :is(.ivst, .ivst-sheet) .ivst-kit-i svg .t { stroke-width: 1.4; opacity: .83; }
+ .iv .ivst-sheet .ivst-kits { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+ .iv .ivst-sheet .ivst-kit { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 12px 6px 8px; border-radius: 12px; text-align: left; border: 1px solid var(--st-key-edge, var(--iv-rule)); background: var(--st-key, var(--iv-paper)); font: inherit; color: inherit; }
+ .iv .ivst-sheet .ivst-kit .ivst-kit-i { width: 56px; height: 42px; }
+diff --git a/dev/src/fretboard/chords.js b/dev/src/fretboard/chords.js
+--- a/dev/src/fretboard/chords.js
++++ b/dev/src/fretboard/chords.js
+@@ -1146,7 +1146,7 @@
+       const roots = g.tones.flatMap((t,s) => t === 'R' ? [g.frets.length-s] : []);
+       fig.setAttribute('aria-label', `Hear ${sym}${caption && caption !== sym ? ' · ' + caption : ''}${sub ? ', ' + sub : ''} · strings ${g.frets.map((f) => (f === null ? 'x' : f)).join(' ')}.` +
+         (roots.length ? ' Root on ' + (roots.length === 1 ? 'string ' : 'strings ') + roots.join(', ') + '. ' : ' ') + fingers.join('. '));
+-      const speaker = '<svg class="ivc-listen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4.5 4.5 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12"/></svg>';
++      const speaker = root.IntervalIcons.render('sound', null, 'ivc-listen');
+       const underLabels = mem.labels === 'notes' ? ms.map((m) => (m === null ? '' : spellPc(m, cp ? null : chordObj))) : undefined;
+       fig.innerHTML = (caption || sub ? `<figcaption title="Hear the chord"><b>${sup(caption)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}${speaker}</figcaption>` : '') + FW.svg(v, { pitches: ms, rowBase, underLabels, anchors, slides });
+       fig.addEventListener('click', e => { if (!root.IntervalLight || e.detail === 0) hear(fig); });
+diff --git a/readtools.js b/readtools.js
+--- a/readtools.js
++++ b/readtools.js
+@@ -139,10 +139,10 @@
+   // ---------------------------------------------------------------- the card every tool sits in
+   const KIND = {
+     tuner: { kicker: 'Tuner', icon: 'tuner' },
+-    chords: { kicker: 'Chord book', icon: 'library' },
++    chords: { kicker: 'Chord book', icon: 'chord-book' },
+     play: { kicker: 'Jam · play along', icon: 'jam' },
+     changes: { kicker: 'Chord changes', icon: 'changes' },
+-    circle: { kicker: 'Circle of Fifths', icon: 'fretboard' },
++    circle: { kicker: 'Circle of Fifths', icon: 'fifths-compass' },
+     video: { kicker: 'Official recording · YouTube', icon: 'behind-song' },
+     checkpoint: { kicker: 'Recording excerpt', icon: 'ear' },
+     scene: { kicker: 'Interactive scene · Hear & play', icon: 'jam' },
+@@ -1234,7 +1234,7 @@
+     const carry = [
+       SC ? btn({ k: `sc-jam-${b.id || key}`, label: 'Play with band in Jam', icon: 'jam', kind: 'is-small is-ink', href: SC.href('jam', { ...scene, hint: { from: 'library' } }) }) : null,
+       SC ? btn({ k: `sc-fb-${b.id || key}`, label: 'Open on Fretboard', icon: 'fretboard', kind: 'is-small is-quiet', href: SC.href('fretboard/shapes', { key, scale, region, targets, hint: { from: 'library' } }) }) : null,
+-      (SC && b.sliderule) ? btn({ k: `sc-sr-${b.id || key}`, label: 'Compare on the Mode ruler', icon: 'shape', kind: 'is-small is-quiet', href: SC.href('fretboard/modes', { key, scale, hint: { view: 'parallel', from: 'library' } }) }) : null,
++      (SC && b.sliderule) ? btn({ k: `sc-sr-${b.id || key}`, label: 'Compare on the Mode ruler', icon: 'mode-rule', kind: 'is-small is-quiet', href: SC.href('fretboard/modes', { key, scale, hint: { view: 'parallel', from: 'library' } }) }) : null,
+     ].filter(Boolean);
+     return card(b, b.title || b.name || `${pretty(key)} ${scale}`, {
+       lead: b.lead || null,
+@@ -1469,9 +1469,9 @@
+       const meta = el('div', { class: 'iv-tool-rt-meta' },
+         el('span', null, `${rt.minutes} min · ${doneArr.length}/${rt.steps.length} checked this session · ${rt.source}`),
+         rt.cycleKeys ? el('span', null,
+-          btn({ k: `rt-cprev-${rt.id}`, label: '‹', kind: 'is-small is-quiet', onClick: () => { st.cycleIdx = (st.cycleIdx + 11) % 12; rtSave(st); paint(); } }),
++          btn({ k: `rt-cprev-${rt.id}`, title: 'Previous key', icon: 'prev', kind: 'is-small is-quiet', onClick: () => { st.cycleIdx = (st.cycleIdx + 11) % 12; rtSave(st); paint(); } }),
+           ` Key ${(st.cycleIdx % 12) + 1}/12 · ${cl} `,
+-          btn({ k: `rt-cnext-${rt.id}`, label: '›', kind: 'is-small is-quiet', onClick: () => { st.cycleIdx = (st.cycleIdx + 1) % 12; rtSave(st); paint(); } })) : null);
++          btn({ k: `rt-cnext-${rt.id}`, title: 'Next key', icon: 'next', kind: 'is-small is-quiet', onClick: () => { st.cycleIdx = (st.cycleIdx + 1) % 12; rtSave(st); paint(); } })) : null);
+       const why = el('p', { class: 'iv-tool-lead' }, rt.why);
+       const listEl = el('ol', { class: 'iv-tool-rt-list' },
+         rt.steps.map((s, idx) => {
+@@ -1494,7 +1494,7 @@
+                 rtSave(cur);
+                 paint();
+               },
+-            }, isDone ? '✓' : ''),
++            }, isDone ? ico('check') : ''),
+             el('div', { class: 'iv-tool-rt-body' },
+               el('strong', null, `${s.min} min · ${s.title}`),
+               el('span', null, `${s.tool} — ${s.cue}`)),
+@@ -1502,7 +1502,7 @@
+         }));
+       const bar = el('div', { class: 'iv-tool-rt-bar' },
+         el('span', null, comboStr),
+-        btn({ k: `rt-shuf-${rt.id}`, label: 'Shuffle constraint', icon: 'loop', kind: 'is-small', onClick: () => { st.varIdx = (st.varIdx + 1) % 60; rtSave(st); paint(); } }));
++        btn({ k: `rt-shuf-${rt.id}`, label: 'Shuffle constraint', icon: 'shuffle', kind: 'is-small', onClick: () => { st.varIdx = (st.varIdx + 1) % 60; rtSave(st); paint(); } }));
+       body.replaceChildren(meta, why, listEl, bar);
+     };
+     paint();
+diff --git a/sliderule.js b/sliderule.js
+--- a/sliderule.js
++++ b/sliderule.js
+@@ -373,23 +373,11 @@ function reverseFilterModes(selectedPcs, tonicPc = 0, famId = 'diatonic') {
+ }
+ 
+ /* ---------- icons ---------- */
+-const I = {
+-  play: '<svg class="ivsr-i" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.8v12.4L16 10z" fill="currentColor"/></svg>',
+-  stop: '<svg class="ivsr-i" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1.5" fill="currentColor"/></svg>',
+-  chev: '<svg class="ivsr-i ivsr-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+-  x: '<svg class="ivsr-i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+-  jam: '<svg class="ivsr-i" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11h3l2-6 3 11 2.5-8 1.5 3h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+-  key: '<svg class="ivsr-i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.6 10H17.5M15 10v3M17.5 10v2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+-  spk: '<svg class="ivsr-i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path class="ivsr-w" d="M13 7a4 4 0 0 1 0 6M15 4.8a7 7 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+-  find: '<svg class="ivsr-i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.3 12.3L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+-};
+-
+-/* the app's shared pen icons (window.IntervalIcons) when present; these drawings otherwise */
+ const APPI = { play: 'play', stop: 'stop', chev: 'down', x: 'close', jam: 'jam', key: 'key', spk: 'sound', find: 'search', minus: 'minus', plus: 'plus' };
+ function ic(n) {
+   const a = window.IntervalIcons && window.IntervalIcons.all && window.IntervalIcons.all[APPI[n]];
+-  if (a && n !== 'spk') return `<span class="ivsr-i ivsr-ic${n === 'chev' ? ' ivsr-chev' : ''}" aria-hidden="true">${a}</span>`;
+-  return I[n] || (n === 'minus' ? '−' : n === 'plus' ? '+' : '');
++  if (a) return `<span class="ivsr-i ivsr-ic${n === 'chev' ? ' ivsr-chev' : ''}" aria-hidden="true">${a}</span>`;
++  return n === 'minus' ? '−' : n === 'plus' ? '+' : '';
+ }
+ 
+ /* ---------- audio ---------- */
+@@ -1306,7 +1294,7 @@ function make(kind, api, h, cfg) {
+       + (reference ? `<div class="iv-lab-reference">${reference}</div>` : '')
+     /* app audit v1 (NAVIGATION.md rule 8): one line, the question and a "?", like every other tool. The kicker is for
+        screen readers only; the paragraph and the reading link sit behind the "?" */
+-    : `<header class="iv-th iv-tool-head ivsr-head"><div class="iv-th-row">${PAGE ? '<h1 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h1>' : '<h2 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h2>'}<button type="button" class="iv-th-q" aria-expanded="false" aria-controls="ivsr-help" title="What is this?" data-k="ivsr-q" data-act="help">?</button></div><span class="iv-sr" data-r="kick">Mode ruler</span><div class="iv-th-help" id="ivsr-help" data-r="help" hidden><p class="iv-tool-lead" data-r="lead"></p><div class="iv-row iv-tool-links" data-r="links"></div></div>${tipSeen() ? '' : '<p class="iv-hint" data-k="hint-modes" data-r="tip"><span>Each row is a mode. <b>Same root</b> keeps the home and changes the notes; <b>Same notes</b> keeps the notes and moves the home.</span><button type="button" class="iv-hint-x" aria-label="Got it: hide this tip" title="Got it" data-act="tip-x">×</button></p>'}</header>`;
++    : `<header class="iv-th iv-tool-head ivsr-head"><div class="iv-th-row">${PAGE ? '<h1 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h1>' : '<h2 class="iv-h iv-th-title iv-tool-title">How do modes relate?</h2>'}<button type="button" class="iv-th-q" aria-expanded="false" aria-controls="ivsr-help" title="What is this?" data-k="ivsr-q" data-act="help">?</button></div><span class="iv-sr" data-r="kick">Mode ruler</span><div class="iv-th-help" id="ivsr-help" data-r="help" hidden><p class="iv-tool-lead" data-r="lead"></p><div class="iv-row iv-tool-links" data-r="links"></div></div>${tipSeen() ? '' : '<p class="iv-hint" data-k="hint-modes" data-r="tip"><span>Each row is a mode. <b>Same root</b> keeps the home and changes the notes; <b>Same notes</b> keeps the notes and moves the home.</span><button type="button" class="iv-hint-x" aria-label="Got it: hide this tip" title="Got it" data-act="tip-x">' + ic('x') + '</button></p>'}</header>`;
+   const bar = `<div class="ivsr-bar" data-r="bar">`
+     + (EMB && cfg.lockKey ? '' : `<div class="ivsr-key" role="group" aria-label="Key"><button type="button" class="iv-btn is-quiet" data-act="kdn" aria-label="Key down a semitone">${ic('minus')}</button><output data-r="keyv" aria-live="polite"></output><button type="button" class="iv-btn is-quiet" data-act="kup" aria-label="Key up a semitone">${ic('plus')}</button></div>`)
+     + (TOOL ? `<button type="button" class="ivsr-pick" data-act="pick" aria-haspopup="dialog" data-r="pick"><span><b data-r="pickT"></b><small data-r="pickS"></small></span>${ic('chev')}</button>` : `<div class="ivsr-name"><b data-r="pickT"></b><small data-r="pickS"></small></div>`)
+diff --git a/dev/src/page/blocks/68-iv-places.css b/dev/src/page/blocks/68-iv-places.css
+--- a/dev/src/page/blocks/68-iv-places.css
++++ b/dev/src/page/blocks/68-iv-places.css
+@@ -25,10 +25,10 @@
+     background:none;border:0;border-image:none;border-radius:0;box-shadow:none;
+     color:var(--places-muted);transform:none;
+     transition:color 120ms ease,background-color 120ms ease,transform 95ms ease-out;
+-    --g-fill:none;--g-cut:currentColor;--g-door:none;--g-beam:none;
++    --g-fill:none;--g-cut:currentColor;--g-door:none;
+     &:is(.is-on,[aria-current=page]){
+       color:var(--places-ink);background:none;border-image:none;box-shadow:none;margin:0;
+-      --g-fill:currentColor;--g-cut:var(--c-paper);--g-door:var(--c-paper);--g-beam:currentColor;
++      --g-fill:currentColor;--g-cut:var(--c-paper);--g-door:var(--c-paper);
+       & .iv-navitem-t{font-weight:var(--places-w-on)}
+     }
+     &:focus-visible{outline:2px solid var(--places-ink);outline-offset:-4px;border-radius:6px}
+@@ -141,9 +141,9 @@ html[data-fb-zen="1"] .iv[data-placebar][data-place=fretboard]{
+ }
+ @media (forced-colors:active){
+   .iv[data-placebar] .iv-rail .iv-navitem:is(.is-on,[href]){
+-    --g-cut:Canvas;--g-door:Canvas;background:Canvas;border-image:none;box-shadow:none;
++    --g-cut:currentColor;--g-door:none;background:Canvas;border-image:none;box-shadow:none;
+     & .iv-navitem-pill{color:LinkText;forced-color-adjust:none}
+-    &.is-on{outline:2px solid Highlight;outline-offset:-3px}
++    &.is-on{--g-cut:Canvas;--g-door:Canvas;outline:2px solid Highlight;outline-offset:-3px}
+     &.is-on::after{background:Highlight}
+     &:focus-visible{outline:2px dashed ButtonText;outline-offset:-4px}
+   }
+diff --git a/dev/src/band/track-browser.js b/dev/src/band/track-browser.js
+--- a/dev/src/band/track-browser.js
++++ b/dev/src/band/track-browser.js
+@@ -52,6 +52,11 @@
+     document.head.appendChild(st);
+   }
+ 
++  function glyph(name, size = 18) {
++    const span = el('span', {class:'ivtb-icon','aria-hidden':'true'});
++    span.innerHTML = window.IntervalIcons.render(name, size);
++    return span;
++  }
+   function el(tag, attrs, ...kids) {
+     const node = document.createElement(tag);
+     if (attrs) {
+@@ -561,7 +566,7 @@
+                 ? el('div', { class: 'ivtb-quick-row' }, favourites.map((fid) => {
+                     const found = wholeItems.find((x) => x.id === fid);
+                     return found
+-                      ? el('button', { type: 'button', class: 'ivtb-qbtn', 'data-k': `ivtb-fav-${fid}`, onclick: () => applyWhole(found) }, `\u2605 ${found.name}`)
++                      ? el('button', { type: 'button', class: 'ivtb-qbtn', 'data-k': `ivtb-fav-${fid}`, onclick: () => applyWhole(found) }, glyph('star',15),found.name)
+                       : null;
+                   }))
+                 : el('p', { class: 'ivtb-note' }, 'Star any track below to pin it to Favourites.'))
+@@ -852,7 +857,7 @@
+     const removeFilter = (label, clear) => label ? el('button', {
+       type:'button', class:'ivtb-fchip is-on', 'aria-label':'Remove ' + label,
+       onclick:()=>{ clear(); st.focus = 'ivj-tl-q'; refreshFilter(); },
+-    }, label + ' ×') : null;
++    }, label, glyph('close',14)) : null;
+     const activeBar = hasActiveFilter
+       ? el(
+           'div',
+@@ -895,7 +900,7 @@
+             sessions && new Set(v2Tracks.map(t=>t.genreGroup)).size < 2 ? null : el('button',{type:'button',class:'ivtb-qbtn','data-k':'ivtb-genres',
+               'aria-expanded':String(!!st.showGenres),
+               onclick:()=>{ st.showGenres = !st.showGenres; jam.render(); }},
+-              'Genres', el('span',{'aria-hidden':'true'},st.showGenres ? '▴' : '▾')),
++              'Genres', glyph(st.showGenres ? 'up' : 'down',15)),
+             st.showGenres ? el('div',{class:'ivj-tl-chips ivtb-genres', role:'group','aria-label':'Genres'},
+               GENRES.filter(x=>(!sessions && !exchange) || countGenre(x)).map(x=>genreChip(x, SHORT_GENRE[x] || x))) : null,
+           )
+@@ -955,7 +960,7 @@
+               if (!toggleFav(it.id)) jam.api.announce('Couldn’t update favourites.');
+               jam.render();
+             },
+-          }, fav ? '\u2605' : '\u2606'),
++          }, glyph('star',20)),
+         );
+ 
+         const rowBtn = el(
+@@ -1031,7 +1036,7 @@
+               type:'button', class:'ivtb-info', 'data-k':k, 'aria-controls':k,
+               'aria-expanded':String(open), 'aria-label':'Notes and options for ' + it.name, title:'Notes and options',
+               onclick:()=>{ st.notes = open ? null : it.id; jam.render(); },
+-            }));
++            }, glyph(open ? 'up' : 'down')));
+           }
+           return el(
+             'div',
+diff --git a/dev/src/band/track-browser.css b/dev/src/band/track-browser.css
+--- a/dev/src/band/track-browser.css
++++ b/dev/src/band/track-browser.css
+@@ -191,8 +191,8 @@
+   & .ivtb-cardwrap .ivj-tl-m, & .ivtb-notes span { font-size:14px; line-height:1.35; }
+   & .ivtb-notes span { display:block; padding:2px 4px; }
+   & .ivtb-info, & .ivtb-star { background:none; border:none; color:var(--iv-ink-2); cursor:pointer; width:44px; height:44px; font-size:21px; }
+-  & .ivtb-info::after { content:''; display:inline-block; width:8px; height:8px; margin-bottom:4px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+-  & .ivtb-info[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:0; }
++  & .ivtb-star[aria-pressed=true], & .ivtb-qbtn { --star-fill:currentColor; }
++  & .ivtb-icon { display:inline-flex; flex:none; vertical-align:middle; pointer-events:none; }
+   & .ivtb-info:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
+   & .ivtb-act { padding-inline:6px; font-size:14px; min-width:56px; }
+   & .ivtb-cardwrap .ivtb-actrow { gap:0; }
+diff --git a/dev/src/band/rig-ui.js b/dev/src/band/rig-ui.js
+--- a/dev/src/band/rig-ui.js
++++ b/dev/src/band/rig-ui.js
+@@ -174,15 +174,15 @@
+   // Only signal stages the installed worklet actually processes. The three
+   // fixed stages have no bypass. The other six support independent power.
+   const stages = [
+-    ['gate','Gate','pre.gate','M3 16h4l5-8h9M7 4v16M17 4v16'],
+-    ['comp','Comp','pre.comp','M4 20 13 9 21 6M4 4v16h17',.5],
+-    ['drive','Drive','pre.drive','M6 2h12v20H6zM9 6h1m4 0h1M9 12h6v6H9z',.8],
+-    ['amp','Amp','','M2 6h20v13H2zM8 6V4h8v2M2 13h20M6 16h.1M10 16h.1M14 16h.1M18 16h.1'],
+-    ['cab','Cab','post.cab','M4 2h16v20H4zM12 6a6 6 0 1 0 .1 0M12 10a2 2 0 1 0 .1 0'],
+-    ['eq','EQ','post.eq9','M5 3v18M12 3v18M19 3v18M3 8h4m3 7h4m3-9h4'],
+-    ['chorus','Chorus','post.chorus','M2 9q5-8 10 0t10 0M2 16q5-8 10 0t10 0',.2],
+-    ['delay','Delay','post.delay','M3 3v18M9 6v12M15 8v8M21 10v4',.14],
+-    ['reverb','Reverb','post.reverb','M3 9v6m3-9v12m3-15v18m3-16v14m3-11v8m3-9v10m3-7v4',.14],
++    ['gate','Gate','pre.gate'],
++    ['comp','Comp','pre.comp',.5],
++    ['drive','Drive','pre.drive',.8],
++    ['amp','Amp',''],
++    ['cab','Cab','post.cab'],
++    ['eq','EQ','post.eq9'],
++    ['chorus','Chorus','post.chorus',.2],
++    ['delay','Delay','post.delay',.14],
++    ['reverb','Reverb','post.reverb',.14],
+   ];
+   const STAGE_OPT_LABELS = {
+     '16': '1/16', '8': '1/8', '8d': '1/8 ·', '4': '1/4', '2': '1/2',
+@@ -201,11 +201,11 @@
+     panel.append(editor);
+     const all=schema.flatMap(g=>g.controls);
+     const read=path=>getPath(window.IntervalBand.getRigState(),path);
+-    const entries=stages.map(([id,name,path,icon,wet])=>{
++    const entries=stages.map(([id,name,path,wet])=>{
+       const index='stage-'+id;
+       const disabled=!all.some(c=>c.path===path+'.on');
+       const glyph=h('i',{'aria-hidden':'true'});
+-      glyph.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icon+'"/></svg>';
++      glyph.innerHTML=window.IntervalIcons.all['rig-'+id];
+       const key=button(index,[glyph,h('b',{},name),disabled?null:h('em',{'aria-hidden':'true'})],()=>open(id),false);
+       const sync=()=>{
+         if(disabled)return;
+@@ -599,7 +599,8 @@
+         choose(guitarBank[(i+direction+guitarBank.length)%guitarBank.length],key);
+       };
+       const skip=(key,dir,name)=>{
+-        const el=button(key,dir<0?'‹':'›',()=>step(dir,key));
++        const el=button(key,'',()=>step(dir,key));
++        el.innerHTML=window.IntervalIcons.render(dir<0?'prev':'next',18);
+         el.setAttribute('aria-label',name);
+         el.title=name;
+         return el;
+diff --git a/dev/src/page/band/05-transport-io.js b/dev/src/page/band/05-transport-io.js
+--- a/dev/src/page/band/05-transport-io.js
++++ b/dev/src/page/band/05-transport-io.js
+@@ -635,30 +635,30 @@ return { RHYTHM_GENRES, RHYTHMS, rhythmById };
+ __mods["rhythm"] = (() => {
+ // app audit v2: the drum machine itself (mountRhythm) is rhythm.js, loaded when Jam's Drums tab opens
+ // (IntervalBand.loadRhythm); what the Band sheet draws without it (kit names, notes and icons) stays here.
+-// the kit chooser (Jam › Build › Band): each kit drawn on one 48 x 40 grid in a 1.6 stroke, and described by its sound
++// the kit chooser (Jam › Build › Band): each kit drawn on one 56 x 40 grid in a 1.75 stroke, and described by its sound
+ const KIT_ABOUT = { punch: 'Deep kick, warm snare, short decay', metal: 'Close and hard, two kick drums: built for speed', drs: 'Balanced, close and clear', rock: 'Big, with the room ringing', tight: 'Dry and punchy', vintage: 'Warm and woolly, seventies', jazz: 'Brushes: soft and swishy',
+   virtuosity: 'Natural and detailed, every stroke its own', lofi: 'One old mic over the kit: dusty and boxy',
+   e808: 'Booming kick, snappy snare, cowbell', e909: 'Punchy kick and clap, bright hats', e80s: 'Gated snare and falling toms', rbox: 'Small and woody, the first boxes', chip: 'A game console’s noise channel' };
+ const KIT_NAME = { punch: 'Punch', metal: 'Metal', drs: 'Studio', rock: 'Rock room', tight: 'Tight', vintage: 'Vintage', jazz: 'Brush', virtuosity: 'Virtuosity', lofi: 'Lo-fi', e808: '808', e909: '909', e80s: '80s machine', rbox: 'Rhythm box', chip: '8-bit' };
+ function kitIcon(id) {
+   // one front view on a 56 x 40 grid: hi-hat left, snare, kick, rack tom, cymbal right; each kit changes what tells
+-  const hat = '<path d="M1 8.5h11M2 6.8h9M6.5 8.5V38"/>';
+-  const snare = (y = 22) => `<path d="M9 ${y}h12v4.5H9zM15 ${y + 4.5}V38"/>`;
+-  const kick = (r = 9, cx = 31) => `<circle cx="${cx}" cy="${38.5 - r}" r="${r}"/>`;
++  const hat = '<path d="M2 10h10M3 7h8M7 10v27"/>';
++  const snare = (y = 22) => `<path d="M9 ${y}h12v4.5H9zM15 ${y + 4.5}V37"/>`;
++  const kick = (r = 9, cx = 31) => `<circle cx="${cx}" cy="${37.5 - r}" r="${r}"/>`;
+   const tom = (x = 26, w = 10, y = 11) => `<path d="M${x} ${y}h${w}v5.5h-${w}z"/>`;
+-  const cym = (w = 12, y = 6, x = 49) => `<path d="M${x - w / 2} ${y + 2}q${w / 2}-4.4 ${w} 0M${x} ${y - .2}V38"/>`;
++  const cym = (w = 12, y = 6, x = 48) => `<path d="M${x - w / 2} ${y + 2}q${w / 2}-4.4 ${w} 0M${x} ${y - .2}V38"/>`;
+   const art = {
+     drs: hat + snare() + kick() + tom() + cym(),
+     punch: hat + snare(21) + kick(11) + tom(26, 11, 9) + cym(11),
+-    rock: hat + snare() + kick(10.5) + tom(22, 8.5, 9) + tom(32, 8.5, 9) + cym(15, 4),
++    rock: hat + snare() + kick(10.5) + tom(22, 8.5, 9) + tom(32, 8.5, 9) + cym(14, 4, 47),
+     tight: hat + snare(24) + kick(7, 31) + '<circle class="t" cx="31" cy="31.5" r="2.6"/>' + cym(9, 9),
+     // two kick drums side by side
+-    metal: hat + snare(24) + kick(7.5, 28) + kick(7.5, 43) + tom(30.5, 10, 12) + cym(10, 4, 52),
++    metal: hat + snare(24) + kick(7.5, 28) + kick(7.5, 43) + tom(30.5, 10, 12) + cym(8, 4, 50),
+     vintage: hat + snare() + kick(9.5) + '<path class="t" d="M21.6 29h18.8"/>' + tom(26, 10, 10) + cym(11, 6),
+     // a wide kit (two cymbals, a tom either side) and a single old microphone in front of a small kit
+     virtuosity: hat + snare() + kick(10) + tom(22, 8.5, 10) + tom(32, 8.5, 10) + cym(12, 5) + cym(9, 9, 42),
+     lofi: hat + snare() + kick(8.5) + tom(26, 10, 11) + '<circle class="t" cx="46" cy="20" r="3"/><path class="t" d="M46 23v15"/>',
+-    jazz: snare(23) + kick(7.5, 31) + cym(15, 5) + '<path d="M12 21L5.5 11.5M18 21l6.5-9.5"/><path class="t" d="M5.5 11.5L2.6 8M5.5 11.5L4.4 7M5.5 11.5L6.6 7.2M24.5 11.5l-1.1-4.5M24.5 11.5l1.1-4.3M24.5 11.5l2.9-3.5"/>',
++    jazz: snare(23) + kick(7.5, 31) + cym(14, 5, 47) + '<path d="M12 21L5.5 11.5M18 21l6.5-9.5"/><path class="t" d="M5.5 11.5L2.6 8M5.5 11.5L4.4 7M5.5 11.5L6.6 7.2M24.5 11.5l-1.1-4.5M24.5 11.5l1.1-4.3M24.5 11.5l2.9-3.5"/>',
+     // the machines: a box each, told apart by what is on its panel
+     e808: '<rect x="4" y="9" width="48" height="27" rx="3.5"/><path d="M10 23h7v7h-7zM19.7 23h7v7h-7zM29.4 23h7v7h-7zM39 23h7v7h-7z"/><circle class="f" cx="11.5" cy="15.5" r="1.7"/><path d="M27 15.5h18"/>',
+     e909: '<rect x="4" y="9" width="48" height="27" rx="3.5"/><path d="M9 26h4v5H9zM15.5 26h4v5h-4zM22 26h4v5h-4zM28.5 26h4v5h-4zM35 26h4v5h-4zM41.5 26h4v5h-4z"/><path d="M10 14v6M18 14v6M26 14v6M34 14v6"/><circle class="f" cx="45" cy="16" r="1.7"/>',
+@@ -666,7 +666,7 @@ function kitIcon(id) {
+     rbox: '<rect x="8" y="12" width="40" height="22" rx="2"/><circle cx="18" cy="23" r="5"/><path d="M18 23l2.8-2.8"/><path d="M28 19h5v4h-5zM36 19h5v4h-5zM28 27h5v4h-5zM36 27h5v4h-5z"/>',
+     chip: '<rect x="8" y="11" width="40" height="24" rx="2"/><path d="M14 11V7M20 11V7M26 11V7M32 11V7M38 11V7M44 11V7M14 39v-4M20 39v-4M26 39v-4M32 39v-4M38 39v-4M44 39v-4"/><path class="t" d="M15 27h4v-6h4v6h4v-6h4v6h4v-6h4v6h1"/>',
+   }[id] || (/^e|^rbox|^chip/.test(id) ? '<rect x="4" y="9" width="48" height="27" rx="3.5"/>' : '');
+-  return `<svg viewBox="0 0 56 40" width="56" height="40" aria-hidden="true" class="ivdr-kiticon">${art}</svg>`;
++  return `<svg viewBox="0 0 56 40" width="56" height="40" aria-hidden="true" focusable="false" class="ivdr-kiticon">${art}</svg>`;
+ }
+ 
+ let rhythmP = null;
+diff --git a/dev/src/fretboard/circle.js b/dev/src/fretboard/circle.js
+--- a/dev/src/fretboard/circle.js
++++ b/dev/src/fretboard/circle.js
+@@ -1564,7 +1564,7 @@
+         const next = modeAtPin(turn.toIdx,state.pinSlot);
+         const name = next.tonicName;
+         const label = `${spoken(name)} ${next.modeId}. Hear ${spoken(turn.departingName)} to ${spoken(turn.enteringName)}`;
+-        return `<button type="button" class="iv-btn is-small" data-cf-step="${dir}" aria-label="${label}" title="${label}">${dir < 0 ? '‹ ' + name : name + ' ›'}</button>`;
++        return `<button type="button" class="iv-btn is-small" data-cf-step="${dir}" aria-label="${label}" title="${label}">${dir < 0 ? window.IntervalIcons.render("prev",14) + name : name + window.IntervalIcons.render("next",14)}</button>`;
+       };
+       const showStep = !(embedOpts && embedOpts.lockKeyhole);
+       const showModes = !(embedOpts && embedOpts.lockPin) && !hasJamChart;
+@@ -1626,7 +1626,7 @@
+             <button type="button" role="radio" class="${state.lockNotes ? 'is-on' : ''}" aria-checked="${state.lockNotes}" data-cf-lock="1" title="Keep this key locked and tap chords to sketch a progression">Write</button>
+           </div>
+           <details class="iv-cf-more" data-cf-more="1">
+-            <summary aria-label="More Circle of Fifths tools">⋯</summary>
++            <summary aria-label="More Circle of Fifths tools">${window.IntervalIcons.render("more",20)}</summary>
+             <div class="iv-cf-more-pop">` : ''}
+           <button type="button" class="iv-btn is-small" aria-pressed="${state.pulls}" data-cf-pulls="1" title="Show secondary dominant pull arrows (V/ii, V/V, V/vi) & harmonic minor spark">Tension arrows</button>
+           ${!hasJamChart ? `
+diff --git a/dev/src/interaction/feel.js b/dev/src/interaction/feel.js
+--- a/dev/src/interaction/feel.js
++++ b/dev/src/interaction/feel.js
+@@ -302,7 +302,8 @@
+       try { prevFocus && prevFocus.focus && prevFocus.focus({ preventScroll: true }); } catch (e) {}
+     };
+     const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+-    const xBtn = el('button', { class: 'fx-x', type: 'button', 'aria-label': 'Close Feel diagnostics', on: { click: close } }, '✕');
++    const xBtn = el('button', { class: 'fx-x', type: 'button', 'aria-label': 'Close Feel diagnostics', on: { click: close } }, '');
++    xBtn.innerHTML = window.IntervalIcons.render('close',18);
+     const sheet = el('div', { class: 'fx-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'fx-title' },
+       el('div', { class: 'fx-head' }, el('h2', { class: 'fx-title', id: 'fx-title' }, 'Feel diagnostics'), xBtn),
+       el('p', { class: 'fx-lead' }, 'How quickly and how steadily Interval answers your hands, measured on this device.'),

@@ -1,0 +1,132 @@
+"""The partner's alto saxophone (sax v1): inst/sax.json and inst/sax-N.mp3 from Weresax.
+
+    python3 -I dev/tools/make_sax.py.txt <weresax folder> <app dir>
+
+Weresax (Karoryfer Samples, CC0; github.com/sfzinstruments/karoryfer.weresax) is an alto saxophone recorded note by
+note: every semitone from concert D flat 3 to A flat 5, a soft and a loud dynamic, two takes of each, through a
+condenser and a dynamic microphone at once, with no vibrato (the player holds each note straight for five seconds or
+so). This takes the condenser recordings and writes them in the app's standard map format (interval-band-inst), so
+the partner plays them through the path its piano and strings already use (`recNote` in partner.js).
+
+  cut     from 4 ms before the onset (the first sample over 4% of the peak) for at most 3 s, ending where the breath
+          gives out, with a 60 ms fade. A note the partner holds longer than its recording simply ends: a turn is
+          about 5.5 s long, so that is rare. (The library holds 5 s of each: 3 s is what the artifact had room for)
+  tune    each recording's pitch is measured over its steady part (autocorrelation, 0.4 to 1.6 s) and the recording is
+          resampled onto its note, when it is within 45 cents: the partner's path does not read a map's `tune` for a
+          plain set, so the correction is in the audio. What was done is printed and kept in the map (`tuned`)
+  level   the two dynamics are brought to one loudness (RMS of 0.15 to 1.0 s, the median of each), and every zone has
+          the same `v`, so velocity alone sets the level and the dynamic changes the tone: with two different levels
+          the join at the velocity split would jump. Then one gain for the set (the loudest at -1 dB)
+  zones   one key per recording; takes alternate (`recNote` takes the next of equals); soft below velocity 0.56
+"""
+import json, os, re, subprocess, sys, glob
+import numpy as np
+from scipy.signal import resample
+
+LIB, APP = sys.argv[1], sys.argv[2]
+SR, MARK, GAP, LONGEST, SPLIT, KBPS = 32000, 4096, 2048, 3.0, 0.56, 80  # 3 s at 80 kbps: the artifact holds 256 MiB in all and had 8.9 free
+NOTE = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
+
+
+def midi_of(name):
+    # Weresax names its files an octave under scientific pitch: db2 is the key 49 its own map plays it on (D flat 3)
+    m = re.match(r'([a-g])(b)?(\d)$', name)
+    return 12 * (int(m.group(3)) + 2) + NOTE[m.group(1)] - (1 if m.group(2) else 0)
+
+
+def dec(f):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', '44100', '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32).astype(np.float64)
+
+
+def f0(x, sr, guess):
+    """The pitch of a steady tone near `guess` Hz: the autocorrelation peak within a third of an octave, refined by a parabola."""
+    n = min(len(x), int(1.2 * sr))
+    if n < int(0.3 * sr):
+        return None
+    x = x[:n] - x[:n].mean()
+    X = np.fft.rfft(x * np.hanning(n), 1 << int(np.ceil(np.log2(2 * n))))
+    ac = np.fft.irfft(np.abs(X) ** 2)
+    lo, hi = int(sr / (guess * 1.26)), int(sr / (guess / 1.26)) + 1
+    k = lo + int(np.argmax(ac[lo:hi]))
+    if k <= lo or k >= hi - 1 or ac[k] < 0.3 * ac[0]:
+        return None
+    a, b, c = ac[k - 1], ac[k], ac[k + 1]
+    return sr / (k + 0.5 * (a - c) / (a - 2 * b + c))
+
+
+takes = []
+for f in sorted(glob.glob(f'{LIB}/Samples/alto/*_cnd.wav')):
+    m = re.search(r'/([a-g]b?\d)_(p|f)_rr(\d)_cnd\.wav$', f)
+    takes.append((f, midi_of(m.group(1)), 0 if m.group(2) == 'p' else 1, int(m.group(3)) - 1))
+roots = sorted(set(t[1] for t in takes))
+print(len(takes), 'recordings,', len(roots), 'notes', roots[0], 'to', roots[-1])
+
+cut, tuned, skipped = {}, [], 0
+for f, root, layer, rr in takes:
+    x = dec(f)
+    a = np.abs(x)
+    on = int(np.argmax(a > 0.04 * a.max()))
+    x = x[max(0, on - int(0.004 * 44100)):]
+    want = 440 * 2 ** ((root - 69) / 12)
+    hz = f0(x[int(0.4 * 44100):int(1.6 * 44100)], 44100, want)
+    cents = 1200 * np.log2(hz / want) if hz else None
+    if cents is None or abs(cents) > 45:
+        skipped += 1; cents = 0.0
+    # onto its note and onto 32 kHz in one resampling: played back at SR, a recording `cents` sharp must be longer
+    n_out = int(round(len(x) * (SR / 44100) * 2 ** (cents / 1200)))
+    y = resample(x, n_out)[:int(LONGEST * SR)]
+    # where the breath gives out: the 30 ms level falls under -34 dB of the note's own steady level
+    w = int(0.03 * SR)
+    env = np.sqrt(np.convolve(y ** 2, np.ones(w) / w, 'same'))
+    steady = np.median(env[int(0.15 * SR):int(1.0 * SR)])
+    below = np.nonzero(env[int(0.5 * SR):] < steady * 10 ** (-34 / 20))[0]
+    end = len(y) if not len(below) else int(0.5 * SR) + int(below[0]) + int(0.04 * SR)
+    y = y[:min(len(y), end)].copy()
+    fd = min(int(0.06 * SR), len(y) // 4)
+    y[-fd:] *= np.linspace(1, 0, fd)
+    cut[f] = (y, float(np.sqrt(np.mean(y[int(0.15 * SR):int(1.0 * SR)] ** 2))))
+    tuned.append(round(float(cents), 1))
+print('tuning: median |correction| %.1f cents, largest %.1f, left alone %d' % (np.median(np.abs(tuned)), np.max(np.abs(tuned)), skipped))
+
+# each dynamic to one loudness, note by note: a soft low note and a loud high note play at one level for one velocity
+ref = float(np.median([r for _, r in cut.values()]))
+for f in cut:
+    y, r = cut[f]
+    cut[f] = y * (ref / r)
+pk = max(float(np.abs(y).max()) for y in cut.values())
+G = 0.89 / pk
+print('loudest sample peak before the set gain: %.2f; set gain %.2f dB' % (pk, 20 * np.log10(G)))
+
+PART = int(200 * SR)
+parts, zones = [], []
+new = lambda: [np.concatenate([np.zeros(MARK), [0.8435], np.zeros(8192 - MARK - 1)])]
+cur, cur_len = new(), 8192
+for f, root, layer, rr in sorted(takes, key=lambda t: (t[1], t[2], t[3])):
+    y = np.clip(cut[f] * G, -0.98, 0.98)
+    if cur_len + len(y) + GAP > PART:
+        parts.append(np.concatenate(cur)); cur, cur_len = new(), 8192
+    lo = 0 if root == roots[0] else root
+    hi = 127 if root == roots[-1] else root
+    zones.append({'lo': lo, 'hi': hi, 'root': root, 'v': 0.8, 'vlo': 0.0 if layer == 0 else SPLIT, 'vhi': SPLIT if layer == 0 else 1.01,
+                  'part': len(parts), 'start': cur_len, 'len': len(y), 'rr': rr})
+    cur += [y, np.zeros(GAP)]; cur_len += len(y) + GAP
+parts.append(np.concatenate(cur))
+
+files = []
+for old in glob.glob(f'{APP}/inst/sax-*.mp3'):
+    os.remove(old)
+for i, p in enumerate(parts):
+    name = f'sax-{i}.mp3'
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', f'{KBPS}k', f'{APP}/inst/{name}'],
+                   input=p.astype(np.float32).tobytes(), check=True)
+    files.append({'file': name, 'frames': len(p)})
+meta = {'format': 'interval-band-inst', 'version': 1, 'name': 'sax', 'mark': MARK, 'sr': SR, 'channels': 1, 'rel': [0.14, 0.1], 'layers': 2,
+        'velTone': 0.25, 'parts': files, 'license': 'CC0-1.0',
+        'attribution': 'Weresax by Karoryfer Samples (alto saxophone, condenser microphone), CC0: every semitone from D flat 3 to A flat 5, two dynamics, two takes.',
+        'source': 'https://github.com/sfzinstruments/karoryfer.weresax',
+        'tuned': {'medianCents': round(float(np.median(np.abs(tuned))), 1), 'maxCents': round(float(np.max(np.abs(tuned))), 1), 'leftAlone': skipped},
+        'zones': zones}
+json.dump(meta, open(f'{APP}/inst/sax.json', 'w'), separators=(',', ':'))
+secs = sum(z['len'] for z in zones) / SR
+print('wrote inst/sax.json:', len(zones), 'zones,', len(files), 'parts, %.0f s of sound,' % secs, ', '.join('%s %.2f MB' % (f['file'], os.path.getsize(f'{APP}/inst/' + f['file']) / 1e6) for f in files))

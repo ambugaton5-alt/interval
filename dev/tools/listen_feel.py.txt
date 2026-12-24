@@ -1,0 +1,107 @@
+"""Rhythm slice 1's listening test: blind A/B clips of the band's drummer, rendered through the app's own export.
+
+    python3 -I dev/tools/listen_feel.py.txt <new app dir> <old app dir> <out dir> [--seconds=16] [--only=SET] [--redo=FEEL]
+
+Four sets (plan "Interval Rhythm Engine, Slice 1", The listening test), every clip SECONDS long from the first bar of
+a sixteen-bar loop (I vi ii V, one section, energy 3, no fill), Settings › Rhythm on, studio sound:
+  swing      Jazz Swing at 110, 160 and 220 bpm, both Tight: rhythm-1's curve (the old build) against the measured
+             one (the new), so nothing but the curve differs
+  feel       Funk, Hard Rock, Neo-Soul, Boom Bap, Bossa Nova, Afrobeat at their own tempos: Tight against Natural
+  laid back  the same six: Natural against Loose. Neo-Soul and Afrobeat have no drummer further back than the Natural
+             one, so their two clips are the same performance: a control pair, on purpose
+  thin       Blues Shuffle, Reggae, Ska and Salsa (one or two takes each in the data): Tight against Natural
+Within each pair the two clips are lettered A and B at random (a fixed seed, so a rerun letters them the same); the
+names say the set and the style, never the condition. key.json holds which is which: do not open it before answering.
+Each render waits for feel.json and the score, and fails loudly if they did not arrive.
+Nobody is listening when this runs: it says what was rendered, not how it sounds."""
+import json, os, random, subprocess, sys, time, socket, base64
+from playwright.sync_api import sync_playwright
+
+new, old, out = sys.argv[1], sys.argv[2], sys.argv[3]
+SECONDS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--seconds=')), 16))
+ONLY = next((a.split('=')[1] for a in sys.argv if a.startswith('--only=')), '')
+REDO = next((a.split('=')[1] for a in sys.argv if a.startswith('--redo=')), '')  # re-render only the clips of this feel, keeping the rest and the key's letters
+os.makedirs(out, exist_ok=True)
+SIX = ['funk', 'rock', 'neosoul', 'hiphop', 'bossa', 'afrobeat']
+NAME = {'funk': 'Funk', 'rock': 'Hard Rock', 'neosoul': 'Neo-Soul', 'hiphop': 'Boom Bap', 'bossa': 'Bossa Nova', 'afrobeat': 'Afrobeat',
+        'shuffle': 'Blues Shuffle', 'reggae': 'Reggae', 'ska': 'Ska', 'salsa': 'Salsa', 'jazz': 'Jazz Swing'}
+# (set, subject, [(condition, build, style, tempo or None, feel), (…)]): a question is a pair
+Q = []
+for bpm in (110, 160, 220): Q.append(('swing', f'{bpm} bpm', [('rhythm-1 curve', 'old', 'jazz', bpm, 'tight'), ('measured curve', 'new', 'jazz', bpm, 'tight')]))
+for s in SIX: Q.append(('feel', NAME[s], [('Tight', 'new', s, None, 'tight'), ('Natural', 'new', s, None, 'natural')]))
+for s in SIX: Q.append(('laid back', NAME[s], [('Natural', 'new', s, None, 'natural'), ('Loose', 'new', s, None, 'loose')]))
+for s in ('shuffle', 'reggae', 'ska', 'salsa'): Q.append(('thin', NAME[s], [('Tight', 'new', s, None, 'tight'), ('Natural', 'new', s, None, 'natural')]))
+if ONLY: Q = [q for q in Q if q[0] == ONLY]
+
+def serve(app):
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(0.8); return srv, 'http://127.0.0.1:%d/' % port
+
+INIT = "try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off');localStorage.setItem('interval.quality.audio','studio');localStorage.setItem('interval.rhythm','on');}catch(e){}"
+RENDER = """async ([style, tempo, feel]) => {
+  const B = window.IntervalBand, R = window.IntervalRhythm; B.unlock();
+  for (let i = 0; i < 60 && !(B.transport.ctx && B.transport.node); i++) await new Promise((r) => setTimeout(r, 100));
+  const fj = R && R.feelReady ? await R.feelReady : null;
+  const st = B.STYLES[style], t = tempo || st.tempo;
+  B.applyStyle(style); B.usePlayers(B.defaultBand(style));
+  const bars = []; for (let i = 0; i < 4; i++) bars.push('I', 'vi', 'ii', 'V');
+  const sid = B.newSong('loop', { bars, one: true, tempo: t, name: 'Feel' }), song = B.prefs.songs[sid];
+  song.feel = feel; song.style = style; song.seed = 7;
+  await B.ensureSounds(song.band, 60000);
+  // studio sound's sample sets arrive on their own: wait for every one, so both clips of a pair hear the same sets
+  const busy = () => B.isLoading() || Object.values(B.instHd || {}).includes('loading') || Object.values(B.kitState || {}).includes('loading');
+  for (let i = 0; i < 1200 && busy(); i++) await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => setTimeout(r, 1200));
+  const r = await B.renderSong(song, { tempo: t });
+  const buf = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+  const info = { hd: Object.entries(B.instHd || {}).filter(([, v]) => v === 'ready').map(([k]) => k).sort().join(','), style: r.song.style, tempo: r.song.tempo, feel: r.song.feel || 'natural', kit: r.song.band.drums.kit, room: r.room, rhythm: !!(R && R.on), feelJson: !!fj, score: !!(window.IntervalGroove && window.IntervalGroove.bandFeel), bytes: buf.length };
+  B.deleteSong(sid);
+  return { info, wav: btoa(s) };
+}"""
+
+rng = random.Random(20261205)
+key, jobs = [], {}
+for n, (setname, subject, pair) in enumerate(Q, 1):
+    letters = ['A', 'B']; rng.shuffle(letters)
+    slug = f"{n:02d}-{setname.replace(' ', '')}-{subject.lower().replace(' ', '').replace('-', '')}"
+    item = {'n': n, 'set': setname, 'subject': subject, 'clips': {}}
+    for (cond, build, style, tempo, feel), L in zip(pair, letters):
+        f = f'{slug}-{L}.mp3'
+        item['clips'][L] = {'file': f, 'condition': cond, 'build': build, 'style': style, 'tempo': tempo, 'feel': feel}
+        jobs.setdefault((build, style, tempo, feel), []).append(f)
+    key.append(item)
+
+done = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+    for build, app in (('new', new), ('old', old)):
+        todo = [k for k in jobs if k[0] == build and (not REDO or k[3] == REDO)]
+        if not todo: continue
+        srv, base = serve(app)
+        try:
+            for k in todo:
+                _, style, tempo, feel = k
+                ctx = b.new_context(viewport={'width': 1366, 'height': 900}, device_scale_factor=1); ctx.add_init_script(INIT)
+                pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+                pg.goto(base + 'index.html#/jam', wait_until='load'); pg.wait_for_timeout(2500)
+                pg.set_default_timeout(600000)
+                r = pg.evaluate(RENDER, [style, tempo, feel])
+                if build == 'new' and not (r['info']['feelJson'] and r['info']['score']): raise SystemExit(f'feel.json or the score did not arrive for {k}: {r["info"]}')
+                wav = os.path.join(out, 'render.wav'); open(wav, 'wb').write(base64.b64decode(r['wav']))
+                for f in jobs[k]:
+                    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-t', str(SECONDS), '-af', f'afade=t=out:st={SECONDS - 0.4}:d=0.4', '-c:a', 'libmp3lame', '-b:a', '160k', os.path.join(out, f)], check=True)
+                os.remove(wav)
+                done[k] = r['info']; print(build, style, tempo or r['info']['tempo'], feel, r['info'], errs or '', flush=True)
+                ctx.close()
+        finally:
+            srv.terminate()
+    b.close()
+prev = {}
+if REDO and os.path.exists(os.path.join(out, 'key.json')):
+    for it in json.load(open(os.path.join(out, 'key.json')))['questions']:
+        for c in it['clips'].values(): prev[c['file']] = c.get('rendered')
+for item in key:
+    for c in item['clips'].values(): c['rendered'] = done.get((c['build'], c['style'], c['tempo'], c['feel'])) or prev.get(c['file'])
+json.dump({'seconds': SECONDS, 'seed': 20261205, 'questions': key}, open(os.path.join(out, 'key.json'), 'w'), indent=1)
+print(f'{sum(len(i["clips"]) for i in key)} clips, {len(key)} questions, {len(done)} renders -> {out}')

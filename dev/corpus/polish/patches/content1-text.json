@@ -1,0 +1,93 @@
+[
+ {
+  "file": "dev/content/terms/01-pitch-neck.txt",
+  "old": "The walking pattern under countless twelve-bar blues and early rock and roll.",
+  "new": "The walking pattern that runs under twelve-bar blues and early rock and roll.",
+  "why": "hedge"
+ },
+ {
+  "file": "dev/content/terms/02-technique-rhythm.txt",
+  "old": "It sits under a great deal of pop, Latin and rock,",
+  "new": "It sits under plenty of pop, Latin and rock,",
+  "why": "stock phrase"
+ },
+ {
+  "file": "dev/content/terms/04-chords-harmony.txt",
+  "old": "enough for countless folk, rock and blues songs.",
+  "new": "enough for whole songbooks of folk, rock and blues.",
+  "why": "hedge"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "a move at the heart of a great deal of rock and folk.",
+  "new": "a move rock and folk keep coming back to.",
+  "why": "stock phrase"
+ },
+ {
+  "file": "dev/src/band/progressions.json",
+  "old": "the turnaround at the end of countless standards,",
+  "new": "the turnaround at the end of standard after standard,",
+  "why": "hedge"
+ },
+ {
+  "file": "dev/src/band/progressions.json",
+  "old": "The minor-key frame of a great deal of cumbia, over the güiro.",
+  "new": "The minor-key frame of plenty of cumbia, with the güiro scraping on top.",
+  "why": "stock phrase"
+ },
+ {
+  "file": "dev/src/band/progressions.json",
+  "old": "Three notes carry a great deal of thrash.",
+  "new": "Three notes carry a surprising amount of thrash.",
+  "why": "stock phrase"
+ },
+ {
+  "file": "dev/src/partner/lickbook.md",
+  "old": "is one of the most recognisable melodic shapes in song:",
+  "new": "is a melodic shape the ear knows at once:",
+  "why": "hype"
+ },
+ {
+  "file": "dev/src/partner/lickbook.md",
+  "old": "is the sound of a great deal of Baroque writing for keyboard and lute.",
+  "new": "is the sound of much Baroque writing for keyboard and lute.",
+  "why": "stock phrase"
+ },
+ {
+  "file": "dev/content/facts/facts.py.txt",
+  "old": "Five of a guitar’s strings sit a fourth apart. G to B is a major third, one fret short.",
+  "new": "Four of the five gaps between a guitar’s strings are fourths. G to B is a major third, one fret short.",
+  "why": "MU-E2: four gaps, not five strings"
+ },
+ {
+  "file": "dev/src/partner/lickbook.md",
+  "old": "line: Over the {chord}: {+5}, {+2}, {5}, falling by fifths.\nabout: Falling by fifths keeps every note consonant with the one before,",
+  "new": "line: Over the {chord}: {+5}, {+2}, {5}, falling a fourth, then a fifth.\nabout: Falling by a fourth and then a fifth keeps every note consonant with the one before,",
+  "why": "MU-E3: it falls a fourth, then a fifth"
+ },
+ {
+  "file": "dev/src/band/progressions.json",
+  "old": "The doo-wop loop with every chord made dominant: each one becomes the V of the next.",
+  "new": "The I–vi–ii–V turnaround with VI and II made dominant, so every chord after the first is the V of the next, all the way home.",
+  "why": "MU-E5: turnaround, and I stays a triad"
+ },
+ {
+  "file": "dev/src/band/progressions.json",
+  "old": "while the chord stays put, pulling toward the IV that follows.",
+  "new": "while the chord stays put. By the ♭7 it leans hard toward IV, where this cliché usually goes next; here it loops back home instead.",
+  "why": "MU-E6: no IV follows in this loop",
+  "numbers": true
+ },
+ {
+  "file": "dev/src/band/progressions.json",
+  "old": "A harmonic-minor frame coloured by the Hungarian minor scale's raised fourth: the sound of Central European dance bands and Liszt's rhapsodies.",
+  "new": "A harmonic-minor frame: i and ♭VI, then the major V pulling home. Raise the fourth of the scale in your own lines and it turns Hungarian minor, the sound of Central European dance bands and Liszt’s rhapsodies.",
+  "why": "MU-E7: no chord has the raised fourth, and Jam keeps harmonic minor"
+ },
+ {
+  "file": "dev/src/band/progressions.json",
+  "old": "A major tonic and a major chord a half step up, over the double-harmonic scale (close to maqam Hijaz Kar): the surf-rock and Eastern Mediterranean sound.",
+  "new": "A major tonic and a major chord a half step up, over Phrygian dominant (close to maqam Hijaz). Raise the scale’s seventh a half step in your own lines and it turns double harmonic, close to Hijaz Kar: the surf-rock and Eastern Mediterranean sound.",
+  "why": "MU-E8: the row asks Jam for Phrygian dominant, so the text names it and invites the major seventh"
+ }
+]

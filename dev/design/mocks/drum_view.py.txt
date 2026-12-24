@@ -1,0 +1,174 @@
+"""Rhythm slice 2's mock (5 Dec 2026): the drum staff as it is, beside a printed box grid, both on the app's real lit paper.
+
+    python3 -I dev/design/mocks/drum_view.py.txt <app dir> <out dir> [--seconds=8]
+
+Nothing in the app changes. The script opens Jam › Build › Drums in headless Chrome at a phone's size, puts the
+library's two-bar funk groove ("funk2", question and answer over two bars) in force, and lays a second sheet under the
+staff: the box grid. It is a sheet of the same lit paper (the lit layer finds it as it finds the staff, `.ivdr-staff`)
+whose ink and cutouts are drawn from the staff's own cells, so the two can never disagree:
+  - one row per sound, the staff's own rows and names; one printed box per sixteenth; the line at each beat heavier
+  - each hit is a paper marker on its box, as the neck's are; strength is size and ink weight, never colour: a ghost a
+    thin ring, a soft hit a heavy ring, a normal hit a disc, an accent a bigger disc
+  - each marker is a cutout with the page's ink for its face, as the staff's heads are; a sounding hit lights the lamp
+    under it, as the staff's do (the staff's own lamp call, sent to both sheets), and its face takes the lamp's colour
+    and falls back to ink with the drum's decay. The neck's lit face and rim are the built version's job, not the mock's
+Writes, for day and night: drum-view-<theme>.png (the two, side by side), drum-staff-<theme>.png and
+drum-grid-<theme>.png (each alone), and drum-view-<theme>.mp4 (both playing, the staff above the grid).
+Headless Chrome draws WebGL in software: the light is the app's, the frame rate is not a phone's."""
+import os, sys, json, shutil, subprocess, importlib.util, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+tmp = tempfile.mkdtemp(prefix='ivmock-'); shutil.copy(os.path.join(HERE, '..', '..', 'tests', 'harness.py.txt'), os.path.join(tmp, 'harness.py'))
+spec = importlib.util.spec_from_file_location('harness', os.path.join(tmp, 'harness.py')); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+from PIL import Image, ImageDraw, ImageFont
+
+app, out = sys.argv[1], sys.argv[2]
+SECONDS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--seconds=')), 8))
+os.makedirs(out, exist_ok=True)
+W, HH, DPR = 390, 844, 2
+
+GRID = r"""() => {
+  const staff = document.querySelector('.ivdr .ivdr-staff'); if (!staff) throw new Error('no staff');
+  const old = document.querySelector('.ivbx'); if (old) old.remove();
+  const box = document.createElement('div');
+  box.className = 'ivdr-staff ivbx'; box.setAttribute('aria-label', 'Box grid (mock)');
+  box.style.cssText = `height:${staff.offsetHeight}px;margin-top:14px;position:relative`;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const inkOf = (css) => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?/.exec(css || ''); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
+  const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+  const rel = (el) => { const S = staff.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - S.left, r.top - S.top, r.width, r.height]; };
+  // strength: 1 ghost, 2 soft, 3 normal, 4 accent (the staff's own data-v)
+  const R = [0, 6, 8, 9.5, 12], RING = [0, 1.4, 3.2, 0, 0];
+  const cells = () => [...staff.querySelectorAll('.ivdr-cell')].filter((c) => c.getBoundingClientRect().width);
+  function text(x, el) {
+    const t = el.textContent; if (!t) return;
+    const cs = getComputedStyle(el), col = inkOf(cs.color); if (!col) return;
+    const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect(), S = staff.getBoundingClientRect();
+    x.save(); x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const fm = x.measureText(t), asc = fm.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8, desc = fm.fontBoundingBoxDescent || parseFloat(cs.fontSize) * 0.2;
+    x.globalAlpha = col[3]; x.fillStyle = rgb(col); x.textBaseline = 'alphabetic';
+    x.fillText(t, r.left - S.left, r.top - S.top + (r.height - asc - desc) / 2 + asc); x.restore();
+  }
+  function print(x, dpr) {
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const ink = inkOf(getComputedStyle(staff).color) || [40, 40, 40, 1];
+    for (const el of staff.querySelectorAll('.ivdr-ct, .ivdr-labt')) text(x, el);
+    x.strokeStyle = rgb(ink); x.fillStyle = rgb(ink);
+    for (const lane of staff.querySelectorAll('.ivdr-lane')) {
+      const cs = [...lane.querySelectorAll('.ivdr-cell')]; if (!cs.length) continue;
+      for (const c of cs) {
+        const [X, Y, Wc, Hc] = rel(c), s = Math.min(Wc, Hc) - 5, bx = X + (Wc - s) / 2, by = Y + (Hc - s) / 2;
+        x.globalAlpha = 0.28; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(bx + 0.5, by + 0.5, s - 1, s - 1, 3); else x.rect(bx + 0.5, by + 0.5, s - 1, s - 1); x.stroke();
+      }
+    }
+    // the beat lines, heavier: down every row of a system at the start of each beat, and closing the system
+    for (const sys of staff.querySelectorAll('.ivdr-sys')) {
+      const lanes = [...sys.querySelectorAll('.ivdr-lane')]; if (!lanes.length) continue;
+      const first = lanes[0].querySelectorAll('.ivdr-cell'), last = lanes[lanes.length - 1].querySelectorAll('.ivdr-cell'); if (!first.length) continue;
+      const top = rel(first[0])[1] + 1, bot = rel(last[0])[1] + rel(last[0])[3] - 1;
+      const xs = [...first].filter((c) => c.classList.contains('is-beat')).map((c) => rel(c)[0]);
+      const z = rel(first[first.length - 1]); xs.push(z[0] + z[2]);
+      x.globalAlpha = 0.62; for (const X of xs) x.fillRect(X - 1, top, 2, bot - top);
+    }
+    x.globalAlpha = 1; return 1;
+  }
+  function describe() {
+    const heads = [], cuts = []; let sig = '', cutSig = '';
+    for (const c of cells()) {
+      const v = +(c.dataset.v || 0); sig += v;
+      if (!v) continue;
+      const [X, Y, Wc, Hc] = rel(c), cx = X + Wc / 2, cy = Y + Hc / 2, r = R[v] || 9, ring = RING[v] || 0;
+      heads.push({ id: `${c.dataset.l}:${c.dataset.c}`, x: cx, y: cy, r });
+      cuts.push({ x: cx, y: cy, s: 1, alpha: 1, paint: (k) => { k.beginPath(); k.arc(0, 0, r, 0, Math.PI * 2); if (ring) { k.arc(0, 0, r - ring, 0, Math.PI * 2, true); k.fill('evenodd'); } else k.fill(); } });
+      cutSig += `${c.dataset.l}${c.dataset.c}${v};`;
+    }
+    const theme = (document.querySelector('[data-theme]') || document.documentElement).getAttribute('data-theme') || '';
+    return { heads, cuts, sig: sig + '|' + theme + '|' + staff.offsetWidth + 'x' + staff.offsetHeight, cutSig };
+  }
+  // the markers' faces: ink over each cutout, as the staff's printed heads sit over theirs (the lit layer gives the
+  // cutout its edge, shadow and lamp; the face is the page's ink, the same colour as the staff's heads)
+  const faces = document.createElement('div'); faces.className = 'ivbx-faces'; faces.setAttribute('aria-hidden', 'true');
+  faces.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+  function paintFaces() {
+    const head = staff.querySelector('svg.ivdr-g'), ink = getComputedStyle(head || staff).color;
+    const kids = [];
+    for (const c of cells()) {
+      const v = +(c.dataset.v || 0); if (!v) continue;
+      const [X, Y, Wc, Hc] = rel(c), r = R[v] || 9, ring = RING[v] || 0, d = document.createElement('i');
+      d.style.cssText = `position:absolute;left:${X + Wc / 2 - r}px;top:${Y + Hc / 2 - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;box-sizing:border-box;` + (ring ? `border:${ring}px solid ${ink}` : `background:${ink}`);
+      d.dataset.id = `${c.dataset.l}:${c.dataset.c}`; d.dataset.ring = ring ? '1' : '';
+      kids.push(d);
+    }
+    faces.replaceChildren(...kids);
+  }
+  box.appendChild(faces); paintFaces();
+  box._ivPrint = { describe, print };
+  staff.after(box);
+  // the staff's lamp call lights the same hit on the grid; a page turn or an edit reprints it
+  const L = window.IntervalLight;
+  // the face lights too, in the lamp's colour, and falls back to ink with the drum's own decay (the drum machine's
+  // light-follows-sound rule): a solid face would otherwise hide most of the lamp under it
+  const live = (getComputedStyle(document.documentElement).getPropertyValue('--fw-live') || '').trim() || 'rgb(240,160,60)';
+  const lightFace = (h) => {
+    const f = faces.querySelector(`[data-id="${h.id}"]`); if (!f || !f.animate) return;
+    const ink = getComputedStyle(staff.querySelector('svg.ivdr-g') || staff).color, prop = f.dataset.ring ? 'borderColor' : 'backgroundColor';
+    if (f._a) f._a.cancel();
+    f._a = f.animate([{ [prop]: live, offset: 0 }, { [prop]: ink, offset: 1 }], { duration: Math.max(170, (h.tau || 0.3) * 1900), easing: 'cubic-bezier(.15,.55,.35,1)' });
+  };
+  if (L && !L.__mock) { const d = L.drums; L.drums = (el, hits) => { const r = d.call(L, el, hits); const g = document.querySelector('.ivbx'); if (g && el !== g) { d.call(L, g, hits); for (const h of hits) lightFace(h); } return r; }; L.__mock = true; }
+  new MutationObserver(() => { box.style.height = staff.offsetHeight + 'px'; paintFaces(); box.dispatchEvent(new Event('fw-moved')); }).observe(staff, { subtree: true, attributes: true, childList: true });
+  return { staffH: staff.offsetHeight, cells: cells().length, hits: cells().filter((c) => +c.dataset.v).length };
+}"""
+
+def shot(page, sel, path):
+    el = page.locator(sel).first; el.scroll_into_view_if_needed(); page.wait_for_timeout(900)
+    el.screenshot(path=path)
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=['--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader'])
+    for theme in ('light', 'dark'):
+        vid = os.path.join(tmp, 'video-' + theme); os.makedirs(vid, exist_ok=True)
+        ctx = b.new_context(viewport={'width': W, 'height': HH}, device_scale_factor=DPR, is_mobile=True, has_touch=True, color_scheme=theme,
+                            record_video_dir=vid, record_video_size={'width': W, 'height': HH})
+        ctx.route('**/*', H.router(app)); ctx.add_init_script(H.NO_TOUR)
+        page = ctx.new_page(); errs = []; page.on('pageerror', lambda e: errs.append(str(e)[:300]))
+        page.goto(H.BASE + 'index.html#/jam/drums', wait_until='load')
+        page.wait_for_selector('.ivdr .ivdr-staff .ivdr-cell', timeout=30000); page.wait_for_timeout(1500)
+        page.evaluate("()=>document.querySelector('[data-k=ivr-lib-open]').click()"); page.wait_for_timeout(900)
+        page.evaluate("()=>{const e=document.querySelector('[data-k=ivr-lib-funk2]'); if(!e) throw new Error('no funk2'); e.click()}"); page.wait_for_timeout(1500)
+        # the library plays the groove it puts in force; Done goes back to the staff, and the band is stopped for the stills
+        page.evaluate("()=>{document.querySelector('[data-k=ivdr-libdone]').click(); window.IntervalBand.stop()}"); page.wait_for_timeout(1500)
+        bars = page.evaluate("()=>[...document.querySelectorAll('[data-k^=ivdr-bar-]')].length")
+        info = page.evaluate(GRID); page.wait_for_timeout(2500)
+        lit = page.evaluate("()=>({staff: document.querySelector('.ivdr .ivdr-staff').classList.contains('ivl-lit'), grid: document.querySelector('.ivbx').classList.contains('ivl-lit')})")
+        print(theme, 'bars', bars, info, lit, errs or '')
+        a, g = os.path.join(out, f'drum-staff-{theme}.png'), os.path.join(out, f'drum-grid-{theme}.png')
+        shot(page, '.ivdr .ivdr-staff:not(.ivbx)', a); shot(page, '.ivbx', g)
+        # the two side by side, labelled under each
+        A, G_ = Image.open(a), Image.open(g); pad, lab = 40, 64
+        bg = (246, 244, 239) if theme == 'light' else (24, 24, 23); fg = (60, 58, 54) if theme == 'light' else (200, 196, 188)
+        im = Image.new('RGB', (A.width + G_.width + pad * 3, max(A.height, G_.height) + pad * 2 + lab), bg)
+        im.paste(A, (pad, pad)); im.paste(G_, (pad * 2 + A.width, pad))
+        d = ImageDraw.Draw(im)
+        try: font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 30)
+        except Exception: font = ImageFont.load_default()
+        d.text((pad, pad + A.height + 18), 'Today: the staff', fill=fg, font=font); d.text((pad * 2 + A.width, pad + A.height + 18), 'Mock: the box grid', fill=fg, font=font)
+        im.save(os.path.join(out, f'drum-view-{theme}.png'))
+        # both while playing: scroll so the staff and the grid share the screen, then play
+        page.evaluate("""()=>{const s=document.querySelector('.ivdr .ivdr-staff'); s.scrollIntoView({block:'start'});
+          let sc=s.parentElement; while(sc && !(sc.scrollHeight>sc.clientHeight+4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc=sc.parentElement;
+          if(sc) sc.scrollTop-=110;}"""); page.wait_for_timeout(900)
+        page.evaluate("()=>window.IntervalBand.unlock()"); page.wait_for_timeout(500)
+        page.evaluate("()=>{const e=document.querySelector('[data-k=ivdr-play]'); if(e) e.click()}"); page.wait_for_timeout(SECONDS * 1000)
+        page.evaluate("()=>{const e=document.querySelector('[data-k=ivdr-play]'); if(e) e.click()}"); page.wait_for_timeout(400)
+        page.close(); ctx.close()
+        webm = [os.path.join(vid, f) for f in os.listdir(vid) if f.endswith('.webm')]
+        if webm:
+            mp4 = os.path.join(out, f'drum-view-{theme}.mp4')
+            # keep the playing part: the last SECONDS of the recording
+            dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', webm[0]], capture_output=True, text=True).stdout.strip() or 0)
+            start = max(0, dur - SECONDS - 0.5)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.2f}', '-i', webm[0], '-vf', 'scale=780:-2:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-movflags', '+faststart', mp4], check=True)
+            print('video', mp4, round(dur, 1), 's recorded')
+    b.close()
+shutil.rmtree(tmp, ignore_errors=True)

@@ -1,0 +1,496 @@
+{
+  "cuts": [
+    [
+      "Stand",
+      "slow",
+      "The slogan equated slowing down with avoiding all mistakes. It offered no test for when to speed up.",
+      "Play two bars cleanly twice. Raise the tempo a small step. If a note moves off the beat, isolate that pair and try again.",
+      "Slow practice is fast practice with the mistakes left out. Speed is what’s left when nothing in the movement is in doubt."
+    ],
+    [
+      "Stand",
+      "locrian-rare",
+      "A popularity joke discouraged exploration. The retained Locrian explanation and power-chord experiment already teach the unstable fifth.",
+      "Play B and D over a B drone. Alternate F and F♯ above them. Have a partner identify the diminished chord by ear.",
+      "Locrian is the mode everyone can name and almost nobody uses. Its home chord is diminished, which is a hard place to feel at home."
+    ],
+    [
+      "Ukulele u10",
+      "why-high",
+      "The pitches, timing, contacts and description duplicated compare-high. Its former link now opens that version.",
+      "Play C, rest, E, G twice. Fill the rest with an open high G on the second pass. Ask which version makes the last G stand out.",
+      "Hear the phrase again"
+    ],
+    [
+      "Ukulele u10",
+      "try-high",
+      "The pitches, timing, contacts and description duplicated compare-high. Its former link now opens that version.",
+      "Count in four beats and leave an answer bar. Ask for C, a silent beat, E and the open high G. Reveal the model after the reply.",
+      "Play the four-beat phrase"
+    ],
+    [
+      "Ukulele u10",
+      "use-high",
+      "The pitches, timing, contacts and description duplicated explore-high. Its former link now opens that version.",
+      "Alternate the C–G–Am–F backing with a class response on the first string. Ask the class to sing the lowest pitch they hear on each chord.",
+      "Hear the accompaniment again"
+    ],
+    [
+      "Ukulele u10",
+      "recall-high",
+      "The pitches, timing, contacts and description duplicated compare-high. Its former link now opens that version.",
+      "Hide the notes. Sing the ending and find the same G on the second and fourth strings. Check the pitch against the reference.",
+      "Check your phrase"
+    ],
+    [
+      "Ukulele u10",
+      "why-low",
+      "The pitches, timing, contacts and description duplicated compare-low. Its former link now opens that version.",
+      "Compare C, rest, E, G with a version that ends on the open low G. Ask the player to point to the moment the melody changes direction.",
+      "Hear the phrase again"
+    ],
+    [
+      "Ukulele u10",
+      "try-low",
+      "The pitches, timing, contacts and description duplicated compare-low. Its former link now opens that version.",
+      "Count in the melody and let the player answer. Keep the open low G quiet while landing on G at fret 3 of the second string.",
+      "Play the four-beat phrase"
+    ],
+    [
+      "Ukulele u10",
+      "use-low",
+      "The pitches, timing, contacts and description duplicated explore-low. Its former link now opens that version.",
+      "Play just the fourth string under C–G–Am–F. Add the other strings on the next pass and listen for the low line G–G–A–A.",
+      "Hear the accompaniment again"
+    ],
+    [
+      "Ukulele u10",
+      "recall-low",
+      "The pitches, timing, contacts and description duplicated compare-low. Its former link now opens that version.",
+      "Play the four beats from memory. Ask a partner to replace the last note with the lower G on one repeat. Identify the changed ending before revealing the score.",
+      "Check your phrase"
+    ]
+  ],
+  "corrections": [
+    [
+      "BTS-MIAB",
+      "Opening reach",
+      "An instruction to continue after pain.",
+      "Stop if the reach hurts. Listen first and try the shorter route in chapter 2."
+    ],
+    [
+      "BTS-MIAB",
+      "Chord quality",
+      "The prose treated a suspended second and an added ninth as interchangeable.",
+      "Listen for E. C♯, G♯ and D♯ form C♯sus2. Adding E gives C♯m(add9)."
+    ],
+    [
+      "BTS-MIAB",
+      "Short route",
+      "The two shorter shapes were treated as the same adjustment.",
+      "Distinguish the C♯ shape from the F♯ shape and check which note the shorter version keeps."
+    ],
+    [
+      "BTS-MIAB",
+      "Reach claim",
+      "The text promised the new fingering would remove every stretch.",
+      "Describe a shorter reach and leave the comfort decision to the player."
+    ],
+    [
+      "BTS-MIAB",
+      "Release",
+      "A single diagnosis for a buzzing chord ignored the two open strings.",
+      "Separate the release of fretted notes from damping the open strings in the A shape."
+    ],
+    [
+      "BTS-MIAB",
+      "Application",
+      "A clashing note cannot establish whether a chord is major or minor.",
+      "Sing the melody over the added note. Compare the root and fifth alone at the point of tension."
+    ],
+    [
+      "Tour",
+      "Instrument",
+      "Guitar-specific instructions also appeared after choosing another instrument.",
+      "Use the instrument the player chose and compare adjacent pitches on one string."
+    ],
+    [
+      "Tour",
+      "Key and Undo",
+      "The promise that every example transposes and Undo is always available was false.",
+      "Explain which exercises follow the key and that written examples may keep their key."
+    ],
+    [
+      "Tour",
+      "Library",
+      "The guitar-only five-minute claim hid useful paths and the old target could time out.",
+      "Point to the next lesson or use the current search field to find an octave."
+    ],
+    [
+      "Tour",
+      "Practice",
+      "A generic promise about chord changes sent the tour to a retired control.",
+      "Ask the player to name a note before checking it in Note Finder."
+    ],
+    [
+      "Tour",
+      "Touch and playback",
+      "Any pointer release could advance the tour and claim audio had played.",
+      "Allow the second tap and Stop. Let the player choose when to advance after playing on beat one."
+    ],
+    [
+      "Terms",
+      "Introduction",
+      "The introduction promised a sound for every term.",
+      "Tell readers to look for the Hear it button where an example is available."
+    ],
+    [
+      "Stand",
+      "seven-short-long",
+      "The original allows only one grouping of seven.",
+      "Count seven even eighth notes. Clap on 1, 3 and 5 for 2+2+3. Now clap on 1, 4 and 6 for 3+2+2. Which pattern puts the long group first?"
+    ],
+    [
+      "Stand",
+      "uke-fifth-fret",
+      "A six-string grip can lose its bass note or invert on high G.",
+      "Play the four thinnest guitar strings at fret 5. You’ll hear G C E A, the open strings of a low-G ukulele. On high G the first note of that strum jumps up an octave. Listen for C at the bottom."
+    ],
+    [
+      "Stand",
+      "open-g",
+      "The short drone makes the unconditional barre instruction unreliable.",
+      "On a five-string banjo in open G, play the four long strings open. Now hold those four at fret 2 for A major. Add the open fifth string. Hear how the G changes the chord?"
+    ],
+    [
+      "Stand",
+      "bends-in-tune",
+      "The rule excluded expressive pitches between frets.",
+      "For a bend with a fixed target, play the higher note first. Remember its sound, bend up to it, then check against the target again. In a blues phrase, try stopping a little short and listen to the difference."
+    ],
+    [
+      "Stand",
+      "guide-tones",
+      "Two notes alone can fit more than one chord.",
+      "Play B and F over a G bass. Keep those two notes and move the bass to D♭. Hear the third and seventh trade jobs? Let B rise to C and F fall to E."
+    ],
+    [
+      "Stand",
+      "penta-world",
+      "Removing notes cannot guarantee a clash-free solo.",
+      "Leave F and B out of C major and you get C D E G A, the major pentatonic. Try holding that C against a G chord, then slide it to B. Which landing sounds more settled?"
+    ],
+    [
+      "Stand",
+      "scales-2048",
+      "An unsupported claim about all music obscured a useful counting activity.",
+      "Keep one pitch as home. Each of the eleven other pitches can be in or out, giving 2,048 possible sets, including home on its own. Build a five-note set and change one note. Which change stands out?"
+    ],
+    [
+      "Stand",
+      "palm-mute",
+      "A fixed distance gives players no way to adapt pressure or position.",
+      "Rest the edge of your picking hand lightly on the strings at the bridge. Pick the same note and move your hand a little toward the neck each time. Find the spot where the note is short and the pitch is still clear."
+    ],
+    [
+      "Stand",
+      "upright-fourths",
+      "The original ruled out alternative bass tunings.",
+      "A double bass usually has the same open notes as a four-string bass guitar. Sing E, A, D, G. Each step is a fourth. Now compare G, D, A, E on a violin, where each step up is a fifth."
+    ],
+    [
+      "Stand",
+      "clawhammer",
+      "The hand cannot travel downward through the whole stroke.",
+      "For a first clawhammer rhythm, strike one string with the back of your nail. Brush down across several strings and let your thumb catch the fifth. Sound that drone as your hand lifts. Say “bum-ditty” with it."
+    ],
+    [
+      "Stand",
+      "halftime-same-tempo",
+      "A breakdown can change tempo. The useful point concerns half-time feel.",
+      "Keep four steady foot taps. Clap on two and four for a bar, then clap on three alone. That second bar has a half-time feel. The snare can make a breakdown feel slower while your foot keeps the same pulse."
+    ],
+    [
+      "Stand",
+      "comma",
+      "The sweeping statement about every tuning system offered no way to hear the difference.",
+      "Twelve pure fifths overshoot seven octaves by about a quarter of a semitone. In twelve-tone equal temperament, each fifth is about two cents narrower. The twelfth step around the circle lands back on your starting pitch class."
+    ],
+    [
+      "Stand",
+      "third-sharp",
+      "The claim assumed every fret layout used the same temperament.",
+      "An equal-tempered major third is about 14 cents wider than a pure major third. Hold a C drone and sing E. Lower the E a little and listen for the pulsing between the voices to slow."
+    ],
+    [
+      "Stand",
+      "spacing",
+      "A blanket promise about practice time cannot distinguish recall from repetition.",
+      "Try ten minutes on one phrase. Tomorrow, play it once from memory before you look at the music. The first place you hesitate tells you where to spend the next few minutes."
+    ],
+    [
+      "Stand",
+      "relative-pitch",
+      "The age and ability claim offers no help to a learner.",
+      "Listen to the home note and sing it back. Now sing the fifth. Start from another home note and repeat. Keeping the distance as the starting pitch moves is relative pitch."
+    ],
+    [
+      "Stand",
+      "call-response",
+      "The age comparison and prescribed answer excluded other musical replies.",
+      "Play a short call. Answer with the same rhythm on different notes. Now keep the notes and change the rhythm. Ask another player which answer sounds more like a conversation."
+    ],
+    [
+      "Stand",
+      "target-notes",
+      "Telling players that fast notes can be anything removes the listening task.",
+      "Hold a chord tone as the band changes chords. If the note no longer fits, move by one step and listen again. Use the next pass to aim for that landing a little early."
+    ],
+    [
+      "Stand",
+      "fewer-notes",
+      "The original graded taste instead of offering a test.",
+      "Pick two notes in Call & Answer. Give your first reply a long space in the middle. For your second reply, move the space to the end. Keep both pitches and the pulse the same."
+    ],
+    [
+      "Stand",
+      "keep-time-gap",
+      "A generic link missed the exercise with the silent bar.",
+      "Tap through a silent bar of Gap Click. When the click comes back, listen for which sound arrives first, your tap or the click. Try once more with the same tempo."
+    ],
+    [
+      "Stand",
+      "retrieval",
+      "A general claim about memory hid the task and the relevant level.",
+      "Look at a scale shape, hide it and rebuild it from memory. Before you check, name the note you’re least sure of. Start there on your second pass."
+    ],
+    [
+      "Stand",
+      "downpick-even",
+      "Identical stroke weight was assumed.",
+      "Play a riff with downstrokes, then try alternate picking at the same tempo. Listen to the starts of the notes. Can you keep the accents in the same places when the pick changes direction?"
+    ],
+    [
+      "Stand",
+      "locrian-power",
+      "The description treated seven familiar modes as the only possible modes.",
+      "Locrian has a flat fifth. Play the root and that flat fifth together, then raise the upper note by a semitone. The power chord you hear now uses a note outside Locrian."
+    ],
+    [
+      "Progression",
+      "axis",
+      "The source asserts that most pop and half of pop punk use this loop.",
+      "Play one stroke on each of I, V, vi and IV. Listen for the step from V up to vi. On the next pass keep the same chords and play steady downstrokes. Which change still stands out?"
+    ],
+    [
+      "Progression",
+      "blues12",
+      "Seventh chords alone do not explain why a blues line works.",
+      "Count four bars on I7, two on IV7 and two back on I7. In the last four bars, follow the bass through V7, IV7, I7 and V7. Try ending the same short phrase on the root of each new chord."
+    ],
+    [
+      "Progression",
+      "pachelbel",
+      "The stated bass pattern breaks in the last two bars.",
+      "Follow the bass through I–V, vi–iii and IV–I. Each pair falls a fourth. Now listen for IV–V in the last two bars. That step up sets up the return to I."
+    ],
+    [
+      "Progression",
+      "aeoliancadence",
+      "Minor keys can have leading tones.",
+      "Play the roots of ♭VI, ♭VII and i. Each move rises a whole step. Now sing the last approach again, starting a semitone below home. That closer pull is the leading tone missing from this loop."
+    ],
+    [
+      "Progression",
+      "circle",
+      "One link in the diatonic circle is a diminished fifth.",
+      "Play the roots in C major. C, F, B, E, A, D, G, C. The F to B move spans a tritone. Sing that link separately, then hear how the last four roots lead you back to C."
+    ],
+    [
+      "Progression",
+      "autumn",
+      "The circle contains a tritone and ends on a repeated chord.",
+      "Listen for two landings. The first ii–V resolves to Imaj7. After IVmaj7 the next ii–V points toward the relative minor. Hold its root through the last two bars."
+    ],
+    [
+      "Progression",
+      "tritonefilm",
+      "The original conflated keys with major triads.",
+      "Play C major, then F♯ major. Their roots are six semitones apart and the two triads share no notes. Alternate them slowly and listen for each voice to change."
+    ],
+    [
+      "Progression",
+      "lydianvamp",
+      "II over a tonic bass does not by itself contain a major seventh.",
+      "Keep C in the bass. Move from Cmaj7 to a D major triad above that C. The F♯ in the new chord is the raised fourth. Sing it against the bass to hear the Lydian colour."
+    ],
+    [
+      "Progression",
+      "terrace",
+      "The direction words did not identify a musical action.",
+      "Play I–V–IV–V. Let the first V step down to IV and the second V lead back to I. Sing the same note over both V chords. Where does it want to go each time?"
+    ],
+    [
+      "Term",
+      "double-stop",
+      "The definition incorrectly required adjacent strings.",
+      "Two notes played together on different strings. Try a third on adjacent strings or a sixth with a string in between. Both can make a melody sound fuller."
+    ],
+    [
+      "Term",
+      "voice-leading",
+      "Nearest-note motion is one option among several.",
+      "The path each voice takes as chords change. Follow one note through the example. A voice can stay put, move by step or leap while the other voices take different paths."
+    ],
+    [
+      "Term",
+      "interleaving",
+      "The original guaranteed retention.",
+      "Alternating skills or examples within a practice session. Try a chord change, play a short rhythm, then come back to the chord change. Notice what you need to recall when you switch."
+    ],
+    [
+      "Term",
+      "spaced-practice",
+      "A fixed outcome cannot be promised.",
+      "Returning to the same material after a gap. Learn a phrase today, try it again tomorrow, then test it from memory a few days later."
+    ],
+    [
+      "Jam invitation",
+      "four-chords-g",
+      "The chorus instruction put a three-stroke pattern on every beat without a count.",
+      "Strum once a bar on {c0} – {c1} – {c2} – {c3}. The chorus starts on {c16}. Play down on beats 1 and 3, then down-up on 2 and 4."
+    ],
+    [
+      "Jam invitation",
+      "synthwave-outrun",
+      "The fixed F♯ pitch only works in the starting key.",
+      "Hold the root of {c0} while the bass plays sixteenths. In the verse, aim for the major third of {c10} to hear the Dorian sixth. The last chorus starts on {c64}. Move your line up a whole step."
+    ],
+    [
+      "Jam invitation",
+      "synthwave-dreamwave",
+      "The fixed F, G and B pitches broke the exercise after transposition.",
+      "Keep the root of {c0} in the bass under {c1}. Sing the major third of the upper chord against that bass to hear the raised fourth. Late in the chorus, listen for {c40} changing to {c41} for one bar."
+    ],
+    [
+      "Jam invitation",
+      "college-jangle",
+      "The bass pitch and open strings change their function when the key moves.",
+      "The verse moves between {c0} and {c1} over one bass note. Find the root of {c0} on a higher string and keep it ringing through both chords. Listen for {c26} in the chorus, a whole step below home."
+    ],
+    [
+      "Jam invitation",
+      "hardcore-punk",
+      "An open low string need not sound the riff root.",
+      "Down-pick eighth notes on {c4} and {c5} with the d-beat. Hear {c21}, a half step above home. In the half-time breakdown, repeat the low root of {c4} and hit {c78} on the offbeat."
+    ],
+    [
+      "Jam invitation",
+      "thrash-80s",
+      "E Phrygian conflicted with a transposed riff.",
+      "Palm-mute {c0} and {c1} with the kick. In Shred Solo, play a Phrygian line starting on the root of {c0}. Keep the half step up to {c1} in your ear."
+    ],
+    [
+      "Jam invitation",
+      "swedish-death",
+      "D harmonic minor was fixed for every key.",
+      "Alternate-pick short tremolo phrases over {c0} – {c1} – {c2}. Before Slam Groove, approach the root of {c0} from a semitone below to bring out the harmonic minor sound."
+    ],
+    [
+      "Jam invitation",
+      "regional-celtic-jig",
+      "Open D and A stopped matching the tonic and fifth after transposition.",
+      "Pick down-up-down over {c0} and {c2}. Find the root and fifth of {c0} and let one ring as a drone while you play the next phrase."
+    ],
+    [
+      "Jam invitation",
+      "thall-cataclysm",
+      "B0 and an open tritone assumed a specific tuning.",
+      "Find a low root for {c0}. Move a semitone up to {c1}, then listen for the tritone between the roots of {c0} and {c3}. Leave a rest before the Tectonic Breakdown."
+    ],
+    [
+      "Jam invitation",
+      "blues-shuffle",
+      "The original led the player to expect IV after bar three.",
+      "Play a two-bar call. Start on {c0}, aim for the major third of {c1} in bar two, then leave bar three empty. Can you hear the band answer?"
+    ],
+    [
+      "Reading",
+      "bs02",
+      "The same fingering was promised for every chord and tuning.",
+      "On a standard four-string bass, start on string 4, 3 or 2. Move to the next thinner string and up two frets for a perfect fifth. On the lowest string in Drop D, move across at the same fret."
+    ],
+    [
+      "Reading",
+      "u12",
+      "The introduction treated all five notes as equally settled on every chord.",
+      "Play the same ending over Am and C. Listen for the way A changes when the band moves."
+    ],
+    [
+      "Reading",
+      "ub05",
+      "The invitation promised five notes would fit every chord the player knows.",
+      "Hold E over Em, then over D. Try moving down to D and listen for the moment the phrase settles."
+    ],
+    [
+      "Reading",
+      "E03.shell.1",
+      "A blanket dismissal of the fifth obscured what stayed the same in these three examples.",
+      "Gmaj7, G7 and Gm7 all contain D. Leave it out and listen for the third and seventh moving a fret at a time."
+    ],
+    [
+      "Reading",
+      "N14",
+      "The takeaway restricted double stops to one scale and suggested any adjacent pair would fit.",
+      "A double stop is two notes played together. Play C and E as a pair, then D and F. Listen for the change from a major third to a minor third."
+    ],
+    [
+      "Reading",
+      "N06",
+      "The lesson applied a three-note triad rule to every chord.",
+      "For each of C, F and G major on strings 3, 2 and 1, play the three inversions. Name the highest note each time."
+    ],
+    [
+      "Reading",
+      "B12",
+      "The definition made an octave compulsory and assumed the root always sat on string 6.",
+      "A power chord needs a root and a fifth. Try adding the root an octave higher. Which version gives this riff more weight?"
+    ],
+    [
+      "Reading",
+      "E31",
+      "A major V sounded like a requirement for every minor key.",
+      "In A minor, compare Em to Am with E major to Am. Sing G on the first pass and G♯ on the second. Which pulls harder toward A?"
+    ],
+    [
+      "Reading",
+      "E35",
+      "The summary made the guitar comparison sound exact on a high-G ukulele.",
+      "At fret 5 the four thinnest guitar strings match low-G ukulele tuning. On high-G ukulele the fourth string sounds an octave higher. Compare which note is lowest."
+    ],
+    [
+      "Reading",
+      "bj03",
+      "The takeaway implied the key of G contained only three chords.",
+      "G, C and D are the I, IV and V chords in G major. Keep the roll going as you change between them."
+    ],
+    [
+      "Reading",
+      "HX-DRUMS",
+      "A snare count alone cannot identify the drum pattern.",
+      "Count the snare hits in one bar, then listen for where the kick lands. Which two beats here share a snare count but use the kick differently?"
+    ],
+    [
+      "Reading",
+      "B13S",
+      "The summary suggested that every dominant seventh must resolve.",
+      "Listen to E7 leading to A. Now hear A7 as the home chord in an A blues. The same kind of chord can do two different jobs."
+    ],
+    [
+      "Reading",
+      "B08S",
+      "The takeaway required every melody note to be a chord tone.",
+      "In Greensleeves, sing the G and then the G♯. Listen to the chord under each one. Which note leads you back to A?"
+    ]
+  ]
+}

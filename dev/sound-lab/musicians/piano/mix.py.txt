@@ -1,0 +1,82 @@
+"""48 kHz audition desk. Source notes and rhythm are not quantized again."""
+from pathlib import Path
+import runpy
+globals().update(runpy.run_path(str(Path(__file__).with_name('voice.py.txt'))))
+def power(x):
+    # The 48 kHz loudness weights in dev/tools/loudness.mjs.
+    k=signal.sosfilt([[1.53512485958697,-2.69169618940638,1.19839281085285,1,-1.69065929318241,.73248077421585],
+                 [1,-2,1,1,-1.99004745483398,.99007225036621]],x,axis=0)
+    return np.mean(np.square(k[:len(k)//4800*4800]).reshape(-1,4800,2),axis=1)
+def lu(p):
+    windows=np.convolve(p.sum(axis=1),[.25]*4,mode='valid')
+    windows=windows[windows>10**(-6.9309)]
+    return float(-.691+10*np.log10(np.mean(windows[windows>.1*windows.mean()])))
+def match(x,target):
+    return x*F(gain(target-lu(power(x))))
+def balance(x,limit=1.6):
+    p=power(x)
+    diff=lu(p[:,:1])-lu(p[:,1:])
+    print('L-R',round(diff,2),end=' ')
+    trim=max(-limit,min(limit,diff))/2
+    return x*np.array([gain(-trim),gain(trim)],dtype=F)
+def resound(x,score):
+    # One quiet undamped string choir excited by the instrument itself.
+    # Build the shared response from stretched unisons with a little
+    # inharmonicity. At damper changes the free string tail falls away.
+    ts=np.arange(frames(1.5))/R
+    ir=np.zeros(len(ts))
+    for n in range(32,92):
+        f=440*2**((n-69)/12+.000009*(n-60)**2*np.sign(n-60))
+        env=np.exp(-ts*(3.65+f*.0016))
+        for u in (-.0008,.0006):
+            for h in (1,2,3):
+                omega=2*np.pi*h*f*(1+u)*math.sqrt(1+h*h*.00019)
+                ir+=np.sin(ts*omega)*env**(1+.05*h)/(h**1.28)
+    ir*=(1-np.exp(-ts*71))
+    body=signal.oaconvolve(x.mean(axis=1),ir.astype(F))[:len(x)]
+    body*=F(.084*rms(x)/rms(body))
+    pos=[0];val=[0]
+    for p in score['pedals']:
+        i=frames(p['t']);j=i+frames(p['d'])
+        pos.extend([i,i+frames(.078),j,j+frames(.041)])
+        val.extend([.12,1,.95,.12])
+    body*=np.interp(np.arange(len(body)),pos,val).astype(F)
+    x+=body[:,None]
+    return x
+
+def solo(bank):
+    x=read48(D/('clair-'+bank+'.wav'))
+    s=json.loads((D/'solo.json').read_text())
+    x=resound(x,s)
+    x=render_irl(x,'hall',.33)
+    # Very gentle phrase-scale fader, preserving quiet playing and the coda.
+    f={1:1.6,9:1.1,15:.25,25:.45,27:1.05,34:0,37:-1.25,41:-1.8,42:-1.2,43:.6,
+       48:.5,51:2.25,58:2,61:1.25,66:2.35,70:2.65,72:2.2}
+    env=np.interp(np.arange(0,len(x),48),[frames(s['measures'][i-1]) for i in f],list(f.values()))
+    x*=np.repeat(np.power(10,env/20).astype(F),48)[:len(x),None]
+    x=balance(x)
+    write('solo-'+bank,fade(x[:frames(304)],frames(1.73)))
+    print(bank,lu(power(x)),db(abs(x).max()))
+
+def trio(st,bank):
+    rhythm=read48(D.parent/(st+'-theme-rhythm.wav'))[256:]
+    if bank=='rhodes':
+        piano=read48(D/'rhodes/keys.wav')[256:]
+    else:
+        piano=read48(D/(st+'-'+bank+'.wav'))[:len(rhythm)]
+    assert piano.shape==rhythm.shape
+    amount=dict(jazz=.221,funk=.159,neosoul=.211)[st]
+    piano=render_irl(piano,'room',amount)
+    piano=balance(piano)
+    target=lu(power(rhythm))+dict(jazz=.55,funk=-2.45,neosoul=-.28)[st]
+    piano=match(piano,target)
+    y=fade(rhythm+piano,frames(.27))
+    print(st,bank,'keys',round(lu(power(piano)),2),'mix',round(lu(power(y)),2))
+    write('desk-'+st+'-'+bank,match(y,-21))
+    write('stem-'+st+'-'+bank,piano)
+for m in sys.argv[1:]:
+    if m=='bands':
+        for st in ('jazz','funk','neosoul'):
+            for bank in ('moon','headroom','meta'): trio(st,bank)
+        trio('neosoul','rhodes')
+    else: solo(m)

@@ -1,0 +1,116 @@
+"""Build the band's rhythm guitar positions (inst/chug.json + chug-N.mp3) from Guitar-TECHS player 1 (CC BY 4.0):
+the four low strings, frets 0 to 15, each position as a ringing note and as a recorded palm mute, direct input, one
+take each. It is what a power chord or a chug is played on; everything else the band's electric plays stays on
+inst/electric. Same cutting, tuning and levelling as the lead (make_lead.py.txt, whose functions this file uses);
+stored at 32 kHz like the standard electric set.
+
+python3 -I make_chug.py.txt <P1_singlenotes dir> <P1_techniques dir> <inst dir>   (the inst dir must hold electric.json)
+
+Why player 1 only: player 2's direct recordings measure 15 to 18 dB less signal over noise (single notes 30 dB, palm
+mutes 39 dB, against 48 and 50 dB), carry mains hum at 60 and 180 Hz, and are about 12 dB darker on the low strings.
+Into a high-gain amp that is hiss and hum in every tail. The second guitar of a double track plays the neighbouring
+fret's recording retuned instead (the engine does that), which is a different recording of the same player."""
+import sys, os, json, subprocess, numpy as np
+import warnings; warnings.simplefilter('ignore')
+HERE = os.path.dirname(os.path.abspath(__file__))
+_src = open(os.path.join(HERE, 'make_lead.py.txt'), encoding='utf-8').read()
+exec(_src[:_src.index('single, tech, out = sys.argv')])     # vlq, midi_onsets, load, smooth, f0, positions, cut, rms, SR, OPEN
+from scipy.signal import resample_poly
+
+single, tech, out = sys.argv[1], sys.argv[2], sys.argv[3]
+OUT_SR = 32000
+STRINGS, FRETS = range(0, 4), range(0, 16)
+PARTS = [(0, 7), (8, 15)]
+CAP = {'n': 3.2, 'pm': 1.0}
+GAP, MARK = 2048, 4096
+HEADROOM_DB = 6.0
+
+# the level the amps were voiced for: the standard electric's loud layer at velocity 0.8 (as make_lead does)
+m = json.load(open(out + '/electric.json')); lv = []; REF = []
+for pi, pt in enumerate(m['parts']):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f"{out}/{pt['file']}", '-f', 'f32le', '-ac', '1', '-ar', str(m['sr']), '-'], capture_output=True, check=True).stdout
+    y = np.frombuffer(raw, np.float32); mk = int(np.argmax(np.abs(y[MARK - 3000:MARK + 3000]))) - 3000
+    for z in m['zones']:
+        if z['part'] == pi and z['v'] > 0.6 and not z.get('derived'):
+            s0 = z['start'] + mk; lv.append(rms(y[s0 + 240:s0 + int(0.4 * m['sr'])]))
+            if 38 <= z['root'] <= 72: REF.append(resample_poly(y[s0:s0 + m['sr']].astype(np.float64), SR, m['sr']) if m['sr'] != SR else y[s0:s0 + SR].astype(np.float64))
+target = float(np.exp(np.mean(np.log(lv)))) * (0.8 / 0.92) ** 1.35
+print('reference: %d loud electric zones, target RMS %.4f (%.1f dBFS)' % (len(lv), target, 20 * np.log10(target)))
+
+sets = [('n', load(f'{single}/audio/directinput/directinput_allsinglenotes.wav'), midi_onsets(f'{single}/midi/midi_allsinglenotes.mid'), -58),
+        ('pm', load(f'{tech}/audio/directinput/directinput_PalmMute.wav'), midi_onsets(f'{tech}/midi/midi_PalmMute.mid'), -46)]
+# Tone. The amps and the mix were voiced, and approved by ear, on the standard electric's direct recording, which is
+# far brighter than player 1's on the wound strings (20 dB and more between 1.25 and 4 kHz). Left alone, a chug comes
+# out of the high-gain amp 5 to 7 dB darker above 1 kHz than the strum next to it, on the same amp, in the same song.
+# So the recordings are equalised toward the electric before the amp, as a boost pedal in front of it would: the
+# measured third-octave difference over the first second of each note, smoothed, and held between LO and HI dB so
+# that hiss is not dragged up with the harmonics. Minimum phase: nothing rings ahead of the pick.
+EDGES = np.array([63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000])
+TONE_LO, TONE_HI = float(os.environ.get("CHUG_TONE_LO", "-4")), float(os.environ.get("CHUG_TONE_HI", "12"))
+def thirds(segs):
+    acc = np.zeros(len(EDGES) - 1); f = np.fft.rfftfreq(SR, 1 / SR)
+    for y in segs:
+        y = y[:SR]
+        if len(y) < SR // 2: continue
+        S = np.abs(np.fft.rfft(y * np.hanning(len(y)), SR)) ** 2
+        b = np.array([S[(f >= EDGES[i]) & (f < EDGES[i + 1])].sum() for i in range(len(EDGES) - 1)]); acc += b / b.sum()
+    return 10 * np.log10(acc / acc.sum())
+_n = sets[0]; _t = positions(_n[2])
+diff = thirds(REF) - thirds([cut(_n[1], *_t[(a, b)], CAP['n'], _n[3])[0] for a in STRINGS for b in FRETS])
+diff = np.convolve(np.pad(diff, 1, mode='edge'), [0.25, 0.5, 0.25], 'valid'); diff[EDGES[:-1] < 100] = 0.0
+curve = np.clip(diff, TONE_LO, TONE_HI); curve[EDGES[:-1] >= 5000] = np.minimum(curve[EDGES[:-1] >= 5000], 6.0)
+from scipy.signal import firwin2, minimum_phase, fftconvolve
+_c = np.sqrt(EDGES[:-1] * EDGES[1:]); _fr = np.concatenate([[0, 40], _c, [12000, SR / 2]]); _g = np.concatenate([[0, 0], curve, [0, 0]])
+TONE = minimum_phase(firwin2(2047, _fr / (SR / 2), 10 ** (2 * _g / 20)), method='homomorphic')     # minimum_phase halves the dB
+def tone(y): return fftconvolve(y, TONE)[:len(y)]
+print('tone toward the electric, dB by third octave from %d Hz: %s' % (EDGES[0], ' '.join('%+.0f' % v for v in curve)))
+parts = [[np.zeros(8192)] for _ in PARTS]; pos = [8192] * len(PARTS)
+for p in parts: p[0][MARK] = 0.8435
+zones, rep, GAINS = [], {'n': [], 'pm': []}, {}
+for kind, x, on, floor in sets:
+    takes = positions(on); assert len(takes) == 138, 'expected every position'
+    for s in STRINGS:
+        for f in FRETS:
+            t, nxt = takes[(s, f)]
+            raw, lag = cut(x, t, nxt, CAP[kind], floor)             # at 48 kHz, as recorded
+            note = tone(raw)
+            if kind == 'n': GAINS[(s, f)] = target / rms(note[240:int(0.4 * SR)])
+            g = GAINS[(s, f)]
+            if kind == 'pm':
+                # the mutes were played 11 dB apart from position to position. A chug alternates neighbouring
+                # recordings, so each is brought to the mutes' median level against its note (at most 6 dB either way).
+                lvl = 20 * np.log10(rms(note[240:int(0.25 * SR)]) * g / target)
+                PM = globals().setdefault('PM_LEVELS', None)
+                if PM is None:
+                    PM = globals()['PM_LEVELS'] = float(np.median([20 * np.log10(rms(tone(cut(x, *takes[(a, b)], CAP[kind], floor)[0])[240:int(0.25 * SR)]) * GAINS[(a, b)] / target) for a in STRINGS for b in FRETS]))
+                    print('palm mutes: median level %.1f dB under their notes' % -PM)
+                g *= 10 ** (max(-6.0, min(6.0, PM - lvl)) / 20)
+            midi = OPEN[s] + f; cents = 0.0
+            if kind == 'n':
+                c = 1200 * np.log2(f0(raw[int(0.08 * SR):int(0.4 * SR)]) / (440 * 2 ** ((midi - 69) / 12)))   # pitch from the note as recorded
+                cents = float(c) if abs(c) < 40 else 0.0; TUNE = globals().setdefault('TUNE', {}); TUNE[(s, f)] = cents
+            else: cents = TUNE[(s, f)]                               # a mute is too short to measure: its note's tuning
+            y = resample_poly(note * g * 10 ** (-HEADROOM_DB / 20), 2, 3)
+            fo = min(len(y) // 3, int(0.04 * OUT_SR)); y[-fo:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, fo)))
+            b = next(i for i, (lo, hi) in enumerate(PARTS) if lo <= f <= hi)
+            z = {'lo': midi, 'hi': midi, 'root': midi, 'v': 0.8, 'vlo': 0.0, 'vhi': 1.01, 'part': b, 'start': pos[b], 'len': len(y), 'tune': round(-cents, 1), 'str': s, 'fret': f}
+            if kind == 'pm': z['pm'] = 1
+            zones.append(z); parts[b].append(y); parts[b].append(np.zeros(GAP)); pos[b] += len(y) + GAP
+            w = note[240:int(0.25 * SR)] * g
+            rep[kind].append((len(y) / OUT_SR, 20 * np.log10(np.abs(y).max()), lag * 1000, cents, 20 * np.log10(g), 20 * np.log10(rms(w))))
+meta = {'format': 'interval-band-inst', 'version': 3, 'name': 'chug', 'mark': MARK, 'sr': OUT_SR, 'channels': 1, 'layers': 1, 'gainDb': HEADROOM_DB, 'rel': [0.12, 0.08],
+        'frets': [FRETS[0], FRETS[-1]], 'strings': [STRINGS[0], STRINGS[-1]], 'parts': [], 'license': 'CC-BY-4.0',
+        'attribution': 'Guitar-TECHS, player 1 (Ibanez PF300, bridge pickup, direct input): Pedroza, Abreu, Corey and Roman, ICASSP 2025. The four low strings, frets 0 to 15, each position as a ringing note and as a palm mute, one take each; cut, tuned, level-matched, equalised toward the band\'s electric, resampled to 32 kHz and encoded for Interval.',
+        'source': 'https://zenodo.org/records/14963133', 'zones': zones}
+for i, p in enumerate(parts):
+    y = np.concatenate(p); peak = np.abs(y[8192:]).max()
+    assert peak < 0.98, 'a part would clip: %.2f' % peak
+    f32 = f'{out}/chug-{i}.f32'; y.astype(np.float32).tofile(f32)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(OUT_SR), '-ac', '1', '-i', f32, '-c:a', 'libmp3lame', '-b:a', '112k', f'{out}/chug-{i}.mp3'], check=True)
+    os.remove(f32); meta['parts'].append({'file': f'chug-{i}.mp3', 'frames': len(y), 'frets': list(PARTS[i])})
+    print('part %d frets %d-%d: %.0f s, %d KB, peak %.2f' % (i, *PARTS[i], len(y) / OUT_SR, os.path.getsize(f'{out}/chug-{i}.mp3') // 1024, peak))
+json.dump(meta, open(f'{out}/chug.json', 'w'), separators=(',', ':'))
+for k, r in rep.items():
+    a = np.array(r); print(k, 'n %d | length s: median %.2f min %.2f max %.2f | peak dBFS max %.1f | cut vs label ms median %.0f | cents: median %.1f sd %.1f worst %.1f | gain dB %.1f..%.1f | level dB median %.1f (%.1f..%.1f)' % (len(a), np.median(a[:, 0]), a[:, 0].min(), a[:, 0].max(), a[:, 1].max(), np.median(a[:, 2]), np.median(a[:, 3]), a[:, 3].std(), a[np.argmax(np.abs(a[:, 3])), 3], a[:, 4].min(), a[:, 4].max(), np.median(a[:, 5]), a[:, 5].min(), a[:, 5].max()))
+frames = sum(p['frames'] for p in meta['parts'])
+print('total %d KB mp3; %d zones; %.0f s; %.1f MB decoded' % (sum(os.path.getsize(f'{out}/chug-{i}.mp3') for i in range(len(PARTS))) // 1024, len(zones), frames / OUT_SR, frames * 2 / 1e6))

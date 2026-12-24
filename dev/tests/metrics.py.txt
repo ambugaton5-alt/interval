@@ -1,0 +1,37 @@
+"""Before/after visual metrics on matching screenshots.
+ sat%   share of pixels with OKLCH chroma > 0.08 (the chroma budget: only data should be saturated)
+ hues   number of 30-degree hue families each covering > 0.15% of the screen among saturated pixels
+ clut   clutter proxy after Rosenholtz et al.: mean local std-dev of OKLab L,a,b in 7x7 windows on a 1/2-scale image
+        (a feature-congestion-like measure, not the published implementation)
+usage: metrics.py before_dir after_dir prefix [crop_top crop_bottom]"""
+import sys, os, numpy as np
+from PIL import Image
+def oklab(img):
+    a = np.asarray(img.convert("RGB"), dtype=np.float32) / 255
+    a = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    l = a @ np.array([[0.4122214708, 0.2119034982, 0.0883024619], [0.5363325363, 0.6806995451, 0.2817188376], [0.0514459929, 0.1073969566, 0.6299787005]], np.float32)
+    l = np.cbrt(l)
+    return l @ np.array([[0.2104542553, 1.9779984951, 0.0259040371], [0.7936177850, -2.4285922050, 0.7827717662], [-0.0040720468, 0.4505937099, -0.8086757660]], np.float32)
+def box(x, k):
+    c = np.cumsum(np.cumsum(np.pad(x, ((1, 0), (1, 0))), 0), 1)
+    return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
+def metrics(path, top, bottom):
+    im = Image.open(path); w, h = im.size
+    im = im.crop((0, int(h * top), w, int(h * bottom))).resize((w // 2, int(h * (bottom - top)) // 2))
+    lab = oklab(im); C = np.hypot(lab[..., 1], lab[..., 2]); H = (np.degrees(np.arctan2(lab[..., 2], lab[..., 1])) + 360) % 360
+    sat = C > 0.08
+    fam = sum(1 for b in range(12) if ((H >= b * 30) & (H < b * 30 + 30) & sat).mean() > 0.0015)
+    sd = 0
+    for ch in range(3):
+        x = lab[..., ch]; m = box(x, 7); m2 = box(x * x, 7); sd += np.sqrt(np.maximum(m2 - m * m, 0)).mean()
+    return sat.mean() * 100, fam, sd * 100
+B, A, pre = sys.argv[1], sys.argv[2], sys.argv[3]
+top, bottom = (float(sys.argv[4]), float(sys.argv[5])) if len(sys.argv) > 5 else (0, 1)
+print(f"{'screen':22s} {'sat% b→a':>14s} {'hues b→a':>9s} {'clutter b→a':>14s}")
+tot = np.zeros(6); n = 0
+for f in sorted(os.listdir(A)):
+    if not f.startswith(pre) or not os.path.exists(os.path.join(B, f)): continue
+    b = metrics(os.path.join(B, f), top, bottom); a = metrics(os.path.join(A, f), top, bottom)
+    tot += np.array(b + a); n += 1
+    print(f"{f[len(pre):-4]:22s} {b[0]:6.2f}→{a[0]:5.2f} {b[1]:4d}→{a[1]:<3d} {b[2]:6.2f}→{a[2]:5.2f}")
+t = tot / max(n, 1); print(f"{'MEAN':22s} {t[0]:6.2f}→{t[3]:5.2f} {t[1]:4.1f}→{t[4]:<4.1f}{t[2]:6.2f}→{t[5]:5.2f}")

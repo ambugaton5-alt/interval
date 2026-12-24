@@ -1,0 +1,53 @@
+"""Where each stroke of a GuitarSet take begins, from the pickup recording (attacks are far clearer there than in the room).
+flux(): half-wave-rectified rise of the log spectrum, one value every 1 ms. stroke_starts(): for each annotated stroke, the
+first moment its attack begins: the first frame, in a window around the annotated onsets, where the flux passes a
+fraction of that stroke's own strongest flux."""
+import numpy as np
+from scipy.signal import stft
+
+def flux(x, sr, hop_ms=1.0, win_ms=12.0, lo=150, hi=9000):
+    hop = int(sr * hop_ms / 1000); n = int(sr * win_ms / 1000)
+    f, t, Z = stft(x, sr, nperseg=n, noverlap=n - hop, nfft=1024, boundary=None, padded=False)
+    M = np.log1p(200 * np.abs(Z[(f >= lo) & (f <= hi)]))
+    d = np.diff(M, axis=1, prepend=M[:, :1]); d[d < 0] = 0
+    fl = d.sum(axis=0)
+    # a frame's time is its window's centre; an attack shows when the window's leading edge reaches it, so shift by half a window
+    return fl, t + (n / 2) / sr * 0.0, hop / sr
+
+def stroke_starts(strokes, fl, t0, dt, frac=0.25, back=0.07, fwd=0.03):
+    """strokes: dicts with 't' (first annotated onset), 'span'. Returns the start of each."""
+    out, prev_end = [], -9.0
+    med = np.median(fl)
+    for s in strokes:
+        a = max(s['t'] - back, prev_end); b = s['t'] + s['span'] + fwd
+        i0, i1 = int((a - t0) / dt), int((b - t0) / dt)
+        w = fl[max(0, i0):i1]
+        if len(w) < 3: out.append((s['t'], 0.0)); continue
+        pk = float(w.max()); k = int(np.argmax(w))
+        # walk back from the strongest frame to where this attack began: flux falls under frac of the peak (or under the take's median)
+        thr = max(frac * pk, 2 * med); j = k
+        first = next((i for i in range(len(w)) if w[i] >= thr), k)
+        out.append((t0 + (max(0, i0) + first) * dt, pk / (med + 1e-9)))
+        prev_end = max(prev_end, s['t'] + s['span'] * 0.5 + 0.02)
+    return out
+
+
+def starts(strokes, fl, t0, dt, back=0.055, fwd=0.012, frac=0.35):
+    """For each stroke (a dict with 't', its first annotated onset): 'st', where its attack begins in the recording, and
+    'str', how far the attack stands above what was ringing before it (peak flux over the flux 55 to 115 ms earlier).
+    A strum is several strings hit over 10 to 40 ms, each its own burst of flux, so the start is the FIRST moment the
+    (4 ms smoothed) flux passes the earlier level plus frac of the rise, not the strongest. A stroke with no clear
+    attack (str under about 1.6) keeps its annotated time less the take's usual lag, and should not be cut at."""
+    k4 = max(1, int(round(0.004 / dt))); sm = np.convolve(fl, np.ones(k4) / k4, 'same')
+    lag = []
+    for s in strokes:
+        i0 = max(0, int((s['t'] - back - t0) / dt)); i1 = max(i0 + 3, int((s['t'] + fwd - t0) / dt))
+        w = sm[i0:i1]; pk = float(w.max())
+        b0 = max(0, int((s['t'] - back - 0.06 - t0) / dt)); base = float(np.median(sm[b0:i0])) if i0 > b0 else 0.0
+        thr = base + frac * (pk - base); j = int(np.argmax(w >= thr))
+        s['st'] = t0 + (i0 + j) * dt; s['str'] = pk / (base + 0.05); s['pk'] = pk
+        if s['str'] >= 1.6: lag.append(s['st'] - s['t'])
+    usual = float(np.median(lag)) if lag else 0.0
+    for s in strokes:
+        if s['str'] < 1.6: s['st'] = s['t'] + usual
+    return usual

@@ -1,0 +1,74 @@
+[
+  {
+    "file": "dev/content/terms/04-chords-harmony.txt",
+    "old": "One of the notes in the chord that's playing: its root, third, fifth and any seventh. Land on a chord tone as the chord arrives and you'll sound in tune with it. On Jam's neck they're the blue circles.",
+    "new": "One of the notes in the chord that's playing: its root, third, fifth and any seventh. Land on a chord tone as the chord arrives and your line sits inside it. On Jam's neck they're the blue circles.",
+    "why": "no claim about player sound"
+  },
+  {
+    "file": "dev/content/terms/04-chords-harmony.txt",
+    "old": "A root, a major third and a perfect fifth: C E G. Bright and settled; a plain letter name, C, means a major chord.",
+    "new": "A root, a major third and a perfect fifth: C E G. Bright, settled, and the default: a plain letter name, C, means a major chord.",
+    "why": "points at the odd thing"
+  },
+  {
+    "file": "dev/content/terms/04-chords-harmony.txt",
+    "old": "A root, a major third and a raised fifth: C E G♯, written C+ or Caug. Every note is four semitones from the next, so it has no clear home and wants to move.",
+    "new": "A root, a major third and a raised fifth: C E G♯, written C+ or Caug. Every note is four semitones from the next, so it has no clear home and never quite settles.",
+    "why": "chord no longer wants"
+  },
+  {
+    "file": "dev/content/terms/04-chords-harmony.txt",
+    "old": "A major triad plus a major seventh: C E G B, written Cmaj7. Soft and unhurried; the 7 sits a semitone under the root's octave.",
+    "new": "A major triad plus a major seventh: C E G B, written Cmaj7. Soft and unhurried, oddly, with the 7 only a semitone under the root's octave.",
+    "why": "points at the odd thing"
+  },
+  {
+    "file": "dev/content/terms/04-chords-harmony.txt",
+    "old": "A diminished triad plus a diminished seventh: B D F A♭, written B°7. Every note is three frets from the next, so one shape slid three frets is the same chord, and it names four.",
+    "new": "A diminished triad plus a diminished seventh: B D F A♭, written B°7. Every note is three frets from the next, so one shape slid three frets is the same chord, and it answers to four names.",
+    "why": "clearer, one dry smile"
+  },
+  {
+    "file": "dev/content/terms/04-chords-harmony.txt",
+    "old": "V going to I, the strongest full stop in music. The V chord's leading tone rises a semitone into home, and it sounds final.",
+    "new": "V going to I, the strongest full stop in music. The V chord's leading tone rises a semitone into home, which is why it sounds final.",
+    "why": "makes the because explicit"
+  },
+  {
+    "file": "dev/content/terms/04-chords-harmony.txt",
+    "old": "The last bar or two of a progression that leads back to the top, often I–vi–ii–V, or the V in bar 12 of a blues. It tells the band and the listener: again.",
+    "new": "The last bar or two of a progression that leads back to the top, often I–vi–ii–V, or the V in bar 12 of a blues. It is the cue, for the band and the listener: again.",
+    "why": "progression no longer tells"
+  },
+  {
+    "file": "dev/content/terms/04-chords-harmony.txt",
+    "old": "The V chord of some chord other than I, used for a moment to point at it: D7 going to G in the key of C is \"V7 of V\". It's the one note outside the key that makes the move feel inevitable.",
+    "new": "The V chord of some chord other than I, used for a moment to point at it: D7 going to G in the key of C is \"V7 of V\". One note in it sits outside the key, and that note makes the move feel inevitable.",
+    "why": "chord is not a note"
+  },
+  {
+    "file": "dev/content/terms/04-chords-harmony.txt",
+    "old": "The 3rd and 7th of each chord. They say what the chord is, and they often move by a semitone into the next one, so a line made only of guide tones still traces the changes.",
+    "new": "The 3rd and 7th of each chord. They pin down what kind of chord it is, and they often move by a semitone into the next one, so a line made only of guide tones still traces the changes.",
+    "why": "notes no longer say"
+  },
+  {
+    "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+    "old": "One phrase answered by another: a question, then a reply. In the blues the voice calls and the guitar answers, and it's one of the most natural ways to improvise.",
+    "new": "One phrase answered by another: a question, then a reply. In the blues the voice calls and the guitar answers. Improvise the same way: play a question, then reply to it.",
+    "why": "hype becomes something to do"
+  },
+  {
+    "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+    "old": "A short idea repeated at a new pitch, step by step up or down. It develops a phrase while keeping it recognisable.",
+    "new": "A short idea repeated at a new pitch, step by step up or down. Same shape, new place: the phrase grows but stays recognisable.",
+    "why": "textbook line gets a picture"
+  },
+  {
+    "file": "dev/content/terms/05-melody-form-notation-ear.txt",
+    "old": "The catchiest part of a song, the bit people remember, usually in the chorus or the riff.",
+    "new": "The catchiest part of a song, the bit people leave humming, usually in the chorus or the riff.",
+    "why": "flat card gets a picture"
+  }
+]

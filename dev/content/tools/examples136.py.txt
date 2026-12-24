@@ -1,0 +1,664 @@
+"""New interactive examples for content pass 136 (pitch-checked). Run: python3 examples136.py <out.json>"""
+import json, sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from ex import EX, V, seq, chord, strums, EXAMPLES, GUITAR, BASS, BANJO, BARI, DROPD, DADGAD, OPENG
+
+# ------------------------------------------------------------- uke grips, string 4 -> 1 (names as on high G)
+C = ([(4, 0), (3, 0), (2, 0), (1, 3)], ['G4', 'C4', 'E4', 'C5'])
+G = ([(4, 0), (3, 2), (2, 3), (1, 2)], ['G4', 'D4', 'G4', 'B4'])
+Am = ([(4, 2), (3, 0), (2, 0), (1, 0)], ['A4', 'C4', 'E4', 'A4'])
+F = ([(4, 2), (3, 0), (2, 1), (1, 0)], ['A4', 'C4', 'F4', 'A4'])
+ISLAND = [(0, 'd'), (1, 'd'), (1.5, 'u'), (2.5, 'u'), (3, 'd'), (3.5, 'u')]   # D, D-U, -U, D-U
+
+# ------------------------------------------------------------- u00 · tune up
+EX('uke-u00', 'Four open strings', 'Reference notes for tuning: G, C, E, A from string 4 to string 1.', [
+    V('open', 'Four open strings', 'String 4 to string 1, one at a time: G, C, E, A.',
+      seq([((4, 0), 'G4'), ((3, 0), 'C4'), ((2, 0), 'E4'), ((1, 0), 'A4')], step=1.5, length=1.4), bpm=60, root='C'),
+    V('s4', 'String 4 · G', 'Let it ring and tune your string 4 to it.', [(0, 6, (4, 0), 'G4')], bpm=60, root='C'),
+    V('s3', 'String 3 · C4', 'Let it ring and tune your string 3 to it.', [(0, 6, (3, 0), 'C4')], bpm=60, root='C'),
+    V('s2', 'String 2 · E4', 'Let it ring and tune your string 2 to it.', [(0, 6, (2, 0), 'E4')], bpm=60, root='C'),
+    V('s1', 'String 1 · A4', 'Let it ring and tune your string 1 to it.', [(0, 6, (1, 0), 'A4')], bpm=60, root='C'),
+    V('strum', 'All four · strummed', 'A slow downstroke with the side of your index finger. In tune, it sounds like a chord already.',
+      [chord(0, 3.5, [(4, 0), (3, 0), (2, 0), (1, 0)], ['G4', 'C4', 'E4', 'A4'])], bpm=60, root='C', strum=0.05),
+], instrument='ukulele', source='u00 · Tune up and hold the ukulele')
+
+# ------------------------------------------------------------- u11 · G and the four-chord loop
+loop = []
+for bar, grip in enumerate([C, G, Am, F]):
+    loop += strums(ISLAND, bar * 4, *grip)
+EX('uke-u11', 'Add G: the four-chord loop', 'G, the change into it and out of it, then C–G–Am–F with the island strum.', [
+    V('g-picked', 'G · string by string', 'Strings 4, 3, 2, 1: G, D, G, B. Three note names, G, B and D.',
+      seq([((4, 0), 'G4'), ((3, 2), 'D4'), ((2, 3), 'G4'), ((1, 2), 'B4')], step=1, length=0.9), bpm=72, root='G',
+      tone_spec='G:1 B:3 D:5'),
+    V('g-strum', 'G · strummed', 'One slow downstroke, then two more.',
+      [chord(0, 1.8, *G), chord(2, 0.9, *G), chord(3, 0.9, *G)], bpm=72, root='G', tone_spec='G:1 B:3 D:5', strum=0.03),
+    V('f-g', 'F to G · two beats each', 'Index finger lets go of string 2; three fingers land together.',
+      [chord(0, 1.8, *F), chord(2, 1.8, *G), chord(4, 1.8, *F), chord(6, 1.8, *G)], bpm=72, root='C'),
+    V('g-am', 'G to Am · two beats each', 'Lift everything but nothing far: Am needs one finger on string 4.',
+      [chord(0, 1.8, *G), chord(2, 1.8, *Am), chord(4, 1.8, *G), chord(6, 1.8, *Am)], bpm=72, root='C'),
+    V('island', 'The island strum on C', 'Down, down-up, up, down-up: 1, 2, 2-and, 3-and, 4, 4-and.',
+      strums(ISLAND, 0, *C) + strums(ISLAND, 4, *C), bpm=80, root='C'),
+    V('loop', 'C–G–Am–F · one bar each', 'The whole loop with the island strum, one bar per chord.', loop, bpm=80, root='C',
+      changed='The chord, once a bar.', stayed='The strum pattern.'),
+], instrument='ukulele', source='u11 · Add G and play the four-chord loop')
+
+# ------------------------------------------------------------- u12 · five notes to improvise with
+PENTA = [((3, 0), 'C4'), ((3, 2), 'D4'), ((2, 0), 'E4'), ((2, 3), 'G4'), ((1, 0), 'A4'), ((1, 3), 'C5')]
+EX('uke-u12', 'Five notes to improvise with', 'A minor pentatonic in open position: A, C, D, E and G on strings 3, 2 and 1.', [
+    V('up', 'Five notes, low to high', 'C, D, E, G, A and C again, on strings 3, 2 and 1. No wrong notes in here over Am or C.',
+      seq(PENTA, step=1, length=0.85), bpm=80, root='A', scale='minorPentatonic', tone_spec='A:1 C:b3 D:4 E:5 G:b7'),
+    V('three', 'Start with three: E, G, A', 'Open string 2, string 2 fret 3, open string 1.',
+      seq([((2, 0), 'E4'), ((2, 3), 'G4'), ((1, 0), 'A4')], step=1, length=0.85), bpm=80, root='A', scale='minorPentatonic',
+      tone_spec='A:1 E:5 G:b7'),
+    V('home', 'A phrase that lands on A', 'E and G on 1 and 2, A held from 3. It sounds finished.',
+      [(0, 0.85, (2, 0), 'E4'), (1, 0.85, (2, 3), 'G4'), (2, 1.9, (1, 0), 'A4')], bpm=80, root='A', scale='minorPentatonic',
+      tone_spec='A:1 E:5 G:b7'),
+    V('open', 'The same phrase, ending on G', 'Change only the last note. Now it asks a question.',
+      [(0, 0.85, (2, 0), 'E4'), (1, 0.85, (1, 0), 'A4'), (2, 1.9, (2, 3), 'G4')], bpm=80, root='A', scale='minorPentatonic',
+      tone_spec='A:1 E:5 G:b7', changed='The last note: G instead of A.', stayed='The rhythm.'),
+], instrument='ukulele', source='u12 · Improvise with five notes')
+
+# ------------------------------------------------------------- B15 · answer a phrase (A minor pentatonic box, frets 5-8)
+EX('b15-answer', 'Answer a phrase', 'A two-bar call in the A minor pentatonic box, and two answers that keep its rhythm.', [
+    V('call', 'The call', 'C, D, E on strings 3 and 2, then a held D: a question that doesn’t end at home.',
+      [(0, 0.45, (3, 5), 'C4'), (0.5, 0.45, (3, 7), 'D4'), (1, 0.9, (2, 5), 'E4'), (2, 1.8, (3, 7), 'D4')], bpm=84, root='A',
+      scale='minorPentatonic', tone_spec='A:1 C:b3 D:4 E:5 G:b7'),
+    V('answer-home', 'Answer · same rhythm, lands on A', 'Keep the call’s rhythm and change the last note to A.',
+      [(0, 0.45, (3, 5), 'C4'), (0.5, 0.45, (3, 7), 'D4'), (1, 0.9, (2, 5), 'E4'), (2, 1.8, (4, 7), 'A3')], bpm=84, root='A', scale='minorPentatonic', tone_spec='A:1 C:b3 D:4 E:5 G:b7',
+      changed='The last note: A instead of D.', stayed='The rhythm and the first three notes.'),
+    V('answer-up', 'Answer · same rhythm, new notes', 'The same rhythm, starting higher: E, G, A, then home on A.',
+      [(0, 0.45, (2, 5), 'E4'), (0.5, 0.45, (2, 8), 'G4'), (1, 0.9, (1, 5), 'A4'), (2, 1.8, (1, 5), 'A4')], bpm=84, root='A',
+      scale='minorPentatonic', tone_spec='A:1 C:b3 D:4 E:5 G:b7', changed='Every pitch.', stayed='The rhythm.'),
+    V('both', 'Call, then answer', 'Two bars of question, two bars of reply, the way Call and answer trades.',
+      [(0, 0.45, (3, 5), 'C4'), (0.5, 0.45, (3, 7), 'D4'), (1, 0.9, (2, 5), 'E4'), (2, 1.8, (3, 7), 'D4'),
+       (4, 0.45, (2, 5), 'E4'), (4.5, 0.45, (2, 8), 'G4'), (5, 0.9, (1, 5), 'A4'), (6, 1.8, (1, 5), 'A4')], bpm=84, root='A',
+      scale='minorPentatonic', tone_spec='A:1 C:b3 D:4 E:5 G:b7'),
+], source='B15 · Answer a phrase')
+
+
+# =============================================================== ukulele path, musical figures (pass 136)
+S3, S2, S1 = 3, 2, 1
+def n(s, f, name): return ((s, f), name)
+TW = [n(3, 0, 'C4'), n(3, 0, 'C4'), n(2, 3, 'G4'), n(2, 3, 'G4'), n(1, 0, 'A4'), n(1, 0, 'A4'), n(2, 3, 'G4')]
+def twinkle(length):
+    ev = [(i, length, c, nm) for i, (c, nm) in enumerate(TW[:6])]
+    return ev + [(6, 2 * length if length > 0.6 else length, TW[6][0], TW[6][1])]
+
+EX('u01-twinkle', 'Long notes, short notes', 'The same seven notes played two ways, then a semitone that everyone recognises.', [
+    V('ring', 'Twinkle · let it ring', 'C, C, G, G, A, A, G: open string 3, string 2 fret 3, open string 1. Each note lasts until the next.',
+      twinkle(0.98), bpm=88, root='C', tone_spec='C:1 G:5 A:6'),
+    V('short', 'Twinkle · short and bouncy', 'Exactly the same notes and timing. Each one is stopped after half a beat.',
+      twinkle(0.35), bpm=88, root='C', tone_spec='C:1 G:5 A:6', changed='How long each note lasts.', stayed='Every pitch and every start.'),
+    V('semitone', 'E–F, slow then fast', 'Open string 2, then fret 1, over and over, speeding up. One semitone, and it sounds like trouble.',
+      [(t, d, (2, f), nm) for t, d, f, nm in
+       [(0, 1.4, 0, 'E4'), (1.5, 1.4, 1, 'F4'), (3, 0.9, 0, 'E4'), (4, 0.9, 1, 'F4'), (5, 0.45, 0, 'E4'), (5.5, 0.45, 1, 'F4'),
+        (6, 0.45, 0, 'E4'), (6.5, 0.45, 1, 'F4'), (7, 0.22, 0, 'E4'), (7.25, 0.22, 1, 'F4'), (7.5, 0.22, 0, 'E4'), (7.75, 0.22, 1, 'F4'),
+        (8, 0.22, 0, 'E4'), (8.25, 0.22, 1, 'F4'), (8.5, 0.22, 0, 'E4'), (8.75, 0.22, 1, 'F4')]], bpm=96, root='E'),
+], instrument='ukulele', source='u01 · Play and stop a note')
+
+SHAVE = [(0, 0.9, (2, 3), 'G4'), (1, 0.45, (3, 2), 'D4'), (1.5, 0.45, (3, 2), 'D4'), (2, 0.9, (2, 0), 'E4'), (3, 0.9, (3, 2), 'D4')]
+TWO_BITS = [(5, 0.9, (2, 2), 'F#4'), (6, 1.8, (2, 3), 'G4')]
+EX('u02-shave', 'Shave and a haircut', 'A rhythm older than anyone reading this, with a rest in exactly the right place.', [
+    V('whole', 'Shave and a haircut · two bits', 'Bar 1: G, D-D, E, D. Bar 2: a rest on beat 1, then F♯ and G.',
+      SHAVE + TWO_BITS, bpm=96, root='G', tone_spec='G:1 D:5 E:6 F#:7'),
+    V('count', 'Count the rest out loud', 'The same, with a click on every beat so you can hear beat 1 of bar 2 go by empty.',
+      SHAVE + TWO_BITS, bpm=80, root='G', tone_spec='G:1 D:5 E:6 F#:7'),
+    V('no-rest', 'Without the rest', 'Two bits arrives a beat early. Same notes, and the joke falls flat.',
+      SHAVE + [(4, 0.9, (2, 2), 'F#4'), (5, 1.8, (2, 3), 'G4')], bpm=96, root='G', tone_spec='G:1 D:5 E:6 F#:7',
+      changed='The rest is gone, so "two bits" comes a beat early.', stayed='Every note.'),
+    V('ringing', 'With the D left ringing', 'The rest is there, but the last D of bar 1 rings through it.',
+      SHAVE[:4] + [(3, 1.9, (3, 2), 'D4')] + TWO_BITS, bpm=96, root='G', tone_spec='G:1 D:5 E:6 F#:7',
+      changed='The D before the rest keeps sounding.', stayed='The timing of every note.'),
+], instrument='ukulele', source='u02 · Keep a beat through a rest')
+
+C_ARP = [(4, 0), (3, 0), (2, 0), (1, 3)]; AM_ARP = [(4, 2), (3, 0), (2, 0), (1, 0)]
+def arp(grip, names, start):
+    order = [0, 1, 2, 3, 2, 1]
+    return [(start + i * 0.5, 1.4, grip[k], names[k]) for i, k in enumerate(order)]
+EX('u03-c-am', 'C and Am', 'Two one-finger chords that share two notes, played as a slow ballad.', [
+    V('c', 'C · string by string, then together', 'G, C, E, C: three names, one doubled. Then one brush across all four.',
+      seq([((4, 0), 'G4'), ((3, 0), 'C4'), ((2, 0), 'E4'), ((1, 3), 'C5')], step=1, length=1.6) + [chord(4, 2.5, *C)],
+      bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('am', 'Am · string by string, then together', 'A, C, E, A. Lift the ring finger, put the middle one on string 4, fret 2.',
+      seq([((4, 2), 'A4'), ((3, 0), 'C4'), ((2, 0), 'E4'), ((1, 0), 'A4')], step=1, length=1.6) + [chord(4, 2.5, *Am)],
+      bpm=72, root='A', scale='minor', tone_spec='A:1 C:b3 E:5'),
+    V('ballad', 'C, Am · a slow ballad', 'Pick 4-3-2-1-2-3 on each chord, two bars each. Only one note really changes: G becomes A.',
+      arp(*C, 0) + arp(*C, 3) + arp(*Am, 6) + arp(*Am, 9) + arp(*C, 12) + [chord(15, 2.5, *C)], bpm=84, root='C',
+      changed='String 4: G becomes A.', stayed='C and E, on strings 3 and 2.'),
+], instrument='ukulele', source='u03 · Play C and Am chords')
+
+def bars(seq_):
+    ev = []
+    for i, (grip, beats) in enumerate(seq_):
+        pass
+    return ev
+EX('u04-am-f', 'Am to F, and a loop that goes somewhere', 'One finger added, then the same change in a moody three-chord loop.', [
+    V('add', 'Am, then add one finger: F', 'Middle finger stays on string 4. The index finger lands on string 2, fret 1.',
+      [chord(0, 1.8, *Am), chord(2, 1.8, *F), chord(4, 1.8, *Am), chord(6, 1.8, *F)], bpm=66, root='A', scale='minor',
+      changed='String 2: E becomes F.', stayed='A and C, and the middle finger.'),
+    V('beat', 'Am–F · two beats each', 'Down-strums on every beat. The change happens during beat 2 so F is ready on 3.',
+      [chord(b, 0.9, *(Am if (b % 4) < 2 else F)) for b in range(16)], bpm=80, root='A', scale='minor'),
+    V('loop', 'Am–F–C · round and round', 'One bar each of Am, F and C, then again: a loop with a lot of pop songs underneath it.',
+      [chord(b, 0.9, *[Am, F, C, C][(b // 4) % 4]) for b in range(32)], bpm=84, root='C'),
+], instrument='ukulele', source='u04 · Change between Am and F')
+
+def tres(grip, names, start):
+    return [chord(start + b, 0.4 if b != 3 else 0.9, grip, names) for b in (0, 1.5, 3)]
+EX('u05-tresillo', 'Between the beats: the 3-3-2 rhythm', 'Eight half-beats, and three of them chosen: 1, 2-and and 4.', [
+    V('eight', 'All eight half-beats', '1 and 2 and 3 and 4 and, every slot played. Count along.',
+      [(i * 0.5, 0.4, (3, 0), 'C4') for i in range(8)], bpm=80, root='C'),
+    V('straight', 'On the beats · 1, 2, 3', 'Three chords on the numbers. Steady, and a bit stiff.',
+      [chord(b, 0.9, *C) for b in (0, 1, 2, 4, 5, 6)], bpm=88, root='C'),
+    V('tresillo', 'The 3-3-2 · 1, 2-and, 4', 'The same three strums moved: 1, the "and" of 2, and 4. Long, long, short.',
+      tres(*C, 0) + tres(*C, 4), bpm=88, root='C', changed='Where the strums land.', stayed='Three strums a bar.'),
+    V('tres-chords', 'The 3-3-2 · C, Am, F, Am', 'One bar of each chord with the 1, 2-and, 4 rhythm.',
+      tres(*C, 0) + tres(*Am, 4) + tres(*F, 8) + tres(*Am, 12) + [chord(16, 2, *C)], bpm=92, root='C'),
+], instrument='ukulele', source='u05 · Play between the beats')
+
+HB = [(0, 0.7, (2, 3), 'G4'), (0.75, 0.2, (2, 3), 'G4'), (1, 0.9, (1, 0), 'A4'), (2, 0.9, (2, 3), 'G4'), (3, 0.9, (1, 3), 'C5'), (4, 1.8, (1, 2), 'B4')]
+EX('u06-distances', 'Three distances you already know', 'A semitone, a whole step and an octave, and a birthday tune that uses two of them.', [
+    V('semi', 'Semitone · C to C♯', 'Open string 3, then fret 1. The smallest step.', [(0, 0.9, (3, 0), 'C4'), (1, 1.8, (3, 1), 'C#4')], bpm=72, root='C', tone_spec='C:1 C#:#1'),
+    V('whole', 'Whole step · C to D', 'Open string 3, then fret 2. Twice the size.', [(0, 0.9, (3, 0), 'C4'), (1, 1.8, (3, 2), 'D4')], bpm=72, root='C'),
+    V('octave', 'Octave · C4 to C5', 'Open string 3, then string 1, fret 3. Twelve semitones: the same note, higher.',
+      [(0, 0.9, (3, 0), 'C4'), (1, 1.8, (1, 3), 'C5')], bpm=72, root='C'),
+    V('birthday', 'Happy Birthday · first line', 'G, G, A, G, C, B. G up to A is a whole step. C down to B is a semitone.',
+      HB, bpm=84, root='C', tone_spec='C:1 G:5 A:6 B:7'),
+], instrument='ukulele', source='u06 · Measure the distance between notes')
+
+JOY = [(0, 1.4, (1, 3), 'C5'), (1.5, 0.45, (1, 2), 'B4'), (2, 0.9, (1, 0), 'A4'), (3, 1.4, (2, 3), 'G4'), (4.5, 0.45, (2, 1), 'F4'),
+       (5, 0.9, (2, 0), 'E4'), (6, 0.9, (3, 2), 'D4'), (7, 1.9, (3, 0), 'C4')]
+EX('u07-joy', 'The major scale, downwards', 'C major on one string, then the same eight notes as a carol.', [
+    V('one-string', 'C major on one string', 'String 3: frets 0, 2, 4, 5, 7, 9, 11, 12. Watch the two one-fret steps.',
+      seq([((3, f), nm) for f, nm in [(0, 'C4'), (2, 'D4'), (4, 'E4'), (5, 'F4'), (7, 'G4'), (9, 'A4'), (11, 'B4'), (12, 'C5')]], step=1, length=0.9),
+      bpm=88, root='C', tone_spec='C:1 D:2 E:3 F:4 G:5 A:6 B:7'),
+    V('compact', 'C major in one place', 'The same notes on strings 3, 2 and 1 without moving your hand.',
+      seq([((3, 0), 'C4'), ((3, 2), 'D4'), ((2, 0), 'E4'), ((2, 1), 'F4'), ((2, 3), 'G4'), ((1, 0), 'A4'), ((1, 2), 'B4'), ((1, 3), 'C5')], step=1, length=0.9),
+      bpm=88, root='C', tone_spec='C:1 D:2 E:3 F:4 G:5 A:6 B:7'),
+    V('joy', 'Joy to the World · the scale, downwards', 'The first line of the carol is the C major scale from top to bottom, nothing added.',
+      JOY, bpm=84, root='C', tone_spec='C:1 D:2 E:3 F:4 G:5 A:6 B:7'),
+], instrument='ukulele', source='u07 · Play a major scale')
+
+FJ = lambda e: [((3, 0), 'C4'), ((3, 2), 'D4'), e, ((3, 0), 'C4')]
+def frere(e3):
+    pairs = FJ(e3) + FJ(e3)
+    ev = seq(pairs, step=1, length=0.9)
+    third = [(8, 0.9) + e3, (9, 0.9, (2, 1), 'F4'), (10, 1.9, (2, 3), 'G4'), (12, 0.9) + e3, (13, 0.9, (2, 1), 'F4'), (14, 1.9, (2, 3), 'G4')]
+    return ev + [(t, l, c, nm) for t, l, c, nm in third]
+EX('u08-frere', 'Major, then minor', 'One semitone changes a chord and a whole tune.', [
+    V('chords', 'C major then C minor', 'Strings 3, 2, 1 at frets 4, 3, 3, then string 3 drops to fret 3: E becomes E♭.',
+      [chord(0, 1.9, [(3, 4), (2, 3), (1, 3)], ['E4', 'G4', 'C5']), chord(2, 1.9, [(3, 3), (2, 3), (1, 3)], ['Eb4', 'G4', 'C5'])],
+      bpm=60, root='C', tone_spec='C:1 E:3 Eb:b3 G:5', changed='E becomes E♭, one fret lower.', stayed='C and G.'),
+    V('frere-major', 'Frère Jacques · major', 'C, D, E, C twice, then E, F, G twice. Open string 3, fret 2, open string 2.',
+      frere(((2, 0), 'E4')), bpm=100, root='C', tone_spec='C:1 D:2 E:3 F:4 G:5'),
+    V('frere-minor', 'Frère Jacques · minor', 'Every E becomes E♭ (string 3, fret 3). Nothing else changes, and it turns into a funeral march.',
+      frere(((3, 3), 'Eb4')), bpm=84, root='C', scale='minor', tone_spec='C:1 D:2 Eb:b3 F:4 G:5',
+      changed='E becomes E♭.', stayed='Every other note and the rhythm.'),
+], instrument='ukulele', source='u08 · Hear major and minor chords')
+
+TW_HI = [((1, 3), 'C5'), ((1, 3), 'C5'), ((1, 10), 'G5'), ((1, 10), 'G5'), ((1, 12), 'A5'), ((1, 12), 'A5'), ((1, 10), 'G5')]
+EX('u09-two-places', 'Same name, which height?', 'Two As that may or may not match, and one tune at two heights.', [
+    V('two-a', 'Two A positions', 'String 4, fret 2, then the open string 1. Identical on high G; an octave apart on low G.',
+      [(0, 1.8, (4, 2), 'A4'), (2, 1.8, (1, 0), 'A4')], bpm=60, root='A'),
+    V('twinkle-low', 'Twinkle · starting on C4', 'The tune from the first lesson, open string 3 to open string 1.',
+      [(i, 0.9, c, nm) for i, (c, nm) in enumerate(TW)], bpm=96, root='C'),
+    V('twinkle-high', 'Twinkle · an octave higher', 'Same tune, all on string 1: frets 3, 10 and 12. Same names, every note twelve semitones up.',
+      [(i, 0.9, c, nm) for i, (c, nm) in enumerate(TW_HI)], bpm=96, root='C', changed='Every note is an octave higher.', stayed='The names and the tune.'),
+], instrument='ukulele', source='u09 · Find a note in another place')
+
+
+# =============================================================== guitar path, musical figures (pass 136)
+ODE = [((1, 0), 'E4'), ((1, 0), 'E4'), ((1, 1), 'F4'), ((1, 3), 'G4'), ((1, 3), 'G4'), ((1, 1), 'F4'), ((1, 0), 'E4'), ((2, 3), 'D4'),
+       ((2, 1), 'C4'), ((2, 1), 'C4'), ((2, 3), 'D4'), ((1, 0), 'E4')]
+def ode(length):
+    ev = [(i, length, c, nm) for i, (c, nm) in enumerate(ODE)]
+    return ev + [(12, 1.4 if length > 0.6 else length, (1, 0), 'E4'), (13.5, 0.45 if length > 0.6 else 0.35, (2, 3), 'D4'), (14, 1.9 if length > 0.6 else length, (2, 3), 'D4')]
+EX('b01-ode', 'Long notes, short notes', 'Beethoven’s tune on strings 1 and 2, played two ways, then the smallest step on the guitar.', [
+    V('ring', 'Ode to Joy · let it ring', 'E E F G G F E D C C D E E D D. Each note lasts until the next one starts.', ode(0.98), bpm=96, root='C',
+      tone_spec='C:1 D:2 E:3 F:4 G:5'),
+    V('short', 'Ode to Joy · short and crisp', 'Exactly the same notes and timing, each one stopped after half a beat.', ode(0.35), bpm=96, root='C',
+      tone_spec='C:1 D:2 E:3 F:4 G:5', changed='How long each note lasts.', stayed='Every pitch and every start.'),
+    V('semitone', 'E–F, slow then fast', 'String 1 open, then fret 1, over and over, speeding up. One semitone.',
+      [(t, d, (1, f), nm) for t, d, f, nm in
+       [(0, 1.4, 0, 'E4'), (1.5, 1.4, 1, 'F4'), (3, 0.9, 0, 'E4'), (4, 0.9, 1, 'F4'), (5, 0.45, 0, 'E4'), (5.5, 0.45, 1, 'F4'),
+        (6, 0.45, 0, 'E4'), (6.5, 0.45, 1, 'F4'), (7, 0.22, 0, 'E4'), (7.25, 0.22, 1, 'F4'), (7.5, 0.22, 0, 'E4'), (7.75, 0.22, 1, 'F4'),
+        (8, 0.22, 0, 'E4'), (8.25, 0.22, 1, 'F4'), (8.5, 0.22, 0, 'E4'), (8.75, 0.22, 1, 'F4')]], bpm=96, root='E'),
+])
+
+GSHAVE = [(0, 0.9, (1, 3), 'G4'), (1, 0.45, (2, 3), 'D4'), (1.5, 0.45, (2, 3), 'D4'), (2, 0.9, (1, 0), 'E4'), (3, 0.9, (2, 3), 'D4')]
+GBITS = [(5, 0.9, (1, 2), 'F#4'), (6, 1.8, (1, 3), 'G4')]
+EX('b02-shave', 'Shave and a haircut', 'A rhythm with a rest in exactly the right place, on strings 1 and 2.', [
+    V('whole', 'Shave and a haircut · two bits', 'Bar 1: G, D-D, E, D. Bar 2: a rest on beat 1, then F♯ and G.', GSHAVE + GBITS, bpm=96, root='G',
+      tone_spec='G:1 D:5 E:6 F#:7'),
+    V('count', 'Count the rest out loud', 'Slower, so you can hear beat 1 of bar 2 go by empty.', GSHAVE + GBITS, bpm=80, root='G', tone_spec='G:1 D:5 E:6 F#:7'),
+    V('no-rest', 'Without the rest', '“Two bits” arrives a beat early. Same notes, and it falls flat.',
+      GSHAVE + [(4, 0.9, (1, 2), 'F#4'), (5, 1.8, (1, 3), 'G4')], bpm=96, root='G', tone_spec='G:1 D:5 E:6 F#:7',
+      changed='The rest is gone.', stayed='Every note.'),
+    V('ringing', 'With the D left ringing', 'The rest is there, but the D before it rings through.',
+      GSHAVE[:4] + [(3, 1.9, (2, 3), 'D4')] + GBITS, bpm=96, root='G', tone_spec='G:1 D:5 E:6 F#:7',
+      changed='The D before the rest keeps sounding.', stayed='The timing of every note.'),
+])
+
+EM = ([(6, 0), (5, 2), (4, 2), (3, 0), (2, 0), (1, 0)], ['E2', 'B2', 'E3', 'G3', 'B3', 'E4'])
+AMg = ([(5, 0), (4, 2), (3, 2), (2, 1), (1, 0)], ['A2', 'E3', 'A3', 'C4', 'E4'])
+def garp(grip, names, start, order):
+    return [(start + i * 0.5, 1.6, grip[k], names[k]) for i, k in enumerate(order)]
+EM_O = [0, 2, 3, 4, 5, 4]; AM_O = [0, 1, 2, 3, 4, 3]
+EX('b03-ballad', 'Em and Am', 'Two chords that share two notes, played as a slow ballad.', [
+    V('em', 'Em · string by string, then together', 'Six strings, three note names: E, G and B.',
+      seq(list(zip(EM[0], EM[1])), step=0.75, length=1.6) + [chord(5, 2.5, *EM)], bpm=72, root='E', scale='minor', tone_spec='E:1 G:b3 B:5'),
+    V('three', 'Three-string Em', 'Strings 4, 3 and 2 only: E, G and B once each. Thinner, and still Em.',
+      seq([((4, 2), 'E3'), ((3, 0), 'G3'), ((2, 0), 'B3')], step=0.75, length=1.6) + [chord(2.5, 2.5, [(4, 2), (3, 0), (2, 0)], ['E3', 'G3', 'B3'])],
+      bpm=72, root='E', scale='minor', tone_spec='E:1 G:b3 B:5'),
+    V('am', 'Am · string by string, then together', 'Five strings, three names: A, C and E. String 6 stays silent.',
+      seq(list(zip(AMg[0], AMg[1])), step=0.75, length=1.6) + [chord(4.5, 2.5, *AMg)], bpm=72, root='A', scale='minor', tone_spec='A:1 C:b3 E:5'),
+    V('ballad', 'Em, Am · a slow ballad', 'Pick bass, then up and back on each chord, two bars each.',
+      garp(*EM, 0, EM_O) + garp(*EM, 3, EM_O) + garp(*AMg, 6, AM_O) + garp(*AMg, 9, AM_O) + garp(*EM, 12, EM_O) + [chord(15, 2.5, *EM)],
+      bpm=84, root='E', scale='minor', changed='The bass, and the notes on strings 3 and 2.', stayed='E on string 1, and the middle finger’s E on string 4.'),
+])
+
+def gup(grip, names):
+    return grip[-4:], names[-4:]
+
+def gtres(grip, names, start):
+    return [chord(start, 0.4, grip, names), chord(start + 1.5, 0.4, *gup(grip, names), up=True), chord(start + 3, 0.9, grip, names)]
+EX('b05-tresillo', 'Between the beats: the 3-3-2', 'Eight half-beats, three of them chosen: 1, 2-and and 4.', [
+    V('eight', 'All eight half-beats', '1 and 2 and 3 and 4 and: down on every number, up on every “and”.', [chord(i * 0.5, 0.4, *(gup(*EM) if i % 2 else EM), up=bool(i % 2)) for i in range(8)], bpm=80, root='E', scale='minor'),
+    V('straight', 'On the beats · 1, 2, 3', 'Three strums on the numbers. Steady, a bit stiff.', [chord(b, 0.9, *EM) for b in (0, 1, 2, 4, 5, 6)], bpm=88, root='E', scale='minor'),
+    V('tresillo', 'The 3-3-2 · 1, 2-and, 4', 'The same three strums moved: down on 1, up on 2-and, down on 4. Long, long, short.', gtres(*EM, 0) + gtres(*EM, 4), bpm=88, root='E', scale='minor',
+      changed='Where the strums land.', stayed='Three strums a bar.'),
+    V('tres-chords', 'The 3-3-2 · Em, Am', 'Two bars of each chord with the 1, 2-and, 4 rhythm.',
+      gtres(*EM, 0) + gtres(*EM, 4) + gtres(*AMg, 8) + gtres(*AMg, 12) + [chord(16, 2, *EM)], bpm=92, root='E', scale='minor'),
+])
+
+EX('b06-songs', 'Thirds you already know', 'A major third opens When the Saints; a minor third opens Brahms’ Lullaby.', [
+    V('saints', 'Major third · When the Saints', 'C, E, F, G: “Oh when the saints”. C up to E is a major third, four frets.',
+      [(0, 0.9, (2, 1), 'C4'), (1, 0.9, (1, 0), 'E4'), (2, 0.9, (1, 1), 'F4'), (3, 3.5, (1, 3), 'G4')], bpm=100, root='C', tone_spec='C:1 E:3 F:4 G:5'),
+    V('lullaby', 'Minor third · Brahms’ Lullaby', 'E, E, G, twice: “Lul-la-by, and good night”. E up to G is a minor third, three frets.',
+      [(0, 0.45, (1, 0), 'E4'), (0.5, 0.45, (1, 0), 'E4'), (1, 2.4, (1, 3), 'G4'), (3.5, 0.45, (1, 0), 'E4'), (4, 0.45, (1, 0), 'E4'), (4.5, 2.4, (1, 3), 'G4')],
+      bpm=88, root='C', tone_spec='C:1 E:3 G:5'),
+    V('birthday', 'Happy Birthday · first line', 'G, G, A, G, C, B on strings 3 and 2: a whole step up, then a semitone down at the end.',
+      [(0, 0.7, (3, 0), 'G3'), (0.75, 0.2, (3, 0), 'G3'), (1, 0.9, (3, 2), 'A3'), (2, 0.9, (3, 0), 'G3'), (3, 0.9, (2, 1), 'C4'), (4, 1.8, (2, 0), 'B3')],
+      bpm=84, root='C', tone_spec='C:1 G:5 A:6 B:7'),
+])
+
+GJOY = [(0, 1.4, (1, 3), 'G4'), (1.5, 0.45, (1, 2), 'F#4'), (2, 0.9, (1, 0), 'E4'), (3, 1.4, (2, 3), 'D4'), (4.5, 0.45, (2, 1), 'C4'),
+        (5, 0.9, (2, 0), 'B3'), (6, 0.9, (3, 2), 'A3'), (7, 1.9, (3, 0), 'G3')]
+EX('b07-joy', 'G major, downwards', 'The same eight notes of G major, in open position, as a carol.', [
+    V('open', 'G major in open position', 'G, A on string 3; B, C, D on string 2; E, F♯, G on string 1.',
+      seq([((3, 0), 'G3'), ((3, 2), 'A3'), ((2, 0), 'B3'), ((2, 1), 'C4'), ((2, 3), 'D4'), ((1, 0), 'E4'), ((1, 2), 'F#4'), ((1, 3), 'G4')], step=1, length=0.9),
+      bpm=88, root='G', tone_spec='G:1 A:2 B:3 C:4 D:5 E:6 F#:7'),
+    V('joy', 'Joy to the World · the scale, downwards', 'The first line of the carol is G major from top to bottom.', GJOY, bpm=84, root='G',
+      tone_spec='G:1 A:2 B:3 C:4 D:5 E:6 F#:7'),
+])
+
+def gfrere(e3):
+    FJ = [((2, 1), 'C4'), ((2, 3), 'D4'), e3, ((2, 1), 'C4')]
+    ev = seq(FJ + FJ, step=1, length=0.9)
+    third = [(8, 0.9) + e3, (9, 0.9, (1, 1), 'F4'), (10, 1.9, (1, 3), 'G4'), (12, 0.9) + e3, (13, 0.9, (1, 1), 'F4'), (14, 1.9, (1, 3), 'G4')]
+    return ev + third
+EX('b08-frere', 'Major, then minor', 'One semitone changes a tune the way it changes a chord.', [
+    V('major', 'Frère Jacques · major', 'C, D, E, C twice, then E, F, G twice, on strings 2 and 1.', gfrere(((1, 0), 'E4')), bpm=100, root='C',
+      tone_spec='C:1 D:2 E:3 F:4 G:5'),
+    V('minor', 'Frère Jacques · minor', 'Every E becomes E♭, string 2, fret 4. Nothing else changes.', gfrere(((2, 4), 'Eb4')), bpm=84, root='C', scale='minor',
+      tone_spec='C:1 D:2 Eb:b3 F:4 G:5', changed='E becomes E♭.', stayed='Every other note and the rhythm.'),
+])
+
+
+# ---- guitar path, later lessons (pass 136)
+P_E5 = ([(6, 0), (5, 2), (4, 2)], ['E2', 'B2', 'E3'])
+P_G5 = ([(6, 3), (5, 5), (4, 5)], ['G2', 'D3', 'G3'])
+P_A5 = ([(6, 5), (5, 7), (4, 7)], ['A2', 'E3', 'A3'])
+def riff(start):
+    ev = []
+    for (b, ln, g) in [(0, 0.35, P_E5), (0.5, 0.35, P_E5), (1, 0.9, P_G5), (2, 0.35, P_E5), (2.5, 0.35, P_E5), (3, 0.4, P_A5), (3.5, 0.4, P_G5),
+                       (4, 0.35, P_E5), (4.5, 0.35, P_E5), (5, 0.9, P_G5), (6, 1.9, P_A5)]:
+        ev.append(chord(start + b, ln, *g))
+    return ev
+EX('b12-riff', 'A riff from three power chords', 'E5, G5 and A5, stopped short, in a two-bar riff.', [
+    V('riff', 'The riff · E5, G5, A5', 'Two bars. Every chord is stopped short except the G5s on beat 2 and the A5 at the end.', riff(0) + riff(8), bpm=104, root='E', scale='minor',
+      trim=0.5, strum=0.008),
+    V('slow', 'The riff · slower', 'The same two bars at 76 BPM, for learning the jumps.', riff(0), bpm=76, root='E', scale='minor', trim=0.5, strum=0.008),
+    V('ringing', 'The riff · everything left ringing', 'The same chords and timing with nothing stopped. Hear it smear.',
+      [(e[0], 1.6) + e[2:] for e in riff(0)], bpm=104, root='E', scale='minor', trim=0.9, strum=0.008),
+], source='B12 · Play a power chord')
+
+G_AM = ([(5, 0), (4, 2), (3, 2), (2, 1), (1, 0)], ['A2', 'E3', 'A3', 'C4', 'E4'])
+G_GB = ([(6, 3), (5, 5), (4, 5), (3, 4), (2, 3), (1, 3)], ['G2', 'D3', 'G3', 'B3', 'D4', 'G4'])
+G_FB = ([(6, 1), (5, 3), (4, 3), (3, 2), (2, 1), (1, 1)], ['F2', 'C3', 'F3', 'A3', 'C4', 'F4'])
+G_E = ([(6, 0), (5, 2), (4, 2), (3, 1), (2, 0), (1, 0)], ['E2', 'B2', 'E3', 'G#3', 'B3', 'E4'])
+EX('b13-descent', 'Am, G, F, E: the Spanish descent', 'Four chords, each a step below the last, with two barre chords in the middle.', [
+    V('slow', 'Am, G, F, E · one strum each', 'One strum on beat 1 of each bar, left ringing. G and F are the same barre shape at frets 3 and 1.',
+      [chord(0, 3.8, *G_AM), chord(4, 3.8, *G_GB), chord(8, 3.8, *G_FB), chord(12, 3.8, *G_E), chord(16, 3.8, *G_AM)], bpm=80, root='A', scale='minor',
+      tone_spec='A:1 C:b3 E:5 G:b7 F:b6 G#:7'),
+    V('tresillo', 'Am, G, F, E · with the 3-3-2', 'The same four chords with the strum from Play between the beats: down on 1, up on 2-and, down on 4.',
+      gtres(*G_AM, 0) + gtres(*G_GB, 4) + gtres(*G_FB, 8) + gtres(*G_E, 12) + gtres(*G_AM, 16) + gtres(*G_GB, 20) + gtres(*G_FB, 24) + gtres(*G_E, 28) + [chord(32, 3, *G_AM)],
+      bpm=96, root='A', scale='minor', tone_spec='A:1 C:b3 E:5 G:b7 F:b6 G#:7'),
+], source='B13 · Play your first barre chord')
+
+def ph(start, notes):
+    return [(start + b, ln, c, nm) for b, ln, c, nm in notes]
+QA = [(0, 0.45, (3, 5), 'C4'), (0.5, 0.45, (3, 7), 'D4'), (1, 0.9, (3, 5), 'C4')]
+END_A = QA + [(2, 1.9, (4, 7), 'A3')]
+END_D = QA + [(2, 1.9, (3, 7), 'D4')]
+EX('b14-phrases', 'Three notes, two endings', 'A, C and D from the box, in one short phrase that ends two ways.', [
+    V('home', 'A phrase that lands on A', 'C, D, C, then A held. Short, then silence.', ph(0, END_A), bpm=84, root='A', tone_spec='A:1 C:b3 D:4'),
+    V('away', 'The same phrase, ending on D', 'Only the last note changes. It sounds unfinished.', ph(0, END_D), bpm=84, root='A', tone_spec='A:1 C:b3 D:4',
+      changed='The last note: D instead of A.', stayed='The rhythm and the first three notes.'),
+    V('qa', 'Ending on D, then on A', 'The unfinished one first, a bar of silence, then the one that lands. A question and its answer.',
+      ph(0, END_D) + ph(8, END_A), bpm=84, root='A', tone_spec='A:1 C:b3 D:4'),
+    V('bass', 'The same pair over a low A', 'The open A string rings underneath, so you can hear which ending is home.',
+      [(0, 7.8, (5, 0), 'A2')] + ph(0, END_D) + [(8, 7.8, (5, 0), 'A2')] + ph(8, END_A), bpm=84, root='A', tone_spec='A:1 C:b3 D:4'),
+], source='B14 · Improvise your first phrase')
+
+
+# ---- capo and alternate tunings (reference, pass 136)
+_NN = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
+def nm(m): return f'{_NN[m % 12]}{m // 12 - 1}'
+def grip(frets, tuning, capo=0):
+    """frets strings 6..1 (or n..1) as shape frets ('x' = unplayed); capo added; names derived from the tuning."""
+    n = len(frets); cs, ns = [], []
+    for k, f in enumerate(frets):
+        if f == 'x': continue
+        s = n - k; a = f + capo
+        cs.append((s, a)); ns.append(nm(tuning[s - 1] + a))
+    return cs, ns
+ISL = [(0, 'd'), (1, 'd'), (1.5, 'u'), (2.5, 'u'), (3, 'd'), (3.5, 'u')]
+def isl(g, bar): return strums(ISL, bar * 4, g[0], g[1])
+def loop(shapes, capo, tuning=GUITAR):
+    ev = []
+    for b, sh in enumerate(shapes): ev += isl(grip(sh, tuning, capo), b)
+    return ev + [chord(len(shapes) * 4, 3, *grip(shapes[0], tuning, capo))]
+G_, C_, D_ = [3, 2, 0, 0, 0, 3], ['x', 3, 2, 0, 1, 0], ['x', 'x', 0, 2, 3, 2]
+A_, E_ = ['x', 0, 2, 2, 2, 0], [0, 2, 2, 1, 0, 0]
+EX('e25-capo', 'Same shapes, new key', 'G, C, D and G with the island strum, open and behind a capo.', [
+    V('open', 'No capo · sounds G, C, D, G', 'The four shapes as you know them.', loop([G_, C_, D_, G_], 0), bpm=96, root='G', tone_spec='G:1 A:2 B:3 C:4 D:5 E:6 F#:7'),
+    V('capo2', 'Capo 2 · sounds A, D, E, A', 'The same shapes and strum, two frets higher. Everything sounds a tone up.', loop([G_, C_, D_, G_], 2), bpm=96, root='A', capo=2, tone_spec='A:1 B:2 C#:3 D:4 E:5 F#:6 G#:7'),
+    V('capo5', 'Capo 5 · sounds C, F, G, C', 'Five frets up: brighter and lighter, with the low strings sounding higher.', loop([G_, C_, D_, G_], 5), bpm=96, root='C', capo=5, tone_spec='C:1 D:2 E:3 F:4 G:5 A:6 B:7'),
+    V('ashapes', 'No capo · A, D, E, A shapes', 'The same key as capo 2, from different shapes. Same chords, a fuller, lower sound.', loop([A_, D_, E_, A_], 0), bpm=96, root='A', tone_spec='A:1 B:2 C#:3 D:4 E:5 F#:6 G#:7'),
+], source='E25 · Capo: same shapes, new key')
+
+def dd_riff():
+    D5, F5, G5 = grip([0, 0, 0, 'x', 'x', 'x'], DROPD), grip([3, 3, 3, 'x', 'x', 'x'], DROPD), grip([5, 5, 5, 'x', 'x', 'x'], DROPD)
+    ev = []
+    for b, ln, g in [(0, .35, D5), (.5, .35, D5), (1, .9, F5), (2, .35, D5), (2.5, .35, D5), (3, .4, G5), (3.5, .4, F5),
+                     (4, .35, D5), (4.5, .35, D5), (5, .9, F5), (6, 1.9, G5)]:
+        ev.append(chord(b, ln, *g))
+    return ev
+DRONE = grip([0, 0, 0, 'x', 'x', 'x'], DADGAD)
+DAD_MEL = [(0, (1, 0), 'D4'), (1, (1, 2), 'E4'), (2, (1, 4), 'F#4'), (3, (1, 5), 'G4'), (4, (1, 7), 'A4'), (5, (1, 5), 'G4'),
+           (5.5, (1, 4), 'F#4'), (6, (1, 2), 'E4'), (7, (1, 0), 'D4')]
+OG = [grip([0] * 6, OPENG, 0), grip([5] * 6, OPENG, 0), grip([7] * 6, OPENG, 0), grip([0] * 6, OPENG, 0)]
+EX('e26-tunings', 'Three tunings, three sounds', 'Drop D, DADGAD and open G, each doing the thing it’s best at.', [
+    V('dropd', 'Drop D · one-finger power chords', 'Low string tuned down to D. One finger across strings 6, 5 and 4 makes D5, F5 and G5.',
+      dd_riff(), bpm=100, root='D', scale='minor', tuning=DROPD, tone_spec='D:1 E:2 F:b3 G:4 A:5 Bb:b6 C:b7', trim=0.5, strum=0.008),
+    V('dadgad', 'DADGAD · a tune over ringing strings', 'Strings 6, 5 and 4 ring as a drone while the tune walks up and down string 1.',
+      [chord(0, 7.9, *DRONE)] + [(b, 0.9 if b != 7 else 1.9, c, n) for b, c, n in DAD_MEL], bpm=84, root='D', tuning=DADGAD, tone_spec='D:1 E:2 F#:3 G:4 A:5 B:6 C#:7'),
+    V('openg', 'Open G · one finger, three chords', 'All six open strings are G major. One finger across fret 5 makes C, fret 7 makes D.',
+      sum((isl(g, b) for b, g in enumerate(OG)), []) + [chord(16, 3, *OG[0])], bpm=96, root='G', tuning=OPENG, tone_spec='G:1 A:2 B:3 C:4 D:5 E:6 F#:7'),
+], source='E26 · Alternate tunings')
+
+
+# =============================================================== bass path (pass 136)
+def B(s, f, n): return ((s, f), n)
+def notes(seq_, bpm=None):  # [(beat, len, (s,f), name)]
+    return seq_
+BS_LOOP = [((3, 3), 'C2'), ((4, 3), 'G1'), ((3, 0), 'A1'), ((4, 1), 'F1')]
+EX('bs00-strings', 'Four open strings', 'E, A, D and G, the lowest notes in the band.', [
+    V('all', 'All four · low to high', 'String 4 to string 1: E1, A1, D2, G2.', seq([((4, 0), 'E1'), ((3, 0), 'A1'), ((2, 0), 'D2'), ((1, 0), 'G2')], step=1, length=1.8), bpm=72),
+    V('s4', 'String 4 · E1', 'The lowest string: thickest, and nearest your face.', [(0, 3.5, (4, 0), 'E1')], bpm=72),
+    V('s3', 'String 3 · A1', '', [(0, 3.5, (3, 0), 'A1')], bpm=72),
+    V('s2', 'String 2 · D2', '', [(0, 3.5, (2, 0), 'D2')], bpm=72),
+    V('s1', 'String 1 · G2', 'The thinnest string, nearest the floor.', [(0, 3.5, (1, 0), 'G2')], bpm=72),
+], instrument='bass', source='bs00 · Tune up and meet the bass')
+for v in EXAMPLES['bs00-strings']['variants']:
+    if not v['description']: v['description'] = 'Let it ring and tune yours to it.'
+
+def roots(per_bar, length):
+    ev = []
+    for b, (c, n) in enumerate(BS_LOOP + BS_LOOP):
+        for k in range(per_bar): ev.append((b * 4 + k * (4 / per_bar), length, c, n))
+    return ev
+EX('bs01-roots', 'Roots on the beat', 'C, G, Am and F: the most-used chord loop in pop, from the bottom.', [
+    V('whole', 'Roots · one per bar', 'One note per chord, held for the whole bar: C, G, A, F, twice.', roots(1, 3.8), bpm=84, root='C'),
+    V('quarters', 'Roots · four per bar', 'The same notes, four even beats each. This is most of bass playing.', roots(4, 0.85), bpm=84, root='C'),
+    V('short', 'Roots · four per bar, stopped short', 'The same again with every note stopped after half a beat. Tighter, punchier.', roots(4, 0.45), bpm=84, root='C'),
+], instrument='bass', source='bs01 · Play the root on the beat')
+
+BS_RF = {'C2': ((3, 3), (2, 5), 'G2'), 'G1': ((4, 3), (3, 5), 'D2'), 'A1': ((3, 0), (2, 2), 'E2'), 'F1': ((4, 1), (3, 3), 'C2')}
+def rf(pattern, length):
+    ev = []
+    for b, (c, n) in enumerate(BS_LOOP + BS_LOOP):
+        r, f5, n5 = BS_RF[n]
+        for at, which in pattern: ev.append((b * 4 + at, length, r if which == 'r' else f5, n if which == 'r' else n5))
+    return ev
+EX('bs02-fifth', 'Root and fifth', 'One string up, two frets up: the fifth, the root’s closest friend.', [
+    V('shape', 'C, then its fifth', 'C on string 3, fret 3. G on string 2, fret 5.', [(0, 1.8, (3, 3), 'C2'), (2, 1.8, (2, 5), 'G2'), (4, 1.8, (3, 3), 'C2')], bpm=84, root='C'),
+    V('two', 'Root–fifth · the loop', 'Root on 1, fifth on 3, through C, G, Am, F. Country players call it a two-beat.', rf([(0, 'r'), (2, 'f')], 1.7), bpm=96, root='C'),
+    V('four', 'Root, root, fifth, root', 'A busier version: four notes a bar, the fifth on beat 3.', rf([(0, 'r'), (1, 'r'), (2, 'f'), (3, 'r')], 0.8), bpm=96, root='C'),
+], instrument='bass', source='bs02 · Root and fifth')
+
+BS_OCT = {'C2': ((3, 3), (1, 5), 'C3'), 'G1': ((4, 3), (2, 5), 'G2'), 'A1': ((3, 0), (1, 2), 'A2'), 'F1': ((4, 1), (2, 3), 'F2')}
+def octs():
+    ev = []
+    for b, (c, n) in enumerate(BS_LOOP + BS_LOOP):
+        lo, hi, nh = BS_OCT[n]
+        for k in range(8): ev.append((b * 4 + k * 0.5, 0.4, lo if k % 2 == 0 else hi, n if k % 2 == 0 else nh))
+    return ev
+EX('bs03-octaves', 'Octaves', 'Two strings up, two frets up: the same note, higher. Alternate them and you have a dance-floor bass line.', [
+    V('shape', 'C, then C an octave up', 'String 3, fret 3, then string 1, fret 5.', [(0, 1.8, (3, 3), 'C2'), (2, 1.8, (1, 5), 'C3')], bpm=84, root='C'),
+    V('disco', 'Octaves · eighth notes through the loop', 'Low, high, low, high on every chord. Keep the low notes slightly stronger.', octs(), bpm=108, root='C'),
+], instrument='bass', source='bs03 · Octaves')
+
+def k332(r, n, start, last=None):
+    return [(start, 0.6, r, n), (start + 1.5, 0.6, r, n), (start + 3, 0.8, last[0] if last else r, last[1] if last else n)]
+EX('bs04-kick', 'Lock with the kick drum', 'Em and C with the 3-3-2: where the bass goes, the kick drum usually goes too.', [
+    V('beats', 'On the beats · E', 'E on 1, 2, 3 and 4. Solid, a little stiff.', [(b, 0.8, (4, 0), 'E1') for b in range(8)], bpm=92, root='E', scale='minor'),
+    V('332', 'The 3-3-2 · E', 'E on 1, 2-and and 4. Same note, three hits, and the bar starts to move.', k332((4, 0), 'E1', 0) + k332((4, 0), 'E1', 4), bpm=92, root='E', scale='minor'),
+    V('332em-c', 'The 3-3-2 · Em and C', 'Two bars of E, two of C (string 3, fret 3), and a G on the last beat to lead back round.',
+      k332((4, 0), 'E1', 0) + k332((4, 0), 'E1', 4) + k332((3, 3), 'C2', 8) + k332((3, 3), 'C2', 12, ((4, 3), 'G1')) + [(16, 2, (4, 0), 'E1')], bpm=92, root='E', scale='minor'),
+], instrument='bass', source='bs04 · Lock with the kick drum')
+
+def walk(app):
+    R = [((3, 3), 'C2'), ((4, 1), 'F1'), ((4, 3), 'G1'), ((3, 3), 'C2')]
+    A = [((4, 0), 'E1'), ((4, 2), 'F#1'), ((3, 2), 'B1')]
+    ev = []
+    for b, (c, n) in enumerate(R):
+        for k in range(4):
+            if app and k == 3 and b < 3: ev.append((b * 4 + 3, 0.85, A[b][0], A[b][1]))
+            else: ev.append((b * 4 + k, 0.85, c, n))
+    return ev + [(16, 2, (3, 3), 'C2')]
+EX('bs05-walk', 'Walk into the next chord', 'C, F, G, C, with and without a note that steps into each change.', [
+    V('roots', 'Roots only · C, F, G, C', 'Four beats of each root.', walk(False), bpm=96, root='C'),
+    V('walk', 'With an approach note on beat 4', 'Beat 4 of each bar is a semitone below the next root: E into F, F♯ into G, B into C.', walk(True), bpm=96, root='C',
+      tone_spec='C:1 D:2 E:3 F:4 F#:#4 G:5 A:6 B:7', changed='Beat 4 of the first three bars.', stayed='Every root on beat 1.'),
+], instrument='bass', source='bs05 · Walk into the next chord')
+
+BOO = {'A': [((3, 0), 'A1'), ((3, 4), 'C#2'), ((2, 2), 'E2'), ((2, 4), 'F#2'), ((2, 5), 'G2'), ((2, 4), 'F#2'), ((2, 2), 'E2'), ((3, 4), 'C#2')],
+       'D': [((2, 0), 'D2'), ((2, 4), 'F#2'), ((1, 2), 'A2'), ((1, 4), 'B2'), ((1, 5), 'C3'), ((1, 4), 'B2'), ((1, 2), 'A2'), ((2, 4), 'F#2')],
+       'E': [((4, 0), 'E1'), ((4, 4), 'G#1'), ((3, 2), 'B1'), ((3, 4), 'C#2'), ((3, 5), 'D2'), ((3, 4), 'C#2'), ((3, 2), 'B1'), ((4, 4), 'G#1')]}
+def boogie(bars):
+    ev = []; b = 0
+    for ch, half in bars:
+        ns = BOO[ch][:4] if half == 'up' else BOO[ch][4:] if half == 'down' else BOO[ch]
+        for k, (c, n) in enumerate(ns): ev.append((b + k, 0.85, c, n))
+        b += len(ns)
+    return ev
+TWELVE = [('A', 0), ('A', 0), ('D', 0), ('A', 0), ('E', 'up'), ('D', 'up'), ('A', 'up'), ('E', 'up')]
+EX('bs06-boogie', 'The boogie line', 'Root, third, fifth, sixth, flat seventh and back down: the bass line under a thousand blues songs.', [
+    V('a', 'The pattern on A · two bars', 'A, C♯, E, F♯, G, F♯, E, C♯. Up four, down four.', boogie([('A', 0)]) + [(8, 2, (3, 0), 'A1')], bpm=104, root='A',
+      tone_spec='A:1 C#:3 E:5 F#:6 G:b7'),
+    V('twelve', 'Twelve-bar blues in A', 'Four bars of A, two of D, two of A, then E, D, A and E to turn round. Same shape on every chord.',
+      boogie(TWELVE) + [(24, 2, (3, 0), 'A1')], bpm=116, root='A', tone_spec='A:1 C#:3 E:5 F#:6 G:b7 D:4 B:2 G#:7'),
+], instrument='bass', source='bs06 · The twelve-bar boogie')
+
+PEN = [((4, 0), 'E1'), ((4, 3), 'G1'), ((3, 0), 'A1'), ((3, 2), 'B1'), ((2, 0), 'D2'), ((2, 2), 'E2'), ((1, 0), 'G2'), ((1, 2), 'A2')]
+RIFF_A = [(0, 0.4, (4, 0), 'E1'), (0.5, 0.4, (4, 0), 'E1'), (1, 0.4, (4, 3), 'G1'), (1.5, 0.9, (3, 0), 'A1'), (3, 0.4, (4, 3), 'G1'), (3.5, 0.4, (3, 0), 'A1')]
+def riffend(n): return [(4, 0.4, (3, 2), 'B1'), (4.5, 0.4, (3, 0), 'A1'), (5, 0.4, (4, 3), 'G1'), (5.5, 2, n[0], n[1])]
+EX('bs07-penta', 'Five notes and a riff', 'E minor pentatonic in open position, and a two-bar riff that asks and answers.', [
+    V('scale', 'E minor pentatonic · open position', 'E, G, A, B, D, then E, G, A on the way up.', seq(PEN, step=0.75, length=0.7), bpm=84, root='E', scale='minor',
+      tone_spec='E:1 G:b3 A:4 B:5 D:b7'),
+    V('ask', 'The riff · ending on D', 'Bar 2 ends on D: unfinished, waiting for an answer.', RIFF_A + riffend(((2, 0), 'D2')), bpm=96, root='E', scale='minor', tone_spec='E:1 G:b3 A:4 B:5 D:b7'),
+    V('answer', 'The riff · ending on E', 'Change only the last note, to E on the open string, and it lands.', RIFF_A + riffend(((4, 0), 'E1')), bpm=96, root='E', scale='minor',
+      tone_spec='E:1 G:b3 A:4 B:5 D:b7', changed='The last note: E instead of D.', stayed='Everything before it.'),
+    V('both', 'Question, then answer', 'Both versions back to back: four bars.', RIFF_A + riffend(((2, 0), 'D2')) + [(t + 8, l, c, n) for t, l, c, n in RIFF_A + riffend(((4, 0), 'E1'))],
+      bpm=96, root='E', scale='minor', tone_spec='E:1 G:b3 A:4 B:5 D:b7'),
+], instrument='bass', source='bs07 · Five notes and a riff')
+
+# =============================================================== banjo path (pass 136)
+BJ_G = ([(5, 5), (4, 0), (3, 0), (2, 0), (1, 0)], ['G4', 'D3', 'G3', 'B3', 'D4'])
+BJ_C = ([(5, 5), (4, 2), (3, 0), (2, 1), (1, 2)], ['G4', 'E3', 'G3', 'C4', 'E4'])
+BJ_D = ([(5, 5), (4, 0), (3, 2), (2, 3), (1, 4)], ['G4', 'D3', 'A3', 'D4', 'F#4'])
+def gnote(gr, s): i = [c[0] for c in gr[0]].index(s); return gr[0][i], gr[1][i]
+EX('bj00-strings', 'Five strings, one chord', 'The open strings of a banjo in open G, and the G chord they make.', [
+    V('all', 'All five · string 5 to string 1', 'G4, D3, G3, B3, D4. The fifth string is the short one, and the highest.', seq(list(zip(BJ_G[0], BJ_G[1])), step=1, length=1.8), bpm=72, root='G',
+      tone_spec='G:1 B:3 D:5'),
+    V('strum', 'All five together · G', 'No fingers on the neck, and it’s a G major chord.', [chord(0, 3.5, *BJ_G, up=True)], bpm=72, root='G', tone_spec='G:1 B:3 D:5', strum=0.03),
+    V('s5', 'String 5 · G4', 'The short string, tuned to the same G as string 3, an octave up.', [(0, 3.5, (5, 5), 'G4')], bpm=72),
+    V('s4', 'String 4 · D3', 'The lowest note on the banjo.', [(0, 3.5, (4, 0), 'D3')], bpm=72),
+    V('s3', 'String 3 · G3', 'Tune this one first, then match the others to it.', [(0, 3.5, (3, 0), 'G3')], bpm=72),
+    V('s2', 'String 2 · B3', 'Fret 4 on string 3 matches it.', [(0, 3.5, (2, 0), 'B3')], bpm=72),
+    V('s1', 'String 1 · D4', 'Fret 3 on string 2 matches it.', [(0, 3.5, (1, 0), 'D4')], bpm=72),
+], instrument='banjo', source='bj00 · Tune up and meet the banjo')
+
+def pinch(at, gr, ln=0.9): a, b = gnote(gr, 5), gnote(gr, 1); return chord(at, ln, [a[0], b[0]], [a[1], b[1]])
+def thumbp(at, gr, s, ln=0.9): c, n = gnote(gr, s); return (at, ln, c, n)
+EX('bj01-pinch', 'Pinch and thumb', 'Thumb and middle finger together, then the thumb alone: the banjo’s simplest accompaniment.', [
+    V('pinch', 'The pinch', 'Thumb on string 5, middle finger on string 1, at the same moment.', [pinch(b, BJ_G) for b in range(4)], bpm=88, root='G', tone_spec='G:1 B:3 D:5'),
+    V('alt', 'Pinch, thumb, pinch, thumb · G', 'Pinch on 1 and 3; thumb alone on string 3 on 2, and string 4 on 4.',
+      sum(([pinch(b * 4, BJ_G), thumbp(b * 4 + 1, BJ_G, 3), pinch(b * 4 + 2, BJ_G), thumbp(b * 4 + 3, BJ_G, 4)] for b in range(2)), []), bpm=92, root='G', tone_spec='G:1 B:3 D:5'),
+], instrument='banjo', source='bj01 · Pinch and thumb')
+
+ROLL = [3, 2, 1, 5, 2, 1, 3, 2]
+def roll(gr, bar, ln=0.9): return [(bar * 4 + k * 0.5, ln, *gnote(gr, s)) for k, s in enumerate(ROLL)]
+EX('bj02-roll', 'The forward roll', 'Thumb, index, middle, round and round: eight notes a bar from three fingers.', [
+    V('slow', 'Forward roll · slow', 'Strings 3, 2, 1, 5, 2, 1, 3, 2 on open G. Thumb, index, middle, then again.', roll(BJ_G, 0) + roll(BJ_G, 1), bpm=72, root='G', tone_spec='G:1 B:3 D:5'),
+    V('fast', 'Forward roll · up to speed', 'The same eight notes at a brisker tempo. Each one even and clear.', sum((roll(BJ_G, b, 0.6) for b in range(4)), []), bpm=120, root='G', tone_spec='G:1 B:3 D:5'),
+], instrument='banjo', source='bj02 · The forward roll')
+
+EX('bj03-chords', 'G, C and D', 'Three chord shapes, and the forward roll carried through them.', [
+    V('c', 'C · strings 4 to 1 at 2, 0, 1, 2', 'E, G, C, E, with the fifth string’s G still ringing on top.', [chord(0, 3.5, *BJ_C, up=True)], bpm=72, root='C', strum=0.03, tone_spec='C:1 E:3 G:5'),
+    V('d', 'D · strings 4 to 1 at 0, 2, 3, 4', 'D, A, D, F♯. The fifth string’s G sits on top and rubs a little: that’s the banjo sound.', [chord(0, 3.5, *BJ_D, up=True)], bpm=72, root='D', strum=0.03,
+      tone_spec='D:1 F#:3 A:5 G:4'),
+    V('prog', 'G, C, G, D, G · one roll each', 'The roll from last time, unchanged, while the left hand changes chords under it.',
+      roll(BJ_G, 0) + roll(BJ_C, 1) + roll(BJ_G, 2) + roll(BJ_D, 3) + [chord(16, 3, *BJ_G, up=True)], bpm=96, root='G', tone_spec='G:1 A:2 B:3 C:4 D:5 E:6 F#:7'),
+], instrument='banjo', source='bj03 · G, C and D')
+
+SUS = [(0, 0.45, (3, 0), 'G3'), (0.5, 0.45, (3, 2), 'A3'), (1, 0.9, (2, 0), 'B3'), (2, 0.45, (1, 0), 'D4'), (2.5, 0.7, (1, 0), 'D4'), (3.25, 0.2, (1, 2), 'E4'),
+       (3.5, 0.45, (1, 0), 'D4'), (4, 0.45, (2, 0), 'B3'), (4.5, 0.7, (3, 0), 'G3'), (5.25, 0.2, (3, 2), 'A3'), (5.5, 0.45, (2, 0), 'B3'), (6, 0.45, (2, 0), 'B3'),
+       (6.5, 0.45, (3, 2), 'A3'), (7, 0.45, (3, 0), 'G3'), (7.5, 1.9, (3, 2), 'A3')]
+EX('bj04-susanna', 'Oh! Susanna', 'Stephen Foster’s 1848 song, whose first line mentions a banjo, on strings 3, 2 and 1.', [
+    V('tune', 'Oh! Susanna · the first line', '“Oh I come from Alabama with a banjo on my knee”: G, A, B, D, D, E, D, B, G, A, B, B, A, G, A.', SUS, bpm=100, root='G',
+      tone_spec='G:1 A:2 B:3 D:5 E:6'),
+    V('drone', 'The same line with the fifth string', 'The open fifth string, G4, on the off-beats between melody notes. Instantly more banjo.',
+      SUS + [(t, 0.3, (5, 5), 'G4') for t in (1.5, 3.0, 5.0, 7.0)], bpm=100, root='G', tone_spec='G:1 A:2 B:3 D:5 E:6'),
+], instrument='banjo', source='bj04 · Your first tune: Oh! Susanna')
+
+EX('bj05-hammer', 'Hammer-ons and a lick', 'Sound a note with the fretting hand alone, then fold it into a roll.', [
+    V('ham', 'Hammer-on · G to A on string 3', 'Pick the open G, then bring a finger down hard on fret 2. Two notes, one pick.', [(0, 0.45, (3, 0), 'G3'), (0.5, 1.4, (3, 2), 'A3'),
+      (2, 0.45, (3, 0), 'G3'), (2.5, 1.4, (3, 2), 'A3')], bpm=88, root='G', tone_spec='G:1 A:2'),
+    V('pull', 'Pull-off · A to G on string 3', 'The reverse: pick A at fret 2, then flick the finger off sideways.', [(0, 0.45, (3, 2), 'A3'), (0.5, 1.4, (3, 0), 'G3'),
+      (2, 0.45, (3, 2), 'A3'), (2.5, 1.4, (3, 0), 'G3')], bpm=88, root='G', tone_spec='G:1 A:2'),
+    V('lick', 'A G lick · hammer, then roll', 'G to A by hammer-on, then B, D and the fifth string: one of the oldest sounds in bluegrass.',
+      [(0, 0.45, (3, 0), 'G3'), (0.5, 0.45, (3, 2), 'A3'), (1, 0.45, (2, 0), 'B3'), (1.5, 0.45, (5, 5), 'G4'), (2, 0.45, (1, 0), 'D4'), (2.5, 0.45, (2, 0), 'B3'),
+       (3, 0.45, (5, 5), 'G4'), (3.5, 0.45, (1, 0), 'D4'), (4, 1.9, (3, 0), 'G3')], bpm=96, root='G', tone_spec='G:1 A:2 B:3 D:5'),
+], instrument='banjo', source='bj05 · Hammer-ons and a lick')
+
+# =============================================================== baritone ukulele path (pass 136)
+UB_G = ([(4, 0), (3, 0), (2, 0), (1, 3)], ['D3', 'G3', 'B3', 'G4'])
+UB_C = ([(4, 2), (3, 0), (2, 1), (1, 0)], ['E3', 'G3', 'C4', 'E4'])
+UB_D = ([(4, 0), (3, 2), (2, 3), (1, 2)], ['D3', 'A3', 'D4', 'F#4'])
+UB_EM = ([(4, 2), (3, 0), (2, 0), (1, 0)], ['E3', 'G3', 'B3', 'E4'])
+UB_AM = ([(4, 2), (3, 2), (2, 1), (1, 0)], ['E3', 'A3', 'C4', 'E4'])
+EX('ub00-strings', 'Four open strings', 'D, G, B and E: the guitar’s top four strings, on a ukulele.', [
+    V('all', 'All four · string 4 to string 1', 'D3, G3, B3, E4.', seq([((4, 0), 'D3'), ((3, 0), 'G3'), ((2, 0), 'B3'), ((1, 0), 'E4')], step=1, length=1.8), bpm=72),
+    V('s4', 'String 4 · D3', 'The lowest string, nearest your face.', [(0, 3.5, (4, 0), 'D3')], bpm=72),
+    V('s3', 'String 3 · G3', 'Fret 5 on string 4 matches it.', [(0, 3.5, (3, 0), 'G3')], bpm=72),
+    V('s2', 'String 2 · B3', 'Fret 4 on string 3 matches it: the one gap of four.', [(0, 3.5, (2, 0), 'B3')], bpm=72),
+    V('s1', 'String 1 · E4', 'Fret 5 on string 2 matches it.', [(0, 3.5, (1, 0), 'E4')], bpm=72),
+], instrument='baritone', source='ub00 · Tune up and meet the baritone ukulele')
+
+ODE = [(1, 0), (1, 0), (1, 1), (1, 3), (1, 3), (1, 1), (1, 0), (2, 3), (2, 1), (2, 1), (2, 3), (1, 0)]
+ODEN = ['E4', 'E4', 'F4', 'G4', 'G4', 'F4', 'E4', 'D4', 'C4', 'C4', 'D4', 'E4']
+def ode(ln):
+    ev = [(i * 0.625 / 0.625, ln, c, n) for i, (c, n) in enumerate(zip(ODE, ODEN))]
+    return ev + [(12, ln * 1.5 if ln > 0.6 else ln, (1, 0), 'E4'), (13.5, ln * 0.5 if ln > 0.6 else ln, (2, 3), 'D4'), (14, max(ln * 2, ln), (2, 3), 'D4')]
+EX('ub01-ode', 'Long notes, short notes', 'Beethoven’s tune on strings 1 and 2, played two ways.', [
+    V('ring', 'Ode to Joy · let it ring', 'E E F G G F E D C C D E E D D. Each note lasts until the next one starts.', ode(0.95), bpm=96, root='C', tone_spec='C:1 D:2 E:3 F:4 G:5'),
+    V('short', 'Ode to Joy · short and crisp', 'Exactly the same notes and timing, each one stopped after half a beat.', ode(0.35), bpm=96, root='C', tone_spec='C:1 D:2 E:3 F:4 G:5'),
+    V('ef', 'E–F, slow then fast', 'String 1 open, then fret 1, speeding up. One semitone.',
+      [(t, l, (1, 0 if k % 2 == 0 else 1), 'E4' if k % 2 == 0 else 'F4') for k, (t, l) in enumerate([(0, 1.4), (1.5, 1.4), (3, .9), (4, .9), (5, .45), (5.5, .45), (6, .45), (6.5, .45)] + [(7 + i * .25, .22) for i in range(8)])],
+      bpm=96, root='C', tone_spec='E:3 F:4'),
+], instrument='baritone', source='ub01 · Long notes, short notes')
+
+def uarp(gr, start, order=(0, 1, 2, 3, 2, 1)): return [(start + i * 0.5, 1.4, gr[0][k], gr[1][k]) for i, k in enumerate(order)]
+EX('ub02-chords', 'G and C', 'One finger for G, three for C, and a slow ballad between them.', [
+    V('g', 'G · string by string, then together', 'Ring finger on string 1, fret 3. D, G, B and G: three note names.',
+      seq(list(zip(UB_G[0], UB_G[1])), step=0.75, length=1.6) + [chord(3.5, 2.5, *UB_G)], bpm=72, root='G', tone_spec='G:1 B:3 D:5'),
+    V('c', 'C · string by string, then together', 'E, G, C and E. The same shape a guitarist calls C.', seq(list(zip(UB_C[0], UB_C[1])), step=0.75, length=1.6) + [chord(3.5, 2.5, *UB_C)],
+      bpm=72, root='C', tone_spec='C:1 E:3 G:5'),
+    V('ballad', 'G, C · a slow ballad', 'Pick 4-3-2-1-2-3 on each chord, two bars each, then back to G.',
+      uarp(UB_G, 0) + uarp(UB_G, 3) + uarp(UB_C, 6) + uarp(UB_C, 9) + [chord(12, 3, *UB_G)], bpm=84, root='G', changed='Strings 4, 2 and 1.', stayed='G on string 3.'),
+], instrument='baritone', source='ub02 · Your first two chords: G and C')
+
+def tres(gr, start): return [chord(start, 0.45, *gr), chord(start + 1.5, 0.45, *gr, up=True), chord(start + 2, 0.9, *gr)]
+SAIL = [((2, 0), 'B3')] * 7
+EX('ub03-sailor', 'Drunken Sailor', 'Em and D, the shanty, and the tune on all four strings.', [
+    V('d', 'D · string by string', 'Strings 4 to 1 at 0, 2, 3, 2: D, A, D, F♯.', seq(list(zip(UB_D[0], UB_D[1])), step=0.75, length=1.6) + [chord(3.5, 2.5, *UB_D)], bpm=72, root='D',
+      tone_spec='D:1 F#:3 A:5'),
+    V('verse', 'The whole verse · strummed', 'Em, Em, D, D, Em, Em, D, Em. Down on 1, up on 2-and, down on 3, quiet on 4.',
+      sum((tres(g, i * 4) for i, g in enumerate([UB_EM, UB_EM, UB_D, UB_D, UB_EM, UB_EM, UB_D, UB_EM])), []) + [chord(32, 2, *UB_EM)], bpm=84, root='E', scale='minor',
+      tone_spec='E:1 F#:2 G:b3 A:4 B:5 C#:6 D:b7'),
+    V('tune', 'The tune · picked', 'B for seven notes, then E, G, B; A, then D, F♯, A; B, then C♯, D, E; D, B, A, F♯, E.',
+      [(t, l, c, n) for t, l, c, n in [
+        (0, .9, (2, 0), 'B3'), (1, .45, (2, 0), 'B3'), (1.5, .45, (2, 0), 'B3'), (2, .9, (2, 0), 'B3'), (3, .45, (2, 0), 'B3'), (3.5, .45, (2, 0), 'B3'),
+        (4, .9, (2, 0), 'B3'), (5, .9, (4, 2), 'E3'), (6, .9, (3, 0), 'G3'), (7, .9, (2, 0), 'B3'),
+        (8, .9, (3, 2), 'A3'), (9, .45, (3, 2), 'A3'), (9.5, .45, (3, 2), 'A3'), (10, .9, (3, 2), 'A3'), (11, .45, (3, 2), 'A3'), (11.5, .45, (3, 2), 'A3'),
+        (12, .9, (3, 2), 'A3'), (13, .9, (4, 0), 'D3'), (14, .9, (4, 4), 'F#3'), (15, .9, (3, 2), 'A3'),
+        (16, .9, (2, 0), 'B3'), (17, .45, (2, 0), 'B3'), (17.5, .45, (2, 0), 'B3'), (18, .9, (2, 0), 'B3'), (19, .45, (2, 0), 'B3'), (19.5, .45, (2, 0), 'B3'),
+        (20, .9, (2, 0), 'B3'), (21, .9, (2, 2), 'C#4'), (22, .9, (2, 3), 'D4'), (23, .9, (1, 0), 'E4'),
+        (24, .9, (2, 3), 'D4'), (25, .9, (2, 0), 'B3'), (26, .9, (3, 2), 'A3'), (27, .9, (4, 4), 'F#3'), (28, 1.8, (4, 2), 'E3'), (30, 1.8, (4, 2), 'E3')]],
+      bpm=84, root='E', scale='minor', tone_spec='E:1 F#:2 G:b3 A:4 B:5 C#:6 D:b7'),
+], instrument='baritone', source='ub03 · Your first song: Drunken Sailor')
+
+def isl_b(gr, bar): return strums(ISL, bar * 4, gr[0], gr[1])
+EX('ub04-loop', 'The island strum and the four-chord loop', 'Down, down-up, up-down-up, then G, D, Em and C.', [
+    V('g', 'The island strum on G', 'Down on 1, down-up on 2, up on 3-and, down-up on 4.', isl_b(UB_G, 0) + isl_b(UB_G, 1) + [chord(8, 2, *UB_G)], bpm=96, root='G',
+      tone_spec='G:1 B:3 D:5'),
+    V('gcd', 'G, C, D, G · one bar each', 'Three chords and a strum: most of folk music.', sum((isl_b(g, i) for i, g in enumerate([UB_G, UB_C, UB_D, UB_G])), []) + [chord(16, 3, *UB_G)],
+      bpm=96, root='G', tone_spec='G:1 A:2 B:3 C:4 D:5 E:6 F#:7'),
+    V('loop', 'G, D, Em, C · round and round', 'The four-chord loop under a great deal of pop, twice through.',
+      sum((isl_b(g, i) for i, g in enumerate([UB_G, UB_D, UB_EM, UB_C] * 2)), []) + [chord(32, 3, *UB_G)], bpm=96, root='G', tone_spec='G:1 A:2 B:3 C:4 D:5 E:6 F#:7'),
+], instrument='baritone', source='ub04 · The island strum and the four-chord loop')
+
+UPEN = [((4, 2), 'E3'), ((3, 0), 'G3'), ((3, 2), 'A3'), ((2, 0), 'B3'), ((2, 3), 'D4'), ((1, 0), 'E4'), ((1, 3), 'G4')]
+UQA = [(0, 0.45, (3, 0), 'G3'), (0.5, 0.45, (3, 2), 'A3'), (1, 0.9, (3, 0), 'G3')]
+EX('ub05-penta', 'Five notes to improvise with', 'E minor pentatonic in open position, and one phrase that ends two ways.', [
+    V('scale', 'Five notes, low to high', 'E, G, A, B, D, then E and G again.', seq(UPEN, step=0.75, length=0.7), bpm=84, root='E', scale='minor', tone_spec='E:1 G:b3 A:4 B:5 D:b7'),
+    V('home', 'A phrase that lands on E', 'G, A, G, then E held.', UQA + [(2, 1.9, (4, 2), 'E3')], bpm=84, root='E', scale='minor', tone_spec='E:1 G:b3 A:4 B:5 D:b7'),
+    V('away', 'The same phrase, ending on A', 'Only the last note changes, and it turns into a question.', UQA + [(2, 1.9, (3, 2), 'A3')], bpm=84, root='E', scale='minor',
+      tone_spec='E:1 G:b3 A:4 B:5 D:b7', changed='The last note.', stayed='The rhythm and the first three notes.'),
+], instrument='baritone', source='ub05 · Improvise with five notes')
+
+# Retouches: base examples kept as they are except for the text named here (variant label -> new description).
+RETOUCH = {
+    'b05s-sailor': {'The tune · picked': 'The melody in open position, on strings 4 to 1.'},
+}
+
+
+def retouch():
+    import copy, os
+    base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'composed.json')))['examples']
+    base = base if isinstance(base, dict) else {e['id']: e for e in base}
+    for eid, fix in RETOUCH.items():
+        e = copy.deepcopy(base[eid])
+        for v in e['variants']:
+            if v['label'] in fix: v['description'] = fix[v['label']]
+            elif v.get('description') in fix: v['description'] = fix[v['description']]
+        if '_' in fix: e['description'] = fix['_']
+        EXAMPLES[eid] = e
+
+
+if __name__ == '__main__':
+    retouch()
+    json.dump(EXAMPLES, open(sys.argv[1], 'w'), ensure_ascii=False, indent=1)
+    print(len(EXAMPLES), 'examples,', sum(len(e['variants']) for e in EXAMPLES.values()), 'variants')

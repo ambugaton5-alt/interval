@@ -1,0 +1,221 @@
+[
+  {
+    "op": "insert",
+    "id": "B04",
+    "after": 0,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "Em,Am",
+      "lead": "Press each chart to hear it, then play each one yourself, every string clear, before they have to join up."
+    },
+    "why": "T1: block 0 says the reader can play Em and Am one at a time; both Chord changes cards are already on the page (blocks 5 and 8), so the grips come first instead of a third changes card"
+  },
+  {
+    "op": "insert",
+    "id": "BC2",
+    "after": 0,
+    "block": {
+      "t": "figure",
+      "example": "b06-songs",
+      "title": "Hum it first, then press to check"
+    },
+    "why": "T1: block 0 asks for the Saints’ first two notes, major third or minor; B06’s own figure plays the Saints against Brahms’ Lullaby. Interval Ear is already at block 3"
+  },
+  {
+    "op": "insert",
+    "id": "BC2",
+    "after": 2,
+    "block": {
+      "t": "tool",
+      "tool": "practice",
+      "ex": "hear-chords",
+      "level": 1
+    },
+    "why": "T2: list item 2 links to Chord Ear level 1, Major or minor. Lands above the build card (inserts after one anchor land in reverse)"
+  },
+  {
+    "op": "replace",
+    "id": "BC2",
+    "old": "Step vs leap, then exact intervals — verify you can tell small steps from wide leaps cleanly.",
+    "new": "Four landmarks: minor third, major third, fifth and octave. If the two thirds keep trading places, sing the Saints and the Lullaby, then go again.",
+    "why": "T3: Interval Ear level 1 is the four landmarks (practice.js line 707), not steps and leaps"
+  },
+  {
+    "op": "insert",
+    "id": "BC2",
+    "after": 5,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "key": "G",
+      "mode": "major",
+      "bars": "I I",
+      "tempo": 76,
+      "name": "A bed of G",
+      "style": "folk",
+      "grips": "no",
+      "lead": "The band holds G, the chord your tune’s notes come from."
+    },
+    "why": "T3: block 5 asks for the two-bar tune from B10; this is B10 block 15’s card, keys copied, plus a lead"
+  },
+  {
+    "op": "replace",
+    "id": "BC2",
+    "old": "Checkpoint loop (G – D – Em – C)",
+    "new": "G, D, Em and C",
+    "why": "T3: the loop card now follows the tune’s own bed; plain name"
+  },
+  {
+    "op": "replace",
+    "id": "BC2",
+    "old": "Strum or pick a short four-bar idea of your own before moving to Stage 3.",
+    "new": "Then something longer: four bars of your own over G, D, Em and C. Play them twice, the same both times.",
+    "why": "T3: drops “Stage 3” and makes the loop the next step after the tune instead of a rival to it"
+  },
+  {
+    "op": "insert",
+    "id": "BC3",
+    "after": 2,
+    "block": {
+      "t": "tool",
+      "tool": "practice",
+      "ex": "changes",
+      "level": 3,
+      "set": "Am,F"
+    },
+    "why": "T2: list item 3 links to Chord changes level 3 with Am,F: count a minute and compare"
+  },
+  {
+    "op": "insert",
+    "id": "BC3",
+    "after": 2,
+    "block": {
+      "t": "tool",
+      "tool": "practice",
+      "ex": "find-note",
+      "level": 1
+    },
+    "why": "T2: list item 1 links to Note Finder level 1, Name the note. Lands above the changes card, in list order. A7, D7, E7 is left: the band plays it at block 5"
+  },
+  {
+    "op": "insert",
+    "id": "NC1",
+    "after": 2,
+    "block": {
+      "t": "tool",
+      "tool": "practice",
+      "ex": "shapes",
+      "level": 2
+    },
+    "why": "T2: list item 3 links to Scale Shapes level 2, Rebuild the box. Name the note (item 2) is skipped: Note Finder’s card is block 3"
+  },
+  {
+    "op": "insert",
+    "id": "NC1",
+    "after": 2,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "F@1,Fm@1",
+      "title": "F and Fm at fret 1",
+      "lead": "Press each to hear it. Then change between them, four beats each, with every string ringing."
+    },
+    "why": "T1: first sound; list item 1 asks for F to Fm in time. Same chords as N01’s first-pass card. A changes card would draw the book’s little F, not the barre"
+  },
+  {
+    "op": "insert",
+    "id": "NC2",
+    "after": 2,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "bars": "I V vi IV",
+      "keys": "G,A,C",
+      "tempo": 84,
+      "name": "One, five, six, four",
+      "style": "folk",
+      "lead": "Switch the key while it plays and keep your hand going. The numbers stay put; the grips move."
+    },
+    "why": "T1: list item 1 asks for I V vi IV in G, A and C without stopping; the keys= card does exactly that. Shape from E08.number-system.1 block 4"
+  },
+  {
+    "op": "insert",
+    "id": "NC3",
+    "after": 2,
+    "block": {
+      "t": "tool",
+      "tool": "practice",
+      "ex": "strum",
+      "level": 4
+    },
+    "why": "T1/T2: list item 1 links to Strum Lab level 4, Sixteenths"
+  },
+  {
+    "op": "insert",
+    "id": "HV02",
+    "after": 1,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "E5",
+      "title": "E5, ringing free",
+      "lead": "Press the chart to hear E5 with nothing on it. Then rest your hand at the bridge, pick it again, and compare."
+    },
+    "why": "T1: block 1 asks for E5 under the palm; HV01 block 9 draws the same plain E5 (book primary 0-2-2-x-x-x)"
+  },
+  {
+    "op": "insert",
+    "id": "HV03",
+    "after": 1,
+    "block": {
+      "t": "tool",
+      "tool": "chords",
+      "chords": "A5:577xxx/134xxx",
+      "title": "A5 at fret 5",
+      "lead": "Press it to hear the chord. Then eight downstrokes on it, and eight down-up."
+    },
+    "why": "T1: block 1 asks for A5 with the index on fret 5 of string 6; grip copied from B12 block 8"
+  },
+  {
+    "op": "insert",
+    "id": "BC1",
+    "after": 3,
+    "block": {
+      "t": "tool",
+      "tool": "practice",
+      "ex": "keep-time",
+      "level": 3
+    },
+    "why": "T2: list item 5 links to Gap Click level 3, One bar silent"
+  },
+  {
+    "op": "insert",
+    "id": "BC1",
+    "after": 3,
+    "block": {
+      "t": "tool",
+      "tool": "practice",
+      "ex": "changes",
+      "level": 3,
+      "set": "G,C"
+    },
+    "why": "T2: list item 2 links to Chord changes level 3 with G,C. Lands above Gap Click, in list order. The Chord book link is covered by block 4"
+  },
+  {
+    "op": "insert",
+    "id": "LX-PENTA",
+    "after": 14,
+    "block": {
+      "t": "tool",
+      "tool": "play",
+      "lib": "dorianvamp",
+      "key": "A",
+      "scale": "dorian",
+      "name": "Am7 to D7",
+      "grips": "no",
+      "lead": "D7 carries F♯. Add F♯ to the box as your 6, then try F in the same spot, and keep the one that belongs."
+    },
+    "why": "T4: list item 2, Am to a major IV; N09 block 17’s card with a lead"
+  }
+]

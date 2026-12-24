@@ -1,0 +1,22 @@
+"""Cold start on an emulated phone (390x844 @3x, CPU 4x slower): long tasks until settled, longest task, time in
+Element.getAnimations. N runs per route; prints median and range."""
+import sys, json, statistics
+from playwright.sync_api import sync_playwright
+port=sys.argv[1]; routes=sys.argv[2].split(','); N=int(sys.argv[3]) if len(sys.argv)>3 else 5
+INIT=r"""try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off')}catch(e){}
+window.__lt=[]; try{new PerformanceObserver(l=>{for(const e of l.getEntries()) window.__lt.push([e.startTime,e.duration])}).observe({type:'longtask',buffered:true})}catch(e){}
+window.__ga=0; const ga=Element.prototype.getAnimations; Element.prototype.getAnimations=function(o){const t=performance.now(); try{return ga.call(this,o)}finally{window.__ga+=performance.now()-t}};
+const dga=Document.prototype.getAnimations; Document.prototype.getAnimations=function(){const t=performance.now(); try{return dga.call(this)}finally{window.__ga+=performance.now()-t}};"""
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    for r in routes:
+        rows=[]
+        for i in range(N):
+            ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=3,is_mobile=True,has_touch=True)
+            ctx.add_init_script(INIT); pg=ctx.new_page(); cdp=ctx.new_cdp_session(pg); cdp.send("Emulation.setCPUThrottlingRate",{"rate":4})
+            pg.goto(f"http://127.0.0.1:{port}/index.html#{r}", wait_until="load"); pg.wait_for_timeout(8000)
+            x=pg.evaluate("()=>({lt: window.__lt.reduce((a,x)=>a+x[1],0), longest: Math.max(0,...window.__lt.map(x=>x[1])), settled: window.__lt.length? Math.max(...window.__lt.map(x=>x[0]+x[1])):0, ga: window.__ga, n: window.__lt.length})")
+            rows.append(x); ctx.close()
+        def s(k): v=sorted(round(x[k]) for x in rows); return f"{k} med {statistics.median(v):.0f} [{v[0]}-{v[-1]}]"
+        print(f"{port} {r}: " + " | ".join(s(k) for k in ("lt","longest","settled","ga","n")), flush=True)
+    b.close()

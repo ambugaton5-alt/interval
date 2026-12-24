@@ -1,0 +1,10 @@
+    // The nine stages on the Studio signal strip.
+    'rig-gate': stroke('M3 16h5l6-8h7M7 4v16M17 4v16'),
+    'rig-comp': stroke('M4 3.5v17h17M4 20l10-11 7-2.5'),
+    'rig-drive': svg(box(5,3,14,18)+dot(9.5,7,1.4)+dot(14.5,7,1.4)+box(8.5,12,7,5,.8,ink)),
+    'rig-amp': svg(box(3,6,18,14)+path('M8 6V3h8v3M3 13h18')+dot(7,9.5,1.1)+dot(11,9.5,1.1)+dot(15,9.5,1.1)),
+    'rig-cab': svg(box(4,3,16,18)+circle(12,12,5.25)+dot(12,12,1.7)),
+    'rig-eq': stroke('M5 3v18M12 3v18M19 3v18M3 9h4m3 6h4m3-9h4'),
+    'rig-chorus': stroke('M3 8q4.5-7 9 0t9 0M3 16q4.5-7 9 0t9 0'),
+    'rig-delay': stroke('M3 3v18M9 6v12M15 8v8M21 10v4'),
+    'rig-reverb': stroke('M3 9v6m3.6-10v14m3.6-16v18m3.6-14v10m3.6-12v14m3.6-10v6'),

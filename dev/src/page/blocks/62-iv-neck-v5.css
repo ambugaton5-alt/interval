@@ -1,0 +1,155 @@
+@layer theme.chrome {
+/* neck first v1 (30 Nov 2026; canon dev/design/NECK.md). On the Fretboard the neck is the page: it starts straight
+   under the tabs, and nothing but its own position bar stands between a player and six strings.
+   - a phone's header is the key and three tools; the place's name is already lit in the tray below, so the
+     title is kept for screen readers only (it also took a third row whenever the phone's text was set large)
+   - a tool's page starts 6 px under the tabs */
+@media (max-width: 640px) {
+  .iv[data-place=fretboard] .iv-bar .iv-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .iv .iv-place-fretboard .iv-page.iv-tools { padding-top: 6px; }
+  .iv .iv-place-fretboard > .iv-fb-bar { padding-top: 2px; }
+}
+
+/* ---- the neck views the shell draws itself (Same note elsewhere, Chords, Compare, How it's built).
+   Their toolbar and the chord strip are items of the view's own grid (16-module.js moves them in), so one rule per
+   screen shape says where they go. Wide: toolbar, strip, question, neck. A phone held upright: strip, neck, toolbar,
+   question: the neck is the first thing under the tabs, as on the Neck itself. */
+.iv-udf .udf-main { grid-template-areas: "bar" "strip" "xray" "q" "stage" "body"; }
+.iv-udf .udf-main > .iv-fb-bar { grid-area: bar; order: 0; border: 0; padding: 4px var(--iv-pad, 14px) 0; min-width: 0; }
+.iv-udf .udf-main > .iv-fb-strip { grid-area: strip; padding: 6px var(--iv-pad, 14px) 4px; min-width: 0; }
+.iv-udf .udf-main > .iv-fbx-slot { grid-area: xray; padding: 2px var(--iv-pad, 14px) 4px; min-width: 0; }
+.iv-udf .udf-main > [hidden] { display: none; }
+.iv-fb-chords { display: grid; grid-template-columns: repeat(auto-fit, minmax(38px, 1fr)); gap: 4px; }
+.iv .iv-fb-chords > .udf-chip { min-width: 0; min-height: 46px; padding: 3px 2px; display: grid; justify-items: center; align-content: center; gap: 1px; }
+/* the panel's own chord chips are the same choice a second time: the strip over the neck is the one you see */
+.iv .iv-place-fretboard .udf-field:has(> .udf-chordchips) > .udf-field-label, .iv .iv-place-fretboard .udf-chordchips { display: none; }
+@media (min-width: 900px) {
+  .iv-udf .udf-main > .iv-fb-bar, .iv-udf .udf-main > .iv-fb-strip, .iv-udf .udf-main > .iv-fbx-slot { padding-left: 28px; padding-right: 28px; }
+  .iv-fb-chords { max-width: 620px; }
+}
+@media (max-width: 640px) {
+  .iv-udf .udf-main { grid-template-areas: "strip" "stage" "xray" "bar" "q" "body"; }
+  .iv-udf .udf-main > .iv-fb-bar { padding-top: 6px; }
+  .iv-udf .udf-q { padding: 12px 14px 2px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .iv-udf .udf-main { grid-template-areas: "bar bar" "strip strip" "xray xray" "q foot" "stage stage" "body body"; }
+}
+
+/* ---- the lens views under the Neck and Chords tabs: their page order (neck, toolbar, question, card, position) moved to
+   lenses.js with neck first v2 (dev/src/lenses/engine/content.js, CSS_ORDER): only the Fretboard needs it, and the page
+   every place loads was at its byte ceiling */
+
+/* ---- Intervals on a phone: the thirteen distances in two rows, the neck, Hear, then direction and scope */
+@media (max-width: 640px) {
+  .iv-place-fretboard .iv-tool[data-tool=intervals] { gap: 8px; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-pick { order: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .iv .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-pick > .iv-ig-chip { min-width: 0; min-height: 44px; padding: 3px 1px; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-neck { order: 2; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-actions { order: 3; }
+  /* Keep the actual pitch pair and nearest fingering beside the playback controls. */
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-tagnote { order: 3; margin: 0 2px; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-controls { order: 4; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-th { order: 5; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-tool-cols { order: 6; }
+  .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-handoff { order: 7; }
+}
+
+/* Leave room for the transport on short phones without shrinking the neck. */
+@media (max-width: 640px) and (max-height: 785px) {
+  .iv-place-fretboard .iv-tool[data-tool=intervals] { gap: 4px; }
+  .iv .iv-place-fretboard .iv-tool[data-tool=intervals] > .iv-ig-pick > .iv-ig-chip { padding-block: 1px; }
+}
+
+/* ---- neck first v2 (30 Nov 2026) */
+/* a view with a stepper (How it's built): on an upright phone the stepper leads its panel, so it sits right under
+   the neck's toolbar and question and you step with the neck in view; the words, then the credit, follow */
+@media (max-width: 640px) {
+  .iv-udf .udf-panel-inner:has(.udf-transport) { display: flex; flex-direction: column; gap: 10px; }
+  .iv-udf .udf-panel-inner:has(.udf-transport) > .udf-credit { order: 3; margin: 0; }
+  .iv-udf .udf-col:has(> .udf-transport) { display: flex; flex-direction: column; gap: 10px; }
+  .iv-udf .udf-col > .udf-transport { order: -1; margin: 0; }
+}
+/* the ruler's label goes under the ruler when the two do not fit on one row (two positions named, or the phone's
+   text set large); it was pushed off the edge */
+.iv .fw-neckmap { flex-wrap: wrap; height: auto; min-height: 26px; row-gap: 2px; }
+.iv .fw-neckmap > .fw-neckmap-ruler { flex: 1 1 150px; }
+.iv .fw-neckmap > .fw-neckmap-label { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* neck first v5: Voice leading's two pickers, each a labelled row (From, To) */
+.iv-fb-chords.is-labelled { grid-template-columns: 34px repeat(7, minmax(34px, 1fr)); align-items: center; }
+.iv-fb-chords.is-labelled + .iv-fb-chords.is-labelled { margin-top: 4px; }
+.iv-fb-chords-l { font: 650 11.5px/1 var(--iv-sans, system-ui, sans-serif); letter-spacing: .02em; color: var(--c-ink-2, var(--iv-ink-2)); }
+.iv .iv-fb-chords.is-labelled > .udf-chip { min-height: 42px; }
+
+
+/* ---- Slice FB1 (10 Dec 2026): Tactile strings, B-string warp hairline, Blank (Recall), Zen & Portrait Vertical Neck ---- */
+svg.udf-neck .fb-str-wound, .udf-neck svg .fb-str-wound { stroke-linecap: round; opacity: 0.92; }
+svg.udf-neck .udf-warp-seam, svg.udf-neck .fb-warp-seam { stroke: var(--iv-b); stroke-width: 1.35px; opacity: 1; pointer-events: none; }
+html[data-fb-warp="0"] svg.udf-neck .udf-warp-seam, html[data-fb-warp="0"] svg.udf-neck .fb-warp-seam { display: none; }
+/* Blank (Recall): reveal tapped dot briefly */
+svg.udf-neck .udf-n.fb-recall-peek text, .udf-board .udf-n.fb-recall-peek text { opacity: 1; visibility: visible; }
+/* Player's-eye string order is handled geometrically in 16-module.js lane(s) so WebGL light & cast shadows stay physically upright */
+/* The native vertical layout turns the strings and keeps the type upright. */
+.iv-place-fretboard .udf-board[data-orient=v] { --udf-vmax: 70vh; }
+/* Stand Focus (Zen): collapse non-essential chrome on Fretboard */
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-bar,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-rail,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-fb-nav,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .udf-q,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .udf-panel-body,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-ln-card,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-handoff,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-th { display: none; }
+.iv-fb-zen-exit { display: none; position: fixed; top: 10px; right: 12px; z-index: var(--z-popover); min-height: 44px; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--iv-line); background: var(--iv-surface); color: var(--iv-ink); font: 600 var(--iv-t-s)/1 var(--iv-sans); cursor: pointer; }
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-main {padding-top:60px}
+html[data-fb-zen="1"] .iv[data-place=fretboard] ~ .iv-fb-zen-exit,
+html[data-fb-zen="1"] .iv[data-place=fretboard] .iv-fb-zen-exit { display: inline-flex; }
+/* === FB2: Dual-Theme Wash Tokens, Rectangle & Stack, 3NPS 3-Chunk Outlines, Compare Mode === */
+:root {
+  --fb-wash-primary: rgba(200, 64, 42, 0.06);
+  --fb-wash-secondary: rgba(46, 91, 170, 0.08);
+  --fb-wash-whisper: rgba(30, 39, 55, 0.04);
+}
+.iv[data-theme="dark"] {
+  --fb-wash-primary: rgba(232, 110, 88, 0.12);
+  --fb-wash-secondary: rgba(114, 162, 240, 0.16);
+  --fb-wash-whisper: rgba(242, 241, 236, 0.08);
+}
+.iv-fb-nav .iv-itabs button { min-height: 44px; }
+.fb-rs-layer { stroke-linejoin: round; stroke-linecap: round; }
+.fb-rs-rect { fill: var(--fb-wash-primary); fill-opacity:.53; stroke: var(--iv-accent); stroke-width: 1.5; stroke-opacity: .78; }
+.fb-rs-stack { stroke-dasharray: 5 3; fill: var(--fb-wash-secondary); fill-opacity:.36; stroke: var(--iv-b); stroke-width: 1.35; stroke-opacity: .78; }
+.fb-colour-note { fill: none; stroke: var(--udf-b); stroke-width: 2.2; }
+.fb-warp-sheared { fill: none; stroke: var(--udf-ink); stroke-width: 1.6; stroke-opacity: .82; }
+.fb-chunk-cap { fill: var(--fb-wash-whisper); stroke: var(--iv-ink-3); stroke-width: 1.25; }
+.fb-chunk-cap.is-x { stroke: var(--iv-accent); fill: var(--fb-wash-primary); }
+.fb-chunk-cap.is-y { stroke: var(--iv-b); fill: var(--fb-wash-secondary); }
+.fb-chunk-cap.is-z { stroke: var(--iv-ink-2); fill: var(--fb-wash-whisper); }
+.fb-chunk-tag, .fb-shift-tag { font-family: var(--fw-mono, "Jost", system-ui, sans-serif); font-size: var(--iv-t-xs, 0.6875rem); font-weight: 600; fill: var(--iv-ink-2); }
+.fb-shift-tag.is-tritone { fill: var(--iv-accent); }
+.fb-shift-tag.is-bwarp { fill: var(--iv-b); }
+.iv-fb-compare-btn.is-on, .iv-fb-calliper-btn.is-on { background: var(--iv-ink); color: var(--iv-paper); }
+@media (max-width: 640px) { .iv-fb-compare-btn, .iv-fb-calliper-btn { padding-inline: 8px; } }
+/* === FB3 + Ukulele U1: Ghost Scale, Campanella View, Octaves, Triads-in-Box, Unison Twins === */
+.fb-camp-arc, .fb-camp-ring { fill:none; stroke:var(--press-blue); stroke-width:1.8; stroke-linecap:round }
+.fb-camp-arc.is-open-bell { stroke:var(--press-red); stroke-dasharray:1 3 }
+.fb-camp-ring { stroke:var(--press-faint); stroke-width:2.2 }
+.fb-octave-arc { fill:none; stroke:var(--press-grey); stroke-width:1.8; stroke-dasharray:5 4; stroke-linecap:round }
+.fb-triad-tie,.fb-inversion { fill:none; stroke:var(--press-red); stroke-width:2.35; stroke-linecap:round }
+:is(.fb-triad-tie,.fb-inversion).is-inv-1st { stroke:var(--press-blue) }
+:is(.fb-triad-tie,.fb-inversion).is-inv-2nd { stroke:var(--press-ink) }
+.fb-triad-tie.is-inv-1st:not(.is-short) { stroke-dasharray:8 5 }
+.fb-triad-tie.is-inv-2nd:not(.is-short) { stroke-dasharray:8 5 1 5 }
+.fb-inversion {stroke-width:1.75}
+/* A printed rule outside the glaze survives two colours on the same face. */
+.iv .udf-board .udf-n:is(.fb-unison-twin,.fb-live-twin,.fb-live-chord-tone):not(.is-sounding) > .udf-n-pulse {
+  display:block; opacity:1; animation:none; fill:none; stroke:var(--udf-b); stroke-width:1.7; pointer-events:none
+}
+.iv .udf-board .udf-n.fb-live-chord-root:not(.is-sounding) > .udf-n-pulse { stroke:var(--udf-tonic); stroke-width:2.2 }
+.iv .udf-board .udf-n.fb-live-twin > .udf-n-pulse { stroke:var(--press-blue);stroke-width:1.6 }
+svg.udf-neck .fb-bend-lock { fill:none;stroke:var(--press-blue);stroke-width:1.6;stroke-linecap:round;pointer-events:none }
+svg.udf-neck .fb-bend-lock.is-locked { stroke: var(--iv-accent); stroke-width: 2.2px; stroke-dasharray: none; }
+.iv-dock-listen-btn.is-on { background: var(--iv-ink); color: var(--iv-paper); }
+.iv-dock-listen-readout { font-family: var(--fw-mono, var(--iv-sans)); font-size: var(--iv-t-s, 0.8125rem); color: var(--iv-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 24ch; }
+}

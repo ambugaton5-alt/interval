@@ -1,0 +1,209 @@
+"""21.4, offline. Load lossless takes at demand, keep attack and room timing independent."""
+import sys, json, re, math, hashlib
+from pathlib import Path
+from fractions import Fraction
+from collections import defaultdict, Counter
+from functools import lru_cache
+
+D=Path('dev/sound-lab/out/musicians/214')
+sys.path.insert(0,str(D/'dsp'))
+import numpy as np
+import soundfile as sf
+from scipy import signal
+R=48000
+F=np.float32
+def frames(t): return int(round(t*R))
+def db(x): return 20*math.log10(max(x,1e-12))
+def rms(x): return float(np.sqrt(np.mean(np.square(x),dtype=np.float64)))
+def gain(x): return 10**(x/20)
+def hp(x,f):
+    return signal.sosfilt(signal.butter(2,f,btype='highpass',fs=R,output='sos'),x,axis=0).astype(F)
+def fade(x,n):
+    n=min(n,len(x))
+    if n: x[-n:]*=np.linspace(1,0,n,dtype=F)[:,None]**2
+    return x
+def read(p,**args): return sf.read(str(p),dtype='float32',always_2d=True,**args)
+def write(name,x):
+    assert np.isfinite(x).all()
+    sf.write(str(D/(name+'.wav')),x,R,subtype='FLOAT')
+def read48(p):
+    x,sr=read(p)
+    assert sr==R
+    return x
+def render_irl(x,kind,amount):
+    # Four true-stereo paths, same space as the Jam studio. Preserve direct tone.
+    ir=read48(Path('rooms')/(kind+'.wav'))
+    stereo=np.zeros_like(x)
+    for c in range(2):
+        for b in range(2):
+            stereo[:,c]+=signal.oaconvolve(x[:,b],ir[:,2*b+c])[:len(x)]
+    stereo=hp(stereo,100)
+    return x+stereo*F(amount*rms(x)/max(1e-8,rms(stereo)))
+def convert(x,rate,delta):
+    speed=2**(delta/12)
+    if rate==R and not delta: return x
+    frac=Fraction(R/(rate*speed)).limit_denominator(1600)
+    return signal.resample_poly(x,frac.numerator,frac.denominator,axis=0,window=('kaiser',9)).astype(F)
+
+class Piano:
+    def __init__(self,name,solo):
+        self.name=name
+        self.solo=solo
+        self.samples={}
+        self.levels=Counter()
+        self.harm={}
+        self.tune={}
+        self.trim={}
+        self.lifts={}
+        self.roots={}
+        if name=='moon':
+            root=D/'moon'/'48khz24bit'
+            flat=(D/'moon'/'sfz_live'/'Moonlight-SalamanderGrandPiano_flat.sfz').read_text(encoding='utf8')
+            for row in flat.splitlines():
+                fields=dict(re.findall(r'(\w+)=([^\s]+)',row.split('//')[0]))
+                if row.startswith('<group>') and 'offset' in fields and 'group' in fields:
+                    self.tune.setdefault(int(fields['group']),float(fields.get('tune',0))*.01)
+                if 'sample' not in fields or 'lokey' not in fields: continue
+                n=int(fields['lokey'])
+                fn=fields['sample'].split('\\')[-1]
+                k=re.search(r'v(\d+)\.flac$',fn)
+                if k and 'tune' not in fields:
+                    l=int(k[1])
+                    self.samples[n,l]=root/fn
+                    self.trim[n,l]=float(fields['volume'])
+                    self.roots[n]=int(fields['pitch_keycenter'])
+                if fn.startswith('harm'): self.harm[n,int(fields['lovel'])]=root/fn
+                if fn.startswith('rel'): self.lifts[n]=root/fn
+            assert len(self.samples)==88*16 and len(self.tune)==88,(len(self.samples),len(self.tune))
+            self.vs=[19,29.5,35,40,45,50,55.5,61.5,68,75.5,83.5,91.5,99.5,107.5,115.5,124]
+        elif name=='headroom':
+            root=next((D/name).glob('*/Samples'))
+            for f in root.glob('*CLOSE*.flac'):
+                l,n=map(int,re.findall(r'\d+',f.name))
+                self.samples[n,l]=f
+            assert len(self.samples)==150
+            self.vs=[38,73,97,112,125]
+        elif name=='meta':
+            for f in (D/name).glob('INSPiano*.wav'):
+                l,note,octv=re.search(r'Vel0(\d)_([A-G]s?)(\d)',f.name).groups()
+                self.samples[(int(octv)+1)*12+'C Cs D Ds E F Fs G Gs A As B'.split().index(note),int(l)]=f
+            assert len(self.samples)==352
+            self.vs=[17,48,79,112]
+        else: raise ValueError(name)
+
+    @lru_cache(maxsize=140)
+    def sample(self,n,l):
+        k=(n if self.name!='headroom' else round(n/3)*3)
+        f=self.samples[k,l]
+        x,sr=read(f)
+        if self.name=='moon':
+            start=768
+        else:
+            # 4% of early peak, keeping about 3ms before the hammer.
+            head=np.max(np.abs(x[:sr//3]),axis=1)
+            start=max(0,int(np.argmax(head>.04*head.max()))-int(.003*sr))
+        if self.name=='headroom':
+            # Do not move the arrival of the more distant mic.
+            y,_=read(str(f).replace('CLOSE','DECCA'))
+            m=min(len(x),len(y))
+            x=x[:m]+y[:m]*F(.32 if self.solo else .17)
+        x=x[start:start+sr*(17 if self.solo else 7)].copy()
+        delta=n-self.roots.get(n,k)+self.tune.get(n,0)
+        x=convert(x,sr,delta)
+        # Limit the original mic spread, preserving the centre in either ear.
+        if self.name=='moon':
+            # Match the two close mics per note before setting the width.
+            # A single pan offset would throw the lower register to the left.
+            q=x[:frames(.39)]
+            diff=np.clip(db(rms(q[:,0]))-db(rms(q[:,1])),-14,14)
+            x[:,0]*=F(gain(-diff*.47));x[:,1]*=F(gain(diff*.47))
+        mid=x.mean(axis=1)
+        side=(x[:,0]-x[:,1])*F((.225 if self.solo else .17) if self.name=='moon' else (.33 if self.solo else .235))
+        x[:,0]=mid+side
+        x[:,1]=mid-side
+        a=rms(x[:frames(.285)])
+        assert a>1e-5,(f,a)
+        # Separate touch colour from gain. Keep part of the local acoustic variation.
+        ref={'headroom':[-38,-30,-26,-22,-19],'meta':[-33,-24,-19,-15]}.get(self.name)
+        residue=.15*np.clip(db(a)-ref[l-1],-5,5) if ref else self.trim[n,l]
+        x*=F(.07*gain(residue)/a)
+        x[:96]*=np.sin(np.linspace(0,np.pi/2,96,dtype=F))[:,None]**2
+        return fade(x,frames(.075))
+
+    def strike(self,n,v,count):
+        # A quiet strike changes the spectrum as well as the energy.
+        z=np.interp(v*127,self.vs,np.arange(1,len(self.vs)+1))
+        i=int(z); alpha=float(z-i)
+        if self.name=='moon': alpha=min(1,max(0,(alpha-.25)*2))
+        if alpha<.02: return [(self.sample(n,i),1)]
+        if alpha>.98: return [(self.sample(n,i+1),1)]
+        a=self.sample(n,i)
+        b=self.sample(n,i+1)
+        # Blend neighbouring recordings without a dip at the layer boundary.
+        t=min(frames(.17),len(a),len(b))
+        c=float(np.mean(a[:t]*b[:t]))/max(1e-8,rms(a[:t])*rms(b[:t]))
+        if c<-.29:
+            # Keep one coherent attack where microphones oppose across layers.
+            return [(a if alpha<.5 else b,1)]
+        w0,w1=math.cos(alpha*math.pi/2),math.sin(alpha*math.pi/2)
+        g=1/math.sqrt(max(.7,1+2*w0*w1*c))
+        return [(a,w0*g),(b,w1*g)]
+
+    @lru_cache(maxsize=100)
+    def release(self,n,l):
+        if (n,l) not in self.harm: return None
+        x,sr=read(self.harm[n,l])
+        x=convert(x,sr,n-self.roots[n])
+        if n in self.lifts:
+            mechanical,_=read(self.lifts[n])
+            t=min(len(mechanical),len(x))
+            x[:t]+=mechanical[:t]*.048
+        return fade(x,frames(.06))
+
+    def perform(self,score):
+        notes=sorted(score['notes'],key=lambda a:a['t'])
+        stops={}
+        for e in reversed(notes):
+            e['again']=stops.get(e['n'],1e6)
+            stops[e['n']]=e['t']
+        max_t=max(score['duration'],max(e['t']+e['d'] for e in notes))
+        result=np.zeros((frames(max_t+3.8),2),dtype=F)
+        pedals=[(p['t'],p['t']+p['d']) for p in score.get('pedals',[])]
+        caught=0
+        for idx,e in enumerate(notes):
+            n,v,t,d=[e[x] for x in ('n','v','t','d')]
+            assert 21<=n<=108 and 0<v<=1 and t>=0 and d>0,e
+            keyup=t+d
+            stop=next((b for a,b in pedals if a<=keyup<b),keyup)
+            if stop>keyup+.012: caught+=1
+            # Undamped top strings. A new blow absorbs only the matching pitch.
+            if n>=89: stop=max(stop,t+2.2)
+            repeated=e['again']<stop+.06
+            stop=min(stop,e['again']+.007)
+            speed=.064 if repeated else np.interp(n,[21,42,60,78,90],[.79,.49,.325,.25,.9])
+            if not self.solo: speed*=.82
+            length=frames(stop-t+speed)
+            pos=frames(t)
+            envelope=np.ones(length,dtype=F)
+            nr=min(length,frames(speed))
+            envelope[-nr:]=np.exp(np.linspace(0,-6.95,nr,dtype=F))
+            # Calibrate the quiet hand without forcing a note onto a bright layer.
+            tone=min(.997,max(.02,v*(.92 if self.solo else 1.0)))
+            self.levels[int(np.argmin(np.abs(np.array(self.vs)-tone*127)))+1]+=1
+            amp=(v/.55)**(1.62 if self.solo else 1.58)
+            if self.solo:
+                amp*=gain(np.interp(n,[21,39,55,65,77,85,94,108],[-3.4,-2,-.65,0,0,-1.15,-2.75,-2]))
+            else: amp*=gain(np.interp(n,[21,39,55,65,83,108],[-2.7,-1.9,-.7,0,.9,1.3]))
+            for take,w in self.strike(n,tone,idx):
+                m=min(length,len(take),len(result)-pos)
+                result[pos:pos+m]+=take[:m]*(envelope[:m]*F(w*amp))[:,None]
+            if self.name=='moon' and not repeated and n<89 and stop-t<3.5:
+                rel=self.release(n,45 if v*127>=45 else 31 if v*127>=31 else 2)
+                if rel is not None:
+                    j=frames(stop)
+                    m=min(len(result)-j,len(rel))
+                    result[j:j+m]+=rel[:m]*F(amp*.067*math.exp(-1.22*(stop-t)))
+        self.sample.cache_clear()
+        self.release.cache_clear()
+        print(self.name,len(notes),'attacks,',caught,'catches, layers',dict(sorted(self.levels.items())))
+        return hp(result,27 if self.solo else 56)

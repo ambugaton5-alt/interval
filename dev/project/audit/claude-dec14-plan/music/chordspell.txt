@@ -1,0 +1,75 @@
+ok   E01#20 [D] listed D F♯ A | chord D F♯ A | …name tells you what the note is doing. D major is D, F♯ and A: root, third a
+ok   E02#19 [Em] listed E G B | chord E G B | …s called the leading tone. It also turns E minor (E–G–B) into E major 
+ok   E02#19 [E] listed E G♯ B | chord E G♯ B | …tone. It also turns E minor (E–G–B) into E major (E–G♯–B), a chord that
+FLAG E02#24 [Cm] listed E♭ A♭ B♭ | chord C E♭ G extra missing2 spell:A♭,B♭ | … are parallels: both centre on C, but C minor has E♭, A♭ and B♭ where C major 
+FLAG E02#24 [C] listed E A B | chord C E G extra missing2 spell:A,B | …, but C minor has E♭, A♭ and B♭ where C major has E, A and B.
+FLAG E02#49 [D] listed D F A | chord D F♯ A extra missing1 spell:F | …Why is the chord on D minor? Stack from D: D – F – A. D to F is a m
+ok   E03#4 [C] listed C E G | chord C E G | …The chord is the harmonic identity: C major is C, E and G. | A voicing i
+ok   E03#14 [Dm] listed D F A | chord D F A | …root using that root’s major scale. So D minor is D–F–A: its ♭3 is F n
+ok   E03#58 [D7] listed D F♯ A C | chord D F♯ A C | …hanges the extension, not the root. D7(♭9) is D7 (D–F♯–A–C) plus E♭. D♭7 
+FLAG E03#63 [C] listed C F G C | chord C E G extra missing1 spell:F | …saying what they’re doing in the key. In C major, C–F–G–C is I–IV–V–I. M
+ok   E03#69 [Am7] listed A C E G | chord A C E G | …Am7 is A–C–E–G; Amaj7 is A–C♯
+ok   E03#69 [Amaj7] listed A C♯ E G♯ | chord A C♯ E G♯ | …Am7 is A–C–E–G; Amaj7 is A–C♯–E–G♯. They differ i
+ok   E08#1 [Em] listed E G B | chord E G B | …Function isn’t printed on the chord. Em is E–G–B wherever it ap
+ok   E08#31 [Em] listed E G B | chord E G B | …In A minor, the natural scale gives Em (E–G–B) as v. Raise G
+ok   E08#31 [E] listed E G♯ B | chord E G♯ B | … (E–G–B) as v. Raise G to G♯ and you get E major (E–G♯–B), or E7 with D
+FLAG E08#34 [C] listed D7 G C | chord C E G extra missing1 spell:D | …ther than the tonic its own dominant. In C major, D7–G–C contains F♯, w
+ok   E08#38 [Fm] listed F A♭ C | chord F A♭ C | …llel key: same tonic, other mode. In C major, Fm (F–A♭–C) comes from C 
+ok   E08#54 [A7] listed A C♯ E G | chord A C♯ E G | …G–Em–C–D. V7/V is A7 (A–C♯–E–G), the dominant
+ok   E09#46 [C] listed C4 E4 G4 | chord C E G | …Going from C (C4–E4–G4) to F, which n
+FLAG E12#37 [C] listed C D C | chord C E G extra missing2 spell:D | …E or C. E repeats bar 1 exactly, an echo. C (C–D–C) turns back on
+ok   E21#24 [F] listed F A C | chord F A C | …F major is F–A–C. Keep C4 on st
+ok   E22#23 [F] listed F A C | chord F A C | …No. C is in F major (F–A–C), so the pedal
+ok   B03#14 [Am] listed A C E | chord A C E | …That’s Am: A, C and E. Hear Am · str
+ok   B03#21 [Em] listed E G B | chord E G B | …A chord is its note names, not its shape. Em is E, G and B, whether you p
+FLAG u01#17 [D] listed D D A A B B A | chord D F♯ A extra missing1 spell:B,B | …Play the same line starting on D: D, D, A, A, B, B, A. D is string 3
+ok   u03#12 [C] listed C E G | chord C E G | …A chord is its note names. C is C, E and G. Am is A, C an
+ok   u03#12 [Am] listed A C E | chord A C E | …A chord is its note names. C is C, E and G. Am is A, C and E. They share tw
+ok   LX-MODES#25 [D] listed D F♯ A | chord D F♯ A | …A Dorian. D major (D–F♯–A) carries F♯, t
+ok   LX-PENTA#18 [A] listed A C♯ E | chord A C♯ E | …C♯. The A chord is A–C♯–E, and C♯ is the
+FLAG B13#16 [Am] listed G F E | chord A C E extra missing2 spell:G,F | …Am, G, F, E: the Spanish d
+FLAG B13#18 [Am] listed G F E | chord A C E extra missing2 spell:G,F | …Play Am, G, F, E · one strum ea
+FLAG B13#19 [Am] listed G F E | chord A C E extra missing2 spell:G,F | …When the changes come without a gap, try Am, G, F, E · with the 3-3
+FLAG B15#7 [A] listed C D E | chord A C♯ E extra missing2 spell:C,D | …last note. Hear Answer · same rhythm, lands on A: C, D, E, then A at str
+FLAG bj04#5 [D] listed B G A B B A G | chord D F♯ A extra missing2 spell:B,G,B,B,G | …o on my knee.” The notes are G, A, B, D, D, E, D, B, G, A, B, B, A, G, A.
+FLAG bs01#16 [Am] listed F C G | chord A C E extra missing2 spell:F,G | …Play the loop in a new order: Am, F, C, G. Same four roo
+FLAG u12#2 [Am] listed C F G | chord A C E extra missing2 spell:F,G | …, E and G. Every one of them sounds good over Am, C, F and G, so you can’t 
+ok   ub02#12 [G] listed G B D | chord G B D | …A chord is its note names. G is G, B and D. C is C, E and
+ok   ub02#12 [C] listed C E G | chord C E G | …A chord is its note names. G is G, B and D. C is C, E and G. They share G,
+FLAG ub04#15 [Em] listed C G D | chord E G B extra missing2 spell:C,D | …Start the loop on Em instead: Em, C, G, D.
+ok   B05C#5 [Am] listed A C E | chord A C E | …smooth as well, for a reason you can count. Am is A, C and E. C is C, E and
+ok   B05C#5 [C] listed C E G | chord C E G | …or a reason you can count. Am is A, C and E. C is C, E and G. How many note
+FLAG B05C#20 [Em] listed C G D | chord E G B extra missing2 spell:C,D | …Play Em, C, G, D, one bar each,
+FLAG B13B#24 [E] listed E F♯ G♯ A B | chord E G♯ B extra spell:F♯,A | …; B takes bars 9 and 12. Count letters up from E: E, F♯, G♯, A, B, the fourth an
+FLAG BC1#3 [Am] listed D C G A E | chord A C E extra spell:D,G | …h, then check yours one string at a time: Em, Am, D, C, G, A, E, Dm. The Chord
+FLAG BC1#3 [Am] listed G C C D A E | chord A C E extra spell:G,D | …nd count a clean minute for each pair: Em and Am, G and C, C and D, A and E. Write the fou
+ok   BC2#16 [D] listed D F♯ A | chord D F♯ A | …D major is D, F♯, A. D minor is D,
+ok   BC2#16 [Dm] listed D F A | chord D F A | …D major is D, F♯, A. D minor is D, F, A. The third dro
+ok   E03.seventh.1#0 [A] listed A C♯ E | chord A C♯ E | …It adds a fourth note. A major is A, C♯ and E. A7 is those t
+FLAG E27#12 [A] listed A C D E♭ E G | chord A C♯ E extra missing1 spell:C,D,E♭,G | …ve the blues scale: 1 ♭3 4 ♭5 5 ♭7, which in A is A C D E♭ E G. Hear The A bl
+ok   E29#25 [Am] listed A C E | chord A C E | …Am is A, C and E. All three are
+ok   E29#25 [Dm] listed D F A | chord D F A | … and E. All three are already in the box. | Dm is D, F and A. Two are in th
+ok   E29#25 [E] listed E G♯ B | chord E G♯ B | …are in the box, and F is one fret above E. | E is E, G♯ and B. G♯, the note 
+ok   E31#9 [Em] listed E G B | chord E G B | …The scale’s own fifth chord is Em: E, G, B. Raise G to G♯
+FLAG E31#22 [Am] listed F C G | chord A C E extra missing2 spell:F,G | …Hear Am, F, C, G · all from the
+FLAG E31.relative.1#4 [Am] listed F C G | chord A C E extra missing2 spell:F,G | …Hear Am, F, C, G · all from the
+FLAG E34#11 [Am] listed G F E | chord A C E extra missing2 spell:G,F | …Hear The descending four: Am, G, F, E. The bass walk
+FLAG E34#41 [Bm] listed C G C D | chord B D F♯ extra missing2 spell:C,G,C | …G, D, Em, Bm, C, G, C, D. That is I V v
+FLAG N01#13 [Am] listed G F G | chord A C E extra missing3 spell:G,F,G | …Hear Am, G, F, G · frets 5, 3, 
+FLAG N02#14 [Bm] listed G D A | chord B D F♯ extra missing2 spell:G,A | …Hear Bm, G, D, A · four barre c
+FLAG HV07#4 [D] listed D A D G B E | chord D F♯ A extra missing1 spell:G,B,E | …That is drop D: D A D G B E.
+ok   BTS-EVERLONG#13 [A] listed A2 E3 A3 C♯4 | chord A C♯ E | …A major (A2 – E3 – A3 – C♯4): root, fifth,
+ok   BTS-CREEP#16 [B] listed B D♯ F♯ | chord B D♯ F♯ | … – D – F♯ | B minor (iii) | D → D♯ makes B major (B – D♯ – F♯) // C | C – E 
+ok   BTS-CREEP#16 [Cm] listed C E♭ G | chord C E♭ G | …| Bar 3 keeps C; Bar 4 lowers E → E♭ for C minor (C – E♭ – G) Chords suppli
+FLAG BTS-CREEP#16 [G] listed G A B C D E F♯ | chord G B D extra spell:A,C,E,F♯ | …(C – E♭ – G) Chords supplied strictly by G major (G–A–B–C–D–E–F♯) versus the so
+ok   BTS-CREEP#28 [G] listed G3 B3 D4 | chord G B D | …tring fret | B-string fret (upper line) :: G | G (G3–B3–D4) | 5 (G3) | 4 
+FLAG BTS-CREEP#28 [F♯] listed F♯3 B3 D♯4 | chord F♯ A♯ C♯ extra missing2 spell:B,D♯ | …G3–B3–D4) | 5 (G3) | 4 (B3) | 3 (D4) // B | B/F♯ (F♯3–B3–D♯4) | 4 (F♯3) | 4
+FLAG BTS-CREEP#28 [G] listed G3 C4 E4 | chord G B D extra missing2 spell:C,E | …–B3–D♯4) | 4 (F♯3) | 4 (B3) | 4 (D♯4) // C | C/G (G3–C4–E4) | 5 (G3) | 5 
+FLAG BTS-CREEP#28 [G] listed G3 C4 E♭4 | chord G B D extra missing2 spell:C,E♭ | …3–C4–E4) | 5 (G3) | 5 (C4) | 5 (E4) // Cm | Cm/G (G3–C4–E♭4) | 5 (G3) | 5 
+ok   BTS-CREEP#28 [G] listed G3 B3 D4 | chord G B D | …) | 5 (G3) | 5 (C4) | 4 (E♭4) // Return to G | G (G3–B3–D4) | 5 (G3) | 4 
+FLAG BTS-CREEP#60 [C] listed E D C | chord C E G extra missing1 spell:D | … bridge between third and root over both C major (E – D – C) and C minor (
+FLAG BTS-CREEP#60 [Cm] listed E♭ D C | chord C E♭ G extra missing1 spell:D | …d root over both C major (E – D – C) and C minor (E♭ – D – C):
+ok   BTS-CREEP#67 [Cm] listed C E♭ G | chord C E♭ G | …G major vs. parallel G minor: where borrowed Cm (C–E♭–G) comes from
+FLAG BTS-CREEP#68 [F♯] listed F♯3 B3 D♯4 | chord F♯ A♯ C♯ extra missing2 spell:B,D♯ | …e dominant of E minor (V/vi). Compare where B/F♯ (F♯3–B3–D♯4) would normall
+FLAG BTS-CREEP#78 [A] listed E E♯ F♯ F E | chord A C♯ E extra missing2 spell:E♯,F♯,F | …Move +2 frets into A major (E–E♯–F♯–F–E) or transfer o
+ok   u13#4 [C] listed C E G | chord C E G | …0 | D (2 2 2 0), ten frets up | string 3 C major (C, E and G) in all five f

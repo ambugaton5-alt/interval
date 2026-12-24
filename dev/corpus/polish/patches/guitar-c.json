@@ -1,0 +1,164 @@
+[
+ {
+  "id": "B12",
+  "old": "You can name any fret on strings 6 and 5. Now put a shape on top of one. A <strong>power chord</strong> is a root and the note a fifth above it, usually with the root again on top. No third, so it’s neither major nor minor, and it fits under almost anything. It’s also the most portable shape on the guitar: learn it once and you can play it at every fret.",
+  "new": "You can name any fret on strings 6 and 5. Now put a shape on top of one. It’s called a <strong>power chord</strong>, and it’s the most portable shape on the guitar: learn it once and you can play it at every fret. Press Play below and decide one thing before you read on: is that chord major or minor?",
+  "why": "question before the definition"
+ },
+ {
+  "id": "B12",
+  "old": "Play only those three strings. Keep the others quiet: let the underside of your index finger touch strings 3 to 1 lightly, or just aim your strum. A power chord with stray open strings ringing over it stops being one.",
+  "new": "That was a slightly unfair question. Look at the table: a root, the note a fifth above it, and the root again on top. No third anywhere, and the third is the note that makes a chord major or minor, so a power chord is neither. That’s why it fits under almost anything. Play only those three strings and keep the others quiet: let the underside of your index finger touch strings 3 to 1 lightly, or just aim your strum. A power chord with stray open strings ringing over it stops being one.",
+  "why": "answers the question, adds because"
+ },
+ {
+  "id": "B12",
+  "old": "Keep the shape exactly as it is and slide it up two frets: <strong>A5 · fret 5</strong>. The note under your index finger on string 6 names the chord.",
+  "new": "Keep the shape exactly as it is and slide it up two frets: <strong>A5 · fret 5</strong>. The note under your index finger on string 6 names the chord, which is what last time’s note names were for.",
+  "why": "ties back to last lesson"
+ },
+ {
+  "id": "B12",
+  "old": "A <strong>riff</strong> is a short, repeating figure that a song is built on. Here’s one using E5, G5 and A5. Hear <strong>The riff · E5, G5, A5</strong>, then learn it from <strong>The riff · slower</strong>:",
+  "new": "Hear <strong>The riff · E5, G5, A5</strong> first, and listen to the gaps: are the chords left ringing, or cut short? A <strong>riff</strong> is a short, repeating figure that a song is built on, and this one uses E5, G5 and A5. Learn it from <strong>The riff · slower</strong>:",
+  "why": "sound and question before term"
+ },
+ {
+  "id": "B13",
+  "old": "The power chord gave you one shape that works at every fret, but no third, so it never says major or minor. The barre chord keeps the shape that moves and puts the third back.",
+  "new": "The power chord gave you one shape that works at every fret, but it has no third, so it is never major or minor. The barre chord keeps the shape that moves and puts the third back.",
+  "why": "chords do not say"
+ },
+ {
+  "id": "B13",
+  "old": "Play an open E major chord, but with your middle, ring and little fingers instead of the usual three. Your index finger is free. Now imagine sliding the whole chord up one fret. The open strings can’t come with you, so the index finger lies across fret 1 and plays them instead. That’s F major: an E shape with your index finger doing the nut’s job. It’s the power chord from last time with the rest of the chord filled in.",
+  "new": "Play an open E major chord, but with your middle, ring and little fingers instead of the usual three. Your index finger is free. Now imagine sliding the whole chord up one fret. Which notes get left behind? The open ones, because a finger can move and an open string can’t. So the index finger lies across fret 1 and plays them instead. That’s F major: an E shape with your index finger doing the nut’s job. It’s the power chord from last time with the rest of the chord filled in.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "B13",
+  "old": "Hear <strong>Full F · six strings</strong>. Three things make it easier than squeezing harder. Roll the index finger slightly onto its bony side, which is flatter. Keep the thumb low behind the neck, roughly behind your middle finger. And pull the guitar gently towards you with your strumming arm rather than crushing the neck with your hand.",
+  "new": "Hear <strong>Full F · six strings</strong>. Squeezing harder is the obvious fix, and mostly it just tires the hand. Three things work better. Roll the index finger slightly onto its bony side, which is flatter and has no soft creases for a string to hide in. Keep the thumb low behind the neck, roughly behind your middle finger, so it pushes straight back against the barre. And pull the guitar gently towards you with your strumming arm rather than crushing the neck with your hand, because the arm is far stronger than the pinch.",
+  "why": "reasons for each tip, smile"
+ },
+ {
+  "id": "B13",
+  "old": "Play <strong>Am, G, F, E</strong>, each chord’s root a step below the last. Theory books call it the Andalusian cadence. It’s the backbone of flamenco, of <em>Hit the Road Jack</em>, of surf guitar and a long list of others, and it has been around for at least four hundred years.",
+  "new": "Play <strong>Am, G, F, E</strong> and follow the lowest note of each chord. Which way is it heading? Down, a letter at a time: A, G, F, E. Theory books call it the Andalusian cadence. It’s the backbone of flamenco, of <em>Hit the Road Jack</em>, of surf guitar and a long list of others, and it has been around for at least four hundred years.",
+  "why": "ear question before the name"
+ },
+ {
+  "id": "B13",
+  "old": "When the changes come without a gap, try <strong>Am, G, F, E · with the 3-3-2</strong>. The strum from <a href=\"#/library/B05\">Play between the beats</a> is exactly the rhythm this progression wants.",
+  "new": "When the changes come without a gap, try <strong>Am, G, F, E · with the 3-3-2</strong>. The strum from <a href=\"#/library/B05\">Play between the beats</a> fits this progression as if it had been cut for it.",
+  "why": "progressions do not want"
+ },
+ {
+  "id": "B13S",
+  "old": "Hold A and take the finger off string 3, so that string rings open. That’s <strong>A7</strong>. Hear <strong>A, then A7 · one finger lifts</strong>, and listen for the one note that changed. The A on string 3 became an open G.",
+  "new": "Hold A and take the finger off string 3, so that string rings open. That’s <strong>A7</strong>. Hear <strong>A, then A7 · one finger lifts</strong>, and listen for the one note that changed. Did it go up or down? Down: the A on string 3 became an open G.",
+  "why": "real question before answer"
+ },
+ {
+  "id": "B13S",
+  "old": "Each time, one of the chord’s spare roots dropped by two frets.",
+  "new": "Each time, one of the chord’s spare roots dropped by two frets. Each chord had a root to spare, so nothing was lost and one new note was gained.",
+  "why": "points at the odd thing"
+ },
+ {
+  "id": "B13S",
+  "old": "Play <strong>E to A · without the seventh</strong>, then <strong>E7 to A · the pull home</strong>. The roots are the same. The second version sounds as though E7 had to go to A.",
+  "new": "Play <strong>E to A · without the seventh</strong>, then <strong>E7 to A · the pull home</strong>. The roots are the same both times. In which one does the first chord sound as though it had to go to A?",
+  "why": "ask before telling"
+ },
+ {
+  "id": "B13B",
+  "old": "Hear <strong>The boogie on A · straight</strong>. It’s the A power chord with its top note rocking up two frets and back. The low A never moves. Above it, E and F♯ take turns. As with any power chord, the strings you aren’t playing have to stay quiet.",
+  "new": "Hear <strong>The boogie on A · straight</strong>, and listen for the note that never moves. It’s the low A. Above it, E and F♯ take turns: this is the A power chord with its top note rocking up two frets and back. As with any power chord, the strings you aren’t playing have to stay quiet, or they blur the riff.",
+  "why": "listening task, reason for muting"
+ },
+ {
+  "id": "B13B",
+  "old": "Now hear <strong>The boogie on A · shuffled</strong>. The notes haven’t changed. Each beat is split into three parts and you play the first and the third: long, short, long, short. Say “DAH-da, DAH-da” and let your hand copy your mouth. This lopsided rhythm is the <strong>shuffle</strong>, and it’s the walking pace of the blues. Use downstrokes only for now.",
+  "new": "Now hear <strong>The boogie on A · shuffled</strong>. Same notes, same order. So what changed? The timing. Each beat is split into three parts and you play the first and the third: long, short, long, short. Say “DAH-da, DAH-da” and let your hand copy your mouth, because a mouth finds a rhythm sooner than a hand does. This lopsided rhythm is the <strong>shuffle</strong>, and it’s the walking pace of the blues. Use downstrokes only for now, so there’s one thing to think about.",
+  "why": "question, reasons for instructions"
+ },
+ {
+  "id": "B13B",
+  "old": "Hear <strong>Twelve-bar blues in A · the shuffle</strong>, and count the bars out loud the first few times round. The E in bar 12 is the <strong>turnaround</strong>. It refuses to rest, and it sends you back to bar 1: hear it alone in <strong>Bars 11 and 12 · the turnaround</strong>. To stop, play one last A after bar 12.",
+  "new": "Hear <strong>Twelve-bar blues in A · the shuffle</strong>, and count the bars out loud the first few times round, because twelve is a lot to keep track of while your hands are busy. The E in bar 12 is the <strong>turnaround</strong>. It doesn’t settle, so it sends you back to bar 1: hear it alone in <strong>Bars 11 and 12 · the turnaround</strong>. To stop, play one last A after bar 12.",
+  "why": "reason added, no refusing chord"
+ },
+ {
+  "id": "B14",
+  "old": "Every one of those five notes sounds good over an A minor loop, so there are no wrong notes in the box, only notes that want to move somewhere. On <a href=\"#/fretboard/shapes?box=all&amp;key=A&amp;scale=minor\">the whole neck</a> in A minor, the As are the red squares: those are home.",
+  "new": "Every one of those five notes sounds good over an A minor loop, so there are no wrong notes in the box, only notes that settle and notes that lean. On <a href=\"#/fretboard/shapes?box=all&amp;key=A&amp;scale=minor\">the whole neck</a> in A minor, the As are the red squares: those are home.",
+  "why": "notes do not want"
+ },
+ {
+  "id": "B14",
+  "old": "Play the same rhythm and change only the last note to D: <strong>The same phrase, ending on D</strong>. Now it sounds like a question. Play them one after the other, <strong>Ending on D, then on A</strong>, and you have a question and its answer. Then hear <strong>The same pair over a low A</strong>: with the open A string ringing underneath, it’s even clearer which ending is home.",
+  "new": "Play the same rhythm and change only the last note to D: <strong>The same phrase, ending on D</strong>. Finished, or left hanging? Hanging: now it sounds like a question. Play them one after the other, <strong>Ending on D, then on A</strong>, and you have a question and its answer. Then hear <strong>The same pair over a low A</strong>: with the open A string ringing underneath, it’s even clearer which ending is home.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "B14",
+  "old": "The band plays Am and G, one bar each. Play a short phrase, then stop and let a bar go by. Change one note and play it again. End a phrase on A when you want to land.",
+  "new": "The band plays Am and G, one bar each. Play a short phrase, then stop and let a bar go by, because the gap is what turns the next phrase into a reply. Change one note and play it again. End a phrase on A when you want to land.",
+  "why": "the gap gets its reason"
+ },
+ {
+  "id": "B14L",
+  "old": "The catch is in “take away”. Lift the finger straight up and C barely speaks. Instead, flick the fingertip slightly toward the floor as it leaves, so it plucks the string on its way out. A pull-off is a small pluck made by the fretting hand: <strong>Pull-off · D to C</strong>.",
+  "new": "The catch is in “take away”. Lift the finger straight up and C barely sounds, because nothing gave the string a fresh push. Instead, flick the fingertip slightly toward the floor as it leaves, so it plucks the string on its way out. A pull-off is a small pluck made by the fretting hand: <strong>Pull-off · D to C</strong>.",
+  "why": "notes do not speak; because"
+ },
+ {
+  "id": "B14L",
+  "old": "That E is outside the box, or seems to be. Hear <strong>The same E at two addresses</strong>: string 3, fret 9 is exactly the note at string 2, fret 5, which has been in the box all along. The slide didn’t find a new note. It found a second road to one you had, and it carried your hand two frets up the neck on the way. That’s how players leave the box: through a note that lives on both sides.",
+  "new": "That E is outside the box. Or is it? Hear <strong>The same E at two addresses</strong>: string 3, fret 9 is exactly the note at string 2, fret 5, which has been in the box all along. The slide didn’t find a new note. It found a second road to one you had, and it carried your hand two frets up the neck on the way. That’s how players leave the box: through a note that lives on both sides.",
+  "why": "question the figure answers"
+ },
+ {
+  "id": "B14L",
+  "old": "In <strong>Call &amp; Answer</strong>, give yourself a rule for a few minutes: every answer has to contain one hammer-on or one slide.",
+  "new": "In <strong>Call &amp; Answer</strong>, give yourself a rule for a few minutes: every answer has to contain one hammer-on or one slide, so the new moves turn up inside your own phrases and not only in drills.",
+  "why": "the rule gets its reason"
+ },
+ {
+  "id": "B14B",
+  "old": "Play string 3 at fret 7, then at fret 9: D, then E. Hum the E. That’s where the bend has to arrive, and it helps a great deal to have the sound in your head before your fingers move. <strong>A whole-tone bend · D, then its target E</strong> plays the pair.",
+  "new": "Play string 3 at fret 7, then at fret 9: D, then E. Now stop the strings and hum the E. Still there? That’s where the bend has to arrive, and your fingers can only aim at a sound you already have in your head. <strong>A whole-tone bend · D, then its target E</strong> plays the pair.",
+  "why": "ten-second ear question, because"
+ },
+ {
+  "id": "B14B",
+  "old": "Pick the note, then push the string toward the ceiling by turning your wrist, the way you’d turn a door handle. The fingers stay firm and the wrist does the work.",
+  "new": "Pick the note, then push the string toward the ceiling by turning your wrist, the way you’d turn a door handle. The fingers stay firm and the wrist does the work, because it is stronger and steadier than fingertips pushing alone.",
+  "why": "wrist gets its reason"
+ },
+ {
+  "id": "B14B",
+  "old": "Hold a note and make very small, even bends, up and back, a few times a second. That’s <strong>vibrato</strong>. How far you push is its width and how often is its speed. Start slow and narrow. It’s what keeps a long note from going flat and lifeless.",
+  "new": "Hold a note and make very small, even bends, up and back, a few times a second. That’s <strong>vibrato</strong>. How far you push is its width and how often is its speed. Start slow and narrow, because an uneven wobble only sounds out of tune. Done evenly, it’s what keeps a long note alive after the pick has done its part.",
+  "why": "reason; flat was ambiguous"
+ },
+ {
+  "id": "B15",
+  "old": "It ends on D, so it doesn’t sound finished. It’s a question, and it’s waiting.",
+  "new": "Did that sound finished? It ends on D and not on home, so no. It’s a question, left hanging until someone replies.",
+  "why": "question first, no waiting phrase"
+ },
+ {
+  "id": "B15",
+  "old": "<strong>Your answer starts late?</strong> Start it on the same beat the call started on, even if you only play one note.",
+  "new": "<strong>Your answer starts late?</strong> Start it on the same beat the call started on, even if you only play one note, because one note on time sounds more like a reply than a clever line that comes in late.",
+  "why": "instruction gets its reason"
+ },
+ {
+  "id": "BC3",
+  "old": "Let the twelve-bar blues in A loop.",
+  "new": "Let the twelve-bar blues in A loop, and stay for three laps with a different job on each.",
+  "why": "says what the loop is for"
+ }
+]

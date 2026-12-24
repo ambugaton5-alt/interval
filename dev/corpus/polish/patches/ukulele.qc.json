@@ -1,0 +1,218 @@
+[
+ {
+  "id": "u00",
+  "old": "Close to the note you’ll hear a <strong>wobble</strong>, a slow pulsing in the sound. It slows as you get closer. When it stops, the string is in tune.",
+  "new": "Close to the note, listen for a <strong>wobble</strong>, a slow pulsing in the sound. It slows as you get closer. When it stops, the string is in tune.",
+  "why": "voice: a thing to listen for, not a claim"
+ },
+ {
+  "id": "u00",
+  "old": "Do strings 3, 2 and 1, then string 4, then check all four again. Nylon strings stretch, so expect to retune several times in the first few days. The tuning fork at the top of every screen opens the same tuner whenever you pick the ukulele up.",
+  "new": "Do strings 3, 2 and 1, then string 4, then check all four again, because the first string you tuned can drift while you turn the others. Nylon strings stretch, so expect to retune several times in the first few days. The tuning fork at the top of every screen opens the same tuner whenever you pick the ukulele up.",
+  "why": "pedagogy: the recheck gets its because"
+ },
+ {
+  "id": "u01",
+  "old": "Play string 2 open, then fret 1: <strong>E, then F</strong>. That is the smallest step the ukulele makes, and each fret is one of them. It is called a <strong>semitone</strong>. Go back and forth, slowly, then faster. Listen to <strong>E–F, slow then fast</strong>. Two notes a semitone apart, repeating and speeding up: you’ve heard this in a film about a shark.",
+  "new": "Play string 2 open, then fret 1: <strong>E, then F</strong>. That is the smallest step the ukulele makes, and each fret is one of them. It is called a <strong>semitone</strong>. Go back and forth, slowly, then faster. Listen to <strong>E–F, slow then fast</strong>. Two notes a semitone apart, repeating and speeding up: if a film about a shark comes to mind, that’s this semitone at work.",
+  "why": "voice: no claim about what the player has heard"
+ },
+ {
+  "id": "u01",
+  "old": "Same tune, a whole step higher. If it sounds right, your ear already knows something important: a tune is its distances, not its note names.",
+  "new": "Same tune, two semitones higher. If it sounds right, your ear already knows something important: a tune is its distances, not its note names.",
+  "why": "QC: uses the term taught today; whole step is u06"
+ },
+ {
+  "id": "u02",
+  "old": "The notes, all on strings 3 and 2:",
+  "new": "Press Play above first and knock along on your knee: does your hand wait through the gap, or jump in early? Then the notes, all on strings 3 and 2:",
+  "why": "engagement: first sound gets a question"
+ },
+ {
+  "id": "u02",
+  "old": "<strong>Gap Click</strong> drops the click out for a bar while you keep strumming. When it comes back, you hear straight away whether you held the gap.",
+  "new": "<strong>Gap Click</strong> drops the click out for a bar while you keep strumming. When it comes back, it lands with you or it doesn’t, so you know straight away whether you held the gap.",
+  "why": "voice: no claim about what the player hears"
+ },
+ {
+  "id": "u02",
+  "old": "Next time all four strings sound at once, with a single finger on the neck, and you’ll find that a chord has fewer notes in it than your ukulele has strings.",
+  "new": "Next time all four strings sound at once, with a single finger on the neck, and the chord they make holds fewer notes than your ukulele has strings.",
+  "why": "voice: drops “you’ll find”"
+ },
+ {
+  "id": "u03",
+  "old": "Now play <strong>C, Am · a slow ballad</strong>: pick 4-3-2-1-2-3 on each chord, two bars each, and listen to what changes. Hardly anything. The two chords share C and E, so only one note really moves, G up to A. That’s why this pair sounds so gentle together, and why so many slow songs rock between them.",
+  "new": "Now play <strong>C, Am · a slow ballad</strong>: pick 4-3-2-1-2-3 twice through on each chord, and listen to what changes. Hardly anything. The two chords share C and E, so only one note really moves, G up to A. That’s why this pair sounds so gentle together, and why so many slow songs rock between them.",
+  "why": "QC: each chord lasts six beats, not two bars of four"
+ },
+ {
+  "id": "u03",
+  "old": "<strong>One string sounds dull?</strong> Play it alone. A finger is usually leaning on it. Arch the finger so only the tip touches its own string.",
+  "new": "<strong>One string sounds dull?</strong> Play it alone. A finger is usually leaning on it, because a fingertip laid flat is wider than the gap between two strings. Arch the finger so only the tip touches its own string.",
+  "why": "pedagogy: the snag gets its because"
+ },
+ {
+  "id": "u03",
+  "old": "Play the ballad pattern yourself: two bars of C, two of Am, back to C. Keep the picking steady and change chords on beat 1.",
+  "new": "Play the ballad pattern yourself: twice through on C, twice on Am, back to C. Keep the picking steady and change chord as the pattern starts again, with no pause between.",
+  "why": "QC: the change falls on the pattern, not bar 1"
+ },
+ {
+  "id": "u03",
+  "old": "If the change makes a gap, move the finger during the last two notes of the bar before. Only one finger moves, so it can afford to leave early.",
+  "new": "If the change makes a gap, move during the last two notes before it. Those two are open strings in both chords, so your fingers are free to travel while they ring.",
+  "why": "QC: two fingers swap; the true reason is open strings"
+ },
+ {
+  "id": "u04",
+  "old": "Add the C you already know and play one bar of each: <strong>Am, F, C, C</strong>, then round again. Listen to <strong>Am–F–C · round and round</strong>. Three chords, never more than two fingers down, and it already sounds like the opening of a song. A lot of pop music is built on short chord loops exactly like this.",
+  "new": "Add the C you already know: one bar of Am, one of F, two of C, then round again. Listen to <strong>Am–F–C · round and round</strong>. Three chords, never more than two fingers down, and it already sounds like the opening of a song. A lot of pop music is built on short chord loops exactly like this.",
+  "why": "QC: figure gives C two bars, as the list did"
+ },
+ {
+  "id": "u04",
+  "old": "<strong>F sounds just like Am?</strong> The index finger isn’t pressing string 2 firmly enough. Press closer to the fret.",
+  "new": "<strong>F sounds just like Am?</strong> The index finger isn’t pressing string 2 firmly enough. Move it right up behind the fret wire, because that is where the string needs the least pressure.",
+  "why": "pedagogy: clearer fix, with its because"
+ },
+ {
+  "id": "u04",
+  "old": "The same three chords, and it sounds sunnier, because it starts and ends on the major chord, C. The order of chords changes the mood as much as the chords do.",
+  "new": "The same three chords, and to most ears it sounds sunnier, because each time round it now starts on C instead of on Am, the minor chord. Change the order and you can change the mood.",
+  "why": "QC: C, Am, F, F ends on F, not C"
+ },
+ {
+  "id": "u04",
+  "old": "Next time your strum learns to land between the beats as well as on them, and you’ll meet a three-note rhythm you’ve heard in everything from rock and roll to reggaeton.",
+  "new": "Next time your strum learns to land between the beats as well as on them, with a three-strum rhythm that turns up in everything from rock and roll to reggaeton.",
+  "why": "voice: no “you’ve heard”; it is three strums"
+ },
+ {
+  "id": "u05",
+  "old": "Next time you switch from time to pitch: you measure the distance between two notes, and find you already know three of them from songs.",
+  "new": "Next time you switch from time to pitch: you measure the distance between two notes, and find two of those distances hiding in a song you’ve sung for years.",
+  "why": "QC: thread matches u06, two intervals in the song"
+ },
+ {
+  "id": "u06",
+  "old": "The distance between two notes is an <strong>interval</strong>. Intervals are what make a tune recognisable. Sing Happy Birthday starting on any note you like and it’s still Happy Birthday, because the distances between the notes stay the same.",
+  "new": "Sing Happy Birthday starting on any note you like. It’s still Happy Birthday, because what stays the same is how far each note sits from the next. That distance between two notes is an <strong>interval</strong>, and intervals are what make a tune recognisable.",
+  "why": "pedagogy: ear before the term"
+ },
+ {
+  "id": "u06",
+  "old": "Play <strong>Octave · C4 to C5</strong>: the open string 3, then string 1, fret 3. The name comes back round to C, but higher. That’s an <strong>octave</strong>, twelve semitones, and it’s the one interval that sounds like the <em>same note</em> in a different place. It’s why there are only twelve note names, and why they repeat.",
+  "new": "Play <strong>Octave · C4 to C5</strong>: the open string 3, then string 1, fret 3. The name comes back round to C, but higher. That’s an <strong>octave</strong>, twelve semitones, and it’s the one interval that sounds like the <em>same note</em> in a different place. It’s why note names come back round instead of running on for ever.",
+  "why": "QC: octave explains repeats, not the count"
+ },
+ {
+  "id": "u07",
+  "old": "A <strong>major scale</strong> is a pattern of whole steps and half steps. On a single string you can see every step, because each fret is the same size step and nothing is hidden.",
+  "new": "Climb one string and you can see every step of a scale, because each fret is the same size step and nothing is hidden. The particular order of whole steps and half steps you are about to climb is the <strong>major scale</strong>.",
+  "why": "pedagogy: the hand meets it before the term"
+ },
+ {
+  "id": "u08",
+  "old": "A♭ on string 2, fret 4 turns the bright tune into something wistful. Minor tunes lower the 3rd, and often the 6th as well. Here the 6th was the only one in the tune to change.",
+  "new": "A♭ on string 2, fret 4 turns the bright tune into something wistful. Minor tunes lower the 3rd, and often the 6th as well. This line has no E in it, so the 6th was the only note left to lower.",
+  "why": "QC: says why the 3rd did not change"
+ },
+ {
+  "id": "u10",
+  "old": "When you want company, <strong>C–G–Am–F accompaniment</strong> plays a backing under you, using the chord loop you’ll learn properly soon.",
+  "new": "When you want company, <strong>C–G–Am–F accompaniment</strong> strums chords under you: the four-chord loop, whose one new chord, G, arrives next time.",
+  "why": "QC: thread names G and the next lesson"
+ },
+ {
+  "id": "u11",
+  "old": "It’s the same four chords starting from Am, and it sounds sadder for it, because the loop now begins and ends on a minor chord. Many songs use exactly this version.",
+  "new": "It’s the same four chords starting from Am, and to most ears it sounds sadder for it, because each time round the loop now starts on a minor chord and keeps coming back to it. Many songs use exactly this version.",
+  "why": "QC: Am–F–C–G ends on G, not a minor chord"
+ },
+ {
+  "id": "u12",
+  "old": "Then play the same rhythm with the last two notes swapped, E, A, G: <strong>The same phrase, ending on G</strong>. Now it sounds like a question. Improvising is mostly that choice: ask a question, then answer it.",
+  "new": "Then play the same rhythm with the last two notes swapped, E, A, G: <strong>The same phrase, ending on G</strong>. To most ears it now sounds like a question. Improvising is mostly that choice: ask a question, then answer it.",
+  "why": "voice: conditional, not a claim"
+ },
+ {
+  "id": "u13",
+  "old": "Guitarists call this idea CAGED, after their five open chord shapes. A ukulele is tuned like the top four strings of a guitar with a capo at fret 5. Low G matches that exactly, and high G lifts string 4 an octave without changing a single shape. So every guitar shape sounds a fourth higher here: their C is your F, their A is your D, their G is your C, their E is your A and their D is your G.",
+  "new": "Guitarists call this idea CAGED, after their five open chord shapes. A ukulele is tuned like the four thinnest strings of a guitar with a capo at fret 5. Low G matches that exactly, and high G lifts string 4 an octave without changing a single shape. So every guitar shape sounds five frets higher here, the distance called a fourth: their C is your F, their A is your D, their G is your C, their E is your A and their D is your G.",
+  "why": "voice: “top” strings named by end; fourth explained"
+ },
+ {
+  "id": "ub00",
+  "old": "The baritone is the biggest ukulele and the odd one out: it’s tuned <strong>D, G, B, E</strong>, exactly like the top four strings of a guitar. That makes it deeper and warmer than a soprano or tenor, and it means everything you learn here carries straight over to guitar. Two instruments for the effort of one.",
+  "new": "The baritone is the biggest of the usual ukuleles and the odd one out: it’s tuned <strong>D, G, B, E</strong>, exactly like the four thinnest strings of a guitar. That makes it deeper and warmer than a soprano or tenor, and it means everything you learn here carries straight over to guitar. Two instruments for the effort of one.",
+  "why": "voice: strings named by end; bass ukes exist"
+ },
+ {
+  "id": "ub00",
+  "old": "It does. Unlike most ukuleles, the baritone isn’t re-entrant: its strings go steadily from low to high.",
+  "new": "It does. Most ukuleles are <strong>re-entrant</strong>: one string jumps back up out of order. The baritone isn’t, and its strings climb steadily from low to high, the way a guitar’s do.",
+  "why": "pedagogy: the term is defined where it lands"
+ },
+ {
+  "id": "ub00",
+  "old": "D G B E, thick to thin: the guitar’s top four strings. Fret 5 matches the next string, except G to B, which is fret 4.",
+  "new": "D G B E, thick to thin: the guitar’s four thinnest strings. Fret 5 matches the next string, except G to B, which is fret 4.",
+  "why": "voice: “top” strings named by end"
+ },
+ {
+  "id": "ub00",
+  "old": "Which fret on string 2 matches the open first string?",
+  "new": "Which fret on string 2 matches the open string beside it, the thinnest one?",
+  "why": "voice: canon string naming, not “first string”"
+ },
+ {
+  "id": "ub02",
+  "old": "That’s <strong>2–0–1–0</strong>: E, G, C and E. Hear <strong>C · string by string, then together</strong>. It’s the shape a guitarist calls C, on its top four strings.",
+  "new": "That’s <strong>2–0–1–0</strong>: E, G, C and E. Hear <strong>C · string by string, then together</strong>. It’s the shape a guitarist calls C, on its four thinnest strings.",
+  "why": "voice: “top” strings named by end"
+ },
+ {
+  "id": "ub02",
+  "old": "Play <strong>G, C · a slow ballad</strong>: pick 4-3-2-1-2-3 on each chord, two bars each, then back to G. Listen to what stays: G on the open string 3 rings through both chords. The rest moves by a step or two. Shared notes are why the change sounds gentle.",
+  "new": "Play <strong>G, C · a slow ballad</strong>: pick 4-3-2-1-2-3 twice through on each chord, then back to G. Listen for the one note that rings through both chords without moving. The rest moves by a step or two, and that shared note is why the change sounds gentle.",
+  "why": "QC: six beats a chord; ask before telling"
+ },
+ {
+  "id": "ub03",
+  "old": "<strong>Drunken Sailor</strong> is a sea shanty, a sailors’ work song from the 1800s or earlier. It needs two chords, it was built to be sung by people busy doing something else, and nobody owns it. A perfect first song.",
+  "new": "Two chords last time; two new ones today, and a song to put them in. <strong>Drunken Sailor</strong> is a sea shanty, a sailors’ work song from the 1800s or earlier. It needs only Em and D, it was built to be sung by people busy doing something else, and nobody owns it. A perfect first song.",
+  "why": "engagement: picks up the thread from ub02"
+ },
+ {
+  "id": "ub03",
+  "old": "Em is one finger: E, G, B and E. For D, index on string 3 fret 2, middle on string 1 fret 2, ring on string 2 fret 3. Hear <strong>D · string by string</strong>: D, A, D and F♯.",
+  "new": "Em is your C with the index finger lifted: one finger left down, and E, G, B and E. For D, index on string 3 fret 2, middle on string 1 fret 2, ring on string 2 fret 3. Hear <strong>D · string by string</strong>: D, A, D and F♯.",
+  "why": "fun: the odd thing, Em hides inside C"
+ },
+ {
+  "id": "ub03",
+  "old": "Strum the verse with the 3-3-2 instead: down on 1, up on 2-and, down on 4.",
+  "new": "Strum the verse with a different three-strum pattern: down on 1, up on 2-and, down on 4. It’s called the 3-3-2, after the half-beats between the strums.",
+  "why": "QC: 3-3-2 is untaught on this path"
+ },
+ {
+  "id": "ub04",
+  "old": "Add Em and change the order: <strong>G, D, Em, C · round and round</strong>. In numerals that’s <strong>I, V, vi, IV</strong>, and it’s under a large share of the pop songs of the last forty years. Once your hands know it, you’ll start hearing it everywhere.",
+  "new": "Add Em and change the order: <strong>G, D, Em, C · round and round</strong>. In numerals that’s <strong>I, V, vi, IV</strong>, and it’s under a large share of the pop songs of the last forty years. Once your hands know it, listen for it in the next few songs you hear. It has a habit of turning up.",
+  "why": "voice: a thing to listen for, not a promise"
+ },
+ {
+  "id": "ub04",
+  "old": "<strong>Em to C is slow?</strong> Keep your middle finger near string 4, fret 2: both chords use it.",
+  "new": "<strong>Em to C is slow?</strong> Leave your middle finger down on string 4, fret 2: both chords use it, so only the index finger moves.",
+  "why": "QC: it is an anchor, not a near miss"
+ },
+ {
+  "id": "ub05",
+  "old": "That’s the end of the first steps on baritone ukulele. You can tune, play notes and rests, change chords in time, strum, play a song and make up your own lines. Because the baritone shares the guitar’s top four strings, the <a href=\"#/library/B00\">guitar path</a> and the <a href=\"#/library\">reference library</a> are open to you too.",
+  "new": "That’s the end of the first steps on baritone ukulele. You can tune, play notes and rests, change chords in time, strum, play a song and make up your own lines. Because the baritone shares the guitar’s four thinnest strings, the <a href=\"#/library/B00\">guitar path</a> and the <a href=\"#/library\">reference library</a> are open to you too.",
+  "why": "voice: “top” strings named by end"
+ }
+]

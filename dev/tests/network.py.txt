@@ -1,0 +1,31 @@
+"""What each entry point downloads before any interaction, and whether content is complete."""
+import sys, os, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+SIZES = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
+def size(rel):
+    p = os.path.join(app, rel)
+    return os.path.getsize(p) if os.path.isfile(p) else SIZES.get(rel, 0)
+res = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    for route in ["#/library", "#/practice", "#/fretboard", "#/jam"]:
+        log = []
+        ctx = H.phone(b, app, log=log); page = ctx.new_page()
+        page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(6000)
+        audio = sorted({r for k, r in log if k == "local" and r.endswith(".mp3")})
+        ext = sorted({r.split('/')[2] for k, r in log if k == "external"})
+        res[route] = {"audioMB": round(sum(size(r) for r in audio) / 1e6, 1), "audio": audio, "externalHosts": ext,
+                      "totalMB": round(sum(size(r) for k, r in {(k, r) for k, r in log if k == "local"}) / 1e6, 1)}
+        if route == "#/library":
+            res[route]["readings"] = page.evaluate("""()=>{const t=[...document.querySelectorAll('a[href^="#/library/"]')].length; return t}""")
+        ctx.close()
+    # content integrity: open three lessons and check they have text
+    ctx = H.phone(b, app); page = ctx.new_page()
+    for r in ["#/library/B00", "#/library/E07", "#/library/LX-PENTA"]:
+        page.goto(H.BASE + "index.html" + r, wait_until="load"); page.wait_for_timeout(2500)
+        n = page.evaluate("[...document.querySelectorAll('main p')].map(p=>p.textContent).join(' ').split(/\\s+/).length")
+        res[r] = {"words": n, "banner": page.evaluate("!!document.getElementById('iv-content-fail')")}
+    b.close()
+print(json.dumps(res, indent=1))

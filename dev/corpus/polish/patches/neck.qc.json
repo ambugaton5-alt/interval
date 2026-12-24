@@ -1,0 +1,164 @@
+[
+ {
+  "id": "N01",
+  "old": "The one under the finger that lifted. It is the move from E to Em, carried up one fret. In open position, lifting that finger turned G♯ into G. Here it turns A into A♭. The root and fifth haven’t moved, the third has sunk a fret, and that one fret is the whole distance from major to minor, as it was in <a href=\"#/library/B08\">Change a major chord to minor</a>.",
+  "new": "Which string changed? The one under the finger that lifted. It is the move from E to Em, carried up one fret. In open position, lifting that finger turned G♯ into G. Here it turns A into A♭. The root and fifth haven’t moved, the third has sunk a fret, and that one fret is the whole distance from major to minor, as it was in <a href=\"#/library/B08\">Change a major chord to minor</a>.",
+  "why": "engagement: answer restates the opening question"
+ },
+ {
+  "id": "N02",
+  "old": "Every chord last time had its root on string 6, which makes for long slides: G is at fret 3 and C is all the way up at fret 8. That’s a lot of neck for a change songs make constantly. A second pair of shapes, rooted on string 5, puts a C right beside that G.",
+  "new": "Every chord last time had its root on string 6, which makes for long slides: G is at fret 3 and C is all the way up at fret 8. That’s a lot of neck for a change songs make constantly. A second pair of shapes, rooted on string 5, puts a C right beside that G. Press Play first: open Am, then the same shape two frets up. What took the place of the nut?",
+  "why": "engagement: question on the first sound"
+ },
+ {
+  "id": "N02",
+  "old": "The open Am shape moves the way E did. The index finger lies across the strings and stands in for the nut.",
+  "new": "The index finger did. It lies across the strings and stands in for the nut, so the open Am shape moves the way E did.",
+  "why": "engagement: answers the opening question"
+ },
+ {
+  "id": "N02",
+  "old": "That pattern is the same in every key, so it’s worth learning as one move of the hand and not as three chords. From a chord rooted on string 6, the IV chord is at the same fret on string 5, and the V chord is two frets above the IV. Slide the whole arrangement to fret 5 and it’s A, D and E.",
+  "new": "That pattern is the same in every key, so it’s worth learning as one move of the hand, a small triangle of roots, and not as three chords. From a chord rooted on string 6, the IV chord is at the same fret on string 5, and the V chord is two frets above the IV. Slide the whole arrangement to fret 5 and it’s A, D and E.",
+  "why": "QC: names the triangle the check and N12 use"
+ },
+ {
+  "id": "N02",
+  "old": "Hear <strong>Bm, G, D, A · four barre chords</strong>, then play it with the band. The charts are the barres, two from string 5 and two from string 6, all inside frets 2 to 5. <strong>Practice these changes</strong> times the set.",
+  "new": "Hear <strong>Bm, G, D, A · four barre chords</strong>, then play it with the band. The charts are the barres, two from string 5 and two from string 6, with the barre never leaving frets 2 to 5. <strong>Practice these changes</strong> times the set.",
+  "why": "QC: D and A shapes reach fret 7"
+ },
+ {
+  "id": "N04",
+  "old": "Two boxes down. There are three more, and after the fifth the first one comes round again twelve frets higher. That is the whole pentatonic neck, in every key.",
+  "new": "Two boxes down. There are three more, and after the fifth the first one comes round again twelve frets higher. That is the whole pentatonic neck, in every key. One guess before you press Play: where on the neck does the fifth box sit?",
+  "why": "engagement: a guess before the first sound"
+ },
+ {
+  "id": "N06",
+  "old": "None of them is new. They are the top three strings of shapes you already hold: the open C, the A shape at fret 3, the E shape at fret 8 and the D shape at fret 10. You’ve been playing these inside bigger chords for weeks.",
+  "new": "None of them is new. They are the three thinnest strings of shapes you already hold: the open C, the A shape at fret 3, the E shape at fret 8 and the D shape at fret 10. You’ve been playing these inside bigger chords all along.",
+  "why": "voice: say which end; no assumed timetable"
+ },
+ {
+  "id": "N07",
+  "old": "On one string, the major scale was a row of steps you could see. Across six strings it becomes a <strong>position</strong>: fifteen notes under four fingers, with nothing to shift.",
+  "new": "On one string, the major scale was a row of steps you could see. Across six strings it becomes a <strong>position</strong>: fifteen notes under four fingers. Press Play on the first line and watch for the moment the hand has to move.",
+  "why": "engagement: question before the answer"
+ },
+ {
+  "id": "N07",
+  "old": "Hear <strong>G major · frets 2 to 5</strong>, then play it slowly, up and back. Say the numbers 1 to 7 as you go, and leave the letters out. Numbers are what carry over when the key changes.",
+  "new": "Hear <strong>G major · frets 2 to 5</strong> again. Did the hand move? It never has to. Now play it slowly, up and back. Say the numbers 1 to 7 as you go, and leave the letters out, because numbers are what carry over when the key changes.",
+  "why": "engagement: answers the opening; because joined"
+ },
+ {
+  "id": "N07",
+  "old": "Now hear <strong>Leave out 4 and 7 · the major pentatonic</strong>. Take C and F♯ away and five notes remain: G, A, B, D, E. Those five are also E minor pentatonic, so the boxes from the last few lessons are this scale with two notes missing.",
+  "new": "Now hear <strong>Leave out 4 and 7 · the major pentatonic</strong>. Take C and F♯ away and five notes remain: G, A, B, D, E. Those five are also E minor pentatonic, so the boxes from the last few lessons, moved to E minor, are this scale with two notes missing.",
+  "why": "QC: the boxes were A minor, not E minor"
+ },
+ {
+  "id": "NC1",
+  "old": "<strong>Cross a seam in the middle of a phrase.</strong> Box 1 into box 2 on string 3, and home again.",
+  "new": "<strong>Walk through the door in the middle of a phrase.</strong> Box 1 into box 2 on string 3, and home again.",
+  "why": "voice: N03’s picture is a door, not a seam"
+ },
+ {
+  "id": "N08",
+  "old": "The seventh chord of the key is missing because songs rarely use it. Every key has one relative nobody invites. It’s in the reference when you want it.",
+  "new": "The chord on the seventh step is missing because songs rarely use it. Every key has one relative nobody invites. It’s in the reference when you want it.",
+  "why": "QC: clashes with next lesson’s seventh chords"
+ },
+ {
+  "id": "N09",
+  "old": "A7, D7 and E7 came from lifting a finger off an open chord, and open chords stay where they are. Today’s sevenths are built to travel. They’re also smaller than you’d expect: three notes each.",
+  "new": "A7, D7 and E7 came from lifting a finger off an open chord, and open chords stay where they are. Today’s sevenths are built to travel, and they’re smaller than you’d expect. Press Play on the first line and count the notes in each chord.",
+  "why": "engagement: question on the first sound"
+ },
+ {
+  "id": "N09",
+  "old": "A seventh chord has four notes, and one of them is doing very little. Which would you drop? The fifth is the same in major and minor chords, so a listener learns nothing from it. Leave it out and what remains is called a <strong>shell</strong>.",
+  "new": "Three, though a seventh chord has four. One of them is doing very little: which would you drop? The fifth is the same in major and minor chords, so a listener learns nothing from it. Leave it out and what remains is called a <strong>shell</strong>.",
+  "why": "engagement: answers the opening count"
+ },
+ {
+  "id": "N09",
+  "old": "Play that vamp with the band, shells only. The Chord book lists a shell for any seventh chord, for example <a href=\"#/library/chords/G7?v=shell\">G7</a>, and the next size up, four notes on the top strings, under <a href=\"#/library/chords/G7?v=drop2\">drop 2</a>.",
+  "new": "Play that vamp with the band, shells only. The Chord book lists a shell for any seventh chord, for example <a href=\"#/library/chords/G7?v=shell\">G7</a>, and the next size up, four notes on the thinner strings, under <a href=\"#/library/chords/G7?v=drop2\">drop 2</a>.",
+  "why": "voice: say which end of the neck"
+ },
+ {
+  "id": "N11",
+  "old": "Every chord in the last three lessons came from the key’s own seven notes. Songs get a good deal of their colour from the bar where that stops being true.",
+  "new": "Every chord in the last lesson came from the key’s own seven notes. Songs get a good deal of their colour from the bar where that stops being true.",
+  "why": "QC: N09’s Gmaj7, G7, Gm7 are not one key"
+ },
+ {
+  "id": "N13",
+  "old": "This last stage is about the picking hand and the notes it chooses. It starts with rhythm, because a strumming hand that can count to sixteen makes everything after it easier.",
+  "new": "This last stage is about the picking hand and the notes it chooses. It starts with rhythm, because a strumming hand that can count to sixteen makes everything after it easier. Press Play on the first line and count the strums inside one beat.",
+  "why": "engagement: question on the first sound"
+ },
+ {
+  "id": "N13",
+  "old": "Until now your hand has gone down and up once per beat. For <strong>sixteenth notes</strong> it goes down and up twice. Count each beat as “1 e and a”.",
+  "new": "Four. Until now your hand has gone down and up once per beat. For <strong>sixteenth notes</strong> it goes down and up twice. Count each beat as “1 e and a”.",
+  "why": "engagement: answers the opening count"
+ },
+ {
+  "id": "N13",
+  "old": "That’s the squeeze and release from the first barre lesson, now carrying the rhythm.",
+  "new": "That’s the squeeze and release from the barre lesson at the start of this path, now carrying the rhythm.",
+  "why": "QC: squeeze and release is N01, not B13"
+ },
+ {
+  "id": "N14",
+  "old": "Hear <strong>Sixths · strings 3 and 1</strong>. Wider than the thirds, but do they sound like strangers? A sixth is a third with its notes swapped over, so the sound is related and wider.",
+  "new": "Hear <strong>Sixths · strings 3 and 1</strong>. Wider than the thirds, but do they sound like strangers? Take a third, lift its low note an octave, and you have a sixth: the same family, with more room between the two.",
+  "why": "teaching: says how a third becomes a sixth"
+ },
+ {
+  "id": "N14",
+  "old": "String 2 sits between them and has to stay quiet, because a pick crossing from one to the other runs straight over it. Let the finger on string 3 lean back and touch it, or pick string 3 with the pick and pluck string 1 with your middle finger. Sliding a sixth up or down one scale step is half the fills in country and soul.",
+  "new": "String 2 sits between them and has to stay quiet, because a pick crossing from one to the other runs straight over it. Let the finger on string 3 lie a little flatter so its pad touches string 2, or pick string 3 with the pick and pluck string 1 with your middle finger. Sliding a sixth up or down one scale step is half the fills in country and soul.",
+  "why": "QC: string 2 is thinner; flatten, not lean"
+ },
+ {
+  "id": "N14",
+  "old": "Lay one finger across any two neighbouring strings at fret 5 and both notes are in A minor pentatonic. The same works at fret 7 on strings 5, 4 and 3, and at fret 8 on the top two. Early rock and roll leaned on this constantly.",
+  "new": "Lay one finger across any two neighbouring strings at fret 5 and both notes are in A minor pentatonic. The same works at fret 7 on strings 5, 4 and 3, and at fret 8 on the two thinnest strings. Early rock and roll leaned on this constantly.",
+  "why": "voice: say which end of the neck"
+ },
+ {
+  "id": "N15",
+  "old": "Then <strong>D minor</strong> and <strong>E major</strong>. Each brings in a note from just outside: F for Dm, G♯ for E. Those are the notes that tell a listener the chord has changed.",
+  "new": "Then <strong>D minor</strong> and <strong>E major</strong>. Each brings in something from just outside: F for Dm, G♯ and B for E. Those outside notes are what give the change of chord away.",
+  "why": "QC: table lists B outside too; notes don’t tell"
+ },
+ {
+  "id": "N15",
+  "old": "Hear <strong>Am, Dm, E, Am · one bar each</strong>. Four notes up and four back on each chord, without the hand leaving fifth position.",
+  "new": "Hear <strong>Am, Dm, E, Am · one bar each</strong>. Four notes up and four back on each chord, without the hand moving along the neck.",
+  "why": "voice: canon drops “fifth position”"
+ },
+ {
+  "id": "N17",
+  "old": "It’s still minor, because the third hasn’t changed. It has lost its darkest note, so it sounds cooler and less sad.",
+  "new": "Brighter, and still minor, because the third hasn’t changed. It has lost its darkest note, so it sounds cooler and less sad.",
+  "why": "engagement: answers “brighter or darker?”"
+ },
+ {
+  "id": "N18",
+  "old": "The method is one question, asked over and over: which shape of this chord has the melody note as its highest note? The answer is in <a href=\"#/library/N06\">Triads on three strings</a>, where each shape was listed by its top note.",
+  "new": "The method is one question, asked over and over: which shape of this chord has the melody note as its highest note? Most of the answers are in <a href=\"#/library/N06\">Triads on three strings</a>, where each shape was listed by its top note. The last two in the table sit one string lower, and they are new.",
+  "why": "QC: N06 never taught the lower two shapes"
+ },
+ {
+  "id": "NC3",
+  "old": "Record all three and listen back in one sitting. Which one sounds most like you? They’re three different jobs in a band, and you can now do each of them.",
+  "new": "Record all three if you can, and listen back in one sitting. Which one sounds most like you? They’re three different jobs in a band, and you can now do each of them.",
+  "why": "utility: not every player records; matches NC1"
+ }
+]

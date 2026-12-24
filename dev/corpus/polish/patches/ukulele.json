@@ -1,0 +1,422 @@
+[
+ {
+  "id": "u00",
+  "old": "Welcome. Before you play a note, two jobs: get the ukulele sitting comfortably, and get it in tune. A ukulele almost never arrives in tune, and new strings keep stretching for the first week or so, so you’ll be doing this a lot. It gets quick.",
+  "new": "Hello. Press Play below and listen to the four strings in order. Do they climb steadily, or does one break ranks? Keep your answer for a minute. Two jobs first: get the ukulele sitting comfortably, and get it in tune. It almost never arrives in tune, and new strings keep stretching for the first week or so, so you’ll do this a lot. It gets quick.",
+  "why": "opening dare with a question"
+ },
+ {
+  "id": "u00",
+  "old": "Point the neck slightly upward. Your fretting hand supports the neck lightly, thumb behind it, fingers curved over the strings.",
+  "new": "Point the neck slightly upward. Your fretting hand only steadies the neck, thumb behind it, fingers curved over the strings, because a hand that is holding the ukulele up isn’t free to move along it.",
+  "why": "reason for the light hand"
+ },
+ {
+  "id": "u00",
+  "old": "Most ukuleles are <strong>high-G</strong>: string 4 is tuned <em>higher</em> than string 3, which gives the ukulele its bright, close-knit sound. Some are strung <strong>low-G</strong>, an octave down. Choose yours in the figure’s tuning switch and every lesson will match it.",
+  "new": "Did one string break ranks? On most ukuleles it does. They are <strong>high-G</strong>: string 4 is tuned <em>higher</em> than string 3, so the low note isn’t where your ear expects it, and that is a large part of the ukulele’s bright, close-knit sound. Some are strung <strong>low-G</strong>, an octave down, and climb in order. Choose yours in the figure’s tuning switch and every lesson will match it.",
+  "why": "answers the question, odd thing"
+ },
+ {
+  "id": "u00",
+  "old": "Next time you play a single note properly, and we get particular about exactly when it stops.",
+  "new": "Next time you play a first tune, and get particular about something beginners rarely think about: exactly when each note stops.",
+  "why": "no we, a better close"
+ },
+ {
+  "id": "u01",
+  "old": "Your ukulele’s in tune and you know its four strings by name. Today you play a tune on it, and we’re going to be fussy about exactly how long each note lasts.",
+  "new": "Your ukulele’s in tune and you know its four strings by name. Today you play a tune on it, twice, and the only thing that changes between the two is how long each note lasts.",
+  "why": "no we, sets a dare"
+ },
+ {
+  "id": "u01",
+  "old": "Play the same seven notes, but stop each one after half a beat. To stop an open string, touch it lightly with the side of your strumming hand. To stop a fretted note, ease the finger’s pressure without lifting it off the string. Stopping a note on purpose is called <strong>muting</strong>.",
+  "new": "Play the same seven notes, but stop each one after half a beat. Guess first: will it still sound like the same piece? To stop an open string, touch it lightly with the side of your strumming hand. To stop a fretted note, ease the finger’s pressure without lifting it off the string, because a finger still resting on a string keeps it quiet. Stopping a note on purpose is called <strong>muting</strong>.",
+  "why": "a guess and a because"
+ },
+ {
+  "id": "u01",
+  "old": "Each fret raises a note by one <strong>semitone</strong>, the smallest step the ukulele makes. Play string 2 open, then fret 1: <strong>E, then F</strong>. Go back and forth, slowly, then faster. Listen to <strong>E–F, slow then fast</strong>. Two notes a semitone apart, repeating and speeding up: you’ve heard this in a film about a shark.",
+  "new": "Play string 2 open, then fret 1: <strong>E, then F</strong>. That is the smallest step the ukulele makes, and each fret is one of them. It is called a <strong>semitone</strong>. Go back and forth, slowly, then faster. Listen to <strong>E–F, slow then fast</strong>. Two notes a semitone apart, repeating and speeding up: you’ve heard this in a film about a shark.",
+  "why": "hand before the term"
+ },
+ {
+  "id": "u01",
+  "old": "<strong>G buzzes?</strong> Move your fingertip right up behind the fret wire before pressing harder.",
+  "new": "<strong>G buzzes?</strong> Move your fingertip right up behind the fret wire before pressing harder, because a buzz usually comes from being too far from the wire, not from pressing too gently.",
+  "why": "reason for the fix"
+ },
+ {
+  "id": "u02",
+  "old": "Then listen to <strong>Without the rest</strong>. Same notes, but “two bits” arrives a beat early, and the knock that everybody knows stops sounding like itself. That’s how much a single silent beat carries.",
+  "new": "Now a guess: what happens to the knock if that one empty beat is taken out? Listen to <strong>Without the rest</strong>. Same notes, but “two bits” arrives a beat early, and the knock that everybody knows stops sounding like itself. That’s how much a single silent beat carries.",
+  "why": "a guess before the answer"
+ },
+ {
+  "id": "u03",
+  "old": "Put your ring finger on <strong>string 1, fret 3</strong>. Leave the other three strings open. Pick strings 4, 3, 2 and 1 one at a time, then brush across all four. That’s <strong>C · string by string, then together</strong>.",
+  "new": "Put your ring finger on <strong>string 1, fret 3</strong>. Leave the other three strings open. Pick strings 4, 3, 2 and 1 one at a time, then brush across all four. That’s <strong>C · string by string, then together</strong>. Before you read on, guess how many different notes are in it.",
+  "why": "a guess before the count"
+ },
+ {
+  "id": "u03",
+  "old": "Four strings sound, but there are only three note names, <strong>C, E and G</strong>, with C appearing twice. Those three names <em>are</em> the chord. Written from string 4 to string 1, the frets are <strong>0–0–0–3</strong>. Chord charts and the Chord book use the same order.",
+  "new": "Four strings, so four? Not quite. There are only three note names, <strong>C, E and G</strong>, with C appearing twice. Those three names <em>are</em> the chord. Written from string 4 to string 1, the frets are <strong>0–0–0–3</strong>. Chord charts and the Chord book use the same order.",
+  "why": "answers the guess"
+ },
+ {
+  "id": "u03",
+  "old": "<strong>Fretted note not clear?</strong> Tip close behind the fret wire, not in the middle of the gap.",
+  "new": "<strong>Fretted note not clear?</strong> Tip close behind the fret wire, not in the middle of the gap, because that is where a string needs the least pressure to ring clean.",
+  "why": "reason for the placement"
+ },
+ {
+  "id": "u04",
+  "old": "Make Am. Add one finger, and it’s F. Lift it again, and you’re back on Am. It’s the easiest change on the ukulele, so we’ll use it to learn the part that isn’t easy: arriving exactly on time.",
+  "new": "Make Am. Add one finger, and it’s F. Lift it again, and you’re back on Am. It’s the easiest change on the ukulele, which makes it the right place to learn the part that isn’t easy: arriving exactly on time.",
+  "why": "no we"
+ },
+ {
+  "id": "u04",
+  "old": "Count 1, 2, 3, 4 and strum down on every beat. Am on 1 and 2, F on 3 and 4. Play along with <strong>Am–F · two beats each</strong>.",
+  "new": "Count 1, 2, 3, 4 and strum down on every beat. Am on 1 and 2, F on 3 and 4. Play along with <strong>Am–F · two beats each</strong>, and one question while you do: when does your index finger have to set off for F to arrive on time?",
+  "why": "question before its answer"
+ },
+ {
+  "id": "u04",
+  "old": "F to C is a bigger move: both fingers come off and the ring finger goes to string 1, fret 3. Start that move a beat early too.",
+  "new": "F to C is a bigger move, with no anchor to steer by: both fingers come off and the ring finger goes to string 1, fret 3. Start that move a beat early too.",
+  "why": "says why it is bigger"
+ },
+ {
+  "id": "u05",
+  "old": "Am, F, C, anchored and arriving on the beat. So far every strum has landed on a number. Today some land in between, and you’ll hear what that does.",
+  "new": "Am, F, C, anchored and arriving on the beat. So far every strum has landed on a number. Today some land in between. Same hand, same chords, and a very different walk.",
+  "why": "no claim about hearing"
+ },
+ {
+  "id": "u05",
+  "old": "Now move two of them. Strum on <strong>1</strong>, on the <strong>and of 2</strong>, and on <strong>4</strong>. Listen to <strong>The 3-3-2 · 1, 2-and, 4</strong> and copy it, counting the whole “1 and 2 and 3 and 4 and” out loud.",
+  "new": "Now move two of them. Strum on <strong>1</strong>, on the <strong>and of 2</strong>, and on <strong>4</strong>. Listen to <strong>The 3-3-2 · 1, 2-and, 4</strong> and copy it, counting the whole “1 and 2 and 3 and 4 and” out loud, because the count is what keeps the gaps the right size. How many half-beats pass from each strum to the next?",
+  "why": "a because and a question"
+ },
+ {
+  "id": "u05",
+  "old": "Count the half-beats between the strums: three, then three, then two. That’s why it’s called the <strong>3-3-2</strong>. It’s the same three strums as before, moved, and the stiffness has gone. You’ll hear this pattern under rock and roll, Latin music, reggaeton and a great deal of pop. Once you know it, it’s everywhere.",
+  "new": "Three, then three, then two. That’s why it’s called the <strong>3-3-2</strong>: for once, theory named a thing after exactly what it is. It’s the same three strums as before, moved, and the stiffness has gone. This pattern sits under rock and roll, Latin music, reggaeton and a great deal of pop. Once you know it, it’s everywhere.",
+  "why": "answer, smile, no you’ll hear"
+ },
+ {
+  "id": "u05",
+  "old": "<strong>Arm stiff?</strong> Keep the hand moving down and up on every half-beat, and only touch the strings where the rhythm says.",
+  "new": "<strong>Arm stiff?</strong> Keep the hand moving down and up on every half-beat, and only touch the strings where the rhythm has a strum. A hand that keeps swinging keeps the time for you.",
+  "why": "rhythms do not speak"
+ },
+ {
+  "id": "u11",
+  "old": "G is the first chord that needs three fingers, so we’ll take it slowly and then put it to work.",
+  "new": "G is the first chord that needs three fingers, which on a ukulele counts as a crowd. Take it slowly, then put it straight to work.",
+  "why": "no we, one smile"
+ },
+ {
+  "id": "u11",
+  "old": "<strong>F to G · two beats each</strong> is the hard change. Nothing stays put, so lift all your fingers together and land the triangle in one movement rather than placing fingers one at a time. Start the move on beat 2, exactly as you did with Am and F.",
+  "new": "<strong>F to G · two beats each</strong> is the hard change. Make F, look at your hand, and ask which finger gets to stay. None of them. So lift all your fingers together and land the triangle in one movement, because a chord placed one finger at a time arrives one finger at a time. Start the move on beat 2, exactly as you did with Am and F.",
+  "why": "question and a because"
+ },
+ {
+  "id": "u11",
+  "old": "<strong>Chord changes</strong> drills F to G. Thirty seconds of it a day does more than an hour once a week.",
+  "new": "<strong>Chord changes</strong> drills F to G. A little of it every day beats a lot of it once a week, because hands learn a change by repeating it, not by trying harder.",
+  "why": "reason in place of a statistic"
+ },
+ {
+  "id": "u06",
+  "old": "Play <strong>Semitone · C to C♯</strong>: the open string 3, then fret 1. Then <strong>Whole step · C to D</strong>: open string 3, then fret 2. Keep the first note and your speed the same both times, so the only thing that changes is the distance.",
+  "new": "Play <strong>Semitone · C to C♯</strong>: the open string 3, then fret 1. Then <strong>Whole step · C to D</strong>: open string 3, then fret 2. Keep the first note and your speed the same both times, so the only thing that changes is the distance. Which pair sounds more cramped?",
+  "why": "a question for the ear"
+ },
+ {
+  "id": "u06",
+  "old": "One fret is a <strong>semitone</strong>, also called a half step. Two frets is a <strong>whole step</strong>, also called a tone. Count the moves, not the frets you touched: open to fret 2 is two moves, so two semitones.",
+  "new": "One fret is a <strong>semitone</strong>, also called a half step. Two frets is a <strong>whole step</strong>, also called a tone. Two names each, because music theory rarely settles for one. Count the moves, not the frets you touched: open to fret 2 is two moves, so two semitones.",
+  "why": "one smile at naming"
+ },
+ {
+  "id": "u06",
+  "old": "Listen for the distances. “Happy <em>birth</em>-” steps up from G to A: a whole step. “…to <em>you</em>“ steps down from C to B: a semitone. Two of today’s three intervals, inside a tune you’ve known since before you could read.",
+  "new": "Listen for the distances. “Happy <em>birth</em>-” steps up from G to A: a whole step. “…to <em>you</em>” steps down from C to B: a semitone. Two of today’s three intervals, inside a tune you’ve known since before you could read.",
+  "why": "closing quote mark fixed"
+ },
+ {
+  "id": "u06",
+  "old": "That’s the most useful trick in ear training. When you meet a new interval, attach it to the start of a song you already know, and you’ll recognise it anywhere.",
+  "new": "That’s a trick worth keeping. When you meet a new interval, attach it to the start of a song you already know, because a tune is far easier to recall than a count of frets.",
+  "why": "less hype, adds because"
+ },
+ {
+  "id": "u06",
+  "old": "<strong>Interval Ear</strong> plays two notes and asks you to name the distance. A few minutes a day with it does more for your ear than any amount of reading.",
+  "new": "<strong>Interval Ear</strong> plays two notes and asks you to name the distance. A few minutes a day is plenty, because an ear learns by guessing and being corrected, not by reading.",
+  "why": "reason in place of hype"
+ },
+ {
+  "id": "u07",
+  "old": "On string 3, play frets <strong>0–2–4–5–7–9–11–12</strong>, letting your hand travel up the neck. That’s <strong>C major on one string</strong>: C, D, E, F, G, A, B, C.",
+  "new": "On string 3, play frets <strong>0–2–4–5–7–9–11–12</strong>, letting your hand travel up the neck. That’s <strong>C major on one string</strong>: C, D, E, F, G, A, B, C. The jumps are not all the same size. Where are the small ones?",
+  "why": "question before the pattern"
+ },
+ {
+  "id": "u07",
+  "old": "Look at the gaps between those frets: <strong>2–2–1–2–2–2–1</strong>. Whole, whole, half, whole, whole, whole, half. That pattern <em>is</em> the major scale. Start it on any note and you get that note’s major scale. The two half steps, E to F and B to C, are what give it its shape.",
+  "new": "Look at the gaps between those frets: <strong>2–2–1–2–2–2–1</strong>. Whole, whole, half, whole, whole, whole, half. That pattern <em>is</em> the major scale. Start it on any note and you get that note’s major scale. The two half steps, E to F and B to C, are the lopsided part, and they are what give it its shape.",
+  "why": "points at the lopsided part"
+ },
+ {
+  "id": "u07",
+  "old": "Same notes, same order, a different route. Most of the time you’ll play scales like this, crossing strings instead of sliding along one. It works on high-G and low-G alike because string 4 isn’t involved.",
+  "new": "Same notes, same order, a different route. Most of the time you’ll play scales like this, crossing strings instead of sliding along one, because the hand gets to stay where it is. It works on high-G and low-G alike because string 4 isn’t involved.",
+  "why": "reason for crossing strings"
+ },
+ {
+  "id": "u07",
+  "old": "The first line of the carol is the C major scale from top to bottom, every note in order, nothing added. A scale stops being an exercise the moment it has a rhythm.",
+  "new": "The first line of the carol is the C major scale from top to bottom, every note in order, nothing added. A whole carol opens by walking downstairs. A scale stops being an exercise the moment it has a rhythm.",
+  "why": "one smile"
+ },
+ {
+  "id": "u08",
+  "old": "That’s all it takes to turn major into minor. Same root, same fifth, one note a semitone lower, and the whole character changes. It works on tunes as well as chords, and you’ll hear one get turned inside out.",
+  "new": "One fret. Guess how much a chord can change when a single note sinks that far, then play it and find out. It works on tunes as well as chords, and one of them is about to get turned inside out.",
+  "why": "guess first, terms later"
+ },
+ {
+  "id": "u08",
+  "old": "A <strong>triad</strong> is a three-note chord made of a root, a third and a fifth. C is the root of both of these. The third moved from E to E♭, one semitone. G, the fifth, stayed put. That one semitone is the entire difference between major and minor. The “happy” and “sad” you hear in chords comes from it.",
+  "new": "A <strong>triad</strong> is a three-note chord made of a root, a third and a fifth. C is the root of both of these. The third moved from E to E♭, one semitone. G, the fifth, stayed put. That one semitone is the entire difference between major and minor, which is a great deal of work for one fret. The “happy” and “sad” people hear in chords comes from it.",
+  "why": "smile, no claim of hearing"
+ },
+ {
+  "id": "u09",
+  "old": "Play <strong>string 4, fret 2</strong>, then the <strong>open string 1</strong>. Both are A. Choose the tuning that matches your ukulele and listen to <strong>Two A positions</strong>.",
+  "new": "Play <strong>string 4, fret 2</strong>, then the <strong>open string 1</strong>. Both are A. Are they the same height, or is one below the other? Choose the tuning that matches your ukulele and check with <strong>Two A positions</strong>.",
+  "why": "question before the figure"
+ },
+ {
+  "id": "u09",
+  "old": "A note name doesn’t tell you the octave. That’s what the number after the letter is for. A4 and A4 are identical. A3 and A4 share a name and sit twelve semitones apart.",
+  "new": "A note name doesn’t tell you the octave. That’s what the number after the letter is for. A4 and A4 are identical, as you’d hope. A3 and A4 share a name and sit twelve semitones apart.",
+  "why": "one dry aside"
+ },
+ {
+  "id": "u09",
+  "old": "Next time you put a few of these notes together, add a rest, and make a short tune of your own.",
+  "new": "Next time you take a few of these notes, add a rest, and make a short tune that is nobody’s but yours.",
+  "why": "a close worth returning for"
+ },
+ {
+  "id": "u10",
+  "old": "The rest is part of the tune, not a gap in it. Play the same three notes without it and you’ll hear a different idea, more hurried, less like a phrase.",
+  "new": "The rest is part of the tune, not a gap in it. Test that: play the same three notes without it. Is it still the same idea, or a more hurried one?",
+  "why": "a test, not a claim"
+ },
+ {
+  "id": "u10",
+  "old": "Keep C, the rest and E exactly where they are. Swap the last G for <strong>A</strong>, the open string 1. Listen to <strong>Change the ending to A</strong>.",
+  "new": "Keep C, the rest and E exactly where they are. Swap the last G for <strong>A</strong>, the open string 1. Listen to <strong>Change the ending to A</strong>, then decide: which of the two endings sounds finished?",
+  "why": "question before its answer"
+ },
+ {
+  "id": "u10",
+  "old": "G sounds settled. A sounds as if something should come next. Neither is right; they do different jobs. Keep whichever you prefer, or try another note from C major. Change one thing at a time, so you can hear what each change does.",
+  "new": "To most ears G sounds settled, and A sounds as if something should come next. Neither is right; they do different jobs. Keep whichever you prefer, or try another note from C major. Change one thing at a time, so you can hear what each change does.",
+  "why": "conditional about the ear"
+ },
+ {
+  "id": "u10",
+  "old": "Play your phrase twice and stop. Write down the notes with their beat numbers, rest included, or record it on your phone. That’s a composition. Writing it down is what lets you come back to it tomorrow and change it.",
+  "new": "Play your phrase twice and stop. Write down the notes with their beat numbers, rest included, or record it on your phone. That’s a composition. A short one, but nobody ever set a minimum. Writing it down is what lets you come back to it tomorrow and change it.",
+  "why": "one smile"
+ },
+ {
+  "id": "u10",
+  "old": "<strong>The rest keeps disappearing?</strong> Touch the C string right on beat 2.",
+  "new": "<strong>The rest keeps disappearing?</strong> Touch the C string right on beat 2, so the silence has a start you can count.",
+  "why": "reason for the touch"
+ },
+ {
+  "id": "u12",
+  "old": "Now make a phrase that ends on A: E on 1, G on 2, A held from 3. That’s <strong>A phrase that lands on A</strong>. It sounds finished, because A is home.",
+  "new": "Now make a phrase that ends on A: E on 1, G on 2, A held from 3. That’s <strong>A phrase that lands on A</strong>. It sounds finished, because A is home. Guess what it sounds like if it stops on G instead.",
+  "why": "a guess before the answer"
+ },
+ {
+  "id": "u12",
+  "old": "That’s the end of the first steps on ukulele. You can tune, play notes and rests, change chords in time, strum between the beats, hear intervals, build a scale and its chords, and make up your own lines. The <a href=\"#/library\">reference library</a> takes each of those further whenever you’re ready.",
+  "new": "That’s nearly all of the first steps on ukulele. You can tune, play notes and rests, change chords in time, strum between the beats, hear intervals, build a scale and its chords, and make up your own lines. One lesson is left, and it takes your C chord up the neck. The <a href=\"#/library\">reference library</a> takes each of those further whenever you’re ready.",
+  "why": "one lesson still follows"
+ },
+ {
+  "id": "u13",
+  "old": "Your C chord has lived at the bottom of the neck so far: three open strings and one finger at fret 3. The same chord sits in four more places between there and fret 12. Press each chart, lowest first.",
+  "new": "Your C chord has lived at the bottom of the neck so far: three open strings and one finger at fret 3. The same chord sits in four more places between there and fret 12. Press each chart, lowest first. Does it stay the same chord all the way up?",
+  "why": "question on the first sound"
+ },
+ {
+  "id": "u13",
+  "old": "<strong>FDCAG</strong> is that same chain of five shapes under its ukulele names, and the families come round in that order as you go up the neck. From C that means A next, then G, F and D.",
+  "new": "<strong>FDCAG</strong> is that same chain of five shapes under its ukulele names. It is a worse word than CAGED and exactly as good an idea. The families come round in that order as you go up the neck: from C that means A next, then G, F and D.",
+  "why": "one smile at the name"
+ },
+ {
+  "id": "u13",
+  "old": "Play both routes through this C major scale and listen to how long each note lasts.",
+  "new": "Play both routes through this C major scale and listen to how long each note lasts. In which one do the notes overlap?",
+  "why": "question before the figure"
+ },
+ {
+  "id": "ub00",
+  "old": "The baritone is the biggest ukulele, and it’s tuned differently from the others: <strong>D, G, B, E</strong>, exactly like the top four strings of a guitar. That makes it deeper and warmer than a soprano or tenor, and it means everything you learn here carries straight over to guitar.",
+  "new": "The baritone is the biggest ukulele and the odd one out: it’s tuned <strong>D, G, B, E</strong>, exactly like the top four strings of a guitar. That makes it deeper and warmer than a soprano or tenor, and it means everything you learn here carries straight over to guitar. Two instruments for the effort of one.",
+  "why": "odd thing, one smile"
+ },
+ {
+  "id": "ub00",
+  "old": "Strings are numbered from 1, the thinnest, to 4, the thickest. Thick to thin, they’re <strong>D, G, B and E</strong>. Play <strong>All four · string 4 to string 1</strong>.",
+  "new": "Strings are numbered from 1, the thinnest, to 4, the thickest. Thick to thin, they’re <strong>D, G, B and E</strong>. Play <strong>All four · string 4 to string 1</strong>. Does each string sound higher than the one before?",
+  "why": "question for the ear"
+ },
+ {
+  "id": "ub00",
+  "old": "Unlike most ukuleles, the baritone isn’t re-entrant: the strings go steadily from low to high.",
+  "new": "It does. Unlike most ukuleles, the baritone isn’t re-entrant: its strings go steadily from low to high.",
+  "why": "answers the question"
+ },
+ {
+  "id": "ub00",
+  "old": "A tuner is quickest, and Interval’s is right here, set to the baritone’s D G B E. By ear, play each string in the figure, or in the tuner’s <strong>By ear</strong>, and match yours to it, listening for the wobble to slow and stop. Finish by tuning <em>up</em> to each note.",
+  "new": "A tuner is quickest, and Interval’s is right here, set to the baritone’s D G B E. By ear, play each string in the figure, or in the tuner’s <strong>By ear</strong>, and match yours to it, listening for the wobble to slow and stop. Finish by tuning <em>up</em> to each note, because a string brought up to its pitch holds it better.",
+  "why": "reason for tuning up"
+ },
+ {
+  "id": "ub00",
+  "old": "Next time you play a tune on the top two strings, and get fussy about how long each note lasts.",
+  "new": "Next time you play a tune on the two thinnest strings, and get fussy about how long each note lasts.",
+  "why": "says which strings plainly"
+ },
+ {
+  "id": "ub01",
+  "old": "Press just behind the fret wire. If a note buzzes, move your fingertip closer to the wire before pressing harder.",
+  "new": "Press just behind the fret wire, because that is where a string needs the least pressure to ring clean. If a note buzzes, move your fingertip closer to the wire before pressing harder.",
+  "why": "reason for the placement"
+ },
+ {
+  "id": "ub01",
+  "old": "Play it again, but stop each note after half a beat. For a fretted note, ease the finger’s pressure without lifting it off the string. For the open E, touch the string with your strumming hand. Stopping a string on purpose is called <strong>muting</strong>.",
+  "new": "Play it again, but stop each note after half a beat. Guess first: will it still sound like the same piece? For a fretted note, ease the finger’s pressure without lifting it off the string, because a finger still resting on a string keeps it quiet. For the open E, touch the string with your strumming hand. Stopping a string on purpose is called <strong>muting</strong>.",
+  "why": "a guess and a because"
+ },
+ {
+  "id": "ub01",
+  "old": "Each fret raises the pitch by one <strong>semitone</strong>, the smallest step the instrument makes. The tune opens with one: E to F. Play <strong>E–F, slow then fast</strong>, and you’ll recognise a film about a shark.",
+  "new": "Each fret raises the pitch by one <strong>semitone</strong>, the smallest step the instrument makes. The tune opens with one: E to F. Play <strong>E–F, slow then fast</strong>, and see whether a film about a shark comes to mind.",
+  "why": "conditional, not a claim"
+ },
+ {
+  "id": "ub01",
+  "old": "Next time, your first two chords, and a slow ballad to play them in.",
+  "new": "Next time, your first two chords and a slow ballad to play them in. One of them costs a single finger.",
+  "why": "a close worth returning for"
+ },
+ {
+  "id": "ub02",
+  "old": "One finger, four strings. <strong>G major</strong> on a baritone is about as generous as chords get. Then a three-finger <strong>C</strong>, and a ballad that rocks between them.",
+  "new": "You chose where each note ends. Today four strings ring at once. <strong>G major</strong> on a baritone is about as generous as chords get: one finger, four strings. Then a two-finger <strong>C</strong>, and a ballad that rocks between them.",
+  "why": "thread; C here is two fingers (2-0-1-0)"
+ },
+ {
+  "id": "ub02",
+  "old": "Put your ring finger on <strong>string 1, fret 3</strong>. Leave the other three strings open. Pick strings 4, 3, 2 and 1 one at a time, then brush across all four: <strong>G · string by string, then together</strong>.",
+  "new": "Put your ring finger on <strong>string 1, fret 3</strong>. Leave the other three strings open. Pick strings 4, 3, 2 and 1 one at a time, then brush across all four: <strong>G · string by string, then together</strong>. Before you read on, guess how many different notes are in it.",
+  "why": "a guess before the count"
+ },
+ {
+  "id": "ub02",
+  "old": "Four strings, three note names: <strong>D, G and B</strong>, with G appearing twice. From string 4 to string 1 the frets are <strong>0–0–0–3</strong>. Chord charts list them in that order.",
+  "new": "Four strings, so four? Not quite. There are three note names: <strong>D, G and B</strong>, with G appearing twice. From string 4 to string 1 the frets are <strong>0–0–0–3</strong>. Chord charts list them in that order.",
+  "why": "answers the guess"
+ },
+ {
+  "id": "ub02",
+  "old": "If string 3 sounds dull, the middle finger is leaning on it. Arch the finger so only the tip touches string 4.",
+  "new": "If string 3 sounds dull, the middle finger is probably leaning on it, because a fingertip laid flat is wider than the gap between two strings. Arch the finger so only the tip touches string 4.",
+  "why": "conditional, with its reason"
+ },
+ {
+  "id": "ub03",
+  "old": "The change now has to fit into the half-beat after 4, so D wants to arrive late. If it does, go back to the quiet-beat-4 strum for the D bars only. Mixing strums in one song is normal.",
+  "new": "The change now has to fit into the half-beat after 4, so D tends to arrive late. If it does, go back to the quiet-beat-4 strum for the D bars only. Mixing strums in one song is normal.",
+  "why": "chords do not want"
+ },
+ {
+  "id": "ub03",
+  "old": "Next time, a strum with a little more bounce, and the four chords under half the songs on the radio.",
+  "new": "Next time, a strum with a little more bounce, and the four chords under a great many of the songs on the radio.",
+  "why": "less of a statistic"
+ },
+ {
+  "id": "ub04",
+  "old": "Hear <strong>The island strum on G</strong>. The missed downstroke on 3 is what gives it the lilt. Say it as “down, down-up, up-down-up” until your hand does it without being told.",
+  "new": "Hear <strong>The island strum on G</strong>. Can you hear the hole where the downstroke on 3 should be? That missed stroke is what gives it the lilt. Say it as “down, down-up, up-down-up” until your hand does it without being told. It sounds silly out loud. Say it anyway.",
+  "why": "a question and one smile"
+ },
+ {
+  "id": "ub04",
+  "old": "Now <strong>G, C, D, G · one bar each</strong>. These are the I, IV and V chords of G major, the three main chords of the key. Thousands of folk songs use nothing else. Change on beat 1, and use the last upstroke of each bar to leave the old chord early.",
+  "new": "Now <strong>G, C, D, G · one bar each</strong>. These are the I, IV and V chords of G major, the three main chords of the key. Thousands of folk songs use nothing else. Change on beat 1, and use the last upstroke of each bar to leave the old chord early, so the new one is ready when the count comes round.",
+  "why": "reason for leaving early"
+ },
+ {
+  "id": "ub04",
+  "old": "Play the loop with the band. Strum lighter than you think you need to.",
+  "new": "Play the loop with the band. Strum lighter than you think you need to, because the bass and drums are carrying the weight now.",
+  "why": "reason for the light strum"
+ },
+ {
+  "id": "ub04",
+  "old": "Next time you put the chords down and make up your own lines.",
+  "new": "Next time you put the chords down and make up your own lines, with five notes and none of them wrong.",
+  "why": "a close worth returning for"
+ },
+ {
+  "id": "ub05",
+  "old": "Five notes, no wrong ones. <strong>E, G, A, B and D</strong> sound good over every chord you know, so you can stop worrying about notes and think about the part that matters: rhythm, and where you stop.",
+  "new": "Four chords can go round all night. Today you play over them. Five notes, no wrong ones: <strong>E, G, A, B and D</strong> sound good over every chord you know, so you can stop worrying about notes and think about the part that matters: rhythm, and where you stop.",
+  "why": "picks up the thread"
+ },
+ {
+  "id": "ub05",
+  "old": "Take three: <strong>G, A and E</strong>. Play G and A quickly, G again, then hold E: <strong>A phrase that lands on E</strong>. It sounds finished, because E is home over Em.",
+  "new": "Take three: <strong>G, A and E</strong>. Play G and A quickly, G again, then hold E: <strong>A phrase that lands on E</strong>. It sounds finished, because E is home over Em. Guess what it sounds like if it stops on A instead.",
+  "why": "a guess before the answer"
+ },
+ {
+  "id": "ub05",
+  "old": "<strong>Sounds like noodling?</strong> Fewer notes, and repeat yourself. A phrase played twice sounds intentional.",
+  "new": "<strong>Sounds like noodling?</strong> Fewer notes, and repeat yourself. A phrase played twice sounds intentional, even if the first time was an accident.",
+  "why": "one smile"
+ },
+ {
+  "id": "u05",
+  "old": "Next time we switch from time to pitch. You’ll measure the distance between two notes, and find you already know three of them from songs.",
+  "new": "Next time you switch from time to pitch: you measure the distance between two notes, and find you already know three of them from songs.",
+  "why": "no we"
+ },
+ {
+  "id": "u06",
+  "old": "The 3-3-2 put your strums between the beats. Today we leave time alone and measure the other way, in pitch: how far apart two notes are.",
+  "new": "The 3-3-2 put your strums between the beats. Today time gets a rest and you measure the other way, in pitch: how far apart two notes are.",
+  "why": "no we"
+ }
+]

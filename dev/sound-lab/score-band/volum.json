@@ -1,0 +1,36 @@
+{
+  "source": "https://github.com/guitarlum/VoLum",
+  "tree": "79c19374ca3399151144505ce28155772c9b3445",
+  "files": [
+    {
+      "name": "LICENSE",
+      "bytes": 1167,
+      "blob": "ffcdf45877799c727226c6698cb736cb43da3112"
+    },
+    {
+      "name": "README.md",
+      "bytes": 7127,
+      "blob": "27c4bc366832663d36f77618eac91e0a9dbfab89"
+    },
+    {
+      "name": "THIRD_PARTY_LICENSES.md",
+      "bytes": 2585,
+      "blob": "80f6cca04478a0d4ac5b1b092bbe50b95de6ab2f"
+    },
+    {
+      "name": "rigs/Diezel Herbert Mk1/V30-Herb-4.nam",
+      "bytes": 309494,
+      "blob": "f0682089b7b5347c95d67d8028d09d90bbe04fed"
+    },
+    {
+      "name": "rigs/Marshall JMP 2203 1976/V30-2203-4.nam",
+      "bytes": 310120,
+      "blob": "576297513372f670dd3d070371a75fbf19942dee"
+    },
+    {
+      "name": "rigs/Soldano SLO100/V30-SLO1-3.nam",
+      "bytes": 309180,
+      "blob": "cac8b36b1d0c9bb1b2039af0f66bf03ffc10c389"
+    }
+  ]
+}

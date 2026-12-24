@@ -1,0 +1,245 @@
+/* The four studies use the app's five anchors, current route, titles, live lamp and accessible names. */
+.study-symbol { display:none }
+html[data-nav-study] .iv .iv-rail {
+  --ink:#514d46; --strong:#231f1b; --seam:#66564235;
+  --grain:var(--cp-tooth);
+  box-sizing:border-box; border:0; padding:0 0 env(safe-area-inset-bottom);
+  background:none; color:var(--ink); box-shadow:none;
+}
+html[data-nav-study] .iv[data-theme=dark] .iv-rail {
+  --ink:#cac5bb; --strong:#fff6e5; --seam:#fff0d22e;
+}
+html[data-nav-study] .iv .iv-rail .iv-nav {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:stretch;
+  width:100%; gap:0; padding:0; margin:0; box-sizing:border-box;
+}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem {
+  position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  gap:4px; padding:0; margin:0; min-height:60px; min-width:0; width:auto;
+  border:0; border-radius:0; box-shadow:none; background:none; transform:none;
+  color:var(--ink); text-decoration:none; -webkit-tap-highlight-color:transparent;
+  font:540 clamp(11.5px,3.18vw,13px)/1.12 var(--iv-sans); letter-spacing:.002em;
+  transition:background-color 130ms, color 130ms, box-shadow 130ms, transform 100ms;
+}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem:is(.is-on,:hover){ color:var(--strong); }
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem.is-on{font-weight:710}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem::after,
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem::before{content:none}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem .iv-navitem-pill {
+  display:grid; place-items:center; position:relative; border:0; box-shadow:none; width:26px; height:26px;
+  padding:0; margin:0; background:none; color:inherit; outline:none; transform:none;
+}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem .iv-navitem-t{white-space:nowrap;letter-spacing:inherit;font:inherit}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem-pill .iv-ico {display:none}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .study-symbol{ display:block; width:32px; height:26px; overflow:visible }
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem:active .study-symbol {transform:scale(.93)}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem .iv-navitem-live {
+  position:absolute;left:calc(100% + 2px);top:1px;right:auto;width:7px;height:7px;
+  border-radius:50%;background:#32bd86;box-shadow:0 0 0 1px #16372d,0 0 6px #36ebaf85;
+}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .is-playing-bg .iv-navitem-pill::before{content:none}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem:focus-visible{outline:2px solid currentColor;outline-offset:-4px;z-index:1}
+html[data-nav-study] .iv:is([data-motion=reduce]) .iv-rail nav.iv-nav .iv-navitem{transition:none}
+@media(prefers-reduced-motion:reduce){
+  html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem{transition:none}
+}
+@media(max-width:355px){
+  html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem{font-size:11px;letter-spacing:-.02em}
+}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){
+  html[data-nav-study] .iv .iv-bar .iv-bar-tools [data-k=settings]{display:none}
+  html[data-nav-study] .iv .iv-rail {padding:10px 0}
+  html[data-nav-study] .iv .iv-rail .iv-nav{grid-template-columns:1fr;gap:3px}
+  html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem{min-height:65px}
+  html[data-nav-study] .iv .iv-rail .iv-rail-foot .iv-rail-set{min-height:48px}
+}
+
+
+html[data-nav-study] .iv .iv-rail {
+  --red:#cb391e; --blue:#245ab4; --ground:#f5f1e8; --paper:#fffdf7;
+  background:var(--grain) 0 0/210px 210px,var(--ground);
+  background-blend-mode:soft-light;
+  box-shadow:0 0 0 1px var(--seam),0 0 12px #1e14090d;
+}
+html[data-nav-study] .iv[data-theme=dark] .iv-rail {
+  --red:#ff7050; --blue:#79aaff; --ground:#211f1d; --paper:#2b2925;
+}
+html[data-nav-study] .iv .iv-rail nav.iv-nav {
+  position:relative;
+  & .iv-navitem .iv-navitem-pill{width:32px}
+  & .iv-navitem .iv-navitem-live{z-index:4}
+  & .iv-navitem:hover .iv-navitem-t{text-decoration:underline;text-underline-offset:3px}
+  & .iv-navitem:active .iv-navitem-pill{translate:0 1px}
+}
+html[data-nav-study=string] .iv{--iv-nav:58px}
+html[data-nav-study=signs] .iv{--iv-nav:68px}
+html[data-nav-study=neck] .iv{--iv-nav:74px}
+html[data-nav-study=folio] .iv{--iv-nav:72px}
+@media(max-width:899px) and (orientation:portrait),(max-width:899px) and (min-height:521px){
+  html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem{min-height:var(--iv-nav)}
+}
+
+/* D. The two parts of the logo meet at Stand. Keep the cursor on the persistent nav,
+   so replacing a place's anchors doesn't interrupt its travel. */
+html[data-nav-study=string] .iv .iv-rail nav.iv-nav{
+  --slot:50%; --shift:7px; --axis:23px;
+  &:has([data-k=nav-fretboard].is-on){--slot:10%;--shift:0px}
+  &:has([data-k=nav-library].is-on){--slot:30%;--shift:0px}
+  &:has([data-k=nav-practice].is-on){--slot:70%;--shift:0px}
+  &:has([data-k=nav-jam].is-on){--slot:90%;--shift:0px}
+  &::before,&::after{content:"";position:absolute;pointer-events:none;border-radius:20px}
+  &::before{left:5%;right:5%;height:2.5px;top:calc(var(--axis) - 1.25px);background:var(--strong)}
+  &::after{
+    width:14px;height:14px;top:calc(var(--axis) - 16px);left:calc(var(--slot) + var(--shift));
+    translate:-50% 0;background:var(--blue);box-shadow:0 0 0 1.5px var(--ground);z-index:3;
+    transition:left 240ms cubic-bezier(.18,.78,.27,1),top 240ms cubic-bezier(.18,.78,.27,1);
+  }
+  & .iv-navitem {justify-content:flex-start;gap:0}
+  & .iv-navitem .iv-navitem-pill{height:35px}
+  & .iv-navitem .iv-navitem-pill::after{
+    content:"";position:absolute;top:var(--axis);left:50%;translate:-50% -50%;
+    width:9px;height:9px;border-radius:50%;box-sizing:border-box;
+    border:2px solid var(--strong);background:var(--paper);
+  }
+  & .iv-navitem[data-k=nav-stand] .iv-navitem-pill::after{
+    background:var(--red);width:12px;height:12px;translate:-13px -50%;rotate:45deg;border:0;border-radius:1px
+  }
+  &:not(:has([data-k=nav-stand].is-on)) [data-k=nav-stand].iv-navitem .iv-navitem-pill::after{translate:-50% -50%}
+  & .iv-navitem.is-on:not([data-k=nav-stand]) .iv-navitem-pill::after{background:var(--strong);width:5px;height:5px}
+  & .iv-navitem.is-on .iv-navitem-t{color:var(--blue)}
+  & .study-symbol{display:none}
+}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){
+  html[data-nav-study=string] .iv .iv-rail nav.iv-nav{
+    --axis:50%;gap:0;
+    &::before{left:calc(50% - 1px);top:4%;bottom:4%;width:2px;height:auto}
+    &::after{top:calc(var(--slot) - 23px);left:calc(50% + var(--shift))}
+    & .iv-navitem{justify-content:center}
+    & .iv-navitem .iv-navitem-pill{height:30px}
+    & .iv-navitem .iv-navitem-t{background:var(--ground);padding:2px 0}
+  }
+}
+@media(prefers-reduced-motion:reduce){html[data-nav-study=string] .iv .iv-rail nav.iv-nav::after{transition:none}}
+html[data-nav-study=string] .iv[data-motion=reduce] .iv-rail nav.iv-nav::after{transition:none}
+
+/* E. Start with the string, root and fifth and redraw each place with those three shapes. */
+html[data-nav-study=signs] .iv .iv-rail nav.iv-nav{
+  & .iv-navitem{gap:5px;text-transform:lowercase;font-weight:630;letter-spacing:-.018em}
+  & .iv-navitem .root{fill:var(--red)}
+  & .iv-navitem .fifth{fill:var(--blue)}
+  & .iv-navitem:not(.is-on):not(:hover) .study-symbol{filter:saturate(.63)}
+  & .iv-navitem.is-on{font-weight:790}
+  & .iv-navitem.is-on .study-symbol{scale:1.17}
+  & .iv-navitem.is-on::after{
+    content:"";position:absolute;bottom:3px;left:calc(50% - 12px);
+    height:3px;width:24px;background:var(--red);border-radius:4px;
+  }
+}
+
+/* F. Metal fret crowns, one wound string and five inset markers. */
+html[data-nav-study=neck] .iv .iv-rail{
+  --wood:linear-gradient(#0d0b0ad9,transparent 19%,#c390580a 80%,#04030280),
+    repeating-linear-gradient(178deg,transparent 0 2px,#ffdcac08 3px,transparent 4px 8px,#130e0a30 9px 10px),
+    var(--grain) 0 0/180px 180px,#302722;
+  background:var(--wood);box-shadow:inset 0 2px #a49274,inset 0 4px #17110b;
+  color:#e7d9c6;
+  & :is(.iv-brand,.iv-brand-t,.iv-brand-mark svg,.iv-rail-set){color:#f6ede1}
+}
+html[data-nav-study=neck] .iv .iv-rail nav.iv-nav{
+  --metal:linear-gradient(90deg,#0b0908,#9c8973 24%,#f1e7d5 42%,#857966 66%,#2c231c 82%,#100b08);
+  &::before{
+    content:"";position:absolute;inset:23px 0 auto;height:3px;
+    background:repeating-linear-gradient(112deg,#35291c66 0 .55px,transparent .7px 1.35px),
+      linear-gradient(#ffeccc,#b39d7b 47%,#726553 75%,#312b22);
+    box-shadow:0 2px 3px #000c;z-index:1;
+  }
+  & .iv-navitem{color:#e7dbc9;text-shadow:0 1px 2px #000;gap:9px}
+  & .iv-navitem:is(.is-on,:hover){color:white}
+  & .iv-navitem + .iv-navitem::before{
+    content:"";position:absolute;top:4px;bottom:0;left:-2.5px;width:5px;
+    background:var(--metal);box-shadow:2px 0 3px #09050388;
+  }
+  & .iv-navitem .iv-navitem-pill{z-index:2;height:30px;width:30px;color:#29221a}
+  & .iv-navitem .iv-navitem-pill::after{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(ellipse at 25% 8%,#fffef1 0,#e9dbc3 48%,#b2a28b 100%);
+    box-shadow:inset 1px 1px 1px #fff9,inset -1px -1.6px 1px #513d2860,
+      0 1.6px 0 .3px #74604a,0 2px 0 1px #100b07,1px 4px 4px #000b;
+  }
+  & .iv-navitem .study-symbol{width:21px;height:18px;z-index:1;filter:drop-shadow(0 .6px .25px #fff9)}
+  & .iv-navitem.is-on .iv-navitem-pill::after{
+    border-radius:3px;rotate:45deg;inset:.5px;
+    background:linear-gradient(115deg,#ff855a,#d74625 40%,#9f2410);
+    box-shadow:inset 1px 1px 1px #fff7,inset -1px -1px 1px #65130196,
+      1px 1px 0 1px #6b1b0d,2px 2px 1px 1px #0e0703,4px 3px 4px #000b;
+  }
+  & .iv-navitem.is-on .study-symbol{color:#fff8e7;filter:drop-shadow(0 1px .3px #651301)}
+  & .iv-navitem .iv-navitem-live{left:calc(100% + 4px)}
+}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){
+  html[data-nav-study=neck] .iv .iv-rail nav.iv-nav{
+    gap:0;
+    &::before{top:0;bottom:0;height:auto;left:calc(50% - 1px);width:2px;background:linear-gradient(90deg,#f8dbb2,#655741)}
+    & .iv-navitem + .iv-navitem::before{inset:-2px 0 auto;width:auto;height:4px;background:linear-gradient(#161009,#f1e7d5,#665b4c,#110b08)}
+    & .iv-navitem{gap:5px}
+    & .iv-navitem .iv-navitem-t{background:#302722;z-index:1;padding:0 3px}
+  }
+}
+
+/* G. Five volumes with stamped jackets. Each one keeps its cloth when you move. */
+html[data-nav-study=folio] .iv .iv-rail nav.iv-nav{
+  padding:0 3px;gap:2px;
+  & [data-k=nav-fretboard]{--cloth:#254f60}
+  & [data-k=nav-library]{--cloth:#80511c}
+  & [data-k=nav-stand]{--cloth:#a73219}
+  & [data-k=nav-practice]{--cloth:#30544c}
+  & [data-k=nav-jam]{--cloth:#62384f}
+  & .iv-navitem{
+    isolation:isolate;padding-top:10px;color:#fff2d9;text-shadow:0 1px 1px #130a05a3;
+    font-family:"Newsreader",var(--fo-serif,Georgia),serif;font-size:clamp(12px,3.6vw,15px);gap:3px;
+    letter-spacing:-.025em;font-weight:540;
+  }
+  & .iv-navitem:is(:hover,.is-on){color:#fff9ec;padding-top:1px}
+  & .iv-navitem::before{
+    content:"";position:absolute;inset:11px 0 -3px;z-index:-1;border-radius:5px 6px 0 0;
+    background:linear-gradient(90deg,#10070033,#fff2 2px,#0001 3px,#0002 5px,#fff1 6px,transparent 8px),
+      repeating-linear-gradient(90deg,#ffffee0a,transparent 1px 2px),repeating-linear-gradient(#17130918,transparent 1px 2px),
+      var(--grain) 0 0/140px 140px,var(--cloth);
+    background-blend-mode:normal,normal,normal,soft-light,normal;
+    box-shadow:inset 0 1px #fff4,inset 0 0 0 1px #1a110744,0 -1px 2px #19110824;
+  }
+  & .iv-navitem:is(:hover,.is-on)::before{
+    top:3px;box-shadow:inset 0 1px #fffc,inset 0 0 0 1px #0004,0 1px 4px #1d130a5c;
+  }
+  & .iv-navitem .study-symbol{color:#f3d79c;width:26px;height:22px;filter:drop-shadow(0 1px .25px #210d0599)}
+  & .iv-navitem.is-on::after{
+    content:"";position:absolute;inset:7px 5px -5px 8px;height:auto;width:auto;background:none;
+    border:1px solid #ffd789ad;border-radius:2px 3px 0 0;z-index:-1;
+  }
+}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){
+  html[data-nav-study=folio] .iv .iv-rail nav.iv-nav{
+    padding:0;gap:3px;
+    & .iv-navitem{padding:0 4px 0 0;font-size:14px}
+    & .iv-navitem::before{inset:0 6px 0 -3px;border-radius:0 6px 6px 0}
+    & .iv-navitem:is(.is-on,:hover)::before{inset:0 1px 0 -3px}
+    & .iv-navitem.is-on::after{inset:4px 5px 4px -2px;border-radius:0 4px 4px 0}
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  html[data-nav-study] .iv .iv-rail{padding:3px 0;gap:2px;overflow-y:auto}
+  html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem{min-height:46px}
+  html[data-nav-study] .iv .iv-rail .iv-rail-foot .iv-rail-set{min-height:44px;margin:0 5px;width:auto}
+  /* When the shell hides names, identify every stop by its symbol. */
+  html[data-nav-study=string] .iv .iv-rail nav.iv-nav {
+    &::before{left:9px;top:8%;bottom:8%}
+    &::after{top:var(--slot);left:10px;translate:-50% -50%;width:12px;height:12px}
+    &:has([data-k=nav-stand].is-on)::after{top:calc(var(--slot) - 13px)}
+    & .iv-navitem .iv-navitem-pill{translate:7px 0}
+    & .iv-navitem .iv-navitem-pill::after{left:-9px}
+    & .iv-navitem[data-k=nav-stand] .iv-navitem-pill::after{translate:-50% -50%;width:10px;height:10px}
+    & .iv-navitem .study-symbol{display:block;width:25px}
+    & .iv-navitem.is-on .study-symbol{color:var(--blue)}
+    & .iv-navitem .iv-navitem-live{left:calc(100% - 3px)}
+  }
+}
