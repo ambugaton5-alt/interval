@@ -1,0 +1,7 @@
+'use strict';
+// node tools/softc.cjs   compile every program of the engine in software, one by one, with the time each takes. No graphics card
+const { open } = require('./chrome.cjs'), nap = ms => new Promise(r => setTimeout(r, ms));
+const SPY = `window.log2=[];{const P=GPUDevice.prototype;for(const k of ['createComputePipelineAsync','createRenderPipeline']){const f=P[k];P[k]=function(o){const t=performance.now(),n=o.compute?.entryPoint||o.fragment.entryPoint,r=f.call(this,o);if(r.then)r.then(()=>log2.push(n+' '+Math.round(performance.now()-t)+' ms'),e=>log2.push(n+' FAILED '+e.message.slice(0,300)));else log2.push(n+' made');return r}}}`;
+(async () => { const c = await open('', { w: 640, h: 270 }); await c.send('Page.addScriptToEvaluateOnNewDocument', { source: SPY }); await c.send('Page.navigate', { url: 'http://127.0.0.1:41765/engine.html?mute&only&root=7&chord=0,4,7,10' }); const t = Date.now(); let n = 0;
+  while (Date.now() - t < 1000 * (process.argv[2] || 60)) { await nap(500); const l = JSON.parse(await c.eval('JSON.stringify(window.log2||[])')); for (; n < l.length; n++) console.log(((Date.now() - t) / 1000).toFixed(1).padStart(6), l[n]); if (c.log.length > 6 || await c.eval('!!window.face?.cur?.shown')) break; }
+  console.log('first light', await c.eval('window.face?.cur?.shown??"none"')); console.log(c.log.slice(0, 5).join('\n').slice(0, 1500)); await c.close(); })().catch(e => { console.log('failed', e.message.slice(0, 300)); process.exit(1); });

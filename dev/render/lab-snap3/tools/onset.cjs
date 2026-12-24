@@ -1,0 +1,8 @@
+'use strict';
+// node tools/onset.cjs [query] [plays] [port]   how long after the speaker plays a note its light is on screen, and the longest gap between frames around it
+const { open } = require('./chrome.cjs'), nap = ms => new Promise(r => setTimeout(r, ms));
+(async () => { const [qs = 'v=chords&d=4', n = 6, port = 41760] = process.argv.slice(2), c = await open(`http://127.0.0.1:${port}/?mute&${qs}`, { w: 3440, h: 1440 }); for (let i = 0; i < 200 && !await c.eval('!!window.page&&!!window.face?.cur?.shown').catch(() => 0); i++) await nap(100);
+  for (let i = 0; i < 200 && !await c.eval('face.cur.shown>=300&&face.cur.glows.every(j=>j.have>=48)'); i++) await nap(200);
+  const r = await c.eval(`(async()=>{const s=await import('/sound.js');await s.open(true);await new Promise(r=>setTimeout(r,600));const out=[];for(let k=0;k<${+n};k++){const a=new Float32Array(512),T=[];let on=null,heardAt=null,was=face.state.after;face.state.after=()=>{const t=performance.now();T.push(t);if(on===null){s.levels(a);if(a.some(v=>v>.15))on=t}};
+    const began=performance.now();page.player.play('strum');const w=performance.now();while(performance.now()-w<1500){if(heardAt===null){s.levels(a);if(a.some(v=>v>0))heardAt=performance.now()}await new Promise(r=>setTimeout(r,2))}page.player.stop();face.state.after=was;const near=T.filter(t=>t>heardAt-150&&t<heardAt+400),gaps=near.slice(1).map((t,i)=>t-near[i]);out.push({lightAfterSound:Math.round(on-heardAt),longestGap:Math.round(Math.max(...gaps)),frames:near.length,pressToSound:Math.round(heardAt-began)});await new Promise(r=>setTimeout(r,700))}return out})()`);
+  console.log(port, qs); console.table(r); if (c.log.length) console.log(c.log.slice(0, 3).join('\n')); await c.close(); })();

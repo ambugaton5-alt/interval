@@ -1,0 +1,17 @@
+'use strict';
+// node tools/read.cjs [light paths]   how clearly every letter reads: middle of the strokes against the surface around them, night and day, quiet, fading and sounding
+const { open } = require('./chrome.cjs'), fs = require('fs'), zlib = require('zlib'), path = require('path'), nap = ms => new Promise(r => setTimeout(r, ms));
+function png(f) { const b = fs.readFileSync(f); let o = 8, w, h, n, d = []; while (o < b.length) { const l = b.readUInt32BE(o), t = b.toString('latin1', o + 4, o + 8), c = b.subarray(o + 8, o + 8 + l); if (t === 'IHDR') { w = c.readUInt32BE(0); h = c.readUInt32BE(4); n = c[9] === 6 ? 4 : 3; } if (t === 'IDAT') d.push(c); o += l + 12; }
+  const r = zlib.inflateSync(Buffer.concat(d)), s = w * n, p = Buffer.alloc(s * h); for (let y = 0; y < h; y++) { const f = r[y * (s + 1)]; for (let x = 0; x < s; x++) { const a = x >= n ? p[y * s + x - n] : 0, u = y ? p[(y - 1) * s + x] : 0, c = x >= n && y ? p[(y - 1) * s + x - n] : 0, e = a + u - c, A = Math.abs(e - a), B = Math.abs(e - u), C = Math.abs(e - c); p[y * s + x] = r[y * (s + 1) + 1 + x] + [0, a, u, (a + u) >> 1, A <= B && A <= C ? a : B <= C ? u : c][f]; } } return { w, h, n, p }; }
+const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, mid = a => a.sort((x, y) => x - y)[a.length >> 1]; module.exports = { png, lin };
+if (require.main === module) (async () => {
+  const want = +process.argv[2] || 300, extra = process.argv[3] || '', sets = (process.argv[4] || 'root=7&chord=0,4,7,10|root=0&chord=0,4,7&labels=both').split('|'); let worst = [];
+  for (const mode of ['', 'day&']) for (const set of sets) {
+    const c = await open(`http://127.0.0.1:41760/engine.html?mute&only&${mode}${set}&${extra}`, { w: 3440, h: 1440 }); for (let i = 0; i < 200 && !await c.eval('document.body.dataset.ready').catch(() => 0); i++) await nap(100); for (let i = 0; i < 300 && !await c.eval(`face.cur.shown>=${want}&&face.cur.glows.every(j=>j.have>=48)`); i++) await nap(200); await c.eval('face.state.hold=true');
+    const spots = await c.eval(`(async()=>{const {glyph,words}=await import('/board.js');return face.cur.all.filter(p=>p.label).map(p=>{const raised=!!p.solid,g=glyph(words(p),256),L=[],B=[];for(let y=0;y<256;y+=2)for(let x=0;x<256;x+=2){const d=g[y*256+x],q=[(x+.5)/256*8-4,(y+.5)/256*8-4],e=raised?2.62/1997.4:0,W=[p.p[0]+q[0],p.p[1]+q[1]],px=[p.px[0]+(q[0]+(W[0]-face.mid[0])*e)*face.ppm,p.px[1]+(q[1]+(W[1]-face.mid[1]-130)*e)*face.ppm].map(Math.round);if(d<-.16)L.push(px);else if(d>.3&&d<1&&Math.hypot(...q)<2.9)B.push(px)}return {key:p.key,role:(raised?'':'printed ')+p.role,L,B}}).filter(s=>s.L.length>8)})()`);
+    for (const [name, lv] of [['quiet', 0], ...(process.env.QUIET ? [] : [['fading .3', .3], ['sounding', 1]])]) {
+      await c.eval(`face.force(face.cur.all.map((p,i)=>[i,${lv}]))`); await nap(400); const f = path.join(__dirname, '../out/read.png'); await c.shot(f); const m = png(f), Y = a => mid(a.map(([x, y]) => { const o = (y * m.w + x) * m.n; return .2126 * lin(m.p[o]) + .7152 * lin(m.p[o + 1]) + .0722 * lin(m.p[o + 2]); })), by = {};
+      for (const s of spots) { const a = Y(s.L), b = Y(s.B), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); (by[s.role] ??= []).push(k); } console.log(`${mode ? 'day  ' : 'night'} ${set.slice(0, 26).padEnd(27)} ${name.padEnd(10)}`, Object.entries(by).map(([k, v]) => `${k} ${Math.min(...v).toFixed(1)}`).join('  '));
+    } console.log(c.log.slice(0, 4).join('\n')); await c.close();
+  }
+})();

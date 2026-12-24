@@ -1,0 +1,64 @@
+// The clock behind the ink. Every printed mark has a life of its own: it is laid, it dries, fresh ink runs along it, or it is taken up again. Strings swing for as long as their note is heard, and the paper gives under a press. sheet.wgsl draws what this says.
+// Nothing here is a timeline: each thing is an age, or a place on its way to another, so a change halfway carries on from where it is. Nothing here may hold back the sound or the light.
+import { FIRST_MARK, GAP } from './board.js';
+const OLD = 1e4, ROW = 20, PRESSED = new Set(['ring', 'dot', 'cue', 'note', 'text', 'cross']);
+const DEEP = { ring: 1, line: .7, arc: .55, dot: .8, cue: .7, note: .5, text: .45, cross: .7 }, FILM = { ring: 20, line: 14, arc: 13, dot: 20, cue: 14, note: 16, text: 14, cross: 16 };      // how far each bites into the paper, and how much ink it is laid with
+export function pens({ boards, write, strB, live, state, tone, still }) {
+  let hear = null, forced = null, press = null, last = null, before = 0, wasBusy = true; const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'), swing = new Float32Array(32 * 16), dents = [], trails = [], seen = new WeakSet();
+  const quick = () => still || calm?.matches, pen = (o = {}) => ({ born: -OLD, dur: 0, gone: null, run: null, runs: 0, back: false, ...o }), joins = m => m.ends && (m.kind === 'arc' || m.kind === 'line'), key = e => e[0] * 32 + e[1];
+  // Low to high for pitch lines, nut to body for shapes: the order says which way the relationship runs.
+  const rank = m => m.kind === 'line' ? Math.min(...m.item.pts.map(p => p[1])) : m.ends ? m.ends[0][0] * 5 + m.ends[0][1] : 0;
+  // A new picture: what both have stays as it is, what is new is laid, what is no longer there is taken up.
+  function turn(from, to, now, cut) {
+    const had = from?.pens, kin = from && to.same(from), at_once = quick() || cut || from && !kin, fresh = []; to.pens ??= new Map(); to.dirty = true;
+    for (const m of to.list) { const was = kin && had?.get(m.key); if (was) { was.gone = null; to.pens.set(m.key, was); } else if (at_once) to.pens.set(m.key, pen()); else fresh.push(m); }
+    const lines = fresh.filter(m => !PRESSED.has(m.kind)).sort((a, z) => rank(a) - rank(z)), gap = Math.min(.045, .24 / Math.max(1, lines.length - 1)), t0 = now + .02;
+    lines.forEach((m, i) => to.pens.set(m.key, pen({ born: t0 + i * gap, dur: Math.min(.62, Math.max(.2, .10 + .045 * Math.sqrt(m.len))) }))); for (const m of fresh) if (PRESSED.has(m.kind)) to.pens.set(m.key, pen({ born: now + (from ? .07 : .02) }));      // once what was there has mostly gone
+    if (from) { from.dirty = true; for (const m of from.list) { const p = had?.get(m.key); if (!p || kin && to.pens.get(m.key) === p) continue; from.pens.set(m.key, { ...p, gone: at_once ? now - 9 : now }); } }
+    const tints = b => JSON.stringify(b.scene.ink.filter(i => i.t === 'wash')); if (!at_once && !(from && tints(from) === tints(to))) to.washAt = now; else to.washAt ??= -OLD; if (!kin) trails.length = 0;
+  }
+  const leaving = (b, now) => { for (const p of b.pens?.values() || []) if (p.gone != null && now - p.gone < .34) return true; return false; };
+  function put(b, now) {      // what the shader is told about each mark
+    const n = b.list.length + FIRST_MARK, d = b.told ??= new Float32Array(n * ROW), night = b.night, rest = (i, c, deep) => d.set([...c, deep, OLD, 0, -1, 0, -1, 0, 0, 14, 0, 0, 1, 0, 0, 0, 0, 0], i * ROW); let busy = false; if (b.dirty) { rest(0, tone('ink', night), .5); }
+    b.list.forEach((m, i) => {
+      const p = b.pens?.get(m.key) || pen(), age = now - p.born, run = p.run == null ? -1 : now - p.run, hot = joins(m), a = hot ? Math.min(1, live[key(m.ends[0])] * 1.6) : 0, z = hot ? Math.min(1, live[key(m.ends[1])] * 1.6) : 0, lit = a + z > .004, going = age < p.dur + 8 || p.gone != null || run >= 0 && run < p.runs + 8 || lit;
+      if (going) busy = true; else if (!m.was && !b.dirty) return; m.was = going;
+      d.set([...tone(m.tone, night), DEEP[m.kind] ?? .6, age > 60 ? OLD : age, p.dur, p.gone == null ? -1 : now - p.gone, PRESSED.has(m.kind) ? 1 : 0, run > p.runs + 8 ? -1 : run, p.runs, p.back ? 1 : 0, FILM[m.kind] ?? 14, a, z, m.len, m.oct ? 1 : 0, ...(lit ? tone(m.oct ? m.role : m.tone, true) : [0, 0, 0]), 0], (i + FIRST_MARK) * ROW);
+    }); if (busy || b.dirty || b.busy) write(b.penB, d); b.dirty = false; b.busy = busy; return busy;
+  }
+  // ---- Strings ----  How far each is thrown follows the loudness of its own recording, so it comes to rest exactly as its note dies away. Picked near the bridge, the part over the neck is thrown mostly the other way.
+  const PICK = 120 / 629, THROW = [2.2, 2, 1.8, 1.6, 1.4, 1.2], TAU = [3.2, 3.4, 2.5, 2, 1.4, 1.1];      // thickest to thinnest: millimetres at a medium pluck, and seconds the lowest tone lasts
+  function strings(b, now, at, notes) {
+    const n = b.scene.strings.length, down = b.row(0) > b.row(n - 1) ? -1 : 1; let busy = false; swing.fill(0, at * 16, (at + 16) * 16);
+    for (let s = 0; s < n; s++) {
+      const t = b.scene.strings[s], y = b.row(s), h = notes.find(v => v.s === s), z = Math.round(s / Math.max(1, n - 1) * 5), from = t.start ? b.X(b.wire(t.start) - b.across(t.start) * .5) : b.X(-12.6); let A = 0, P = .8, m = 0, a1 = 0, a2 = 0, a3 = 0, f = 0, bent = 0, lean = 0;
+      if (h && !calm?.matches) {
+        f = h.f; P = Math.min(.85, Math.max(.15, 1 - PICK * 2 ** (f / 12))); const tau = TAU[z] * Math.max(.2, 1 - .036 * f), own = .8 + .4 * ((s * .618 + f * .37) % 1), th = 6.2832 * (.3 * own * tau * (1 - Math.exp(-2 * h.t / tau)) + .12 * own * h.t), S = Math.min(1.1, h.a) ** .85 * Math.sqrt(Math.cos(th) ** 2 + .3 * Math.sin(th) ** 2), big = Math.min(2.4, THROW[z] * P / (1 - PICK)), dir = (h.up ? -1 : 1) * down, a = k => 2 * big * Math.sin(k * Math.PI * P) / (k * k * Math.PI ** 2 * P * (1 - P)), fade = u => Math.exp(-h.t * (1 / u - 1 / tau));      // the plane it swings in turns slowly, so the width seen from above breathes
+        if (big * S > .035) { A = dir * big * S; m = Math.exp(-h.t / (z < 4 ? .42 : .32)); a1 = S * a(1); a2 = dir * S * a(2) * fade(.65 * tau) * Math.cos(6.2832 * Math.min(.5, .15 + .02 * f) * own * h.t); a3 = S * a(3) * fade(Math.min(.5, .45 * tau)); lean = dir * .10 * big * Math.exp(-h.t / .045); busy = true; }
+        if (h.bend) { bent = Math.sign((n - 1) / 2 - y || 1) * Math.min(.36, Math.abs(h.bend) * .18) * GAP; busy = true; }
+      } swing.set([y * GAP, .10 + .14 * t.width, f, A, P, m, a1, a3, a2, from, f, 1, bent, lean, 0, 0], (at + y) * 16);
+    } return busy;
+  }
+  // ---- From note to note ----  Where a printed line joins the last note to this one, fresh ink runs along it. Where none does and the hand crosses strings, a thin line is drawn across. Along one string the moving string already shows it.
+  function heard(b, v, now) {
+    const was = last, t = now - v.t; last = { s: v.s, f: v.f, at: t }; if (!was || quick()) return; const gap = t - was.at; if (gap < .09 || gap > 2.5 || was.s === v.s && was.f === v.f) return;
+    const D = Math.min(.24, .6 * gap), same = (e, k) => e[0] === k.s && e[1] === k.f, m = b.list.find(m => joins(m) && (same(m.ends[0], was) && same(m.ends[1], v) || same(m.ends[0], v) && same(m.ends[1], was))); if (m) { const p = b.pens?.get(m.key); if (p) Object.assign(p, { run: t, runs: D, back: !same(m.ends[0], was) }); return; }
+    if (was.s === v.s) return; const a = b.at(was.s, was.f), z = b.at(v.s, v.f), L = Math.hypot(z[0] - a[0], z[1] - a[1]); if (L < 14 || L > 75) return; const e = [(z[0] - a[0]) / L, (z[1] - a[1]) / L]; trails.unshift({ a: [a[0] + e[0] * 5.7, a[1] + e[1] * 5.7], z: [z[0] - e[0] * 5.7, z[1] - e[1] * 5.7], t, D, gap, bow: .08 * (e[0] < 0 ? 1 : -1) }); trails.length = Math.min(3, trails.length);
+  }
+  const wait = l => Math.max(.7, l.gap * 1.6), crit = (s, to, w, dt) => { const e = Math.exp(-w * dt), d = s.x - to, j = (s.v + w * d) * dt; s.x = to + (d + j) * e; s.v = (s.v - w * j) * e; };      // a spring that never swings past: clay is stiff
+  function step(now) {
+    const [b, old] = boards(), dt = Math.min(.05, Math.max(0, now - before)); before = now; if (!b) return false; const notes = forced || (hear ? hear() : []), two = old && !old.gone; for (const v of notes) if (v.id && !seen.has(v.id)) { seen.add(v.id); heard(b, v, now); }
+    let busy = put(b, now); if (two) busy = put(old, now) || busy; if (strings(b, now, 0, notes)) busy = true; if (two) strings(old, now, 16, notes); if (busy || wasBusy) write(strB, swing);
+    for (let i = dents.length; i--;) { const d = dents[i], on = press === d; crit(d, on ? d.deep : 0, on ? 100 : 45, dt); d.slow += ((on ? .12 * d.deep : 0) - d.slow) * (1 - Math.exp(-dt / (on ? .25 : .9))); if (!on && d.x < .002 && d.slow < .002) dents.splice(i, 1); if (!on || d.x < d.deep * .99) busy = true; }
+    if (trails.length) { busy = true; if (now - trails[0].t > wait(trails[0]) + .3) trails.length = 0; } if (now - (b.washAt ?? -OLD) < 1.4) busy = true; const was = wasBusy; wasBusy = busy; return busy || was;
+  }
+  // Tints soak in from where the scene starts.
+  const soak = (b, now) => { const t = now - (b.washAt ?? -OLD); if (t > 1.3 || !b.scene.ink.some(i => i.t === 'wash')) return [0, 0, 999, 1]; const o = b.pieces.find(p => p.role === 'root' || p.role === 'home') || b.pieces[0]; return [...(o?.p || b.mid), 230 * Math.sqrt(Math.max(0, t) / 1.1), 3 + 5 * t]; };
+  return {
+    turn, leaving, step, soak, trails, hear: f => { hear = f; }, force: v => { forced = v; }, get pressed() { return press; },
+    // The hand: down at a place, moved along, or up. on: it is a piece that is pressed, not the bare paper. deep in mm.
+    press: (p, on, deep = on ? .85 : .7) => { if (!p) { press = null; return; } if (press && Math.hypot(press.p[0] - p[0], press.p[1] - p[1]) < .5) return; press = { p, on, deep, x: 0, v: 0, slow: 0 }; dents.push(press); if (dents.length > 6) dents.shift(); },
+    dents: () => { const d = new Float32Array(16); dents.slice(-4).forEach((v, i) => d.set([v.p[0], v.p[1], v.x * .88 + v.slow, v.on ? 1 : 0], i * 4)); return d; },
+    lines: now => { const d = new Float32Array(24); trails.forEach((l, i) => d.set([...l.a, ...l.z, now - l.t, l.D, [1, .44, .11][i] * Math.max(0, 1 - Math.max(0, now - trails[0].t - wait(trails[0])) / .25) ** 2, l.bow], i * 8)); return d; }
+  };
+}

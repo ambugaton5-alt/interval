@@ -1,0 +1,7 @@
+'use strict';
+// node tools/degs.cjs <name> [query]   every Degree colour and the home piece, resting and with one of each lit
+const { open } = require('./chrome.cjs'), path = require('path'), nap = ms => new Promise(r => setTimeout(r, ms));
+(async () => { const [name, qs = ''] = process.argv.slice(2), c = await open(`http://127.0.0.1:41760/engine.html?mute&only&degs&root=0&${qs}`, { w: 3440, h: 1440 }); for (let i = 0; i < 300 && !await c.eval('!!document.body.dataset.ready&&!!face.cur').catch(() => 0); i++) await nap(100);
+  const pick = await c.eval(`(()=>{const seen={},o=[];face.cur.pieces.forEach((p,i)=>{if(p.f<1||p.f>7)return;const k=p.glaze;if(!seen[k]&&!o.some(j=>Math.hypot(face.cur.pieces[j].p[0]-p.p[0],face.cur.pieces[j].p[1]-p.p[1])<20)){seen[k]=1;o.push(i)}});return o})()`);
+  for (let i = 0; i < 400 && !await c.eval(`face.cur.shown>=60&&${JSON.stringify(pick)}.every(i=>face.cur.glows[i].have>=192)`); i++) { await c.eval(`face.force(${JSON.stringify(pick.map(i => [i, 1]))})`); await nap(200); }
+  for (const [t, l] of [['off', 0], ['1', .55]]) { await c.eval(`face.force(${JSON.stringify(l ? pick.map(i => [i, l]) : [])})`); await nap(400); await c.shot(path.join(__dirname, `../out/${name}-${t}.png`)); } console.log(await c.eval(`${JSON.stringify(pick)}.map(i=>face.cur.pieces[i].label+face.cur.pieces[i].glaze).join(' ')`), c.log.slice(0, 3).join('\n')); await c.close(); })();

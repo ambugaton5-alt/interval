@@ -1,0 +1,4 @@
+'use strict';
+// node tools/rows.cjs in.png out.png  the lab's pieces, silent and sounding, twice the size with the empty paper cut away
+const { png } = require('./read.cjs'), { png: save } = require('./exr.cjs'), path = require('path'), O = path.join(__dirname, '../out/'), [, , a, b, places] = process.argv, P = JSON.parse(places), m = png(O + a), s = +(process.env.S || 2), h = +(process.env.BOX || 130), cols = [...new Set(P.map(p => p[0]))], rows = [...new Set(P.map(p => p[1]))], W = cols.length * (h * s + 6), H = rows.length * (h * s + 6), o = Buffer.alloc(W * H * 3, 20);
+for (const [cx, cy] of P) { const X = cols.indexOf(cx) * (h * s + 6), Y = rows.indexOf(cy) * (h * s + 6); for (let v = 0; v < h * s; v++) for (let u = 0; u < h * s; u++) { const q = ((Math.round(cy - h / 2) + Math.floor(v / s)) * m.w + Math.round(cx - h / 2) + Math.floor(u / s)) * m.n, p = ((Y + v) * W + X + u) * 3; for (let j = 0; j < 3; j++) o[p + j] = m.p[q + j]; } } save(O + b, W, H, o);

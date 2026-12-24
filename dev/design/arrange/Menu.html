@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Jam menu map</title>
+<link rel="icon" href="mark.svg">
+<style>
+@font-face{font-family:Newsreader;src:url("../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2");font-weight:200 800}
+@font-face{font-family:Instrument;src:url("../../../fonts/folio-instrument-normal-2ee17598a9.woff2");font-weight:400 700}
+*{box-sizing:border-box}
+body{
+  --ink:#1c1a18;--sub:#5a554e;--paper:#fcfbf8;--well:#e9e6df;--line:#d2cfc8;--blue:#23509c;--desk:#e9e9e9;
+  --edge:inset .5px .6px #ffffffbf,inset -.4px -.5px #1f1c1812;
+  --lift:.3px .4px #1f1c1824,.9px 1.1px 1.4px #1f1c181a,2.2px 2.7px 4px -1px #1f1c1814;
+  color:var(--ink);font:500 16px/1.48 Instrument,system-ui;max-width:1580px;
+  background:linear-gradient(#e9e9e9e8,#e5e4e2e8),url("../../../paper/folio/card-grain.webp");
+  margin:auto;padding:0 clamp(16px,3.2vw,50px) 40px;
+}
+header,nav,section,article,footer,.sample,.lead,.sizes{display:flex;align-items:center;gap:14px}
+header,footer{justify-content:space-between;border-bottom:1px solid var(--line);min-height:70px}
+nav{font-weight:620;font-size:15px;gap:0}
+nav strong{font-size:21px;letter-spacing:-.035em;margin-left:-2px}
+nav span{border-left:1px solid var(--line);padding-left:18px;margin-left:20px}
+h1,h2,h3{font:570 31px/1.14 Newsreader,serif;letter-spacing:-.025em;margin:0}
+h1{font:620 19px/1 Instrument,sans-serif;letter-spacing:-.025em;margin-right:auto}
+h2{margin:0 0 12px}h3{font-size:23px}
+p{margin:0;color:var(--sub);max-width:68ch}
+a{color:var(--blue);text-underline-offset:3px}
+button{cursor:pointer;color:inherit;background:none;border:0;font:inherit}
+a.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 18px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:10px;box-shadow:var(--edge),var(--lift);font-weight:620;font-size:14px}
+a:hover,button:hover{filter:brightness(1.18)}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.overview{display:grid;gap:clamp(22px,2vw,36px);grid-template-columns:clamp(260px,21vw,315px) minmax(0,1fr);margin:25px 0 32px;align-items:start}
+aside{padding:12px;background:var(--paper);border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--ink),var(--lift)}
+#tree{display:grid;gap:3px}
+#tree button{font:600 16px/1.22 Instrument,sans-serif;display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left;min-height:52px;border-radius:10px;width:100%;padding:7px 13px}
+#tree button:after{content:"";border:solid currentColor;border-width:1.5px 1.5px 0 0;width:6px;height:6px;transform:rotate(45deg)}
+#tree button:hover{background:var(--well);filter:none}
+#tree [aria-pressed=true],#tree [aria-pressed=true]:hover{background:var(--ink);color:var(--paper);box-shadow:var(--lift)}
+#tree small{display:block;font-size:13px;font-weight:450;color:var(--sub);margin-top:3px}
+#tree [aria-pressed=true] small{color:inherit;opacity:.86}
+#tree .label{border-block-start:1px solid var(--line);color:var(--sub);padding:12px 12px 4px;margin-top:5px;font:600 12px/1 Instrument,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#tree .label:first-child{border:0;padding-top:2px}
+#tree .divider{border-top:1px solid var(--line);margin:4px 0}
+figure{margin:0;min-width:0}
+.lead{justify-content:space-between;padding:0 0 16px}
+.lead h2{margin:0;padding-top:5px}
+.sizes{gap:0;padding:3px;border-radius:11px;background:var(--well);box-shadow:inset 0 1px 3px #36291414,inset 0 0 0 1px #39290e09}
+#pattern{width:max-content;margin:0 0 14px}
+#pattern[hidden]{display:none}
+.sizes button{padding:0 15px;font:560 14px/1 Instrument,sans-serif;min-height:40px;border-radius:9px;color:var(--sub)}
+.sizes button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:var(--edge),var(--lift);font-weight:640}
+#capture{width:100%;display:block;border-radius:12px;box-shadow:var(--lift),0 16px 45px -25px #3327137a;outline:1px solid #1f1c181f}
+#capture.phone{width:auto;max-width:100%;height:auto;max-height:min(72dvh,844px);margin:auto}
+figcaption{margin-top:20px;display:flex;align-items:start;justify-content:space-between;gap:18px}
+figcaption p{font-size:16px}figcaption a{flex:none}
+.sample{flex-wrap:wrap;font-size:14px;gap:8px;margin:10px 0 0;color:var(--sub);padding:14px 8px 5px;border-top:1px solid var(--line)}
+.sample strong{color:var(--ink)} audio{height:38px;width:100%}
+section,article{flex-wrap:wrap;align-items:start;gap:24px;border-top:1px solid var(--line);padding:34px 0}
+section>div,article>div{flex:1 1 245px}
+section p,article p{font-size:15px;margin-top:9px;line-height:1.6}
+article>div{flex-basis:max(300px,40%)}
+article h2{width:100%;margin:0}
+small{color:var(--sub)}
+footer{border-top:1px solid var(--line);border-bottom:none}
+@media(prefers-color-scheme:dark){
+  body{--ink:#eeeae1;--sub:#c8c1b7;--paper:#1a1a18;--well:#0d0d0c;--line:#484640;--blue:#93baf0;--desk:#1e1e1e;
+    color-scheme:dark;background:linear-gradient(#1e1e1eeb,#1a1a1aeb),url("../../../paper/folio/card-night.webp");--edge:inset .5px .6px #fffaf01f;--lift:1px 1px #0009,2px 2px 3px #0006}
+}
+@media(max-width:880px){
+  .overview{grid-template-columns:100%;gap:16px;margin-top:14px}
+  aside{display:contents}
+  .sample{grid-row:3}
+  #tree{grid-template-columns:repeat(3,1fr);gap:6px}
+  #tree .label,#tree .divider,#tree small,#tree button:after,nav span{display:none}
+  #tree button{font-size:14px;justify-content:center;text-align:center;padding:8px 2px;min-height:44px;background:var(--paper);box-shadow:var(--edge),var(--lift)}
+  .lead{gap:8px;padding-bottom:12px}.lead h2{font-size:24px}
+  .sizes button{padding-inline:10px;font-size:13px}
+  figcaption{margin-top:13px;flex-direction:column;gap:12px}
+  figcaption a{align-self:stretch}
+  h1{font-size:16px;margin-left:auto;margin-right:0}
+  nav strong{font-size:19px}a.go{padding-inline:12px}header nav img{width:34px}
+  header{min-height:62px;gap:10px}
+  footer{font-size:14px}footer a{flex:none}
+  .sample{padding:16px 0 0;gap:8px;justify-content:center}
+  h2{font-size:28px}
+  section,article{padding-block:24px}
+}
+@media(max-width:485px){header h1{display:none}#capture.phone{max-height:none;width:min(100%,390px)}}
+@media(max-width:360px){body{padding-inline:10px}.lead h2{font-size:21px}.sizes button{padding-inline:6px}}
+</style>
+</head>
+<body>
+<header>
+<nav><img src="mark.svg" alt="" width="42"><strong>interval</strong><span>Jam</span></nav>
+<h1>Menu map</h1><a class="go" href="index.html">Open arranger ↗</a>
+</header>
+<div class="overview">
+<aside>
+<div id="tree" role="group" aria-label="Preview a panel"></div>
+<div class="sample"><strong>Copper Street</strong> · C major · 96 bpm<audio controls preload="metadata" src="Copper%20Street.wav" aria-label="Play Copper Street"></audio></div>
+</aside>
+<figure>
+<div class="lead">
+  <h2 id="name" aria-live="polite">Write › Chords</h2>
+  <div class="sizes" role="group" aria-label="Preview size">
+    <button id="desktop">Desktop</button><button id="phone">Phone</button>
+  </div>
+</div>
+<div class="sizes" id="pattern" role="group" aria-label="Drum pattern" hidden>
+  <button id="beat">Beat</button><button id="fill">Fill</button>
+</div>
+<img id="capture" alt="The song chart with the chord editor open" src="Chart.png">
+<figcaption><p id="description" aria-live="polite"></p><a class="go" id="direct" href="index.html#Chords">Open Chords ↗</a></figcaption>
+</figure>
+</div>
+<section>
+<div><h3>Song</h3><p>Select the title to open the song menu. Start a blank chart or open the example. <b>Save version</b> keeps a copy in My music on this browser. Export the editable song to move it between devices. Export WAV for the stereo sound or MIDI to continue in a sequencer.</p></div>
+<div><h3>Key, tempo and meter</h3><p>Change the tonic to move every section and slash bass. Major and Minor choose the chord palette. A borrowed minor chord stays minor. Set 40–220 bpm and 3/4, 4/4, 5/4 or 6/8 for the song.</p></div>
+<div><h3>Count</h3><p>Loop a bar, a section or the whole song. Follow the numbers beside Play, or the moving ink on the chord. Select any bar on the desktop timeline to start there. See the same counter running in Jam on <a href="JamCount.png">desktop</a> and <a href="JamPhone.png">phone</a>.</p></div>
+</section>
+<article>
+<h2>Design choices</h2>
+<div><h3>Keep the chart readable</h3><p>Four bars show the upcoming changes. The song overview keeps every section in reach. Select a guitar diagram to hear that grip. The phone shows the selected shape beside the chord name. The preview uses Jam’s standard guitar charts. Where an exact grip is unavailable, it shows the notes. <a href="https://www.irealpro.com/learn/transposition/">iReal Pro’s key selector</a> and <a href="https://www.steinberg.help/r/dorico/doricofirststeps/6.2/en/dorico_first_steps/topics/first_steps_further_notations/first_steps_chord_symbols_adding_t.html">Dorico’s chord entry</a> informed the one-key control and continuous typing.</p></div>
+<div><h3>Make variation easy</h3><p>Duplicating a section gives the player a safe place to change the ending. <a href="https://support.apple.com/en-ca/guide/garageband-iphone/chs3c3ef5dc/ios">GarageBand’s sections</a> and <a href="https://www.ableton.com/en/manual/arrangement-view/">Live’s arrangement loop</a> informed the controls for copying a phrase and listening on repeat.</p></div>
+<div><h3>Show the grid when it helps</h3><p>Rows map directly to drums and columns to steps. A beat supplies the section. A fill takes over at the end of one bar. This combines the precision of the <a href="https://support.apple.com/en-lamr/guide/garageband-ipad/chs2fd3ab74e/ipados">GarageBand Beat Sequencer</a> with the separate fill controls in <a href="https://support.apple.com/guide/logicpro-ipad/edit-a-session-player-performance-lpip6efdfca1/ipados">Logic Pro</a>.</p></div>
+<div><h3>Read the rhythm</h3><p>The desktop marks under each chart combine all drum hits at each step. A dot is a rest, a stroke is a hit and a tall stroke is an accent. The group under the ink is the current beat. The difference between <a href="https://handbook.musescore.org/alternative-notation/slash-notation">beat and rhythm slashes in MuseScore</a> informed this distinction. In 6/8 the counter gives two dotted beats. The grid keeps the six subdivisions of each beat, following <a href="https://music.uni.edu/sites/default/files/inline-uploads/rhythmic_syllables.pdf">the University of Northern Iowa counting chart</a>.</p></div>
+<div><h3>Edit a beat</h3><p>Click to place a hit or drag to draw a run. Shift-click to accent. Arrow keys move across steps and between drums. Space changes the focused step. One Undo reverses a whole stroke. The grid draws on <a href="https://support.apple.com/en-gb/102117">Logic’s Step Sequencer</a>, the <a href="https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/channelrack.htm">FL Studio Channel Rack</a> and <a href="https://www.ableton.com/en/live-manual/12/using-push-2/">Push’s accent controls</a>. Single taps and arrow navigation follow W3C guidance for <a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html">drag alternatives</a> and <a href="https://www.w3.org/WAI/ARIA/apg/patterns/grid/">grids</a>.</p></div>
+<div><h3>Give the ear a choice</h3><p>In C, try the Fm pad beside the seven chords in the key. Hear change plays the original chord followed by the edit. <a href="https://www.eecs.harvard.edu/~kgajos/papers/2016/huang16chordripple.shtml">ChordRipple’s small student studies</a> suggest that visible alternatives can encourage exploration. This particular palette still needs a player trial.</p></div>
+</article>
+<footer><small>Local design preview · Separate from your Jam library</small><a href="index.html">Open arranger ↗</a></footer>
+<script>
+const panels=[
+ ['Play','Follow the chart','Play','Follow the sounding chord, see what comes next and mute the part you want to play.'],
+ ['Chords','Pads, progressions and typing','Chart','Choose Fm in bar 2, then Hear change. Auto-advance is optional. Type C Fm Am Dm7,G7 for a four-bar phrase with a split ending.'],
+ ['Section','Bars, order and copies','Section','Duplicate the verse, rename the copy and use Earlier or Later to move it. Open any bar to edit its chords.'],
+ ['Band','Instruments and parts','Band','Choose an ensemble or change one voice. The sliders beside a pitched instrument open its sound designer. Edit the part or mute it just for this section.'],
+ ['Drums','Beat, fill and accents','Beat','Beat repeats through the section. Choose a preset, tap individual steps or drag across a row. Accent makes a hit stronger. Select the instrument name to hear it.'],
+ ['Studio','Level, tone and room','Studio','Solo a player, adjust the level and tone, then switch back to Write. The room control affects the whole band.'],
+ ['Song','Save, open and export','Song','Select the song title to rename your draft, save a version in My music, open a song file or export a mix.'],
+ ['Find','Chords, bars and tools','Find','Press /, Ctrl+K or ⌘K. Try “Bar 2” to compare sections, “Fm” to locate that chord or “Fill” to edit the selected bar. Arrow keys choose a result and Enter opens it.'],
+ ['Options','Paper and editing','Options','Use Paper, Black paper or Auto. Turn chord functions on or off, or let the pads move to the next change. These preferences stay on this device.']
+];
+const el=id=>document.getElementById(id);
+const tree=el('tree'),capture=el('capture');
+let phone=matchMedia('(max-width:650px)').matches,selected=1,fill=false;
+function show(){
+  const [label,,panel,detail]=panels[selected];
+  const drums=label==='Drums',ending=drums&&fill;
+  const image=ending?'Fill':panel;
+  el('pattern').hidden=!drums;
+  el('beat').setAttribute('aria-pressed',!fill);
+  el('fill').setAttribute('aria-pressed',fill);
+  const mobile=({Chart:'Phone',Fill:'Steps'})[image]||'Phone'+image;
+  tree.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===selected));
+  el('desktop').setAttribute('aria-pressed',!phone);el('phone').setAttribute('aria-pressed',phone);
+  capture.src=(phone?mobile:image)+'.png';capture.classList.toggle('phone',phone);
+  capture.alt=label+' view in the arranger on '+(phone?'phone':'desktop');
+  el('name').textContent=(selected>=1&&selected<=4?'Write › ':'')+label;
+  el('description').textContent=ending?'A fill changes the ending of a single bar. In the verse, select bar 4 and try Down the toms. The lighter steps on desktop show the beat leading into the fill.':detail;
+  const dest=drums?image:label;
+  el('direct').textContent='Open '+dest+' ↗';el('direct').href='index.html#'+dest;
+}
+panels.forEach(([label,subtitle],i)=>{
+  if(i===1||i===6)tree.insertAdjacentHTML('beforeend','<div class="label">'+(i===1?'Write':'Menus')+'</div>');
+  if(i===5)tree.insertAdjacentHTML('beforeend','<div class="divider"></div>');
+  const button=document.createElement('button');
+  button.innerHTML='<span>'+label+'<small>'+subtitle+'</small></span>';
+  button.onclick=()=>{selected=i;show()};
+  tree.append(button);
+});
+el('beat').onclick=()=>{fill=false;show()};
+el('fill').onclick=()=>{fill=true;show()};
+el('phone').onclick=()=>{phone=true;show()};
+el('desktop').onclick=()=>{phone=false;show()};
+show();
+</script>
+</body>
+</html>

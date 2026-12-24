@@ -1,0 +1,15 @@
+// The smallest MP4 writer that will do: one H.264 picture track, one AAC sound track, all in one file. mp4({w,h,fps,avcC,frames:[{data,key}],asc,rate,sound:[Uint8Array],ch})
+const u8 = (...a) => { const l = a.flat(9), n = l.reduce((s, x) => s + (typeof x === 'number' ? 1 : x.length), 0), o = new Uint8Array(n); let i = 0; for (const x of l) if (typeof x === 'number') o[i++] = x; else if (typeof x === 'string') for (const c of x) o[i++] = c.charCodeAt(0); else { o.set(x, i); i += x.length; } return o; };
+const n4 = v => u8([v >>> 24 & 255, v >>> 16 & 255, v >>> 8 & 255, v & 255]), n2 = v => u8([v >> 8 & 255, v & 255]), z = n => new Uint8Array(n);
+const box = (t, ...b) => { const d = u8(b); return u8(n4(d.length + 8), t, d); }, full = (t, v, f, ...b) => box(t, [v, f >> 16 & 255, f >> 8 & 255, f & 255], ...b);
+const many = l => { const o = new Uint8Array(l.length * 4); l.forEach((v, i) => o.set(n4(v), i * 4)); return o; }, mat = many([65536, 0, 0, 0, 65536, 0, 0, 0, 0x40000000]);
+export function mp4({ w, h, fps, avcC, frames, asc, rate, sound = [], ch = 2 }) {
+  const TS = 1000, long = Math.round(Math.max(frames.length / fps, sound.length * 1024 / rate) * TS), ftyp = box('ftyp', 'isom', n4(512), 'isomiso2avc1mp41'), size = l => l.reduce((s, x) => s + x.length, 0), pix = frames.map(f => f.data);
+  const trak = (id, isPic, scale, dur, stsd, stts, list, at, extra) => box('trak', full('tkhd', 0, 3, n4(0), n4(0), n4(id), n4(0), n4(Math.round(dur / scale * TS)), z(8), n2(0), n2(0), n2(isPic ? 0 : 256), n2(0), mat, n4(isPic ? w * 65536 : 0), n4(isPic ? h * 65536 : 0)),
+    box('mdia', full('mdhd', 0, 0, n4(0), n4(0), n4(scale), n4(dur), n2(0x55c4), n2(0)), full('hdlr', 0, 0, n4(0), isPic ? 'vide' : 'soun', z(12), 'x\0'), box('minf', isPic ? full('vmhd', 0, 1, z(8)) : full('smhd', 0, 0, z(4)), box('dinf', full('dref', 0, 0, n4(1), full('url ', 0, 1))),
+      box('stbl', full('stsd', 0, 0, n4(1), stsd), full('stts', 0, 0, n4(1), n4(list.length), n4(stts)), ...extra, full('stsc', 0, 0, n4(1), n4(1), n4(list.length), n4(1)), full('stsz', 0, 0, n4(0), n4(list.length), many(list.map(x => x.length))), full('stco', 0, 0, n4(1), n4(at))))));
+  const vs = box('avc1', z(6), n2(1), z(16), n2(w), n2(h), n4(0x480000), n4(0x480000), n4(0), n2(1), z(32), n2(24), n2(65535), box('avcC', avcC)), d = (t, ...b) => { const x = u8(b); return u8(t, x.length, x); };
+  const as = asc && box('mp4a', z(6), n2(1), z(8), n2(ch), n2(16), z(4), n4(rate * 65536 >>> 0), full('esds', 0, 0, d(3, n2(2), 0, d(4, 0x40, 0x15, z(3), n4(192000), n4(192000), d(5, asc)), d(6, 2))));
+  const keys = frames.flatMap((f, i) => f.key ? [i + 1] : []), moov = base => box('moov', full('mvhd', 0, 0, n4(0), n4(0), n4(TS), n4(long), n4(65536), n2(256), z(10), mat, z(24), n4(3)), trak(1, true, fps * 512, frames.length * 512, vs, 512, pix, base, [full('stss', 0, 0, n4(keys.length), many(keys))]), ...(as && sound.length ? [trak(2, false, rate, sound.length * 1024, as, 1024, sound, base + size(pix), [])] : []));
+  const base = ftyp.length + moov(0).length + 8; return u8(ftyp, moov(base), box('mdat', ...pix, ...sound));
+}

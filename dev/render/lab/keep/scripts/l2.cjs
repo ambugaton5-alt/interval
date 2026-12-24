@@ -1,0 +1,33 @@
+const fs = require('fs'), D = '%USERPROFILE%/OneDrive/Desktop/Interval/dev/render/lab/'; const edit = (f, list) => { let s = fs.readFileSync(D + f, 'utf8'); for (const [a, b] of list) { const n = s.split(a).length - 1; if (n !== 1) throw new Error(f + ': ' + n + ' matches: ' + a.slice(0, 90)); s = s.replace(a, () => b); } fs.writeFileSync(D + f, s); };
+edit('board.js', [
+  // one drawing, four ways of inking it
+  ['export function stamp(g, b, i, night, bare) {      // one mark, for the sheet or for the live overlay\n  const c = (n, a) => css(tone(n, night), a),', 'export function stamp(g, b, i, night, bare, pen) {      // one mark, for the sheet or for the live overlay\n  const c = pen || ((n, a) => css(tone(n, night), a)),'],
+  ['export function plate(b, ppm, pmin, psize, night, real = ppm / (globalThis.devicePixelRatio || 1)) {', `// \`as\` picks what the drawing is for. Nothing: the whole sheet in its colours. 'cover': how much ink lies where, white on black, without the strings, which move. 'clear': where a mark cuts the strings and lines away. 'wash': the tints alone.
+export function plate(b, ppm, pmin, psize, night, real = ppm / (globalThis.devicePixelRatio || 1), as = '') {`],
+  ["fr = scene.frets, ink = (k, a) => css(tone(k, night), a);\n  g.fillStyle = ink('paper'); g.fillRect(0, 0, W, H);", "fr = scene.frets, ink = !as || as === 'wash' ? (k, a) => css(tone(k, night), a) : as === 'cover' ? (k, a = 1) => k === 'paper' ? '#000' : `rgb(255 255 255 / ${a})` : k => k === 'paper' ? '#fff' : 'transparent', pen = as && ink;\n  if (as !== 'wash') { g.fillStyle = as ? '#000' : ink('paper'); g.fillRect(0, 0, W, H); }"],
+  ["for (const i of scene.ink) if (i.t === 'wash') stamp(g, b, i, night);\n", "if (!as || as === 'wash') for (const i of scene.ink) if (i.t === 'wash') stamp(g, b, i, night); if (as === 'wash') return c;\n"],
+  ["let tint = null; if (scene.ink.some(", "let tint = null; if (!as && scene.ink.some("],
+  ["scene.strings.forEach((t, s) => { const y = row(s) * GAP, from = t.start", "if (!as) scene.strings.forEach((t, s) => { const y = row(s) * GAP, from = t.start"],
+  ["for (const i of scene.ink) if (i.t === 'line') stamp(g, b, i, night); for (const a of b.arcs) stamp(g, b, a, night, bare);", "for (const i of scene.ink) if (i.t === 'line') stamp(g, b, i, night, null, pen); for (const a of b.arcs) stamp(g, b, a, night, bare, pen);"],
+  ["g.strokeStyle = !night && t.solid ? css([.022, .105, .60]) : ink('home');", "g.strokeStyle = !as && !night && t.solid ? css([.022, .105, .60]) : ink('home');"],
+  ["if (t.ring) stamp(g, b, { t: 'ring', s: t.s, f: t.f, kind: t.ring }, night); }", "if (t.ring) stamp(g, b, { t: 'ring', s: t.s, f: t.f, kind: t.ring }, night, null, pen); }"],
+  ["if (i.t === 'text' || i.t === 'cross') stamp(g, b, i, night, bare); return c;", "if (i.t === 'text' || i.t === 'cross') stamp(g, b, i, night, bare, pen); return c;"],
+]);
+let s = fs.readFileSync(D + 'board.js', 'utf8'); const at = s.indexOf('// The same outlines the tracer uses, in millimetres from the middle.'); if (at < 0) throw 3;
+s = s.slice(0, at) + `// ---- Living marks ----  Every printed mark is a thing of its own: its ink, and simple shapes that cover it and say in which order it is laid down, 0 first and 1 last.
+// Shapes: [kind, ax, ay, bx, by, radius, first, last]. 0: along a line from a to b. 1: round a middle, clockwise from the top, with what is written inside laid from left to right. 2: a box from a to b, left to right.
+export const FIRST_MARK = 2;      // 0 is what never changes (nut, numbers, string names), 1 the frets
+export function marksOf(b) {
+  const out = [], put = (key, tone, o, prims) => out.push({ key, tone, ...o, prims }), box = (p, w, h, a = 0, z = 1) => [2, p[0] - w, p[1] - h, p[0] + w, p[1] + h, 0, a, z];
+  for (const i of b.scene.ink) if (i.t === 'line') { const p = (i.closed ? [...i.pts, i.pts[0]] : i.pts).map(q => b.at(...q)), L = p.slice(1).map((q, k) => Math.hypot(q[0] - p[k][0], q[1] - p[k][1])), all = L.reduce((x, y) => x + y, 0) || 1; let l = 0; put('l' + JSON.stringify(i), i.tone, { kind: 'line', len: all, ends: [i.pts[0], i.pts.at(-1)], item: i }, L.map((d, k) => { const r = [0, ...p[k], ...p[k + 1], (i.w || .42) / 2 + (i.ticks ? 1.2 : .25), l / all, (l + d) / all]; l += d; return r; })); }
+  for (const a of b.arcs) { const n = Math.max(1, a.dash.length), W = a.text ? a.text.length * .95 + .9 : 0; put('a' + JSON.stringify([a.a, a.b, a.dash, a.text, a.tone, a.arrow, a.kind]), a.kind === 'octave' ? 'ink' : a.tone, { kind: 'arc', len: n * (a.kind === 'octave' ? 2.1 : .5), ends: [a.a, a.b], role: a.tone, oct: a.kind === 'octave', item: a }, [...a.dash.map((d, k) => [0, ...d, .42, .95 * k / n, .95 * (k + 1) / n]), ...(a.arrow ? [[0, a.tip[0][0] - Math.cos(a.tip[1]) * 1.1, a.tip[0][1] - Math.sin(a.tip[1]) * 1.1, a.tip[0][0] + Math.cos(a.tip[1]), a.tip[0][1] + Math.sin(a.tip[1]), .95, .94, 1]] : []), ...(a.text ? [box(a.mid, W, 1.9, .45, .85)] : [])]); }
+  for (const t of b.printed) { const k = t.role === 'home' ? 'home' : t.role === 'root' ? 'root' : t.role === 'colour' || t.role === 'other' ? 'colour' : t.role === 'degree' ? 'hue:' + t.hue : 'ink', dot = t.role === 'rest' || t.quiet && !words(t).text; put('n' + [t.p, t.role, t.label, t.sub, t.hue, t.dim, t.ring === 'next'], dot && (t.homeCue || t.name === b.scene.home) ? 'home' : k, { kind: dot ? 'dot' : 'note', len: dot ? 2 : 25, note: t }, [[1, ...t.p, dot ? 0 : 2.75, 0, dot ? 1.3 : 4.85, 0, 1]]); }
+  for (const t of b.all) { if (t.homeCue && t.shape === 2) { const out = t.solid && t.ring, d = out ? 8.35 : t.solid ? 6.35 : 5.6, u = out ? 3.1 : t.ring ? 2.45 : 1.6, v = d + 1.25 - u; put('c' + [t.p, t.solid, t.ring, t.shape], 'home', { kind: 'cue', len: 6, note: t }, [[0, t.p[0] + v, t.p[1] + u, t.p[0] + u, t.p[1] + v, .6, 0, 1]]); }
+    if (t.ring) put('r' + [t.p, t.solid, t.ring, t.shape], 'ink', { kind: 'ring', len: 30, note: t }, [[1, ...t.p, 0, 0, 7.4, 0, 1]]); }
+  for (const i of b.scene.ink) { if (i.t === 'text') { const p = i.p || b.at(i.s, i.f), z = (i.size || 3) * (b.grow || 1); put('t' + JSON.stringify(i), i.tone || 'ink', { kind: 'text', len: String(i.text).length * z * .6, item: i }, [box(p, String(i.text).length * z * .42 + .6, z * .75)]); } if (i.t === 'cross') put('x' + [i.s, i.f], 'ink', { kind: 'cross', len: 6, item: i }, [box(b.at(i.s, i.f), 2, 2)]); }
+  return out.slice(0, 1022);
+}
+// The frets, as shapes, so that they keep their own ink.
+export const fretShapes = b => Array.from({ length: b.scene.frets.count }, (_, k) => { const x = b.X(b.wire(k + 1)); return [2, x - .6, -2.7, x + .6, (b.n - 1) * GAP + 2.7, 0, 0, 1]; });
+
+` + s.slice(at); fs.writeFileSync(D + 'board.js', s); console.log('ok');

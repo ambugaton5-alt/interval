@@ -1,0 +1,13 @@
+'use strict';
+// node tools/check.cjs   hover, day and night, resizing, and how close the live picture is to a fully settled one
+const { open } = require('./chrome.cjs'), { png } = require('./read.cjs'), fs = require('fs'), nap = ms => new Promise(r => setTimeout(r, ms));
+const until = async (c, js, s = 90) => { const t = Date.now(); while (Date.now() - t < s * 1000 && !await c.eval(js).catch(() => 0)) await nap(150); return ((Date.now() - t) / 1000).toFixed(1); };
+const diff = (a, b) => { const x = png(a), y = png(b); let s = 0, big = 0, n = 0; for (let i = 0; i < x.w * 1330 * x.n; i += x.n) { const d = Math.max(...[0, 1, 2].map(k => Math.abs(x.p[i + k] - y.p[i + k]))); s += d * d; if (d > 6) big++; n++; } return { rms: +Math.sqrt(s / n).toFixed(2), 'share off by more than 6 of 255': +(big / n * 100).toFixed(3) + '%' }; };
+(async () => {
+  let c = await open('http://127.0.0.1:41760/engine.html?mute&only&full=4000', { w: 3440, h: 1440 }); await until(c, 'window.face?.cur?.shown>=2'); const L = '[[16,.6],[20,.6],[7,.6]]';
+  for (const n of [24, 128, 800]) { await until(c, `face.cur.shown>=${n}&&face.cur.glows.every(j=>j.have>=48)`); await c.eval(`face.state.hold=true;face.force(${L})`); await nap(400); await c.shot(`out/s${n}.png`); console.log(n, 'paths:', await c.eval('face.cur.shown'), 'glows', await c.eval('Math.min(...face.cur.glows.map(j=>j.have))')); await c.eval('face.state.hold=false;face.wake()'); }
+  await until(c, 'face.cur.shown>=4000&&face.cur.glows.every(j=>j.have>=2000)', 200); await c.eval('face.state.hold=true;face.wake()'); await nap(400); await c.shot('out/ref.png'); for (const n of [24, 128, 800]) console.log(n, JSON.stringify(diff(`out/s${n}.png`, 'out/ref.png')));
+  await c.eval('face.force([]);face.state.hold=false;face.hover(16)'); await nap(700); await c.shot('out/lift.png', { x: 1380, y: 640, width: 520, height: 420 }); console.log(c.log.slice(0, 5).join('\n')); await c.close();
+  c = await open('http://127.0.0.1:41760/?mute', { w: 1280, h: 720 }); await until(c, 'window.face?.cur?.shown>=24'); await c.eval('page.change({night:false})'); console.log('day after', await until(c, '!face.next&&face.cur.night===false&&face.cur.shown>=8'), 's'); await nap(1500); await c.shot('out/small.png');
+  await c.send('Emulation.setDeviceMetricsOverride', { width: 808, height: 325, deviceScaleFactor: 2.6, mobile: false }); await nap(400); console.log('phone after', await until(c, 'face.cur.shown>=24'), 's', await c.eval('face.cur.tiles.length')); await nap(1500); await c.shot('out/phone.png'); console.log(c.log.slice(0, 5).join('\n')); await c.close();
+})();

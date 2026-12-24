@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Marker bench</title>
+<!-- One scene from scenes.js in one suite from suites.js. ?suite=today&scene=key&day  &lit=16:.75 forces lights by key -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#1d1916}#neck{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+<canvas id="neck"></canvas>
+<script type="module">
+import { face } from './face.js'; import { scene } from './scenes.js'; import { light } from './light.js';
+const q = new URLSearchParams(location.search), night = !q.has('day'), [st, sc] = scene(q.get('scene') || 'key', q); st.night = night; face.inset({ l: 30, r: 30, t: 24, b: 24 }); face.start(); face.set(st, sc); await face.ready;
+const lit = (q.get('lit') || '').split(',').filter(Boolean).map(x => x.split(':').map(Number)); if (lit.length) face.force(lit.map(([k, v]) => [face.cur.all.findIndex(t => t.key === k), v]).filter(x => x[0] >= 0)); const strum = async T => { const E = await fetch('out/envelopes.json').then(r => r.json()), own = ['guitar 0:3', 'guitar 1:3', 'guitar 2:5', 'guitar 3:5', 'guitar 4:8', 'guitar 5:12'], grip = [[0, 3], [1, 5], [2, 3], [3, 4], [4, 3], [5, 3]]; face.force(grip.map(([s, f], i) => { const t = T - i * .028, e = E[own[i]][Math.round(t * 200)] || 0; return [face.cur.all.findIndex(p => p.s === s && p.f === f), t < 0 ? 0 : light(e, t)]; }).filter(x => x[0] >= 0)); }; window.strum = strum; if (q.has('strum')) await strum(+q.get('strum')); window.face = face; document.body.dataset.ready = 1;
+</script></html>

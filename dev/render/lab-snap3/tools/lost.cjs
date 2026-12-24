@@ -1,0 +1,8 @@
+'use strict';
+// node tools/lost.cjs [seconds]   does the graphics card stay with us? Opens the engine, lets it trace, and gives the browser's own words if the card goes away. PORT env
+const { spawn, execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), nap = ms => new Promise(r => setTimeout(r, ms));
+(async () => { const len = +(process.argv[2] || 16), port = process.env.PORT || 41765, prof = fs.mkdtempSync(path.join(os.tmpdir(), 'face-')), logf = path.join(prof, 'log.txt'), t0 = Date.now();
+  const p = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=0', '--mute-audio', '--no-first-run', '--enable-dawn-features=allow_unsafe_apis', '--enable-unsafe-webgpu', '--user-data-dir=' + prof, '--window-size=3440,1440', '--enable-logging', '--log-file=' + logf, `http://127.0.0.1:${port}/engine.html?mute&only&root=7&chord=0,4,7,10&${process.argv[3] || ''}`], { stdio: 'ignore' });
+  await nap(len * 1000); try { execFileSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }); } catch {} await nap(300);
+  const log = fs.existsSync(logf) ? fs.readFileSync(logf, 'utf8').split('\n').filter(l => /removed|reset|lost|gpu_process|GPU process|exit|dawn|D3D|hang|memory|watchdog/i.test(l) && !/WebGPU is experimental/.test(l)) : ['no log'];
+  console.log(port, log.length ? 'TROUBLE' : 'kept the card', ((Date.now() - t0) / 1000).toFixed(0) + ' s'); for (const l of process.env.WORDS ? log.slice(0, 7) : []) console.log('   ' + l.trim().slice(0, 420)); try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5 }); } catch {} })();

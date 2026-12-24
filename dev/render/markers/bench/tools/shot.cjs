@@ -1,0 +1,6 @@
+'use strict';
+// node tools/shot.cjs out.png "query" [w] [h] [paths] ...   one settled picture of the bench; several "out query" pairs may follow each other with --
+const { open } = require('./chrome.cjs'), path = require('path'), nap = ms => new Promise(r => setTimeout(r, ms));
+(async () => { const W = +(process.env.W || 1920), H = +(process.env.H || 960), N = +(process.env.N || 512), a = process.argv.slice(2);
+  for (let i = 0; i < a.length; i += 2) { const c = await open('http://127.0.0.1:41761/studio.html?' + a[i + 1], { w: W, h: H }); const t = Date.now(); let e = null, got = 0; for (let k = 0; k < +(process.env.WAIT || 1500); k++) { const r = await c.eval('[document.body.dataset.ready||"",document.body.dataset.error||"",window.face?.cur?.shown||0].join("|")').catch(x => 'x|' + x + '|0'); const [ok, err, n] = r.split('|'); if (err) { e = err; if (k > 60) break; } got = n; if (ok && +n >= N) { e = null; break; } await nap(100); }
+    await nap(a[i + 1].includes('lit=') ? 9000 : 300); await c.shot(path.join(__dirname, '../out', a[i])); console.log(a[i], ((Date.now() - t) / 1000).toFixed(1) + ' s, paths ' + got, e || '', c.log.filter(l => /error|EXC/i.test(l)).slice(0, 2).join(' ').slice(0, 900)); await c.close(); } })();

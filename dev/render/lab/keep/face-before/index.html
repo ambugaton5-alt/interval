@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Face, live</title>
+<style>
+@font-face{font-family:FaceSans;src:url(/fonts/folio-instrument-normal-2ee17598a9.woff2);font-weight:400 700}
+@font-face{font-family:FaceAcc;src:url(/fonts/folio-accidentals-normal-edc803650d.woff2);font-weight:400 700}
+/* One size, u, sets everything. It grows with the height of the window: 15 on a laptop, 19 at 1080, 26 at 1440. */
+:root{--u:clamp(15px,1.8vh,30px);--edge:calc(var(--u)*1.35);--ink:#d3c8b2;--quiet:#b2a793;--paper:#2b2927;--line:max(1px,calc(var(--u)*.06));color-scheme:dark}
+:root.day{--ink:#25201c;--quiet:#473f36;--paper:#d2ccc2;color-scheme:light}
+:root.lit{--paper:#292725}:root.lit.day{--paper:#c3bcad}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:500 var(--u)/1.4 FaceSans,FaceAcc,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;word-spacing:.035em}
+.sign{font-family:FaceAcc;font-weight:400;line-height:0;position:relative}.sharp{font-size:.84em;margin:0 .07em 0 .06em;top:-.055em}.flat{font-size:.84em;margin:0 .06em 0 .08em}.dsharp{font-size:1.9em;margin:0 .03em;top:-.19em}.dflat{font-size:1.5em;margin:0 .04em;top:-.1em}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#neck{opacity:0;touch-action:none;outline:0;user-select:none;-webkit-user-select:none}.lit #neck{opacity:1;transition:opacity .5s}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header,footer{position:fixed;z-index:1;left:var(--edge);right:var(--edge);pointer-events:none;display:grid}
+header :is(h1,p){margin:0}button,.list,.row{pointer-events:auto}
+/* The caption always has room for two lines, so the neck stays where it is when the words grow. */
+header{top:calc(var(--u)*.95);grid-template:"title tabs" auto "caption note" minmax(2.8em,auto)/minmax(0,1fr) auto;column-gap:calc(var(--u)*3);align-items:baseline}
+h1{grid-area:title;font-size:1.5em;font-weight:600;line-height:1.25;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#caption{grid-area:caption;max-width:118ch;text-wrap:balance}#tabs{grid-area:tabs;justify-self:end}
+/* How far out of tune a string is, large enough to read from a chair. It takes no more room than the caption has, so nothing under it moves. */
+#caption.answer{font-size:1.4em;line-height:1;font-weight:600}@media(min-width:1501px){#caption.answer{font-size:1.8em;line-height:1.25}}
+/* While a string is being tuned, a short line stands with the words: the mark goes left when the string is flat, right when it is sharp, and lies in the ring when it is in tune. It never moves, whatever the words say. */
+#gauge{grid-area:caption;align-self:start;display:none;height:calc(var(--u)*1.35);margin-top:calc(var(--u)*.08);fill:none;stroke:var(--quiet);stroke-width:.75;stroke-linecap:round;overflow:visible;pointer-events:none}.tune #gauge{display:block}.tune #caption{padding-left:calc(var(--u)*12.9)}
+#gauge .off{fill:var(--ink);stroke:none;opacity:0;transition:transform .16s ease-out,opacity .4s}#gauge.near .off{opacity:.42}#gauge.near.live .off{opacity:1;transition-duration:.16s,.08s}#gauge circle:not(.off){stroke:var(--ink);transition:stroke-width .2s}#gauge.true circle:not(.off){stroke-width:1.7}
+@media(min-width:1501px){#gauge{height:calc(var(--u)*1.9);margin-top:calc(var(--u)*.2)}.tune #caption{padding-left:calc(var(--u)*16.2)}.tune #caption:not(.answer){line-height:2.25}}
+/* A pressed note's words take no room of their own: they come and go, and the caption and the neck must not. */
+#note{grid-area:note;justify-self:end;text-align:right;text-wrap:balance;color:var(--quiet);width:60ch;height:0;margin-left:-60ch;opacity:0;transition:opacity .4s}#note.on{opacity:1;transition-duration:.1s}.quiet{color:var(--quiet)}
+footer{bottom:calc(var(--u)*.85);grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);column-gap:calc(var(--u)*2.6);align-items:end}
+#left,#right,.row{display:flex;gap:calc(var(--u)*.55) calc(var(--u)*2.3);align-items:flex-end}.row{flex-wrap:wrap;justify-content:center}#right{justify-self:end}#mid{min-width:0}
+button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;position:relative;border-radius:3px;white-space:nowrap}
+button::before{content:"";position:absolute;inset:-.4em -.7em}button:focus-visible{outline:var(--line) solid currentColor;outline-offset:.35em}.hand button:focus-visible{outline:0}
+.c{display:inline-grid;justify-items:start}.n,.s{display:block;font-size:max(.74em,12px);line-height:1.35;color:var(--quiet);white-space:nowrap}.n:empty::before{content:"\200b"}
+.hark .n{width:0}.n.why{color:var(--ink);background:var(--paper);position:relative;z-index:1}
+.v .hold>.t{justify-self:start}.v,.w{display:flex;align-items:center;line-height:1.45}.w{gap:0 calc(var(--u)*1.25)}.t{display:block;border-bottom:var(--line) solid transparent}
+.i{color:var(--quiet)}.i::before{inset:-1.15em -.6em -.45em}.i:is([aria-checked=true],[aria-selected=true]){color:var(--ink)}:is([aria-checked=true],[aria-selected=true]) > .t,[aria-expanded=true] .t{border-color:currentColor}
+button:hover{color:var(--ink)}button:hover .n{color:var(--ink)}.no{color:var(--quiet)}[aria-disabled=true]{cursor:default}[aria-disabled=true] :is(.t,.arrow){opacity:.62}
+.i.two{display:inline-grid;justify-items:center}.subs .i .s{order:-1}.subs .n{display:none}.subs .i::before{inset:-.3em -.6em -.45em}.i .s{font-feature-settings:"tnum"}
+.arrow{width:.62em;height:.62em;margin-left:.42em;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;opacity:.75;flex:none}
+.stepper .v{gap:.1em;margin-left:-.35em}.step{padding:0 .35em;line-height:1.45}.step .arrow{width:.78em;height:.78em;margin:0;vertical-align:-.06em}.step::before{inset:-1.2em -.15em -.5em}.at,.hold{display:inline-grid;justify-items:center}.hold{justify-items:start}.at::before{inset:-1.2em 0 -.5em}.at>*,.hold>*{grid-area:1/1}.ghost{visibility:hidden;height:0;overflow:hidden}
+.go{width:.68em;height:.68em;margin-right:.5em;fill:currentColor;flex:none}
+.marks{--g:calc(var(--u)*1.7);list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.1em var(--g);margin:0 0 calc(var(--u)*.75);padding:0;font-size:max(.82em,12.5px);line-height:1.5;color:var(--quiet);min-height:1.5em}
+.marks li{display:flex;align-items:center;gap:.5em;white-space:nowrap}.mark{width:1.64em;height:1.64em;margin:-.21em;flex:none}.marks b{font-weight:600;color:var(--ink)}.marks .gone{visibility:hidden}.marks .mine{width:0;margin-left:calc(var(--g)*-1);transform:translateX(var(--g))}.marks [hidden]{display:none}.acts .i{color:var(--ink)}
+#tabs .w{gap:calc(var(--u)*1.7)}#tabs .i::before{inset:-.6em -.8em}
+.list{position:relative;display:grid;grid-template-columns:minmax(0,max-content);justify-content:center}.groups{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.7) calc(var(--u)*3)}.group{display:grid}.group .w{flex-wrap:wrap;align-items:flex-start;gap:calc(var(--u)*.2) calc(var(--u)*1.5)}.list .i.two{justify-items:start}
+/* The longest list has its help beside the name of the group, and each group is wide enough for both. */
+.beside .group>.n{grid-area:1/1}.beside .group>.w{grid-row:2}.beside .groups{row-gap:calc(var(--u)*.9)}.beside #hint{font-size:max(.74em,12px);line-height:1.35;color:var(--ink)}
+/* One line of help stands under the item it is about, so every row of such a list leaves room for it. */
+.long{--help:max(calc(var(--u)*1.32),20px);padding-bottom:calc(var(--help) - var(--u)*.1)}.long .groups{row-gap:calc(var(--help) + var(--u)*.25)}.long .group .w{row-gap:var(--help)}.tall{overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--quiet) transparent;margin-inline:-.5em;padding-inline:.5em;pointer-events:auto}#hint{position:absolute;margin:0;width:max-content;max-width:calc(100vw - var(--edge)*2);white-space:nowrap;font-size:max(.82em,12.5px);line-height:1.5;color:var(--quiet);pointer-events:none}
+.list,.row{animation:come .14s ease-out}@keyframes come{from{opacity:0}}
+footer.over::before{content:"";position:absolute;inset:calc(var(--edge-up,0px)*-1) calc(var(--edge)*-1) calc(var(--u)*-1);background:var(--paper);border-top:var(--line) solid color-mix(in srgb,var(--ink) 35%,transparent)}footer.over>*{position:relative}
+/* When one line cannot hold it all: what belongs to the tab first, then what belongs to the whole neck. */
+.tiers footer{grid-template:"mid mid" auto "left right" auto/1fr auto;row-gap:calc(var(--u)*.8)}.tiers #mid{grid-area:mid}.tiers #left{grid-area:left}.tiers #right{grid-area:right}:is(.tiers,.snug) :is(#left,#right,.row){column-gap:calc(var(--u)*1.8)}.near :is(#left,#right,.row){column-gap:calc(var(--u)*1.4)}.near:not(.tiers) footer{column-gap:calc(var(--u)*1.8)}.tiers footer.open #left{display:none}.group .w:has(>:nth-child(12):last-child){column-gap:calc(var(--u)*1.05)}
+/* On one line, the key of marks stands above all three groups, in the middle of the page and inside its margins, however unequal the groups are. Its width counts for nothing there, or long words in it would push the groups apart. */
+@media(min-width:1000px) and (min-height:431px){:root:not(.tiers) footer{grid-template-areas:"marks marks marks" "left mid right"}:root:not(.tiers) #left{grid-area:left}:root:not(.tiers) #mid{display:contents}:root:not(.tiers) #right{grid-area:right}:root:not(.tiers) #mid>*{grid-area:mid;min-width:0;position:relative}:root:not(.tiers) #mid>.marks{grid-area:marks;width:0;min-width:100%}}
+@media(min-width:1000px){.tiers footer.open{grid-template:"mid right" auto/1fr auto}}
+.pair{display:flex;flex-wrap:wrap;align-items:flex-end;gap:calc(var(--u)*.55) calc(var(--u)*1.8)}@media(max-width:700px){.pair{column-gap:calc(var(--u)*1.35)}}
+/* On a large page the words stand a little clear of the title and the tabs. The caption gives back below what it takes above, so the neck does not move. */
+@media(min-width:1501px){header{grid-template-rows:auto minmax(2.45em,auto);row-gap:.35em}#caption{margin-bottom:calc(var(--u)*-.35)}}
+@media(max-width:1500px){#caption{max-width:74ch}#caption,#note{font-size:.94em}}
+@media(max-width:1180px){header{grid-template-areas:"title tabs" "caption caption"}#note{display:none}}
+@media(max-width:999px) and (min-height:431px){header{grid-template:"tabs" auto "title" auto "caption" minmax(1.4em,auto)/1fr;row-gap:.35em}#tabs{justify-self:start}h1{margin-top:.35em}}
+/* A long title takes a second line out of the room the caption has to spare, so the neck stays where it is unless both are long. Key, scale and instrument stand on one line where they fit, and never push More off the page. */
+@media(max-width:700px){header{grid-template-rows:auto auto 1fr;min-height:9.37em}#tabs{justify-self:stretch}#tabs .c{display:grid;justify-items:stretch}#tabs .w{justify-content:space-between;gap:0}#note{display:none}h1{margin-top:.35em;font-size:1.4em;white-space:normal;text-wrap:balance}.tiers footer{column-gap:calc(var(--u)*1.2)}.tiers #left{gap:calc(var(--u)*.55) calc(var(--u)*1.2);flex-wrap:wrap}.tune #caption{padding:0}#gauge{align-self:end;height:calc(var(--u)*1.35);margin:0}#gauge:not(.near){visibility:hidden}.row>.words:has(.i:nth-child(7):last-child),.words:has(.i:nth-child(7):last-child) .w{width:100%}.words:has(.i:nth-child(7):last-child) .w{justify-content:space-between;gap:0 .3em}.row,.list{justify-content:flex-start}.marks{--g:1.1em;justify-content:flex-start}}
+/* Which part of the neck a small window is showing. */
+#sight{position:fixed;left:var(--edge);right:var(--edge);height:1px;margin:0;background:color-mix(in srgb,var(--ink) 20%,transparent);pointer-events:none}#sight i{position:absolute;top:-.5px;height:2px;border-radius:1px;background:var(--quiet)}#sight[hidden]{display:none}
+@media(pointer:coarse){button::before{inset:-.55em -.7em}.group .w{gap:calc(var(--u)*.95) calc(var(--u)*1.4)}.long .group .w{row-gap:max(calc(var(--u)*.95),var(--help))}.i::before{inset:-1.3em -.65em -.55em}.group .i::before,#tabs .i::before{inset:-.8em -.65em}.row{row-gap:calc(var(--u)*.9)}}
+/* A phone on its side: one line above, one line below, and the neck gets the rest. */
+@media(max-height:430px){:root{--u:14px}header{top:7px;grid-template:"title caption tabs" auto/auto minmax(0,1fr) auto;column-gap:18px;align-items:center}h1{font-size:1.15em;line-height:1.15;max-width:11.6em;white-space:normal;text-wrap:balance}#caption{font-size:12px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#caption.answer{font-size:16px;line-height:1.1;padding-bottom:2px}.tune #gauge{display:none}.tune #caption{padding-left:0}#caption.long{font-size:11px;line-height:1.2;-webkit-line-clamp:3}#note{display:none}#tabs .w{gap:15px}
+footer{bottom:5px;grid-template:"left mid right" auto/auto 1fr auto;column-gap:18px;align-items:center}footer:not(.open) :is(.marks,.n,.i .s){display:none}footer:not(.open) .named{display:inline-flex;align-items:baseline;gap:9px}footer:not(.open) .named>.n{display:block}#left,.row{column-gap:16px;flex-wrap:nowrap}#left{grid-area:left}#mid{grid-area:mid}#right{grid-area:right}footer.open #left{display:none}footer.open{grid-template:"mid right" auto/1fr auto}footer.strip #mid{min-width:0;overflow-x:auto;scrollbar-width:none;padding:9px 14px;margin:0 -14px;pointer-events:auto;mask:linear-gradient(90deg,#0000,#000 14px calc(100% - 14px),#0000)}footer.strip .row{justify-content:flex-start;width:max-content;margin:0 auto}footer.open.strip #mid{padding-block:3px}footer.open.strip{align-items:end}.long{--help:17px}#hint{font-size:12px;line-height:1.35}
+footer:not(.open) [role=switch]>.n{display:block;font-size:1em;line-height:1.45;border-bottom:var(--line) solid transparent}footer:not(.open) [role=switch]>.v{display:none}footer:not(.open) [role=switch][aria-checked=true]>.n{color:var(--ink);border-color:currentColor}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+@media(forced-colors:active){.mark path,.mark circle{forced-color-adjust:none}}
+</style>
+<script>window.IL={}</script>
+<script defer src="/app/instruments.js"></script><script defer src="/app/marks.js"></script><script defer src="/app/theory.js"></script><script defer src="/app/fingering.js"></script><script defer src="/app/lenses.js"></script><script defer src="/app/chords.js"></script><script defer src="/app/calliper.js"></script><script defer src="/app/ribbon.js"></script>
+<header id="head"><h1 id="title"></h1><p id="caption"></p><svg id="gauge" viewBox="0 0 120 16" aria-hidden="true"><path d="M.4 8H52.7M67.3 8H119.6M.4 5.6V10.4M119.6 5.6V10.4"/><circle cx="60" cy="8" r="7.3"/><circle class="off" cx="60" cy="8" r="2.7"/></svg><nav id="tabs" aria-label="Views"></nav><p id="note" aria-hidden="true"></p></header>
+<canvas id="flat" aria-hidden="true"></canvas>
+<canvas id="neck" tabindex="0" role="application" aria-roledescription="fretboard" aria-describedby="how"></canvas>
+<p id="how" class="sr">Arrow keys move over the strings and frets, with Shift to go to the next note on show. Enter or Space plays, and M measures from there. Home and End go to the ends of the string. Plus and minus zoom, and 0 shows the whole neck. Control Z takes back the last change, and Control Shift Z puts it back.</p>
+<p id="sight" aria-hidden="true" hidden><i></i></p>
+<p id="spoken" class="sr" role="status" aria-live="polite"></p>
+<footer id="foot"><div id="left"></div><div id="mid"></div><div id="right"></div></footer>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center">This page needs JavaScript.</p></noscript>
+<script type="module" src="ui.js"></script></html>

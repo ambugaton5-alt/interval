@@ -1,0 +1,6 @@
+'use strict';
+// node tools/sheet.cjs <out.png> <x,y,w,h> <width> <dark|light> "words=file.png" ...   crops of the same place under one another, each with its words
+const { open } = require('./chrome.cjs'), fs = require('fs'), path = require('path');
+(async () => { const [out, box, wide, tone, ...rows] = process.argv.slice(2), [x, y, w, h] = box.split(',').map(Number), k = +wide / w, H = Math.round(h * k), dark = tone === 'dark', full = rows.length * (H + 58) + 22;
+  const html = `<body style="margin:0;background:${dark ? '#161412' : '#e9e6df'};color:${dark ? '#e8dcc4' : '#26231f'};font:500 25px/1 'Segoe UI',sans-serif">` + rows.map(r => { const i = r.indexOf('='), b = fs.readFileSync(path.resolve(r.slice(i + 1))).toString('base64'); return `<div style="padding:20px 0 13px 24px">${r.slice(0, i)}</div><div style="width:${wide}px;height:${H}px;overflow:hidden;position:relative"><img src="data:image/png;base64,${b}" style="position:absolute;left:${-x * k}px;top:${-y * k}px;width:${3440 * k}px"></div>`; }).join('');
+  const c = await open('', { w: +wide, h: full }); const t = (await c.send('Page.getFrameTree')).frameTree.frame.id; await c.send('Page.setDocumentContent', { frameId: t, html }); await c.eval('Promise.all([...document.images].map(i=>i.decode())).then(()=>1)'); await c.shot(out); await c.close(); console.log(out, wide + ' x ' + full); })();

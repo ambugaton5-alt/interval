@@ -1,0 +1,6 @@
+'use strict';
+// node tools/envelopes.cjs   how loud real recorded notes are over time, from the live trial's own sound code. Writes out/envelopes.json
+const { open } = require('./chrome.cjs'), fs = require('fs'), path = require('path');
+(async () => { const c = await open('http://127.0.0.1:41760/serve.mjs', { w: 400, h: 300 });
+  await new Promise(r => setTimeout(r, 1200)); const r = await c.eval(`(async()=>{const s=await import('http://127.0.0.1:41760/sound.js');s.open(true);const o={};for(const [name,i,list] of [['guitar',{id:'guitar',family:'guitar',n:6,frets:22,midi:[40,45,50,55,59,64]},[[0,3],[1,3],[2,5],[3,5],[4,8],[5,12]]],['ukulele',{id:'ukulele',family:'ukulele',n:4,frets:15,midi:[67,60,64,69]},[[1,0],[3,3]]]]){s.use(i);for(const [st,f] of list){const v=await s.play(st*32+f,st,f,i.midi[st]+f,0,.8);o[name+' '+st+':'+f]=Array.from(v.env).map(x=>+x.toFixed(4));}}return o})()`);
+  fs.writeFileSync(path.join(__dirname, '../out/envelopes.json'), JSON.stringify(r)); const T = [0, .02, .05, .1, .2, .4, .8, 1.5, 3, 5]; console.log('light now (loudness to the power .62) at seconds ' + T.join(' ')); for (const k in r) console.log(k.padEnd(14), T.map(t => ((r[k][Math.round(t * 200)] || 0) ** .62).toFixed(2)).join('  '), ' length', (r[k].length / 200).toFixed(1)); await c.close(); })();
