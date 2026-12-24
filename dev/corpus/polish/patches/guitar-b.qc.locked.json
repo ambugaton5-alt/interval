@@ -1,0 +1,114 @@
+[
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "E and F are neighbouring letters. One fret gives a semitone. Play the open first string, then fret 1.",
+  "new": "E and F are neighbouring letters. One fret gives a semitone. Play open string 1, then fret 1.",
+  "why": "voice: canon string name, not “first string”"
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "Two fret moves give a whole step. E to F♯ still uses neighbouring letters. Play the open first string, then fret 2.",
+  "new": "Two frets give a whole step. E to F♯ still uses neighbouring letters. Play open string 1, then fret 2.",
+  "why": "voice: canon string name, not “first string”"
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "Three semitones; E–F–G spans three letter positions. Play the open first string, then fret 3.",
+  "new": "Three semitones, and E–F–G spans three letters. Play open string 1, then fret 3.",
+  "why": "voice: canon string name; plainer words"
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "Four semitones; E–F–G still spans three letter positions. Play the open first string, then fret 4.",
+  "new": "Four semitones, and E–F–G still spans three letters. Play open string 1, then fret 4.",
+  "why": "voice: canon string name; plainer words"
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "The open first string and fret 12: twelve semitones, eight letter positions.",
+  "new": "Open string 1, then fret 12: twelve semitones, eight letters from E to E.",
+  "why": "voice: canon string name; plainer words"
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "Listen to E–G, then E–G♯.",
+  "new": "From the open E: one fret, two, three and four, then a minor third on string 3 and the octave. E–G against E–G♯ is the pair to compare.",
+  "why": "QC: the first version plays E–F, not E–G"
+ },
+ {
+  "id": "B06",
+  "where": "h2",
+  "old": "## Take it somewhere else",
+  "new": "## Same third, new notes",
+  "why": "utility: two near-identical headings, “Try it elsewhere” follows"
+ },
+ {
+  "id": "B07",
+  "where": "lens",
+  "old": "The same G major, built on one string and then folded into four frets, with nothing changing but where you play it.",
+  "new": "The same G major, built on one string and then folded into frets 2 to 5: a second hand position, not the open one in the list above. Same eight notes, new addresses.",
+  "why": "QC: D03 folds into frets 2 to 5, not open position"
+ },
+ {
+  "id": "B09",
+  "where": "figure caption",
+  "old": "Play string 3 at fret 4, then the open second string. Both give the same B.",
+  "new": "Play string 3 at fret 4, then open string 2. Both give the same B.",
+  "why": "voice: canon string name"
+ },
+ {
+  "id": "B09",
+  "where": "figure caption",
+  "old": "Play the open second string, then fret 12. Unlike the first comparison, the registered pitch changes.",
+  "new": "Play open string 2, then fret 12. Unlike the first comparison, the pitch itself climbs an octave.",
+  "why": "voice: canon string name; “registered pitch” is jargon"
+ },
+ {
+  "id": "B09F",
+  "where": "figure caption",
+  "old": "One bar each, twice round. Only the thumb’s first string changes: 5, 6, 5, 6.",
+  "new": "One bar each, twice round. Only the first of the thumb’s two strings changes: 5, 6, 5, 6.",
+  "why": "voice: “first string” misread as string 1"
+ },
+ {
+  "id": "B11",
+  "where": "figure caption",
+  "old": "Authored for the new edition: the original lesson used two recordings that were not included in the content export.",
+  "new": "Hold the melody’s last G and change what sounds under it.",
+  "why": "QC: an internal production note is showing to players"
+ },
+ {
+  "id": "B12",
+  "where": "h2",
+  "old": "## Why it loves distortion",
+  "new": "## Why distortion suits it",
+  "why": "voice: chords don’t love"
+ },
+ {
+  "id": "B14",
+  "where": "summary",
+  "old": "The A minor pentatonic box, three notes to start, a phrase that ends two ways, and a loop in Jam to play over.",
+  "new": "The A minor pentatonic box, three notes to start, a phrase that ends two ways, and the band holding a loop for you to play over.",
+  "why": "QC: the loop plays in the lesson, not in Jam"
+ },
+ {
+  "id": "B15",
+  "where": "summary",
+  "old": "Keep the rhythm of a phrase you hear, change where it ends, and trade phrases with Call and answer.",
+  "new": "Keep the rhythm of a phrase you hear, change where it ends, and trade phrases with Call & Answer.",
+  "why": "QC: the exercise’s own name"
+ },
+ {
+  "id": "BC2",
+  "where": "tool",
+  "old": "Then something longer: four bars of your own over G, D, Em and C. Play them twice, the same both times.",
+  "new": "Then take your two bars twice round G, D, Em and C. The notes stay yours, and the chords underneath keep changing what they mean, the way the low E did.",
+  "why": "pedagogy: a checkpoint reviews B11, sets no new task"
+ }
+]

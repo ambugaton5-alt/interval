@@ -1,0 +1,107 @@
+"""Bake the Folio look's papers and cloth (folio v1, 5 Dec 2026): seamless tiles lit by the canon's window and lamp.
+
+The stack plan's verdict is procedural paper, calibrated against real stock; this is the generator, and the tiles it
+writes are what ships until the same recipe runs in the browser. Each tile is a soft-light layer around mid-grey (as
+bake.py's tooth is), so one tile serves every stock colour.
+
+  rag      the desk sheet: mould-made cotton rag. Felt marks (the pebbled relief the papermaker's felt leaves, a few
+           css px across), cloudy formation, fibres, a fine tooth.
+  bristol  the laid pieces (keys, cards, sheets): smooth plate-finish stock. A faint formation and tooth, few fibres.
+  cloth    book cloth for the place tab: a plain weave with uneven threads.
+
+python3 -I folio_bake.py <out_dir>        (writes rag-, bristol- and cloth-{day,night}.webp and tiles.json)
+"""
+import sys, os, json
+import numpy as np
+from PIL import Image
+
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+S = 2                                    # tiles are baked at 2x
+rng = np.random.default_rng(23)
+# the canon's lights (bake.py): toward the light, x right, y down, z up
+LIGHT = {"day": np.array([-0.45, -0.55, 0.58]), "night": np.array([-0.55, -0.68, 0.30])}
+
+
+def band(n, wavelength, width=0.55):
+    """Seamless noise with its energy in a band round one wavelength (px): a log-normal ring in the spectrum."""
+    f = np.fft.fft2(rng.standard_normal((n, n)))
+    fy = np.fft.fftfreq(n)[:, None]; fx = np.fft.fftfreq(n)[None, :]
+    r = np.hypot(fx, fy); r[0, 0] = 1e-9
+    g = np.exp(-0.5 * (np.log(r * wavelength) / width) ** 2); g[0, 0] = 0
+    a = np.real(np.fft.ifft2(f * g))
+    return (a / (a.std() + 1e-9)).astype(np.float32)
+
+
+def fibres(n, count, lo, hi):
+    fib = np.zeros((n, n), np.float32)
+    x0 = rng.random(count) * n; y0 = rng.random(count) * n; ang = rng.random(count) * np.pi; ln = lo + rng.random(count) * (hi - lo)
+    amp = rng.choice([-1.0, 1.0], count) * (0.4 + rng.random(count))
+    for t in np.linspace(0, 1, 18):
+        bend = 0.25 * np.sin(t * np.pi)
+        np.add.at(fib, ((y0 + np.sin(ang + bend) * ln * t).astype(int) % n, (x0 + np.cos(ang + bend) * ln * t).astype(int) % n), amp)
+    f = np.fft.fft2(fib); fy = np.fft.fftfreq(n)[:, None]; fx = np.fft.fftfreq(n)[None, :]
+    fib = np.real(np.fft.ifft2(f * np.exp(-2 * (np.pi * 0.8) ** 2 * (fx ** 2 + fy ** 2))))
+    return (fib / (fib.std() + 1e-9)).astype(np.float32)
+
+
+def lit(relief, light, k):
+    """Relief shaded by the key light: brighter where the surface turns toward it (periodic gradient)."""
+    L = LIGHT[light] / np.linalg.norm(LIGHT[light])
+    gx = (np.roll(relief, -1, 1) - np.roll(relief, 1, 1)) / 2; gy = (np.roll(relief, -1, 0) - np.roll(relief, 1, 0)) / 2
+    return k * (-(gx * L[0] + gy * L[1]) / max(L[2], 0.25))
+
+
+def save(name, v, css, target_std):
+    """v: variation round 0; scaled to target_std (of 255) and written as a soft-light tile of `css` px a side."""
+    v = v - v.mean(); v = v / (v.std() + 1e-9) * (target_std / 255.0)
+    img = Image.fromarray((np.clip(0.5 + v, 0, 1) * 255 + 0.5).astype(np.uint8), "L")
+    img.save(os.path.join(OUT, name + ".webp"), "WEBP", quality=88, method=6)
+    return dict(file=name + ".webp", css=css, std=target_std, bytes=os.path.getsize(os.path.join(OUT, name + ".webp")))
+
+
+def rag(light, css=400):
+    n = css * S
+    felt = np.tanh(1.15 * (0.8 * band(n, 7.0 * S, 0.42) + 0.45 * band(n, 15.0 * S, 0.5)))   # pebbled, rounded
+    form = band(n, 150.0 * S, 0.6)                                                        # cloud: how the pulp settled
+    grain = band(n, 1.7 * S, 0.4)
+    fib = fibres(n, n * n // 150, 10 * S, 34 * S)
+    relief = 1.0 * felt + 0.22 * grain + 0.30 * fib + 0.25 * form
+    shade = lit(relief, light, 1.0)
+    shade = shade / (shade.std() + 1e-9)
+    v = 1.0 * shade + 0.34 * form + 0.16 * fib + 0.10 * grain
+    return save("rag-" + light, v, css, 9.5 if light == "day" else 8.0)
+
+
+def bristol(light, css=240):
+    n = css * S
+    form = band(n, 90.0 * S, 0.6); grain = band(n, 1.5 * S, 0.4); felt = band(n, 5.0 * S, 0.45)
+    fib = fibres(n, n * n // 420, 8 * S, 22 * S)
+    relief = 0.55 * grain + 0.35 * felt + 0.2 * fib
+    shade = lit(relief, light, 1.0); shade = shade / (shade.std() + 1e-9)
+    v = 0.8 * shade + 0.5 * form + 0.2 * fib
+    return save("bristol-" + light, v, css, 5.0 if light == "day" else 5.5)
+
+
+def cloth(light, css=96, pitch=1.5):
+    """A plain weave: warp over weft and under, thread by thread; threads vary a little in weight."""
+    n = css * S; p = pitch * S; cells = int(round(n / p)); p = n / cells
+    Y, X = np.mgrid[0:n, 0:n].astype(np.float32)
+    u, v = X / p, Y / p; iu, iv = np.floor(u).astype(int) % cells, np.floor(v).astype(int) % cells
+    fu, fv = u - np.floor(u) - 0.5, v - np.floor(v) - 0.5
+    wu = 0.85 + 0.3 * rng.random(cells); wv = 0.85 + 0.3 * rng.random(cells)      # thread weights
+    over = ((iu + iv) % 2 == 0)
+    warp = np.cos(np.pi * fu) * wu[iu] * (0.55 + 0.45 * np.cos(np.pi * fv))        # runs down the page
+    weft = np.cos(np.pi * fv) * wv[iv] * (0.55 + 0.45 * np.cos(np.pi * fu))
+    h = np.where(over, warp, weft) + 0.18 * band(n, 1.2 * S, 0.4) + 0.12 * band(n, 30.0 * S, 0.6)
+    shade = lit(h, light, 1.0); shade = shade / (shade.std() + 1e-9)
+    v = shade + 0.35 * (h - h.mean()) / (h.std() + 1e-9)
+    return save("cloth-" + light, v, css, 20.0 if light == "day" else 15.0)
+
+
+if __name__ == "__main__":
+    man = {}
+    for ln in ("day", "night"):
+        for fn in (rag, bristol, cloth):
+            m = fn(ln); man[m["file"]] = m
+    json.dump(man, open(os.path.join(OUT, "tiles.json"), "w"), indent=1)
+    for k, m in man.items(): print(k, m["css"], "css px,", m["bytes"], "bytes")

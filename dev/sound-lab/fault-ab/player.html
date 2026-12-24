@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Seventh Fault · Interval</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f4f0e6;--ink:#252923;--red:#aa301b;--line:#bbb9ac;--ghost:#e8e4d9}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{width:min(90%,760px);margin:clamp(20px,6vh,60px) auto}
+header,footer,.row,.time,.control{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{font:600 12px/1.5 Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+header{padding:8px 0;border-block:1px solid var(--ink)}
+mark{background:none;color:var(--red)}
+h1{font:normal clamp(35px,8vw,73px)/1 Georgia,serif;letter-spacing:-.054em;margin:25px 0}
+.row>div{display:flex;gap:4px;flex:1}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{min-height:44px;background:transparent;border:1px solid var(--line);border-radius:4px;padding:6px 15px;font-weight:550}
+button:disabled{cursor:progress;opacity:.7}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #387784;outline-offset:3px}
+button[aria-pressed=true],#play{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#after[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.row button{flex:1;padding:6px}
+.wave{height:112px;position:relative;margin-top:24px;border-block:1px solid var(--line)}
+canvas,#seek{position:absolute;width:100%;height:100%;margin:0;inset:0}
+#seek{appearance:none;background:transparent}
+#seek::-webkit-slider-thumb{appearance:none;width:8px;height:105px;background:transparent}
+#seek::-moz-range-thumb{opacity:0}
+.time{font:14px/2 Consolas,monospace}
+#now{font-weight:bold;color:var(--red)}
+.control{margin:8px 0 24px}
+#play{min-width:100px}
+#loop{margin-left:auto}
+#volume{width:min(18vw,118px);accent-color:var(--ink);margin:0}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+nav button{font-size:14px;text-align:left;padding:9px;background:var(--ghost);border:0;border-top:2px solid transparent;border-radius:0}
+nav span{display:block;font:13px/1.5 Consolas,monospace;opacity:.84}
+nav [aria-current=true]{color:var(--red);border-color:var(--red)}
+p{font:19px/1.45 Georgia,serif;margin:15px 0 22px;min-height:2.9em}
+footer{border-top:1px solid var(--line);padding-top:12px;letter-spacing:.03em;color:#55564a}
+details{font-size:13px;margin-top:20px;color:#55564a;overflow-wrap:anywhere}
+summary{cursor:pointer}
+@media(max-width:640px){.row{display:grid;gap:9px}.control{gap:6px;flex-wrap:wrap}.control button{font-size:14px;padding:7px 10px}#play{min-width:74px}.wave{height:88px;margin-top:16px}nav{grid-template-columns:repeat(6,1fr)}nav button{grid-column:span 2;padding:7px}nav button:nth-child(n+4){grid-column:span 3}footer{font-size:10px}p{font-size:17px}h1{margin:20px 0}header{font-size:11px}#volume{width:55px}}
+@media(max-width:640px){
+  main{margin:20px auto}
+  .row{grid-template-columns:1fr}
+  .control{display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr;gap:5px}
+  .control button{font-size:13px;padding:5px 2px;min-width:0;width:100%}
+  #play,#loop{min-width:0}
+  #volume{width:88%;justify-self:center}
+  footer span:last-child{display:none}
+}
+.three .row>div:first-child{flex:1.55}
+.three .row button{font-size:14px}
+.three #hands[aria-pressed=true]{background:#286451;color:white;border-color:#286451}
+.three #after[aria-pressed=true]{background:var(--red)}
+@media(max-width:730px){.three .row{display:grid;grid-template-columns:1fr;gap:8px}}
+</style>
+<main>
+<header><b>Interval <mark> / </mark> Sessions</b><span>Drop C &nbsp; · &nbsp; 112 BPM</span></header>
+<h1>The Seventh Fault</h1>
+<div class="row">
+<div role="group" aria-label="Mix"><button id="before">A &nbsp; Before</button><button id="after">B &nbsp; After</button><button id="hands" hidden>3 · New playing</button></div>
+<div role="group" aria-label="Parts"><button id="pair">Both guitars</button><button id="band">Full band</button></div>
+</div>
+<div class="wave"><canvas width="1680" height="210"></canvas>
+<input id="seek" type="range" min="0" step=".01" max="70.584" aria-label="Position in seconds"></div>
+<div class="time"><span id="counter"></span><span id="now"></span><span>1:11</span></div>
+<div class="control">
+<button id="play" disabled>Loading</button>
+<input id="volume" type="range" aria-label="Volume" min="0" max="1" step=".01" value=".8">
+<button id="loop" aria-pressed="false">Loop section</button>
+<button id="mono" aria-pressed="false">Mono</button>
+</div>
+<nav aria-label="Jump to section"></nav>
+<p id="hint"></p>
+<footer><span>Matched at −20 LUFS</span><span>Space &nbsp; Play &nbsp; / &nbsp; A B &nbsp; Mix &nbsp; / &nbsp; G &nbsp; Parts</span></footer>
+<details><summary>Recording notes and credits</summary>
+<p>Two guitarists play the same parts in both mixes. B changes the way the pick hits the amp, reins in low surges and sharp peaks, and brings up the first instant of each stroke. A lower octave joins the breakdown. Bass, piano and drums keep the same settings.</p>
+<!--CREDIT--></details>
+</main>
+<script>
+const audio=/*AUDIO*/,peaks=/*PEAKS*/;
+const $=id=>document.getElementById(id);
+const count=audio.length/2;
+const cues=[
+ [0,'Opening','Listen for the little muted pickup between the low C and the jump up to G.'],
+ [17,'Chords','Follow one guitar as it lets go of the chord just before the other hand.'],
+ [34.28,'Duet','The guitars rest here. Switch to Full band for the piano and bass, or jump to Breakdown.'],
+ [42.65,'Breakdown','Try B on the three short strokes near 0:49. Can you follow the kick under the lower octave?'],
+ [51.27,'Return','Follow the riff under the higher piano line, then let the last chord ring.']
+];
+if(count===3){
+  document.body.classList.add('three');
+  $('before').textContent='1 · Previous';
+  $('after').textContent='2 · New rig';
+  $('hands').hidden=false;
+  document.querySelector('footer span:last-child').textContent='1 2 3   Mix   /   G   Parts';
+  document.querySelector('details p').textContent='1 is the previous After mix. In 2 the same strokes feed a new rig. The bass has the low octave to itself. In 3 the rig stays put while the guitarist changes pick direction, palm pressure and releases. Both guitars keep their original start times.';
+  cues[0][2]='Switch between 2 and 3. Listen for the quick muted pickup and the following downstroke on G.';
+  cues[3][2]='Listen for the three low strokes near 0:49. In 3 the palm shuts the middle one early and opens for the last.';
+}
+const canvas=document.querySelector('canvas'),ink=canvas.getContext('2d');
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+let ctx,buffers,gains,master,fold,nodes=[],index=0,position=1.98,origin=0,limit=70.584;
+let loop=false,section=0,shown=-1,mono=false;
+const chapter=t=>cues.findLastIndex(([s])=>s<=t);
+const end=()=>cues[section+1]?.[0]??limit;
+const pressed=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
+function draw(t){
+  const pct=t/limit;
+  ink.clearRect(0,0,1680,210);
+  if(loop){ink.fillStyle='#e3ddcd';ink.fillRect(cues[section][0]/limit*1680,0,(end()-cues[section][0])/limit*1680,210)}
+  const highlight=['#252923','#aa301b','#286451'][index%count];
+  peaks[index].forEach((v,i)=>{
+    ink.fillStyle=i/420<pct?highlight:'#a8a899';
+    const h=Math.max(1,2*v);
+    ink.fillRect(i*4,105-h,3,h*2);
+  });
+  ink.fillStyle='#aa301b';ink.fillRect(pct*1678,0,3,210);
+  $('seek').value=t;$('counter').textContent=clock(t);
+  const k=chapter(t);
+  if(k!==shown){
+    $('now').textContent=cues[k][1];$('hint').textContent=cues[k][2];
+    document.querySelectorAll('nav button').forEach((n,i)=>n.setAttribute('aria-current',String(k===i)));
+    shown=k;
+  }
+}
+function current(){
+  if(!nodes.length)return position;
+  const t=Math.max(position,ctx.currentTime-origin),start=cues[section][0];
+  return loop&&t>=end()?start+(t-start)%(end()-start):Math.min(t,limit);
+}
+function ramp(param,value){
+  const now=ctx.currentTime;
+  param.cancelAndHoldAtTime(now);
+  param.linearRampToValueAtTime(value,now+.016);
+}
+function select(n){
+  index=n;
+  pressed('before',n%count===0);pressed('after',n%count===1);pressed('hands',n%count===2);
+  pressed('pair',n<count);pressed('band',n>=count);
+  gains?.forEach((g,i)=>ramp(g.gain,i===n?1:0));
+  draw(current());
+}
+function stop(){
+  position=current();
+  for(const n of nodes){n.stop();n.disconnect()}
+  nodes=[];$('play').textContent='Play';draw(position);
+}
+function start(){
+  if(position>=limit-.01)position=0;
+  const when=ctx.currentTime+.025;
+  origin=when-position;
+  nodes=buffers.map((b,i)=>{
+    const node=ctx.createBufferSource();
+    node.buffer=b;node.loop=loop;node.loopStart=cues[section][0];node.loopEnd=end();
+    node.connect(gains[i]);node.start(when,position);
+    return node;
+  });
+  $('play').textContent='Pause';
+}
+function jump(t){
+  const on=nodes.length>0;
+  if(on)stop();
+  position=t;section=chapter(t);draw(t);if(on)start();
+}
+function refresh(){
+  if(nodes.length){
+    if(current()>=limit&&!loop){stop();position=0}
+    draw(current());
+  }
+  requestAnimationFrame(refresh);
+}
+['before','after','hands'].slice(0,count).forEach((id,i)=>{
+  $(id).onclick=()=>select(index-index%count+i);
+});
+$('pair').onclick=()=>select(index%count);
+$('band').onclick=()=>select(index%count+count);
+$('play').onclick=()=>{ctx.resume();nodes.length?stop():start()};
+$('seek').oninput=e=>jump(+e.target.value);
+$('loop').onclick=()=>{const t=current();loop=!loop;pressed('loop',loop);jump(t)};
+$('mono').onclick=()=>{mono=!mono;pressed('mono',mono);if(fold)fold.channelCount=mono?1:2};
+$('volume').oninput=e=>{if(master)ramp(master.gain,+e.target.value)};
+for(const [s,name] of cues){
+  const b=document.createElement('button');
+  b.innerHTML='<span>'+clock(Math.round(s))+'</span>'+name;
+  b.onclick=()=>jump(s);
+  document.querySelector('nav').append(b);
+}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+  if(e.key===' '&&e.target.closest('button,summary'))return;
+  const id={a:'before',b:'after',1:'before',2:'after',3:count===3?'hands':null,g:index<count?'band':'pair',' ':'play'}[e.key.toLowerCase()];
+  if(id){e.preventDefault();$(id).click()}
+});
+async function init(){
+  select(0);
+  ctx=new AudioContext({sampleRate:48000});
+  buffers=await Promise.all(audio.map(s=>ctx.decodeAudioData(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)));
+  limit=buffers[0].duration;
+  $('seek').max=limit;
+  master=ctx.createGain();master.gain.value=+$('volume').value;
+  fold=ctx.createGain();fold.channelCountMode='explicit';fold.channelCount=mono?1:2;
+  fold.connect(master).connect(ctx.destination);
+  gains=buffers.map((b,i)=>{
+    const gain=ctx.createGain();gain.gain.value=i===index?1:0;
+    gain.connect(fold);return gain;
+  });
+  $('play').disabled=false;$('play').textContent='Play';refresh();
+}
+init().catch(e=>{$('hint').textContent='Open this file in Chrome or use the MP3s beside it.';console.error(e)});
+</script></html>

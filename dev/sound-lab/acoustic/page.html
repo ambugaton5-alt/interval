@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#263e33">
+<title>Halfway Home · Interval Sessions 05</title>
+<style>
+:root{--ink:#263e33;--paper:#fbf6e9;--clay:#9a3d24;--rust:#b54a28;--muted:#566357;--rule:#cbc9b7;--pool:#e7ebdd;--blue:#366150;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:auto}
+h1,h2,p{margin:0}
+h1,h2,.cell,#chord,#next{font-family:var(--serif);font-weight:400;letter-spacing:-.04em}
+header{isolation:isolate;position:relative;background:var(--ink);padding:13px 4% 17px;color:var(--paper);overflow:hidden}
+header>svg{position:absolute;z-index:-1;right:0;top:0;height:100%;width:100%}
+h1{font-size:clamp(33px,9vw,72px);line-height:1.07;margin:14px 0 4px;letter-spacing:-.055em}
+.brand,.row,.controls,.bar,.track,.tempo,.pair,.brand span,.tags{display:flex;align-items:center;gap:8px}
+.brand,.row,.bar{justify-content:space-between}
+.brand{font:600 20px/1 var(--serif);letter-spacing:-.05em}
+.brand b,.tag,summary{text-transform:uppercase;font:650 11px/1.3 system-ui,sans-serif;letter-spacing:.12em}
+.brand b{font-size:10px;color:#263728;background:var(--paper);padding:4px 8px;border-radius:3px}
+header p{font-size:12px}
+.layout{display:grid;gap:20px;padding:16px 4% 0}
+section{min-width:0}
+button,select,input,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button,select{min-height:44px;border:1px solid #8e9d8f;border-radius:6px;background:transparent;font-size:14px;font-weight:530;padding:0 10px}
+button[disabled],select[disabled]{cursor:default}
+button:enabled:hover,select:hover{border-color:var(--ink)}
+button:enabled:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+button[aria-pressed=true]{background:var(--pool);border-color:var(--blue);color:var(--ink)}
+button[aria-pressed=true]::before{content:'✓ ';font-family:system-ui,sans-serif}
+.controls>*{flex:1;min-width:0}
+.controls #play{flex:1.8;min-height:48px;background:var(--ink);color:var(--paper);font-weight:650;font-size:16px;border:0}
+#play::before{content:'';display:inline-block;margin-right:10px;border:6px solid transparent;border-left:10px solid #ffbf78;border-right:0}
+#play.running::before{border:0;width:11px;height:11px;background:#ffbf78}
+#repeat[aria-pressed=true]::before,#click[aria-pressed=true]::before{content:none}
+#repeat[aria-pressed=true],#click[aria-pressed=true]{background:var(--blue);color:white}
+.tempo{font-size:13px;min-height:48px}
+.tempo input,.track input{flex:1}
+input[type=range]{--fill:100%;margin:0;min-width:0;height:38px;width:100%;accent-color:var(--blue);appearance:none;background:transparent}
+input::-webkit-slider-runnable-track{height:4px;border-radius:6px;background:linear-gradient(to right,var(--blue) var(--fill),var(--rule) var(--fill))}
+input::-webkit-slider-thumb{appearance:none;width:19px;height:19px;margin-top:-7.5px;background:var(--blue);box-shadow:0 0 0 2px var(--paper);border-radius:50%}
+output{min-width:38px;text-align:right;font-weight:600}
+.tempo output{width:60px}
+.score{padding:10px 14px 12px;border:1px solid var(--rule);background:#fffdf7;border-radius:9px}
+.bar{line-height:1.1}
+#section{font:600 13px system-ui}
+#position,.hint,.label,#pending{font-size:12px;color:var(--muted)}
+#chord{font-size:31px}
+#next{font-size:21px;margin-left:4px}
+#tab{padding:0 0 0 19px;margin:8px 0 0}
+.staff{position:relative;height:111px;margin-right:6px}
+.string{position:absolute;height:1px;left:0;right:0;background:#abb29e;top:calc(10px + var(--row) * 18px)}
+.string small{position:absolute;right:calc(100% + 9px);transform:translateY(-50%);font:12px monospace;color:var(--muted)}
+#notes,#cursor,.beat{position:absolute;top:0;height:100%}
+#notes{inset:0}
+.beat{border-left:1px solid #e1ded1;height:90px;top:10px}
+.beat.on{border-color:var(--rust)}
+.beat span{position:absolute;top:calc(100% + 8px);font:11px system-ui;transform:translateX(-50%);color:var(--muted)}
+.beat.on span{color:var(--clay);font-weight:700}
+#cursor{pointer-events:none;background:var(--rust);width:2px;transform:translateX(-1px)}
+.note{position:absolute;transform:translate(-50%,-50%);min-width:15px;text-align:center;font:bold 13px/17px monospace;color:var(--ink);background:#fffdf7;border-radius:4px}
+.note.on{color:#fff;background:var(--clay);box-shadow:0 0 0 1px var(--clay)}
+#rest{position:absolute;left:50%;top:50%;padding:3px 12px;background:#fffdf7;color:var(--muted);font-size:13px;transform:translate(-50%,-50%);white-space:nowrap}
+.score>.row{margin-top:20px}
+#chart{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:9px 0}
+.cell{position:relative;min-height:49px;overflow:hidden;padding:10px 0 1px;font-size:21px;border-color:var(--rule)}
+.cell span{position:absolute;left:6px;top:3px;font:11px/1 system-ui}
+.cell.here{color:white;background:var(--ink);border-color:var(--ink)}
+.cell.here::after{content:'';position:absolute;bottom:0;left:0;height:4px;width:var(--played,0%);background:#feb675}
+#loop{width:100%;border-color:var(--rule);padding:0 8px}
+.pair{margin:8px 0}
+.pair button{flex:1;min-height:44px;font-size:13px;padding:0 3px}
+#pending{color:var(--clay);font-weight:600}
+#pending:empty{display:none}
+#pending:not(:empty)+.hint{display:none}
+.talk{background:var(--pool);border-radius:9px;padding:14px}
+h2{font-size:25px;line-height:1.2}
+.talk select{min-height:44px;background:var(--paper);font-size:13px}
+#cue{color:var(--clay);font-weight:600}
+.talk .pair{margin-bottom:0}
+.talk .pair button{background:var(--paper)}
+.talk .pair button[aria-pressed=true]{background:var(--ink);color:white}
+.talk p{font-size:14px;line-height:1.48;margin-top:8px}
+.mix{margin:18px 0 0}
+.mix>.row{margin-bottom:10px}
+.track{padding:4px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.track label{flex:0 0 65px}
+.track small{color:var(--muted);display:block;font-size:11px}
+.track button{font-size:12px;padding:0 4px;min-width:59px}
+.track button[aria-pressed=true]{color:var(--clay);background:#fff0e6;border-color:var(--clay)}
+.track button[aria-pressed=true]::before{content:none}
+footer{margin:0 4%;border-top:1px solid var(--rule);font-size:13px;line-height:1.55;color:var(--muted);padding-bottom:20px;overflow-wrap:anywhere}
+footer p{margin-bottom:12px}
+summary{min-height:48px;padding:16px 0}
+@media(max-width:365px){
+header,.layout{padding-left:12px;padding-right:12px}
+.controls,.track{gap:6px}
+button{padding:0 5px}
+.controls button{font-size:13px}
+.score{padding:9px}
+.talk{padding:12px}
+h2{font-size:23px}
+.cell{font-size:19px}
+}
+@media(min-width:780px){
+main{padding-top:24px}
+header{border-radius:14px;margin:0 3%;padding:25px 4%}
+header p{font-size:15px}
+.brand{font-size:24px}
+.layout{grid-template-columns:1.23fr 1fr;gap:4%;padding:24px 3%}
+footer{margin:0 3%}
+.score{padding:14px 18px}
+.note{font-size:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg aria-hidden="true" viewBox="0 0 600 200" preserveAspectRatio="xMaxYMid slice">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ed9a60"/><stop offset="1" stop-color="#ffdf9a"/></linearGradient>
+      <linearGradient id="shade"><stop offset="0" stop-color="#263e33"/><stop offset=".52" stop-color="#263e33" stop-opacity=".8"/><stop offset=".82" stop-color="#263e33" stop-opacity="0"/></linearGradient>
+      <path id="tree" d="M0 0L-7 27H-4L-12 40H-6L-14 55H14L6 40H12L4 27H7Z"/>
+    </defs>
+    <path fill="url(#sky)" d="M0 0H600V200H0Z"/>
+    <circle cx="491" cy="80" r="38" fill="#ffe4a0"/>
+    <path fill="#c37848" d="M143 105Q217 58 257 79T332 76Q354 63 395 86T465 95Q536 97 600 54V200H143Z"/>
+    <path fill="#975338" d="M154 112Q237 93 303 90T415 107Q498 134 600 80V200H154Z"/>
+    <path fill="#8d843e" d="M0 153Q180 76 336 135Q421 158 496 122Q535 104 600 109V200H0Z"/>
+    <path fill="#536646" d="M239 105Q302 110 392 145T600 113V200H239Z"/>
+    <g fill="#2b473c"><use href="#tree" x="562" y="73"/><use href="#tree" x="575" y="56"/><use href="#tree" x="587" y="80"/></g>
+    <g fill="#f5d194"><path d="M466 103L482 89 497 103V123H466Z"/><path fill="#693b2c" d="M497 103H532V119L497 123Z"/><path fill="#293a30" d="M482 87H519L537 104H496Z"/><path fill="#492e24" d="M479 114H486V123H479Z"/><path d="M503 107H510V115H503ZM519 107H526V115H519Z"/></g>
+    <path fill="#324e41" d="M600 110Q547 117 502 128T398 146L361 200H600Z"/>
+    <path fill="#edb16c" d="M482 122Q508 124 469 132T463 146Q545 162 496 177T468 200H418Q416 181 486 168T455 148Q420 141 464 132T480 122Z"/>
+    <path fill="#223c32" d="M600 145Q538 180 522 180T436 200H600Z"/>
+    <g fill="#264033"><use href="#tree" x="369" y="81"/><use href="#tree" x="388" y="94"/><use href="#tree" x="402" y="104"/></g>
+    <path fill="url(#shade)" d="M0 0H600V200H0Z"/>
+  </svg>
+  <div class="brand"><span><svg width="20" height="22" viewBox="0 0 23 25" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 9v8m6-13v17m6-20v23m6-18v13"/></svg>Interval</span><b>Sessions 05</b></div>
+  <h1>Halfway Home</h1>
+  <p>Acoustic quartet &nbsp;·&nbsp; 36 bars &nbsp;·&nbsp; 4/4</p>
+</header>
+<div class="layout">
+<section aria-label="Playback and melody">
+  <div class="controls">
+    <button id="play" disabled>Play</button>
+    <button id="repeat" aria-pressed="false">Repeat</button>
+    <button id="click" aria-pressed="false">Click off</button>
+  </div>
+  <label class="tempo" for="bpm">Tempo <input id="bpm" type="range" min="68" max="104" step="1" value="76"><output for="bpm"></output></label>
+  <div class="score">
+    <div class="bar">
+      <div class="tags"><span id="chord"></span><div><div id="section"></div><div id="position"></div></div></div>
+      <span class="label" id="peek">Next <b id="next"></b></span>
+    </div>
+    <div id="tab" role="img">
+      <div class="staff">
+        <div id="cursor" hidden></div>
+        <div id="notes"></div>
+        <span id="rest" hidden>Melody rests</span>
+      </div>
+    </div>
+    <div class="row"><span class="tag">Melody tab</span><span class="hint" id="cue" role="status">Nylon guitar</span></div>
+  </div>
+  <div id="chart" role="group" aria-label="Start at a bar"></div>
+  <select id="loop" aria-label="Whole song or section"></select>
+  <div class="pair"><button id="riff" aria-pressed="false">Loop riff · 1–4</button><button id="turn" aria-pressed="false">Loop turn · 9–12</button></div>
+  <div id="pending" role="status"></div>
+  <div class="hint">Tap a chord to start there.</div>
+</section>
+<section aria-label="Practice and mix">
+  <div class="talk">
+    <div class="row"><h2>Take the melody</h2><button id="practice" aria-pressed="false">Mute lead</button></div>
+    <p>Start the riff on the “and” of beat one. Hear four bars, then play them back while the nylon guitar rests. The tab stays visible.</p>
+    <div class="pair"><button id="trade" aria-pressed="false">Trade fours</button><button id="study" aria-pressed="false">Loop 1–12</button></div>
+  </div>
+  <div class="mix">
+    <div class="row"><h2>Players</h2><button id="steel" aria-pressed="false">Solo steel</button></div>
+    <div id="tracks"></div>
+    <label class="tempo" for="volume">Volume <input id="volume" type="range" value="78"><output for="volume"></output></label>
+  </div>
+  <div class="talk">
+    <div class="row"><h2>One note falls</h2>
+      <select id="variant" aria-label="Chord in bars 10, 30 and 34">
+        <option value="0">F → Fm</option><option value="1">Keep F</option>
+      </select>
+    </div>
+    <p>Loop the turn. At bar 10, listen for A falling to A♭ on the steel guitar. Choose Keep F to hear that note stay put. This also changes bars 30 and 34.</p>
+  </div>
+</section>
+</div>
+<footer>
+  <details><summary>Playing notes &amp; credits</summary>
+    <p>Read the melody from left to right. Each line is a string, with the thinnest string at the top. The number gives the fret. A zero means play the open string.</p>
+    <p>Choose a section to hear it again, or turn on Repeat for the whole song. Tempo, chord and section changes land on the next bar line. Stop returns you to the beginning of your selection.</p>
+    <p>Trade fours starts with bars 1–4 on nylon. On your turn, play along with the steel guitar. Loop 1–12 and Solo steel together let you hear the picking pattern turn into strums.</p>
+    <p id="route"></p>
+    CREDITS_HTML
+  </details>
+</footer>
+</main>
+<script type="application/json" id="data">BANK_JSON</script>
+<script>
+BAND_CODE
+</script>
+</body>
+</html>

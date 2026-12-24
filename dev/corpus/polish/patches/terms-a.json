@@ -1,0 +1,86 @@
+[
+  {
+    "file": "dev/content/terms/01-pitch-neck.txt",
+    "old": "Music uses seven letters, A to G, then starts again at A. Most neighbouring letters are two frets apart; B to C and E to F are only one.",
+    "new": "Music gets by on seven letters, A to G, then starts again at A. Most neighbouring letters are two frets apart; B to C and E to F are only one.",
+    "why": "livelier verb, same fact"
+  },
+  {
+    "file": "dev/content/terms/01-pitch-neck.txt",
+    "old": "Every pair of neighbouring guitar strings is five frets apart except G and B, which are four. Any shape that crosses from string 3 to string 2 moves up one fret to stay the same.",
+    "new": "Every pair of neighbouring guitar strings is five frets apart. Except G and B, which are four. Any shape that crosses from string 3 to string 2 moves up one fret to stay the same.",
+    "why": "odd thing gets its beat"
+  },
+  {
+    "file": "dev/content/terms/01-pitch-neck.txt",
+    "old": "Standard tuning with the low E lowered a whole tone to D. One finger across the bottom three strings then plays a power chord, and the open D rings underneath songs in D.",
+    "new": "Standard tuning with the low E lowered a whole tone to D. One finger across the three thickest strings then plays a power chord, and the open D rings underneath songs in D.",
+    "why": "canon: name strings by thickness"
+  },
+  {
+    "file": "dev/content/terms/01-pitch-neck.txt",
+    "old": "The largest ukulele, tuned D G B E like the top four strings of a guitar. Guitar chord shapes work on it and keep their names.",
+    "new": "The largest ukulele, tuned D G B E like the four thinnest strings of a guitar. Guitar chord shapes work on it and keep their names.",
+    "why": "canon: no top strings"
+  },
+  {
+    "file": "dev/content/terms/01-pitch-neck.txt",
+    "old": "The ukulele's five linked chord and scale shapes, F, D, C, A and G, marching up the G C E A neck end to end. Because a ukulele's strings sit a fourth above a guitar's top four, guitar's CAGED becomes ukulele's FDCAG.",
+    "new": "The ukulele's five linked chord and scale shapes, F, D, C, A and G, marching up the G C E A neck end to end. Because a ukulele's strings sit a fourth above a guitar's thinnest four, guitar's CAGED becomes ukulele's FDCAG.",
+    "why": "canon: no top strings"
+  },
+  {
+    "file": "dev/content/terms/02-technique-rhythm.txt",
+    "old": "Plucking with the thumb and fingers instead of a pick. The thumb usually keeps the bass going on the low strings while the fingers take the top ones.",
+    "new": "Plucking with the thumb and fingers instead of a pick. The thumb usually keeps the bass going on the low strings while the fingers take the high ones.",
+    "why": "canon: no top strings"
+  },
+  {
+    "file": "dev/content/terms/02-technique-rhythm.txt",
+    "old": "Alternate picking, except that a move to the next string in the same direction is one stroke that carries on. Carried across several strings for an arpeggio, it's sweep picking.",
+    "new": "Alternate picking, until the next string lies the way the pick is already moving: then one stroke takes both. Carried across several strings for an arpeggio, it's sweep picking.",
+    "why": "clearer picture of the stroke"
+  },
+  {
+    "file": "dev/content/terms/02-technique-rhythm.txt",
+    "old": "A finger that stays on the same string and fret through a chord change, holding the hand's place while the others move. Changes with an anchor are the quickest to learn.",
+    "new": "A finger that stays on the same string and fret through a chord change, so the hand has something to steer by while the others move. Changes with an anchor are the quickest to learn.",
+    "why": "canon picture, adds because"
+  },
+  {
+    "file": "dev/content/terms/02-technique-rhythm.txt",
+    "old": "Bell-like notes made by touching a string very lightly right over the 12th, 7th or 5th fret and plucking, without pressing it down. The 12th-fret harmonic sounds an octave above the open string.",
+    "new": "Bell-like notes made by touching a string very lightly right over fret 12, 7 or 5 and plucking, without pressing it down. The harmonic at fret 12 sounds an octave above the open string.",
+    "why": "canon: fret 12 not 12th"
+  },
+  {
+    "file": "dev/content/terms/02-technique-rhythm.txt",
+    "old": "A metronome that plays for a bar or two and then drops silent while you keep playing. When beat 1 returns, you hear at once whether your internal pulse rushed, dragged or held steady.",
+    "new": "A metronome that plays for a bar or two and then drops silent while you keep playing. When beat 1 returns, check it against your own pulse: did you rush, drag or hold steady?",
+    "why": "no claim about hearing"
+  },
+  {
+    "file": "dev/content/terms/02-technique-rhythm.txt",
+    "old": "A short break from the pattern at the end of a phrase, often from the drums, that tells everyone a change is coming.",
+    "new": "A short break from the pattern at the end of a phrase, often from the drums, that signals to everyone that a change is coming.",
+    "why": "fills signal, do not talk"
+  },
+  {
+    "file": "dev/content/terms/03-intervals-scales-keys.txt",
+    "old": "Six letter names up. A minor seventh (C to B♭) is a whole tone short of the octave; a major seventh (C to B) only a semitone short. Added to a chord, which one you choose decides C7 or Cmaj7.",
+    "new": "Six letter names up. A minor seventh (C to B♭) is a whole tone short of the octave; a major seventh (C to B) only a semitone short. Added to a C chord, the minor one makes C7 and the major one Cmaj7.",
+    "why": "says which makes which"
+  },
+  {
+    "file": "dev/content/terms/03-intervals-scales-keys.txt",
+    "old": "An interval wider than an octave, named by counting on: a ninth is a second an octave up, a tenth a third. Chords call the top ones extensions: 9, 11 and 13.",
+    "new": "An interval wider than an octave, named by counting on: a ninth is a second an octave up, a tenth a third. In chords the top ones are called extensions: 9, 11 and 13.",
+    "why": "chords do not speak"
+  },
+  {
+    "file": "dev/content/terms/03-intervals-scales-keys.txt",
+    "old": "Natural minor with its 7th raised a semitone, so the V chord turns major and pulls hard back home. The wide gap from ♭6 up to 7 gives it its unmistakable sound.",
+    "new": "Natural minor with its 7th raised a semitone, so the V chord turns major and pulls hard back home. The wide gap from ♭6 up to 7 is the sound to listen for.",
+    "why": "hype becomes listening cue"
+  }
+]

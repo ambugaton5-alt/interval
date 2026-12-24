@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Interval recording</title>
+<style>html,body,iframe{margin:0;border:0;width:100%;height:100%;display:block;background:#151311}</style>
+<body>
+<script>
+// Desktop storage belongs to 127.0.0.1. Host only this player on the same server's localhost name.
+if (location.hostname === "localhost" && window.parent !== window &&
+    document.referrer === "http://127.0.0.1:" + location.port + "/") {
+  const input = new URLSearchParams(location.hash.slice(1));
+  const video = input.get("video"), start = input.get("start");
+  if (/^[\w-]{11}$/.test(video || "") && /^\d{1,5}$/.test(start || "")) {
+    const frame = document.createElement("iframe");
+    frame.title = "YouTube recording";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    const params = new URLSearchParams({origin:location.origin, playsinline:1, rel:0, autoplay:1});
+    if (+start) params.set("start", start);
+    frame.src = "https://www.youtube-nocookie.com/embed/" + video + "?" + params;
+    document.body.append(frame);
+  }
+}
+</script>
+</body>
+</html>

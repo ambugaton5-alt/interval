@@ -1,0 +1,33 @@
+{
+  "title": "Lantern in the Rain",
+  "notes": "E minor (Em C G D, open shapes) in 6/8 at 54. Piano alone first, then upright bass and soft studio kit. No band guitar, so the player's guitar is the only one. Verse ends on the major V (harmonic minor) for longing. Bridge sits on iv then V7. Climax brings strings and a fuller kit, then two bars of breath, a quieter last verse, and an outro that resolves to E major (Picardy third).",
+  "prefs": { "style": "sixeight", "rig": null, "arc": "flat", "room": 0.36, "bleed": 0 },
+  "song": {
+    "key": { "tonic": "E", "mode": "minor" }, "tempo": 54, "meter": "6/8", "seed": 6311,
+    "swing": null, "feel": null, "reverb": "hall",
+    "sections": [
+      { "name": "Intro", "bars": 4, "energy": 1, "roman": "i bVI bIII bVII", "mute": { "drums": true, "bass": true } },
+      { "name": "Verse 1", "bars": 8, "energy": 2, "roman": "i bVI bIII bVII i bVI iv V", "beat": "verse" },
+      { "name": "Verse 2", "bars": 8, "energy": 3, "roman": "i bVI bIII bVII i bVI bIII bVII,V", "beat": "verse2" },
+      { "name": "Bridge", "bars": 8, "energy": 3, "roman": "iv iv i i bVI bVI V7 V7", "beat": "bridge", "parts": { "synth": "pad" } },
+      { "name": "Climax", "bars": 8, "energy": 5, "roman": "i bVI bIII bVII i bVI bIII V", "beat": "climax", "parts": { "synth": "pad" } },
+      { "name": "Breath", "bars": 2, "energy": 1, "roman": "bVI bVII", "mute": { "drums": true, "bass": true, "synth": true } },
+      { "name": "Last Verse", "bars": 8, "energy": 4, "roman": "i bVI bIII bVII i bVI iv,V i", "beat": "last", "parts": { "synth": "pad" } },
+      { "name": "Outro", "bars": 4, "energy": 1, "roman": "bVI bVII i I", "mute": { "drums": true, "synth": true } }
+    ],
+    "band": {
+      "drums": { "on": true, "kit": "drs", "vol": 0.7 },
+      "bass": { "on": true, "voice": "upright", "vol": 0.74 },
+      "gtr": { "on": false },
+      "keys": { "on": true, "voice": "piano", "part": "ballad", "vol": 0.6, "pan": 0.12 },
+      "synth": { "on": true, "voice": "strings", "part": "none", "vol": 0.42, "pan": -0.12 }
+    },
+    "patterns": {
+      "verse":  { "bars": 1, "steps": 12, "lanes": { "K": { "s": "x..........." }, "X": { "s": "......o....." }, "H": { "s": "o.o.o.o.o.o." } } },
+      "verse2": { "bars": 1, "steps": 12, "lanes": { "K": { "s": "x.....x....." }, "X": { "s": "......x....." }, "H": { "s": "o.o.o.o.o.o." } } },
+      "bridge": { "bars": 2, "steps": 12, "lanes": { "K": { "s": "x...........x..........." }, "R": { "s": "o.o.o.o.o.o.o.o.o.o.o.o." }, "F": { "s": "......o...o.......o.o.x." } } },
+      "climax": { "bars": 4, "steps": 12, "lanes": { "K": { "s": "x...x.x.....x...x.x.....x...x.x.....x...x.x....." }, "S": { "s": "......X...........X...........X...........X....." }, "R": { "s": "x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x." }, "C": { "s": "x..............................................." } } },
+      "last":   { "bars": 1, "steps": 12, "lanes": { "K": { "s": "x.....x....." }, "S": { "s": "......x....." }, "H": { "s": "x.o.x.o.x.o." } } }
+    }
+  }
+}

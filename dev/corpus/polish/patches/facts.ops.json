@@ -1,0 +1,184 @@
+[
+  {
+    "op": "replace",
+    "id": "B11R",
+    "old": "From one of those, any note is at most two frets away.",
+    "new": "From one of those, any note is at most three frets away.",
+    "why": "item 1: frets 8 and 9 on these strings are three frets from the nearest landmark (5 and 12)"
+  },
+  {
+    "op": "replace",
+    "id": "B12",
+    "old": "The short chords are short on purpose. Ease the pressure off the fretted strings straight after each strum, exactly as you did in Ode to Joy, and the riff gets its punch. Now hear <strong>The riff · everything left ringing</strong>: same chords, same timing, nothing stopped. It turns to soup. With power chords, the silence between strums is half the sound.",
+    "new": "The short chords are short on purpose. Ease the pressure off the fretted strings straight after each strum. On E5, string 6 is open and there is no finger on it to ease, so touch it with your picking hand as well. Both moves come from Ode to Joy, and they give the riff its punch. Now hear <strong>The riff · everything left ringing</strong>: same chords, same timing, nothing stopped. It turns to soup. With power chords, the silence between strums is half the sound.",
+    "why": "item 2: E5 is played short in the figure and its root is open string 6; easing fretting pressure cannot stop an open string (B01 taught both moves)"
+  },
+  {
+    "op": "replace",
+    "id": "B15",
+    "old": "Play <strong>The call</strong>: C and D quickly, an E, then a held D. All in the box from last time: C at string 3 fret 5, D at string 3 fret 7, E at string 2 fret 5.",
+    "new": "Play <strong>The call</strong>: C and D quickly, an E, then a held D. All in the box you’ve been playing in: C at string 3 fret 5, D at string 3 fret 7, E at string 2 fret 5.",
+    "why": "item 3: the box is from B14, three lessons back; B14L and B14B sit between"
+  },
+  {
+    "op": "replace",
+    "id": "BC2",
+    "old": "<strong>Spell a chord.</strong> <a href=\"#/practice/build?level=1&amp;target=triad\">Build a triad</a> until three in a row come without counting on your fingers.",
+    "new": "<strong>Spell a chord.</strong> Triads in <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a>, until three in a row come without counting on your fingers.",
+    "why": "item 7: the drill is called Formula Builder in the app and in B07, B08 and N07"
+  },
+  {
+    "op": "replace",
+    "id": "BC2",
+    "old": "<strong>Find a note’s other addresses.</strong> A few rounds of <a href=\"#/practice/find-note?level=3\">Find every note</a>.",
+    "new": "<strong>Find a note’s other addresses.</strong> A few rounds of <a href=\"#/practice/find-note?level=3\">Note Finder</a>.",
+    "why": "item 7: the drill is called Note Finder in the app and in B09 and B11R"
+  },
+  {
+    "op": "replace",
+    "id": "B05C",
+    "old": "Next time, three more chords that take up very little room, and the reason two of them turn out to be the same shape.",
+    "new": "Next time, three more chords that take up very little room, and the reason one of them turns out to be a shape you already know.",
+    "why": "item 8: B05A teaches A, E and Dm; the shared shape is E and Am, and Am is not one of the three new chords"
+  },
+  {
+    "op": "replace",
+    "id": "B05A",
+    "old": "Play either loop with the band. The first rocks; the second is the same three shapes with D made minor, and it sounds like a different song.",
+    "new": "Play either loop with the band. The first rocks; the second is the same three roots with A and D made minor, and it sounds like a different song.",
+    "why": "item 9: block 14 and the second loop (Am, Dm, E, Am) turn two chords minor, A and D"
+  },
+  {
+    "op": "replace",
+    "id": "u04",
+    "old": "Add the C you already know and play one bar of each: <strong>Am, F, C, C</strong>, then round again. Listen to <strong>Am–F–C · round and round</strong>. Three chords and two fingers, and it already sounds like the opening of a song. A lot of pop music is built on short chord loops exactly like this.",
+    "new": "Add the C you already know and play one bar of each: <strong>Am, F, C, C</strong>, then round again. Listen to <strong>Am–F–C · round and round</strong>. Three chords, never more than two fingers down, and it already sounds like the opening of a song. A lot of pop music is built on short chord loops exactly like this.",
+    "why": "item 10: the loop uses three fingers in turn (middle, index, ring), two at most at once"
+  },
+  {
+    "op": "replace",
+    "id": "u13",
+    "old": "Every one of those is C, E and G and nothing else. Each is also an open chord you already know, moved up the neck until it sounds C.",
+    "new": "Every one of those is C, E and G and nothing else. Each is also an open chord shape, moved up the neck until it sounds C.",
+    "why": "item 11: u00 to u12 teach C, Am, F and G; open A (2 1 0 0) and open D (2 2 2 0) appear nowhere before this page"
+  },
+  {
+    "op": "replace",
+    "id": "u08",
+    "old": "Take Twinkle from your first lesson, C, C, G, G, A, A, G, and lower both As by a semitone to <strong>A♭</strong>, on string 2, fret 4.",
+    "new": "Take Twinkle, your first tune, C, C, G, G, A, A, G, and lower both As by a semitone to <strong>A♭</strong>, on string 2, fret 4.",
+    "why": "item 12: Twinkle is in u01, the second lesson of the path; u00 is the first"
+  },
+  {
+    "op": "replace",
+    "id": "u09",
+    "old": "Play <strong>Twinkle · starting on C4</strong>, the version from your first lesson: open string 3, string 2 fret 3, open string 1. Then play it all on string 1: <strong>C at fret 3, G at fret 10, A at fret 12</strong>. That’s <strong>Twinkle · an octave higher</strong>.",
+    "new": "Play <strong>Twinkle · starting on C4</strong>, the version you first played: open string 3, string 2 fret 3, open string 1. Then play it all on string 1: <strong>C at fret 3, G at fret 10, A at fret 12</strong>. That’s <strong>Twinkle · an octave higher</strong>.",
+    "why": "item 12: Twinkle is in u01, the second lesson of the path; u00 is the first"
+  },
+  {
+    "op": "replace",
+    "id": "ub03",
+    "old": "Leave beat 4 for the change, and look for what the next chord shares with this one.",
+    "new": "Leave beat 4 for the change. Em and D share no note and no finger, so that quiet beat is all the help the move gets.",
+    "why": "item 13: Em (E, G, B) and D (D, F♯, A) share no note, and no finger keeps its place between the two grips"
+  },
+  {
+    "op": "replace",
+    "id": "bs06",
+    "old": "This bass line walks up the chord and back down again, two beats up, two beats down, and it has been under blues, rock and roll and boogie-woogie piano for about a hundred years. Once you can play it, you can play with almost anyone.",
+    "new": "This bass line walks up the chord and back down again, one bar up, one bar down, and it has been under blues, rock and roll and boogie-woogie piano for about a hundred years. Once you can play it, you can play with almost anyone.",
+    "why": "item 14: the figure plays eight notes at one per beat: four beats up, four beats down"
+  },
+  {
+    "op": "replace",
+    "id": "HV04",
+    "old": "Count sixteenths as “1 e &amp; a”. The <strong>gallop</strong> plays “1”, skips “e”, and plays “&amp;” and “a”. Say “ONE (and) a-TWO (and) a-THREE” and you have it.",
+    "new": "Count sixteenths as “1 e &amp; a”. The <strong>gallop</strong> plays “1”, skips “e”, and plays “&amp;” and “a”. Say “ONE (e) and-a TWO (e) and-a THREE” and you have it.",
+    "why": "item 15: the lab plays cells 0, 2 and 3 of each beat (1, & and a); the silent syllable is “e”"
+  },
+  {
+    "op": "replace",
+    "id": "HV08",
+    "old": "Start with sixteenths at 80 bpm on an open string. Raise the tempo only when a full minute feels easy, because a tense arm is what stops this technique and hurrying the tempo is how arms get tense. This is the gallop’s pendulum from two lessons back with nothing left out.",
+    "new": "Start with sixteenths at 80 bpm on an open string. Raise the tempo only when a full minute feels easy, because a tense arm is what stops this technique and hurrying the tempo is how arms get tense. This is the gallop’s pendulum from four lessons back with nothing left out.",
+    "why": "item 16: the gallop is HV04; HV05, HV06 and HV07 sit between"
+  },
+  {
+    "op": "replace",
+    "id": "bs04",
+    "old": "Count <strong>1 and 2 and 3 and 4 and</strong>, evenly. The “and” sits exactly halfway between two numbers. Every bass line you’ve played so far has landed on the numbers. This one doesn’t, quite.",
+    "new": "Count <strong>1 and 2 and 3 and 4 and</strong>, evenly. The “and” sits exactly halfway between two numbers. Last time’s high octaves landed there, each one straight after a low note on the number. This time a note lands on an “and” with nothing on the number before it.",
+    "why": "item 17: bs03’s eighth-note figure plays the high octave on every “and”"
+  },
+  {
+    "op": "replace",
+    "id": "N07",
+    "old": "Hear <strong>Ode to Joy, in position</strong>. It’s the tune from early in the first path, and it sits on strings 3 and 2: 3 3 4 5, 5 4 3 2, 1 1 2 3, 3 2 2.",
+    "new": "Hear <strong>Ode to Joy, in position</strong>. It’s the tune from early in the first path, and it sits on strings 4, 3 and 2: 3 3 4 5, 5 4 3 2, 1 1 2 3, 3 2 2.",
+    "why": "item 18: the figure plays G3 at string 4, fret 5 twice (degree 1)"
+  },
+  {
+    "op": "replace",
+    "id": "N15",
+    "old": "Watch how little changes between bars. From Am to Dm, the A stays and C and E each move up. From Dm to E, each note slides down to its nearest neighbour in the new chord. The chords are different, and the hand barely knows it.",
+    "new": "Watch how little changes between bars. From Am to Dm, the A stays and C and E each move up. From Dm to E, each note drops to the next note down in the new chord. The chords are different, and the hand barely knows it.",
+    "why": "item 19: in the figure A to G♯ and F to E fall one fret but D falls three frets to B, which is not its nearest neighbour (E is)"
+  },
+  {
+    "op": "replace",
+    "id": "E12",
+    "old": "Moving to a neighbouring scale note is a <strong>step</strong>; skipping is a <strong>leap</strong>. This phrase is almost all steps, with one leap, D up to G in bar 2. That single leap is the most noticeable moment in the tune, which is exactly where you’d want the high point.",
+    "new": "Moving to a neighbouring scale note is a <strong>step</strong>; skipping is a <strong>leap</strong>. This phrase is almost all steps, with two leaps: a small one back down from E to C where bar 2 begins, and a wide one, D up to G, inside bar 2. The wide leap is the most noticeable moment in the tune, which is exactly where you’d want the high point.",
+    "why": "item 20: E4 (end of bar 1) to C4 (start of bar 2) skips D, so by the page’s own definition it is a leap"
+  },
+  {
+    "op": "replace",
+    "id": "E24",
+    "old": "That’s the end of the reference series. <a href=\"#/library/HLS-CHORDS\">How to play from a chord chart</a> and the other how-to guides put all of it to work on real songs.",
+    "new": "That’s the last reading in the reference series. The two pages after it are tables for looking things up. <a href=\"#/library/HLS-CHORDS\">How to play from a chord chart</a> and the other how-to guides put all of it to work on real songs.",
+    "why": "item 21: E32 and E33 follow E24 on the reference shelf"
+  },
+  {
+    "op": "replace",
+    "id": "E07",
+    "old": "Walk anticlockwise through that keyhole, <code>Dm → G7 → C</code> (<code>ii → V7 → I</code>), and every root falls by a fifth while two inner notes close in by a semitone each (<code>F → E</code> and <code>B → C</code>). Press Play along below, then switch between C and G. The numerals hold steady while every chord name moves one spoke clockwise.",
+    "new": "Walk anticlockwise through that keyhole, <code>Dm → G7 → C</code> (<code>ii → V7 → I</code>), and every root falls by a fifth. At the last step, two inner notes of G7 close in on C by a semitone each (<code>F → E</code> and <code>B → C</code>). Press Play along below, then switch between C and G. The numerals hold steady while every chord name moves one spoke clockwise.",
+    "why": "item 22: F to E and B to C happen only at G7 to C; from Dm to G7 the F stays"
+  },
+  {
+    "op": "replace",
+    "id": "E07",
+    "old": "One step clockwise raises one note; one step anticlockwise resolves a fifth home; six neighbours around your spoke give you the chords of the key.",
+    "new": "One step clockwise raises one note; one step anticlockwise resolves a fifth home; six neighbours around your spoke, with the spoke itself, are the seven chords of the key.",
+    "why": "item 22: the text and the tool count seven chords; six neighbours plus home"
+  },
+  {
+    "op": "replace",
+    "id": "E01",
+    "old": "<strong>Interval Ear</strong> drills them by ear, starting with the landmarks: minor third, major third, fifth and octave.",
+    "new": "<strong>Interval Ear</strong> drills them by ear. Its first level keeps four of its own: minor third, major third, fifth and octave.",
+    "why": "item 24: level 1 is minor third, major third, fifth, octave; this page’s landmarks are fourth, tritone, fifth, octave"
+  },
+  {
+    "op": "replace",
+    "id": "HLS-TAB",
+    "old": "In TAB the six numbers sit in one vertical column. Five strings sound at once; the low E is blank, so don’t play it. That’s the same information as the chord shape <strong>x32010</strong>, which lists the strings from low to high instead.",
+    "new": "In TAB the five numbers sit in one vertical column. Five strings sound at once; the low E is blank, so don’t play it. That’s the same information as the chord shape <strong>x32010</strong>, which lists the strings from low to high instead.",
+    "why": "item 25: the table has five fret numbers and a blank for the low E"
+  },
+  {
+    "op": "replace",
+    "id": "HLS-CHORDS",
+    "old": "The tune is <em>Frère Jacques</em>, the traditional round, in C. Two chords carry all of it: <strong>C</strong> and <strong>G7</strong>.",
+    "new": "The tune is <em>Frère Jacques</em> again, the traditional round, in C. Two chords carry all of it: <strong>C</strong> and <strong>G7</strong>.",
+    "why": "item 25: HLS-LISTEN, the reading before this one, already used the tune"
+  },
+  {
+    "op": "replace",
+    "id": "B05F",
+    "old": "<strong>Strum Lab</strong> has Old Faithful waiting at Level 2 (<em>The missed strum</em>). Settle the skipped beat-3 swing against the drums there before you add fast changes, because a miss that wobbles alone falls apart mid-change. Or go straight to the four-chord band loop below.",
+    "new": "<strong>Strum Lab</strong> has old faithful waiting at Level 2 (<em>The missed strum</em>). Settle the skipped beat-3 swing against the drums there before you add fast changes, because a miss that wobbles alone falls apart mid-change. Or go straight to the four-chord band loop below.",
+    "why": "item 27: every other mid-sentence use in the lessons is lower case"
+  }
+]

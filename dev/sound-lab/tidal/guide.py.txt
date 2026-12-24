@@ -1,0 +1,208 @@
+"""Tidal Lock. Burn the score's 4/4 and 7/8 cues onto the guest performance."""
+from bisect import bisect_right
+from functools import lru_cache
+from io import BytesIO
+import json
+from math import cos, sin
+import os
+from pathlib import Path
+from random import Random
+import subprocess
+import wave
+
+from PIL import Image, ImageDraw, ImageFont
+
+OUT = Path(__file__).resolve().parents[1] / 'out/07B'
+FONTS = Path(os.getenv('WINDIR', 'C:/Windows')) / 'Fonts'
+W, H, FPS = 720, 1280, 14
+RATE, BPM, EIGHTH = 48000, 105, 4  # four pictures per eighth, even in seven
+COMMON, SEVEN = [2, 2, 2, 2], [3, 2, 2]
+INK, LIGHT, SEA, SUN, SOFT, RULE = '#0B1D2C', '#FFF6E4', '#84E3D9', '#FFBD83', '#ACC7CF', '#2C4959'
+
+
+@lru_cache(maxsize=128)
+def font(face, size):
+    return ImageFont.truetype(str(FONTS / (face + '.ttf')), size)
+
+
+def text(d, x, y, s, size, tint=LIGHT, face='seguisb', anchor='lm', width=616):
+    while size > 24 and d.textlength(s, font=font(face, size)) > width:
+        size -= 2
+    if d.textlength(s, font=font(face, size)) > width:
+        raise ValueError(f'Caption too long for {width} px: {s}')
+    d.text((x, y), s, fill=tint, font=font(face, size), anchor=anchor)
+
+
+def seascape():
+    """Draw the eclipsed sun and its reflection once, above the moving score."""
+    im = Image.new('RGB', (W, H), INK)
+    d = ImageDraw.Draw(im)
+    rng = Random(702)
+    for y in range(270):
+        # Warm sky at the horizon. The title stays over the dark side.
+        t = min(1, y / 209)
+        d.line((0, y, W, y), (round(10+47*t*t), round(25+40*t), round(45+47*t)))
+    for _ in range(76):
+        x, y = rng.randrange(W), rng.randrange(202)
+        if 38 < x < 424 and 32 < y < 191:
+            continue
+        d.ellipse((x, y, x+1, y+1), SOFT)
+    for r in (85, 99, 122, 154):
+        d.ellipse((567-r, 122-r, 567+r, 122+r), outline='#506678')
+    d.ellipse((493, 48, 641, 196), SUN)
+    d.ellipse((498, 49, 638, 189), '#142B3F')
+    d.ellipse((626, 56, 638, 68), LIGHT)
+    for x, y in [(473, 47), (665, 99), (451, 158)]:
+        d.polygon([(x, y-6), (x+1, y-1), (x+5, y), (x+1, y+1),
+                   (x, y+6), (x-1, y+1), (x-5, y), (x-1, y-1)], LIGHT)
+    d.rectangle((0, 270, W, H), INK)
+    d.rectangle((0, 202, W, 270), '#175065')
+    d.line((0, 202, W, 202), SEA, width=2)
+    for j, tint in enumerate(['#357E89', '#216275', '#124356', '#0B3447', INK]):
+        points = [(x, 210+12*j+round((j+2)*sin(x/53+2*j)+3*cos(x/19+j)))
+                  for x in range(-3, W+6, 3)]
+        d.polygon(points+[(W+3, 270), (-3, 270)], tint)
+        for n in range(8-j):
+            y = rng.randrange(204+j*10, 214+j*10)
+            x = round(rng.gauss(565, 15+j*7))
+            d.line((x-10, y, x+rng.randrange(2, 21), y), SUN if n % 3 else LIGHT, width=2)
+    text(d, 51, 54, 'INTERVAL  /  SESSIONS 07B', 25, SEA, 'consolab')
+    text(d, 47, 121, 'Tidal Lock', 72, LIGHT, 'georgiai')
+    text(d, 51, 177, 'POP + PROG ROCK    105 BPM', 24, SOFT, 'consolab')
+    for y in (373, 787, 967):
+        d.line((52, y, 668, y), RULE, width=2)
+    return im
+
+
+def timeline(data, wav):
+    """Map the sample clock onto integer video ticks, with no cumulative rounding."""
+    if (data['tempo'], data['rate']) != (BPM, RATE) or BPM * 2 * EIGHTH != FPS * 60:
+        raise ValueError('Expected a 105 bpm session at 48 kHz')
+    if (wav.getnchannels(), wav.getframerate(), wav.getnframes()) != (2, RATE, data['frames']):
+        raise ValueError('The score and stereo play-along have different clocks')
+    cues = data['cues']
+    if not cues:
+        raise ValueError('Empty chart')
+    start = 8 * EIGHTH
+    bar = 0
+    starts, bars = [], []
+    for i, c in enumerate(cues):
+        groups = c['groups']
+        if groups not in (COMMON, SEVEN) or not c['name']:
+            raise ValueError(f'Unexpected grouping or chord at {c}')
+        if c['offset'] == 0 and c['bar'] == bar + 1:
+            bar += 1
+            bars.append(start)
+            start += sum(groups)*EIGHTH
+        elif not (bar and c['offset'] == 4 and c['bar'] == bar and groups == COMMON
+                  and cues[i-1]['groups'] == groups and cues[i-1]['offset'] == 0):
+            raise ValueError(f'Unexpected bar or chord position at {c}')
+        tick = bars[-1] + c['offset'] * EIGHTH
+        end = cues[i+1]['frame'] if i+1 < len(cues) else data['frames']
+        if round(tick * RATE / FPS) != c['frame'] or c['endFrame'] != end:
+            raise ValueError(f'Misaligned chord at {c}')
+        starts.append(tick)
+    if round(start * RATE / FPS) > data['frames']:
+        raise ValueError('Audio ends before the last bar')
+    return starts, bars, start
+
+
+def page(bg, cues, times, tick):
+    starts, bars, stop = times
+    i = bisect_right(starts, tick) - 1
+    c = cues[i] if i >= 0 else None
+    nxt = cues[i+1] if i+1 < len(cues) else None
+    bar = c['bar'] if c else 0
+    groups = c['groups'] if c else COMMON
+    held = tick >= stop
+    eighth = (tick - (bars[bar-1] if bar else 0)) // EIGHTH
+    im = bg.copy()
+    d = ImageDraw.Draw(im)
+    text(d, 52, 320, c['section'] if c else 'Count in', 42, width=406)
+    text(d, 668, 323, f'BAR {bar:02} / {len(bars)}' if bar else '4 BEATS', 27, SOFT, 'consolab', 'rm')
+    meter = '7/8    3 + 2 + 2' if groups == SEVEN else '4/4'
+    word = 'HOLD' if held else 'NOW' if c else 'COUNT'
+    text(d, 360, 420, f'{word}    /    {meter}', 30, SUN, 'consolab', 'mm')
+    text(d, 360, 537, c['name'] if c else str(1+eighth//2), 159, SUN, 'georgia', 'mm')
+    # Every eighth has the same duration. Keep the count readable in quarters
+    # in common time and restart at one on each accent in the short bar.
+    step = (616 + 14) / sum(groups)
+    start = 0
+    for group, length in enumerate(groups):
+        x = 52+start*step
+        right = x+step*length-14
+        active = start <= eighth < start+length and not held
+        if groups == COMMON:
+            text(d, (x+right)/2, 677, str(group+1), 45, SUN if active else SOFT,
+                 'seguisb', 'mm')
+        else:
+            for j in range(length):
+                tint = SUN if eighth == start+j else LIGHT if j == 0 else SOFT
+                text(d, x+step*(j+.5)-7, 677, str(1+j), 45 if j == 0 else 35,
+                     tint, 'seguisb', 'mm')
+        d.rounded_rectangle((x, 720, right, 734), 6, fill=RULE)
+        if active:
+            fraction = (tick % EIGHTH + 1 + (eighth-start)*EIGHTH) / (length*EIGHTH)
+            d.rounded_rectangle((x, 720, x+(right-x)*fraction, 734), 6, fill=SUN)
+        elif eighth >= start+length:
+            d.rounded_rectangle((x, 720, right, 734), 6, fill=SEA)
+        start += length
+    text(d, 52, 853, 'NEXT' if nxt else 'END', 29, SEA, 'consolab')
+    if nxt:
+        when = 'Bar 1' if not c else 'Beat 3' if nxt['offset'] else 'Next bar'
+        if nxt['groups'] != groups:
+            when += ' in 7/8' if groups == COMMON else ' in 4/4'
+        text(d, 52, 902, when, 30, SOFT, 'segoeui', width=235)
+    text(d, 668, 867, nxt['name'] if nxt else 'Hold', 83, SEA, 'georgia', 'rm', 360)
+    caption = c['direction'] if c else 'Come in after four taps.'
+    text(d, 360, 1054, caption, 37, LIGHT, 'seguisb', 'mm')
+    # Width follows duration so the bridge uses seven eighths per bar.
+    for j, pos in enumerate(bars):
+        end = bars[j+1] if j+1 < len(bars) else stop
+        x, right = [52 + (sample-bars[0])*616/(stop-bars[0]) for sample in [pos, end]]
+        tint = SUN if bar == j+1 else SEA if bar > j+1 else RULE
+        d.rounded_rectangle((x, 1141, max(x, right-3), 1163), 2, fill=tint)
+    return im
+
+
+def render(folder):
+    music = folder / '02-Tidal-Lock-Play-Along.wav'
+    data = json.loads((folder/'guide.json').read_text(encoding='utf8'))
+    with wave.open(str(music), 'rb') as wav:
+        times = timeline(data, wav)
+    video = folder / 'Tidal-Lock.mp4'
+    cmd = [os.getenv('FFMPEG', 'ffmpeg'), '-v', 'error', '-y',
+           '-f', 'image2pipe', '-framerate', str(FPS), '-vcodec', 'png', '-i', 'pipe:0',
+           '-i', str(music), '-map', '0:v:0', '-map', '1:a:0', '-map_metadata', '1',
+           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p',
+           '-g', '56', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', str(video)]
+    bg = seascape()
+    # Compare both clocks in samples. The final tick for this 48-bar score
+    # rounds up by 2/7 sample, which a plain ceiling would turn into an extra frame.
+    total = data['frames'] * FPS // RATE
+    if round(total * RATE / FPS) < data['frames']:
+        total += 1
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
+        try:
+            for tick in range(total):
+                im = page(bg, data['cues'], times, tick)
+                packet = BytesIO()
+                im.save(packet, 'PNG', compress_level=1)
+                proc.stdin.write(packet.getbuffer())
+        finally:
+            proc.stdin.close()
+        if proc.wait():
+            raise RuntimeError('FFmpeg could not encode the chart')
+    # song/wave.mjs puts source credits and transforms in the ICMT field.
+    with music.open('rb') as stream:
+        info = stream.read(65536)
+    pos = info.index(b'ICMT') + 4
+    n = int.from_bytes(info[pos:pos+4], 'little')
+    credits = info[pos+4:pos+4+n].rstrip(b'\0')
+    if not credits or credits not in video.read_bytes():
+        raise ValueError('Missing play-along credits in MP4')
+    print(f'{video}   {video.stat().st_size:,} bytes   {total} frames   {FPS} fps')
+
+
+if __name__ == '__main__':
+    render(OUT)

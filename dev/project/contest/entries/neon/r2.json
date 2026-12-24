@@ -1,0 +1,130 @@
+{
+  "title": "A Nickel Under Table Nine",
+  "notes": "Four trips around the room. Start on the rim with a little guitar boogie, then give that rolling figure to the bass. The high guitar chords and the organ take turns so a player can lean into either pocket. On the third chorus the band punches one and three. Those two punches come back under the last four bars, right down to the A9.",
+  "prefs": {
+    "style": "shuffle",
+    "rig": "edge_breakup_blues",
+    "arc": "flat",
+    "room": 0.22,
+    "bleed": 0.075
+  },
+  "song": {
+    "key": {
+      "tonic": "A",
+      "mode": "major"
+    },
+    "tempo": 98,
+    "meter": "4/4",
+    "seed": 619213,
+    "swing": null,
+    "feel": null,
+    "reverb": "room",
+    "sections": [
+      {"name":"Low shuffle","bars":4,"energy":2,"roman":"I7 IV9 I7 I7","parts":{"gtr":"boogie","keys":"pad"},"fill":false,"beat":"lean"},
+      {"name":"Open floor","bars":8,"energy":3,"roman":"IV7 IV9 I7 I7 V9 IV9 I7,IV7 V7sus4,V7","mute":{"gtr":true},"parts":{"keys":"comp"},"fill":false,"beat":"pocket"},
+      {"name":"Ride","bars":8,"energy":4,"roman":"I7 IV9 I7 I7 IV9 IV7 I7 I7","mute":{"keys":true},"parts":{"gtr":"funk"},"fill":false,"beat":"walk"},
+      {"name":"Turn","bars":4,"energy":3,"roman":"V9 IV9 I7,IV9 V7","mute":{"gtr":true},"parts":{"keys":"pad"},"fill":false,"beat":"corner"},
+      {"name":"Two shots","bars":4,"energy":2,"roman":"I9 IV9 I9 I7","mute":{"gtr":true},"parts":{"keys":"comp"},"fill":false,"beat":"pairs"},
+      {"name":"Low answer","bars":4,"energy":2,"roman":"IV9 IV7 I7 I9","parts":{"gtr":"boogie","keys":"pad"},"fill":false,"beat":"leanBack"},
+      {"name":"Foot down","bars":4,"energy":3,"roman":"V7 IV9 I7,IV7 V7","mute":{"keys":true},"parts":{"gtr":"funk"},"fill":false,"beat":"wind"},
+      {"name":"Spin","bars":8,"energy":4,"roman":"I7 IV9 I7 I7 IV7 IV9 I7 I7,II9","mute":{"gtr":true},"parts":{"keys":"comp"},"fill":false,"beat":"rail"},
+      {"name":"Two shots out","bars":4,"energy":2,"roman":"V9 IV9 I7,IV7 V7,I9","mute":{"gtr":true},"parts":{"keys":"comp"},"fill":false,"beat":"lastCall"}
+    ],
+    "band": {
+      "drums": {"on":true,"kit":"vintage","vol":0.8,"rev":0.11},
+      "bass": {"on":true,"voice":"finger","vol":0.81,"rev":0.03,"busy":0},
+      "gtr": {"on":true,"voice":"clean","part":"boogie","double":false,"vol":0.59,"pan":-0.29,"rev":0.11,"busy":-1},
+      "keys": {"on":true,"voice":"o_jazz","part":"comp","vol":0.58,"pan":0.34,"rev":0.14,"busy":0},
+      "synth": {"on":false}
+    },
+    "patterns": {
+      "lean": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x.....o.....x....ox.....x.....o.....x.....o....."},
+          "X": {"s":"...x.....x.....x.....x.....x.....x.....x........"},
+          "H": {"s":"x.ox.ox.ox.ox..x.ox.ox.ox.ox.ox.ox.ox.ox.ox....."},
+          "S": {"s":"............................................gx.o"}
+        }
+      },
+      "pocket": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x.....x.....x....ox.....x.....x....ox.....x.o..."},
+          "S": {"s":"...X....gx.....x.....X.g...X....gx.....X....gx.."},
+          "H": {"s":"x.ox.ox.ox.ox.ox.ox.ox.ox.ox.ox..x.ox.ox.ox.ox.."},
+          "O": {"s":"...............................................o"}
+        },
+        "ext": {"S:8":{"c":65},"S:23":{"c":45},"S:32":{"e":2},"O:47":{"e":2}}
+      },
+      "walk": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x..o..x..o..x.....x..o..x..o..x....ox..o..x....."},
+          "S": {"s":"...X....gX....gX.....x.....X.....x.g...x....oX.."},
+          "R": {"s":"x..X.ox..X.ox.oX.ox..X.ox..X.ox..X.ox..X.ox.oX.o"},
+          "P": {"s":"...x.....x.....x.....x.....x.....x.....x.....x.."}
+        },
+        "ext": {"S:14":{"c":45},"S:35":{"e":2}}
+      },
+      "corner": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x.....x.....x....xx.....x.....x.....x.....x....."},
+          "S": {"s":"...X....gx.....X....gx.....X.....X.....x....ox.."},
+          "H": {"s":"x.ox.ox.ox.ox.ox.ox..x.ox..x.ox..x.ox.ox.o......"},
+          "M": {"s":"...............................................x"}
+        }
+      },
+      "pairs": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"X.....x.....X.....x.....X.....x.....X.....x....."},
+          "S": {"s":"x.....x.....x...........x.....x.....x.....x....g"},
+          "P": {"s":"...o.....o.....o.....o.....o.....o.....o........"},
+          "F": {"s":"..................x............................."},
+          "H": {"s":".............................................x.."}
+        }
+      },
+      "leanBack": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x.....x.....x....ox....ox.....x.....x.....x....."},
+          "X": {"s":"...x.....x.....x................................"},
+          "H": {"s":"x.ox.ox.ox.ox.ox.ox.ox.ox.ox.ox.ox.ox.ox..x....."},
+          "S": {"s":".....................x.....X....gx.....x.....xoo"}
+        }
+      },
+      "wind": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x.....x.....x....ox....ox..o..x..o..x.....x....."},
+          "S": {"s":"...X....gx.....X.....x.....X....gX.....x.....Xoo"},
+          "H": {"s":"x.oX.ox.oX.ox.ox.ox.ox.o........................"},
+          "R": {"s":"........................x..X.ox..X.ox.ox.ox....."},
+          "P": {"s":"...........................x.....x.....x.....x.."}
+        }
+      },
+      "rail": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x..o..x..o..x....ox..o..x..o..x....ox.....x....."},
+          "S": {"s":"...X....gX.....X.....X.o...X....gX.....x....oX.x"},
+          "R": {"s":"X.ox.oX.ox.ox..X.ox.oX.ox.oX.ox..X.ox..X.ox....."},
+          "P": {"s":"...x.....x.....x.....x.....x.....x.....x.....x.."},
+          "F": {"s":"...............................................x"}
+        },
+        "ext": {"S:8":{"c":60},"S:23":{"e":2},"F:47":{"e":2}}
+      },
+      "lastCall": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"X.....x.....X.....x.....X.....x.....X.....X....."},
+          "S": {"s":"x.....x.....x...........x.....x....ox.....X....."},
+          "P": {"s":"...o.....o.....o.....o.....o.....o.....o.....o.."},
+          "F": {"s":"..................x............................."}
+        }
+      }
+    }
+  }
+}

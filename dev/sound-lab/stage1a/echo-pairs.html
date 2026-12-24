@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas Shuffle · Listening room</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#1b312f;background:#f9f5eb;line-height:1.45}
+*{box-sizing:border-box}
+body{margin:0}main{width:min(100%,610px);padding:clamp(18px,5vw,40px);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-family:Georgia,serif;font-size:22px;border-bottom:2px solid;padding-bottom:14px}
+small,.meta,footer{font:600 12px/1.4 system-ui;letter-spacing:.08em;text-transform:uppercase}
+h1{font:normal clamp(35px,8vw,55px)/1 Georgia,serif;letter-spacing:-.04em;margin:32px 0 8px}
+h2{font:normal 25px/1.15 Georgia,serif;margin:24px 0 12px}
+p{font-size:16px;margin:14px 0 22px;max-width:50ch}.meta{color:#a23b21}
+button{font:inherit;font-weight:600;min-height:48px;border:1.5px solid #234946;border-radius:9px;padding:10px;flex:1;cursor:pointer;color:inherit;background:none;touch-action:manipulation}
+button:disabled{opacity:.44;cursor:default}button:focus-visible{outline:3px solid #bc553a;outline-offset:4px}
+main button:not(:disabled):hover{box-shadow:0 0 0 2px #22494440}
+.plays button{color:#fff;background:#1a4642;min-height:80px;font-size:22px}
+.plays button[aria-pressed=true]{background:#a33f25;border-color:#a33f25}
+time{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;min-width:55px}
+#track{flex:1;height:6px;border-radius:6px;background:#dbd8cf;overflow:hidden}
+#fill{height:100%;background:#a33f25;width:0}
+#meter{margin:10px 0 18px}
+#stop{flex:0;border-color:transparent;font-weight:500;text-decoration:underline}
+#dots{display:flex;gap:5px;margin:20px 0 10px}
+#dots i{flex:1;height:4px;background:#d8d6ce}
+#dots i.done{background:#1a4642}#dots i.here{background:#b34324}
+footer{border-top:1px solid #a7b0a5;padding-top:16px;margin-top:32px;color:#51635e;font-weight:500}
+strong{font-weight:650}#explain{font-size:14px;color:#455f58}
+[hidden]{display:none!important}#results p{font-size:17px}#results div{border-bottom:1px solid #d8d6ce;padding:11px 0}
+</style>
+<main>
+<header><span>Interval</span><small>Listening room</small></header>
+<h1>Texas Shuffle</h1><div class="meta">A blues &nbsp; · &nbsp; 114 BPM &nbsp; · &nbsp; Quick change</div>
+<section id="pair"><p>Electric piano plays the call. Listen for what the guitar does with it, including when it leaves space. Which answer fits the call?</p>
+<div id="dots"></div>
+<h2 id="current" aria-live="polite"></h2>
+<div class="row plays"><button id="a" aria-label="Play A" aria-pressed="false"><span aria-hidden="true">▶</span> &nbsp; A</button><button id="b" aria-label="Play B" aria-pressed="false"><span aria-hidden="true">▶</span> &nbsp; B</button></div>
+<div id="meter" class="row"><time id="time">0:00</time><div id="track"><div id="fill"></div></div><button id="stop">Stop</button></div>
+<div class="row"><button id="picka" disabled>Choose A</button><button id="tie" disabled>Tie</button><button id="pickb" disabled>Choose B</button></div>
+<p id="explain">Play both takes before choosing. Replay either as often as you like. Results appear after all eight pairs. Choose Tie if both fit equally well. Allow up to eight minutes.</p>
+</section>
+<section id="results" hidden><h2 id="score" aria-live="polite"></h2>
+<p>The same call met two guitar parts. One came from that call. We swapped the other in from another performance. Six matches is the target for this rehearsal.</p>
+<div id="detail"></div>
+<p id="verdict"></p>
+<button onclick="location.reload()">Listen again</button></section>
+<footer>Generated calls · No input <span>Local playback</span></footer></main>
+<script>
+const get=id=>document.getElementById(id), audio=new Audio();
+// For each contrast put the matching answer first once and second once.
+const order=[];
+for(let i=0;i<8;i+=2){
+  const flip=Math.random()<.5;
+  order.push({i,flip},{i:i+1,flip:!flip});
+}
+for(let i=7;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+const scores=[0,0,0,0],heard=new Set();let index=0,active='',ties=0;
+function reset(){audio.pause();active='';for(const k of ['a','b'])get(k).setAttribute('aria-pressed','false');get('fill').style.width='0';get('time').textContent='0:00'}
+function show(){
+  heard.clear();
+  get('tie').disabled=get('picka').disabled=get('pickb').disabled=true;
+  get('current').textContent='Pair '+(index+1)+' of 8';
+  get('dots').innerHTML=order.map((_,i)=>'<i class="'+(i===index?'here':i<index?'done':'')+'"></i>').join('');
+}
+async function play(k){
+  reset();active=k;const item=order[index];
+  const number=item.i*2+1+Number((k==='b')!==item.flip);
+  audio.src='take-'+String(number).padStart(2,'0')+'.wav';
+  get(k).setAttribute('aria-pressed','true');
+  try{await audio.play()}catch(e){if(e.name!=='AbortError')get('explain').textContent='Keep the numbered audio files beside this page.'}
+}
+audio.ontimeupdate=()=>{if(active&&audio.duration){get('fill').style.width=audio.currentTime/audio.duration*100+'%';get('time').textContent='0:'+String(Math.floor(audio.currentTime)).padStart(2,'0')}};
+audio.onended=()=>{if(active)heard.add(active);reset();if(heard.size===2)get('tie').disabled=get('picka').disabled=get('pickb').disabled=false};
+get('stop').onclick=reset;
+for(const k of ['a','b','tie']){
+  if(k!=='tie')get(k).onclick=()=>play(k);
+  get(k==='tie'?k:'pick'+k).onclick=()=>{
+    if(heard.size!==2)return;
+    reset();const item=order[index];
+    if(k==='tie')ties++;
+    else if((k==='b')===item.flip)scores[Math.floor(item.i/2)]++;
+    if(++index<8){show();get('a').focus();return}
+    get('pair').hidden=true;get('results').hidden=false;
+    const total=scores.reduce((a,b)=>a+b,0);
+    get('score').textContent=total+' of 8 matched the call · '+ties+(ties===1?' tie':' ties');
+    get('detail').innerHTML=['Space and sustain','Short and long phrases','High and low registers','Return of the first idea'].map((s,i)=>'<div class="row">'+s+' <strong>'+scores[i]+' / 2</strong></div>').join('');
+    get('verdict').textContent=(total>=6?'The choices met the listening target.':'Keep the baseline for the next comparison.')+' Ties are unscored. This rehearsal uses generated calls. Check timing and held notes on a live instrument.';
+  }
+}
+show();
+</script></html>

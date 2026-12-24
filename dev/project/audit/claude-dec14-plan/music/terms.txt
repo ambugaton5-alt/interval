@@ -1,0 +1,1053 @@
+note-name [Note names] h=C4 D4 E4 F4 G4 A4 B4 C5
+  S: Music gets by on seven letters, A to G, then starts again at A. Most neighbouring letters are two frets apart; B to C and E to F are only one.
+  X: Play string 6 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.
+  XI: {"bass":"Play string 4 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.","ukulele":"Play string 3 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12.","banjo":"Play string 3 from open to fret 12, naming each natural note. Whatever it is tuned to, its open note comes back at fret 12."}
+pitch [Pitch] h=C3 | C4 | C5
+  S: How high or low a note sounds, set by how fast the string vibrates. Two notes with the same pitch are the same note, wherever on the neck you play them.
+  X: Pluck one string open, then press it at any fret and pluck again. The shorter string vibrates faster; listen for the pitch going up.
+frequency [Frequency and concert pitch] h=A4:2
+  S: A note’s pitch is its vibrations per second, in hertz. Most music tunes to concert pitch: the A above middle C at 440 Hz, which is what the tuner listens for.
+  X: 
+octave [Octave] h=A3 A4 | A3+A4
+  S: The distance from a note to the next one with the same name: twelve semitones, twelve frets on one string. The higher note vibrates twice as fast, which is why the two blend so well they share a name.
+  X: 
+  XI: {"guitar":"Two strings over and two frets up gives the same note an octave higher; three frets if you cross the B string.","bass":"Two strings over and two frets up gives the same note an octave higher.","ukulele":"Fret 12 on any string sounds that open string an octave higher.","banjo":"Fret 12 on any long string sounds that open string an octave higher."}
+semitone [Semitone (half step)] h=E4 F4 | E4+F4
+  S: The smallest step in most Western music: one fret. Twelve semitones make an octave. As an interval it’s called a minor second.
+  X: Play any fret, then the fret next to it. That rub is a semitone.
+whole-tone [Whole tone (whole step)] h=C4 D4 | C4+D4
+  S: Two semitones: two frets. Most neighbouring letter names are a whole tone apart; B–C and E–F are the exceptions. As an interval it’s a major second.
+  X: Play any fret, then the fret two above it on the same string: a whole tone. Step back one fret and compare it with a semitone.
+sharp [Sharp (♯)] h=F4 F#4
+  S: ♯ raises a note by a semitone: F♯ is one fret above F. A note played slightly too high is also called sharp, which is what the tuner means.
+  X: 
+  XI: {"guitar":"Play fret 1 on string 1, an F, then fret 2 on the same string: F♯. Same letter, one semitone higher.","bass":"Play fret 1 on string 4, an F, then fret 2 on the same string: F♯. Same letter, one semitone higher.","ukulele":"Play fret 1 on string 2, an F, then fret 2 on the same string: F♯. Same letter, one semitone higher.","banjo":"Play fret 3 on string 1, an F, then fret 4 on the same string: F♯. Same letter, one semitone higher."}
+flat [Flat (♭)] h=B3 Bb3
+  S: ♭ lowers a note by a semitone: B♭ is one fret below B. A note played slightly too low is also called flat, which is what the tuner means.
+  X: 
+  XI: {"guitar":"Play fret 2 on string 5, a B, then fret 1 on the same string: B♭. Same letter, one semitone lower.","bass":"Play fret 2 on string 3, a B, then fret 1 on the same string: B♭. Same letter, one semitone lower.","ukulele":"Play fret 2 on string 1, a B, then fret 1 on the same string: B♭. Same letter, one semitone lower.","banjo":"Play fret 4 on string 3, a B, then fret 3 on the same string: B♭. Same letter, one semitone lower."}
+natural [Natural (♮)] h=
+  S: ♮ cancels a sharp or flat for the rest of the bar. The naturals are the seven plain letter names, the white keys of a piano.
+  X: 
+accidental [Accidental] h=
+  S: A sharp, flat or natural written beside a note when it differs from the key signature. It lasts to the end of the bar.
+  X: 
+enharmonic [Enharmonic] h=F#4 | Gb4
+  S: Two names for one pitch, like F♯ and G♭. Which name is right depends on the key: a scale uses each letter once, so D major has F♯, never G♭.
+  X: 
+chromatic [Chromatic] h=C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4 C5
+  S: Moving by semitones, or using notes from outside the key. The chromatic scale is all twelve notes in a row, one fret apart.
+  X: 
+  XI: {"guitar":"Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top.","bass":"Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top.","ukulele":"Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top.","banjo":"Play string 1 from open to fret 12, one fret at a time: all twelve notes, and the open name back at the top."}
+pitch-class [Pitch class] h=E2 E3 E4 | E2+E3+E4
+  S: A note name without its octave. Every C on the neck, high or low, belongs to pitch class C.
+  X: 
+octave-number [Octave numbers] h=
+  S: The number after a note name says which octave it sounds in, with middle C as C4. A guitar’s open low E is E2 and its open high E is E4.
+  X: 
+  XI: {"guitar":"Play string 6 open, E2, then fret 2 on string 4, E3, then string 1 open, E4. Each number up is one octave higher.","bass":"Play string 4 open, E1, then fret 2 on string 2, E2. Same letter, one number up, one octave higher.","ukulele":"Play string 3 open, C4, which is middle C. Then fret 3 on string 1: C5, one number up, one octave higher.","banjo":"Play string 3 open, G3, then string 5 open, G4. Same letter, one number up, one octave higher."}
+unison [Unison] h=E4 E4 | E4+E4
+  S: Two notes at exactly the same pitch. The same E4 lives in several places on the neck, and two of them played together ring in unison.
+  X: 
+  XI: {"guitar":"Play fret 5 on string 2 with string 1 open. Same E, two strings.","bass":"Play fret 5 on string 2 with string 1 open. Same G, two strings.","banjo":"Play fret 3 on string 2 with string 1 open. Same D, two strings."}
+register [Register] h=E2+G2+B2:2 | E4+G4+B4:2
+  S: How high or low a part sits. The same chord sounds murky low on the neck and clear higher up: the notes didn’t change, the register did.
+  X: 
+overtone [Overtones] h=A2 A3 E4 A4 C#5 E5
+  S: A plucked string sounds its note plus fainter higher ones at two, three, four times its frequency. Their balance is an instrument’s colour, and the reason octaves and fifths blend so well.
+  X: 
+timbre [Timbre (tone colour)] h=
+  S: The colour of a sound: what makes the same A sound different on a nylon string, a steel string and a piano. Hands, pick, strings and amp all shape it.
+  X: Pluck one string close to the bridge, then over the end of the neck. Same note, same string: which sounds brighter? That difference is timbre.
+fret [Fret] h=
+  S: The metal strips across the neck, and the spaces between them. Pressing just behind one shortens the string, and each fret up raises the note a semitone.
+  X: Press right behind the fret, not on top of it or halfway back. The buzz usually goes.
+fretboard [Fretboard] h=
+  S: The front of the neck, where the fingers press the strings. Interval draws it the way TAB does: high string on top, nut on the left.
+  X: 
+nut [Nut] h=
+  S: The slotted strip at the top of the neck where the strings start. An open string vibrates from the nut to the bridge; a capo or a barre does the nut’s job further up.
+  X: 
+open-string [Open string] h=
+  S: A string played without fretting, sounding its tuned note. Open strings ring longest, and they keep sounding while the fretting hand moves somewhere else.
+  X: Pluck one string open and let it ring, then the same string pressed at any fret. Listen for which one lasts longer.
+string-numbers [String numbers] h=
+  S: Strings are numbered from the thinnest: string 1 is the high E and string 6 the low E. TAB and chord boxes use the same numbers.
+  X: 
+  XI: {"guitar":"Pluck string 1, then string 6. The thinnest is number 1 and sounds highest; in TAB it is the top line.","bass":"Pluck string 1, the thin G, then string 4, the low E. The numbers count from the thinnest string, as they do on a guitar.","ukulele":"Pluck strings 4, 3, 2 and 1 in order. String 4’s G sounds above string 3’s C: the numbers follow the strings, not the pitch.","banjo":"Pluck string 1, the D nearest the floor, then string 5, the short G by your thumb. The numbers run from the floor upward."}
+standard-tuning [Standard tuning] h=E2 A2 D3 G3 B3 E4
+  S: E A D G B E, low to high: what almost every book and song assumes. Each string is five frets above the next one down, except G to B, which is four.
+  X: 
+  XI: {"guitar":"Fret 5 on each string matches the next string open, except string 3, where it’s fret 4.","bass":"Fret 5 on each string matches the next string open.","ukulele":"Fret 4 on string 3 matches string 2 open, and fret 5 on string 2 matches string 1. Fret 7 on string 3 matches string 4.","banjo":"Fret 5 on string 4 matches string 3 open; then fret 4 on 3 matches 2, fret 3 on 2 matches 1, and fret 5 on 1 matches 5."}
+tuning [Tuning] h=
+  S: The notes the open strings are set to, and the act of setting them. Change the tuning and every shape lands on new notes.
+  X: 
+alternate-tuning [Alternate tuning] h=
+  S: Any tuning other than standard. Drop D, DADGAD and the open tunings retune a few strings so that new chords and ringing drones come easily.
+  X: 
+drop-d [Drop D] h=D2+A2+D3
+  S: Standard tuning with the low E lowered a whole tone to D. One finger across the three thickest strings then plays a power chord, and the open D rings underneath songs in D.
+  X: 
+  XI: {"guitar":"Lower string 6 until its fret 12 matches string 4 open. Then barre strings 6, 5 and 4 at fret 5: a G power chord.","bass":"Lower string 4 until its fret 12 matches string 2 open. Then barre strings 4 and 3 at fret 5: a G power chord."}
+dadgad [DADGAD] h=D2 A2 D3 G3 A3 D4
+  S: D A D G A D, low to high: a ringing tuning from Celtic and folk guitar. The open strings are neither major nor minor, so they sit under both.
+  X: 
+open-tuning [Open tuning] h=D2 G2 D3 G3 B3 D4
+  S: Tuning the open strings to a chord: open G is D G D G B D, open D is D A D F♯ A D. Strummed open, the guitar plays the chord, and one finger across the strings moves it.
+  X: 
+capo [Capo] h=G2+B2+D3+G3+B3+G4:2 | A2+C#3+E3+A3+C#4+A4:2
+  S: A clamp across all the strings that moves the nut up the neck. Shapes keep their names on the page but sound higher: G shapes with a capo at fret 2 sound in A.
+  X: 
+  XI: {"guitar":"Play a G chord, then the same shape with a capo at fret 2. Same shape, but the chord sounds a whole tone higher: A.","ukulele":"Play a G chord, then the same shape with a capo at fret 2. Same shape, but the chord sounds a whole tone higher: A.","banjo":"Strum the open strings, a G chord, then put a capo at fret 2 and strum the four long strings: an A chord."}
+hand-position [Hand position] h=
+  S: Where the hand sits on the neck, named by the fret the first finger covers. In fifth position the first finger is at fret 5 and the hand covers frets 5 to 8 without moving.
+  X: 
+open-position [Open position] h=
+  S: The first few frets, where open strings mix with fretted notes. Most first chords and scales live here, and the open strings make them ring.
+  X: 
+  XI: {"guitar":"Play Em: fret 2 on strings 5 and 4, the rest open. Four of its six notes are open strings; let it ring and count.","ukulele":"Play C: fret 3 on string 1, the rest open. Three of its four notes are open strings; let it ring and count."}
+fret-marker [Fret markers] h=
+  S: The dots on the neck at frets 3, 5, 7, 9 and 12, then again higher up. Fret 12 has two, because the open strings come back an octave up there.
+  X: 
+b-string-shift [The B-string shift] h=
+  S: Every pair of neighbouring guitar strings is five frets apart. Except G and B, which are four. Any shape that crosses from string 3 to string 2 moves up one fret to stay the same.
+  X: Fret 5 on string 4 matches string 3 open. Fret 5 on string 3 doesn’t match string 2; fret 4 does.
+octave-shape [Octave shape] h=A2 A3 | A2+A3
+  S: The two-finger grip that finds the same note an octave up: two strings over and two frets up, or three frets when the shape crosses the B string. It’s the quickest way to find a root anywhere.
+  X: 
+  XI: {"guitar":"Play C at fret 3 on string 5, then fret 5 on string 3, an octave up. Next octave: fret 8 on string 1, three frets across the B string.","bass":"Play fret 3 on string 3, a C, then fret 5 on string 1: the same C an octave up."}
+caged [CAGED] h=
+  S: Five open chord shapes, C, A, G, E and D, that link end to end up the neck as five ways to play one chord. Know where the root sits in each and any chord can be found anywhere.
+  X: 
+scale-shape [Scale shape (box)] h=
+  S: A fingering of a scale in one hand position, usually four or five frets wide. Laid end to end, a handful of shapes covers the whole neck and starts again at fret 12.
+  X: 
+seams [Seams] h=
+  S: Where two neighbouring scale shapes meet. On Interval’s neck, Split gives every note to exactly one shape and Overlap shows the notes two shapes share, which is where you cross from one to the next.
+  X: 
+three-nps [3 notes per string] h=
+  S: A scale fingering with exactly three notes on every string. The shapes are wider than boxes, but every string’s pattern repeats, which suits fast, even picking.
+  X: 
+intonation [Intonation] h=
+  S: How well fretted notes stay in tune as you go up the neck. If the octave at fret 12 is sharp or flat against the open string, the string’s length at the bridge needs adjusting.
+  X: 
+  XI: {"guitar":"With the tuner on, play string 1 open, then at fret 12. Both should read E, centred; a sharp or flat fret-12 E is the intonation.","bass":"With the tuner on, play string 1 open, then at fret 12. Both should read G, centred; a sharp or flat fret-12 G is the intonation.","ukulele":"With the tuner on, play string 1 open, then at fret 12. Both should read A, centred; a sharp or flat fret-12 A is the intonation.","banjo":"With the tuner on, play string 1 open, then at fret 12. Both should read D, centred; a sharp or flat fret-12 D is the intonation."}
+action [Action] h=
+  S: How high the strings sit above the frets. Low action is easier to press but buzzes sooner; high action is cleaner but harder work.
+  X: 
+string-gauge [String gauge] h=
+  S: How thick the strings are, named by the thinnest in thousandths of an inch: a set of 10s starts at .010. Lighter strings bend easily; heavier ones sound fuller and stay put.
+  X: 
+tuning-peg [Tuning pegs] h=
+  S: The knobs on the headstock that tighten or slacken each string. Tune up to the note rather than down to it: the string holds its pitch better.
+  X: 
+reentrant [Re-entrant tuning] h=G4 C4 E4 A4
+  S: A tuning where a string is higher than the one next to it, out of low-to-high order. A standard ukulele’s G string sits above its C, which is why its chords sound so close and bright.
+  X: 
+  XI: {"ukulele":"Play the open strings from 4 to 1, one at a time. The first step goes down, G to C, and the rest climb.","banjo":"Play the open strings from 5 to 1, one at a time. The first note, the short G, is higher than every note after it."}
+high-low-g [High G and low G] h=G4 C4 E4 A4 | G3 C4 E4 A4
+  S: The two ways to string a ukulele’s fourth string. High G (G4) sits above the C and gives the classic re-entrant sound; low G (G3) is an octave down and adds a fifth low note.
+  X: 
+  XI: {"ukulele":"Play string 4 open, then string 3 open. With high G the line steps down to the C; with low G it climbs."}
+baritone-ukulele [Baritone ukulele] h=D3 G3 B3 E4
+  S: The largest ukulele, tuned D G B E like the four thinnest strings of a guitar. Guitar chord shapes work on it and keep their names.
+  X: 
+fdcag [FDCAG] h=
+  S: The ukulele’s five linked chord and scale shapes, F, D, C, A and G, marching up the G C E A neck end to end. Because a ukulele’s strings sit a fourth above a guitar’s thinnest four, guitar’s CAGED becomes ukulele’s FDCAG.
+  X: 
+campanella [Campanella] h=G4 A4 B4 C5 D5 E5 F#5 G5
+  S: Italian for “little bell”: playing consecutive scale notes across different strings instead of along one string, using the high fourth string so each note rings over the next like a small harp.
+  X: 
+  XI: {"ukulele":"Play C D E F as string 3 open, fret 2, then string 2 open, fret 1. Add open string 4, G, and open string 1, A, all ringing."}
+extended-range [Extended-range instruments] h=
+  S: Instruments with extra strings outside the usual range. A seven-string guitar adds a low B, an eight-string a low F♯ under that, and a five-string bass a low B. The familiar shapes stay where they were.
+  X: 
+fifth-string [Fifth string (banjo)] h=G4
+  S: The banjo’s short string, starting at the fifth fret and tuned to high G. Plucked open by the thumb, it rings over almost everything you play in G.
+  X: 
+  XI: {"banjo":"Play fret 5 on string 1 against string 5 open. Both are G, so this pair checks the short string’s tuning."}
+roll [Roll (banjo)] h=@120 G3:0.5 B3:0.5 D4:0.5 G4:0.5 B3:0.5 D4:0.5 G3:0.5 B3:0.5
+  S: A repeating picking pattern for thumb, index and middle, eight even notes to a bar. The forward roll goes thumb, index, middle, round and round, and it keeps going while the chords change.
+  X: 
+  XI: {"banjo":"With the strings open, pluck string 3 with the thumb, 2 with the index, 1 with the middle, then thumb on 5. Keep cycling: eight even notes a bar."}
+pinch [Pinch] h=@100 G3+D4 D3 G3+D4 D3
+  S: Thumb and middle finger pluck at the same moment, a low note and a high one together. Alternate pinches with the thumb alone and you have a steady banjo accompaniment.
+  X: 
+  XI: {"banjo":"Pluck string 3 with the thumb and string 1 with the middle finger at the same moment, then string 4 with the thumb alone. Repeat, evenly."}
+three-finger-picking [Three-finger picking] h=
+  S: Bluegrass banjo’s picking style: thumb, index and middle in rolls, usually with fingerpicks. Earl Scruggs made it the sound of the instrument in the 1940s.
+  X: 
+clawhammer [Clawhammer] h=@100 D4:1 G3+B3+D4:0.5 G4:0.5 D4:1 G3+B3+D4:0.5 G4:0.5
+  S: An old-time banjo style: the back of a fingernail strikes down on a string, then the thumb catches the fifth string. The basic rhythm is often said as “bum-ditty”.
+  X: 
+  XI: {"banjo":"Strike string 1 down with the back of a fingernail, brush down across the strings, then catch string 5 with the thumb: bum, dit-ty. Loop it."}
+root-fifth [Root and fifth] h=C3:1 G2:1 C3:1 G2:1
+  S: A bass part that alternates a chord’s root with its fifth, often root on beat 1 and fifth on beat 3. Country, folk and polka stand on it.
+  X: 
+  XI: {"bass":"From any root, the fifth is one string over and two frets up.","guitar":"Hold C. Pick its root, fret 3 on string 5, on beat 1; on beat 3, move that finger to fret 3 on string 6, a G."}
+walking-bass [Walking bass] h=C3 E3 G3 B3 C3 D3 E3 F#3 G3
+  S: A bass line that moves on every beat, mostly by step, using chord tones and approach notes to walk into the next chord’s root. Jazz and blues bass live on it.
+  X: 
+  XI: {"bass":"Walk up to G, a note a beat: frets 3 and 5 on string 3 (C, D), then frets 2, 4 and 5 on string 2 (E, F♯, G)."}
+boogie [Boogie pattern] h=A2 C#3 E3 F#3 G3 F#3 E3 C#3
+  S: Root, third, fifth, sixth, ♭7 and back down, a note on every beat. The walking pattern under countless twelve-bar blues and early rock and roll.
+  X: 
+  XI: {"guitar":"A note a beat: string 5 open, fret 4, then string 4 at frets 2, 4 and 5, then back down: A, C♯, E, F♯, G.","bass":"A note a beat: string 3 open, fret 4, then string 2 at frets 2, 4 and 5, then back down: A, C♯, E, F♯, G."}
+fretting-hand [Fretting hand and picking hand] h=
+  S: The hand that presses the strings and the hand that sounds them. Interval says fretting and picking hand rather than left and right, so the words work for left-handed players too.
+  X: 
+pick [Pick (plectrum)] h=
+  S: A small plate held between thumb and index finger to strike the strings. Thin picks flex for strumming; thicker ones give control for single notes.
+  X: 
+alternate-picking [Alternate picking] h=
+  S: Down, up, down, up, whatever the strings are doing. The hand keeps an even pendulum, so timing stays steady and speed comes with less effort.
+  X: Pick one open string in steady eighths, down-up, down-up. Then cross to the next string without breaking the pattern, whichever way the pick is moving.
+economy-picking [Economy and sweep picking] h=
+  S: Alternate picking, until the next string lies the way the pick is already moving: then one stroke takes both. Carried across several strings for an arpeggio, it’s sweep picking.
+  X: 
+hybrid-picking [Hybrid picking] h=
+  S: Pick and fingers at once: the pick takes the lower strings while the middle and ring fingers pluck the higher ones. Country players use it for snapping double stops.
+  X: 
+  XI: {"guitar":"Hold a C chord. Pick string 5 with the pick while the middle and ring fingers pluck strings 2 and 1 at the same moment."}
+downstroke [Downstroke and upstroke] h=
+  S: A downstroke moves toward the floor, an upstroke back up. Strumming patterns are written in them, and the hand keeps swinging even when a stroke misses the strings.
+  X: Strum four downstrokes, one a beat. Then eight strokes: down on each beat, up between, with the hand moving the whole time.
+strumming-pattern [Strumming pattern] h=@90 C3+E3+G3+C4+E4:1 C3+E3+G3+C4+E4:0.5 E4+C4+G3:0.5 .:0.5 E4+C4+G3:0.5 C3+E3+G3+C4+E4:0.5 E4+C4+G3:0.5
+  S: A repeating rhythm of down and up strums, usually a bar long. The hand swings down on the beats and up between them; the pattern is just which swings touch the strings.
+  X: Down, down-up, up-down-up: one bar of eighths with two strokes missed. Count “1, 2 and, and, 4 and”.
+missed-strum [Missed strum] h=
+  S: A stroke where the hand keeps moving but skips the strings, so the pattern stays in time. A missed stroke isn’t a rest: the strings keep ringing and the arm never stops.
+  X: Strum down, down-up, then swing the next down past the strings without touching them. The up after it should still land on time.
+chuck [Chuck] h=@100 C3+E3+G3:1 s:1 C3+E3+G3:1 s:1
+  S: A strum that sounds as a dry click instead of a chord, usually on the backbeat. The fretting hand eases its pressure, or the strumming hand lands flat, so nothing rings.
+  X: Strum a chord on beat 1, then on beat 2 land the strumming hand flat on the strings: a dry click, no ring. Keep alternating.
+fingerstyle [Fingerstyle] h=@90 C3:0.5 G3:0.5 C4:0.5 E4:0.5 C3:0.5 G3:0.5 C4:0.5 E4:0.5
+  S: Plucking with the thumb and fingers instead of a pick. The thumb usually keeps the bass going on the low strings while the fingers take the high ones.
+  X: 
+  XI: {"guitar":"Hold a C chord. Pluck string 5 with the thumb, then strings 3, 2 and 1 with index, middle and ring, in turn. Loop it.","ukulele":"Hold a C chord. Pluck string 4 with the thumb, then strings 3, 2 and 1 with index, middle and ring, in turn. Loop it."}
+travis-picking [Travis picking] h=@110 C3:0.5 E4:0.5 G3:0.5 C4:0.5 C3:0.5 E4:0.5 G3:0.5 C4:0.5
+  S: A fingerstyle pattern where the thumb alternates between two bass strings on every beat while the fingers pluck notes in between. Named after Merle Travis; it sounds like two players at once.
+  X: 
+  XI: {"guitar":"Hold C. The thumb alternates string 5 and string 3, one per beat; between thumb notes, pluck string 1, then string 2. Keep the thumb steady."}
+free-stroke [Free stroke and rest stroke] h=
+  S: Two ways to pluck. A free stroke lifts the finger clear of the next string; a rest stroke follows through and comes to rest on it, for a fuller, louder note.
+  X: Pluck one string and lift the finger clear. Then pluck it again and let the finger land on the next string. Which note sounds fuller?
+hammer-on [Hammer-on] h=A3:0.5 B3:1.5
+  S: A note sounded by bringing a fretting finger down hard onto the string, with no new pick stroke. The note before keeps the string moving; the finger just shortens it.
+  X: 
+  XI: {"guitar":"Pick fret 2 on string 3, then bring another finger down hard on fret 4 without picking again. Both notes should sound clearly.","bass":"Pick fret 2 on string 1, then bring another finger down hard on fret 4 without picking again. Both notes should sound clearly.","ukulele":"Pick string 1 open, then bring a finger down hard on fret 2 without picking again. Both notes should sound clearly.","banjo":"Pick string 3 open, then bring a finger down hard on fret 2 without picking again. Both notes should sound clearly."}
+pull-off [Pull-off] h=B3:0.5 A3:1.5
+  S: The reverse of a hammer-on: flick a fretting finger off the string so a lower note, already held or open, sounds. A slight sideways pluck keeps it as loud as the first note.
+  X: 
+  XI: {"guitar":"Fret 2 and fret 4 on string 3, pick, then flick the fret-4 finger off sideways. The fret-2 note should sound as loud as the first.","bass":"Fret 2 and fret 4 on string 1, pick, then flick the fret-4 finger off sideways. The fret-2 note should sound as loud as the first.","ukulele":"Fret 2 on string 1, pick, then flick the finger off sideways so the open string sounds, as loud as the first note.","banjo":"Fret 2 on string 3, pick, then flick the finger off sideways so the open string sounds, as loud as the first note."}
+slide [Slide] h=
+  S: Sound a note, then move the finger along the string to another fret without lifting, keeping the string ringing. Every fret in between sounds briefly, which is the point.
+  X: 
+  XI: {"guitar":"Pick fret 2 on string 3, then slide the same finger up to fret 4 without lifting or easing off. Listen for fret 3 passing by.","bass":"Pick fret 2 on string 1, then slide the same finger up to fret 4 without lifting or easing off. Listen for fret 3 passing by.","ukulele":"Pick fret 2 on string 3, then slide the same finger up to fret 4 without lifting or easing off. Listen for fret 3 passing by.","banjo":"Pick fret 2 on string 3, then slide the same finger up to fret 4 without lifting or easing off. Listen for fret 3 passing by."}
+legato [Legato] h=@80 A3 B3 C4 | A3:0.25 .:0.75 B3:0.25 .:0.75 C4:0.25 .:0.75
+  S: Notes joined smoothly, each carried into the next. On guitar, hammer-ons, pull-offs and slides let a phrase run legato with few pick strokes.
+  X: 
+  XI: {"guitar":"Pick fret 2 on string 3, then hammer on fret 4 and fret 5 without picking again. Then pick all three. The first run is legato.","bass":"Pick fret 2 on string 1, then hammer on fret 4 and fret 5 without picking again. Then pick all three. The first run is legato.","ukulele":"Pick string 1 open, then hammer on fret 2 and fret 3 without picking again. Then pick all three. The first run is legato.","banjo":"Pick string 3 open, then hammer on fret 2 and fret 4 without picking again. Then pick all three. The first run is legato."}
+staccato [Staccato] h=@80 A3:0.25 .:0.75 B3:0.25 .:0.75 C4:0.25 .:0.75 | A3 B3 C4
+  S: Notes cut short, with silence between them. Stop each one by easing the fretting finger’s pressure, or by touching the string with the picking hand.
+  X: Play four notes up one string, easing off each one right away so silence falls between them. Then play them again, each ringing into the next.
+articulation [Articulation] h=
+  S: How a note starts, lasts and stops: picked or slurred, long or short, accented or plain. The same notes with different articulation are a different part.
+  X: 
+bend [Bend] h=
+  S: Pushing a string across the fret to raise its pitch, usually by a semitone or a whole tone. A good bend lands on a note you can name, and you can check it against the fret that plays it.
+  X: Fret 7 on string 3, bend it up, then play fret 9 on the same string: the bend should match.
+vibrato [Vibrato] h=
+  S: A small, regular wobble in pitch on a held note. On guitar it’s a tiny bend rocked up and back; its width and speed change its whole character.
+  X: 
+muting [Muting] h=
+  S: Stopping strings from ringing. The fretting hand mutes by touching strings without pressing; the picking hand by resting on them. Muting what you’re not playing is most of what makes a part sound clean.
+  X: Lay your fretting hand lightly across all the strings, pressing nothing, and strum. A dry click and no notes: that is fretting-hand muting.
+palm-muting [Palm muting] h=@120 E2+B2:0.5 E2+B2:0.5 E2+B2:0.5 E2+B2:0.5
+  S: Resting the edge of the picking hand on the strings just in front of the bridge while you pick. Notes keep their pitch but lose their ring: the chug of rock rhythm guitar.
+  X: 
+  XI: {"guitar":"Rest the picking hand’s edge on the strings at the bridge and pick string 6 open. Inch forward until the ring goes but the pitch stays.","bass":"Rest the picking hand’s edge on the strings at the bridge and pick string 4 open. Inch forward until the ring goes but the pitch stays."}
+ghost-note [Ghost note] h=
+  S: A muted, pitchless note played for its rhythm: the string damped by the fretting hand and struck anyway. Funk guitar and bass fill the gaps between real notes with them.
+  X: Rest your fretting fingers lightly on the strings and pick steady eighths: dead clicks. Then press down on every fourth one, so real notes stand out.
+tremolo-picking [Tremolo picking] h=@120 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25 E4:0.25
+  S: Picking one note as fast and evenly as you can, so it sounds like a shimmering sustained note. Surf rock and mandolin players live on it.
+  X: Pick one open string down-up as fast and evenly as you can, with tiny wrist strokes. Listen for the notes blurring into one shimmer.
+barre [Barre] h=
+  S: One finger pressed flat across several strings at the same fret, doing the nut’s job higher up. Most of the pressure should come from the arm’s weight, not from squeezing with the thumb.
+  X: 
+  XI: {"guitar":"Barre all six strings at fret 5 with your first finger and pick them one at a time. Each should ring; a dull one isn’t pressed.","ukulele":"Barre all four strings at fret 2 with your first finger and pick them one at a time. Each should ring; a dull one isn’t pressed.","banjo":"Barre strings 1 to 4 at fret 5 with your first finger and pick them one at a time. Each should ring; a dull one isn’t pressed."}
+one-finger-per-fret [One finger per fret] h=
+  S: A fretting habit for scales: each finger takes its own fret, the index on the lowest. The hand stays in one position and the stretches stay small.
+  X: 
+  XI: {"guitar":"Put fingers 1 to 4 on frets 5 to 8 of string 6 and play them in order. Then each string in turn, without moving the hand.","bass":"Put fingers 1 to 4 on frets 5 to 8 of string 4 and play them in order. Then each string in turn, without moving the hand.","ukulele":"Put fingers 1 to 4 on frets 5 to 8 of string 4 and play them in order. Then each string in turn, without moving the hand."}
+anchor-finger [Anchor finger] h=
+  S: A finger that stays on the same string and fret through a chord change, so the hand has something to steer by while the others move. Changes with an anchor are the quickest to learn.
+  X: 
+  XI: {"guitar":"Change from C to Am and back. The fingers on string 4, fret 2 and string 2, fret 1 stay down; only the ring finger moves.","ukulele":"Change from Am to F and back. The finger on string 4 at fret 2 stays down; only fret 1 on string 2 comes and goes."}
+calluses [Calluses] h=
+  S: The hard skin that forms on fretting fingertips after a few weeks of regular playing. Until it does, several short sessions a day hurt less than one long one.
+  X: 
+natural-harmonic [Natural harmonics] h=A3 E4 A4
+  S: Bell-like notes made by touching a string very lightly right over fret 12, 7 or 5 and plucking, without pressing it down. The harmonic at fret 12 sounds an octave above the open string.
+  X: 
+  XI: {"guitar":"Touch string 5 lightly, right over fret 12, and pluck without pressing down. Then over fret 7, then fret 5: three bell notes, each one higher.","bass":"Touch string 3 lightly, right over fret 12, and pluck without pressing down. Then over fret 7, then fret 5: three bell notes, each one higher.","ukulele":"Touch string 1 lightly, right over fret 12, and pluck without pressing down. Then over fret 7, then fret 5: three bell notes, each one higher.","banjo":"Touch string 4 lightly, right over fret 12, and pluck without pressing down. Then over fret 7, then fret 5: three bell notes, each one higher."}
+dynamics [Dynamics] h=
+  S: How loud or soft the music is, and how that changes. A part played at one volume all the way through loses half its shape.
+  X: Strum one chord eight times, starting barely audible and finishing at full weight. That steady swell is a crescendo; then try it the other way round.
+downpicking [Downpicking] h=
+  S: Playing every note with a downstroke, even where alternate picking would be easier. Each stroke meets the low string first and with the same weight, which is why punk and thrash rhythm parts sound so even.
+  X: 
+  XI: {"guitar":"Pick string 6 open in steady eighths, every stroke a downstroke, for a bar. Then alternate-pick the same bar and compare how even the two sound.","bass":"Pick string 4 open in steady eighths, every stroke a downstroke, for a bar. Then alternate-pick the same bar and compare how even the two sound."}
+chug [Chug] h=@132 E2+B2:0.5 E2+B2:0.5 E2+B2:0.5 E2+B2:0.5
+  S: A palm-muted stroke on a low string or power chord, heard more as a thump with a pitch than as a note. Rows of them are the floor that heavy riffs are built on.
+  X: 
+  XI: {"guitar":"With the picking hand’s edge on the strings at the bridge, play string 6 open and fret 2 on string 5 together, in steady downstrokes."}
+gallop [Gallop] h=@120 E2:0.5 E2:0.25 E2:0.25 E2:0.5 E2:0.25 E2:0.25 E2:0.5 E2:0.25 E2:0.25 E2:0.5 E2:0.25 E2:0.25
+  S: One eighth note and two sixteenths, over and over: long, short-short, picked down, down-up. Two sixteenths and then an eighth is a reverse gallop. The rhythm of classic heavy metal.
+  X: 
+  XI: {"guitar":"Palm-mute string 6 open and pick down, down-up, over and over: one long, two short, counted “1, & a, 2, & a”.","bass":"Palm-mute string 4 open and pick down, down-up, over and over: one long, two short, counted “1, & a, 2, & a”."}
+djent [Djent] h=
+  S: A word that imitates the sound it names: a tight, bright, heavily muted chug on a very low string. It also names the style built on it, where riffs of odd lengths cycle against a steady 4/4.
+  X: 
+beat [Beat (pulse)] h=@90 c:1 c:1 c:1 c:1
+  S: The steady pulse you tap your foot to. Everything else hangs on it: chords change on beats, and the gaps between beats hold the faster notes.
+  X: Put on any song and tap your foot along without thinking. Then count the taps out loud, 1 2 3 4: those taps are the beat.
+tempo [Tempo (BPM)] h=@120 C:2 c:2 c:2 c:2 C c c c c c c c
+  S: How fast the beat goes, counted in beats per minute. At 60 BPM a beat lasts one second; at 120 each lasts half a second.
+  X: 
+metronome [Metronome] h=@80 C c c c C c c c
+  S: A click on every beat at a tempo you set. Practice slowly enough to be clean, then raise the tempo a few BPM at a time.
+  X: 
+gap-click [Gap click] h=@92 C:1 c:1 c:1 c:1 . . . . C:1
+  S: A metronome that plays for a bar or two and then drops silent while you keep playing. When beat 1 returns, check it against your own pulse: did you rush, drag or hold steady?
+  X: 
+bar [Bar (measure)] h=
+  S: A group of beats, usually four, marked off by bar lines. Counting 1 2 3 4 tells you where you are in the bar; most chord changes land on its first beat.
+  X: Count 1 2 3 4 along with any song you know. Listen for where the chords change: on which number do most of them land?
+time-signature [Time signature] h=@100 C c c c C c c c | C c c C c c
+  S: The two stacked numbers at the start of a piece. The top says how many beats are in a bar, the bottom what kind of note gets the beat: 4/4 is four quarter-note beats.
+  X: 
+metre [Metre] h=
+  S: How beats group into bars, in twos, threes or fours, and whether each beat splits in two (simple metre) or in three (compound metre).
+  X: 
+four-four [4/4 (common time)] h=@100 C:1 c:1 c:1 c:1 C:1 c:1 c:1 c:1
+  S: Four beats in a bar, each a quarter note, counted 1 2 3 4. The default metre of rock, pop and most of what you’ll play.
+  X: 
+three-four [3/4 (waltz time)] h=@110 C:1 c:1 c:1 C:1 c:1 c:1
+  S: Three beats in a bar, counted 1 2 3, with the weight on 1. Waltzes, many folk songs and Amazing Grace are in three.
+  X: Strum down on 1 and lighter on 2 and 3, counting out loud, 1 2 3, 1 2 3. Keep the weight on 1.
+compound-metre [Compound metre (6/8, 12/8)] h=@66 C:0.333 c:0.333 c:0.334 C:0.333 c:0.333 c:0.334
+  S: Metre whose beats each split into three. 6/8 is two beats of three eighth notes, 12/8 is four; it lilts where 4/4 marches.
+  X: Count 1 2 3 4 5 6, tapping your foot only on 1 and 4. Two taps a bar, each split in three: that is 6/8.
+odd-metre [Odd metre] h=@120 C:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 C:0.5 c:0.5 c:0.5
+  S: A metre that doesn’t divide into equal twos or threes, like 5/4 or 7/8. Nobody counts to seven: it’s felt as short and long beats, like 2+2+3.
+  X: Count 1-2, 1-2, 1-2-3 over and over, clapping on each 1. That is seven, felt as short, short, long.
+downbeat [Downbeat] h=
+  S: The first beat of a bar, where the weight falls and most chord changes land. It also means any beat itself, as against the “ands” between beats.
+  X: 
+offbeat [Offbeat] h=@100 c:0.5 C3+E3+G3:0.5 c:0.5 C3+E3+G3:0.5 c:0.5 C3+E3+G3:0.5 c:0.5 C3+E3+G3:0.5
+  S: The halfway point between two beats, counted “and”. The strumming hand takes it with an upstroke; accenting it is what gives reggae and ska their lift.
+  X: Tap your foot on the beat and strum only upstrokes, between the taps, saying “and” each time. The downstrokes miss the strings.
+backbeat [Backbeat] h=@100 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5
+  S: Beats 2 and 4 of a 4/4 bar, where the snare hits in most rock, pop and soul. Clapping on 2 and 4 rather than 1 and 3 is the quickest way to sound in the style.
+  X: Clap along to a pop song on 1 and 3, then on 2 and 4. Which one lines up with the snare?
+subdivision [Subdivision] h=@80 C:0.5 c:0.5 C:0.5 c:0.5 C:0.25 c:0.25 c:0.25 c:0.25 C:0.25 c:0.25 c:0.25 c:0.25
+  S: Splitting each beat into equal smaller parts: two eighth notes, three triplets or four sixteenths. Counting the subdivision out loud keeps the fast notes even.
+  X: 
+quarter-note [Quarter note] h=@100 C4:1 C4:1 C4:1 C4:1
+  S: A note one beat long in 4/4, counted 1 2 3 4. Two eighth notes or four sixteenths fill the same time.
+  X: 
+half-note [Half note and whole note] h=@100 C4:2 E4:2 G4:4
+  S: A half note lasts two beats in 4/4, and a whole note lasts four, a whole bar. Count through them: the note is still sounding.
+  X: 
+eighth-note [Eighth note] h=@90 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5
+  S: Half a beat: two to every quarter note, counted “1 and 2 and”. The strumming hand goes down on the numbers and up on the “ands”.
+  X: 
+sixteenth-note [Sixteenth note] h=@80 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25 C4:0.25
+  S: A quarter of a beat: four to each beat, counted “1 e and a”. Strummed down, up, down, up with a hand that never stops.
+  X: 
+triplet [Triplet] h=@80 C4:0.333 C4:0.333 C4:0.334 C4:0.333 C4:0.333 C4:0.334
+  S: Three equal notes in the time of two: a beat split in three instead of two. Count it “1 trip-let, 2 trip-let”.
+  X: 
+dotted-note [Dotted note] h=@90 C4:1.5 C4:0.5 C4:1.5 C4:0.5
+  S: A dot after a note adds half its length again. A dotted quarter lasts a beat and a half, and usually pairs with an eighth note to fill two beats.
+  X: 
+tie [Tie] h=
+  S: A curved line joining two notes of the same pitch into one longer note. Play the first and hold it through the second.
+  X: 
+rest [Rest] h=
+  S: A written silence of a set length. Count through it: the silence is part of the rhythm, and the next note still has to land on time.
+  X: 
+syncopation [Syncopation] h=@100 C4:0.5 C4:1 C4:1 C4:1 C4:0.5
+  S: Putting the weight where the beat isn’t: on an “and”, or on a note held across a strong beat. It’s what gives a rhythm its push.
+  X: 
+anticipation [Anticipation (push)] h=
+  S: A chord or note that arrives just before the beat it belongs to, usually on the “and” before, and holds through. It makes a change sound eager.
+  X: 
+accent [Accent] h=
+  S: A note played louder than those around it. Move the accents and the feel changes, even though every note is the same.
+  X: Strum eight even eighth notes, then again with strums 1, 4 and 7 louder. Same strums, a different groove.
+swing [Swing] h=@120 C4:0.67 C4:0.33 C4:0.67 C4:0.33 C4:0.67 C4:0.33 C4:1
+  S: Eighth notes played long-short, the first of each pair taking about two thirds of the beat. Jazz and blues swing; most rock and pop is straight.
+  X: 
+shuffle [Shuffle] h=@100 A2+E3:0.67 A2+E3:0.33 A2+F#3:0.67 A2+F#3:0.33 A2+E3:0.67 A2+E3:0.33 A2+F#3:0.67 A2+F#3:0.33
+  S: A heavy, rolling swing: each beat a triplet with its middle note left out, long-short, long-short. The default groove of the blues.
+  X: 
+straight-eighths [Straight eighths] h=@120 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:1
+  S: Eighth notes split exactly in half, both the same length. Most rock, pop and folk is straight; jazz and blues swing.
+  X: 
+groove [Groove] h=
+  S: The feel a band locks into: the pattern, plus the small choices of timing and weight that make people move. Two players can hit the same notes and not share a groove.
+  X: 
+count-in [Count-in] h=@100 C c c c C3+E3+G3+C4+E4:2 C3+E3+G3+C4+E4:2
+  S: A bar counted aloud before the music starts, “one, two, three, four”, so everyone begins together and at the same tempo.
+  X: 
+pickup [Pickup (anacrusis)] h=@100 G3:0.75 G3:0.25 C+A3 c+G3 c+C4 C+B3:2
+  S: Notes that come before the first full bar and lead into its downbeat. “Happy Birthday” starts with a two-note pickup.
+  X: Sing “Happy Birthday” and clap where the weight falls. The first clap lands on “birth”: “Hap-py” came before the bar line.
+fill [Fill] h=@100 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5 s:0.25 s:0.25 s:0.25 s:0.25 s:0.25 s:0.25 k:0.25 k:0.25 k:1
+  S: A short break from the pattern at the end of a phrase, often from the drums, that signals to everyone that a change is coming.
+  X: 
+half-time [Half-time and double-time] h=@100 k+h:0.5 h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 h:0.5 | k+h:0.5 h:0.5 h:0.5 h:0.5 s+h:0.5 h:0.5 h:0.5 h:0.5
+  S: Half-time moves the snare to beat 3, so the music feels half as fast at the same tempo. Double-time is the reverse: the band plays as if the tempo doubled while the chords move as before.
+  X: 
+polyrhythm [Polyrhythm] h=@60 C3+G4:0.333 G4:0.167 C3:0.166 G4:0.334 C3+G4:0.333 G4:0.167 C3:0.166 G4:0.334
+  S: Two different even divisions of the same span at once, like three against two. Both start together at the bar line; the pulses inside don’t line up.
+  X: 
+polymetre [Polymetre] h=@120 C+C3 c+E3 c+G3 c+C3 C+E3 c+G3 c+C3 c+E3 C+G3 c+C3 c+E3 c+G3 C+C3
+  S: Two loops of different lengths running over the same pulse, like a three-beat riff over four-beat bars. They drift apart and line up again every twelve beats.
+  X: 
+harmonic-rhythm [Harmonic rhythm] h=
+  S: How often the chords change: once a bar, twice a bar, every two bars. Changing it is one of the easiest ways to make a section feel different.
+  X: 
+tresillo [3-3-2 (tresillo)] h=@100 C3:1.5 C3:1.5 C3:1
+  S: A bar of eight eighth notes grouped 3 + 3 + 2, with hits on 1, the “and” of 2, and 4. It sits under a great deal of pop, Latin and rock, and under many kick-drum and bass patterns.
+  X: Count eight eighths, “1 and 2 and 3 and 4 and”, and clap only on 1, the “and” of 2, and 4. Loop it.
+skank-beat [Skank beat] h=@180 k:0.5 s:0.5 k:0.5 s:0.5 k:0.5 s:0.5 k:0.5 s:0.5
+  S: A rock beat at double speed: kick on every beat, snare on every off-beat. The engine of thrash and fast punk, and the slower ancestor of the blast beat.
+  X: 
+d-beat [D-beat] h=@160 k+h:0.5 h:0.5 s+h:0.5 k+h:0.5 h:0.5 k+h:0.5 s+h:0.5 h:0.5 k+h:0.5 h:0.5 s+h:0.5 k+h:0.5 h:0.5 k+h:0.5 s+h:0.5 h:0.5
+  S: The hardcore punk drum beat named after the band Discharge: snare on two and four, kick on one, the “and” of two and the “and” of three, under a wash of cymbal.
+  X: 
+blast-beat [Blast beat] h=@180 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25 k+h:0.25 s:0.25
+  S: Kick and snare alternating as fast as the drummer can play them, usually with a cymbal on every kick. At speed it is less a groove than a texture: extreme metal’s wall of drums.
+  X: 
+double-kick [Double kick] h=@120 k+h:0.25 k:0.25 k:0.25 k:0.25 k+s+h:0.25 k:0.25 k:0.25 k:0.25 k+h:0.25 k:0.25 k:0.25 k:0.25 k+s+h:0.25 k:0.25 k:0.25 k:0.25
+  S: Two bass drums, or one with a pedal for each foot, so the kick can play a steady stream of sixteenth notes. Metal guitar parts are often written to match it note for note.
+  X: 
+breakdown [Breakdown] h=@120 k+h+E2+B2:0.5 h:0.5 h:0.5 k+h+E2+B2:0.5 s+h:0.5 h:0.5 k+h+E2+B2:0.5 k+h+E2+B2:0.5 k+h+E2+B2:0.5 h:0.5 h:0.5 k+h+E2+B2:0.5 s+h:0.5 h:0.5 k+h+E2+B2:0.5 k+h+E2+B2:0.5
+  S: The part of a heavy song where the drums drop to half-time and the guitars play only where the kick does, on one or two low notes. The tempo stays the same and the weight doubles.
+  X: 
+interval [Interval] h=C4 E4 | C4+E4
+  S: The distance between two notes, named by a number and a quality: C up to E is a major third. Melodies and chords are built from intervals, which is why a tune still sounds like itself in another key.
+  X: 
+interval-quality [Interval number and quality] h=C4+G4 | C4+G#4 | C4+Gb4
+  S: An interval’s number counts letter names, both ends included: C to E is a third (C, D, E). Its quality says which size of that number: major, minor, perfect, augmented or diminished.
+  X: 
+third [Third] h=C4 E4 | C4 Eb4
+  S: Two letter names up: C to E or E♭. In a chord, the third is the note that decides major or minor.
+  X: Play any fret, then the fret three above it on the same string: a minor third. Back to the start, then four above: a major third.
+minor-third [Minor third] h=C4 Eb4 | C4+Eb4
+  S: Three semitones: C to E♭. The interval that makes a minor chord minor, a shade darker than the major third.
+  X: 
+major-third [Major third] h=C4 E4 | C4+E4
+  S: Four semitones: C to E, four frets along one string. The bright interval at the bottom of every major chord.
+  X: 
+perfect-fourth [Perfect fourth] h=C4 F4 | C4+F4
+  S: Five semitones: C to F. The distance between most neighbouring guitar strings, which is why fret 5 on one string matches the next string open.
+  X: 
+tritone [Tritone] h=C4 F#4 | C4+F#4
+  S: Six semitones, exactly half an octave: C to F♯. The restless interval inside a dominant seventh chord, between its 3rd and its ♭7.
+  X: 
+  XI: {"guitar":"Play fret 2 on string 5 with fret 3 on string 4: B and F, G7’s tritone. Move each one fret, to C and E, and listen to it settle."}
+fifth [Fifth] h=C4 G4 | C4+G4
+  S: Four letter names up: C to G. In a chord the fifth adds body, and it’s the note you can drop without changing the chord’s name.
+  X: 
+perfect-fifth [Perfect fifth] h=C4 G4 | C4+G4
+  S: Seven semitones: C to G. The most stable interval after the octave, and the whole of a power chord.
+  X: 
+  XI: {"guitar":"One string over and two frets up, on any pair of strings except G and B.","bass":"One string over and two frets up, on any pair of strings."}
+sixth [Sixth] h=C4 A4 | C4 Ab4
+  S: Five letter names up. A major sixth (C to A, nine semitones) is sweet and open; a minor sixth (C to A♭, eight) is softer and a little sad. Sixths are thirds turned upside down.
+  X: 
+seventh [Seventh] h=C4 Bb4 | C4 B4
+  S: Six letter names up. A minor seventh (C to B♭) is a whole tone short of the octave; a major seventh (C to B) only a semitone short. Added to a C chord, the minor one makes C7 and the major one Cmaj7.
+  X: 
+compound-interval [Compound interval] h=C4+D4 | C4+D5
+  S: An interval wider than an octave, named by counting on: a ninth is a second an octave up, a tenth a third. In chords the top ones are called extensions: 9, 11 and 13.
+  X: 
+interval-inversion [Inverting an interval] h=C4+E4 | E4+C5
+  S: Turn an interval upside down by moving its lower note up an octave. The numbers always add up to nine and the qualities swap: a major third becomes a minor sixth, a fifth becomes a fourth.
+  X: 
+consonance [Consonance and dissonance] h=C4+G4 | B3+F4 C4+E4
+  S: How settled two notes sound together. Octaves, fifths and thirds settle; seconds, sevenths and the tritone rub. Music moves between the two, and the rub is what makes the settling satisfying.
+  X: 
+melodic-interval [Melodic and harmonic intervals] h=C4 G4 | C4+G4
+  S: Two notes one after the other make a melodic interval; played together, a harmonic one. Ears usually find melodic intervals easier, because each note is heard on its own.
+  X: 
+scale [Scale] h=C4 D4 E4 F4 G4 A4 B4 C5 | G3 A3 B3 C4 D4 E4 F#4 G4
+  S: A set of notes in order from a home note to its octave, defined by its pattern of steps. Play the same pattern from another note and you get the same scale in a new key.
+  X: Play a scale up one string from open, then start the same pattern of steps one fret higher. Same tune, new key.
+major-scale [Major scale] h=C4 D4 E4 F4 G4 A4 B4 C5
+  S: Seven notes stepping whole, whole, half, whole, whole, whole, half: C D E F G A B C. It’s the reference everything else is measured against, from interval names to chord numbers.
+  X: 
+  XI: {"guitar":"On one string, from the open note: frets 0, 2, 4, 5, 7, 9, 11, 12.","bass":"On one string, from the open note: frets 0, 2, 4, 5, 7, 9, 11, 12.","ukulele":"On string 3 from open C: frets 0, 2, 4, 5, 7, 9, 11, 12.","banjo":"On string 3 from open G: frets 0, 2, 4, 5, 7, 9, 11, 12."}
+natural-minor [Natural minor] h=A3 B3 C4 D4 E4 F4 G4 A4
+  S: The major scale with its 3rd, 6th and 7th lowered: 1 2 ♭3 4 5 ♭6 ♭7. A minor uses the same notes as C major, heard from a different home.
+  X: 
+  XI: {"guitar":"On string 5 from open A: frets 0, 2, 3, 5, 7, 8, 10, 12. The same notes as C major; which one sounds like home?","bass":"On string 3 from open A: frets 0, 2, 3, 5, 7, 8, 10, 12. The same notes as C major; which one sounds like home?","ukulele":"On string 1 from open A: frets 0, 2, 3, 5, 7, 8, 10, 12. The same notes as C major; which one sounds like home?"}
+harmonic-minor [Harmonic minor] h=A3 B3 C4 D4 E4 F4 G#4 A4
+  S: Natural minor with its 7th raised a semitone, so the V chord turns major and pulls hard back home. The wide gap from ♭6 up to 7 is the sound to listen for.
+  X: 
+  XI: {"guitar":"On string 5 from open A: frets 0, 2, 3, 5, 7, 8, 11, 12. Listen for the wide gap from fret 8 to fret 11.","bass":"On string 3 from open A: frets 0, 2, 3, 5, 7, 8, 11, 12. Listen for the wide gap from fret 8 to fret 11.","ukulele":"On string 1 from open A: frets 0, 2, 3, 5, 7, 8, 11, 12. Listen for the wide gap from fret 8 to fret 11."}
+melodic-minor [Melodic minor] h=A3 B3 C4 D4 E4 F#4 G#4 A4
+  S: Natural minor with its 6th and 7th raised: minor at the bottom, major at the top. Jazz plays it the same both ways; classical melodies lower the two again on the way down.
+  X: 
+  XI: {"guitar":"On string 5 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major’s top half.","bass":"On string 3 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major’s top half.","ukulele":"On string 1 from open A: frets 0, 2, 3, 5, 7, 9, 11, 12. Fret 3 makes it minor; frets 9 and 11 are A major’s top half."}
+pentatonic [Pentatonic scale] h=C4 D4 E4 G4 A4 C5 | A3 C4 D4 E4 G4 A4
+  S: A five-note scale; usually the major or minor pentatonic. It leaves out the two notes of the key that rub, so almost every note sounds safe over the key’s chords.
+  X: 
+minor-pentatonic [Minor pentatonic] h=A3 C4 D4 E4 G4 A4
+  S: Five notes: 1 ♭3 4 5 ♭7, or A C D E G from A. Rock and blues solos live here, and its five shapes tile the whole neck.
+  X: 
+  XI: {"guitar":"At fret 5: frets 5 and 8 on strings 6, 2 and 1; frets 5 and 7 on strings 5, 4 and 3. A minor pentatonic, low to high.","bass":"At fret 5: frets 5 and 8 on string 4, then frets 5 and 7 on strings 3, 2 and 1. A minor pentatonic, low to high."}
+major-pentatonic [Major pentatonic] h=C4 D4 E4 G4 A4 C5
+  S: Five notes: 1 2 3 5 6, or C D E G A from C. Brighter than the minor one, full of country and pop melody. It’s the same five notes as A minor pentatonic, with a different home.
+  X: 
+  XI: {"guitar":"Play the A minor pentatonic box at fret 5, but start and finish on C, fret 8 on string 6. Same five notes, a brighter home."}
+blues-scale [Blues scale] h=A3 C4 D4 Eb4 E4 G4 A4
+  S: The minor pentatonic plus one note, the ♭5: A C D E♭ E G. The extra note is a passing rub to slide through, not somewhere to stop.
+  X: 
+  XI: {"guitar":"In the A minor pentatonic box at fret 5, add fret 6 on string 5 and fret 8 on string 3, the E♭s. Slide through; don’t stop."}
+blue-note [Blue note] h=A3+C#4 C4 C#4
+  S: A note bent or slid between minor and major, most often the third, but also the fifth and seventh. Its clash with the chord is the sound of the blues.
+  X: 
+  XI: {"guitar":"Over an A chord, bend fret 5 on string 3, a C, a little toward C♯ and stop between. That in-between note is a blue third."}
+whole-tone-scale [Whole-tone scale] h=C4 D4 E4 F#4 G#4 A#4 C5
+  S: Six notes, all a whole tone apart: C D E F♯ G♯ A♯. With no semitones there’s no pull toward any one note, so it floats, dreamlike and unresolved.
+  X: 
+  XI: {"guitar":"On any string, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note’s name comes back.","bass":"On any string, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note’s name comes back.","ukulele":"On any string, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note’s name comes back.","banjo":"On any of strings 1 to 4, play it open, then at frets 2, 4, 6, 8, 10 and 12. Six equal steps, and the open note’s name comes back."}
+diminished-scale [Diminished scale] h=C4 Db4 Eb4 E4 F#4 G4 A4 Bb4 C5
+  S: Eight notes alternating semitones and whole tones. It repeats every three frets, so one shape moved up three frets gives you the same scale again; it fits diminished chords and some dominant ones.
+  X: 
+  XI: {"guitar":"On any string: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, tone, over and over; the pattern repeats every three frets.","bass":"On any string: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, tone, over and over; the pattern repeats every three frets.","ukulele":"On any string: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, tone, over and over; the pattern repeats every three frets.","banjo":"On any of strings 1 to 4: open, then frets 1, 3, 4, 6, 7, 9, 10 and 12. Semitone, tone, over and over; the pattern repeats every three frets."}
+mode [Mode] h=C4 D4 E4 F4 G4 A4 B4 C5 | D4 E4 F4 G4 A4 B4 C5 D5
+  S: A scale heard from one of its own notes as home. The modes of the major scale share their notes but not their sound, because moving home changes what every other note means.
+  X: 
+parent-scale [Parent scale] h=
+  S: The scale a mode takes its notes from. D Dorian’s parent is C major: the same seven notes, with D heard as home.
+  X: 
+dorian [Dorian] h=D4 E4 F4 G4 A4 B4 C5 D5
+  S: Natural minor with a raised 6th: D E F G A B C from D. Still minor, but brighter, and the major IV chord it brings is the sound of a lot of funk, soul and rock soloing.
+  X: 
+  XI: {"guitar":"On string 4 from open D: frets 0, 2, 3, 5, 7, 9, 10, 12. Then swap fret 9 for fret 8: plain natural minor, darker.","bass":"On string 2 from open D: frets 0, 2, 3, 5, 7, 9, 10, 12. Then swap fret 9 for fret 8: plain natural minor, darker.","banjo":"On string 4 from open D: frets 0, 2, 3, 5, 7, 9, 10, 12. Then swap fret 9 for fret 8: plain natural minor, darker."}
+phrygian [Phrygian] h=E4 F4 G4 A4 B4 C5 D5 E5
+  S: Natural minor with a lowered 2nd: E F G A B C D from E. That semitone just above home gives flamenco and metal their dark edge.
+  X: 
+  XI: {"guitar":"On string 6 from open E: frets 0, 1, 3, 5, 7, 8, 10, 12. Then play fret 1 against the open string: the semitone just above home.","bass":"On string 4 from open E: frets 0, 1, 3, 5, 7, 8, 10, 12. Then play fret 1 against the open string: the semitone just above home.","ukulele":"On string 2 from open E: frets 0, 1, 3, 5, 7, 8, 10, 12. Then play fret 1 against the open string: the semitone just above home."}
+lydian [Lydian] h=F4 G4 A4 B4 C5 D5 E5 F5
+  S: The major scale with a raised 4th: F G A B C D E from F. Bright and weightless; film scores reach for it when something wondrous happens.
+  X: 
+  XI: {"guitar":"On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major.","bass":"On string 1 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major.","ukulele":"On string 4 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major.","banjo":"On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 11, 12, G Lydian. Fret 6 is the raised 4th; fret 5 instead gives plain major."}
+mixolydian [Mixolydian] h=G3 A3 B3 C4 D4 E4 F4 G4
+  S: The major scale with a lowered 7th: G A B C D E F from G. Major and bluesy at once, and the ♭VII chord it brings is all over rock and Celtic tunes.
+  X: 
+  XI: {"guitar":"On string 3 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major.","bass":"On string 1 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major.","ukulele":"On string 4 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major.","banjo":"On string 3 from open G: frets 0, 2, 4, 5, 7, 9, 10, 12. Fret 10 is the lowered 7th; play fret 11 instead for plain major."}
+locrian [Locrian] h=B3 C4 D4 E4 F4 G4 A4 B4
+  S: The mode built on the 7th degree: B C D E F G A from B. Its home chord is diminished and barely sounds like home, so it turns up more in theory books than in songs.
+  X: 
+  XI: {"guitar":"On string 2 from open B: frets 0, 1, 3, 5, 6, 8, 10, 12, which is B Locrian. Stop on the open B: does it sound like home?","banjo":"On string 2 from open B: frets 0, 1, 3, 5, 6, 8, 10, 12, which is B Locrian. Stop on the open B: does it sound like home?"}
+phrygian-dominant [Phrygian dominant] h=E4 F4 G#4 A4 B4 C5 D5 E5
+  S: The fifth mode of harmonic minor: Phrygian with a major third, E F G♯ A B C D. The flamenco sound over a major chord.
+  X: 
+  XI: {"guitar":"On string 6 from open E: frets 0, 1, 4, 5, 7, 8, 10, 12. Fret 4 is the major third; play fret 3 instead and it is plain Phrygian.","bass":"On string 4 from open E: frets 0, 1, 4, 5, 7, 8, 10, 12. Fret 4 is the major third; play fret 3 instead and it is plain Phrygian.","ukulele":"On string 2 from open E: frets 0, 1, 4, 5, 7, 8, 10, 12. Fret 4 is the major third; play fret 3 instead and it is plain Phrygian."}
+lydian-dominant [Lydian dominant] h=C4 D4 E4 F#4 G4 A4 Bb4 C5
+  S: The fourth mode of melodic minor: Mixolydian with a raised 4th. It fits a dominant seventh chord with a ♯11, a sound you hear in jazz and on the Simpsons theme.
+  X: 
+  XI: {"guitar":"On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian’s raised 4th, fret 10 Mixolydian’s lowered 7th.","bass":"On string 1 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian’s raised 4th, fret 10 Mixolydian’s lowered 7th.","ukulele":"On string 4 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian’s raised 4th, fret 10 Mixolydian’s lowered 7th.","banjo":"On string 3 from open G: frets 0, 2, 4, 6, 7, 9, 10, 12. Fret 6 is Lydian’s raised 4th, fret 10 Mixolydian’s lowered 7th."}
+altered-scale [Altered scale] h=G3 Ab3 Bb3 B3 Db4 Eb4 F4 G4
+  S: The seventh mode of melodic minor, made for a dominant chord with every tension altered: ♭9, ♯9, ♭5 and ♭13. Jazz players use it on V just before it resolves.
+  X: 
+colour-note [Colour note] h=D3+F3+A3:2 B3:2 | D3+F3+A3:2 Bb3:2
+  S: The note that gives a mode or chord its particular flavour beyond plain major or minor: Dorian’s 6, Lydian’s ♯4, the 9 on a chord. On Interval’s neck it’s drawn as a blue hexagon.
+  X: 
+scale-degree [Scale degree] h=
+  S: A note’s number in the scale, counted from home: 1 is the tonic, 3 the third, 5 the fifth. Degrees work in every key, so a pattern learned by degree moves anywhere.
+  X: 
+tonic [Tonic (home)] h=G4 F4 E4 D4 B3 C4
+  S: The first degree of the scale and the home of the key: the note melodies come to rest on, and the chord built on it. On Interval’s neck the key’s home is a vermilion square.
+  X: 
+dominant [Dominant] h=G3+B3+D4 C4+E4+G4
+  S: The fifth degree of a key and the chord built on it, V. It pulls hardest back home, which is why V to I closes so many phrases.
+  X: Strum G, then C, and stop. Then strum C, then G, and stop. In the key of C, which ending sounds finished?
+subdominant [Subdominant] h=F3+A3+C4 C4+E4+G4
+  S: The fourth degree and its chord, IV. It moves away from home without V’s tension, which is why IV going to I sounds like an “amen”.
+  X: Strum F, then C, and stop: IV to I in C. Then G to C, V to I. Which ending sounds calmer?
+leading-tone [Leading tone] h=C4 D4 E4 F4 G4 A4 B4 C5
+  S: The 7th degree of the major scale, a semitone below the tonic. It’s so close to home that it pulls up into it; minor keys raise their 7th to get one.
+  X: Play the C major scale up to B and stop there. Listen to how unfinished it sounds, then play the C.
+degree-names [Degree names] h=
+  S: Each degree has a traditional name: tonic, supertonic, mediant, subdominant, dominant, submediant, and leading tone (or subtonic when it’s a whole tone below home). Most players just use the numbers.
+  X: 
+scale-formula [Formula] h=
+  S: A scale or chord written as degrees of the major scale: natural minor is 1 2 ♭3 4 5 ♭6 ♭7, a minor seventh chord 1 ♭3 5 ♭7. Formulas compare things at a glance and spell them in any key.
+  X: 
+key [Key] h=
+  S: A scale plus the note it treats as home. “In G” means G major’s notes with G as the resting place. Change the key chip and every place in Interval follows.
+  X: 
+key-signature [Key signature] h=
+  S: The sharps or flats at the start of every line of music, telling you which notes are altered throughout. One sharp, F♯, is G major or E minor.
+  X: 
+relative-key [Relative major and minor] h=C4+E4+G4 A3+C4+E4
+  S: A major key and a minor key that share every note, like C major and A minor. The relative minor’s home is the major scale’s 6th degree; which key you’re in depends on which note sounds like home.
+  X: Play the C major scale from C to C, then the same notes from A to A. Which note sounds like home each time?
+parallel-key [Parallel major and minor] h=C4+E4+G4 C4+Eb4+G4
+  S: A major and a minor key on the same home note, like C major and C minor. Same tonic, three different notes: the 3rd, 6th and 7th.
+  X: 
+circle-of-fifths [Circle of fifths] h=
+  S: The twelve keys arranged so neighbours are a fifth apart and differ by one sharp or flat. It shows which keys are close, how signatures grow, and where chord progressions tend to go.
+  X: 
+diatonic [Diatonic] h=C3+E3+G3 D3+F3+A3 E3+G3+B3 F3+A3+C4 G3+B3+D4 A3+C4+E4 B3+D4+F4 C4+E4+G4
+  S: Belonging to the key: only the notes of its scale. The seven chords built from those notes are the key’s diatonic chords; on Interval’s neck, notes “also in the key” are the quiet circles.
+  X: 
+modulation [Modulation (key change)] h=G3+B3+D4 C4+E4+G4 | A3+C#4+E4 D4+F#4+A4
+  S: Moving to a new key partway through a piece, so a different note becomes home. A last chorus a semitone or a tone higher is the most familiar one.
+  X: 
+transposition [Transposition] h=C4 D4 E4 C4 | F4 G4 A4 F4
+  S: Moving music to a new key by shifting every note by the same interval. The intervals stay put, so the tune is still the tune, just higher or lower.
+  X: Play a short tune on one string, then play it again starting two frets higher, moving every note the same. Still the tune, a tone higher.
+chord [Chord] h=C3+E3+G3+C4+E4
+  S: Three or more notes sounded together. Most chords stack thirds on a root and are named for that root and their quality: C, Cm, C7.
+  X: Pick a chord you know one string at a time, then strum the same strings together. Same notes both times; listen for the moment a tune becomes one sound.
+triad [Triad] h=C4+E4+G4
+  S: A three-note chord: a root, the third above it and the fifth. Major, minor, diminished and augmented triads differ only in the size of those two intervals.
+  X: 
+  XI: {"guitar":"Pick open C one string at a time, strings 5 to 1, naming each note: C, E, G, C, E. Five strings, but only three different notes.","ukulele":"Strum C (fret 3 on string 1), then pick each string: G, C, E, C. Four strings, but only three different notes, with C doubled.","banjo":"Pick the five open strings from 5 to 1, naming each note: G, D, G, B, D. Five strings, three different notes: a G triad."}
+root [Root] h=C3 C3+E3+G3
+  S: The note a chord is built on and named after: C in C, Cm and Cmaj7. It’s often the lowest note but doesn’t have to be. On Interval’s neck a chord’s root is a vermilion diamond.
+  X: 
+  XI: {"guitar":"Strum an open A chord, then pick string 5 alone. That open A is the root: the note the chord is named after, and here its lowest.","ukulele":"Strum C (fret 3 on string 1), then pick string 3 alone. That open C is the root, the note the chord is named after."}
+chord-tone [Chord tone] h=
+  S: One of the notes in the chord that’s playing: its root, third, fifth and any seventh. Land on a chord tone as the chord arrives and your line sits inside it. On Jam’s neck, look for the diamond at the root and the filled circles on the other chord tones.
+  X: 
+chord-quality [Chord quality] h=C4+E4+G4 | C4+Eb4+G4 | C4+Eb4+Gb4 | C4+E4+G#4
+  S: The kind of chord, set by its intervals above the root: major, minor, diminished, augmented, and the sevenths built on them. The letter names the root; the quality is everything after it.
+  X: 
+major-chord [Major chord] h=C4+E4+G4
+  S: A root, a major third and a perfect fifth: C E G. Bright, settled, and the default: a plain letter name, C, means a major chord.
+  X: 
+minor-chord [Minor chord] h=C4+Eb4+G4
+  S: A root, a minor third and a perfect fifth: C E♭ G, written Cm. Its third sits one fret lower than a major chord’s, and the whole chord turns darker.
+  X: 
+  XI: {"guitar":"Play open E, then lift the finger from string 3 so it rings open. G♯ sinks one fret to G, and the chord turns minor: Em.","ukulele":"Play A (fret 2 on string 4, fret 1 on string 3), then lift the finger from string 3. C♯ sinks to C, and A becomes Am."}
+diminished-chord [Diminished chord] h=B3+D4+F4 C4+E4+G4
+  S: A root, a minor third and a diminished fifth: B D F, written B° or Bdim. Tense and unstable, it leans toward the chord a semitone above its root.
+  X: 
+  XI: {"guitar":"Play Bdim at frets 2, 3, 4, 3 on strings 5 to 2, then C. String 5 climbs from fret 2 to fret 3: B leaning up into C."}
+augmented-chord [Augmented chord] h=C4+E4+G#4
+  S: A root, a major third and a raised fifth: C E G♯, written C+ or Caug. Every note is four semitones from the next, so it has no clear home and never quite settles.
+  X: 
+  XI: {"guitar":"Play C, then add a finger at fret 1 on string 3. The open G climbs to G♯, and C turns into C augmented.","ukulele":"Play C (fret 3 on string 1), then add fret 1 on string 4. The G climbs to G♯, and C turns into C augmented."}
+power-chord [Power chord] h=E2+B2+E3
+  S: Just a root and its fifth, often with the root doubled an octave up, written E5. With no third it’s neither major nor minor, and it stays clear under heavy distortion.
+  X: 
+  XI: {"guitar":"Play strings 6, 5 and 4 only: open, fret 2, fret 2. That’s E5: root, fifth, root. Let open string 3 ring too, and its G turns it minor."}
+barre-chord [Barre chord] h=F2+C3+F3+A3+C4+F4
+  S: A chord with one finger barred across the neck in place of the nut, so an open shape can move anywhere. F is usually the first one, and the hardest.
+  X: 
+  XI: {"guitar":"If one string buzzes, roll the barring finger slightly toward its bony edge."}
+open-chord [Open chord] h=G2+B2+D3+G3+B3+G4
+  S: A chord that uses open strings, held near the nut: C, G, D, Em, Am. The open strings ring freely, which is why these shapes sound so full.
+  X: 
+seventh-chord [Seventh chord] h=C4+E4+G4+Bb4 | C4+E4+G4+B4 | C4+Eb4+G4+Bb4
+  S: A triad with a fourth note stacked on top, a seventh above the root. Which seventh, on which triad, gives the common four: maj7, 7, m7 and m7♭5.
+  X: 
+  XI: {"guitar":"Play C, then add your little finger at fret 3 on string 3. That B♭, a seventh above C, turns the chord into C7.","ukulele":"Play C (fret 3 on string 1), then move that finger to fret 1. The high C becomes B♭, a seventh above the root: C7."}
+dominant-seventh [Dominant seventh] h=G3+B3+D4+F4 C4+E4+G4
+  S: A major triad plus a minor seventh: C E G B♭, written C7. The tritone between its 3rd and 7th makes it lean, usually toward the chord a fifth below.
+  X: 
+  XI: {"guitar":"Play G7 and listen to strings 2 and 1, B and F: the tritone. Then play C and listen for them stepping inward, to C and E."}
+major-seventh-chord [Major seventh chord] h=C4+E4+G4+B4
+  S: A major triad plus a major seventh: C E G B, written Cmaj7. Soft and unhurried, oddly, with the 7 only a semitone under the root’s octave.
+  X: 
+  XI: {"guitar":"Play C, then lift the finger from string 2 so it rings open. The C sinks a semitone to B, and the chord becomes Cmaj7.","ukulele":"Play C (fret 3 on string 1), then move that finger back to fret 2. The high C sinks a semitone to B: Cmaj7."}
+minor-seventh-chord [Minor seventh chord] h=C4+Eb4+G4+Bb4
+  S: A minor triad plus a minor seventh: C E♭ G B♭, written Cm7. Mellow and open; it’s the ii in a ii–V–I.
+  X: 
+  XI: {"guitar":"Play Am, then lift the finger from string 3 so it rings open. The A sinks to G, a minor seventh above the root, and Am becomes Am7.","ukulele":"Play Am (fret 2 on string 4), then lift that finger. The four open strings, G, C, E and A, are Am7."}
+half-diminished [Half-diminished chord] h=B3+D4+F4+A4
+  S: A diminished triad plus a minor seventh: B D F A, written Bm7♭5 or Bø. It’s the ii chord on the way to a minor key’s home.
+  X: 
+  XI: {"guitar":"Play Bm7♭5 at frets 2, 3, 2, 3 on strings 5 to 2, then open E7, then Am. That’s a minor key’s ii, V and home."}
+diminished-seventh [Diminished seventh chord] h=B3+D4+F4+Ab4
+  S: A diminished triad plus a diminished seventh: B D F A♭, written B°7. Every note is three frets from the next, so one shape slid three frets is the same chord, and it answers to four names.
+  X: 
+  XI: {"guitar":"Play frets 3, 4, 3, 4 on strings 4 to 1, then slide the grip up three frets. Same four notes in a new order: one chord, another name."}
+sus-chord [Suspended chord (sus)] h=C4+F4+G4 C4+E4+G4 | C4+D4+G4
+  S: A chord with its third swapped for the 2nd (sus2) or the 4th (sus4). With no third it’s neither major nor minor, and a sus4 usually settles back down onto the third.
+  X: 
+  XI: {"guitar":"Play D, then add your little finger at fret 3 on string 1: Dsus4. Lift it and the G settles down onto F♯, the third.","ukulele":"Play C (fret 3 on string 1), then add fret 1 on string 2: Csus4. Lift it and the F settles back onto E, the third."}
+add9 [Added ninth (add9)] h=C4+E4+G4+D5
+  S: A triad with the 9th (the 2nd, an octave up) added and no 7th: C E G D. It keeps the third, so unlike sus2 it’s still plainly major, just brighter.
+  X: 
+  XI: {"guitar":"Play C, then move the finger on string 2 from fret 1 to fret 3. Its C becomes D, the 9th; the E stays, so it’s still major.","ukulele":"Play C (fret 3 on string 1), then add fret 2 on string 3. The open C becomes D, and with E still ringing, that’s Cadd9."}
+sixth-chord [Sixth chord] h=C4+E4+G4+A4
+  S: A triad plus the 6th: C E G A, written C6. Sweet and settled, a major chord with a little swing-era colour; Cm6 adds the same note to a minor chord.
+  X: 
+  XI: {"guitar":"Play G, then lift the finger from string 1 so it rings open. The top G becomes E, the 6th, and the chord turns into G6.","ukulele":"Strum the four open strings: G, C, E, A. That’s already C6, a C chord with the 6th on top. Add fret 3 on string 1 for plain C."}
+extension [Extensions] h=C3+E3+Bb3+D4+G4
+  S: Notes stacked above the seventh: the 9th, 11th and 13th. They add colour without changing a chord’s job: C9 is still a dominant chord.
+  X: 
+  XI: {"guitar":"Play C7, then frets 3, 2, 3, 3 on strings 5 to 2: C9. The D on top is the 9th, and under it the C7 is still there."}
+altered-chord [Altered chord] h=E2+B2+E3+G#3+D4+G4
+  S: A dominant chord with its 5th or 9th raised or lowered: ♭9, ♯9, ♭5, ♯5. The extra rub makes the pull to the next chord stronger. E7♯9 is nicknamed the Hendrix chord.
+  X: 
+  XI: {"guitar":"Play string 6 open with frets 7, 6, 7, 8 on strings 5 to 2: E7♯9. The G on string 2 rubs against the G♯ on string 4."}
+slash-chord [Slash chord] h=B2+D3+G3+B3+D4+G4
+  S: A chord with a bass note named after a slash: G/B is a G chord with B as its lowest note. The chord is still G; only the bass changes.
+  X: 
+  XI: {"guitar":"Play G, then lift the finger from string 6 and strum from string 5. Same chord, with B as the lowest note now: G/B."}
+bass-note [Bass note] h=C3+G3+C4+E4 | E2+G3+C4+E4
+  S: The lowest note sounding. It isn’t always the root, and changing it changes how a chord feels far more than changing a note on top.
+  X: 
+  XI: {"guitar":"Strum C from string 5, then again letting open string 6 ring under it. Only the lowest note changed, E under C; listen for what that does."}
+inversion [Chord inversion] h=C3+E3+G3 | E3+G3+C4 | G3+C4+E4
+  S: A chord with a note other than its root in the bass. First inversion puts the third lowest, second inversion the fifth; the chord keeps its name either way.
+  X: 
+  XI: {"guitar":"On strings 3, 2, 1 play frets 0, 1, 0, then 5, 5, 3, then 9, 8, 8. Each is C, with G, then C, then E lowest."}
+root-position [Root position] h=E3+G3+C4 | C3+E3+G3+C4
+  S: A chord with its root as the lowest note. It’s the most settled way to voice a chord, which is why so many songs end on one.
+  X: 
+voicing [Voicing] h=C3+E3+G3+C4+E4 | C3+G3+C4+E4+G4
+  S: Which notes of a chord you play, in which octaves and in what order from low to high. Two voicings of C share their notes and still sound noticeably different.
+  X: 
+  XI: {"guitar":"Play C at the nut, then the barred C at fret 3 (frets 3, 5, 5, 5, 3 on strings 5 to 1). Same notes, C E G, stacked differently.","ukulele":"Play C at the nut (fret 3 on string 1), then frets 5, 4, 3, 3 on strings 4 to 1. Same notes, C E G, stacked differently."}
+chord-shape [Chord shape (grip)] h=
+  S: The finger pattern you hold for a chord. Move a shape along the neck and it plays a new chord of the same quality; any chord can be held with several shapes.
+  X: 
+  XI: {"guitar":"On strings 3, 2 and 1 play frets 5, 5, 3: a C chord. Slide the same grip up two frets, to 7, 7, 5, and it’s D.","ukulele":"Play B♭ (frets 3, 2, 1, 1 on strings 4 to 1), then slide the same grip up two frets. Same shape, and now it’s C."}
+close-voicing [Close and open voicings] h=C4+E4+G4 | C3+G3+E4
+  S: In a close voicing the notes sit as near together as they can, inside an octave; in an open voicing they’re spread wider. Triads on three neighbouring strings are close voicings.
+  X: 
+drop-2 [Drop 2 and drop 3] h=C4+E4+G4+B4 | G3+C4+E4+B4
+  S: Four-note voicings made from a close chord by dropping its second- or third-highest note an octave. Drop 2 fits a seventh chord onto four neighbouring strings with no stretch; drop 3 skips a string.
+  X: 
+dyad [Dyad] h=E2+B2 | E4+G4
+  S: Two notes sounded together. A power chord is a dyad; so is a double stop.
+  X: 
+double-stop [Double stop] h=E4+G4 F4+A4 G4+B4 A4+C5
+  S: Two notes played at once on neighbouring strings, often from the scale in thirds or sixths. Somewhere between a melody and a chord, and a quick way to make a line sound fuller.
+  X: 
+  XI: {"guitar":"Pick strings 2 and 1 together at frets 5 and 3, then 6 and 5, then 8 and 7: thirds climbing the C major scale.","ukulele":"Pick strings 3 and 2 together open, then at frets 2 and 1, then 4 and 3: thirds climbing the C major scale."}
+shell-voicing [Shell voicing] h=G2+F3+B3
+  S: A seventh chord cut down to three notes: root, third and seventh. The fifth adds little, and leaving it out makes the chord small enough to move anywhere.
+  X: 
+  XI: {"guitar":"Play fret 3 on string 6, fret 3 on string 4 and fret 4 on string 3, muting string 5: G, F and B. Three notes, and still G7."}
+arpeggio [Arpeggio] h=C4 E4 G4 C5 G4 E4 C4
+  S: A chord’s notes played one at a time instead of together. Learn where a chord’s arpeggio sits inside the scale and you can find its tones in any solo.
+  X: Hold any chord you know and pick its strings one at a time, low to high and back. The same notes as the strum, heard as a line.
+chord-progression [Chord progression] h=C3+E3+G3 F3+A3+C4 G2+B2+D3 C3+E3+G3
+  S: A series of chords in order: the harmony a song moves through. Written in Roman numerals, a progression works in any key.
+  X: 
+roman-numerals [Roman numerals] h=
+  S: Chords named by the degree they’re built on: I, IV and V in a major key. Upper case is major, lower case minor, ° diminished, so I–vi–IV–V describes the same song in every key.
+  X: Play G, C and D, then A, D and E. Different chords, the same I–IV–V: listen for the move sounding the same in both keys.
+nashville [Nashville number system] h=
+  S: Chords written as plain numbers (1, 4, 5, 6m) instead of Roman numerals. Session players use it to change key on the spot: the chart doesn’t change, only the 1.
+  X: 
+chord-function [Chord function] h=C3+E3+G3 F3+A3+C4 G2+B2+D3+F3 C3+E3+G3
+  S: The job a chord does in its key: home (tonic), away (subdominant) or tension (dominant). Jam prints each chord card on sand, sage or mist paper for those three jobs.
+  X: 
+cadence [Cadence] h=G2+B2+D3+F3 C3+E3+G3+C4 | F3+A3+C4 C3+E3+G3+C4 | C3+E3+G3 G2+B2+D3+G3
+  S: The chords that end a phrase, like punctuation. V–I is a full stop, IV–I an “amen”, and stopping on V leaves a question hanging.
+  X: 
+perfect-cadence [Perfect cadence (V–I)] h=G2+B2+D3+F3+G3 C3+C4+E4+G4
+  S: V going to I, the strongest full stop in music. The V chord’s leading tone rises a semitone into home, which is why it sounds final.
+  X: 
+  XI: {"guitar":"Play G7, then C. On string 2 the open B climbs one fret to C: the leading tone stepping home.","ukulele":"Play G7 (0212, frets on strings 4 to 1), then C (0003). On string 1 the B climbs one fret to C: the leading tone stepping home."}
+plagal-cadence [Plagal cadence (IV–I)] h=F3+A3+C4 C3+G3+C4+E4
+  S: IV going to I: the “amen” at the end of a hymn. Softer than V–I because nothing in it leans as hard.
+  X: Play C, then G: IV to I in the key of G, the amen. Then D to G, V to I, and compare the two endings.
+half-cadence [Half cadence] h=C3+E3+G3 F3+A3+C4 G2+B2+D3+G3
+  S: A phrase that stops on V. It sounds unfinished, like a question, and sets up the next phrase to answer it.
+  X: Strum G, C, then D, and stop there. Leave it hanging a moment, then play G: the answer to the question D asked.
+deceptive-cadence [Deceptive cadence] h=G2+B2+D3+G3 A2+C3+E3+A3
+  S: V moving to vi instead of I. The ear expects home and gets the relative minor, which keeps the music going a little longer.
+  X: Play D, then G: home. Now play D again and go to Em instead. The ear expects G and gets the relative minor.
+resolution [Resolution] h=G3+B3+D4+F4 C4+E4+G4
+  S: Tension moving to rest: a rubbing note stepping to a settled one, or V landing on I. It only works because the tension came first.
+  X: 
+ii-v-i [ii–V–I (two-five-one)] h=D3+F3+A3+C4 G2+F3+B3+D4 C3+E3+G3+B3
+  S: Three chords built on the 2nd, 5th and 1st degrees: Dm7, G7 and Cmaj7 in C. The roots fall in fifths and only a note or two moves each time; it’s the backbone of jazz harmony.
+  X: 
+  XI: {"guitar":"Play Dm7, G7 and Cmaj7 at the nut. Listen to string 1: F holds through the first two chords, then sinks a fret to E.","ukulele":"Play Dm7 (2213), G7 (0212) and Cmaj7 (0002), frets on strings 4 to 1. On string 2, F holds through two chords, then sinks to E."}
+three-chord-trick [I–IV–V (the three-chord trick)] h=G2+B2+D3+G3 C3+E3+G3+C4 D3+A3+D4+F#4 G2+B2+D3+G3
+  S: The I, IV and V chords of a key, enough for countless folk, rock and blues songs. In G they’re G, C and D.
+  X: 
+four-chord-loop [The four-chord loop (I–V–vi–IV)] h=C3+E3+G3 G2+B2+D3 A2+C3+E3 F2+A2+C3
+  S: I–V–vi–IV, or C G Am F: the loop under a great many pop songs. Start it on vi and the same four chords sound minor.
+  X: Play C, G, Am, F round twice, then start the same loop on Am: Am, F, C, G. Same four chords; listen for whether it now sounds minor.
+doo-wop [Doo-wop progression (I–vi–IV–V)] h=C3+E3+G3 A2+C3+E3 F2+A2+C3 G2+B2+D3
+  S: I–vi–IV–V, or C Am F G: the 1950s ballad loop. Swap IV for ii and it becomes the turnaround jazz players call I–vi–ii–V.
+  X: Play C, Am, F, G round twice, then swap F for Dm: C, Am, Dm, G. One chord changed, and it’s the jazz turnaround.
+twelve-bar-blues [Twelve-bar blues] h=@140 A2+E3+G3+C#4:4 D3+A3+C4+F#4:2 A2+E3+G3+C#4:2 E3+B3+D4+G#4:1 D3+A3+C4+F#4:1 A2+E3+G3+C#4:1 E3+B3+D4+G#4:1
+  S: Twelve bars, three chords: four bars of I, two of IV, two of I, then V, IV, I and V to send it round again. Usually every chord is a dominant seventh.
+  X: 
+turnaround [Turnaround] h=C3+E3+G3+B3 A2+E3+G3+C4 D3+F3+A3+C4 G2+F3+B3+D4
+  S: The last bar or two of a progression that leads back to the top, often I–vi–ii–V, or the V in bar 12 of a blues. It is the cue, for the band and the listener: again.
+  X: 
+vamp [Vamp] h=A2+E3+G3+C4 D3+A3+C4+F#4 A2+E3+G3+C4 D3+A3+C4+F#4
+  S: One or two chords repeated over and over, leaving room to improvise. Modal jazz, funk and many intros run on a vamp.
+  X: 
+secondary-dominant [Secondary dominant] h=C3+E3+G3 D3+F#3+A3+C4 G2+B2+D3+F3 C3+E3+G3
+  S: The V chord of some chord other than I, used for a moment to point at it: D7 going to G in the key of C is “V7 of V”. One note in it sits outside the key, and that note makes the move feel inevitable.
+  X: 
+  XI: {"guitar":"Play C, D7, G, C. The F♯ in D7, on string 1, is the note from outside the key; listen for it climbing one fret to G.","ukulele":"Play C, D7 (2223), G (0232), C. The F♯ in D7, on string 2, is the note from outside the key; listen for it climbing a fret to G."}
+tonicisation [Tonicisation] h=C3+E3+G3 A2+C#3+E3+G3 D3+F3+A3
+  S: Treating a chord other than I as home for a moment, usually by putting its own V in front of it. Shorter than a modulation: the key never really changes.
+  X: 
+borrowed-chord [Borrowed chord (modal mixture)] h=C3+E3+G3 F3+A3+C4 F3+Ab3+C4 C3+E3+G3
+  S: A chord taken from the parallel key, like iv or ♭VII in a major key. Fm in C major adds a moment of shade without leaving home.
+  X: 
+  XI: {"guitar":"Play C, then F on strings 4 to 1 (frets 3, 2, 1, 1), then move string 3 back to fret 1 for Fm, then C. A sinks to A♭."}
+tritone-substitution [Tritone substitution] h=D3+F3+A3+C4 Db3+F3+B3 C3+E3+G3+B3
+  S: Swapping a dominant seventh for the one a tritone away: D♭7 for G7. The two share their 3rd and 7th, so the pull to I survives, and the bass slides down by a semitone.
+  X: 
+backdoor [Backdoor progression] h=F3+Ab3+C4+Eb4 Bb2+D3+F3+Ab3 C3+E3+G3+B3
+  S: iv7–♭VII7–I: arriving home from the parallel minor’s side instead of through V. Fm7, B♭7, C in the key of C.
+  X: 
+voice-leading [Voice leading] h=C4+E4+G4 C4+E4+A4 C4+F4+A4
+  S: Moving each note of a chord to the nearest note of the next one. Smooth voice leading is why some changes sound effortless, and it’s why shared notes stay where they are.
+  X: 
+  XI: {"guitar":"On strings 3, 2, 1 play frets 5, 5, 3 (C), then 5, 5, 5 (Am), then 5, 6, 5 (F). One note moves each time, to its nearest neighbour."}
+common-tone [Common tone] h=
+  S: A note two chords share. Hold it through the change and the move sounds smooth: C and Am share C and E, so only one note has to move.
+  X: 
+  XI: {"guitar":"Play C, then Am. The fingers on strings 4 and 2 stay put: E and C, the notes the two chords share.","ukulele":"Play C (fret 3 on string 1), then Am (fret 2 on string 4). Strings 3 and 2 ring open through both: C and E, the shared notes."}
+guide-tones [Guide tones] h=D3+C4+F4 G2+B3+F4 C3+B3+E4
+  S: The 3rd and 7th of each chord. They pin down what kind of chord it is, and they often move by a semitone into the next one, so a line made only of guide tones still traces the changes.
+  X: 
+pedal-point [Pedal point] h=C2+E3+G3 C2+F3+A3 C2+D3+G3+B3 C2+E3+G3
+  S: One note held or repeated, usually in the bass, while the chords above it change. The note never moves; its relationship to each chord does.
+  X: 
+drone [Drone] h=D3+D4 D3+E4 D3+F#4 D3+G4 D3+A4
+  S: A note or open string left ringing under everything, like a bagpipe’s. Open-string drones are why D and E keys sound so big on guitar.
+  X: 
+  XI: {"guitar":"Let open string 4 ring while you play frets 3, 5 and 7 on string 2: D, E, F♯ over a D that never moves.","banjo":"Play a slow tune on string 1 and pick open string 5 after every note. The high G keeps sounding over whatever you play: a drone."}
+ostinato [Ostinato] h=
+  S: A short pattern repeated over and over, in any part. A riff is a rock ostinato; so is a bass line that never changes.
+  X: 
+passing-chord [Passing chord] h=C3+E3+G3 C#3+E3+G3+Bb3 D3+F3+A3
+  S: A chord passed through on the way to another, usually on a weak beat, joining two chords by step. A diminished chord between I and ii is a common one.
+  X: 
+line-cliche [Line cliché] h=A2+E3+A3+C4 A2+E3+G#3+C4 A2+E3+G3+C4 A2+E3+F#3+C4
+  S: One voice moving by semitone inside a held chord: Am, Am(maj7), Am7, Am6. The chord stays put while a single line creeps down through it.
+  X: 
+  XI: {"guitar":"Play Am, then move the finger on string 3 to fret 1, then lift it. The A creeps down to G♯, then G, while the rest holds still.","ukulele":"Play Am (fret 2 on string 4), then move that finger to fret 1, then lift it. A creeps down to G♯, then G, while the rest holds still."}
+andalusian [Andalusian cadence] h=A2+E3+A3+C4 G2+D3+G3+B3 F2+C3+F3+A3 E2+B2+E3+G#3
+  S: Four chords stepping down from minor home to a major V: Am, G, F, E. The sound of flamenco, and of plenty of rock and pop since.
+  X: 
+lament-bass [Lament bass] h=A2 G2 F2 E2
+  S: A bass line falling by step from the tonic down to the dominant, four notes, in a minor key. Baroque composers used it for grief, and pop still does.
+  X: 
+  XI: {"guitar":"Play open string 5, then string 6 at frets 3, 1 and open: A, G, F, E, falling by step from home to the dominant.","bass":"Play open string 3, then string 4 at frets 3, 1 and open: A, G, F, E, falling by step from home to the dominant."}
+ground [Ground bass] h=
+  S: A bass line and its chords repeated all the way through a piece while new melodies are made over the top. Old dances like the passamezzo and the folia, and the twelve-bar blues, work the same way.
+  X: 
+pachelbel [Pachelbel’s Canon progression] h=D3+F#3+A3 A2+C#3+E3 B2+D3+F#3 F#2+A2+C#3 G2+B2+D3 D3+F#3+A3 G2+B2+D3 A2+C#3+E3
+  S: I–V–vi–iii–IV–I–IV–V: the chords of Pachelbel’s Canon, a ground that keeps turning up under ballads and wedding marches.
+  X: 
+circle-progression [Circle progression] h=C3+E3+G3 F3+A3+C4 B2+D3+F3 E3+G3+B3 A2+C3+E3 D3+F3+A3 G2+B2+D3 C3+E3+G3
+  S: Chords whose roots fall by fifths, each one step round the circle: I IV vii° iii vi ii V I. Each chord sets up the next, so the whole chain sounds inevitable.
+  X: 
+rhythm-changes [Rhythm changes] h=C3+E3+G3 A2+E3+G3+C4 D3+F3+A3+C4 G2+F3+B3+D4
+  S: The chords of Gershwin’s “I Got Rhythm”: a fast I–vi–ii–V loop with a bridge of dominant chords round the circle. After the blues, it’s the form jazz players improvise on most.
+  X: 
+gospel [Gospel harmony] h=C3+E3+G3+C4 E3+G3+Bb3+C4 F3+A3+C4+F4 F#3+A3+C4+Eb4 G3+C4+E4 G2+B2+D3+F3 C3+E3+G3+C4
+  S: A churchy family of moves: IV going to I, a bass walking up through passing chords, and sevenths on almost everything. Much of soul and R&B harmony comes from it.
+  X: 
+melody [Melody] h=
+  S: A line of single notes heard as one idea: the part you’d hum. Its shape, its rhythm and where it lands are what make it stick.
+  X: 
+phrase [Phrase] h=
+  S: A musical sentence: a group of notes that starts, goes somewhere and stops, often over two or four bars. The space between phrases is what lets them breathe.
+  X: 
+motif [Motif] h=@108 G4:0.5 G4:0.5 G4:0.5 Eb4:3 | F4:0.5 F4:0.5 F4:0.5 D4:3
+  S: A short, recognisable idea, a few notes and a rhythm, that a piece repeats and develops. The four notes that open Beethoven’s Fifth are the famous example.
+  X: 
+call-and-response [Call and response] h=
+  S: One phrase answered by another: a question, then a reply. In the blues the voice calls and the guitar answers. Improvise the same way: play a question, then reply to it.
+  X: 
+sequence [Sequence] h=C4 D4 E4 | D4 E4 F4 | E4 F4 G4
+  S: A short idea repeated at a new pitch, step by step up or down. Same shape, new place: the phrase grows but stays recognisable.
+  X: 
+contour [Contour] h=C4 D4 E4 G4 A4 G4 E4 D4 C4
+  S: The up-and-down shape of a melody, whatever the exact notes: rising, falling, arching. Ears remember contour before they remember intervals.
+  X: 
+steps-and-leaps [Steps and leaps] h=C4 D4 E4 F4 | C4 A4 G4 F4
+  S: A step moves to the next note of the scale; a leap skips over at least one. Melodies are mostly steps, with leaps for emphasis, and a big leap usually steps back the other way.
+  X: 
+target-note [Target note] h=
+  S: The note you aim a line at, usually a chord tone landing on a strong beat as the chord arrives. Choose the target first and the notes leading to it follow. In Jam, a ring marks a note in the next chord. Pick one to aim for.
+  X: 
+passing-tone [Passing tone] h=C4 D4 E4
+  S: A note outside the chord that walks by step between two that are in it: the D in C, D, E over a C chord. It belongs on a weak beat, on the way somewhere.
+  X: 
+non-chord-tone [Non-chord tone] h=C3+G3+F4 C3+G3+E4
+  S: Any melody note outside the chord of the moment: passing tones, neighbour notes, suspensions. They make the tension that the chord tones resolve.
+  X: 
+neighbour-note [Neighbour note] h=E4 F4 E4
+  S: A note a step above or below a chord tone that comes straight back to it: E, F, E over a C chord. A small decoration that keeps a melody moving in place.
+  X: 
+approach-note [Approach note] h=B3 C4
+  S: A note a step or a semitone away that leads straight into a target, usually on the beat before. Bass lines use them to walk into the next chord’s root.
+  X: 
+  XI: {"guitar":"Play open string 5 (A) for three beats, then fret 4 (C♯) on beat 4, and land on open string 4 (D). The C♯ leads a semitone into D.","bass":"Play open string 3 (A) for three beats, then fret 4 (C♯) on beat 4, and land on open string 2 (D). The C♯ leads a semitone into D."}
+enclosure [Enclosure] h=D4 B3 C4
+  S: Surrounding a target note from above and below before landing on it: D, B, then C. A jazz habit that makes an arrival sound deliberate.
+  X: 
+lick [Lick] h=
+  S: A short, ready-made phrase you’ve learned and can drop into a solo. Licks are vocabulary; the skill is in varying them, not reciting them.
+  X: 
+riff [Riff] h=
+  S: A short repeated phrase, often low and rhythmic, that a song is built on. Change one note or the rhythm and you have a new riff.
+  X: 
+improvisation [Improvisation] h=
+  S: Making up music as you play, inside a key, a set of chords and a style. Most of it is choosing well from what you already know: a scale, a few licks, the chord tones.
+  X: 
+hook [Hook] h=
+  S: The catchiest part of a song, the bit people leave humming, usually in the chorus or the riff.
+  X: 
+variation [Variation and development] h=C4 D4 E4 G4 | C4 D4 E4 C4
+  S: Changing one thing about an idea, its rhythm, its ending or its register, while keeping the rest. It’s how a motif grows into a solo or a whole tune.
+  X: 
+chord-melody [Chord melody] h=
+  S: Playing a tune and its harmony together on one guitar: the melody on top, with a bass note and a few chord tones underneath.
+  X: 
+counter-melody [Counter-melody] h=
+  S: A second melody played against the main one, with its own shape and rhythm, so the two lines answer each other.
+  X: 
+harmonising [Harmonising a melody] h=C4 D4 E4 F4 | C4+E4 D4+F4 E4+G4 F4+A4
+  S: Adding a second line at a fixed distance in the scale, usually a third or a sixth above or below, so two parts move together. Twin-guitar leads are built this way.
+  X: 
+playing-over-changes [Playing over changes] h=
+  S: Improvising chord by chord, choosing notes for each chord as it arrives, rather than one scale for the whole key. The chord tones become the map.
+  X: 
+song-form [Song form] h=
+  S: The order of a song’s sections, verse, chorus, bridge, and how they repeat. Knowing the form tells you where you are and what’s coming next.
+  X: 
+verse [Verse] h=
+  S: The section that tells the story: the same music with new words each time. It usually builds toward the chorus.
+  X: 
+chorus [Chorus] h=
+  S: The section that comes back with the same words, usually the song’s high point and its hook. In blues and jazz a chorus also means one time through the whole form.
+  X: 
+bridge [Bridge (song section)] h=
+  S: A contrasting section, usually heard once, before the last chorus or A section: new chords, often a new key centre, so the return feels fresh.
+  X: 
+pre-chorus [Pre-chorus] h=
+  S: A short section between verse and chorus that raises the tension, so the chorus lands harder.
+  X: 
+intro-outro [Intro and outro] h=
+  S: The music before the first verse and after the last chorus. Intros often borrow the chorus chords or the riff; outros fade, repeat or stop on a cue.
+  X: 
+aaba [AABA (32-bar form)] h=
+  S: Four 8-bar sections: A, A again, a contrasting B (the bridge), then A to finish. Most jazz standards and a lot of old pop songs use it.
+  X: 
+aab [AAB (blues lyric form)] h=
+  S: The blues lyric pattern across twelve bars: a line, the same line again, then a line that answers it. Each takes four bars.
+  X: 
+arrangement [Arrangement] h=
+  S: Deciding what each instrument plays and when: who has the melody, who keeps time, where the space is. The same song can be quiet or huge depending only on the arrangement.
+  X: 
+texture [Texture] h=
+  S: How many parts are sounding and how they fit together: one line alone, a melody with chords, or several independent lines. Thinning the texture is often more powerful than adding to it.
+  X: 
+comping [Comping] h=
+  S: Accompanying with chords, especially in jazz: short, rhythmic chord stabs that leave room for whoever is soloing.
+  X: 
+accompaniment [Accompaniment] h=
+  S: The part that supports the melody: chords, bass and rhythm. A good one makes the melody easier to follow, not harder.
+  X: 
+doubling [Doubling] h=E3 G3 A3 | E2+E3 G2+G3 A2+A3
+  S: Two parts playing the same line, in unison or in octaves, to make it stronger. A bass doubling a guitar riff an octave down is the classic case.
+  X: 
+road-map [Road-map signs] h=
+  S: Signs that tell you where to go next: D.C. (back to the start), D.S. (back to the segno sign) and To Coda (jump to the ending). Follow them like directions, not like notes.
+  X: 
+fermata [Fermata] h=
+  S: A pause sign over a note: hold it longer than written, until whoever is leading moves on.
+  X: 
+ritardando [Ritardando] h=@100 c c c c c:1.25 c:1.5 c:1.75 c:2 C
+  S: Gradually slowing down, usually at the end of a piece, written rit. or rall. Everyone has to slow together, so watch whoever leads.
+  X: 
+tab [TAB (tablature)] h=
+  S: One line per string, high string on top, with fret numbers on the lines. It tells you where to play, and usually not when.
+  X: 
+chord-diagram [Chord box] h=
+  S: A picture of a chord on the neck, standing upright: strings are the vertical lines, frets the horizontal ones, dots show fingers, O an open string and X a string you don’t play.
+  X: 
+chord-symbol [Chord symbol] h=
+  S: The shorthand that names a chord: C, Cm, C7, Cmaj7, C/E. It tells you which notes, not how to finger them.
+  X: 
+chord-chart [Chord chart (lead sheet)] h=
+  S: A page of chord symbols laid out in bars, with or without the melody and words. It tells you when each chord arrives and leaves the part up to you.
+  X: 
+staff [Staff (standard notation)] h=
+  S: Five lines on which notes are written: higher on the staff means higher in pitch. Unlike TAB, it shows rhythm exactly, but not where on the neck to play.
+  X: 
+treble-clef [Treble clef] h=
+  S: The curly sign at the start of the staff that fixes its second line as G above middle C. Guitar and ukulele parts are written in it; guitar sounds an octave lower than written.
+  X: 
+bass-clef [Bass clef] h=
+  S: The clef that fixes the staff’s fourth line as the F below middle C. Bass guitar parts are written in it, and the bass sounds an octave lower than written.
+  X: 
+ledger-line [Ledger lines] h=
+  S: Short extra lines above or below the staff for notes outside it. The guitar’s open low E is written just below the third ledger line under the staff.
+  X: 
+note-value [Note values] h=@80 C4:4 C4:2 C4:2 C4 C4 C4 C4 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5 C4:0.5
+  S: How long a written note lasts, shown by its shape: whole, half, quarter, eighth, sixteenth. Each lasts half as long as the one before.
+  X: 
+beam [Beam] h=
+  S: The thick line joining eighth and sixteenth notes into groups, usually one beat per group, so you can see where the beats fall.
+  X: 
+repeat-sign [Repeat sign] h=
+  S: A double bar with two dots: go back to the matching sign, or the start, and play it again. First and second endings change the last bar or two the second time round.
+  X: 
+slash-notation [Slash notation] h=
+  S: Slashes on the staff with chord symbols above: play the chord in that rhythm, or in your own style if the slashes just mark the beats.
+  X: 
+relative-pitch [Relative pitch] h=C4 G4 | F4 C5
+  S: Hearing notes by their distance from each other or from home, rather than knowing their names outright. It can be trained at any age, and it’s what most musicians actually use.
+  X: Play an open string, then seven frets up the same string. Try it from another string: new notes, the same distance, and the same sound of the jump.
+tonal-gravity [Tonal gravity] h=C4+E4+G4:1.5 B3:1 C4:2
+  S: The felt pull of each scale degree toward or away from home once a key is in your ear. The tonic feels settled, the 5th poised, and the 7th leans hard upward by a semitone into 1.
+  X: 
+perfect-pitch [Perfect pitch] h=
+  S: Naming or singing a note with no reference to start from. It’s rare and not needed to play well; relative pitch does the work.
+  X: 
+inner-hearing [Inner hearing (audiation)] h=
+  S: Hearing music in your head before you play it. Singing a line before you look for it on the neck is the quickest way to build it.
+  X: Hum the first three notes of a tune you know, then find them on one string, singing each note before you play it.
+transcription [Learning by ear] h=
+  S: Working music out by listening, then playing or writing it down. Find the first note, follow the contour, and let the repeated phrases do half the work.
+  X: 
+solfege [Solfège] h=C4 D4 E4 F4 G4 A4 B4 C5
+  S: Singing scale degrees as syllables: do re mi fa sol la ti do. In movable do, “do” is always the tonic, so each syllable trains how its degree sounds in any key.
+  X: 
+chunking [Chunking] h=
+  S: Learning a group of notes, a grip or a lick as one unit instead of many separate pieces. Once it’s a chunk it costs almost no attention, which frees you for the next thing.
+  X: 
+retrieval [Retrieval practice] h=
+  S: Pulling something from memory without looking, which strengthens it far more than reading it again. Try first, then check.
+  X: 
+spaced-practice [Spaced practice] h=
+  S: Spreading practice of one thing over several days instead of cramming it into one. It feels slower and it lasts much longer.
+  X: 
+interleaving [Interleaving] h=
+  S: Mixing different skills in one session instead of drilling one at a time. Harder in the moment, better for keeping what you learn and using it in real music.
+  X: 
+mental-rehearsal [Mental rehearsal] h=
+  S: Practicing in your head: hearing and feeling a passage without the instrument. It adds to real practice, though it doesn’t replace it.
+  X: 

@@ -1,0 +1,160 @@
+"""Phone edition of the research notes. Run after listen.mjs and bench.mjs."""
+from pathlib import Path
+import json
+import os
+import re
+
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfbase.pdfmetrics import registerFont, stringWidth
+from reportlab.lib.colors import HexColor
+from pypdf import PdfReader
+
+src = Path(__file__).resolve().parent
+root = src.parent / 'out/08'
+dest = root / 'output/pdf/Improvisation.pdf'
+dest.parent.mkdir(parents=True, exist_ok=True)
+fonts = Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts'
+for name in ['georgia', 'georgiai', 'calibri', 'calibrib', 'consolab']:
+    registerFont(TTFont(name, str(fonts / (name + '.ttf'))))
+pages = (src / 'FIELD.md').read_text('utf8').strip().split('\n## ')[1:]
+trial = json.loads((root / 'trial.json').read_text())
+bench = json.loads((root / 'bench.json').read_text())
+assert sum(bench[s]['chordSensitive'] for s in ('pop','soul','prog')) == 268
+assert abs(trial['pairLevels'][1] - trial['pairLevels'][0]) < .01
+w,h = 440,748
+pad = 31
+pdf = Canvas(str(dest), pagesize=(w,h), pageCompression=1)
+pdf.setTitle('Can the band listen?')
+pdf.setAuthor('Interval / Sessions 08')
+ink,paper,teal,coral,lemon = '#11293A','#FBF7ED','#006861','#FF926B','#FFDE82'
+
+def txt(x,y,s,size=17,face='calibri',color=None,right=False):
+    pdf.setFont(face,size)
+    pdf.setFillColor(HexColor(color or fg))
+    assert stringWidth(s,face,size) <= (x if right else w-x)-pad+1, s
+    (pdf.drawRightString if right else pdf.drawString)(x,h-y,s)
+
+def line(x,y,z,c):
+    pdf.setStrokeColor(HexColor(c))
+    pdf.setLineWidth(.65)
+    pdf.line(x,h-y,z,h-y)
+
+def strip(x,y,z,ht,c):
+    pdf.setFillColor(HexColor(c))
+    pdf.roundRect(x,h-y-ht,z,ht,min(ht/2,4),fill=1,stroke=0)
+
+def wrap(s,face,size):
+    lines=[]
+    for word in s.split():
+        if not lines or stringWidth(lines[-1]+' '+word,face,size)>w-2*pad:
+            lines.append(word)
+        else:
+            lines[-1]+=' '+word
+    return lines
+
+def roll(top,notes,colors,offset=0):
+    for j in range(5):
+        line(pad,top+11*j,w-pad,rule)
+    for j,n in enumerate(notes):
+        if n is None:
+            continue
+        width=(w-2*pad)/len(notes)
+        strip(pad+width*j+2,top+37-(n-offset)*3.6,width*.81,7,colors[j%len(colors)])
+
+def visual(i):
+    if i==1:
+        roll(184,[0,3,5,None,3,5,9,None,0,3,5,None,None,None,None,None],
+             [coral]*4+[lemon]*4+[coral]*8)
+        strip(pad+10*(w-2*pad)/16+2,203,128,7,coral)
+        txt(pad,252,'RELEASE',12,'consolab',coral)
+        txt(220,252,'HOLD',12,'consolab',coral)
+        return 292
+    if i==11:
+        for j,(label,count) in enumerate([('Released',288),('Held',0),('New pitch',288),('New chord',268)]):
+            y=168+23*j
+            txt(pad,y,label,14,'calibrib')
+            strip(124,y-10,227,9,rule)
+            if count:
+                strip(124,y-10,227*count/288,9,lemon if j<2 else coral)
+            txt(w-pad,y,str(count),14,'consolab',right=True)
+        txt(pad,261,'ANSWERS ABOVE   /   CHANGED LINES BELOW',12,'consolab',accent)
+        return 296
+    if i==12:
+        notes=trial['turns'][0]['call']+[None]+trial['turns'][0]['heard']
+        roll(151,notes,[teal]*4+['#BF502B']*3,64)
+        txt(pad,221,'E    G    A',13,'consolab',teal)
+        txt(w-pad,221,'G    A    C#',13,'consolab','#9A3D24',True)
+        return 260
+    if i==9:
+        for x,lab in zip([pad,138,244,351],['PLAY','WAIT','REPLY','YIELD']):
+            txt(x,170,lab,14,'consolab',accent)
+        line(pad,186,w-pad,rule)
+        for x,z,col in [(pad,27,coral),(65,16,coral),(87,39,coral),(244,34,lemon),(351,54,coral)]:
+            strip(x,182,z,8,col)
+        return 225
+    return 162
+
+links=0
+for i,page in enumerate(pages,1):
+    head,body=page.split('\n\n',1)
+    kicker,title=head.split(' | ')
+    dark=i in (1,6,9,11,14)
+    bg,fg,accent,rule=(ink,paper,lemon,'#486478') if dark else (paper,ink,teal,'#C2C8BC')
+    pdf.setFillColor(HexColor(bg))
+    pdf.rect(0,0,w,h,fill=1,stroke=0)
+    pdf.bookmarkPage(str(i))
+    pdf.addOutlineEntry(title,str(i))
+    txt(pad,35,'INTERVAL   /   SESSIONS 08',12,'consolab',accent)
+    txt(w-pad,35,'14 DEC 2026',12,'consolab',accent,True)
+    line(pad,49,w-pad,rule)
+    txt(pad,77,kicker.upper(),13,'consolab',accent)
+    s='Can the band listen?' if i==1 else title
+    size=37 if i==1 else 31
+    while stringWidth(s,'georgiai',size)>w-2*pad:
+        size-=1
+    txt(pad,120,s,size,'georgiai')
+    if i==1:
+        txt(pad,150,'Computer improvisation  /  Field notes and tests',17,'calibri',paper)
+    start=visual(i)
+    refs=re.findall(r'^- \[(.+?)\]\((.+?)\)$',body,re.M)
+    bottom=690-24*len(refs)-(28 if refs else 0)
+    paras=body.split('\n- [')[0].strip().split('\n\n')
+    def layout(size,draw=False):
+        y=start
+        for p in paras:
+            if p.startswith('**'):
+                _,label,p=p.split('**')
+                if draw:
+                    txt(pad,y,label,size-1,'calibrib',accent)
+                y+=size*1.2
+            for row in wrap(p,'calibri',size):
+                if draw:
+                    txt(pad,y,row,size)
+                y+=size*1.235
+            y+=14
+        return y-14-size*1.235
+    pts=20
+    while layout(pts)>bottom:
+        pts-=.25
+    assert pts>=15,(i,pts)
+    y=layout(pts,True)
+    if refs:
+        txt(pad,bottom+26,'OPEN THE SOURCES',11,'consolab',accent)
+        for j,(label,url) in enumerate(refs):
+            pos=bottom+49+24*j
+            txt(pad,pos,label,14,'calibrib',accent)
+            txt(w-pad,pos,'+',17,'calibrib',accent,True)
+            line(pad,pos+5,w-pad,rule)
+            pdf.linkURL(url,(pad,h-pos-6,w-pad,h-pos+15),relative=0,thickness=0)
+            links+=1
+    line(pad,709,w-pad,rule)
+    txt(pad,731,'MUSICAL INTELLIGENCE    /    FIELD NOTES',11,'consolab',accent)
+    txt(w-pad,731,f'{i:02} / {len(pages)}',11,'consolab',accent,True)
+    print(i,pts,round(y))
+    pdf.showPage()
+pdf.save()
+doc=PdfReader(dest)
+assert len(doc.pages)==14 and all(len(p.extract_text())>500 for p in doc.pages)
+assert sum(len(p.get('/Annots',[])) for p in doc.pages)==links
+print('Verified',links,'source links',dest.stat().st_size,'bytes')

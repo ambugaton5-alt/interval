@@ -1,0 +1,2741 @@
+{
+  "format": "interval-session-grooves",
+  "version": 2,
+  "genre": "blues-shuffle",
+  "attribution": "Magenta Groove MIDI Dataset v1.0.0 (Google LLC, CC-BY 4.0) - https://magenta.tensorflow.org/datasets/groove",
+  "stats": {
+    "hatsBars": 12,
+    "hatsMedianSwing": 0.6468,
+    "rideBars": 13,
+    "rideMedianSwing": 0.6919,
+    "fills": 12
+  },
+  "banks": {
+    "hats": [
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 2,
+        "sourceBpm": 110,
+        "swingMed": 0.662,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 0.66198,
+            "lane": "H",
+            "vel": 0.315
+          },
+          {
+            "beat": 0.98698,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.00365,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.69948,
+            "lane": "H",
+            "vel": 0.3465
+          },
+          {
+            "beat": 1.99115,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 2.01823,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.66198,
+            "lane": "H",
+            "vel": 0.2756
+          },
+          {
+            "beat": 3.04323,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.0474,
+            "lane": "S",
+            "vel": 1
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 4,
+        "sourceBpm": 110,
+        "swingMed": 0.6372,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.02474,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 0.02474,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 0.64557,
+            "lane": "H",
+            "vel": 0.3543
+          },
+          {
+            "beat": 0.99974,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.00391,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.64141,
+            "lane": "H",
+            "vel": 0.4094
+          },
+          {
+            "beat": 1.96432,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.98307,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 2.62474,
+            "lane": "H",
+            "vel": 0.4488
+          },
+          {
+            "beat": 2.99766,
+            "lane": "S",
+            "vel": 0.8819
+          },
+          {
+            "beat": 3.00182,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.63307,
+            "lane": "H",
+            "vel": 0.4409
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 8,
+        "sourceBpm": 110,
+        "swingMed": 0.6458,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": -0.02292,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.02292,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.03125,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.66667,
+            "lane": "K",
+            "vel": 0.5197
+          },
+          {
+            "beat": 1.67292,
+            "lane": "H",
+            "vel": 0.4882
+          },
+          {
+            "beat": 2.00208,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 2.00625,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.64583,
+            "lane": "H",
+            "vel": 0.3622
+          },
+          {
+            "beat": 3.00625,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.01875,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.6375,
+            "lane": "H",
+            "vel": 0.4882
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 10,
+        "sourceBpm": 110,
+        "swingMed": 0.6477,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.02943,
+            "lane": "P",
+            "vel": 0.7874
+          },
+          {
+            "beat": -0.02943,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": -0.00234,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 1.01849,
+            "lane": "S",
+            "vel": 0.9764
+          },
+          {
+            "beat": 1.02057,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.64766,
+            "lane": "H",
+            "vel": 0.6693
+          },
+          {
+            "beat": 2.00182,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 2.00391,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.64557,
+            "lane": "H",
+            "vel": 0.5276
+          },
+          {
+            "beat": 2.98516,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.00182,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.68516,
+            "lane": "H",
+            "vel": 0.0866
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 12,
+        "sourceBpm": 110,
+        "swingMed": 0.6661,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "P",
+            "vel": 0.8425
+          },
+          {
+            "beat": -0.02976,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 0.00774,
+            "lane": "H",
+            "vel": 0.5118
+          },
+          {
+            "beat": 0.99732,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.00149,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.66607,
+            "lane": "H",
+            "vel": 0.3622
+          },
+          {
+            "beat": 2.0119,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.66607,
+            "lane": "H",
+            "vel": 0.5512
+          },
+          {
+            "beat": 3.02857,
+            "lane": "S",
+            "vel": 0.9685
+          },
+          {
+            "beat": 3.03065,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.60149,
+            "lane": "H",
+            "vel": 0.5039
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 16,
+        "sourceBpm": 110,
+        "swingMed": 0.6274,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": -0.03,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.03785,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.0441,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.98993,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.62743,
+            "lane": "H",
+            "vel": 0.4567
+          },
+          {
+            "beat": 2.98993,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.98993,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.62743,
+            "lane": "H",
+            "vel": 0.68
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 2,
+        "sourceBpm": 110,
+        "swingMed": 0.662,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 0.66198,
+            "lane": "H",
+            "vel": 0.315
+          },
+          {
+            "beat": 0.98698,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.00365,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.69948,
+            "lane": "H",
+            "vel": 0.3465
+          },
+          {
+            "beat": 1.99115,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 2.01823,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.66198,
+            "lane": "H",
+            "vel": 0.2756
+          },
+          {
+            "beat": 3.04323,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.0474,
+            "lane": "S",
+            "vel": 1
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 4,
+        "sourceBpm": 110,
+        "swingMed": 0.6372,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.02474,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 0.02474,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 0.64557,
+            "lane": "H",
+            "vel": 0.3543
+          },
+          {
+            "beat": 0.99974,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.00391,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.64141,
+            "lane": "H",
+            "vel": 0.4094
+          },
+          {
+            "beat": 1.96432,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.98307,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 2.62474,
+            "lane": "H",
+            "vel": 0.4488
+          },
+          {
+            "beat": 2.99766,
+            "lane": "S",
+            "vel": 0.8819
+          },
+          {
+            "beat": 3.00182,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.63307,
+            "lane": "H",
+            "vel": 0.4409
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 8,
+        "sourceBpm": 110,
+        "swingMed": 0.6458,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": -0.02292,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.02292,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.03125,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.66667,
+            "lane": "K",
+            "vel": 0.5197
+          },
+          {
+            "beat": 1.67292,
+            "lane": "H",
+            "vel": 0.4882
+          },
+          {
+            "beat": 2.00208,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 2.00625,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.64583,
+            "lane": "H",
+            "vel": 0.3622
+          },
+          {
+            "beat": 3.00625,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.01875,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.6375,
+            "lane": "H",
+            "vel": 0.4882
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 10,
+        "sourceBpm": 110,
+        "swingMed": 0.6477,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.02943,
+            "lane": "P",
+            "vel": 0.7874
+          },
+          {
+            "beat": -0.02943,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": -0.00234,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 1.01849,
+            "lane": "S",
+            "vel": 0.9764
+          },
+          {
+            "beat": 1.02057,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.64766,
+            "lane": "H",
+            "vel": 0.6693
+          },
+          {
+            "beat": 2.00182,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 2.00391,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.64557,
+            "lane": "H",
+            "vel": 0.5276
+          },
+          {
+            "beat": 2.98516,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.00182,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.68516,
+            "lane": "H",
+            "vel": 0.0866
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 12,
+        "sourceBpm": 110,
+        "swingMed": 0.6661,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "P",
+            "vel": 0.8425
+          },
+          {
+            "beat": -0.02976,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 0.00774,
+            "lane": "H",
+            "vel": 0.5118
+          },
+          {
+            "beat": 0.99732,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.00149,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.66607,
+            "lane": "H",
+            "vel": 0.3622
+          },
+          {
+            "beat": 2.0119,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.66607,
+            "lane": "H",
+            "vel": 0.5512
+          },
+          {
+            "beat": 3.02857,
+            "lane": "S",
+            "vel": 0.9685
+          },
+          {
+            "beat": 3.03065,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.60149,
+            "lane": "H",
+            "vel": 0.5039
+          }
+        ]
+      },
+      {
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 16,
+        "sourceBpm": 110,
+        "swingMed": 0.6274,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": -0.03,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.03785,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.0441,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.98993,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 2.62743,
+            "lane": "H",
+            "vel": 0.4567
+          },
+          {
+            "beat": 2.98993,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.98993,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 3.62743,
+            "lane": "H",
+            "vel": 0.68
+          }
+        ]
+      }
+    ],
+    "ride": [
+      {
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 1,
+        "sourceBpm": 120,
+        "swingMed": 0.7261,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.00322,
+            "lane": "K",
+            "vel": 0.4724
+          },
+          {
+            "beat": 0.01989,
+            "lane": "R",
+            "vel": 0.7795
+          },
+          {
+            "beat": 0.97614,
+            "lane": "S",
+            "vel": 0.748
+          },
+          {
+            "beat": 0.98447,
+            "lane": "R",
+            "vel": 0.7008
+          },
+          {
+            "beat": 1.00114,
+            "lane": "P",
+            "vel": 0.5669
+          },
+          {
+            "beat": 1.70947,
+            "lane": "R",
+            "vel": 0.3622
+          },
+          {
+            "beat": 1.96989,
+            "lane": "K",
+            "vel": 0.3858
+          },
+          {
+            "beat": 2.02822,
+            "lane": "R",
+            "vel": 0.5906
+          },
+          {
+            "beat": 2.72822,
+            "lane": "R",
+            "vel": 0.1732
+          },
+          {
+            "beat": 3.00322,
+            "lane": "P",
+            "vel": 0.4094
+          },
+          {
+            "beat": 3.00739,
+            "lane": "S",
+            "vel": 0.6063
+          },
+          {
+            "beat": 3.01155,
+            "lane": "R",
+            "vel": 0.7953
+          },
+          {
+            "beat": 3.72614,
+            "lane": "R",
+            "vel": 0.3622
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 2,
+        "sourceBpm": 120,
+        "swingMed": 0.6767,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.3937
+          },
+          {
+            "beat": -0.0025,
+            "lane": "R",
+            "vel": 0.6693
+          },
+          {
+            "beat": 0.67042,
+            "lane": "R",
+            "vel": 0.3071
+          },
+          {
+            "beat": 0.99333,
+            "lane": "S",
+            "vel": 0.6772
+          },
+          {
+            "beat": 1.01,
+            "lane": "R",
+            "vel": 0.685
+          },
+          {
+            "beat": 1.01625,
+            "lane": "P",
+            "vel": 0.5512
+          },
+          {
+            "beat": 1.68708,
+            "lane": "R",
+            "vel": 0.378
+          },
+          {
+            "beat": 2.00792,
+            "lane": "K",
+            "vel": 0.3858
+          },
+          {
+            "beat": 2.02667,
+            "lane": "R",
+            "vel": 0.6614
+          },
+          {
+            "beat": 2.68292,
+            "lane": "R",
+            "vel": 0.3307
+          },
+          {
+            "beat": 2.98917,
+            "lane": "S",
+            "vel": 0.6299
+          },
+          {
+            "beat": 2.98917,
+            "lane": "P",
+            "vel": 0.4488
+          },
+          {
+            "beat": 3.01208,
+            "lane": "R",
+            "vel": 0.7795
+          },
+          {
+            "beat": 3.67042,
+            "lane": "R",
+            "vel": 0.4094
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 4,
+        "sourceBpm": 120,
+        "swingMed": 0.704,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.0033,
+            "lane": "K",
+            "vel": 0.4409
+          },
+          {
+            "beat": 0.01545,
+            "lane": "R",
+            "vel": 0.9291
+          },
+          {
+            "beat": 0.68212,
+            "lane": "R",
+            "vel": 0.4252
+          },
+          {
+            "beat": 0.97378,
+            "lane": "P",
+            "vel": 0.3307
+          },
+          {
+            "beat": 0.99462,
+            "lane": "S",
+            "vel": 0.7795
+          },
+          {
+            "beat": 1.00295,
+            "lane": "R",
+            "vel": 1
+          },
+          {
+            "beat": 1.61962,
+            "lane": "S",
+            "vel": 0.3386
+          },
+          {
+            "beat": 1.80087,
+            "lane": "S",
+            "vel": 0.2441
+          },
+          {
+            "beat": 1.91545,
+            "lane": "P",
+            "vel": 0.252
+          },
+          {
+            "beat": 2.00087,
+            "lane": "S",
+            "vel": 0.1654
+          },
+          {
+            "beat": 2.00295,
+            "lane": "K",
+            "vel": 0.5197
+          },
+          {
+            "beat": 2.01962,
+            "lane": "R",
+            "vel": 0.9291
+          },
+          {
+            "beat": 2.72587,
+            "lane": "R",
+            "vel": 0.3071
+          },
+          {
+            "beat": 2.96337,
+            "lane": "P",
+            "vel": 0.5276
+          },
+          {
+            "beat": 3.01128,
+            "lane": "S",
+            "vel": 0.8346
+          },
+          {
+            "beat": 3.01337,
+            "lane": "R",
+            "vel": 1
+          },
+          {
+            "beat": 3.71753,
+            "lane": "S",
+            "vel": 0.1969
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 6,
+        "sourceBpm": 120,
+        "swingMed": 0.6826,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.00801,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 0.00032,
+            "lane": "R",
+            "vel": 0.9213
+          },
+          {
+            "beat": 0.6774,
+            "lane": "R",
+            "vel": 0.4409
+          },
+          {
+            "beat": 0.9774,
+            "lane": "R",
+            "vel": 1
+          },
+          {
+            "beat": 0.9899,
+            "lane": "P",
+            "vel": 0.4724
+          },
+          {
+            "beat": 0.99407,
+            "lane": "S",
+            "vel": 0.7244
+          },
+          {
+            "beat": 1.6899,
+            "lane": "S",
+            "vel": 0.2992
+          },
+          {
+            "beat": 1.80865,
+            "lane": "S",
+            "vel": 0.3307
+          },
+          {
+            "beat": 1.96907,
+            "lane": "S",
+            "vel": 0.1575
+          },
+          {
+            "beat": 2.01074,
+            "lane": "R",
+            "vel": 0.6772
+          },
+          {
+            "beat": 2.02115,
+            "lane": "K",
+            "vel": 0.4646
+          },
+          {
+            "beat": 2.68782,
+            "lane": "R",
+            "vel": 0.3622
+          },
+          {
+            "beat": 3.00032,
+            "lane": "R",
+            "vel": 0.7717
+          },
+          {
+            "beat": 3.00449,
+            "lane": "S",
+            "vel": 0.5591
+          },
+          {
+            "beat": 3.0274,
+            "lane": "P",
+            "vel": 0.4331
+          },
+          {
+            "beat": 3.6649,
+            "lane": "S",
+            "vel": 0.874
+          },
+          {
+            "beat": 3.93574,
+            "lane": "K",
+            "vel": 0.4567
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 8,
+        "sourceBpm": 120,
+        "swingMed": 0.7311,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "R",
+            "vel": 0.5354
+          },
+          {
+            "beat": -0.01894,
+            "lane": "K",
+            "vel": 0.4961
+          },
+          {
+            "beat": 0.98731,
+            "lane": "P",
+            "vel": 0.3701
+          },
+          {
+            "beat": 0.99564,
+            "lane": "R",
+            "vel": 0.685
+          },
+          {
+            "beat": 1.00814,
+            "lane": "S",
+            "vel": 0.8268
+          },
+          {
+            "beat": 1.70398,
+            "lane": "R",
+            "vel": 0.4803
+          },
+          {
+            "beat": 2.01856,
+            "lane": "K",
+            "vel": 0.4252
+          },
+          {
+            "beat": 2.02481,
+            "lane": "R",
+            "vel": 0.7244
+          },
+          {
+            "beat": 2.73106,
+            "lane": "R",
+            "vel": 0.2913
+          },
+          {
+            "beat": 2.97898,
+            "lane": "P",
+            "vel": 0.5118
+          },
+          {
+            "beat": 3.00189,
+            "lane": "S",
+            "vel": 0.6772
+          },
+          {
+            "beat": 3.01648,
+            "lane": "R",
+            "vel": 0.6614
+          },
+          {
+            "beat": 3.73314,
+            "lane": "R",
+            "vel": 0.3228
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 9,
+        "sourceBpm": 120,
+        "swingMed": 0.7116,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.01128,
+            "lane": "K",
+            "vel": 0.3701
+          },
+          {
+            "beat": -0.00295,
+            "lane": "R",
+            "vel": 0.7244
+          },
+          {
+            "beat": 0.97622,
+            "lane": "P",
+            "vel": 0.4724
+          },
+          {
+            "beat": 0.98455,
+            "lane": "S",
+            "vel": 0.8189
+          },
+          {
+            "beat": 0.99913,
+            "lane": "R",
+            "vel": 0.7638
+          },
+          {
+            "beat": 1.71163,
+            "lane": "R",
+            "vel": 0.3937
+          },
+          {
+            "beat": 1.98663,
+            "lane": "K",
+            "vel": 0.3858
+          },
+          {
+            "beat": 2.03038,
+            "lane": "R",
+            "vel": 0.5827
+          },
+          {
+            "beat": 2.72622,
+            "lane": "R",
+            "vel": 0.2756
+          },
+          {
+            "beat": 3.00538,
+            "lane": "P",
+            "vel": 0.2913
+          },
+          {
+            "beat": 3.0158,
+            "lane": "S",
+            "vel": 0.7402
+          },
+          {
+            "beat": 3.01788,
+            "lane": "R",
+            "vel": 0.7244
+          },
+          {
+            "beat": 3.66788,
+            "lane": "R",
+            "vel": 0.2835
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 10,
+        "sourceBpm": 120,
+        "swingMed": 0.6658,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.02378,
+            "lane": "K",
+            "vel": 0.4016
+          },
+          {
+            "beat": -0.01753,
+            "lane": "R",
+            "vel": 0.6614
+          },
+          {
+            "beat": 0.99497,
+            "lane": "P",
+            "vel": 0.3543
+          },
+          {
+            "beat": 1.00122,
+            "lane": "R",
+            "vel": 0.6378
+          },
+          {
+            "beat": 1.0033,
+            "lane": "S",
+            "vel": 0.7323
+          },
+          {
+            "beat": 1.65955,
+            "lane": "R",
+            "vel": 0.3228
+          },
+          {
+            "beat": 1.98663,
+            "lane": "K",
+            "vel": 0.4016
+          },
+          {
+            "beat": 1.98663,
+            "lane": "R",
+            "vel": 0.5433
+          },
+          {
+            "beat": 2.99288,
+            "lane": "P",
+            "vel": 0.4724
+          },
+          {
+            "beat": 3.02413,
+            "lane": "R",
+            "vel": 0.6772
+          },
+          {
+            "beat": 3.0283,
+            "lane": "S",
+            "vel": 0.6929
+          },
+          {
+            "beat": 3.67205,
+            "lane": "R",
+            "vel": 0.4252
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 14,
+        "sourceBpm": 120,
+        "swingMed": 0.6919,
+        "mid3Count": 1,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.8504
+          },
+          {
+            "beat": -0.03,
+            "lane": "R",
+            "vel": 0.4961
+          },
+          {
+            "beat": 0.30125,
+            "lane": "H",
+            "vel": 0.0709
+          },
+          {
+            "beat": 0.99292,
+            "lane": "R",
+            "vel": 0.7795
+          },
+          {
+            "beat": 1.00542,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.72,
+            "lane": "R",
+            "vel": 0.4331
+          },
+          {
+            "beat": 2.00125,
+            "lane": "K",
+            "vel": 0.4488
+          },
+          {
+            "beat": 2.01792,
+            "lane": "R",
+            "vel": 0.4961
+          },
+          {
+            "beat": 2.72625,
+            "lane": "S",
+            "vel": 0.3543
+          },
+          {
+            "beat": 2.99708,
+            "lane": "P",
+            "vel": 0.3543
+          },
+          {
+            "beat": 3.04083,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.045,
+            "lane": "R",
+            "vel": 0.811
+          },
+          {
+            "beat": 3.66375,
+            "lane": "O",
+            "vel": 0.6772
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/22_rock_120_beat_4-4.mid",
+        "barIndex": 1,
+        "sourceBpm": 120,
+        "swingMed": 0.6953,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.0026,
+            "lane": "K",
+            "vel": 0.4094
+          },
+          {
+            "beat": 0.02865,
+            "lane": "R",
+            "vel": 0.6535
+          },
+          {
+            "beat": 0.69948,
+            "lane": "R",
+            "vel": 0.3386
+          },
+          {
+            "beat": 0.99115,
+            "lane": "S",
+            "vel": 0.7323
+          },
+          {
+            "beat": 0.9974,
+            "lane": "R",
+            "vel": 0.7559
+          },
+          {
+            "beat": 1.66615,
+            "lane": "R",
+            "vel": 0.378
+          },
+          {
+            "beat": 1.97031,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 2.01615,
+            "lane": "R",
+            "vel": 0.7874
+          },
+          {
+            "beat": 2.69115,
+            "lane": "K",
+            "vel": 0.4803
+          },
+          {
+            "beat": 2.99531,
+            "lane": "R",
+            "vel": 0.8268
+          },
+          {
+            "beat": 3.00365,
+            "lane": "S",
+            "vel": 0.7795
+          },
+          {
+            "beat": 3.69531,
+            "lane": "R",
+            "vel": 0.4016
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/22_rock_120_beat_4-4.mid",
+        "barIndex": 2,
+        "sourceBpm": 120,
+        "swingMed": 0.6982,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.02474,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": -0.01016,
+            "lane": "R",
+            "vel": 0.7244
+          },
+          {
+            "beat": 0.68984,
+            "lane": "K",
+            "vel": 0.5906
+          },
+          {
+            "beat": 0.99401,
+            "lane": "S",
+            "vel": 0.7874
+          },
+          {
+            "beat": 0.99401,
+            "lane": "R",
+            "vel": 0.8583
+          },
+          {
+            "beat": 1.67943,
+            "lane": "R",
+            "vel": 0.4961
+          },
+          {
+            "beat": 1.98568,
+            "lane": "K",
+            "vel": 0.4803
+          },
+          {
+            "beat": 2.01693,
+            "lane": "R",
+            "vel": 0.8976
+          },
+          {
+            "beat": 2.67526,
+            "lane": "K",
+            "vel": 0.4488
+          },
+          {
+            "beat": 3.00859,
+            "lane": "R",
+            "vel": 0.7008
+          },
+          {
+            "beat": 3.03568,
+            "lane": "X",
+            "vel": 0.6929
+          },
+          {
+            "beat": 3.36068,
+            "lane": "K",
+            "vel": 0.5276
+          },
+          {
+            "beat": 3.71693,
+            "lane": "R",
+            "vel": 0.6614
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/22_rock_120_beat_4-4.mid",
+        "barIndex": 6,
+        "sourceBpm": 120,
+        "swingMed": 0.6555,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.0138,
+            "lane": "K",
+            "vel": 0.5906
+          },
+          {
+            "beat": 0.02839,
+            "lane": "R",
+            "vel": 0.7244
+          },
+          {
+            "beat": 0.67839,
+            "lane": "K",
+            "vel": 0.3858
+          },
+          {
+            "beat": 1.01589,
+            "lane": "R",
+            "vel": 0.5591
+          },
+          {
+            "beat": 1.02005,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.65547,
+            "lane": "R",
+            "vel": 0.4646
+          },
+          {
+            "beat": 2.0013,
+            "lane": "R",
+            "vel": 0.9055
+          },
+          {
+            "beat": 2.00964,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 2.64922,
+            "lane": "R",
+            "vel": 0.4173
+          },
+          {
+            "beat": 2.98672,
+            "lane": "S",
+            "vel": 0.7008
+          },
+          {
+            "beat": 2.98672,
+            "lane": "R",
+            "vel": 0.9213
+          },
+          {
+            "beat": 3.6763,
+            "lane": "R",
+            "vel": 0.4331
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/22_rock_120_beat_4-4.mid",
+        "barIndex": 7,
+        "sourceBpm": 120,
+        "swingMed": 0.6688,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.0125,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 0.02708,
+            "lane": "R",
+            "vel": 0.8031
+          },
+          {
+            "beat": 0.66042,
+            "lane": "R",
+            "vel": 0.3543
+          },
+          {
+            "beat": 0.98958,
+            "lane": "S",
+            "vel": 0.6693
+          },
+          {
+            "beat": 0.98958,
+            "lane": "R",
+            "vel": 0.7717
+          },
+          {
+            "beat": 1.70417,
+            "lane": "R",
+            "vel": 0.3465
+          },
+          {
+            "beat": 2,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 2.025,
+            "lane": "R",
+            "vel": 0.7559
+          },
+          {
+            "beat": 2.66042,
+            "lane": "R",
+            "vel": 0.4331
+          },
+          {
+            "beat": 2.97917,
+            "lane": "S",
+            "vel": 0.7323
+          },
+          {
+            "beat": 2.98958,
+            "lane": "R",
+            "vel": 0.9528
+          },
+          {
+            "beat": 3.67708,
+            "lane": "R",
+            "vel": 0.4016
+          }
+        ]
+      },
+      {
+        "source": "drummer9/session1/22_rock_120_beat_4-4.mid",
+        "barIndex": 8,
+        "sourceBpm": 120,
+        "swingMed": 0.6875,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.00104,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 0.02813,
+            "lane": "R",
+            "vel": 0.7559
+          },
+          {
+            "beat": 0.65937,
+            "lane": "R",
+            "vel": 0.3228
+          },
+          {
+            "beat": 0.98229,
+            "lane": "S",
+            "vel": 0.7953
+          },
+          {
+            "beat": 1.00104,
+            "lane": "R",
+            "vel": 1
+          },
+          {
+            "beat": 1.71563,
+            "lane": "R",
+            "vel": 0.378
+          },
+          {
+            "beat": 1.97604,
+            "lane": "K",
+            "vel": 0.4488
+          },
+          {
+            "beat": 2.01979,
+            "lane": "R",
+            "vel": 0.937
+          },
+          {
+            "beat": 2.68229,
+            "lane": "R",
+            "vel": 0.3937
+          },
+          {
+            "beat": 3.00312,
+            "lane": "S",
+            "vel": 0.8031
+          },
+          {
+            "beat": 3.00312,
+            "lane": "R",
+            "vel": 1
+          },
+          {
+            "beat": 3.69271,
+            "lane": "R",
+            "vel": 0.3701
+          }
+        ]
+      }
+    ],
+    "fills": [
+      {
+        "kind": "full_bar",
+        "id": "fill_full_43_b3",
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 3,
+        "sourceBpm": 110,
+        "swingMed": 0.6304,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.00744,
+            "lane": "H",
+            "vel": 0.937
+          },
+          {
+            "beat": 0.00952,
+            "lane": "K",
+            "vel": 1
+          },
+          {
+            "beat": 0.67619,
+            "lane": "H",
+            "vel": 0.378
+          },
+          {
+            "beat": 1.02202,
+            "lane": "H",
+            "vel": 1
+          },
+          {
+            "beat": 1.02411,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.58452,
+            "lane": "H",
+            "vel": 0.5433
+          },
+          {
+            "beat": 1.98244,
+            "lane": "H",
+            "vel": 0.6457
+          },
+          {
+            "beat": 1.99286,
+            "lane": "K",
+            "vel": 1
+          },
+          {
+            "beat": 2.28869,
+            "lane": "S",
+            "vel": 0.7953
+          },
+          {
+            "beat": 2.62827,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.96161,
+            "lane": "S",
+            "vel": 1
+          }
+        ]
+      },
+      {
+        "kind": "half_bar",
+        "id": "fill_half_43_b3",
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 3,
+        "sourceBpm": 110,
+        "swingMed": 0.662,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 0.66198,
+            "lane": "H",
+            "vel": 0.315
+          },
+          {
+            "beat": 0.98698,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.00365,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.69948,
+            "lane": "H",
+            "vel": 0.3465
+          },
+          {
+            "beat": 1.98244,
+            "lane": "H",
+            "vel": 0.6457
+          },
+          {
+            "beat": 1.99286,
+            "lane": "K",
+            "vel": 1
+          },
+          {
+            "beat": 2.28869,
+            "lane": "S",
+            "vel": 0.7953
+          },
+          {
+            "beat": 2.62827,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.96161,
+            "lane": "S",
+            "vel": 1
+          }
+        ]
+      },
+      {
+        "kind": "full_bar",
+        "id": "fill_full_43_b5",
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 5,
+        "sourceBpm": 110,
+        "swingMed": 0.6358,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.00764,
+            "lane": "H",
+            "vel": 1
+          },
+          {
+            "beat": 0.03472,
+            "lane": "K",
+            "vel": 1
+          },
+          {
+            "beat": 0.65139,
+            "lane": "H",
+            "vel": 0.3937
+          },
+          {
+            "beat": 1.03472,
+            "lane": "S",
+            "vel": 0.8346
+          },
+          {
+            "beat": 1.03889,
+            "lane": "H",
+            "vel": 1
+          },
+          {
+            "beat": 1.62014,
+            "lane": "H",
+            "vel": 0.6614
+          },
+          {
+            "beat": 1.94306,
+            "lane": "K",
+            "vel": 0.7953
+          },
+          {
+            "beat": 2.29097,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.61181,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.94097,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.61181,
+            "lane": "S",
+            "vel": 1
+          }
+        ]
+      },
+      {
+        "kind": "half_bar",
+        "id": "fill_half_43_b5",
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 5,
+        "sourceBpm": 110,
+        "swingMed": 0.6458,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": -0.02292,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.02292,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.03125,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.66667,
+            "lane": "K",
+            "vel": 0.5197
+          },
+          {
+            "beat": 1.67292,
+            "lane": "H",
+            "vel": 0.4882
+          },
+          {
+            "beat": 1.94306,
+            "lane": "K",
+            "vel": 0.7953
+          },
+          {
+            "beat": 2.29097,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.61181,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.94097,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.61181,
+            "lane": "S",
+            "vel": 1
+          }
+        ]
+      },
+      {
+        "kind": "full_bar",
+        "id": "fill_full_43_b7",
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 7,
+        "sourceBpm": 110,
+        "swingMed": 0.6243,
+        "mid3Count": 0,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.01701,
+            "lane": "H",
+            "vel": 1
+          },
+          {
+            "beat": 0.03576,
+            "lane": "K",
+            "vel": 1
+          },
+          {
+            "beat": 0.65243,
+            "lane": "H",
+            "vel": 0.3386
+          },
+          {
+            "beat": 1.02118,
+            "lane": "S",
+            "vel": 0.9764
+          },
+          {
+            "beat": 1.0316,
+            "lane": "H",
+            "vel": 1
+          },
+          {
+            "beat": 1.59618,
+            "lane": "H",
+            "vel": 0.4173
+          },
+          {
+            "beat": 1.96701,
+            "lane": "K",
+            "vel": 0.8268
+          },
+          {
+            "beat": 2.3066,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.62535,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.92743,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.24826,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.56285,
+            "lane": "T",
+            "vel": 1
+          }
+        ]
+      },
+      {
+        "kind": "half_bar",
+        "id": "fill_half_43_b7",
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 7,
+        "sourceBpm": 110,
+        "swingMed": 0.6661,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "P",
+            "vel": 0.8425
+          },
+          {
+            "beat": -0.02976,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 0.00774,
+            "lane": "H",
+            "vel": 0.5118
+          },
+          {
+            "beat": 0.99732,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.00149,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.66607,
+            "lane": "H",
+            "vel": 0.3622
+          },
+          {
+            "beat": 1.96701,
+            "lane": "K",
+            "vel": 0.8268
+          },
+          {
+            "beat": 2.3066,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.62535,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.92743,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.24826,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 3.56285,
+            "lane": "T",
+            "vel": 1
+          }
+        ]
+      },
+      {
+        "kind": "full_bar",
+        "id": "fill_full_43_b19",
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 19,
+        "sourceBpm": 110,
+        "swingMed": 0.6427,
+        "mid3Count": 0,
+        "hasBackbeat": false,
+        "hasDownbeatK": false,
+        "events": [
+          {
+            "beat": 0.00104,
+            "lane": "H",
+            "vel": 1
+          },
+          {
+            "beat": 0.68229,
+            "lane": "H",
+            "vel": 0.315
+          },
+          {
+            "beat": 1.01563,
+            "lane": "H",
+            "vel": 1
+          },
+          {
+            "beat": 1.02187,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.60312,
+            "lane": "H",
+            "vel": 1
+          },
+          {
+            "beat": 1.96146,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.29896,
+            "lane": "S",
+            "vel": 0.9921
+          },
+          {
+            "beat": 2.65104,
+            "lane": "T",
+            "vel": 1
+          },
+          {
+            "beat": 2.96146,
+            "lane": "M",
+            "vel": 0.8976
+          },
+          {
+            "beat": 3.30521,
+            "lane": "F",
+            "vel": 0.9843
+          },
+          {
+            "beat": 3.62813,
+            "lane": "F",
+            "vel": 0.9606
+          }
+        ]
+      },
+      {
+        "kind": "half_bar",
+        "id": "fill_half_43_b19",
+        "source": "drummer3/session2/43_rock_110_beat_4-4.mid",
+        "barIndex": 19,
+        "sourceBpm": 110,
+        "swingMed": 0.662,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.03,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": -0.03,
+            "lane": "K",
+            "vel": 0.82
+          },
+          {
+            "beat": 0.66198,
+            "lane": "H",
+            "vel": 0.315
+          },
+          {
+            "beat": 0.98698,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.00365,
+            "lane": "H",
+            "vel": 0.68
+          },
+          {
+            "beat": 1.69948,
+            "lane": "H",
+            "vel": 0.3465
+          },
+          {
+            "beat": 1.96146,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 2.29896,
+            "lane": "S",
+            "vel": 0.9921
+          },
+          {
+            "beat": 2.65104,
+            "lane": "T",
+            "vel": 1
+          },
+          {
+            "beat": 2.96146,
+            "lane": "M",
+            "vel": 0.8976
+          },
+          {
+            "beat": 3.30521,
+            "lane": "F",
+            "vel": 0.9843
+          },
+          {
+            "beat": 3.62813,
+            "lane": "F",
+            "vel": 0.9606
+          }
+        ]
+      },
+      {
+        "kind": "full_bar",
+        "id": "fill_full_20_b11",
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 11,
+        "sourceBpm": 120,
+        "swingMed": null,
+        "mid3Count": 0,
+        "hasBackbeat": false,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.03769,
+            "lane": "K",
+            "vel": 0.3465
+          },
+          {
+            "beat": 0.04394,
+            "lane": "R",
+            "vel": 0.5512
+          },
+          {
+            "beat": 0.99186,
+            "lane": "P",
+            "vel": 0.5276
+          },
+          {
+            "beat": 0.99602,
+            "lane": "K",
+            "vel": 0.4409
+          },
+          {
+            "beat": 1.00227,
+            "lane": "S",
+            "vel": 0.7087
+          },
+          {
+            "beat": 1.00644,
+            "lane": "R",
+            "vel": 0.7559
+          },
+          {
+            "beat": 1.67936,
+            "lane": "R",
+            "vel": 0.3937
+          },
+          {
+            "beat": 1.90644,
+            "lane": "P",
+            "vel": 0.2126
+          },
+          {
+            "beat": 1.96477,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 2.01269,
+            "lane": "R",
+            "vel": 0.4882
+          },
+          {
+            "beat": 2.64811,
+            "lane": "T",
+            "vel": 0.9921
+          },
+          {
+            "beat": 2.94602,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 2.98769,
+            "lane": "R",
+            "vel": 0.5433
+          },
+          {
+            "beat": 3.01061,
+            "lane": "P",
+            "vel": 0.3701
+          },
+          {
+            "beat": 3.31269,
+            "lane": "M",
+            "vel": 0.4016
+          },
+          {
+            "beat": 3.62311,
+            "lane": "M",
+            "vel": 0.9055
+          }
+        ]
+      },
+      {
+        "kind": "half_bar",
+        "id": "fill_half_20_b11",
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 11,
+        "sourceBpm": 120,
+        "swingMed": 0.6953,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.0026,
+            "lane": "K",
+            "vel": 0.4094
+          },
+          {
+            "beat": 0.02865,
+            "lane": "R",
+            "vel": 0.6535
+          },
+          {
+            "beat": 0.69948,
+            "lane": "R",
+            "vel": 0.3386
+          },
+          {
+            "beat": 0.99115,
+            "lane": "S",
+            "vel": 0.7323
+          },
+          {
+            "beat": 0.9974,
+            "lane": "R",
+            "vel": 0.7559
+          },
+          {
+            "beat": 1.66615,
+            "lane": "R",
+            "vel": 0.378
+          },
+          {
+            "beat": 1.96477,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 2.01269,
+            "lane": "R",
+            "vel": 0.4882
+          },
+          {
+            "beat": 2.64811,
+            "lane": "T",
+            "vel": 0.9921
+          },
+          {
+            "beat": 2.94602,
+            "lane": "K",
+            "vel": 0.4331
+          },
+          {
+            "beat": 2.98769,
+            "lane": "R",
+            "vel": 0.5433
+          },
+          {
+            "beat": 3.01061,
+            "lane": "P",
+            "vel": 0.3701
+          },
+          {
+            "beat": 3.31269,
+            "lane": "M",
+            "vel": 0.4016
+          },
+          {
+            "beat": 3.62311,
+            "lane": "M",
+            "vel": 0.9055
+          }
+        ]
+      },
+      {
+        "kind": "full_bar",
+        "id": "fill_full_20_b12",
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 12,
+        "sourceBpm": 120,
+        "swingMed": null,
+        "mid3Count": 0,
+        "hasBackbeat": false,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": -0.01269,
+            "lane": "K",
+            "vel": 0.4488
+          },
+          {
+            "beat": 0.01648,
+            "lane": "R",
+            "vel": 1
+          },
+          {
+            "beat": 0.97273,
+            "lane": "K",
+            "vel": 0.5118
+          },
+          {
+            "beat": 0.98939,
+            "lane": "P",
+            "vel": 0.4488
+          },
+          {
+            "beat": 1.00814,
+            "lane": "R",
+            "vel": 0.7244
+          },
+          {
+            "beat": 1.01231,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.72064,
+            "lane": "T",
+            "vel": 0.8031
+          },
+          {
+            "beat": 2.01023,
+            "lane": "K",
+            "vel": 0.4803
+          },
+          {
+            "beat": 2.02689,
+            "lane": "R",
+            "vel": 0.5748
+          },
+          {
+            "beat": 2.32689,
+            "lane": "M",
+            "vel": 0.4488
+          },
+          {
+            "beat": 2.65814,
+            "lane": "M",
+            "vel": 0.9528
+          },
+          {
+            "beat": 2.96648,
+            "lane": "K",
+            "vel": 0.4724
+          },
+          {
+            "beat": 2.99773,
+            "lane": "P",
+            "vel": 0.252
+          },
+          {
+            "beat": 3.01231,
+            "lane": "R",
+            "vel": 0.9055
+          },
+          {
+            "beat": 3.27689,
+            "lane": "F",
+            "vel": 0.4016
+          },
+          {
+            "beat": 3.60814,
+            "lane": "F",
+            "vel": 0.9134
+          }
+        ]
+      },
+      {
+        "kind": "half_bar",
+        "id": "fill_half_20_b12",
+        "source": "drummer9/session1/20_rock_120_beat_4-4.mid",
+        "barIndex": 12,
+        "sourceBpm": 120,
+        "swingMed": 0.6555,
+        "hasBackbeat": true,
+        "hasDownbeatK": true,
+        "events": [
+          {
+            "beat": 0.0138,
+            "lane": "K",
+            "vel": 0.5906
+          },
+          {
+            "beat": 0.02839,
+            "lane": "R",
+            "vel": 0.7244
+          },
+          {
+            "beat": 0.67839,
+            "lane": "K",
+            "vel": 0.3858
+          },
+          {
+            "beat": 1.01589,
+            "lane": "R",
+            "vel": 0.5591
+          },
+          {
+            "beat": 1.02005,
+            "lane": "S",
+            "vel": 1
+          },
+          {
+            "beat": 1.65547,
+            "lane": "R",
+            "vel": 0.4646
+          },
+          {
+            "beat": 2.01023,
+            "lane": "K",
+            "vel": 0.4803
+          },
+          {
+            "beat": 2.02689,
+            "lane": "R",
+            "vel": 0.5748
+          },
+          {
+            "beat": 2.32689,
+            "lane": "M",
+            "vel": 0.4488
+          },
+          {
+            "beat": 2.65814,
+            "lane": "M",
+            "vel": 0.9528
+          },
+          {
+            "beat": 2.96648,
+            "lane": "K",
+            "vel": 0.4724
+          },
+          {
+            "beat": 2.99773,
+            "lane": "P",
+            "vel": 0.252
+          },
+          {
+            "beat": 3.01231,
+            "lane": "R",
+            "vel": 0.9055
+          },
+          {
+            "beat": 3.27689,
+            "lane": "F",
+            "vel": 0.4016
+          },
+          {
+            "beat": 3.60814,
+            "lane": "F",
+            "vel": 0.9134
+          }
+        ]
+      }
+    ]
+  }
+}

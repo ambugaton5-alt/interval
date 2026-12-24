@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191917">
+<title>Interval · Pressure</title>
+<style>
+:root{color-scheme:dark;--ink:#191917;--text:#fff5df;--dim:#c1bcae;--edge:#494842;--gold:#ffbf68;--mono:Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{background:radial-gradient(ellipse at 50% 0,#39352e,transparent 78%),#10100f;color:var(--text);font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+main{--pad:clamp(12px,3.5vw,32px);background:var(--ink);max-width:940px;margin:auto}
+header{isolation:isolate;overflow:hidden;position:relative;padding:20px var(--pad);background:radial-gradient(ellipse at 78% 52%,#95451275,transparent 42%),linear-gradient(120deg,#22211d,#161513 66%,#2a2119);border-bottom:1px solid #725333}
+#strings{position:absolute;z-index:-1;width:75%;height:100%;right:0;top:0;mask-image:linear-gradient(to right,transparent,#000 42%)}
+.brand,.controls,.pair,button{display:flex;align-items:center;gap:9px}
+.brand{font:700 20px/1 Georgia,serif;letter-spacing:-.04em}
+.brand svg{color:var(--gold)}
+.brand span,h2,summary,.tempo{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase}
+.brand span{color:var(--gold);border-left:1px solid #847462;padding-left:14px;margin-left:4px}
+h1{font:900 clamp(39px,8.9vw,78px)/1 "Arial Black",system-ui,sans-serif;letter-spacing:-.068em;text-transform:uppercase;margin:8px 0 0 -.05em;text-shadow:0 2px 18px #14100d}
+.tempo{color:var(--dim);margin-top:7px;letter-spacing:.12em}
+section,footer{padding:0 var(--pad)}
+button,input,summary{cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
+button{min-height:44px;justify-content:center;border-radius:4px;min-width:0;padding:6px 12px;line-height:1.3;font-size:14px;font-weight:600;background:linear-gradient(#33332f,#262623);border:1px solid #55544d;box-shadow:0 2px 3px #0003;overflow-wrap:anywhere}
+button[aria-pressed=true]{background:#492f18;border-color:#d8994e;color:var(--gold);box-shadow:inset 0 2px 5px #17120c60}
+button:hover:enabled{border-color:var(--text)}
+button:active:enabled{transform:translateY(1px)}
+:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px;position:relative;z-index:1}
+.transport{padding-block:16px 0;background:#1f1f1c}
+.controls{gap:14px}
+#play{min-width:116px;background:linear-gradient(#ffd18a,#f6aa4d);border-color:#ffd292;color:#21160e;font-size:16px;font-weight:700}
+#play:before{content:"";border-left:11px solid;border-block:7px solid transparent}
+#play.active:before{background:currentColor;border:0;width:12px;height:12px;border-radius:1px}
+#now{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
+#position,output,.index{font:14px var(--mono);color:var(--gold);white-space:nowrap}
+#loop svg{width:18px;height:18px}
+input{width:100%;min-width:0;margin:0;height:44px;appearance:none;accent-color:var(--gold);background:transparent;--track:linear-gradient(to right,var(--gold) var(--fill),#53524c var(--fill))}
+input::-webkit-slider-runnable-track{height:4px;border-radius:2px;box-shadow:0 -1px 0 #10100f;background:var(--track)}
+input::-moz-range-track{height:4px;border-radius:2px;background:var(--track)}
+input::-webkit-slider-thumb{appearance:none;margin-top:-7px;width:14px;height:18px;border-radius:3px;background:linear-gradient(#fff5e0,#d1c2a6);box-shadow:0 1px 4px #000b,0 0 0 2px #21211e}
+input::-moz-range-thumb{width:14px;height:18px;border:0;border-radius:3px;background:var(--text)}
+#seek{display:block;background:repeating-linear-gradient(to right,#6c6558 0 1px,transparent 1px 8px) left 74%/100% 4px no-repeat}
+#status:not(:empty){padding-bottom:12px;color:var(--gold)}
+#sections,#voices{display:grid;gap:5px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#sections{padding-bottom:16px}
+#sections button{font-size:13px}
+.index{color:var(--dim);font-size:12px}
+[aria-pressed=true] .index{color:inherit}
+.voicing{display:grid;align-items:center;grid-template-columns:132px 1fr;gap:10px;border-block:1px solid var(--edge);padding-block:16px}
+h2{color:var(--dim)}
+#voices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#voices .index{border:1px solid;border-radius:2px;padding:2px 4px;font-weight:bold}
+#voices button[aria-pressed=true]{color:#261809;background:var(--gold)}
+.pair{justify-content:space-between;margin:12px 0 6px}
+#reset{background:none;box-shadow:none;color:var(--dim);border:0;text-decoration:underline;text-underline-offset:4px;font-size:13px;padding:0 2px}
+#reset:hover{color:var(--text)}
+.lane{display:grid;align-items:center;grid-template-columns:132px minmax(0,1fr) 54px 76px 76px;gap:10px;padding:4px 0;border-top:1px solid #33332f}
+.lane label{font-weight:600}
+.lane output{text-align:right;color:var(--dim);padding-right:6px}
+.lane button{gap:0}
+.lane button[aria-pressed=true]{background:var(--gold);color:#2c1d0a}
+.lane .mute[aria-pressed=true]{background:#ff997a;border-color:#ff997a}
+.quiet label,.quiet output{color:#9d9a92}
+.quiet input{--gold:#908a7e}
+.master{border-top-color:#72634f;padding:10px 0}
+.master label,.master output{color:var(--gold)}
+#mono{grid-column:span 2}
+summary{padding:16px 0;color:var(--text);font:600 13px/1.45 system-ui,sans-serif;text-transform:none;letter-spacing:0}
+details{font-size:13px;color:var(--dim);line-height:1.65;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+details p{padding-bottom:12px}
+details a{color:var(--gold)}
+@media(min-width:780px){
+  main{width:96%;margin:clamp(10px,3vh,38px) auto;border:1px solid #49463e;box-shadow:0 18px 58px #0007}
+}
+@media(min-width:780px) and (max-height:820px){
+  header{padding-block:14px}
+  h1{font-size:58px}
+  .voicing{padding-block:12px}
+  .pair{margin:3px 0}
+}
+@media(max-width:779px){
+  #strings{mask-image:linear-gradient(to right,transparent 20%,#000 88%)}
+  #sections button{flex-direction:column;gap:3px;padding:6px 3px;font-size:12px}
+  .lane{grid-template-columns:86px minmax(0,1fr) 46px 58px 58px;gap:6px}
+  .voicing{grid-template-columns:86px 1fr;gap:6px}
+  .controls{gap:10px}
+  #play{min-width:96px}
+  #loop{font-size:13px}
+}
+@media(max-width:545px){
+  header{padding-block:14px}
+  .brand{font-size:18px}
+  .tempo{font-size:10px}
+  .transport{padding-top:12px}
+  .controls{display:grid;grid-template-columns:auto 1fr auto;gap:7px}
+  #position{font-size:12px;text-align:center}
+  #now{grid-column:1/-1;grid-row:2;font-size:13px}
+  #loop{padding:5px 8px}
+  #loop svg{display:none}
+  #play{min-width:85px;font-size:14px;padding:6px}
+  #sections{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:12px}
+  #sections button{grid-column:span 2;flex-direction:row;gap:5px}
+  #sections button:nth-child(n+4){grid-column:span 3}
+  .index{font-size:11px}
+  #seek{margin-top:-8px}
+  .voicing{grid-template-columns:1fr;gap:9px;padding-block:12px}
+  #voices button{padding:6px;gap:6px;font-size:13px}
+  .pair{margin:2px 0}
+  .lane{grid-template-columns:64px minmax(0,1fr) 36px 44px 44px;gap:5px;font-size:13px;padding:3px 0}
+  .lane output{font-size:12px;padding:0 2px 0 0}
+  .master{padding-block:8px}
+  .lane button{padding:5px;font-size:13px}
+  .lane button span{display:none}
+}
+@media(max-width:365px){
+  #loop{padding-inline:6px;font-size:12px}
+  .controls{gap:5px}
+  #sections .index{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg id="strings" viewBox="0 0 700 172" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
+    <defs>
+      <linearGradient id="copper">
+        <stop stop-color="#8b5829"/><stop offset=".44" stop-color="#ffc16b"/><stop offset=".67" stop-color="#fff0b6"/><stop offset=".78" stop-color="#dc772e"/><stop offset="1" stop-color="#ffce88"/>
+      </linearGradient>
+    </defs>
+    <g id="wires" stroke="url(#copper)" stroke-width="1" fill="none"/>
+  </svg>
+  <div class="brand"><svg width="21" height="23" viewBox="0 0 23 25" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 9v8m6-13v17m6-20v23m6-18v13"/></svg>Interval <span>Sessions 06</span></div>
+  <h1>Pressure</h1>
+  <p class="tempo">20 bars &nbsp; / &nbsp; 112 BPM &nbsp; / &nbsp; 4⁄4</p>
+</header>
+<section class="transport" aria-label="Playback">
+  <div class="controls">
+    <button id="play" disabled>Play</button>
+    <span id="now" aria-live="polite"></span>
+    <span id="position" role="timer"></span>
+    <button id="loop" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11V9a3 3 0 0 0-3-3H4m0 0 4 4M4 6l4-4M4 13v2a3 3 0 0 0 3 3h13m0 0-4-4m4 4-4 4"/></svg>Loop section</button>
+  </div>
+  <input id="seek" type="range" min="0" step="any" value="0" aria-label="Song position">
+  <div id="sections" role="group" aria-label="Jump to section"></div>
+  <p id="status" role="alert"></p>
+</section>
+<section class="voicing" aria-labelledby="sound">
+  <h2 id="sound">Guitar tone</h2>
+  <div id="voices" role="group" aria-labelledby="sound"></div>
+</section>
+<section aria-labelledby="mix">
+  <div class="pair"><h2 id="mix">Mix</h2><button id="reset">Reset mix</button></div>
+  <div id="lanes"></div>
+  <div class="lane master">
+    <label for="level">Master</label>
+    <input id="level" type="range" min="0" max="100" value="80">
+    <output for="level"></output>
+    <button id="mono" aria-pressed="false">Mono</button>
+  </div>
+</section>
+<footer>
+  <details>
+    <summary>Listening notes &amp; credits</summary>
+    <p>Pick a section and turn on Loop section to hear it repeat. Switch between A and B to hear the same performance through both guitar tones.</p>
+    <p>Use M to mute a part or S to solo it. Solo both guitars together, then switch to mono to check the attack. Reset mix brings all four parts back to full level and restores stereo. The master level stays where you set it.</p>
+    CREDITS_HTML
+  </details>
+</footer>
+</main>
+<script type="application/json" id="data">BANK_JSON</script>
+<script>
+BAND_CODE
+</script>
+</body>
+</html>
