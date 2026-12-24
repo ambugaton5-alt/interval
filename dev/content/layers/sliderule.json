@@ -415,7 +415,7 @@
       "q": "Blue marks show where each row differs from plain major or minor. Before you look: which two notes should be blue in C Lydian dominant?",
       "a": "♯4 and ♭7. The ♯4 is the Lydian part and the ♭7 the dominant part; every other note is plain C major. Its home chord is C7, and the F♯ above it is the ♯11 jazz players reach for over that chord."
      },
-     "listen": "how many of these names are a familiar mode plus one or two changes. The blue marks are the changes.",
+     "listen": "how many of these names are a familiar mode plus one or two changes. The green hexagons show where each row differs from plain major or natural minor.",
      "alt": "The melodic minor family on the slide rule, with C Lydian dominant selected: C D E F♯ G A B♭, the same notes as G melodic minor."
     },
     {

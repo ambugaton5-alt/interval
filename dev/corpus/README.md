@@ -14,7 +14,7 @@ Export a compact, self-contained **Collaboration Packet** (~3–15K tokens inste
 node dev/corpus/cli.mjs packet export `
   --title "Behind the Song: Wonderwall" `
   --brief "Draft BTS-WONDERWALL (8-chapter analytical study on high pedal tones F#4 & C#5 across Em7-G-Dsus4-A7sus4) plus two related term cards." `
-  --items reading:BTS-CREEP,term:pedal-point `
+  --items reading:BTS-MIAB,term:pedal-point `
   --search "pedal"
 ```
 
@@ -56,7 +56,7 @@ Open `c:\Users\chris\OneDrive\Desktop\Interval` in Claude Code:
 | --- | --- |
 | Full corpus inventory | `.\tools\corpus overview` |
 | Search all 7 domains | `.\tools\corpus search "dorian" --instrument ukulele` |
-| View any item as clean Markdown | `.\tools\corpus show reading BTS-CREEP` |
+| View any item as clean Markdown | `.\tools\corpus show reading BTS-MIAB` |
 | Check out an existing item to edit | `.\tools\corpus checkout reading B04` |
 | Scaffold a new *Behind the Song* study | `.\tools\corpus new reading BTS-SO-WHAT --kind song` |
 | Scaffold a new lesson / term / fact / example | `.\tools\corpus new term campanella` |
@@ -90,9 +90,9 @@ topic: Chords & Harmony
 instrument: guitar
 minutes: 15
 fresh: true
-collection: songs after:BTS-CREEP
+collection: songs after:BTS-MIAB
 summary: "Trace one chromatic inner line across four chords and transfer it to compact triads and ukulele."
-related: [BTS-CREEP, E07]
+related: [BTS-MIAB, E07]
 tools:
   - Inspect in Chord X-Ray | #/fretboard/chords?key=G&scale=major&from=library | chord-xray
 ---

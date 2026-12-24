@@ -12,7 +12,7 @@ chapters: 5
 edition: BTS-MIAB.2
 fresh: true
 summary: The verse riff never tells you whether it’s happy or sad, and never plays a note from outside its key. Learn the one shape that does it, then hear the chorus give both back at once.
-related: [BTS-CREEP, BTS-EVERLONG, HV01, E07, E31, LX-BSTRING]
+related: [E07, E31, LX-BSTRING]
 keywords:
   - message in a bottle
   - police
@@ -354,4 +354,4 @@ Now carry it over the band. Start at 112 with whichever shapes suit your hand, t
 
 **Try it on another song.** Pick a major or minor chord in a song you know. Play the riff’s shape from that root and sing the melody over it. If the top note rubs against the tune, play just the root and fifth. Which version leaves the melody more room?
 
-Next, [Creep](#/library/BTS-CREEP) does the opposite: it keeps every third and moves them one fret at a time, so you hear the mood change inside the chord.
+For the opposite idea, [A chord from outside the key](#/library/N11) keeps the third and drops it a fret, so you hear the mood change inside the chord.

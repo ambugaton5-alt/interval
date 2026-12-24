@@ -11,7 +11,7 @@ minutes: 7
 edition: LX-SHAPES.tess.2
 fresh: true
 summary: A scale shape is a chord you already know with the rest of the scale hung around it. Learn it from the inside out, learn the notes it shares with its neighbours, and let it come back to you a little later each time.
-related: [LX-CAGED, LX-LENSES, E05, B09]
+related: [LX-CAGED, E05, B09]
 keywords:
   - scale shapes
   - shapes

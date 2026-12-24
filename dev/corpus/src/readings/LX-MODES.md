@@ -10,7 +10,7 @@ minutes: 7
 edition: LX-MODES.tess.2
 fresh: true
 summary: A mode is a set of notes heard from one particular home. Move the home and the same notes change colour; keep the home and one moved note does the rest.
-related: [E02, LX-PENTA, LX-HOME, E08, LX-NAMES, LX-LENSES]
+related: [E02, LX-PENTA, LX-HOME, E08, LX-NAMES]
 keywords:
   - mode
   - modes

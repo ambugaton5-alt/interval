@@ -1,6 +1,8 @@
 # Interval · Fret Science × AUG Content, Exercise & Internalization Charter
 
-**Status:** Active canon · Supersedes `conv10-claude-content-outline.md` (which is shelved/paused unless Chris explicitly reactivates a specific item).
+> **21 December · Historical teaching brief.** Follow [the current roadmap](../ROADMAP.md#guitar-gym), [player names](../direction/NAMES.md) and the tools present in the checkout. Formula Builder, Fifths Compass, Wait mode and `[[tool practice]]` are obsolete references. Use the existing Practice route, working lesson figures and routine IDs. Check prose and click through each lesson as well as running lint.
+
+**Original status:** Active canon · Supersedes `conv10-claude-content-outline.md` (which is shelved/paused unless Chris explicitly reactivates a specific item).
 
 ---
 
