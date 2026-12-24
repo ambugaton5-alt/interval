@@ -1,0 +1,37 @@
+[
+ [
+  true,
+  {
+   "online": true,
+   "swReady": true,
+   "persisted": null,
+   "shellCache": "interval-shell-1ec54e076e",
+   "audioCount": 0,
+   "audioBytes": 0
+  }
+ ],
+ [
+  "library/E07",
+  [
+   false,
+   "#/library/E07",
+   "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nLibrary\nReference\nGuides\nChords\nTerms\nC major\n92\nLibrary\nTHEORY\n10 MIN\nPin\nCircle of fifths\n\nRead the twelve-key wheel the way a working musician does: why one step clockwise changes a single note, why all seven chords of a key sit under one keyhole, and how V → I pulls home.\n\nON THIS PAGE\nReading th"
+  ]
+ ],
+ [
+  "fretboard/keys",
+  [
+   false,
+   "#/fretboard/keys",
+   "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nC major\n92\nModes\nCircle\nFifths Compass · C Ionian\n\nEach step around the circle changes one note in the key.\n\n‹ ♭ Flat\nSharp ♯ ›\nHear\nOpen on Neck\nTranspose key\nSketch progression\nTension arrows\n⋯\nC\nAm\nB°\nG\nEm\nF♯°\nD\nBm\nC♯°\nA\nF♯m\nG♯°\nE\nC♯m\nD♯°\nB\nG♯m\nA♯°\nF♯\n"
+  ]
+ ],
+ [
+  "jam",
+  [
+   false,
+   "#/jam",
+   "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nJam\nC major\n92\nRecovered “Four-chord loop”. The saved song is unchanged.\nSave as copy\nDownload draft\nFour-chord loop\nChange\nPlay\nWrite\nStudio\nC\nI\nG\nV\nAm\nvi\nF\nIV\nNow\nC\n3\n2\n1\nR\n3\n5\nR\n3\nNext\nG\n2\n1\n3\nR\n3\n5\nR\n3\nR\nE\nA\nD\nG\nB\nE\n6\n5\n4\n3\n2\n1\nM3\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\nG\nA\nB\nC\nD\nE\nF\nG\nA\nB\nC\nD\nE\nF\n"
+  ]
+ ]
+]

@@ -1,0 +1,330 @@
+[
+  {
+    "name": "First visit",
+    "image": "library/welcome.jpg",
+    "tasks": [
+      "Get to a sound without setup",
+      "Open the introduction and leave it"
+    ],
+    "observed": "A fresh page opened on six playable strings in standard tuning. Quick guide opened descriptions of all five places and Escape returned to the sheet.",
+    "protect": "Quiet entry, direct shortcuts and an optional guide.",
+    "friction": "The guide describes Library and Tools without saying where the ten-minute Practice session lives.",
+    "verdict": "Polish",
+    "change": "Name Practice in the Library entry of Quick guide. Keep it optional.",
+    "test": "With the guide open, find the session without guessing which of the five places owns it. Close the guide and play a string.",
+    "rival": "The musictheory.net index names lesson outcomes immediately. Interval offers a sound before any reading, then leaves one important destination out of its map.",
+    "sources": [
+      {
+        "title": "musictheory.net · Lessons",
+        "url": "https://www.musictheory.net/lessons",
+        "method": "Used the index on mobile. Tapped Key Signatures. Lesson playback unverified."
+      }
+    ]
+  },
+  {
+    "name": "Home",
+    "image": "library/returned.jpg",
+    "tasks": [
+      "Pin Change chords on the beat",
+      "Reopen the pin after a reload"
+    ],
+    "observed": "The pin survived a reload and returned to the guide. With Continue reading also present, only the Pinned heading was visible above the bottom bar on the phone.",
+    "protect": "Open strings reflect the actual tuning. High G read G4, C4, E4, A4.",
+    "friction": "Six permanent shortcuts precede the player’s own choices, even on return.",
+    "verdict": "Polish",
+    "change": "Once a pin exists, put the first pin beside Continue reading ahead of the six shortcuts.",
+    "test": "At 412 × 749, reopen one saved guide without scrolling and still reach Practice and the open strings.",
+    "rival": "forScore puts recent scores and bookmarks in empty Search. Interval offers direct return on Home when the pin is in view.",
+    "sources": [
+      {
+        "title": "forScore · Search and recent items",
+        "url": "https://forscore.co/documentation/search/",
+        "method": "Read official guide · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Find",
+    "image": "library/find-practice.jpg",
+    "tasks": [
+      "Open F minor",
+      "Resume Practice by name",
+      "Look up minor iv"
+    ],
+    "observed": "Fm and F minor both led to the chord. The query survived Back. “Routine” found the session. “Practice” opened Tools, “practise” found nothing and “major to minor” led to relative keys.",
+    "protect": "Keep the chord answer first and the separate action that changes key.",
+    "friction": "“Minor iv” put Minor keys on the neck ahead of Borrowed chord. “Buzzing” opened an unrelated chord-change guide. Library search for the same word found the right fretting advice.",
+    "verdict": "Polish",
+    "change": "Give the existing Library session priority for Practice, Practise and Major to minor. Keep the old Tools address working.",
+    "test": "Repeat all three queries plus minor iv, buzzing and Fm by touch and keyboard. Check the answer on the destination page and the way back.",
+    "rival": "forScore includes actions and bookmarks alongside scores and retains recent queries. Interval retains the query too. Its missing step is matching action names to their current homes.",
+    "sources": [
+      {
+        "title": "forScore · Search and recent items",
+        "url": "https://forscore.co/documentation/search/",
+        "method": "Read official guide · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Settings",
+    "image": "library/settings.jpg",
+    "tasks": [
+      "Find text size",
+      "Change panels with an unfinished restore",
+      "Use the landscape menu"
+    ],
+    "observed": "Search for text size brought the correct choices into view. A partial restore survived a visit to Sound. The landscape rail reopened Settings at 808 × 325.",
+    "protect": "Search inside a long panel and keyboard access to the section tabs.",
+    "friction": "After restore, the message points to Your data. The visible tab says Data.",
+    "verdict": "Polish",
+    "change": "Use the visible tab name in the restore receipt and give the undo action its exact name.",
+    "test": "From a restore receipt, reach Undo on a short phone screen using just the words on the screen.",
+    "rival": "forScore documents a hierarchy of settings, including detailed search preferences. Interval’s in-panel search got me straight to size, a strength worth keeping.",
+    "sources": [
+      {
+        "title": "forScore · Settings",
+        "url": "https://forscore.co/documentation/settings/",
+        "method": "Read official guide · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Backup and restore",
+    "image": "library/verify.jpg",
+    "tasks": [
+      "Download and verify a backup",
+      "Reject an invalid file",
+      "Recover a removed pin"
+    ],
+    "observed": "I verified a downloaded file, confirmed a malformed backup disabled Restore, removed a test pin and recovered it using the verified file. The preview named the data being replaced.",
+    "protect": "Verification works without restoring. The warning before replacement tells the musician what will change.",
+    "friction": "The download and verification are separate actions. It would be easy to stop after download and assume success.",
+    "verdict": "Keep",
+    "change": "Keep verification beside download and preserve the distinct success messages.",
+    "test": "Run the same flow with two nearly identical files. Confirm the wrong one cannot earn a verified date and Undo restores the newer work.",
+    "rival": "forScore separates settings and metadata backups from full archives including documents. Interval’s explicit preview and check of the downloaded file are particularly valuable here.",
+    "sources": [
+      {
+        "title": "forScore · Backups and archives",
+        "url": "https://forscore.co/backups/",
+        "method": "Read official guide · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Library",
+    "image": "library/theory.jpg",
+    "tasks": [
+      "Find Intervals under Theory",
+      "Move to Guides and back"
+    ],
+    "observed": "Theory opened 17 pages with Intervals first. After I visited Guides, Reference returned to that same topic. Practice and Compare sounds stayed above the list.",
+    "protect": "Topic memory and short descriptions make exploration easy.",
+    "friction": "The first answer starts halfway down the phone after the two featured actions and a repeated Theory heading.",
+    "verdict": "Polish",
+    "change": "Keep the two invitations on the main shelf. On a chosen topic, give the first answer more room.",
+    "test": "Open Theory at phone width and identify two complete article choices without scrolling. Return from Guides to the same topic.",
+    "rival": "The musictheory.net index lists several interval lessons in sequence, each with a stated outcome. Interval gives a more exploratory question and a sound comparison close by.",
+    "sources": [
+      {
+        "title": "musictheory.net · Lessons",
+        "url": "https://www.musictheory.net/lessons",
+        "method": "Used the index on mobile. Tapped Key Signatures. Lesson playback unverified."
+      }
+    ]
+  },
+  {
+    "name": "Chord book",
+    "image": "library/chords.jpg",
+    "tasks": [
+      "Find Fm and hear its notes",
+      "Switch to triads",
+      "Compare it with F major"
+    ],
+    "observed": "Fm gave F, A♭ and C, with four full shapes and twelve triads. The comparison link opened F minor to F major in Tools.",
+    "protect": "The first answer separates chord spelling from finger position. Keep the move to Compare.",
+    "friction": "At 412 × 749 only the top of the first diagram clears the navigation bar. Its play instruction and key are already visible.",
+    "verdict": "Polish",
+    "change": "Move the first complete grip beside the chord answer. Retain an accessible diagram key immediately below it.",
+    "test": "A first-time player can see every string of one Fm shape and play it without scrolling or opening Large charts.",
+    "rival": "ChordBank walks through a single Fm barre finger by finger and links a diagram primer. Interval gives more ways to play it, but buries the first complete one.",
+    "sources": [
+      {
+        "title": "ChordBank · F minor",
+        "url": "https://chordbank.com/chords/f-minor/",
+        "method": "Used web fingering lesson and diagram help · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Guides",
+    "image": "library/start.jpg",
+    "tasks": [
+      "Find the finger that stays down in Em to Am",
+      "Play one round in time"
+    ],
+    "observed": "Change chords on the beat explains which finger stays in place and how to leave early. The numbered instruction then says “Press Start”. There is no Start control in the article. Play along is much farther down.",
+    "protect": "The explanation of preparing on beat four makes the timing problem tangible.",
+    "friction": "The player has to hunt for a control that no longer exists. The floating Contents button also obscures lines at this scroll position.",
+    "verdict": "Polish",
+    "change": "Put the existing Play along example beside that instruction and name it exactly. Keep Contents clear of the passage.",
+    "test": "From the numbered line, start and stop the four bars without searching. Recheck on a phone with large type.",
+    "rival": "PulseNote puts a loop link near the opening instruction. Interval explains the hand movement better. A JustinGuitar learner described getting through lessons and still losing time on songs, exactly the jump this page can help with.",
+    "sources": [
+      {
+        "title": "PulseNote · Chord changes",
+        "url": "https://playpulsenote.com/guides/chord-change-week",
+        "method": "Inspected the four-beat practice link on mobile. Player unverified."
+      },
+      {
+        "title": "JustinGuitar Community · Playing in time",
+        "url": "https://community.justinguitar.com/t/exercises-to-speed-up-chord-changes-and-how-to-maintain-them-when-strumming/403457",
+        "method": "Player discussion · 24 Sep 2025 · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Ukulele guides",
+    "image": "library/uke-play.jpg",
+    "tasks": [
+      "Choose high G",
+      "Move from Am to F",
+      "Repeat in time"
+    ],
+    "observed": "The high-G guide names the anchor, shows E changing to F and lets me start the example. The persistent player and local Stop were both visible.",
+    "protect": "This is the clearest bridge from a physical movement to its sound. The instrument and tuning are explicit.",
+    "friction": "Contents floats over the lower right of the diagram. The ten-minute Practice link elsewhere still points to a different chord pair.",
+    "verdict": "Keep",
+    "change": "Keep this guide as the reference for a ukulele-specific explanation. Give the figure a clear playing area.",
+    "test": "On high G, point to the finger that stays and the pitch that changes. Repeat at low G and verify its sounding register separately.",
+    "rival": "Ukulele Tricks gives the same economical fingering advice. Interval adds a changing diagram, a named tuning and a timed example in the same passage.",
+    "sources": [
+      {
+        "title": "Ukulele Tricks · First ten chords",
+        "url": "https://ukuleletricks.com/beginner-ukulele-chords/",
+        "method": "Consulted Am and F instructions · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Compare sounds",
+    "image": "library/tess.jpg",
+    "tasks": [
+      "Compare E with Em",
+      "Remove the third"
+    ],
+    "observed": "I opened Thirds in the Library, started Compare and selected Without it. The result became E5, with the missing third named below the diagram.",
+    "protect": "Taking away the one note that makes the difference gives a compelling reason to repeat the comparison.",
+    "friction": "The strongest experiment is below the first phone view. The control beside Compare opens speech instead.",
+    "verdict": "Polish",
+    "change": "Keep Both chords, Just the third and Without it together immediately beside Compare.",
+    "test": "On a phone, compare the pair, remove the third and restore it with the explanation still in sight.",
+    "rival": "Open Music Theory teaches quality by identifying intervals from a root. Interval lets a player subtract one member of the chord and test that explanation.",
+    "sources": [
+      {
+        "title": "Open Music Theory · Triads",
+        "url": "https://openmusictheory.github.io/triads.html",
+        "method": "Read public textbook · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Terms",
+    "image": "library/definition.jpg",
+    "tasks": [
+      "Look up tritone",
+      "Try the sound and return"
+    ],
+    "observed": "The filtered list put two related terms before Tritone. Its card defined six semitones, showed a resolution on the strings and offered Hear it. Back preserved the list.",
+    "protect": "A direct definition and a playable example in the same small space.",
+    "friction": "The bottom links all end in Intervals. See, Read and Explore only hint at which one will take me to the neck.",
+    "verdict": "Polish",
+    "change": "Put an exact term first and name each link by its destination or action.",
+    "test": "Find Tritone in one selection, hear the example and choose the intended destination on the first try.",
+    "rival": "The Puget Sound table gives the semitone count and both spellings of the interval together. Interval adds a specific resolution a player can try immediately.",
+    "sources": [
+      {
+        "title": "Puget Sound · Identifying intervals",
+        "url": "https://musictheory.pugetsound.edu/mt21c/HowToIdentifyIntervals.html",
+        "method": "Read textbook table · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Song studies",
+    "image": "library/creep.jpg",
+    "tasks": [
+      "Compare Bm with B and C with Cm",
+      "Isolate the moving voice"
+    ],
+    "observed": "In Creep I chose B and Cm, triggered the loop, then selected String 2 alone. The guided comparison makes the unusual chords part of a line the hand can follow.",
+    "protect": "The option to change one chord and trace the result is worth keeping open beside a guitar.",
+    "friction": "The first interactive loop is several screens below the opening. The first chapter link names a concept without saying a comparison is inside.",
+    "verdict": "Polish",
+    "change": "Name the first comparison in the existing contents list. Keep the reduced study arrangement clearly identified.",
+    "test": "Without a tour, reach the chord switches, isolate the upper voice and return to the full passage.",
+    "rival": "Hooktheory makes it easier to scan verse and chorus differences, including suspensions. Interval’s simplified loop makes it easier to test why one note moves.",
+    "sources": [
+      {
+        "title": "Hooktheory · Creep",
+        "url": "https://www.hooktheory.com/theorytab/view/radiohead/creep",
+        "method": "Used public section chart. No playback · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Songs by skill",
+    "image": "library/skill.jpg",
+    "tasks": [
+      "Find a song for a borrowed minor chord",
+      "Use the clue offline"
+    ],
+    "observed": "In the borrowed-chords passage the Creep cue names C to Cm and the line E–E♭–D. Offline, the written clue remained. The placement checks passed for 42 recommendations.",
+    "protect": "A precise listening cue attached to the idea, with no automatic request for a recording.",
+    "friction": "Find returned no matches for “songs by skill”. I could get to the example through the article or by knowing the title.",
+    "verdict": "Polish",
+    "change": "Index the existing skill labels and link straight to their passage. Keep the local example available when the recording cannot load.",
+    "test": "Find Creep from the musical idea alone, land at the cue, then repeat offline with the article loaded.",
+    "rival": "Hooktheory connects Creep to borrowed chords from the song analysis. Interval starts from the harmonic idea and supplies a specific listening moment, if the player can find it.",
+    "sources": [
+      {
+        "title": "Hooktheory · Creep",
+        "url": "https://www.hooktheory.com/theorytab/view/radiohead/creep",
+        "method": "Used public section chart. No playback · 16 Dec 2026"
+      },
+      {
+        "title": "Hooktheory · Borrowed chords",
+        "url": "https://api.hooktheory.com/support/musicreference?concept=music-concepts-borrowed-chord",
+        "method": "Read music reference · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Practice",
+    "image": "library/uke-improvise.jpg",
+    "tasks": [
+      "Choose an ending and reopen it",
+      "Compare the high-G ukulele chords with Hear line"
+    ],
+    "observed": "The Clear Morning ending survived reload. On high-G ukulele, the grips request A4 then A♭4. Hear line requests A3–A♭3–G3. All three notes fall below the instrument’s open C4. The cue says “Take the guitar part”.",
+    "protect": "Keep the direct entrance from Home and the freedom to skip to a different ending.",
+    "friction": "The melody is an octave below the change shown on the ukulele. That makes the sound difficult to reproduce on this tuning.",
+    "verdict": "Polish",
+    "change": "Use the playable register of the selected tuning, or label a separate band voice explicitly. Name the intended instrument for the cue.",
+    "test": "Match the line to the displayed ukulele notes in high and low G. Confirm the player can reproduce it on the instrument. Preserve standard guitar playback.",
+    "rival": "PulseNote gives a clear time and repetition structure for changes. Interval goes further by letting the player try the same idea in a song. The high-G guide already shows how to keep the hands and pitch together.",
+    "sources": [
+      {
+        "title": "PulseNote · Chord changes",
+        "url": "https://playpulsenote.com/guides/chord-change-week",
+        "method": "Read public guide. Linked player inaccessible · 16 Dec 2026"
+      },
+      {
+        "title": "Ukulele Tricks · First ten chords",
+        "url": "https://ukuleletricks.com/beginner-ukulele-chords/",
+        "method": "Consulted Am and F instructions · 16 Dec 2026"
+      }
+    ]
+  }
+]

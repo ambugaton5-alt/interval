@@ -1,0 +1,210 @@
+[
+  {
+    "name": "Jam · Play",
+    "image": "jam/playing.jpg",
+    "tasks": [
+      "Start the four-chord loop",
+      "Find what to hold over C to G",
+      "Stop while holding a guitar"
+    ],
+    "observed": "At 92 bpm the chart moved through C, G, Am and F. Both grips and the compact neck fit above Stop on the phone. The caption says G stays put while C and E fall to B and D.",
+    "protect": "The two grips tell the hand what comes next. The sentence tells the ear what to follow.",
+    "friction": "Stop measured 46 px wide by 44 px tall in regular Jam Play on this phone. The agreed target is 52 px. The separate study band passed its height check.",
+    "verdict": "Polish",
+    "change": "Grow the Stop target without shifting the beat or grips.",
+    "test": "Stop from any bar with either thumb at 412 × 749 and in landscape. Verify at least 52 px and no delayed restart.",
+    "rival": "iReal Pro has a stronger documented path for looping a passage and moving through keys. Interval makes the shared G immediately visible alongside both grips. JoinMyJam opened the same chords at 100 bpm with genre and tempo ready to change.",
+    "sources": [
+      {
+        "title": "iReal Pro · charts, practice and playback",
+        "url": "https://www.irealpro.com/learn/",
+        "method": "Read · 16 Dec 2026"
+      },
+      {
+        "title": "JoinMyJam · backing tracks",
+        "url": "https://joinmyjam.com/backing-tracks",
+        "method": "Opened the preset and tapped Play at 412 × 749. Loading appeared. No timing or audio comparison."
+      }
+    ]
+  },
+  {
+    "name": "Jam · Write",
+    "image": "jam/undo.jpg",
+    "tasks": [
+      "Change bar four from F to Fm",
+      "Undo and pick another chord immediately",
+      "Open Drums after Undo"
+    ],
+    "observed": "Minor changed the score and identified the falling A. Undo restored F, but the old Fm message intercepted all six visible chord centres. It also covered Customize beat after changing tabs. The obstruction cleared by the eight-second check.",
+    "protect": "The explanation of why Fm works is worth keeping. It names the note and the two that can ring.",
+    "friction": "For a few seconds the explanation contradicts the score and takes taps meant for the next edit.",
+    "verdict": "Polish",
+    "change": "Dismiss stale advice on Undo and tab changes. Give the current explanation space outside the chord controls.",
+    "test": "Repeat the sequence and hit all six chord centres immediately after Undo. The chart, explanation and next tap must agree.",
+    "rival": "iReal Pro documents copy, paste and Undo for rapid chart editing. Interval’s musical explanation is a reason to choose it if the next edit stays reachable.",
+    "sources": [
+      {
+        "title": "iReal Pro · charts, practice and playback",
+        "url": "https://www.irealpro.com/learn/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Jam · Band response",
+    "image": "jam/trade.jpg",
+    "tasks": [
+      "Set up two-bar turns",
+      "Start without a microphone",
+      "Find the player’s entrance"
+    ],
+    "observed": "Trade offered two or four bars, named Keys and Player and started without input. One early playback capture showed only Trade beside the transport. The separate saved-study test did pick up Keys.",
+    "protect": "Written calls let a player try improvising without input permissions.",
+    "friction": "The setup explains the handover better than the early playing view. A single capture cannot establish whether the cue arrived on time.",
+    "verdict": "Polish",
+    "change": "Use the existing Keys and Player wording where the turn matters. Verify the first call before revising it.",
+    "test": "Watch and listen to the first two complete exchanges in both free play and the kept study. Check the entrance with eyes away.",
+    "rival": "iReal Pro supports muting accompaniment. Guitarists describe practising with bass alone. Interval can also give a two-bar call and then make room for a reply.",
+    "sources": [
+      {
+        "title": "iReal Pro · charts, practice and playback",
+        "url": "https://www.irealpro.com/learn/",
+        "method": "Read · 16 Dec 2026"
+      },
+      {
+        "title": "Jazz guitarists on playing over bass alone · 17 Aug 2025",
+        "url": "https://www.reddit.com/r/jazzguitar/comments/1mswc3f",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Jam · Backing tracks",
+    "image": "jam/browse.jpg",
+    "tasks": [
+      "Find an easy track",
+      "Preview without replacing the song",
+      "Return to the same filtered results"
+    ],
+    "observed": "The fresh list showed 72 entries including one local loop. Five carried the Beginner filter. Preview, dismissal, focus and filters passed in the track tests.",
+    "protect": "A role such as taking the bass part makes a track into a concrete invitation to play.",
+    "friction": "On the first phone screen the loaded loop gets the first visible preview button. Much of the first alternative falls below the fold.",
+    "verdict": "Polish",
+    "change": "Collapse the repeated loaded row when its title is already above the list. Give the first alternative and its preview that space.",
+    "test": "Find and audition Two-Chord Slow Warmup without scrolling at 412 × 749. Close and verify that the original arrangement and filters remain.",
+    "rival": "JoinMyJam started on the same C–G–Am–F loop with Pop at 100 bpm. Play went straight to Loading. Interval offers a different way in through a named part to play. Keep that invitation visible on the first alternative.",
+    "sources": [
+      {
+        "title": "JoinMyJam · backing tracks",
+        "url": "https://joinmyjam.com/backing-tracks",
+        "method": "Opened the preset and tapped Play at 412 × 749. Loading appeared. No timing or audio comparison."
+      },
+      {
+        "title": "iReal Pro · charts, practice and playback",
+        "url": "https://www.irealpro.com/learn/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Jam · Studio and band mix",
+    "image": "jam/studio.jpg",
+    "tasks": [
+      "Switch off guitar",
+      "Play the part yourself",
+      "Check the mix after changing views"
+    ],
+    "observed": "Studio opened Band mix and Rig. Switching Guitar off in the mix left the other parts active. It stayed off through Play, Library and the return to Jam.",
+    "protect": "Taking over a part is easy to understand. A guitarist can join without connecting a microphone.",
+    "friction": "Write › Band and Studio › Band mix both show the band. The first screen gives little guidance about which changes the arrangement.",
+    "verdict": "Polish",
+    "change": "Keep quick access from both places. Identify the scope of the change beside each control.",
+    "test": "Mute a part, change a section and return. Ask the player to predict which changes apply to the whole song before pressing Play.",
+    "rival": "iReal Pro groups balance, reverb and mute in its mixer. Some players report turning accompaniment down to practise with bass. Interval’s guitar takeover shortcut is especially useful for that task.",
+    "sources": [
+      {
+        "title": "iReal Pro · Mixer",
+        "url": "https://www.irealpro.com/learn/customize-your-backing-tracks/",
+        "method": "Read · 16 Dec 2026"
+      },
+      {
+        "title": "Jazz guitarists on playing over bass alone · 17 Aug 2025",
+        "url": "https://www.reddit.com/r/jazzguitar/comments/1mswc3f",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Jam · Rig",
+    "image": "jam/crunch.jpg",
+    "tasks": [
+      "Switch an acoustic part to Regent",
+      "Adjust the amp",
+      "Return to the mixer and back"
+    ],
+    "observed": "Choosing Regent displayed British Crunch and the physical panel. The cabinet test verified the amp switch on the same running transport, parameter recall, reset and offline retrieval of a viewed panel.",
+    "protect": "The recognisable amp face and real parameter controls make it possible to learn a sound by changing one thing.",
+    "friction": "The phone cuts the chain just beyond EQ. The face fits, while the larger text controls sit farther down.",
+    "verdict": "Polish",
+    "change": "Show that more stages continue to the right. Keep the active stage in view after selection.",
+    "test": "Reach Reverb, change it and return to Amp by touch and keyboard. Confirm that the same part keeps playing. Compare tones separately by ear.",
+    "rival": "AmpliTube 5 offers deeper chain routing and cabinet placement. Interval’s strength here is the fast switch inside a running song. Tone quality remains unranked.",
+    "sources": [
+      {
+        "title": "AmpliTube 5 · signal chain and cabinets",
+        "url": "https://www.ikmultimedia.com/products/satriani/index.php?p=info",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Jam · Return to playing",
+    "image": "jam/article.jpg",
+    "tasks": [
+      "Look up the Circle guide during playback",
+      "Return to the running loop"
+    ],
+    "observed": "With guitar muted, I opened Library and its Circle article. Stop and Back to Jam remained visible. Returning via Jam showed G after C. Playback was still active and song and mixer snapshots matched exactly.",
+    "protect": "An article can answer a question without costing a player the groove.",
+    "friction": "The compact return strip names the chord and section. Several songs could share that description.",
+    "verdict": "Keep",
+    "change": "Retain this behaviour as a regression check. Test title recognition before adding more words.",
+    "test": "Repeat with two similarly named sections, an unrelated key and a changed mix. Check continuous sound separately.",
+    "rival": "iReal Pro documents following the chart and inspecting chord diagrams. Interval extends the same musical context into a full reference article. Cross-app continuity was not compared.",
+    "sources": [
+      {
+        "title": "iReal Pro · charts, practice and playback",
+        "url": "https://www.irealpro.com/learn/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Jam · Versions and export",
+    "image": "jam/export.jpg",
+    "tasks": [
+      "Save and restore a version",
+      "Export both halves of Trade",
+      "Recover after a rejected save"
+    ],
+    "observed": "The kept Trade test exported eight bars at 76 bpm, verified signal in each half and got identical MIDI from the combined and MIDI-only actions. Rejected-save recovery and version recall passed.",
+    "protect": "The export summary distinguishes the whole song from the loop and warns when a single pass omits the player turn.",
+    "friction": "Save version is in Quick start. Export sits under New, edit & export, reached by opening the track title. These actions belong to the same decision for a player finishing a take.",
+    "verdict": "Polish",
+    "change": "Keep Save version and Export visibly related in the track menu. Keep the number of bars and ending visible before export.",
+    "test": "Save a variation, export two turns and reopen the original. Check chart, mix, audio duration and another player’s ability to locate the saved version.",
+    "rival": "iReal Pro offers MusicXML for notation as well as MIDI. Interval’s combined WAV and MIDI action suits checking a specific performance against its events.",
+    "sources": [
+      {
+        "title": "iReal Pro · MIDI and notation",
+        "url": "https://www.irealpro.com/learn/exporting-to-midi-and-musicxml/",
+        "method": "Read · 16 Dec 2026"
+      },
+      {
+        "title": "iReal Pro · charts, practice and playback",
+        "url": "https://www.irealpro.com/learn/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  }
+]

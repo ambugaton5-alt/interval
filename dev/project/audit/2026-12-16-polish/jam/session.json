@@ -1,0 +1,7086 @@
+[
+  {
+    "key": "change",
+    "value": {
+      "url": "#/jam",
+      "playing": false,
+      "bar": 3,
+      "mix": {
+        "drums": {
+          "on": true,
+          "kit": "drs",
+          "vol": 0.8
+        },
+        "bass": {
+          "on": true,
+          "voice": "finger",
+          "vol": 0.8,
+          "part": null
+        },
+        "gtr": {
+          "on": true,
+          "voice": "acoustic",
+          "part": "strum",
+          "vol": 0.8
+        },
+        "keys": {
+          "on": true,
+          "voice": "p_warm",
+          "part": "pad",
+          "vol": 0.7
+        },
+        "synth": {
+          "on": false,
+          "voice": "p_air",
+          "part": "pad",
+          "vol": 0.6
+        }
+      },
+      "room": 0.35,
+      "song": {
+        "v": 1,
+        "title": "Four-chord loop",
+        "key": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "tempo": 92,
+        "meter": "4/4",
+        "style": "pop",
+        "swing": null,
+        "feel": null,
+        "click": false,
+        "seed": 157760,
+        "room": 0.35,
+        "sections": [
+          {
+            "id": "squhqmv1",
+            "name": "Verse",
+            "bars": 4,
+            "energy": 3,
+            "chords": [
+              [
+                {
+                  "root": 0,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 7,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 9,
+                  "q": "min"
+                }
+              ],
+              [
+                {
+                  "root": 5,
+                  "q": "min"
+                }
+              ]
+            ],
+            "mute": {}
+          }
+        ],
+        "reverb": "room",
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "drs",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.16,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "finger",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": true,
+            "voice": "acoustic",
+            "part": "strum",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.14,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": true,
+            "voice": "p_warm",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_air",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "patterns": {},
+        "preset": "start",
+        "edited": true
+      },
+      "tempo": 92
+    }
+  },
+  {
+    "key": "minor",
+    "value": {
+      "route": "#/jam",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | Jam | C major | 92 | Four-chord loop | Change | Play | Write | Studio | C | I | G | V | Am | vi | Fm | iv | E | A | D | G | B | E | 6 | 5 | 4 | 3 | 2 | 1 | M3 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | G | A♭ | B | C | D | E | F | G | A♭ | B | C | D | E | F | G | A♭ | Chords | Section | Band | Drums | Undo | Bar 4 | Split bar | Progressions… | Major | Minor | m7 | maj7 | sus4 | add9 | I | C | ii | Dm | iii | Em | IV | F | V | G | vi | Am | vii° | B° | Imaj7 | Cmaj7 | ii7 | Dm7 | iii7 | Em7 | IVmaj7 | Fmaj7 | V7 | G7 | vi7 | Am7 | Vsus4 | Gsus4 | Iadd9 | Cadd9 | ♭VII | B♭ | iv | Fm | ♭VI | A♭ | ♭III | E♭ | II7 | D7 | III7 | E7 | HARMONY | As written | Added color | Swapped chords | Circle | Fm iv · C major · A→A♭ | Guide tones · A♭ and F. Next: C. C stays put. F and A♭ sink to E and G. | Show | Scale | Labels | Notes | Options | 5-2 · frets 2–6 | Why these notes | Shapes | Pin | Play | 92 | 4/4 | Listen | Next C: C stays put. F and A♭ sink to E and G. | F → Fm | F and C stay put. A sinks to A♭, and the chord darkens. | Write. Change the chords, the sections, the band and the drums.",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam",
+          692,
+          50,
+          79
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          11,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the backing track. Open the metronome",
+          11,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          7,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          7,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          7,
+          44,
+          44
+        ],
+        [
+          "ivs-song",
+          "Change track, Four-chord loop, loop in C major, 92 bpm, 4/4",
+          62,
+          50,
+          187
+        ],
+        [
+          "jam-mode:play",
+          "Play",
+          65,
+          44,
+          54
+        ],
+        [
+          "jam-mode:write",
+          "Write",
+          65,
+          44,
+          59
+        ],
+        [
+          "jam-mode:studio",
+          "Studio",
+          65,
+          44,
+          65
+        ],
+        [
+          "jam-bar-0",
+          "Bar 1: C, I, home, C Ionian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-1",
+          "Bar 2: G, V, tension, G Mixolydian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-2",
+          "Bar 3: Am, vi, home, A Aeolian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-3",
+          "Bar 4: Fm, iv, away, F Lydian ♭3 — change this chord",
+          122,
+          57,
+          92
+        ],
+        [
+          "jam-tray:chords",
+          "Chords",
+          401,
+          44,
+          70
+        ],
+        [
+          "jam-tray:arrangement",
+          "Section",
+          401,
+          44,
+          72
+        ],
+        [
+          "jam-tray:band",
+          "Band",
+          401,
+          44,
+          56
+        ],
+        [
+          "jam-tray:drums",
+          "Drums",
+          401,
+          44,
+          66
+        ],
+        [
+          "jam-undo",
+          "Undo",
+          401,
+          44,
+          57
+        ],
+        [
+          "ivs-split",
+          "Split bar",
+          449,
+          40,
+          66
+        ],
+        [
+          "jam-prog",
+          "Progressions…",
+          449,
+          40,
+          104
+        ],
+        [
+          "ivs-qual-maj",
+          "Major",
+          497,
+          40,
+          45
+        ],
+        [
+          "ivs-qual-min",
+          "Minor",
+          497,
+          40,
+          46
+        ],
+        [
+          "ivs-qual-m7",
+          "m7",
+          497,
+          40,
+          44
+        ],
+        [
+          "ivs-qual-maj7",
+          "maj7",
+          497,
+          40,
+          44
+        ],
+        [
+          "ivs-qual-sus4",
+          "sus4",
+          497,
+          40,
+          44
+        ],
+        [
+          "ivs-qual-add9",
+          "add9",
+          497,
+          40,
+          44
+        ],
+        [
+          "ivs-pal-0",
+          "I\nC",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-1",
+          "ii\nDm",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-2",
+          "iii\nEm",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-3",
+          "IV\nF",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-4",
+          "V\nG",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-5",
+          "vi\nAm",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-6",
+          "vii°\nB°",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-7",
+          "Imaj7\nCmaj7",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-8",
+          "ii7\nDm7",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-9",
+          "iii7\nEm7",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-10",
+          "IVmaj7\nFmaj7",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-11",
+          "V7\nG7",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-12",
+          "vi7\nAm7",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-13",
+          "Vsus4\nGsus4",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-14",
+          "Iadd9\nCadd9",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-15",
+          "♭VII\nB♭",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-16",
+          "iv\nFm",
+          547,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-17",
+          "♭VI\nA♭",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-18",
+          "♭III\nE♭",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-19",
+          "II7\nD7",
+          545,
+          51,
+          64
+        ],
+        [
+          "ivs-pal-20",
+          "III7\nE7",
+          545,
+          51,
+          64
+        ],
+        [
+          "jam-spice:0",
+          "As written",
+          665,
+          44,
+          100
+        ],
+        [
+          "jam-spice:1",
+          "Added color",
+          665,
+          44,
+          112
+        ],
+        [
+          "jam-spice:2",
+          "Swapped chords",
+          665,
+          44,
+          141
+        ],
+        [
+          "jam-circle",
+          "Circle",
+          612,
+          44,
+          82
+        ],
+        [
+          "jg-nb-show:key",
+          "",
+          862,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:chord",
+          "",
+          921,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:tones",
+          "",
+          981,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:pent",
+          "",
+          1040,
+          58,
+          296
+        ],
+        [
+          "jg-nb-labels:notes",
+          "",
+          862,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:degrees",
+          "",
+          921,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:both",
+          "",
+          981,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:fingers",
+          "",
+          1040,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:blank",
+          "",
+          1100,
+          58,
+          209
+        ],
+        [
+          "jg-nb-more:sys=caged",
+          "",
+          888,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=nps",
+          "",
+          934,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=pent",
+          "",
+          980,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=neck",
+          "",
+          1026,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:follow",
+          "",
+          1105,
+          76,
+          302
+        ],
+        [
+          "jg-nb-more:preview",
+          "",
+          1184,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:adjust",
+          "",
+          1230,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:count",
+          "",
+          1276,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:moments",
+          "",
+          1322,
+          76,
+          302
+        ],
+        [
+          "jg-prev",
+          "Previous position",
+          855,
+          44,
+          44
+        ],
+        [
+          "jg-next",
+          "Next position",
+          855,
+          44,
+          44
+        ],
+        [
+          "jg-to-keys",
+          "",
+          1193,
+          44,
+          136
+        ],
+        [
+          "jg-to-library",
+          "",
+          1245,
+          44,
+          257
+        ],
+        [
+          "jam-shapes",
+          "Shapes",
+          920,
+          44,
+          95
+        ],
+        [
+          "stand-pin-here",
+          "Pin",
+          924,
+          36,
+          64
+        ],
+        [
+          "jam-play",
+          "Play band",
+          612,
+          44,
+          46
+        ],
+        [
+          "jam-tempo-top-prev",
+          "Slower",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-tempo-top-next",
+          "Faster",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-meter-pill",
+          "Time signature 4/4. Change",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-repeat",
+          "Loop. Tap to hold this chord.",
+          612,
+          44,
+          44
+        ],
+        [
+          "dock-listen",
+          "Listen through the microphone",
+          612,
+          44,
+          86
+        ],
+        [
+          "receipt-close",
+          "Dismiss",
+          544,
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "key": "undo",
+    "value": {
+      "url": "#/jam",
+      "playing": false,
+      "bar": 3,
+      "mix": {
+        "drums": {
+          "on": true,
+          "kit": "drs",
+          "vol": 0.8
+        },
+        "bass": {
+          "on": true,
+          "voice": "finger",
+          "vol": 0.8,
+          "part": null
+        },
+        "gtr": {
+          "on": true,
+          "voice": "acoustic",
+          "part": "strum",
+          "vol": 0.8
+        },
+        "keys": {
+          "on": true,
+          "voice": "p_warm",
+          "part": "pad",
+          "vol": 0.7
+        },
+        "synth": {
+          "on": false,
+          "voice": "p_air",
+          "part": "pad",
+          "vol": 0.6
+        }
+      },
+      "room": 0.35,
+      "song": {
+        "v": 1,
+        "title": "Four-chord loop",
+        "key": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "tempo": 92,
+        "meter": "4/4",
+        "style": "pop",
+        "swing": null,
+        "feel": null,
+        "click": false,
+        "seed": 157760,
+        "room": 0.35,
+        "sections": [
+          {
+            "id": "squhqmv1",
+            "name": "Verse",
+            "bars": 4,
+            "energy": 3,
+            "chords": [
+              [
+                {
+                  "root": 0,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 7,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 9,
+                  "q": "min"
+                }
+              ],
+              [
+                {
+                  "root": 5,
+                  "q": "maj"
+                }
+              ]
+            ],
+            "mute": {}
+          }
+        ],
+        "reverb": "room",
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "drs",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.16,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "finger",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": true,
+            "voice": "acoustic",
+            "part": "strum",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.14,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": true,
+            "voice": "p_warm",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_air",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "patterns": {},
+        "preset": "start"
+      },
+      "tempo": 92,
+      "focus": "jam-bar-3"
+    }
+  },
+  {
+    "key": "drums",
+    "value": {
+      "route": "#/jam",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | Jam | C major | 92 | Four-chord loop | Change | Play | Write | Studio | C | I | G | V | Am | vi | F | IV | E | A | D | G | B | E | 6 | 5 | 4 | 3 | 2 | 1 | M3 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | G | A | B | C | D | E | F | G | A | B | C | D | E | F | G | A | Chords | Section | Band | Drums | Undo | Pocket Grid · Pop Rock groove | Following the active band groove | Customize beat | Drums follow the band’s style and section energy automatically. Toggle Customize beat above to open the Pocket Grid drum sequencer. | F IV · C major | Guide tones · A and F. Next: C. C stays put. F and A sink to E and G. | Show | Scale | Labels | Notes | Options | 5-2 · frets 2–6 | Why these notes | Shapes | Pin | Play | 92 | 4/4 | Listen | Next C: C stays put. F and A sink to E and G. | F → Fm | F and C stay put. A sinks to A♭, and the chord darkens. | Undone",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam",
+          692,
+          50,
+          79
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          11,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the backing track. Open the metronome",
+          11,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          7,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          7,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          7,
+          44,
+          44
+        ],
+        [
+          "ivs-song",
+          "Change track, Four-chord loop, loop in C major, 92 bpm, 4/4",
+          62,
+          50,
+          187
+        ],
+        [
+          "jam-mode:play",
+          "Play",
+          65,
+          44,
+          54
+        ],
+        [
+          "jam-mode:write",
+          "Write",
+          65,
+          44,
+          59
+        ],
+        [
+          "jam-mode:studio",
+          "Studio",
+          65,
+          44,
+          65
+        ],
+        [
+          "jam-bar-0",
+          "Bar 1: C, I, home, C Ionian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-1",
+          "Bar 2: G, V, tension, G Mixolydian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-2",
+          "Bar 3: Am, vi, home, A Aeolian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-3",
+          "Bar 4: F, IV, away, F Lydian — change this chord",
+          122,
+          57,
+          92
+        ],
+        [
+          "jam-tray:chords",
+          "Chords",
+          401,
+          44,
+          70
+        ],
+        [
+          "jam-tray:arrangement",
+          "Section",
+          401,
+          44,
+          72
+        ],
+        [
+          "jam-tray:band",
+          "Band",
+          401,
+          44,
+          56
+        ],
+        [
+          "jam-tray:drums",
+          "Drums",
+          401,
+          44,
+          66
+        ],
+        [
+          "jam-undo",
+          "Undo",
+          401,
+          44,
+          57
+        ],
+        [
+          "jam-drums-custom",
+          "Customize beat",
+          507,
+          44,
+          119
+        ],
+        [
+          "jg-nb-show:key",
+          "",
+          791,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:chord",
+          "",
+          850,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:tones",
+          "",
+          910,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:pent",
+          "",
+          969,
+          58,
+          296
+        ],
+        [
+          "jg-nb-labels:notes",
+          "",
+          791,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:degrees",
+          "",
+          850,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:both",
+          "",
+          910,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:fingers",
+          "",
+          969,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:blank",
+          "",
+          1029,
+          58,
+          209
+        ],
+        [
+          "jg-nb-more:sys=caged",
+          "",
+          817,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=nps",
+          "",
+          863,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=pent",
+          "",
+          909,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=neck",
+          "",
+          955,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:follow",
+          "",
+          1034,
+          76,
+          302
+        ],
+        [
+          "jg-nb-more:preview",
+          "",
+          1113,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:adjust",
+          "",
+          1159,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:count",
+          "",
+          1205,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:moments",
+          "",
+          1251,
+          76,
+          302
+        ],
+        [
+          "jg-prev",
+          "Previous position",
+          784,
+          44,
+          44
+        ],
+        [
+          "jg-next",
+          "Next position",
+          784,
+          44,
+          44
+        ],
+        [
+          "jg-to-modes",
+          "",
+          1102,
+          44,
+          192
+        ],
+        [
+          "jg-to-intervals",
+          "",
+          1102,
+          44,
+          115
+        ],
+        [
+          "jg-to-keys",
+          "",
+          1154,
+          44,
+          136
+        ],
+        [
+          "jg-to-library",
+          "",
+          1206,
+          44,
+          257
+        ],
+        [
+          "jam-shapes",
+          "Shapes",
+          849,
+          44,
+          95
+        ],
+        [
+          "stand-pin-here",
+          "Pin",
+          853,
+          36,
+          64
+        ],
+        [
+          "jam-play",
+          "Play band",
+          612,
+          44,
+          46
+        ],
+        [
+          "jam-tempo-top-prev",
+          "Slower",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-tempo-top-next",
+          "Faster",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-meter-pill",
+          "Time signature 4/4. Change",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-repeat",
+          "Loop. Tap to hold this chord.",
+          612,
+          44,
+          44
+        ],
+        [
+          "dock-listen",
+          "Listen through the microphone",
+          612,
+          44,
+          86
+        ],
+        [
+          "receipt-close",
+          "Dismiss",
+          544,
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "key": "section",
+    "value": {
+      "route": "#/jam",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | Jam | C major | 92 | Four-chord loop | Change | Play | Write | Studio | C | I | G | V | Am | vi | F | IV | E | A | D | G | B | E | 6 | 5 | 4 | 3 | 2 | 1 | M3 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | G | A | B | C | D | E | F | G | A | B | C | D | E | F | G | A | Chords | Section | Band | Drums | Undo | Pop Rock | style | 4/4 | time | Tight | timing | Verse | 4 bars | 1 section, 4 bars, about 0:10. | Loop | − | 4 bars | + | Groove | Beat | Pop Rock groove follows the energy | Change in Drums | Verse’s chords: C G Am F | BAND ARC | Steady arrangement energy | Off | Live | Swell | Verse-Chorus | Breakdown | Peak-Release | SECTION CHORD CHART & VOICINGS | Choose chords for Verse | F IV · C major | Guide tones · A and F. Next: C. C stays put. F and A sink to E and G. | Show | Scale | Labels | Notes | Options | 5-2 · frets 2–6 | Why these notes | Shapes | Pin | Play | 92 | 4/4 | Listen | Next C: C stays put. F and A sink to E and G. | F → Fm | F and C stay put. A sinks to A♭, and the chord darkens. | Undone",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam",
+          692,
+          50,
+          79
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          11,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the backing track. Open the metronome",
+          11,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          7,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          7,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          7,
+          44,
+          44
+        ],
+        [
+          "ivs-song",
+          "Change track, Four-chord loop, loop in C major, 92 bpm, 4/4",
+          62,
+          50,
+          187
+        ],
+        [
+          "jam-mode:play",
+          "Play",
+          65,
+          44,
+          54
+        ],
+        [
+          "jam-mode:write",
+          "Write",
+          65,
+          44,
+          59
+        ],
+        [
+          "jam-mode:studio",
+          "Studio",
+          65,
+          44,
+          65
+        ],
+        [
+          "jam-bar-0",
+          "Bar 1: C, I, home, C Ionian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-1",
+          "Bar 2: G, V, tension, G Mixolydian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-2",
+          "Bar 3: Am, vi, home, A Aeolian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-3",
+          "Bar 4: F, IV, away, F Lydian — change this chord",
+          122,
+          57,
+          92
+        ],
+        [
+          "jam-tray:chords",
+          "Chords",
+          401,
+          44,
+          70
+        ],
+        [
+          "jam-tray:arrangement",
+          "Section",
+          401,
+          44,
+          73
+        ],
+        [
+          "jam-tray:band",
+          "Band",
+          401,
+          44,
+          56
+        ],
+        [
+          "jam-tray:drums",
+          "Drums",
+          401,
+          44,
+          66
+        ],
+        [
+          "jam-undo",
+          "Undo",
+          401,
+          44,
+          57
+        ],
+        [
+          "ivst-style",
+          "Pop Rock\nstyle",
+          453,
+          36,
+          130
+        ],
+        [
+          "ivst-meter",
+          "4/4\ntime",
+          453,
+          36,
+          86
+        ],
+        [
+          "ivst-timing",
+          "Tight\ntiming",
+          453,
+          36,
+          112
+        ],
+        [
+          "Verse, 4 bars, groove",
+          "Verse\n4 bars",
+          530,
+          79,
+          225
+        ],
+        [
+          "",
+          "Add a section",
+          557,
+          52,
+          52
+        ],
+        [
+          "",
+          "Section name",
+          654,
+          32,
+          113
+        ],
+        [
+          "ivst-loop",
+          "Loop this section",
+          652,
+          36,
+          86
+        ],
+        [
+          "",
+          "More section actions",
+          652,
+          36,
+          36
+        ],
+        [
+          "",
+          "Fewer bars",
+          701,
+          36,
+          36
+        ],
+        [
+          "",
+          "More bars",
+          701,
+          36,
+          36
+        ],
+        [
+          "",
+          "Energy 1: Sparse",
+          722,
+          15,
+          22
+        ],
+        [
+          "",
+          "Energy 2: Light",
+          717,
+          20,
+          22
+        ],
+        [
+          "",
+          "Energy 3: Groove",
+          712,
+          24,
+          22
+        ],
+        [
+          "",
+          "Energy 4: Big",
+          707,
+          29,
+          22
+        ],
+        [
+          "",
+          "Energy 5: Full",
+          702,
+          34,
+          22
+        ],
+        [
+          "ivst-beat",
+          "Change in Drums",
+          779,
+          36,
+          142
+        ],
+        [
+          "ivst-tochords",
+          "Verse’s chords: C G Am F",
+          825,
+          28,
+          161
+        ],
+        [
+          "jam-arc-flat",
+          "Off",
+          923,
+          44,
+          49
+        ],
+        [
+          "jam-arc-live",
+          "Live",
+          923,
+          44,
+          54
+        ],
+        [
+          "jam-arc-swell",
+          "Swell",
+          923,
+          44,
+          63
+        ],
+        [
+          "jam-arc-verse-chorus",
+          "Verse-Chorus",
+          923,
+          44,
+          124
+        ],
+        [
+          "jam-arc-breakdown",
+          "Breakdown",
+          923,
+          44,
+          104
+        ],
+        [
+          "jam-arc-peak-release",
+          "Peak-Release",
+          923,
+          44,
+          120
+        ],
+        [
+          "Verse, 4 bars",
+          "",
+          1033,
+          36,
+          63
+        ],
+        [
+          "ivst-loop",
+          "Loop this section",
+          1035,
+          36,
+          86
+        ],
+        [
+          "",
+          "Bar 1: C",
+          1088,
+          71,
+          84
+        ],
+        [
+          "",
+          "Bar 2: G",
+          1088,
+          71,
+          84
+        ],
+        [
+          "",
+          "Bar 3: Am",
+          1088,
+          71,
+          84
+        ],
+        [
+          "",
+          "Bar 4: F",
+          1088,
+          71,
+          83
+        ],
+        [
+          "",
+          "",
+          1201,
+          27,
+          47
+        ],
+        [
+          "",
+          "",
+          1201,
+          27,
+          80
+        ],
+        [
+          "",
+          "C (I)",
+          1236,
+          56,
+          45
+        ],
+        [
+          "",
+          "Dm (ii)",
+          1236,
+          56,
+          45
+        ],
+        [
+          "",
+          "Em (iii)",
+          1236,
+          56,
+          45
+        ],
+        [
+          "",
+          "F (IV)",
+          1236,
+          56,
+          45
+        ],
+        [
+          "",
+          "G (V)",
+          1236,
+          56,
+          45
+        ],
+        [
+          "",
+          "Am (vi)",
+          1236,
+          56,
+          45
+        ],
+        [
+          "",
+          "B° (vii°)",
+          1236,
+          56,
+          45
+        ],
+        [
+          "",
+          "",
+          1333,
+          31,
+          60
+        ],
+        [
+          "",
+          "",
+          1333,
+          31,
+          33
+        ],
+        [
+          "",
+          "",
+          1333,
+          31,
+          55
+        ],
+        [
+          "",
+          "",
+          1333,
+          31,
+          53
+        ],
+        [
+          "",
+          "",
+          1333,
+          31,
+          54
+        ],
+        [
+          "",
+          "",
+          1370,
+          44,
+          57
+        ],
+        [
+          "",
+          "",
+          1370,
+          44,
+          33
+        ],
+        [
+          "ivst-more-colours:6",
+          "",
+          1431,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:69",
+          "",
+          1477,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:9",
+          "",
+          1523,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:maj9",
+          "",
+          1569,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:13",
+          "",
+          1615,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:7sus4",
+          "",
+          1661,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:7b9",
+          "",
+          1707,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:7#9",
+          "",
+          1753,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:aug",
+          "",
+          1799,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:aug7",
+          "",
+          1845,
+          44,
+          182
+        ],
+        [
+          "ivst-more-colours:maj7s11",
+          "",
+          1891,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:",
+          "",
+          1481,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:0",
+          "",
+          1527,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:1",
+          "",
+          1573,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:2",
+          "",
+          1619,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:3",
+          "",
+          1665,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:4",
+          "",
+          1711,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:5",
+          "",
+          1757,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:6",
+          "",
+          1803,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:7",
+          "",
+          1849,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:8",
+          "",
+          1895,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:9",
+          "",
+          1941,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:10",
+          "",
+          1987,
+          44,
+          182
+        ],
+        [
+          "ivst-bass-note:11",
+          "",
+          2033,
+          44,
+          182
+        ],
+        [
+          "",
+          "",
+          1472,
+          31,
+          130
+        ],
+        [
+          "",
+          "",
+          1472,
+          31,
+          108
+        ],
+        [
+          "jam-open-prog",
+          "Choose chords for Verse",
+          1018,
+          44,
+          364
+        ],
+        [
+          "jg-nb-show:key",
+          "",
+          1213,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:chord",
+          "",
+          1273,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:tones",
+          "",
+          1333,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:pent",
+          "",
+          1392,
+          58,
+          296
+        ],
+        [
+          "jg-nb-labels:notes",
+          "",
+          1213,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:degrees",
+          "",
+          1273,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:both",
+          "",
+          1333,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:fingers",
+          "",
+          1392,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:blank",
+          "",
+          1452,
+          58,
+          209
+        ],
+        [
+          "jg-nb-more:sys=caged",
+          "",
+          1240,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=nps",
+          "",
+          1286,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=pent",
+          "",
+          1332,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=neck",
+          "",
+          1378,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:follow",
+          "",
+          1457,
+          76,
+          302
+        ],
+        [
+          "jg-nb-more:preview",
+          "",
+          1536,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:adjust",
+          "",
+          1582,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:count",
+          "",
+          1628,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:moments",
+          "",
+          1674,
+          76,
+          302
+        ],
+        [
+          "jg-prev",
+          "Previous position",
+          1206,
+          44,
+          44
+        ],
+        [
+          "jg-next",
+          "Next position",
+          1206,
+          44,
+          44
+        ],
+        [
+          "jg-to-modes",
+          "",
+          1525,
+          44,
+          192
+        ],
+        [
+          "jg-to-intervals",
+          "",
+          1525,
+          44,
+          115
+        ],
+        [
+          "jg-to-keys",
+          "",
+          1577,
+          44,
+          136
+        ],
+        [
+          "jg-to-library",
+          "",
+          1629,
+          44,
+          257
+        ],
+        [
+          "jam-shapes",
+          "Shapes",
+          1271,
+          44,
+          95
+        ],
+        [
+          "stand-pin-here",
+          "Pin",
+          1275,
+          36,
+          64
+        ],
+        [
+          "jam-play",
+          "Play band",
+          612,
+          44,
+          46
+        ],
+        [
+          "jam-tempo-top-prev",
+          "Slower",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-tempo-top-next",
+          "Faster",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-meter-pill",
+          "Time signature 4/4. Change",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-repeat",
+          "Loop. Tap to hold this chord.",
+          612,
+          44,
+          44
+        ],
+        [
+          "dock-listen",
+          "Listen through the microphone",
+          612,
+          44,
+          86
+        ],
+        [
+          "receipt-close",
+          "Dismiss",
+          544,
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "key": "band",
+    "value": {
+      "route": "#/jam",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | Jam | C major | 92 | Four-chord loop | Change | Play | Write | Studio | C | I | G | V | Am | vi | F | IV | E | A | D | G | B | E | 6 | 5 | 4 | 3 | 2 | 1 | M3 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | G | A | B | C | D | E | F | G | A | B | C | D | E | F | G | A | Chords | Section | Band | Drums | Undo | The band | Switch off the guitar: you play it | Drums | On | Studio | Level | Bass | On | Finger bass | Level | Guitar | On | Steel acoustic | Strum | Level | Keys | On | Warm pad | Sustained | Level | Synth | Off | Air pad | Sustained | Level | Room and master | Room | Plate | Hall | Space | Studio Bleed | Phone speaker bass | New take | Tone Rack | Clean Studio Funk · 27 rigs | Open Rig | Clean | Blues & Rock | Prog & Gaze | Modern | Metal | Bass | Clean Studio Funk | 1970s–Modern · clean | Warm Jazz Hollowbody | 1950s–Modern · jazz | Nashville Chicken-Pickin' Twang | 1960s–Modern · country | Neo-Soul / Math-Rock Glassy Clean | 2010s–Modern · neosoul | Gain | 0.52 x | Tone | 1.5 dB | Ambience | 0.14 | Level | 1.2 dB | Hear rig | Reset | Save User Rig | Tweak Rack… | F IV · C major | Guide tones · A and F. Next: C. C stays put. F and A sink to E and G. | Show | Scale | Labels | Notes | Options | 5-2 · frets 2–6 | Why these notes | Shapes | Pin | Play | 92 | 4/4 | Listen | Next C: C stays put. F and A sink to E and G. | F → Fm | F and C stay put. A sinks to A♭, and the chord darkens. | Undone",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam",
+          692,
+          50,
+          79
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          11,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the backing track. Open the metronome",
+          11,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          7,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          7,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          7,
+          44,
+          44
+        ],
+        [
+          "ivs-song",
+          "Change track, Four-chord loop, loop in C major, 92 bpm, 4/4",
+          62,
+          50,
+          187
+        ],
+        [
+          "jam-mode:play",
+          "Play",
+          65,
+          44,
+          54
+        ],
+        [
+          "jam-mode:write",
+          "Write",
+          65,
+          44,
+          59
+        ],
+        [
+          "jam-mode:studio",
+          "Studio",
+          65,
+          44,
+          65
+        ],
+        [
+          "jam-bar-0",
+          "Bar 1: C, I, home, C Ionian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-1",
+          "Bar 2: G, V, tension, G Mixolydian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-2",
+          "Bar 3: Am, vi, home, A Aeolian — change this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-3",
+          "Bar 4: F, IV, away, F Lydian — change this chord",
+          122,
+          57,
+          92
+        ],
+        [
+          "jam-tray:chords",
+          "Chords",
+          401,
+          44,
+          70
+        ],
+        [
+          "jam-tray:arrangement",
+          "Section",
+          401,
+          44,
+          72
+        ],
+        [
+          "jam-tray:band",
+          "Band",
+          401,
+          44,
+          56
+        ],
+        [
+          "jam-tray:drums",
+          "Drums",
+          401,
+          44,
+          66
+        ],
+        [
+          "jam-undo",
+          "Undo",
+          401,
+          44,
+          57
+        ],
+        [
+          "",
+          "Switch off the guitar: you play it",
+          464,
+          27,
+          190
+        ],
+        [
+          "",
+          "Drums on",
+          503,
+          31,
+          44
+        ],
+        [
+          "ivst-kit",
+          "Drum kit: Studio. Change",
+          541,
+          40,
+          122
+        ],
+        [
+          "",
+          "0.8",
+          591,
+          16,
+          293
+        ],
+        [
+          "",
+          "Bass on",
+          634,
+          31,
+          44
+        ],
+        [
+          "ivst-sound-bass:finger",
+          "",
+          761,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:pick",
+          "",
+          807,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:upright",
+          "",
+          853,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_round",
+          "",
+          932,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_acid",
+          "",
+          978,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_808",
+          "",
+          1024,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_fm",
+          "",
+          1070,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_pulse",
+          "",
+          1116,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_outrun",
+          "",
+          1162,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_reese",
+          "",
+          1208,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_house",
+          "",
+          1254,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_organ",
+          "",
+          1300,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_sub",
+          "",
+          1346,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-bass:b_chip",
+          "",
+          1392,
+          44,
+          182
+        ],
+        [
+          "",
+          "0.8",
+          727,
+          16,
+          293
+        ],
+        [
+          "",
+          "Guitar on",
+          770,
+          31,
+          44
+        ],
+        [
+          "ivst-sound-gtr:acoustic",
+          "",
+          870,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-gtr:nylon",
+          "",
+          916,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-gtr:uke",
+          "",
+          962,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-gtr:baritone",
+          "",
+          1008,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-gtr:clean",
+          "",
+          1054,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-gtr:crunch",
+          "",
+          1100,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-gtr:heavy",
+          "",
+          1146,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:strum",
+          "",
+          870,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:uke_chunk",
+          "",
+          916,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:uke_split",
+          "",
+          962,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:uke_fan",
+          "",
+          1008,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:uke_tima",
+          "",
+          1054,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:arp",
+          "",
+          1100,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:travis",
+          "",
+          1146,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:power",
+          "",
+          1192,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:chug",
+          "",
+          1238,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:funk",
+          "",
+          1284,
+          44,
+          182
+        ],
+        [
+          "ivst-part-gtr:boogie",
+          "",
+          1330,
+          44,
+          182
+        ],
+        [
+          "",
+          "0.8",
+          863,
+          16,
+          293
+        ],
+        [
+          "",
+          "Keys on",
+          906,
+          31,
+          44
+        ],
+        [
+          "ivst-sound-keys:piano",
+          "",
+          1033,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:ep",
+          "",
+          1079,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:strings",
+          "",
+          1125,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:o_jazz",
+          "",
+          1204,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:o_gospel",
+          "",
+          1250,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:o_rock",
+          "",
+          1296,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:o_soft",
+          "",
+          1342,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:o_bubble",
+          "",
+          1388,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:o_combo",
+          "",
+          1434,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:k_fmep",
+          "",
+          1513,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:k_bell",
+          "",
+          1559,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:k_dusty",
+          "",
+          1605,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:k_poly",
+          "",
+          1651,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:k_stab",
+          "",
+          1697,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:k_super",
+          "",
+          1743,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:k_future",
+          "",
+          1789,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:k_rave",
+          "",
+          1835,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:p_warm",
+          "",
+          1913,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:p_strings",
+          "",
+          1959,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:p_phase",
+          "",
+          2005,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:p_air",
+          "",
+          2051,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:p_dark",
+          "",
+          2097,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:p_glass",
+          "",
+          2143,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:p_choir",
+          "",
+          2189,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:p_sweep",
+          "",
+          2235,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:p_tape",
+          "",
+          2281,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:c_wave",
+          "",
+          2360,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-keys:c_square",
+          "",
+          2406,
+          44,
+          182
+        ],
+        [
+          "ivst-part-keys:pad",
+          "",
+          1006,
+          44,
+          194
+        ],
+        [
+          "ivst-part-keys:block",
+          "",
+          1052,
+          44,
+          194
+        ],
+        [
+          "ivst-part-keys:ballad",
+          "",
+          1098,
+          44,
+          194
+        ],
+        [
+          "ivst-part-keys:pulse",
+          "",
+          1144,
+          44,
+          194
+        ],
+        [
+          "ivst-part-keys:comp",
+          "",
+          1190,
+          44,
+          194
+        ],
+        [
+          "ivst-part-keys:arp",
+          "",
+          1236,
+          44,
+          194
+        ],
+        [
+          "ivst-part-keys:bubble",
+          "",
+          1282,
+          44,
+          194
+        ],
+        [
+          "",
+          "0.7",
+          999,
+          16,
+          293
+        ],
+        [
+          "",
+          "Synth off",
+          1042,
+          31,
+          46
+        ],
+        [
+          "ivst-sound-synth:strings",
+          "",
+          1169,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:l_saw",
+          "",
+          1248,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:l_square",
+          "",
+          1294,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:l_sine",
+          "",
+          1340,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:l_hoover",
+          "",
+          1386,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:l_super",
+          "",
+          1432,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:l_fat",
+          "",
+          1478,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:l_soft",
+          "",
+          1524,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:k_pluck",
+          "",
+          1602,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:a_pulse",
+          "",
+          1648,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:a_trance",
+          "",
+          1694,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:a_bell",
+          "",
+          1740,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:a_glass",
+          "",
+          1786,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:a_seq",
+          "",
+          1832,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:k_fmep",
+          "",
+          1911,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:k_bell",
+          "",
+          1957,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:k_poly",
+          "",
+          2003,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:k_stab",
+          "",
+          2049,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:k_super",
+          "",
+          2095,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:k_future",
+          "",
+          2141,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:k_dusty",
+          "",
+          2187,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:k_rave",
+          "",
+          2233,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:p_warm",
+          "",
+          2312,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:p_strings",
+          "",
+          2358,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:p_phase",
+          "",
+          2404,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:p_air",
+          "",
+          2450,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:p_dark",
+          "",
+          2496,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:p_glass",
+          "",
+          2542,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:p_choir",
+          "",
+          2588,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:p_sweep",
+          "",
+          2634,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:p_tape",
+          "",
+          2680,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:l_chip",
+          "",
+          2759,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:l_chip12",
+          "",
+          2805,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:c_wave",
+          "",
+          2851,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:c_square",
+          "",
+          2897,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:c_tri",
+          "",
+          2943,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:o_jazz",
+          "",
+          3022,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:o_gospel",
+          "",
+          3068,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:o_rock",
+          "",
+          3114,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:o_soft",
+          "",
+          3160,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:o_bubble",
+          "",
+          3206,
+          44,
+          182
+        ],
+        [
+          "ivst-sound-synth:o_combo",
+          "",
+          3252,
+          44,
+          182
+        ],
+        [
+          "ivst-part-synth:lead",
+          "",
+          1142,
+          44,
+          217
+        ],
+        [
+          "ivst-part-synth:answer",
+          "",
+          1188,
+          44,
+          217
+        ],
+        [
+          "ivst-part-synth:riff",
+          "",
+          1234,
+          44,
+          217
+        ],
+        [
+          "ivst-part-synth:arp",
+          "",
+          1280,
+          44,
+          217
+        ],
+        [
+          "ivst-part-synth:chip",
+          "",
+          1326,
+          44,
+          217
+        ],
+        [
+          "ivst-part-synth:stabs",
+          "",
+          1372,
+          44,
+          217
+        ],
+        [
+          "ivst-part-synth:pad",
+          "",
+          1418,
+          44,
+          217
+        ],
+        [
+          "",
+          "0.6",
+          1135,
+          16,
+          293
+        ],
+        [
+          "",
+          "Room",
+          1209,
+          31,
+          62
+        ],
+        [
+          "",
+          "Plate",
+          1209,
+          31,
+          57
+        ],
+        [
+          "",
+          "Hall",
+          1209,
+          31,
+          49
+        ],
+        [
+          "",
+          "0.35",
+          1250,
+          16,
+          287
+        ],
+        [
+          "band-bleed",
+          "Studio Bleed",
+          1276,
+          31,
+          101
+        ],
+        [
+          "Adds harmonics so bass lines are audible on small speakers",
+          "Phone speaker bass",
+          1276,
+          31,
+          144
+        ],
+        [
+          "Same parts, new human variations",
+          "New take",
+          1313,
+          31,
+          81
+        ],
+        [
+          "studio-open",
+          "Open Rig",
+          1423,
+          44,
+          88
+        ],
+        [
+          "rig-bank-clean-sparkle",
+          "Clean",
+          1479,
+          32,
+          52
+        ],
+        [
+          "rig-bank-blues-classic-rock",
+          "Blues & Rock",
+          1479,
+          32,
+          88
+        ],
+        [
+          "rig-bank-70s-prog-shoegaze",
+          "Prog & Gaze",
+          1479,
+          32,
+          85
+        ],
+        [
+          "rig-bank-modern-rock-fusion",
+          "Modern",
+          1479,
+          32,
+          62
+        ],
+        [
+          "rig-bank-extreme-extended-range-metal",
+          "Metal",
+          1517,
+          32,
+          51
+        ],
+        [
+          "rig-bank-bass-rigs",
+          "Bass",
+          1517,
+          32,
+          46
+        ],
+        [
+          "rig-preset-clean_studio_funk",
+          "Clean Studio Funk\n1970s–Modern · clean",
+          1561,
+          50,
+          312
+        ],
+        [
+          "rig-preset-jazz_hollowbody",
+          "Warm Jazz Hollowbody\n1950s–Modern · jazz",
+          1617,
+          50,
+          312
+        ],
+        [
+          "rig-preset-spanky_twang_country",
+          "Nashville Chicken-Pickin' Twang\n1960s–Modern · country",
+          1673,
+          50,
+          312
+        ],
+        [
+          "rig-preset-neoclassical_clean_shimmer",
+          "Neo-Soul / Math-Rock Glassy Clean\n2010s–Modern · neosoul",
+          1729,
+          50,
+          312
+        ],
+        [
+          "rig-macro-gain",
+          "Gain / Drive",
+          1814,
+          16,
+          150
+        ],
+        [
+          "rig-macro-tone",
+          "Tone / Presence",
+          1814,
+          16,
+          150
+        ],
+        [
+          "rig-macro-ambience",
+          "Ambience / Reverb",
+          1861,
+          16,
+          150
+        ],
+        [
+          "rig-macro-level",
+          "Output level",
+          1861,
+          16,
+          150
+        ],
+        [
+          "rig-hear",
+          "Hear rig",
+          1891,
+          44,
+          78
+        ],
+        [
+          "rig-reset",
+          "Reset",
+          1891,
+          44,
+          63
+        ],
+        [
+          "rig-save",
+          "Save User Rig",
+          1891,
+          44,
+          117
+        ],
+        [
+          "rig-tweak-toggle",
+          "Tweak Rack…",
+          1941,
+          44,
+          115
+        ],
+        [
+          "jg-nb-show:key",
+          "",
+          2163,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:chord",
+          "",
+          2222,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:tones",
+          "",
+          2282,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:pent",
+          "",
+          2341,
+          58,
+          296
+        ],
+        [
+          "jg-nb-labels:notes",
+          "",
+          2163,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:degrees",
+          "",
+          2222,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:both",
+          "",
+          2282,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:fingers",
+          "",
+          2341,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:blank",
+          "",
+          2401,
+          58,
+          209
+        ],
+        [
+          "jg-nb-more:sys=caged",
+          "",
+          2189,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=nps",
+          "",
+          2235,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=pent",
+          "",
+          2281,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=neck",
+          "",
+          2327,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:follow",
+          "",
+          2406,
+          76,
+          302
+        ],
+        [
+          "jg-nb-more:preview",
+          "",
+          2485,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:adjust",
+          "",
+          2531,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:count",
+          "",
+          2577,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:moments",
+          "",
+          2623,
+          76,
+          302
+        ],
+        [
+          "jg-prev",
+          "Previous position",
+          2156,
+          44,
+          44
+        ],
+        [
+          "jg-next",
+          "Next position",
+          2156,
+          44,
+          44
+        ],
+        [
+          "jg-to-modes",
+          "",
+          2474,
+          44,
+          192
+        ],
+        [
+          "jg-to-intervals",
+          "",
+          2474,
+          44,
+          115
+        ],
+        [
+          "jg-to-keys",
+          "",
+          2526,
+          44,
+          136
+        ],
+        [
+          "jg-to-library",
+          "",
+          2578,
+          44,
+          257
+        ],
+        [
+          "jam-shapes",
+          "Shapes",
+          2221,
+          44,
+          95
+        ],
+        [
+          "stand-pin-here",
+          "Pin",
+          2225,
+          36,
+          64
+        ],
+        [
+          "jam-play",
+          "Play band",
+          612,
+          44,
+          46
+        ],
+        [
+          "jam-tempo-top-prev",
+          "Slower",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-tempo-top-next",
+          "Faster",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-meter-pill",
+          "Time signature 4/4. Change",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-repeat",
+          "Loop. Tap to hold this chord.",
+          612,
+          44,
+          44
+        ],
+        [
+          "dock-listen",
+          "Listen through the microphone",
+          612,
+          44,
+          86
+        ],
+        [
+          "receipt-close",
+          "Dismiss",
+          544,
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "key": "rig",
+    "value": {
+      "route": "#/jam",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | Jam | C major | 92 | Four-chord loop | Change | Play | Write | Studio | C | I | G | V | Am | vi | F | IV | Band mix | Rig | ‹ | Clean Studio Funk | Warm Jazz Hollowbody | Nashville Chicken-Pickin' Twang | Neo-Soul / Math-Rock Glassy Clean | Edge-of-Breakup Blues | British Crunch | Texas Flood Strat Overdrive | Sagging Tweed Garage Fuzz | Ambient Post-Rock | 1970s Prog Wall of Sound | 70s Stadium Prog Lead | Shoegaze Velvet Wall | Liquid Solo Lead | Dumble-Style Fusion Lead | 2000s Pop-Punk / Alt-Rock Bite | Modern High-Gain Chug | 8-String Djent / Thall Precision | 1980s Bay Area Thrash Scoop | Stockholm Chainsaw Death Metal | Stoner / Doom Monolith | Open crunch | Sustained drive | Tight low strings | Parallax 3-Band Modern Bass | Vintage Tube SVT Bass | Motown Flatwound P-Bass | 70s Prog Rickenbacker Clang | Rig preset | Clean Studio Funk | › | Steel acoustic | Use amp | Reset | Save rig | Gate | Comp | Drive | Amp | Cab | EQ | Chorus | Delay | Reverb | Alder | Clean | Regent | Crunch | Strata | High gain | Gain | 0.52 x | Bass | 0.5 dB | Middle | 0.5 dB | Treble | 2.0 dB | Presence | 1.5 dB | Master | 1.2 dB | Play | 92 | 4/4 | Listen | Next C: C stays put. F and A sink to E and G. | F → Fm | F and C stay put. A sinks to A♭, and the chord darkens. | Studio",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam",
+          692,
+          50,
+          79
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          11,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the backing track. Open the metronome",
+          11,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          7,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          7,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          7,
+          44,
+          44
+        ],
+        [
+          "ivs-song",
+          "Change track, Four-chord loop, loop in C major, 92 bpm, 4/4",
+          62,
+          50,
+          187
+        ],
+        [
+          "jam-mode:play",
+          "Play",
+          65,
+          44,
+          54
+        ],
+        [
+          "jam-mode:write",
+          "Write",
+          65,
+          44,
+          59
+        ],
+        [
+          "jam-mode:studio",
+          "Studio",
+          65,
+          44,
+          65
+        ],
+        [
+          "jam-bar-0",
+          "Bar 1: C, I, home, C Ionian — hear this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-1",
+          "Bar 2: G, V, tension, G Mixolydian — hear this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-2",
+          "Bar 3: Am, vi, home, A Aeolian — hear this chord",
+          120,
+          57,
+          92
+        ],
+        [
+          "jam-bar-3",
+          "Bar 4: F, IV, away, F Lydian — hear this chord",
+          122,
+          57,
+          92
+        ],
+        [
+          "studio-mix",
+          "Band mix",
+          189,
+          44,
+          78
+        ],
+        [
+          "studio-rig",
+          "Rig",
+          189,
+          44,
+          44
+        ],
+        [
+          "studio-prev",
+          "Previous guitar preset",
+          289,
+          44,
+          44
+        ],
+        [
+          "studio-preset",
+          "Rig preset",
+          288,
+          12,
+          38
+        ],
+        [
+          "sel-studio-preset:clean_studio_funk",
+          "",
+          350,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:jazz_hollowbody",
+          "",
+          396,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:spanky_twang_country",
+          "",
+          442,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:neoclassical_clean_shimmer",
+          "",
+          488,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:edge_breakup_blues",
+          "",
+          534,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:british_crunch",
+          "",
+          580,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:texas_sr_overdrive",
+          "",
+          626,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:tweed_garage_fuzz",
+          "",
+          672,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:ambient_post_rock",
+          "",
+          718,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:prog_70s_wall",
+          "",
+          764,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:gilmour_lead_soar",
+          "",
+          810,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:shoegaze_wash",
+          "",
+          856,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:liquid_lead",
+          "",
+          902,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:fusion_dumble_smooth",
+          "",
+          948,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:pop_punk_mid_bite",
+          "",
+          994,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:modern_high_gain",
+          "",
+          1040,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:djent_8string",
+          "",
+          1086,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:thrash_80s_scoop",
+          "",
+          1132,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:swedish_chainsaw_hm2",
+          "",
+          1178,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:sludge_doom_monolith",
+          "",
+          1224,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:open_crunch",
+          "",
+          1270,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:sustain_drive",
+          "",
+          1316,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:tight_low",
+          "",
+          1362,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:parallax_modern_bass",
+          "",
+          1408,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:vintage_tube_bass",
+          "",
+          1454,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:motown_flatwound_p",
+          "",
+          1500,
+          44,
+          233
+        ],
+        [
+          "sel-studio-preset:prog_rick_clang",
+          "",
+          1546,
+          44,
+          233
+        ],
+        [
+          "studio-next",
+          "Next guitar preset",
+          289,
+          44,
+          44
+        ],
+        [
+          "studio-assign",
+          "Use amp",
+          189,
+          44,
+          74
+        ],
+        [
+          "rig-reset",
+          "Reset",
+          239,
+          44,
+          44
+        ],
+        [
+          "rig-save",
+          "Save rig",
+          239,
+          44,
+          54
+        ],
+        [
+          "studio-stage-gate",
+          "Gate, on",
+          353,
+          52,
+          56
+        ],
+        [
+          "studio-stage-comp",
+          "Comp, on",
+          353,
+          52,
+          56
+        ],
+        [
+          "studio-stage-drive",
+          "Drive, bypassed",
+          353,
+          52,
+          56
+        ],
+        [
+          "studio-stage-amp",
+          "Amp",
+          353,
+          52,
+          56
+        ],
+        [
+          "studio-stage-cab",
+          "Cab",
+          353,
+          52,
+          56
+        ],
+        [
+          "studio-stage-eq",
+          "EQ",
+          353,
+          52,
+          56
+        ],
+        [
+          "studio-stage-chorus",
+          "Chorus, on",
+          353,
+          52,
+          56
+        ],
+        [
+          "studio-stage-delay",
+          "Delay, bypassed",
+          353,
+          52,
+          56
+        ],
+        [
+          "studio-stage-reverb",
+          "Reverb, on",
+          353,
+          52,
+          56
+        ],
+        [
+          "studio-clean",
+          "Alder\nClean",
+          418,
+          51,
+          125
+        ],
+        [
+          "studio-crunch",
+          "Regent\nCrunch",
+          418,
+          51,
+          125
+        ],
+        [
+          "studio-heavy",
+          "Strata\nHigh gain",
+          418,
+          51,
+          125
+        ],
+        [
+          "amp-gain",
+          "Gain",
+          568,
+          19,
+          19
+        ],
+        [
+          "amp-bass",
+          "Bass",
+          568,
+          19,
+          19
+        ],
+        [
+          "amp-middle",
+          "Middle",
+          568,
+          19,
+          19
+        ],
+        [
+          "amp-treble",
+          "Treble",
+          568,
+          19,
+          19
+        ],
+        [
+          "amp-presence",
+          "Presence",
+          568,
+          19,
+          19
+        ],
+        [
+          "amp-master",
+          "Master",
+          568,
+          19,
+          19
+        ],
+        [
+          "amp-list-gain",
+          "Gain",
+          643,
+          44,
+          232
+        ],
+        [
+          "amp-list-bass",
+          "Bass",
+          691,
+          44,
+          232
+        ],
+        [
+          "amp-list-middle",
+          "Middle",
+          739,
+          44,
+          232
+        ],
+        [
+          "amp-list-treble",
+          "Treble",
+          787,
+          44,
+          232
+        ],
+        [
+          "amp-list-presence",
+          "Presence",
+          835,
+          44,
+          232
+        ],
+        [
+          "amp-list-master",
+          "Master",
+          883,
+          44,
+          232
+        ],
+        [
+          "jam-play",
+          "Play band",
+          612,
+          44,
+          46
+        ],
+        [
+          "jam-tempo-top-prev",
+          "Slower",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-tempo-top-next",
+          "Faster",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-meter-pill",
+          "Time signature 4/4. Change",
+          612,
+          44,
+          44
+        ],
+        [
+          "jam-repeat",
+          "Loop. Tap to hold this chord.",
+          612,
+          44,
+          44
+        ],
+        [
+          "dock-listen",
+          "Listen through the microphone",
+          612,
+          44,
+          86
+        ],
+        [
+          "receipt-close",
+          "Dismiss",
+          544,
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "key": "own",
+    "value": {
+      "url": "#/jam",
+      "playing": false,
+      "bar": 3,
+      "mix": {
+        "drums": {
+          "on": true,
+          "kit": "drs",
+          "vol": 0.8
+        },
+        "bass": {
+          "on": true,
+          "voice": "finger",
+          "vol": 0.8,
+          "part": null
+        },
+        "gtr": {
+          "on": false,
+          "voice": "acoustic",
+          "part": "strum",
+          "vol": 0.8
+        },
+        "keys": {
+          "on": true,
+          "voice": "p_warm",
+          "part": "pad",
+          "vol": 0.7
+        },
+        "synth": {
+          "on": false,
+          "voice": "p_air",
+          "part": "pad",
+          "vol": 0.6
+        }
+      },
+      "room": 0.35,
+      "song": {
+        "v": 1,
+        "title": "Four-chord loop",
+        "key": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "tempo": 92,
+        "meter": "4/4",
+        "style": "pop",
+        "swing": null,
+        "feel": null,
+        "click": false,
+        "seed": 157760,
+        "room": 0.35,
+        "sections": [
+          {
+            "id": "squhqmv1",
+            "name": "Verse",
+            "bars": 4,
+            "energy": 3,
+            "chords": [
+              [
+                {
+                  "root": 0,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 7,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 9,
+                  "q": "min"
+                }
+              ],
+              [
+                {
+                  "root": 5,
+                  "q": "maj"
+                }
+              ]
+            ],
+            "mute": {}
+          }
+        ],
+        "reverb": "room",
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "drs",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.16,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "finger",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": false,
+            "voice": "acoustic",
+            "part": "strum",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.14,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": true,
+            "voice": "p_warm",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_air",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "patterns": {},
+        "preset": "start",
+        "edited": true
+      },
+      "tempo": 92
+    }
+  },
+  {
+    "key": "start",
+    "value": {
+      "url": "#/jam",
+      "playing": true,
+      "bar": 0,
+      "mix": {
+        "drums": {
+          "on": true,
+          "kit": "drs",
+          "vol": 0.8
+        },
+        "bass": {
+          "on": true,
+          "voice": "finger",
+          "vol": 0.8,
+          "part": null
+        },
+        "gtr": {
+          "on": false,
+          "voice": "acoustic",
+          "part": "strum",
+          "vol": 0.8
+        },
+        "keys": {
+          "on": true,
+          "voice": "p_warm",
+          "part": "pad",
+          "vol": 0.7
+        },
+        "synth": {
+          "on": false,
+          "voice": "p_air",
+          "part": "pad",
+          "vol": 0.6
+        }
+      },
+      "room": 0.35,
+      "song": {
+        "v": 1,
+        "title": "Four-chord loop",
+        "key": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "tempo": 92,
+        "meter": "4/4",
+        "style": "pop",
+        "swing": null,
+        "feel": null,
+        "click": false,
+        "seed": 157760,
+        "room": 0.35,
+        "sections": [
+          {
+            "id": "squhqmv1",
+            "name": "Verse",
+            "bars": 4,
+            "energy": 3,
+            "chords": [
+              [
+                {
+                  "root": 0,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 7,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 9,
+                  "q": "min"
+                }
+              ],
+              [
+                {
+                  "root": 5,
+                  "q": "maj"
+                }
+              ]
+            ],
+            "mute": {}
+          }
+        ],
+        "reverb": "room",
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "drs",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.16,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "finger",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": false,
+            "voice": "acoustic",
+            "part": "strum",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.14,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": true,
+            "voice": "p_warm",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_air",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "patterns": {},
+        "preset": "start",
+        "edited": true
+      },
+      "tempo": 92,
+      "focus": "jam-play"
+    }
+  },
+  {
+    "key": "playing",
+    "value": {
+      "route": "#/jam",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | Jam | C major | 92 | Four-chord loop | Change | Play | Write | Studio | C | G | V | Am | vi | F | IV | Now | C | 3 | 2 | 1 | R | 3 | 5 | R | 3 | Next | G | 2 | 1 | 3 | R | 3 | 5 | R | 3 | R | E | A | D | G | B | E | 6 | 5 | 4 | 3 | 2 | 1 | M3 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | G | A | B | C | D | E | F | G | A | B | C | D | E | F | G | A | Hand: frets 2–6 | C home and root | C tone | also fits | C I · C major | Guide tones · E and C. Next: G. G stays put. C and E sink to B and D. | Show | Scale | Labels | Notes | Options | 5-2 · frets 2–6 | Why these notes | Undo | Shapes | Large charts | Pin | Stop | 92 | 4/4 | Listen | Next G: G stays put. C and E sink to B and D. | Band response | Band playing",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam",
+          692,
+          50,
+          79
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          11,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the backing track. Open the metronome",
+          11,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          7,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          7,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          7,
+          44,
+          44
+        ],
+        [
+          "ivs-song",
+          "Change track, Four-chord loop, loop in C major, 92 bpm, 4/4",
+          62,
+          50,
+          187
+        ],
+        [
+          "jam-mode:play",
+          "Play",
+          65,
+          44,
+          54
+        ],
+        [
+          "jam-mode:write",
+          "Write",
+          65,
+          44,
+          59
+        ],
+        [
+          "jam-mode:studio",
+          "Studio",
+          65,
+          44,
+          65
+        ],
+        [
+          "jam-bar-0",
+          "Bar 1: C, I, home, C Ionian — jump here",
+          118,
+          52,
+          96
+        ],
+        [
+          "jam-bar-1",
+          "Bar 2: G, V, tension, G Mixolydian — jump here",
+          118,
+          52,
+          96
+        ],
+        [
+          "jam-bar-2",
+          "Bar 3: Am, vi, home, A Aeolian — jump here",
+          118,
+          52,
+          96
+        ],
+        [
+          "jam-bar-3",
+          "Bar 4: F, IV, away, F Lydian — jump here",
+          118,
+          52,
+          96
+        ],
+        [
+          "",
+          "Now\nC\n3\n2\n1\nR\n3\n5\nR\n3",
+          171,
+          145,
+          192
+        ],
+        [
+          "",
+          "Next\nG\n2\n1\n3\nR\n3\n5\nR\n3\nR",
+          171,
+          145,
+          192
+        ],
+        [
+          "",
+          "C home and root",
+          609,
+          18,
+          124
+        ],
+        [
+          "",
+          "C tone",
+          609,
+          18,
+          63
+        ],
+        [
+          "",
+          "also fits",
+          609,
+          18,
+          69
+        ],
+        [
+          "jg-nb-show:key",
+          "",
+          767,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:chord",
+          "",
+          827,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:tones",
+          "",
+          887,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:pent",
+          "",
+          946,
+          58,
+          296
+        ],
+        [
+          "jg-nb-labels:notes",
+          "",
+          767,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:degrees",
+          "",
+          827,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:both",
+          "",
+          887,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:fingers",
+          "",
+          946,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:blank",
+          "",
+          1006,
+          58,
+          209
+        ],
+        [
+          "jg-nb-more:sys=caged",
+          "",
+          794,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=nps",
+          "",
+          840,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=pent",
+          "",
+          886,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=neck",
+          "",
+          932,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:follow",
+          "",
+          1011,
+          76,
+          302
+        ],
+        [
+          "jg-nb-more:preview",
+          "",
+          1090,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:adjust",
+          "",
+          1136,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:count",
+          "",
+          1182,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:moments",
+          "",
+          1228,
+          76,
+          302
+        ],
+        [
+          "jg-prev",
+          "Previous position",
+          760,
+          44,
+          44
+        ],
+        [
+          "jg-next",
+          "Next position",
+          760,
+          44,
+          44
+        ],
+        [
+          "jg-to-modes",
+          "",
+          1081,
+          44,
+          222
+        ],
+        [
+          "jg-to-intervals",
+          "",
+          1081,
+          44,
+          110
+        ],
+        [
+          "jg-to-keys",
+          "",
+          1133,
+          44,
+          136
+        ],
+        [
+          "jg-to-library",
+          "",
+          1185,
+          44,
+          257
+        ],
+        [
+          "jam-undo",
+          "Undo",
+          825,
+          44,
+          57
+        ],
+        [
+          "jam-shapes",
+          "Shapes",
+          825,
+          44,
+          95
+        ],
+        [
+          "jam-large",
+          "Large charts",
+          825,
+          44,
+          102
+        ],
+        [
+          "stand-pin-here",
+          "Pin",
+          829,
+          36,
+          64
+        ],
+        [
+          "jam-play",
+          "Stop band",
+          585,
+          44,
+          46
+        ],
+        [
+          "jam-tempo-top-prev",
+          "Slower",
+          585,
+          44,
+          44
+        ],
+        [
+          "jam-tempo-top-next",
+          "Faster",
+          585,
+          44,
+          44
+        ],
+        [
+          "jam-meter-pill",
+          "Time signature 4/4. Change",
+          585,
+          44,
+          44
+        ],
+        [
+          "jam-repeat",
+          "Loop. Tap to hold this chord.",
+          585,
+          44,
+          44
+        ],
+        [
+          "dock-listen",
+          "Listen through the microphone",
+          585,
+          44,
+          86
+        ],
+        [
+          "jam-response",
+          "Band response",
+          635,
+          44,
+          116
+        ]
+      ]
+    }
+  },
+  {
+    "key": "away",
+    "value": {
+      "url": "#/library",
+      "playing": true,
+      "bar": 0,
+      "mix": {
+        "drums": {
+          "on": true,
+          "kit": "drs",
+          "vol": 0.8
+        },
+        "bass": {
+          "on": true,
+          "voice": "finger",
+          "vol": 0.8,
+          "part": null
+        },
+        "gtr": {
+          "on": false,
+          "voice": "acoustic",
+          "part": "strum",
+          "vol": 0.8
+        },
+        "keys": {
+          "on": true,
+          "voice": "p_warm",
+          "part": "pad",
+          "vol": 0.7
+        },
+        "synth": {
+          "on": false,
+          "voice": "p_air",
+          "part": "pad",
+          "vol": 0.6
+        }
+      },
+      "room": 0.35,
+      "song": {
+        "v": 1,
+        "title": "Four-chord loop",
+        "key": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "tempo": 92,
+        "meter": "4/4",
+        "style": "pop",
+        "swing": null,
+        "feel": null,
+        "click": false,
+        "seed": 157760,
+        "room": 0.35,
+        "sections": [
+          {
+            "id": "squhqmv1",
+            "name": "Verse",
+            "bars": 4,
+            "energy": 3,
+            "chords": [
+              [
+                {
+                  "root": 0,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 7,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 9,
+                  "q": "min"
+                }
+              ],
+              [
+                {
+                  "root": 5,
+                  "q": "maj"
+                }
+              ]
+            ],
+            "mute": {}
+          }
+        ],
+        "reverb": "room",
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "drs",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.16,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "finger",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": false,
+            "voice": "acoustic",
+            "part": "strum",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.14,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": true,
+            "voice": "p_warm",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_air",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "patterns": {},
+        "preset": "start",
+        "edited": true
+      },
+      "tempo": 92
+    }
+  },
+  {
+    "key": "library",
+    "value": {
+      "route": "#/library",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | , playing | Library | Reference | Guides | Chords | Terms | C major | 92 | Library | Practice | Major to minor · 10 min | Compare sounds | Major and minor | All | Theory | 17 | Fretboard | 10 | Chords & Harmony | 8 | Technique | 13 | Improvisation | 8 | Songwriting | 9 | Theory | Intervals, scales, keys, rhythm and notation: the grammar under everything else. | 17 pages | Fretboard | Where the notes live on the neck, and why shapes move the way they do. | 10 pages | Chords & Harmony | What a chord contains, how it’s voiced, and where it wants to go next. | 8 pages | Technique | What the hands do, how to practice, and how to read charts, TAB and staff. | 13 pages | Improvisation | Making lines up on the spot: phrasing, arpeggios, double stops. | 8 pages | Songwriting | Riffs, drones, form and arrangement: building something of your own. | 9 pages | Stop | C · Verse | Back to Jam | Band playing",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam\n, playing",
+          692,
+          50,
+          79
+        ],
+        [
+          "lib-tab:reference",
+          "Reference",
+          52,
+          44,
+          88
+        ],
+        [
+          "lib-tab:lessons",
+          "Guides",
+          52,
+          44,
+          66
+        ],
+        [
+          "lib-tab:chords",
+          "Chords",
+          52,
+          44,
+          68
+        ],
+        [
+          "lib-tab:terms",
+          "Terms",
+          52,
+          44,
+          61
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          10,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the song playing. Open the metronome",
+          10,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          6,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          6,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          6,
+          44,
+          44
+        ],
+        [
+          "lib-q",
+          "Search the Library",
+          109,
+          46,
+          384
+        ],
+        [
+          "shelf-practice",
+          "Practice\nMajor to minor · 10 min",
+          173,
+          52,
+          384
+        ],
+        [
+          "tess-open",
+          "Compare sounds\nMajor and minor",
+          235,
+          64,
+          384
+        ],
+        [
+          "ref-chip-all",
+          "All",
+          323,
+          44,
+          50
+        ],
+        [
+          "ref-chip-theory",
+          "Theory\n17",
+          323,
+          44,
+          97
+        ],
+        [
+          "ref-chip-fretboard",
+          "Fretboard\n10",
+          323,
+          44,
+          117
+        ],
+        [
+          "ref-chip-chords",
+          "Chords & Harmony\n8",
+          323,
+          44,
+          170
+        ],
+        [
+          "ref-chip-technique",
+          "Technique\n13",
+          323,
+          44,
+          119
+        ],
+        [
+          "ref-chip-improvisation",
+          "Improvisation\n8",
+          323,
+          44,
+          135
+        ],
+        [
+          "ref-chip-songwriting",
+          "Songwriting\n9",
+          323,
+          44,
+          126
+        ],
+        [
+          "lib-t-theory",
+          "Theory\nIntervals, scales, keys, rhythm and notation: the gra",
+          387,
+          160,
+          185
+        ],
+        [
+          "lib-t-fretboard",
+          "Fretboard\nWhere the notes live on the neck, and why shapes m",
+          387,
+          160,
+          185
+        ],
+        [
+          "lib-t-chords",
+          "Chords & Harmony\nWhat a chord contains, how it’s voiced, and",
+          561,
+          181,
+          185
+        ],
+        [
+          "lib-t-technique",
+          "Technique\nWhat the hands do, how to practice, and how to rea",
+          561,
+          181,
+          185
+        ],
+        [
+          "lib-t-improvisation",
+          "Improvisation\nMaking lines up on the spot: phrasing, arpeggi",
+          755,
+          160,
+          185
+        ],
+        [
+          "lib-t-songwriting",
+          "Songwriting\nRiffs, drones, form and arrangement: building so",
+          755,
+          160,
+          185
+        ],
+        [
+          "dock-stop",
+          "Stop",
+          635,
+          44,
+          91
+        ],
+        [
+          "dock-go",
+          "Back to Jam",
+          635,
+          44,
+          135
+        ]
+      ]
+    }
+  },
+  {
+    "key": "article",
+    "value": {
+      "url": "#/library/E07",
+      "playing": true,
+      "bar": 0,
+      "mix": {
+        "drums": {
+          "on": true,
+          "kit": "drs",
+          "vol": 0.8
+        },
+        "bass": {
+          "on": true,
+          "voice": "finger",
+          "vol": 0.8,
+          "part": null
+        },
+        "gtr": {
+          "on": false,
+          "voice": "acoustic",
+          "part": "strum",
+          "vol": 0.8
+        },
+        "keys": {
+          "on": true,
+          "voice": "p_warm",
+          "part": "pad",
+          "vol": 0.7
+        },
+        "synth": {
+          "on": false,
+          "voice": "p_air",
+          "part": "pad",
+          "vol": 0.6
+        }
+      },
+      "room": 0.35,
+      "song": {
+        "v": 1,
+        "title": "Four-chord loop",
+        "key": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "tempo": 92,
+        "meter": "4/4",
+        "style": "pop",
+        "swing": null,
+        "feel": null,
+        "click": false,
+        "seed": 157760,
+        "room": 0.35,
+        "sections": [
+          {
+            "id": "squhqmv1",
+            "name": "Verse",
+            "bars": 4,
+            "energy": 3,
+            "chords": [
+              [
+                {
+                  "root": 0,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 7,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 9,
+                  "q": "min"
+                }
+              ],
+              [
+                {
+                  "root": 5,
+                  "q": "maj"
+                }
+              ]
+            ],
+            "mute": {}
+          }
+        ],
+        "reverb": "room",
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "drs",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.16,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "finger",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": false,
+            "voice": "acoustic",
+            "part": "strum",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.14,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": true,
+            "voice": "p_warm",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_air",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "patterns": {},
+        "preset": "start",
+        "edited": true
+      },
+      "tempo": 92
+    }
+  },
+  {
+    "key": "article",
+    "value": {
+      "route": "#/library/E07",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | , playing | Library | Reference | Guides | Chords | Terms | C major | 92 | Library | THEORY | 10 MIN | Pin | Circle of fifths | Read the twelve-key wheel the way a working musician does: why one step clockwise changes a single note, why all seven chords of a key sit under one keyhole, and how V → I pulls home. | ON THIS PAGE | Reading the wheel by ear | One step, one changed note | Key signatures and keys with two names | Relative and parallel keys | Seven diatonic chords in one keyhole | Falling fifths and secondary dominants | Try it elsewhere | The circle of fifths puts the twelve notes in a ring so that neighbours sit a perfect fifth apart, not a semitone. That one reordering does three jobs: it counts sharps and flats one note at a time, it gathers the chords of a key into one small arc, and it shows the falling fifths behind progressions like ii–V–I. | Reading the wheel by ear | Put C at twelve o’clock. Step clockwise and each key rises by a perfect fifth: C → G → D → A → E → B → F♯. Step anticlockwise and each key falls by a fifth (or rises by a fourth): C → F → B♭ → E♭ → A♭ → D♭ → G♭. Hear it on the live wheel below, the same one as in Fretboard › Harmony, before you count a single accidental. One thing to listen for: which direction sounds like arriving? | CIRCLE OF FIFTHS | Neighbours and the V → I pull | Press Hear V → I arrival. The chord one step clockwise (D) falls straight home to G, and that anticlockwise step is the one the whole wheel is built around. | Opening the Circle of Fifths… | Keep exploring in Harmony → | One step, one changed note | C major uses the seven natural notes C–D–E–F–G–A–B. Start on G with those same notes and the last step up to home (F → G) is a whole tone, where a major scale has a semitone. Raise one note, F → F♯, and the major pattern is back, with the other six notes untouched. That is the whole price of one step round the wheel. | CIRCLE OF FIFTHS | Step clockwise or anticlockwise: six notes stay, one note moves | Press CW › or ‹ CCW to rotate one fifth at a time and hear the single changed note. | Stepping clockwise from G to D keeps six notes identical and raises only the fourth of G (C → C♯) to become D’s new leading tone. | Opening the Circle of Fifths… | Keep exploring in Harmony → | Keep stepping clockwise and the sharps arrive a fifth apart: F♯, C♯, G♯, D♯, A♯, E♯, B♯. Step anticlockwise from C and the flats arrive in exactly the reverse order: B♭, E♭, A♭, D♭, G♭, C♭, F♭. Read one list backwards and you have the letters of the other. | Key signatures and keys with two names | SHARPS AND FLATS ARE ALWAYS ADDED IN THE ORDERS ABOVE. TWO SHORTCUTS: IN A SHARP KEY, THE LAST SHARP IS A SEMITONE BELOW THE TONIC. IN A FLAT KEY WITH TWO OR MORE FLATS, THE SECOND-TO-LAST FLAT NAMES THE KEY. | Major key\tSignature\tRelative minor | C♭\t7 flats\tA♭ minor | G♭\t6 flats\tE♭ minor | D♭\t5 flats\tB♭ minor | A♭\t4 flats\tF minor | E♭\t3 flats\tC minor | B♭\t2 flats",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam\n, playing",
+          692,
+          50,
+          79
+        ],
+        [
+          "lib-tab:reference",
+          "Reference",
+          52,
+          44,
+          88
+        ],
+        [
+          "lib-tab:lessons",
+          "Guides",
+          52,
+          44,
+          66
+        ],
+        [
+          "lib-tab:chords",
+          "Chords",
+          52,
+          44,
+          68
+        ],
+        [
+          "lib-tab:terms",
+          "Terms",
+          52,
+          44,
+          61
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          10,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the song playing. Open the metronome",
+          10,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          6,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          6,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          6,
+          44,
+          44
+        ],
+        [
+          "lib-back",
+          "Library",
+          109,
+          44,
+          93
+        ],
+        [
+          "stand-pin-here",
+          "Pin",
+          177,
+          36,
+          64
+        ],
+        [
+          "",
+          "Reading the wheel by ear",
+          440,
+          44,
+          384
+        ],
+        [
+          "",
+          "One step, one changed note",
+          484,
+          44,
+          384
+        ],
+        [
+          "",
+          "Key signatures and keys with two names",
+          528,
+          44,
+          384
+        ],
+        [
+          "",
+          "Relative and parallel keys",
+          572,
+          44,
+          384
+        ],
+        [
+          "",
+          "Seven diatonic chords in one keyhole",
+          616,
+          44,
+          384
+        ],
+        [
+          "",
+          "Falling fifths and secondary dominants",
+          660,
+          44,
+          384
+        ],
+        [
+          "",
+          "Try it elsewhere",
+          704,
+          44,
+          384
+        ],
+        [
+          "",
+          "semitone",
+          832,
+          18,
+          66
+        ],
+        [
+          "",
+          "sharps",
+          860,
+          18,
+          47
+        ],
+        [
+          "",
+          "key",
+          1024,
+          18,
+          25
+        ],
+        [
+          "",
+          "fifth",
+          1080,
+          18,
+          31
+        ],
+        [
+          "tool-cf-E07-1-harmony",
+          "Keep exploring in Harmony →",
+          1490,
+          44,
+          227
+        ],
+        [
+          "",
+          "natural notes",
+          1618,
+          18,
+          95
+        ],
+        [
+          "",
+          "whole tone",
+          1674,
+          18,
+          80
+        ],
+        [
+          "tool-cf-E07-3-harmony",
+          "Keep exploring in Harmony →",
+          2134,
+          44,
+          227
+        ],
+        [
+          "",
+          "flats",
+          2268,
+          18,
+          30
+        ],
+        [
+          "",
+          "octaves",
+          3264,
+          18,
+          52
+        ],
+        [
+          "",
+          "home note",
+          3484,
+          46,
+          357
+        ],
+        [
+          "",
+          "chord",
+          3919,
+          18,
+          42
+        ],
+        [
+          "tool-cf-E07-4-harmony",
+          "Keep exploring in Harmony →",
+          4357,
+          44,
+          227
+        ],
+        [
+          "",
+          "root",
+          4513,
+          18,
+          31
+        ],
+        [
+          "",
+          "numerals",
+          4597,
+          18,
+          67
+        ],
+        [
+          "song-survive",
+          "Play I Will Survive by Gloria Gaynor on YouTube",
+          4713,
+          48,
+          384
+        ],
+        [
+          "tool-pl-E07-iiV7IinCandG-play",
+          "Play along",
+          4880,
+          44,
+          113
+        ],
+        [
+          "tool-pl-E07-iiV7IinCandG-var:0",
+          "In C",
+          4966,
+          44,
+          51
+        ],
+        [
+          "tool-pl-E07-iiV7IinCandG-var:1",
+          "In G",
+          4966,
+          44,
+          52
+        ],
+        [
+          "tool-pl-E07-iiV7IinCandG-0-book-0",
+          "Every Dm grip",
+          5269,
+          40,
+          72
+        ],
+        [
+          "tool-pl-E07-iiV7IinCandG-0-book-1",
+          "Every G7 grip",
+          5269,
+          40,
+          68
+        ],
+        [
+          "tool-pl-E07-iiV7IinCandG-0-book-2",
+          "Every C grip",
+          5499,
+          40,
+          62
+        ],
+        [
+          "tool-pl-E07-iiV7IinCandG-tempo-prev",
+          "Slower",
+          5551,
+          44,
+          44
+        ],
+        [
+          "tool-pl-E07-iiV7IinCandG-tempo-next",
+          "Faster",
+          5551,
+          44,
+          44
+        ],
+        [
+          "tool-pl-E07-iiV7IinCandG-jam",
+          "Open in Jam",
+          5621,
+          44,
+          126
+        ],
+        [
+          "",
+          "dominant",
+          5755,
+          18,
+          71
+        ],
+        [
+          "",
+          "V7/V",
+          5755,
+          18,
+          41
+        ],
+        [
+          "tool-cf-E07-8-harmony",
+          "Keep exploring in Harmony →",
+          6116,
+          44,
+          227
+        ],
+        [
+          "",
+          "scale degrees",
+          6399,
+          18,
+          93
+        ],
+        [
+          "",
+          "major chords",
+          6399,
+          46,
+          343
+        ],
+        [
+          "lib-ho-see",
+          "See\nFifths Compass",
+          6631,
+          40,
+          155
+        ],
+        [
+          "lib-ho-jam",
+          "Jam\nCircle progression",
+          6631,
+          40,
+          174
+        ],
+        [
+          "",
+          "PREVIOUS IN THEORY\nRiffs that drift: polymetre in metal",
+          6709,
+          113,
+          186
+        ],
+        [
+          "lib-next",
+          "NEXT IN THEORY\nReading music: staff, TAB and chord charts",
+          6709,
+          113,
+          186
+        ],
+        [
+          "",
+          "Chord progressions and harmonic function\nHear what a chord i",
+          6875,
+          111,
+          384
+        ],
+        [
+          "",
+          "Scales and keys\nA scale gives you notes. A key gives those n",
+          6986,
+          111,
+          384
+        ],
+        [
+          "",
+          "Modes are a colour, not a starting fret\nA mode is a set of n",
+          7096,
+          111,
+          384
+        ],
+        [
+          "",
+          "Creep: the note that creeps up a fret at a time\nTwo of its f",
+          7207,
+          132,
+          384
+        ],
+        [
+          "lib-toc",
+          "",
+          568,
+          46,
+          118
+        ],
+        [
+          "dock-stop",
+          "Stop",
+          635,
+          44,
+          91
+        ],
+        [
+          "dock-go",
+          "Back to Jam",
+          635,
+          44,
+          135
+        ]
+      ]
+    }
+  },
+  {
+    "key": "return",
+    "value": {
+      "url": "#/jam",
+      "playing": true,
+      "bar": 1,
+      "mix": {
+        "drums": {
+          "on": true,
+          "kit": "drs",
+          "vol": 0.8
+        },
+        "bass": {
+          "on": true,
+          "voice": "finger",
+          "vol": 0.8,
+          "part": null
+        },
+        "gtr": {
+          "on": false,
+          "voice": "acoustic",
+          "part": "strum",
+          "vol": 0.8
+        },
+        "keys": {
+          "on": true,
+          "voice": "p_warm",
+          "part": "pad",
+          "vol": 0.7
+        },
+        "synth": {
+          "on": false,
+          "voice": "p_air",
+          "part": "pad",
+          "vol": 0.6
+        }
+      },
+      "room": 0.35,
+      "song": {
+        "v": 1,
+        "title": "Four-chord loop",
+        "key": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "tempo": 92,
+        "meter": "4/4",
+        "style": "pop",
+        "swing": null,
+        "feel": null,
+        "click": false,
+        "seed": 157760,
+        "room": 0.35,
+        "sections": [
+          {
+            "id": "squhqmv1",
+            "name": "Verse",
+            "bars": 4,
+            "energy": 3,
+            "chords": [
+              [
+                {
+                  "root": 0,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 7,
+                  "q": "maj"
+                }
+              ],
+              [
+                {
+                  "root": 9,
+                  "q": "min"
+                }
+              ],
+              [
+                {
+                  "root": 5,
+                  "q": "maj"
+                }
+              ]
+            ],
+            "mute": {}
+          }
+        ],
+        "reverb": "room",
+        "band": {
+          "drums": {
+            "on": true,
+            "kit": "drs",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.16,
+            "tone": 0,
+            "busy": 0
+          },
+          "bass": {
+            "on": true,
+            "voice": "finger",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.03,
+            "tone": 0,
+            "busy": 0
+          },
+          "gtr": {
+            "on": false,
+            "voice": "acoustic",
+            "part": "strum",
+            "vol": 0.8,
+            "pan": 0,
+            "rev": 0.14,
+            "tone": 0,
+            "busy": 0
+          },
+          "keys": {
+            "on": true,
+            "voice": "p_warm",
+            "part": "pad",
+            "vol": 0.7,
+            "pan": 0.32,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          },
+          "synth": {
+            "on": false,
+            "voice": "p_air",
+            "part": "pad",
+            "vol": 0.6,
+            "pan": -0.3,
+            "rev": 0.2,
+            "tone": 0,
+            "busy": 0
+          }
+        },
+        "patterns": {},
+        "preset": "start",
+        "edited": true
+      },
+      "tempo": 92
+    }
+  },
+  {
+    "key": "back",
+    "value": {
+      "route": "#/jam",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | Jam | C major | 92 | Four-chord loop | Change | Play | Write | Studio | C | I | G | Am | vi | F | IV | Now | G | 2 | 1 | 3 | R | 3 | 5 | R | 3 | R | Next | Am | 2 | 3 | 1 | R | 5 | R | ♭3 | 5 | E | A | D | G | B | E | 6 | 5 | 4 | 3 | 2 | 1 | M3 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | G | A | B | C | D | E | F | G | A | B | C | D | E | F | G | A | Hand: frets 2–6 | G root | G tone | also fits | in Am, coming next | G V · C major | Guide tones · B and G. Next: Am. G, B and D climb to A, C and E. | Show | Scale | Labels | Notes | Options | 5-2 · frets 2–6 | Why these notes | Undo | Shapes | Large charts | Pin | Stop | 92 | 4/4 | Listen | Next Am: G, B and D climb to A, C and E. | Band response | Band playing",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam",
+          692,
+          50,
+          79
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          11,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the backing track. Open the metronome",
+          11,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          7,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          7,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          7,
+          44,
+          44
+        ],
+        [
+          "ivs-song",
+          "Change track, Four-chord loop, loop in C major, 92 bpm, 4/4",
+          62,
+          50,
+          187
+        ],
+        [
+          "jam-mode:play",
+          "Play",
+          65,
+          44,
+          54
+        ],
+        [
+          "jam-mode:write",
+          "Write",
+          65,
+          44,
+          59
+        ],
+        [
+          "jam-mode:studio",
+          "Studio",
+          65,
+          44,
+          65
+        ],
+        [
+          "jam-bar-0",
+          "Bar 1: C, I, home, C Ionian — jump here",
+          118,
+          52,
+          96
+        ],
+        [
+          "jam-bar-1",
+          "Bar 2: G, V, tension, G Mixolydian — jump here",
+          118,
+          52,
+          96
+        ],
+        [
+          "jam-bar-2",
+          "Bar 3: Am, vi, home, A Aeolian — jump here",
+          118,
+          52,
+          96
+        ],
+        [
+          "jam-bar-3",
+          "Bar 4: F, IV, away, F Lydian — jump here",
+          118,
+          52,
+          96
+        ],
+        [
+          "",
+          "Now\nG\n2\n1\n3\nR\n3\n5\nR\n3\nR",
+          171,
+          145,
+          192
+        ],
+        [
+          "",
+          "Next\nAm\n2\n3\n1\nR\n5\nR\n♭3\n5",
+          171,
+          145,
+          192
+        ],
+        [
+          "",
+          "G root",
+          609,
+          18,
+          61
+        ],
+        [
+          "",
+          "G tone",
+          609,
+          18,
+          63
+        ],
+        [
+          "",
+          "also fits",
+          609,
+          18,
+          69
+        ],
+        [
+          "",
+          "in Am, coming next",
+          609,
+          18,
+          140
+        ],
+        [
+          "jg-nb-show:key",
+          "",
+          767,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:chord",
+          "",
+          827,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:tones",
+          "",
+          887,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:pent",
+          "",
+          946,
+          58,
+          296
+        ],
+        [
+          "jg-nb-labels:notes",
+          "",
+          767,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:degrees",
+          "",
+          827,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:both",
+          "",
+          887,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:fingers",
+          "",
+          946,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:blank",
+          "",
+          1006,
+          58,
+          209
+        ],
+        [
+          "jg-nb-more:sys=caged",
+          "",
+          794,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=nps",
+          "",
+          840,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=pent",
+          "",
+          886,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=neck",
+          "",
+          932,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:follow",
+          "",
+          1011,
+          76,
+          302
+        ],
+        [
+          "jg-nb-more:preview",
+          "",
+          1090,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:adjust",
+          "",
+          1136,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:count",
+          "",
+          1182,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:moments",
+          "",
+          1228,
+          76,
+          302
+        ],
+        [
+          "jg-prev",
+          "Previous position",
+          760,
+          44,
+          44
+        ],
+        [
+          "jg-next",
+          "Next position",
+          760,
+          44,
+          44
+        ],
+        [
+          "jg-to-modes",
+          "",
+          1081,
+          44,
+          223
+        ],
+        [
+          "jg-to-intervals",
+          "",
+          1081,
+          44,
+          114
+        ],
+        [
+          "jg-to-keys",
+          "",
+          1133,
+          44,
+          136
+        ],
+        [
+          "jg-to-library",
+          "",
+          1185,
+          44,
+          257
+        ],
+        [
+          "jam-undo",
+          "Undo",
+          825,
+          44,
+          57
+        ],
+        [
+          "jam-shapes",
+          "Shapes",
+          825,
+          44,
+          95
+        ],
+        [
+          "jam-large",
+          "Large charts",
+          825,
+          44,
+          102
+        ],
+        [
+          "stand-pin-here",
+          "Pin",
+          829,
+          36,
+          64
+        ],
+        [
+          "jam-play",
+          "Stop band",
+          585,
+          44,
+          46
+        ],
+        [
+          "jam-tempo-top-prev",
+          "Slower",
+          585,
+          44,
+          44
+        ],
+        [
+          "jam-tempo-top-next",
+          "Faster",
+          585,
+          44,
+          44
+        ],
+        [
+          "jam-meter-pill",
+          "Time signature 4/4. Change",
+          585,
+          44,
+          44
+        ],
+        [
+          "jam-repeat",
+          "Loop. Tap to hold this chord.",
+          585,
+          44,
+          44
+        ],
+        [
+          "dock-listen",
+          "Listen through the microphone",
+          585,
+          44,
+          86
+        ],
+        [
+          "jam-response",
+          "Band response",
+          635,
+          44,
+          116
+        ]
+      ]
+    }
+  },
+  {
+    "key": "response",
+    "value": {
+      "route": "#/jam",
+      "text": "Skip to content | Fretboard | Library | Home | Tools | Jam | Jam | C major | 92 | Four-chord loop | Change | Play | Write | Studio | C | I | G | V | Am | vi | F | IV | Now | G | 2 | 1 | 3 | R | 3 | 5 | R | 3 | R | Next | Am | 2 | 3 | 1 | R | 5 | R | ♭3 | 5 | E | A | D | G | B | E | 6 | 5 | 4 | 3 | 2 | 1 | M3 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | G | A | B | C | D | E | F | G | A | B | C | D | E | F | G | A | Hand: frets 2–6 | G root | G tone | also fits | in Am, coming next | G V · C major | Guide tones · B and G. Next: Am. G, B and D climb to A, C and E. | Show | Scale | Labels | Notes | Options | 5-2 · frets 2–6 | Why these notes | Undo | Shapes | Large charts | Pin | Play | 92 | 4/4 | Listen | Next Am: G, B and D climb to A, C and E. | Band response | Band stopped | Band response | Original | Mode | Steady | Responsive | Trade | Play the original arrangement or choose a response for this session. | No microphone needed. | Done",
+      "controls": [
+        [
+          "",
+          "Skip to content",
+          8,
+          42,
+          132
+        ],
+        [
+          "nav-fretboard",
+          "Fretboard",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-library",
+          "Library",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-stand",
+          "Home",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-practice",
+          "Tools",
+          692,
+          50,
+          79
+        ],
+        [
+          "nav-jam",
+          "Jam",
+          692,
+          50,
+          79
+        ],
+        [
+          "ctx-chip",
+          "Key: C major. Guitar. Change",
+          11,
+          36,
+          96
+        ],
+        [
+          "pulse-chip",
+          "Pulse: 92 bpm, 4/4, the backing track. Open the metronome",
+          11,
+          36,
+          51
+        ],
+        [
+          "tuner",
+          "Tuner (T)",
+          7,
+          44,
+          44
+        ],
+        [
+          "find",
+          "Find (/ or Ctrl K)",
+          7,
+          44,
+          44
+        ],
+        [
+          "settings",
+          "Settings",
+          7,
+          44,
+          44
+        ],
+        [
+          "ivs-song",
+          "Change track, Four-chord loop, loop in C major, 92 bpm, 4/4",
+          62,
+          50,
+          187
+        ],
+        [
+          "jam-mode:play",
+          "Play",
+          65,
+          44,
+          54
+        ],
+        [
+          "jam-mode:write",
+          "Write",
+          65,
+          44,
+          59
+        ],
+        [
+          "jam-mode:studio",
+          "Studio",
+          65,
+          44,
+          65
+        ],
+        [
+          "jam-bar-0",
+          "Bar 1: C, I, home, C Ionian — hear this chord",
+          118,
+          52,
+          96
+        ],
+        [
+          "jam-bar-1",
+          "Bar 2: G, V, tension, G Mixolydian — hear this chord",
+          118,
+          52,
+          96
+        ],
+        [
+          "jam-bar-2",
+          "Bar 3: Am, vi, home, A Aeolian — hear this chord",
+          118,
+          52,
+          96
+        ],
+        [
+          "jam-bar-3",
+          "Bar 4: F, IV, away, F Lydian — hear this chord",
+          118,
+          52,
+          96
+        ],
+        [
+          "",
+          "Now\nG\n2\n1\n3\nR\n3\n5\nR\n3\nR",
+          171,
+          145,
+          192
+        ],
+        [
+          "",
+          "Next\nAm\n2\n3\n1\nR\n5\nR\n♭3\n5",
+          171,
+          145,
+          192
+        ],
+        [
+          "",
+          "G root",
+          609,
+          18,
+          61
+        ],
+        [
+          "",
+          "G tone",
+          609,
+          18,
+          63
+        ],
+        [
+          "",
+          "also fits",
+          609,
+          18,
+          69
+        ],
+        [
+          "",
+          "in Am, coming next",
+          609,
+          18,
+          140
+        ],
+        [
+          "jg-nb-show:key",
+          "",
+          767,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:chord",
+          "",
+          827,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:tones",
+          "",
+          887,
+          58,
+          296
+        ],
+        [
+          "jg-nb-show:pent",
+          "",
+          946,
+          58,
+          296
+        ],
+        [
+          "jg-nb-labels:notes",
+          "",
+          767,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:degrees",
+          "",
+          827,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:both",
+          "",
+          887,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:fingers",
+          "",
+          946,
+          58,
+          209
+        ],
+        [
+          "jg-nb-labels:blank",
+          "",
+          1006,
+          58,
+          209
+        ],
+        [
+          "jg-nb-more:sys=caged",
+          "",
+          794,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=nps",
+          "",
+          840,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=pent",
+          "",
+          886,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:sys=neck",
+          "",
+          932,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:follow",
+          "",
+          1011,
+          76,
+          302
+        ],
+        [
+          "jg-nb-more:preview",
+          "",
+          1090,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:adjust",
+          "",
+          1136,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:count",
+          "",
+          1182,
+          44,
+          302
+        ],
+        [
+          "jg-nb-more:moments",
+          "",
+          1228,
+          76,
+          302
+        ],
+        [
+          "jg-prev",
+          "Previous position",
+          760,
+          44,
+          44
+        ],
+        [
+          "jg-next",
+          "Next position",
+          760,
+          44,
+          44
+        ],
+        [
+          "jg-to-modes",
+          "",
+          1081,
+          44,
+          223
+        ],
+        [
+          "jg-to-intervals",
+          "",
+          1081,
+          44,
+          114
+        ],
+        [
+          "jg-to-keys",
+          "",
+          1133,
+          44,
+          136
+        ],
+        [
+          "jg-to-library",
+          "",
+          1185,
+          44,
+          257
+        ],
+        [
+          "jam-undo",
+          "Undo",
+          825,
+          44,
+          57
+        ],
+        [
+          "jam-shapes",
+          "Shapes",
+          825,
+          44,
+          95
+        ],
+        [
+          "jam-large",
+          "Large charts",
+          825,
+          44,
+          102
+        ],
+        [
+          "stand-pin-here",
+          "Pin",
+          829,
+          36,
+          64
+        ],
+        [
+          "jam-play",
+          "Play band",
+          585,
+          44,
+          46
+        ],
+        [
+          "jam-tempo-top-prev",
+          "Slower",
+          585,
+          44,
+          44
+        ],
+        [
+          "jam-tempo-top-next",
+          "Faster",
+          585,
+          44,
+          44
+        ],
+        [
+          "jam-meter-pill",
+          "Time signature 4/4. Change",
+          585,
+          44,
+          44
+        ],
+        [
+          "jam-repeat",
+          "Loop. Tap to hold this chord.",
+          585,
+          44,
+          44
+        ],
+        [
+          "dock-listen",
+          "Listen through the microphone",
+          585,
+          44,
+          86
+        ],
+        [
+          "jam-response",
+          "Band response · Band response",
+          635,
+          44,
+          116
+        ],
+        [
+          "response-original",
+          "Original",
+          230,
+          44,
+          68
+        ],
+        [
+          "response-steady",
+          "Steady",
+          318,
+          44,
+          111
+        ],
+        [
+          "response-responsive",
+          "Responsive",
+          318,
+          44,
+          111
+        ],
+        [
+          "response-trade",
+          "Trade",
+          318,
+          44,
+          111
+        ],
+        [
+          "response-done",
+          "Done",
+          475,
+          44,
+          88
+        ]
+      ]
+    }
+  }
+]

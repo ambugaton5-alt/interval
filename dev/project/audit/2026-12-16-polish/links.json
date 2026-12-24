@@ -1,0 +1,278 @@
+{
+ "keys": [
+  {
+   "from": [
+    "Fifths Compass · G Ionian",
+    {
+     "letter": 4,
+     "acc": 0
+    },
+    "1-note shift (one step clockwise): +F♯ replaces F"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 4,
+     "acc": 0
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nG major\n92\nAll\nG\nopen\nE\nfr 2\nD\nfr 5\nC\nfr 7\nA\nfr 9\nE\nA\nD\nG"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · D Ionian",
+    {
+     "letter": 1,
+     "acc": 0
+    },
+    "1-note shift (one step clockwise): +C♯ replaces C"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 1,
+     "acc": 0
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nD major\n92\nAll\nD\nopen\nC\nfr 2\nA\nfr 4\nG\nfr 7\nE\nfr 9\nE\nA\nD\nG"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · A Ionian",
+    {
+     "letter": 5,
+     "acc": 0
+    },
+    "1-note shift (one step clockwise): +G♯ replaces G"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 5,
+     "acc": 0
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nA major\n92\nAll\nA\nopen\nG\nfr 2\nE\nfr 4\nD\nfr 7\nC\nfr 9\nE\nA\nD\nG"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · E Ionian",
+    {
+     "letter": 2,
+     "acc": 0
+    },
+    "1-note shift (one step clockwise): +D♯ replaces D"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 2,
+     "acc": 0
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nE major\n92\nAll\nE\nopen\nD\nfr 2\nC\nfr 4\nA\nfr 6\nG\nfr 9\nE\nA\nD\nG"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · B Ionian",
+    {
+     "letter": 6,
+     "acc": 0
+    },
+    "1-note shift (one step clockwise): +A♯ replaces A"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 6,
+     "acc": 0
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nB major\n92\nAll\nA\nopen\nG\nfr 4\nE\nfr 6\nD\nfr 9\nC\nfr 11\nE\nA\nD\n"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · F♯ Ionian",
+    {
+     "letter": 3,
+     "acc": 1
+    },
+    "1-note shift (one step clockwise): +E♯ replaces E"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 3,
+     "acc": 1
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nF♯ major\n92\nAll\nE\nopen\nD\nfr 4\nC\nfr 6\nA\nfr 8\nG\nfr 11\nE\nA\nD"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · D♭ Ionian",
+    {
+     "letter": 1,
+     "acc": -1
+    },
+    "1-note shift (one step clockwise): +C replaces B"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 1,
+     "acc": -1
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nD♭ major\n92\nAll\nC\nfr 1\nA\nfr 3\nG\nfr 6\nE\nfr 8\nD\nfr 11\nE\nA\nD"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · A♭ Ionian",
+    {
+     "letter": 5,
+     "acc": -1
+    },
+    "1-note shift (one step clockwise): +G replaces G♭"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 5,
+     "acc": -1
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nA♭ major\n92\nAll\nG\nopen\nE\nfr 3\nD\nfr 6\nC\nfr 8\nA\nfr 10\nE\nA\nD"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · E♭ Ionian",
+    {
+     "letter": 2,
+     "acc": -1
+    },
+    "1-note shift (one step clockwise): +D replaces D♭"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 2,
+     "acc": -1
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nE♭ major\n92\nAll\nD\nopen\nC\nfr 3\nA\nfr 5\nG\nfr 8\nE\nfr 10\nE\nA\nD"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · B♭ Ionian",
+    {
+     "letter": 6,
+     "acc": -1
+    },
+    "1-note shift (one step clockwise): +A replaces A♭"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 6,
+     "acc": -1
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nB♭ major\n92\nAll\nA\nopen\nG\nfr 3\nE\nfr 5\nD\nfr 8\nC\nfr 10\nE\nA\nD"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · F Ionian",
+    {
+     "letter": 3,
+     "acc": 0
+    },
+    "1-note shift (one step clockwise): +E replaces E♭"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 3,
+     "acc": 0
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nF major\n92\nAll\nE\nopen\nD\nfr 3\nC\nfr 5\nA\nfr 7\nG\nfr 10\nE\nA\nD\n"
+   ]
+  },
+  {
+   "from": [
+    "Fifths Compass · C Ionian",
+    {
+     "letter": 0,
+     "acc": 0
+    },
+    "1-note shift (one step clockwise): +B replaces B♭"
+   ],
+   "to": [
+    "#/fretboard/shapes",
+    {
+     "letter": 0,
+     "acc": 0
+    },
+    "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nC major\n92\nAll\nC\nopen\nA\nfr 2\nG\nfr 5\nE\nfr 7\nD\nfr 10\nE\nA\nD\n"
+   ]
+  }
+ ],
+ "chart": "‹ ♭ Flat\nSharp ♯ ›\nHear\nTension arrows\nGuide tones\nCapo\nC\nAm\nB°\nG\nEm\nF♯°\nD\nBm\nC♯°\nA\nF♯m\nG♯°\nE\nC♯m\nD♯°\nB\nG♯m\nA♯°\nF♯\nD♯m\nE♯°\nD♭\nB♭m\nC°\nA♭\nFm\nG°\nE♭\nCm\nD°\nB♭\nGm\nA°\nF\nDm\nE°\nC\n0\nKeyhole: C major (0) · Home pin: C Ionian (I)\nLIVE JAM PROGRESSION GEOMETRY\nC\nI\nG\nV\nAm\nvi\nF\nIV\nCHORDS IN C MAJOR\n3\n2\n1\nR\n3\n5\nR\nF\nIV\n3\n2\n1\nR\n3\n5\nR\n3\nC\nI\n2\n1\n3\nR\n3\n5\nR\n3\nR\nG\nV\n2\n3\n1\nR\n5\nR\n♭3\nDm\nii\n2\n3\n1\nR\n5\nR\n♭3\n5\nAm\nvi\n1\n2\nR\n5\nR\n♭3\n5\nR\nEm\niii\n1\n2\n4\n3\nR\n♭5\nR\n♭3\nB°\nvii°\nTARGET BAR:\n1 · I\n2 · V\n3 · vi\n4 · IV\nAUDITION:\n♭II7\niv\n♭VI\n♭VII\n♭III\nIII7",
+ "proposed": "‹ ♭ Flat\nSharp ♯ ›\nHear\nTension arrows\nGuide tones\nCapo\nC\nAm\nB°\nG\nEm\nF♯°\nD\nBm\nC♯°\nA\nF♯m\nG♯°\nE\nC♯m\nD♯°\nB\nG♯m\nA♯°\nF♯\nD♯m\nE♯°\nD♭\nB♭m\nC°\nA♭\nFm\nG°\nE♭\nCm\nD°\nB♭\nGm\nA°\nF\nDm\nE°\nC\n0\nKeyhole: C major (0) · Home pin: C Ionian (I)\nLIVE JAM PROGRESSION GEOMETRY\nC\nI\nG\nV\nAm\nvi\nF\nIV\nCHORDS IN C MAJOR\n3\n2\n1\nR\n3\n5\nR\nF\nIV\n3\n2\n1\nR\n3\n5\nR\n3\nC\nI\n2\n1\n3\nR\n3\n5\nR\n3\nR\nG\nV\n2\n3\n1\nR\n5\nR\n♭3\nDm\nii\n2\n3\n1\nR\n5\nR\n♭3\n5\nAm\nvi\n1\n2\nR\n5\nR\n♭3\n5\nR\nEm\niii\n1\n2\n4\n3\nR\n♭5\nR\n♭3\nB°\nvii°\nTARGET BAR:\n1 · I\n2 · V\n3 · vi\n4 · IV\nAUDITION:\n♭II7\niv\n♭VI\n♭VII\n♭III\nIII7\nF (IV) → Bar 1 · Picked F from wheel\nApply\nCancel",
+ "cancel": [
+  0,
+  true
+ ],
+ "old": [
+  "/fretboard/shapes",
+  0,
+  "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nC major\n92\nAll\nC\nopen\nA\nfr 2\nG\nfr 5\nE\nfr 7\nD\nfr 10\nE\nA\n"
+ ],
+ "uke": [
+  {
+   "tonic": {
+    "letter": 0,
+    "acc": 0
+   },
+   "scale": "major",
+   "instrument": "ukulele",
+   "tuning": "ukuleleHighG",
+   "capo": 0,
+   "hand": "right",
+   "tempo": 92,
+   "meter": {
+    "n": 4,
+    "d": 4
+   }
+  },
+  [
+   [
+    69
+   ],
+   [
+    69
+   ],
+   [
+    60
+   ],
+   [
+    64
+   ],
+   [
+    69
+   ],
+   [
+    69
+   ],
+   [
+    60
+   ],
+   [
+    65
+   ],
+   [
+    69
+   ]
+  ]
+ ]
+}

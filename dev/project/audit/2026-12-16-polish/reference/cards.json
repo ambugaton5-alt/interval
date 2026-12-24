@@ -1,0 +1,424 @@
+[
+  {
+    "name": "Neck",
+    "image": "reference/neck.jpg",
+    "tasks": [
+      "Find C in two registers",
+      "Locate it in a box",
+      "Play F, G and C with All roles on"
+    ],
+    "observed": "C3 and C4 sit on the low E string at frets 8 and 20. F and G each show a root diamond beside blue C squares. Selecting C leaves only the square for C. Its description and the saved image also omit the root cue.",
+    "protect": "Home stays recognizable across the neck.",
+    "friction": "When the chord comes home, a learner loses the sign that identifies the root. The letter C also names both a shape and a pitch.",
+    "verdict": "Polish",
+    "change": "Use the agreed diamond and small blue home mark when both roles coincide. Name both in the board description. Keep the square for home alone.",
+    "test": "Choose F, G and C under All roles. Match each note to the description, saved picture and printed page. Ask a screen reader user to identify the two roles.",
+    "rival": "Rōnter puts repeated notes and octaves at the centre of its map. Interval also identifies a fingering region. Its shape letters need context. Musicca gives marking and playback their own immediate controls. I would keep Interval’s map for working out where to play the notes.",
+    "sources": [
+      {
+        "title": "Rōnter · interactive fretboard",
+        "url": "https://rontersound.com/audio-tools-for-musicians/interactive-guitar-fretboard/",
+        "method": "Read · 16 Dec 2026"
+      },
+      {
+        "title": "Musicca · Guitar",
+        "url": "https://www.musicca.com/guitar",
+        "method": "Tapped Mark and Play at 412 × 749. Audio unassessed."
+      }
+    ]
+  },
+  {
+    "name": "One string",
+    "image": "reference/string.jpg",
+    "tasks": [
+      "Trace C major",
+      "Switch to string 3 and play"
+    ],
+    "observed": "Switching to string 3 and requesting playback produced an 86 bpm transport. The page explains W and H in frets.",
+    "protect": "You can follow a scale as distances along a single line.",
+    "friction": "The selector uses e and E to distinguish two strings. That distinction is easy to miss.",
+    "verdict": "Keep",
+    "change": "Pair the letter with the string number.",
+    "test": "Choose each E without a wrong start and check its octave.",
+    "rival": "Guitar Harmony shows interval names over the whole neck. The single line and fold into a fingering give Interval a clearer account of unequal steps.",
+    "sources": [
+      {
+        "title": "Guitar Harmony · scales",
+        "url": "https://www.guitar-harmony.com/en/tools/guitar-scales",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Boxes",
+    "image": "reference/boxes.jpg",
+    "tasks": [
+      "Isolate a position",
+      "Trace a change of fingers"
+    ],
+    "observed": "Close-ups and Joins opened from Stack. Selecting the C join showed how fingers 2 and 3 become 1 and 2.",
+    "protect": "The exact finger change is the reason to return.",
+    "friction": "All five strips compete on the first phone view. The useful hand movement comes later.",
+    "verdict": "Keep",
+    "change": "Keep Stack and put the selected join’s finger change beside its two strips.",
+    "test": "Trace the C to A join without scrolling away from the finger numbers.",
+    "rival": "Fretwork shows the five CAGED shapes and chord overlays. Interval earns the extra view when it spells out the hand change between two shapes.",
+    "sources": [
+      {
+        "title": "Fretwork · CAGED and chord library",
+        "url": "https://www.fretwork.studio/",
+        "method": "Used the CAGED and Intervals tabs at 412 × 749. Chord library description read."
+      }
+    ]
+  },
+  {
+    "name": "How it’s built",
+    "image": "reference/construction.jpg",
+    "tasks": [
+      "Advance one string",
+      "Play and reset"
+    ],
+    "observed": "The three-notes-per-string page groups scale fragments into X, Y and Z. Next and Play invoked the neck transport. Reset returned to the introduction.",
+    "protect": "The repeated distances explain why shapes recur.",
+    "friction": "X, Y and Z arrive beside unfamiliar W and H abbreviations. The older Predict control needs review against the current direction.",
+    "verdict": "Polish",
+    "change": "Lead with the actual fret distances. Keep the answer available.",
+    "test": "Explain the whole and half steps and reset without an assignment.",
+    "rival": "Guitar Harmony makes choosing a position quicker. Interval can explain how the position is assembled, a better reason to open this page than another overview.",
+    "sources": [
+      {
+        "title": "Guitar Harmony · scales",
+        "url": "https://www.guitar-harmony.com/en/tools/guitar-scales",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Chords",
+    "image": "reference/chords.jpg",
+    "tasks": [
+      "Pick G in C",
+      "Change G to G minor"
+    ],
+    "observed": "After selecting G, first inversion and Min, the transport showed G → Gm. The page also offers families, scale context and an arpeggio.",
+    "protect": "Shape, degree and sound share the same instrument.",
+    "friction": "The selected chord and its variation sit among several unrelated choices.",
+    "verdict": "Polish",
+    "change": "Keep G → Gm and the moving note beside the controls during playback.",
+    "test": "Identify B becoming B♭ without leaving the grip.",
+    "rival": "Fretwork offers five positions and interval labels for chord lookup. Interval goes further by playing a change in the current key. Its active pair deserves the first glance.",
+    "sources": [
+      {
+        "title": "Fretwork · CAGED and chord library",
+        "url": "https://www.fretwork.studio/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Inversions and voice leading",
+    "image": "reference/inversions.jpg",
+    "tasks": [
+      "Find first inversion",
+      "Move C to F on D–G–B"
+    ],
+    "observed": "The inversion selector lives in Chords. Voice leading initially counted three frets of movement and one held note. D–G–B, Play both and Continue were exercised.",
+    "protect": "The direction and distance of each voice make an abstract rule playable.",
+    "friction": "A player looking for inversions must connect a row called 1st with a separate voicing readout.",
+    "verdict": "Polish",
+    "change": "Name the bass note beside the inversion. Keep string choice in view.",
+    "test": "Choose C/E, identify E as the bass, then follow the same strings to F.",
+    "rival": "Fretwork gives positions and note labels. Interval also counts movement into the next chord. Check the bass explicitly because a new position can still have the same bass.",
+    "sources": [
+      {
+        "title": "Fretwork · CAGED and chord library",
+        "url": "https://www.fretwork.studio/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Intervals",
+    "image": "reference/intervals.jpg",
+    "tasks": [
+      "Hear a minor third",
+      "Reverse it and compare simultaneous playback"
+    ],
+    "observed": "Minor third, Hear it, Together and Down responded. The diagram includes a specific explanation for crossing G–B.",
+    "protect": "Separate buttons keep augmented fourth and diminished fifth available at the same distance.",
+    "friction": "The abbreviations take priority over the full name and direction.",
+    "verdict": "Keep",
+    "change": "Keep the selected interval, pitches and direction together above the neck.",
+    "test": "Switch between upward and downward thirds. Read both endpoints at playing distance.",
+    "rival": "Rōnter maps intervals and octaves. Interval’s directional playback and explanation of the string crossing make the next fingering easier to predict.",
+    "sources": [
+      {
+        "title": "Rōnter · interactive fretboard",
+        "url": "https://rontersound.com/audio-tools-for-musicians/interactive-guitar-fretboard/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Measure two notes",
+    "image": "plates/proof-calliper.jpg",
+    "tasks": [
+      "Choose A2 and C3",
+      "Read the inversion"
+    ],
+    "observed": "The readout gave +3 semitones, minor third and the inverse major sixth, with melodic and harmonic auditions.",
+    "protect": "Measure actual positions without leaving the current neck.",
+    "friction": "Measure two notes becomes Measuring and then Exit Calliper. A player must decode three names for one action.",
+    "verdict": "Polish",
+    "change": "Try “End measurement” on the exit. Retain Calliper in search.",
+    "test": "Open, measure, reverse and exit without altering the key.",
+    "rival": "Rōnter offers interval comparison on a map. The advantage here is a specific pair with its register, direction and inversion in one result.",
+    "sources": [
+      {
+        "title": "Rōnter · interactive fretboard",
+        "url": "https://rontersound.com/audio-tools-for-musicians/interactive-guitar-fretboard/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Compare scales",
+    "image": "plates/proof-compare.jpg",
+    "tasks": [
+      "Switch C major to C minor",
+      "Find what changed"
+    ],
+    "observed": "The chip, pitches and caption changed to C minor. Comparing and Drone appeared. The caption described only the current scale.",
+    "protect": "Keeping C fixed gives the ear an anchor.",
+    "friction": "The original scale and changed degrees must be remembered.",
+    "verdict": "Polish",
+    "change": "Show the pair and the altered degrees beside Comparing.",
+    "test": "Identify E♭, A♭ and B♭ and return to C major in the original position.",
+    "rival": "Guitar Harmony ranks scales by chord compatibility. For comparison with one tonic, Interval offers a useful drone but gives less help naming the differences.",
+    "sources": [
+      {
+        "title": "Guitar Harmony · scales",
+        "url": "https://www.guitar-harmony.com/en/tools/guitar-scales",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Modes",
+    "image": "reference/modes.jpg",
+    "tasks": [
+      "Inspect C Ionian",
+      "Find its difference from Mixolydian"
+    ],
+    "observed": "The page identified natural 7 against Mixolydian and A Aeolian as the relative minor. It offered scale, vamp, home chord and neck.",
+    "protect": "The home chord and vamp make the comparison musically meaningful.",
+    "friction": "One note away competes with a full grid, formulas and brightness rank.",
+    "verdict": "Polish",
+    "change": "Move the changed note beside the vamp control.",
+    "test": "Find B versus B♭ over C before reading the full explanation.",
+    "rival": "Guitar Harmony offers a quick scale map by key and position. Interval connects the same notes to a vamp and a nearby mode. That advantage needs to be easier to spot.",
+    "sources": [
+      {
+        "title": "Guitar Harmony · scales",
+        "url": "https://www.guitar-harmony.com/en/tools/guitar-scales",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Common tones",
+    "image": "reference/common.jpg",
+    "tasks": [
+      "Compare F with Dm/A",
+      "Count held positions"
+    ],
+    "observed": "The initial F major result said two pitches stay in the same place and one moves. The slash bass is explicit.",
+    "protect": "A common note is distinguished from the same pitch class elsewhere.",
+    "friction": "The legend names the roles. The summary counts the fixed notes without naming them.",
+    "verdict": "Keep",
+    "change": "Include F and A in the summary for this pair.",
+    "test": "Point to both held contacts, then change position and check the claim still holds.",
+    "rival": "AuralFret supplies chord diagrams beside progressions. Interval answers the harder hand question directly by counting unchanged contacts.",
+    "sources": [
+      {
+        "title": "AuralFret · fretboard and changes",
+        "url": "https://auralfret.com/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Guide tones",
+    "image": "reference/guide.jpg",
+    "tasks": [
+      "Follow a ii–V–I",
+      "Switch to a turnaround and play"
+    ],
+    "observed": "Dm7–G7–Cmaj7 showed F–F–E and C–B–B. Turnaround and Hear the two lines started an 86 bpm transport.",
+    "protect": "Two singable lines explain the pull of three chords.",
+    "friction": "The text packs both parts and the chord names into one sentence.",
+    "verdict": "Keep",
+    "change": "Align one row per voice under the three chord symbols.",
+    "test": "Sing the upper part through the cadence while tracking the other part by eye.",
+    "rival": "AuralFret presents a jazz ii–V–I with guide tones. Interval explicitly separates a voice path from a fingering and gives the player both lines to follow.",
+    "sources": [
+      {
+        "title": "AuralFret · fretboard and changes",
+        "url": "https://auralfret.com/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Fretboard examples",
+    "image": "reference/examples.jpg",
+    "tasks": [
+      "Locate E3 on the D string",
+      "Compare the alternative strings"
+    ],
+    "observed": "The first demonstration opened with G major inside a C major shell. D, A and low E choices appeared beside Three unisons and Octaves.",
+    "protect": "A single pitch on different strings teaches something a note name alone cannot convey.",
+    "friction": "The demonstration key and app key are visible together without a clear boundary.",
+    "verdict": "Polish",
+    "change": "Mark G major as the example key near the global C major chip.",
+    "test": "Identify the example key, compare the three E3s and return to C without changing the session.",
+    "rival": "Rōnter invites exploration across octaves. The explicit unison comparison here offers a more precise listening question.",
+    "sources": [
+      {
+        "title": "Rōnter · interactive fretboard",
+        "url": "https://rontersound.com/audio-tools-for-musicians/interactive-guitar-fretboard/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Compare chords",
+    "image": "reference/compare.jpg",
+    "tasks": [
+      "Compare F and Fm",
+      "Locate the moving third"
+    ],
+    "observed": "Matched grips flank a direct explanation. A falls to A♭ while F and C stay put. The ten-minute practice option follows the answer.",
+    "protect": "The smallest movement is plainly visible in both the names and the grips.",
+    "friction": "A request to hear just the third has no equally prominent action beside Hear change.",
+    "verdict": "Polish",
+    "change": "Try “Isolate third” beside the full comparison.",
+    "test": "Hear the complete pair and the third alone without changing strings or starting a routine.",
+    "rival": "Fretwork lists alternatives with intervals and positions. Interval saves the work of matching two grips and explicitly traces their common pitches.",
+    "sources": [
+      {
+        "title": "Fretwork · CAGED and chord library",
+        "url": "https://www.fretwork.studio/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Tools directory",
+    "image": "reference/tools.jpg",
+    "tasks": [
+      "Find Pulse",
+      "Reach Tune by ear"
+    ],
+    "observed": "Tools opens on Compare chords. Pulse and Tune by ear are below the comparison under More tools. Both opened from their rows.",
+    "protect": "A useful musical example is waiting on arrival.",
+    "friction": "A metronome user has to pass an unrelated chord comparison to find a basic utility.",
+    "verdict": "Polish",
+    "change": "Give the four owned tools a compact first row. Leave the comparison directly beneath.",
+    "test": "Find Pulse and both tuning modes on a first visit at phone width.",
+    "rival": "Guitar Harmony lists tuner and metronome directly. That directory is easier to scan. Interval gives a better immediate demonstration of chord movement.",
+    "sources": [
+      {
+        "title": "Guitar Harmony · practice tools",
+        "url": "https://www.guitar-harmony.com/en/free-tools",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Tuner",
+    "image": "reference/tuner.jpg",
+    "tasks": [
+      "Recover after microphone denial",
+      "Set A4 to 441 Hz"
+    ],
+    "observed": "The denied-input message explained browser permissions and retry. Changing calibration to 441 exposed a warning that By ear remains at 440. Live accuracy was not measured. With microphone support absent, I could still use By ear.",
+    "protect": "The explanation makes a real discrepancy visible.",
+    "friction": "A player switching modes can compare two different pitch standards. A player discussion also singles out accuracy and alternate tunings.",
+    "verdict": "Polish",
+    "change": "Show the active reference in both modes before any tone plays. Review a common reference separately.",
+    "test": "Switch at 441 and verify each indicated frequency against a known signal. Include a denied microphone.",
+    "rival": "Soundbrenner leads with chromatic tuning for multiple instruments. Interval’s route through denial is useful. A tracking comparison needs controlled input.",
+    "sources": [
+      {
+        "title": "Soundbrenner · tuner",
+        "url": "https://tuner.soundbrenner.com/",
+        "method": "Read · 16 Dec 2026"
+      },
+      {
+        "title": "Player reports on alternative tunings",
+        "url": "https://www.reddit.com/r/guitarlessons/comments/1wpjypy/any_recommendations_for_tuning_apps/",
+        "method": "Read · 16 Dec 2026"
+      }
+    ]
+  },
+  {
+    "name": "Tune by ear",
+    "image": "reference/ear.jpg",
+    "tasks": [
+      "Find E2",
+      "Advance and sustain the next string"
+    ],
+    "observed": "The first string reference showed E2 at 82.4 Hz. The next-string, play and sustain controls were exercised. The explanation describes the slowing wobble between pitches.",
+    "protect": "The listener learns what to hear, especially useful given a player’s report of difficulty matching low E.",
+    "friction": "The fixed 440 reference can be overlooked after changing Listen calibration.",
+    "verdict": "Polish",
+    "change": "Put the reference standard beside the frequency.",
+    "test": "Match the low and high E by octave, sustain one reference and stop it before switching.",
+    "rival": "Guitar Harmony also offers string tones and a microphone needle. Interval’s beat explanation is unusually helpful for deciding when two notes agree. Tune Guitar put A2 and D3 directly under a finger with other tunings in sight.",
+    "sources": [
+      {
+        "title": "Guitar Harmony · practice tools",
+        "url": "https://www.guitar-harmony.com/en/free-tools",
+        "method": "Read · 16 Dec 2026"
+      },
+      {
+        "title": "A player on matching low E",
+        "url": "https://www.reddit.com/r/Guitar/comments/1entgpj/",
+        "method": "Read · 16 Dec 2026"
+      },
+      {
+        "title": "Tune Guitar",
+        "url": "https://tuneguitar.app/",
+        "method": "Tapped A2 and D3 at 412 × 749. Inspected alternate tunings. Audio unassessed."
+      }
+    ]
+  },
+  {
+    "name": "Pulse",
+    "image": "reference/pulse.jpg",
+    "tasks": [
+      "Choose 6/8 and raise tempo",
+      "Start and stop"
+    ],
+    "observed": "At 6/8 the display changed from four beats to two. The tempo increment and both transport taps responded. Backbeat (2 & 4) remained visible.",
+    "protect": "Silent bars and fading clicks let the musician take over timekeeping.",
+    "friction": "A four-beat shortcut beside a two-beat count makes the intended accent ambiguous.",
+    "verdict": "Polish",
+    "change": "Make the accent label specific to the selected metre and show what the beat counts.",
+    "test": "At 6/8 identify the two groups of three, hear their accents and return to 4/4.",
+    "rival": "Namigroove offers immediate quarter, eighth, triplet and sixteenth choices. Pulse trades that simplicity for per-beat division and silence practice.",
+    "sources": [
+      {
+        "title": "Namigroove · beat divisions",
+        "url": "https://www.namigroove.com/en/tools/tuner/",
+        "method": "Read · 16 Dec 2026"
+      },
+      {
+        "title": "Musicca · Metronome",
+        "url": "https://www.musicca.com/metronome",
+        "method": "Inspected the public controls. No matched 6/8 listening test."
+      }
+    ]
+  }
+]

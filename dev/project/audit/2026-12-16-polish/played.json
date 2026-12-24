@@ -1,0 +1,725 @@
+{
+ "steps": [
+  {
+   "title": "Fifths Compass · C Ionian",
+   "diff": "1-note shift (one step counter-clockwise): +F replaces F♯",
+   "active": "BODY",
+   "heard": [
+    [
+     66
+    ],
+    [
+     65
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 0,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "clean",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · G Ionian",
+   "diff": "1-note shift (one step clockwise): +F♯ replaces F",
+   "active": "BODY",
+   "heard": [
+    [
+     65
+    ],
+    [
+     66
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 4,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "rise",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · G Ionian",
+   "diff": "1-note shift (one step clockwise): +F♯ replaces F",
+   "active": "BODY",
+   "heard": [
+    [
+     71
+    ],
+    [
+     72
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 4,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "near",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · G Ionian",
+   "diff": "1-note shift (one step clockwise): +F♯ replaces F",
+   "active": "BODY",
+   "heard": [
+    [
+     72
+    ],
+    [
+     71
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 4,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "back",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · C Ionian",
+   "diff": "1-note shift (one step counter-clockwise): +F replaces F♯",
+   "active": "MAIN",
+   "heard": [
+    [
+     60,
+     64,
+     67
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 0,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch0",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · F Ionian",
+   "diff": "1-note shift (one step counter-clockwise): +B♭ replaces B",
+   "active": "MAIN",
+   "heard": [
+    [
+     65,
+     69,
+     60
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 3,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch11",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · G Ionian",
+   "diff": "Keyhole: G major (1♯) · Home pin: G Ionian (I)",
+   "active": "MAIN",
+   "heard": [
+    [
+     67,
+     71,
+     62
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 4,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch1",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · D Ionian",
+   "diff": "1-note shift (one step clockwise): +C♯ replaces C",
+   "active": "MAIN",
+   "heard": [
+    [
+     62,
+     66,
+     69
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 1,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch2",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · A Ionian",
+   "diff": "1-note shift (one step clockwise): +G♯ replaces G",
+   "active": "MAIN",
+   "heard": [
+    [
+     69,
+     61,
+     64
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 5,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch3",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · E Ionian",
+   "diff": "1-note shift (one step clockwise): +D♯ replaces D",
+   "active": "MAIN",
+   "heard": [
+    [
+     64,
+     68,
+     71
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 2,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch4",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · B Ionian",
+   "diff": "1-note shift (one step clockwise): +A♯ replaces A",
+   "active": "MAIN",
+   "heard": [
+    [
+     71,
+     63,
+     66
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 6,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch5",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · F♯ Ionian",
+   "diff": "1-note shift (one step clockwise): +E♯ replaces E",
+   "active": "MAIN",
+   "heard": [
+    [
+     66,
+     70,
+     61
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 3,
+     "acc": 1
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch6",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · D♭ Ionian",
+   "diff": "1-note shift (one step clockwise): +C replaces B",
+   "active": "MAIN",
+   "heard": [
+    [
+     61,
+     65,
+     68
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 1,
+     "acc": -1
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch7",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · A♭ Ionian",
+   "diff": "1-note shift (one step clockwise): +G replaces G♭",
+   "active": "MAIN",
+   "heard": [
+    [
+     68,
+     60,
+     63
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 5,
+     "acc": -1
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch8",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · E♭ Ionian",
+   "diff": "1-note shift (one step clockwise): +D replaces D♭",
+   "active": "MAIN",
+   "heard": [
+    [
+     63,
+     67,
+     70
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 2,
+     "acc": -1
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch9",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · B♭ Ionian",
+   "diff": "1-note shift (one step clockwise): +A replaces A♭",
+   "active": "MAIN",
+   "heard": [
+    [
+     70,
+     62,
+     65
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 6,
+     "acc": -1
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "ch10",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · D Dorian",
+   "diff": "1-note shift (one step clockwise): +A replaces A♭",
+   "active": "BODY",
+   "heard": [
+    [
+     62
+    ],
+    [
+     69
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 1,
+     "acc": 0
+    },
+    "scale": "dorian",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "dorian",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · C Ionian",
+   "diff": "1-note shift (one step clockwise): +A replaces A♭",
+   "active": "BUTTON",
+   "heard": [
+    [
+     60,
+     64,
+     67
+    ],
+    [
+     65,
+     69,
+     60
+    ],
+    [
+     67,
+     71,
+     62
+    ],
+    [
+     60,
+     64,
+     67
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 0,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "sketch",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · C Ionian",
+   "diff": "Keyhole: C major (0) · Home pin: C Ionian (I)",
+   "active": "BUTTON",
+   "heard": [
+    [
+     53,
+     57,
+     60,
+     65
+    ],
+    [
+     53,
+     56,
+     60,
+     65
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 0,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "chords",
+   "audio": true
+  },
+  {
+   "title": "Fifths Compass · C Ionian",
+   "diff": "Keyhole: C major (0) · Home pin: C Ionian (I)",
+   "active": "BUTTON",
+   "heard": [
+    [
+     57
+    ],
+    [
+     56
+    ],
+    [
+     55
+    ]
+   ],
+   "ctx": {
+    "tonic": {
+     "letter": 0,
+     "acc": 0
+    },
+    "scale": "major",
+    "instrument": "guitar",
+    "tuning": "standard",
+    "capo": 0,
+    "hand": "right",
+    "tempo": 92,
+    "meter": {
+     "n": 4,
+     "d": 4
+    }
+   },
+   "label": "line",
+   "audio": true
+  }
+ ],
+ "instruments": [],
+ "start": {
+  "title": "Fifths Compass · C Ionian",
+  "diff": "Keyhole: C major (0) · Home pin: C Ionian (I)",
+  "active": "BODY",
+  "heard": [],
+  "ctx": {
+   "tonic": {
+    "letter": 0,
+    "acc": 0
+   },
+   "scale": "major",
+   "instrument": "guitar",
+   "tuning": "standard",
+   "capo": 0,
+   "hand": "right",
+   "tempo": 92,
+   "meter": {
+    "n": 4,
+    "d": 4
+   }
+  }
+ },
+ "access": "- heading \"Fifths Compass · C Ionian\" [level=2]\n- paragraph: Each step around the circle changes one note in the key.\n- button \"‹ ♭ Flat\"\n- button \"Sharp ♯ ›\"\n- button \"Hear\"\n- button \"Open on Neck\"\n- radiogroup \"Wheel tap mode\":\n  - radio \"Transpose key\" [checked]\n  - radio \"Sketch progression\"\n- button \"Tension arrows\"\n- group: ⋯\n- img \"Circle of fifths in C major\": C Am B° G Em F♯° D Bm C♯° A F♯m G♯° E C♯m D♯° B G♯m A♯° F♯ D♯m E♯° D♭ B♭m C° A♭ Fm G° E♭ Cm D° B♭ Gm A° F Dm E° C 0\n- text: \"Keyhole:\"\n- strong: C major\n- text: \"(0) · Home pin:\"\n- strong: C Ionian\n- text: (I) Progression sketch The diagrams play each grip. In\n- strong: Sketch progression\n- text: \", the chord names add them to the wheel. Home pin · brightness order\"\n- button \"Lydian\"\n- button \"Ionian\" [pressed]\n- button \"Mixolydian\"\n- button \"Dorian\"\n- button \"Aeolian\"\n- button \"Phrygian\"\n- button \"Locrian\"\n- text: Chords in C major\n- button \"Hear F major. Strings muted, muted, 3, 2, 1, 1\"\n- button \"F IV\"\n- button \"Hear C major. Strings muted, 3, 2, open, 1, open\"\n- button \"C I\"\n- button \"Hear G major. Strings 3, 2, open, open, open, 3\"\n- button \"G V\"\n- button \"Hear D minor. Strings muted, muted, open, 2, 3, 1\"\n- button \"Dm ii\"\n- button \"Hear A minor. Strings muted, open, 2, 2, 1, open\"\n- button \"Am vi\"\n- button \"Hear E minor. Strings open, 2, 2, open, open, open\"\n- button \"Em iii\"\n- button \"Hear B diminished. Strings muted, 2, 3, 4, 3, muted\"\n- button \"B° vii°\"",
+ "reload": {
+  "ms": 146,
+  "remaining": 0
+ },
+ "uke": [
+  [
+   "lib-tab:reference",
+   "Reference"
+  ],
+  [
+   "lib-tab:lessons",
+   "Guides"
+  ],
+  [
+   "lib-tab:chords",
+   "Chords"
+  ],
+  [
+   "lib-tab:terms",
+   "Terms"
+  ],
+  [
+   "ctx-chip",
+   "C major"
+  ],
+  [
+   "pulse-chip",
+   "92"
+  ],
+  [
+   "tuner",
+   ""
+  ],
+  [
+   "find",
+   ""
+  ],
+  [
+   "settings",
+   ""
+  ],
+  [
+   "stand-pin-here",
+   "Pin"
+  ],
+  [
+   "fig-sel-u04-am-f:0",
+   ""
+  ],
+  [
+   "fig-sel-u04-am-f:1",
+   ""
+  ],
+  [
+   "fig-sel-u04-am-f:2",
+   ""
+  ],
+  [
+   "fig-play-u04-am-f",
+   "Play"
+  ],
+  [
+   "lib-toc",
+   ""
+  ]
+ ]
+}

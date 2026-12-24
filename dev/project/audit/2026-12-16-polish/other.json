@@ -1,0 +1,91 @@
+[
+  {
+    "name": "Circle of fifths",
+    "image": "plates/circle.jpg",
+    "tasks": [
+      "Turn C to G and find F♯ on the neck",
+      "Step both ways between F♯ and D♭",
+      "Sketch C–F–G–C and return from Jam"
+    ],
+    "observed": "A step plays the changed pair. Tapping or dragging one place plays the destination chord instead. All twelve neck links carried the key. Escape dismissed a proposed change to the live chart without changing the song. An unsent sketch did not survive refresh.",
+    "protect": "The audible difference, seven grips, direct E07 guide and reversible route to the band. Hearing the two notes is more revealing than just showing a new key signature.",
+    "friction": "The first phone screen cuts off the lower wheel. The changed-note text is farther down. The Sharp button takes F♯ major to D♭ major, where the signature shows five flats. Enter loses focus. The red pin also differs from the blue home square on the neck.",
+    "verdict": "Polish",
+    "change": "Keep the wheel. Try destination names on both arrows and a two-note readout immediately beside them. Give the B–C step a close-register comparison. Label the map pin separately from a sounding root.",
+    "test": "Step, tap and drag to G. Play F then F♯ on one string, then try the reverse in the two enharmonic keys. Repeat with a keyboard. Sketch four chords, try an edit and cancel without losing the original.",
+    "rival": "On the same phone viewport FaChords changed the whole fretboard and chord list together when I stepped to G. Sandy Music Lab let me choose G with Enter and named F♯. Triads let me tap F, G and C after its initial C and showed a scale per chord on the timeline. Interval makes the two changed notes directly audible and lets the sketch become a separate Jam version. I would borrow the clearer keyboard route and immediate neck context.",
+    "sources": [
+      {
+        "title": "FaChords",
+        "url": "https://www.fachords.com/circle-of-fifths-tool/",
+        "method": "Used Fifth, Triads and Fourth at 412 × 749"
+      },
+      {
+        "title": "Sandy Music Lab",
+        "url": "https://sandymusiclab.com/tools/circle-of-fifths/",
+        "method": "Used keyboard selection, Hear the scale, Progressions and Capo helper"
+      },
+      {
+        "title": "Triads Guitar",
+        "url": "https://triads-guitar.com/progression-builder-app",
+        "method": "Entered C–F–G–C by touch. Undo result unclear. Declined sync. No rival audio judgment."
+      },
+      {
+        "title": "Guitar learners discussing the circle",
+        "url": "https://www.reddit.com/r/guitarlessons/comments/y8rcys",
+        "method": "Anecdote about turning a theoretical pattern into something playable"
+      }
+    ]
+  },
+  {
+    "name": "Print and save a picture",
+    "image": "plates/sheet.jpg",
+    "tasks": [
+      "Switch from inversions to the whole neck and export the active map",
+      "Check a single sheet on A4 and Letter",
+      "Block a pop-up and recover"
+    ],
+    "observed": "The saved drawing and print view carried the same 84 markers as the active neck. Both paper sizes fitted one page. A blocked print window offered a picture instead. The print proof pictured here came from the generated export module.",
+    "protect": "The exact note positions, instrument and tuning. The picture is usable away from the app.",
+    "friction": "The sample says C major but the diamond marks G and the green hexagon marks F. The coloured roles are meaningful in the app and harder to interpret once the page leaves it.",
+    "verdict": "Polish",
+    "change": "Name the active chord and key separately on the sheet. Include a compact role key only when those marks appear.",
+    "test": "Give a greyscale sheet to someone who has never seen the app. Can they identify the key, active chord and marked colour note without the screen?",
+    "rival": "Fretflip puts Create Image beside diagram controls and documents a separate print action. Interval preserved the displayed map even after a tool switch. Printing was checked in Interval only.",
+    "sources": [
+      {
+        "title": "Fretflip",
+        "url": "https://fretflip.com/",
+        "method": "Used Show Notes or Degrees on the phone viewport. CAGED selection timed out."
+      },
+      {
+        "title": "Fretflip guide",
+        "url": "https://fretflip.com/documentation",
+        "method": "Read image and print instructions"
+      }
+    ]
+  },
+  {
+    "name": "Offline access",
+    "image": "plates/offline-jam.jpg",
+    "tasks": [
+      "Open the guide without a network",
+      "Return to the Circle and Jam after a reload",
+      "Distinguish a cached view from downloaded sound"
+    ],
+    "observed": "With a registered worker and no cached audio, E07, the Circle and Jam all reopened after the network was disabled. Jam showed a recovery notice for the default loop during this sequence. Full playback was not established.",
+    "protect": "Music, text and the map remain locally accessible. Keep downloads intentional.",
+    "friction": "Seeing the chart is a poor predictor of which parts will actually sound after a journey without a connection.",
+    "verdict": "Polish",
+    "change": "Use the existing availability information to explain which sounds a particular session still needs. Recheck the default-loop recovery notice before classifying it as an edit.",
+    "test": "Open one fully cached and one partly cached setup offline. Verify playback and the stated missing samples. Reconnect without changing the selected mix.",
+    "rival": "Moises documents a connection requirement. Its separation task is different. Interval has a meaningful advantage for opening a reference offline. A like-for-like offline band comparison remains open.",
+    "sources": [
+      {
+        "title": "Moises offline help",
+        "url": "https://help.moises.ai/hc/en-us/articles/9173509988124-Is-it-possible-to-use-Moises-offline",
+        "method": "Read product limits only"
+      }
+    ]
+  }
+]

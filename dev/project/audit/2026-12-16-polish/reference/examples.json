@@ -1,0 +1,39 @@
+{
+  "id": "examples",
+  "errors": [],
+  "steps": [
+    {
+      "name": "capture",
+      "hash": "#/fretboard/explain?demo=D01",
+      "text": "Skip to content\nFretboard\nLibrary\nHome\nTools\nJam\nFretboard\nNeck\nBoxes\nChords\nIntervals\nHarmony\nC major\n92\nDEMONSTRATION · G MAJOR\nThe same sound moves\nE\nA\nD\nG\nB\nE\n6\n5\n4\n3\n2\n1\nM3\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\nF♯\nG\nA\nB\nC\nD\nE\nF♯\nG\nA\nB\nC\nD\nE\nF♯\nG\nA\nE\nE\nHand: frets 2–5\n2 ›\nCOMPARE\nD string\nA string\nLow E string\nThree unisons\nOctaves\nTwo-note phrase\n\nE3 on the D string sits at fret 2.\n\nExactly the same pitch\nHear it",
+      "notes": [],
+      "buttons": [
+        "Skip to content~iv-skip",
+        "Fretboard~nav-fretboard",
+        "Library~nav-library",
+        "Home~nav-stand",
+        "Tools~nav-practice",
+        "Jam~nav-jam",
+        "Neck~fb-lens:shapes",
+        "Boxes~fb-lens:boxes",
+        "Chords~fb-lens:chords",
+        "Intervals~fb-lens:intervals",
+        "Harmony~fb-lens:keys",
+        "C major~ctx-chip",
+        "92~pulse-chip",
+        "Tuner (T)~tuner",
+        "Find (/ or Ctrl K)~find",
+        "Settings~settings",
+        "2 ›~iv-ln-edge is-r",
+        "Leave the demonstration~demo-exit",
+        "D string~demo-view:0",
+        "A string~demo-view:1",
+        "Low E string~demo-view:2",
+        "Three unisons~demo-view:3",
+        "Octaves~demo-view:4",
+        "Two-note phrase~demo-view:5",
+        "Hear it~demo-hear"
+      ]
+    }
+  ]
+}

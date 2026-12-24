@@ -1,0 +1,125 @@
+{
+ "steps": [
+  [
+   0,
+   "Fifths Compass · C Ionian"
+  ],
+  [
+   5,
+   "Fifths Compass · B Ionian"
+  ],
+  [
+   10,
+   "Fifths Compass · B♭ Ionian"
+  ],
+  [
+   3,
+   "Fifths Compass · A Ionian"
+  ],
+  [
+   8,
+   "Fifths Compass · A♭ Ionian"
+  ],
+  [
+   1,
+   "Fifths Compass · G Ionian"
+  ],
+  [
+   6,
+   "Fifths Compass · F♯ Ionian"
+  ],
+  [
+   11,
+   "Fifths Compass · F Ionian"
+  ],
+  [
+   4,
+   "Fifths Compass · E Ionian"
+  ],
+  [
+   9,
+   "Fifths Compass · E♭ Ionian"
+  ],
+  [
+   2,
+   "Fifths Compass · D Ionian"
+  ],
+  [
+   7,
+   "Fifths Compass · D♭ Ionian"
+  ],
+  [
+   0,
+   "Fifths Compass · C Ionian"
+  ]
+ ],
+ "instruments": [],
+ "start": {
+  "title": "Fifths Compass · C Ionian",
+  "diff": "Keyhole: C major (0) · Home pin: C Ionian (I)",
+  "active": "BODY",
+  "heard": [],
+  "ctx": {
+   "tonic": {
+    "letter": 0,
+    "acc": 0
+   },
+   "scale": "major",
+   "instrument": "guitar",
+   "tuning": "standard",
+   "capo": 0,
+   "hand": "right",
+   "tempo": 92,
+   "meter": {
+    "n": 4,
+    "d": 4
+   }
+  }
+ },
+ "access": "- heading \"Fifths Compass · C Ionian\" [level=2]\n- paragraph: Each step around the circle changes one note in the key.\n- button \"‹ ♭ Flat\"\n- button \"Sharp ♯ ›\"\n- button \"Hear\"\n- button \"Open on Neck\"\n- radiogroup \"Wheel tap mode\":\n  - radio \"Transpose key\" [checked]\n  - radio \"Sketch progression\"\n- button \"Tension arrows\"\n- group: ⋯\n- img \"Circle of fifths in C major\": C Am B° G Em F♯° D Bm C♯° A F♯m G♯° E C♯m D♯° B G♯m A♯° F♯ D♯m E♯° D♭ B♭m C° A♭ Fm G° E♭ Cm D° B♭ Gm A° F Dm E° C 0\n- text: \"Keyhole:\"\n- strong: C major\n- text: \"(0) · Home pin:\"\n- strong: C Ionian\n- text: (I) Progression sketch The diagrams play each grip. In\n- strong: Sketch progression\n- text: \", the chord names add them to the wheel. Home pin · brightness order\"\n- button \"Lydian\"\n- button \"Ionian\" [pressed]\n- button \"Mixolydian\"\n- button \"Dorian\"\n- button \"Aeolian\"\n- button \"Phrygian\"\n- button \"Locrian\"\n- text: Chords in C major\n- button \"Hear F major. Strings muted, muted, 3, 2, 1, 1\"\n- button \"F IV\"\n- button \"Hear C major. Strings muted, 3, 2, open, 1, open\"\n- button \"C I\"\n- button \"Hear G major. Strings 3, 2, open, open, open, 3\"\n- button \"G V\"\n- button \"Hear D minor. Strings muted, muted, open, 2, 3, 1\"\n- button \"Dm ii\"\n- button \"Hear A minor. Strings muted, open, 2, 2, 1, open\"\n- button \"Am vi\"\n- button \"Hear E minor. Strings open, 2, 2, open, open, open\"\n- button \"Em iii\"\n- button \"Hear B diminished. Strings muted, 2, 3, 4, 3, muted\"\n- button \"B° vii°\"",
+ "song": {
+  "title": "Fifths Compass · C Ionian",
+  "diff": "Keyhole: C major (0) · Home pin: C Ionian (I)",
+  "active": "BUTTON",
+  "heard": [
+   [
+    60,
+    64,
+    67
+   ],
+   [
+    65,
+    69,
+    60
+   ],
+   [
+    67,
+    71,
+    62
+   ],
+   [
+    60,
+    64,
+    67
+   ]
+  ],
+  "ctx": {
+   "tonic": {
+    "letter": 0,
+    "acc": 0
+   },
+   "scale": "major",
+   "instrument": "guitar",
+   "tuning": "standard",
+   "capo": 0,
+   "hand": "right",
+   "tempo": 92,
+   "meter": {
+    "n": 4,
+    "d": 4
+   }
+  },
+  "label": "four",
+  "audio": true
+ }
+}
