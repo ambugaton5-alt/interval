@@ -1,0 +1,38 @@
+NEURAL AMP ENGINE AND CAPTURES
+
+Engine: neural-amp-modeler-wasm 3.0.7, TONE3000, MIT.
+https://github.com/tone-3000/neural-amp-modeler-wasm
+Only its dependency-free standalone ESM engine, AudioWorklet and WASM are included.
+NeuralAmpModelerCore v0.5.4 by Steven Atkinson, MIT.
+Engine dependency source references and per-file hashes are in PROVENANCE.json.
+
+Captures: RiffSmith Clean, RiffSmith Distorted, RiffSmith Bass Clean,
+and RiffSmith Bass Distorted, trained by Matt Hartman on his own rigs.
+MIT, Copyright (c) 2026 Matt Hartman. The license is included as RIFFSMITH-LICENSE.txt.
+The creator's rights statement is in the source README's credits section: the four
+captures were trained by Matt Hartman on his own rigs with the TONE3000 trainer and
+released with the repository under the MIT license. That README is not copied here; it
+is at the commit below, and its size and SHA-256 are recorded in PROVENANCE.json.
+https://github.com/hartmamt/riffsmith/tree/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/public/nam/models
+
+These are full amplifier-and-cabinet neural captures. A second cabinet response
+is bypassed when one is active. Captures are prepared at their 48 kHz training
+rate on the same AudioContext used by Interval. Unsupported processing uses the
+original modeled amp path; a selected capture is not described as ready until
+actual model loading completes.
+
+The balanced capture submodel is used to leave processing headroom. There is no
+claim of phone performance, perceptual equivalence or user listening acceptance.
+
+DEPENDENCY SOURCE AND LICENSE NOTICES
+NAM core and AudioDSPTools: MIT; licenses included as NAM-CORE-LICENSE.txt and
+AUDIODSPTOOLS-LICENSE.txt (the two texts are identical). Engine: NAM-ENGINE-LICENSE.txt.
+nlohmann JSON: MIT; license included as NLOHMANN-LICENSE.txt (upstream LICENSE.MIT).
+Eigen: MPL 2.0; license included as EIGEN-COPYING-MPL2.txt (upstream COPYING.MPL2). Unmodified Eigen source
+used by the selected core is available at:
+https://gitlab.com/libeigen/eigen/-/tree/bc3b39870ecb690a623a3f49149a358b95c5781d
+Other exact source versions and license hashes are listed in PROVENANCE.json.
+
+In Interval the two guitar captures are served as rig/riffsmith-clean.json and rig/riffsmith-distorted.json (the .nam files, renamed; bytes unchanged). The bass captures listed above are not included.
+License files are renamed to end in .txt where upstream used another ending (bytes unchanged); PROVENANCE.json gives
+each file's upstream name ("file") and, where it differs or the file is not included, its name here ("servedAs").

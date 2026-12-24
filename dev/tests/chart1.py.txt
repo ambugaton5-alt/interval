@@ -1,0 +1,131 @@
+"""One chart, everywhere (Trust 2, A2; 5 Dec 2026). Roadmap F-046, F-061, F-062; ADR-056, ADR-068.
+The adversarial audit of 5 Dec 2026 heard every non-4/4 progression preview in 4/4, Karsilama previewed in Phrygian,
+"What Jam is playing" hand Practice a different progression than Jam's (Seven-Eight Prog from Jam's preset menu), the
+partner count four pulses over a 7/8 band, Stop pressed before the sound was ready start the band anyway, and a
+recording that failed once stay missing after it became reachable. Each is run here at the entry a player uses:
+  1. every library progression that has its own metre, previewed: the band's bar is that metre (beats per bar and
+     bar length), and Karsilama plays in Phrygian dominant;
+  2. Jam loads Seven-Eight Prog (its preset menu's template); Practice › Call and answer offers "What Jam is
+     playing" with Jam's chords, mode, metre and tempo, read from Jam, not from storage; started, the partner's bar
+     is the band's bar (3.5 quarter notes) and its beat bar is seven eighths in 2 + 2 + 3, and the band plays 7/8;
+  3. Play then Stop before the sounds are ready: nothing starts;
+  4. a recording whose first load fails is loaded on the next start once it can be.
+Usage: python3 -I chart1.py.txt <tests dir> <app dir>"""
+import sys, os, json, types
+H = types.ModuleType("harness"); exec(open(os.path.join(sys.argv[1], "harness.py.txt" if os.path.exists(os.path.join(sys.argv[1], "harness.py.txt")) else "harness.py")).read(), H.__dict__)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  {str(info)[:600]}" if info != "" and not cond else ""))
+    ok = ok and bool(cond)
+
+def go(pg, hash, wait=2500):
+    pg.evaluate(f"location.hash='{hash}'"); pg.wait_for_timeout(wait)
+
+PREVIEWS = r"""async () => {
+  const B = window.IntervalBand, out = [];
+  const until = async (f, ms) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (f()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
+  for (const p of B.library.filter((x) => x.meter && x.meter !== '4/4')) {
+    B.stop();
+    const go = B.preview(p, { letter: 0, acc: 0 });
+    await until(() => B.playing && B.transport.arr, 25000);
+    const s = B.transport.song, a = B.transport.arr, M = B.METERS[p.meter] || {};
+    out.push({ id: p.id, want: p.meter, got: s && s.meter, perBar: a && a.beatsPerBar, wantPerBar: M.beats, barSec: a && +a.barSec.toFixed(4), tempo: s && s.tempo, mode: s && s.key && s.key.mode, wantMode: p.mode });
+    B.stop(); await go.catch(() => {});
+  }
+  return out;
+}"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app); pg = ctx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    pg.goto(H.BASE + "index.html#/jam", wait_until="load"); pg.wait_for_timeout(4000)
+    pg.mouse.click(5, 5)   # a gesture for the audio context
+
+    # 1. previews in their own metre and mode
+    r = pg.evaluate(PREVIEWS)
+    print("       previews with their own metre:", len(r))
+    wrong = [x for x in r if x["got"] != x["want"] or x["perBar"] != x["wantPerBar"]]
+    check(f"every library progression with its own metre previews in it ({len(r)})", r and not wrong, wrong[:4])
+    ka = [x for x in r if x["id"] == "karsilama"]
+    check("Karsilama previews in 9/8 and Phrygian dominant", ka and ka[0]["got"] == "9/8" and ka[0]["mode"] == "phrygianDominant", ka)
+
+    # 2. Jam's song, read by the partner from Jam
+    # Jam's own preset menu (loadPreset), which sets the key from the song, as a player's tap does
+    pg.evaluate("""() => { window.IntervalBand.stop(); document.querySelector('.iv-jam').__jam.loadPreset('tpl:prog78'); }""")
+    pg.wait_for_timeout(1500)
+    jam = pg.evaluate("""() => { const B = window.IntervalBand, s = B.songs[B.songId];
+      return { title: s.title, meter: s.meter, mode: s.key.mode, tokens: s.sections.flatMap((x) => B.sectionTokens(x)) }; }""")
+    print("       Jam's song:", jam["title"], jam["meter"], jam["mode"], len(jam["tokens"]), "bars")
+    # storage says something else: the partner must not believe it
+    pg.evaluate("""() => { const k = 'interval.jam.v1', st = JSON.parse(localStorage.getItem(k) || '{}'); st.form = 'lib:axis'; localStorage.setItem(k, JSON.stringify(st)); }""")
+    go(pg, "#/practice/call-answer?level=1", 3500)
+    s = pg.evaluate("""() => window.IVPAT ? window.IVPAT.jam() : null""")
+    check("Call and answer reads what Jam has (IVPAT.jam), not Jam's saved state", s is not None, s)
+    if s:
+        check("What Jam is playing: Jam's song, by name", s["name"] == jam["title"], s)
+        check("the same chords, bar for bar", s["tokens"] == jam["tokens"], {"partner": s["tokens"][:8], "jam": jam["tokens"][:8]})
+        check("the same metre and mode (7/8, minor)", s["meter"] == "7/8" and s["mode"] == "minor", s)
+    pg.evaluate("""() => window.IVPAT && window.IVPAT.choose('jam')"""); pg.wait_for_timeout(600)
+    st = pg.evaluate("""() => window.IVPAT ? window.IVPAT.settings() : null""")
+    check("chosen, the partner's tune is 7/8: 3.5 quarter notes a bar, seven eighths on its beat bar", st and st["meter"] == "7/8" and abs(st["bpb"] - 3.5) < 1e-9 and st["pulses"] == 7, st)
+    # the partner in each library metre: its bar is the band's bar, counted in the band's beats
+    mx = pg.evaluate("""() => { const out = {};
+      for (const id of ['jazzwaltzlib', 'fivedorian', 'karsilama', 'slow128', 'sevenrock']) { window.IVPAT.choose(id); out[id] = window.IVPAT.settings(); }
+      window.IVPAT.choose('jam'); return out; }""")
+    want = {"jazzwaltzlib": ("3/4", 3, 3), "fivedorian": ("5/4", 5, 5), "karsilama": ("9/8", 4.5, 9), "slow128": ("12/8", 4, 4), "sevenrock": ("7/8", 3.5, 7)}
+    bad = {k: mx.get(k) for k, (m, b_, n) in want.items() if not mx.get(k) or mx[k]["meter"] != m or abs(mx[k]["bpb"] - b_) > 1e-9 or mx[k]["pulses"] != n}
+    check("the partner takes each library tune's metre: 3/4, 5/4, 9/8 (4.5 quarters, nine eighths), 12/8 (four dotted), 7/8", not bad, bad)
+    pg.wait_for_timeout(400)
+    pg.evaluate("""() => { const b = document.querySelector('[data-k="pa-go"]'); b && b.click(); }""")
+    t0 = pg.evaluate("performance.now()")
+    pg.wait_for_function("() => window.IntervalBand.playing && window.IntervalBand.transport.arr", timeout=30000)
+    pg.wait_for_timeout(5000)
+    live = pg.evaluate("""() => { const B = window.IntervalBand, a = B.transport.arr, s = B.transport.song, P = window.IVPAT && window.IVPAT.live();
+      const g = [...document.querySelectorAll('.px-barpips .ivb-g')].map((x) => x.children.length);
+      return { meter: s.meter, perBar: a.beatsPerBar, barSec: a.barSec, groups: g, partnerBarSec: P && P.barSec }; }""")
+    check("the band plays 7/8", live["meter"] == "7/8" and live["perBar"] == 7, live)
+    check("the partner's bar is the band's bar", live["partnerBarSec"] is not None and abs(live["partnerBarSec"] - live["barSec"]) < 1e-3, live)
+    check("its beat bar is the band's: seven eighths in 2 + 2 + 3, as Jam's dock shows them (it showed four beats)", live["groups"] == [2, 2, 3], live)
+    pg.evaluate("window.IntervalBand.stop()"); pg.wait_for_timeout(800)
+
+    # 3. Stop before the sound is ready starts nothing
+    started = pg.evaluate("""async () => { const B = window.IntervalBand; B.stop();
+      const spec = { tonic: { letter: 0, acc: 0 }, scale: 'major', tempo: 100, meter: { n: 4, d: 4 }, bars: ['I', 'IV', 'V', 'I'], title: 'stop test' };
+      await B.playLoop(spec); await new Promise((r) => setTimeout(r, 800)); B.stop(); await new Promise((r) => setTimeout(r, 300));
+      const p = B.playLoop(spec); B.stop();
+      await p.catch(() => {}); await new Promise((r) => setTimeout(r, 1500)); return B.playing; }""")
+    check("Play then Stop at once: the band stays stopped", started is False, started)
+
+    # 4. a recording that failed once loads on the next start
+    ctx2 = H.phone(b, app); pg2 = ctx2.new_page()
+    pg2.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    blocked = {"on": True, "n": 0}
+    def gate(route):
+        if blocked["on"]:
+            blocked["n"] += 1; route.abort()
+        else:
+            route.fallback()   # to the harness's own server (continue_ would go to the network)
+    pg2.route("**/inst/**", gate)
+    pg2.goto(H.BASE + "index.html#/jam", wait_until="load"); pg2.wait_for_timeout(3000); pg2.mouse.click(5, 5)
+    first = pg2.evaluate("""async () => { const B = window.IntervalBand;
+      const spec = { tonic: { letter: 0, acc: 0 }, scale: 'major', tempo: 100, meter: { n: 4, d: 4 }, bars: ['I', 'IV', 'V', 'I'], title: 'retry test' };
+      await B.playLoop(spec); await new Promise((r) => setTimeout(r, 500)); B.stop();
+      return Object.entries(B.instState).filter(([k, v]) => v === 'missing').map(([k]) => k); }""")
+    check("with the recordings unreachable, the band still plays and marks them missing", blocked["n"] > 0 and first, {"aborted": blocked["n"], "missing": first})
+    blocked["on"] = False
+    pg2.wait_for_timeout(2600)
+    after = pg2.evaluate("""async () => { const B = window.IntervalBand;
+      const spec = { tonic: { letter: 0, acc: 0 }, scale: 'major', tempo: 100, meter: { n: 4, d: 4 }, bars: ['I', 'IV', 'V', 'I'], title: 'retry test' };
+      await B.playLoop(spec); await new Promise((r) => setTimeout(r, 500)); B.stop();
+      return Object.fromEntries(Object.entries(B.instState)); }""")
+    still = [k for k in (first or []) if after.get(k) != "ready"]
+    check("reachable again, they load on the next start", first and not still, after)
+    check("no page errors", not errs, errs[:3])
+    b.close()
+
+print("CHART1", "PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

@@ -1,0 +1,31 @@
+"""Proof for main-lean A: for every element the lit measure asks, Element.getAnimations() equals the document's
+animations filtered to that element (same objects, same order). Runs the old build through cold start, key changes
+and Jam chord changes, comparing on every call."""
+import sys, json
+from playwright.sync_api import sync_playwright
+port=sys.argv[1]
+INIT=r"""
+try{localStorage.setItem('interval.tour.v1','done')}catch(e){}
+window.__eq={calls:0,withAnims:0,mismatch:0,ex:[]};
+const ga=Element.prototype.getAnimations;
+Element.prototype.getAnimations=function(o){const r=ga.call(this,o); if(o) return r; const st=window.__eq; st.calls++;
+  const d=document.getAnimations().filter(a=>a.effect&&a.effect.target===this&&!a.effect.pseudoElement);
+  if(r.length) st.withAnims++;
+  if(d.length!==r.length||d.some((a,i)=>a!==r[i])){st.mismatch++; if(st.ex.length<5) st.ex.push([this.getAttribute('class'),r.length,d.length])}
+  return r};
+"""
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=3,is_mobile=True,has_touch=True)
+    ctx.add_init_script(INIT)
+    pg=ctx.new_page(); cdp=ctx.new_cdp_session(pg); cdp.send("Emulation.setCPUThrottlingRate",{"rate":4})
+    for i in range(3):
+        pg.goto(f"http://127.0.0.1:{port}/index.html#/fretboard"); pg.wait_for_timeout(5000)
+    # tap through things that restyle markers (keys, modes, lens chips), mid-fade
+    for i in range(14):
+        pg.evaluate("""(i)=>{const c=[...document.querySelectorAll('button,[role=button],[data-k]')].filter(e=>e.offsetParent&&!/tour|help|menu|nav|settings/i.test(e.className+(e.getAttribute('aria-label')||'')))
+           ; const e=c[(i*7)%c.length]; e&&e.click()}""", i); pg.wait_for_timeout(350)
+    pg.evaluate("location.hash='#/jam'"); pg.wait_for_timeout(4000)
+    pg.evaluate("""()=>{const b=[...document.querySelectorAll('button')].find(x=>/^\\s*Play\\s*$/i.test(x.textContent)||x.getAttribute('aria-label')==='Play'); b&&b.click()}"""); pg.wait_for_timeout(9000)
+    r=pg.evaluate("window.__eq"); b.close()
+print(json.dumps(r))

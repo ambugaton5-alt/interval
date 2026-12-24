@@ -1,0 +1,48 @@
+// bass bench, step 2 (bass rigs v1, 5 Dec 2026): a style's song, arranged by the real arranger and played by the real
+// engine in Node, with the bass through a named rig (or 'old': the one chain every style shared before), in seconds.
+// usage: [BASSRIGS=table.json] node render.mjs <bench dir> <app dir> <style> <rig|old|di> <out.wav> [mode=bass|band|kick] [seconds=16]
+//                        [energy=4] [seed=7] [bars=I vi IV V]
+//   bass   the bass alone (studio sets: bass-hd, pick-hd, upright-hd), the rest of the band muted
+//   band   every player (the engine's own kit and keys, the electric through the engine's modelled amp), the room off
+//   kick   the kit alone, for where the bass sits against it
+// The song is the style's own band (defaultBand), one section of 8 bars at the style's tempo, energy 4.
+// Prints the rig, the bass voice and the peak; writes a 16-bit stereo WAV at 48 kHz.
+import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const [benchDir, app, style, rig, outP, mode = 'bass', secs = '16', energy = '4', seed = '7', barsArg = 'I vi IV V'] = process.argv.slice(2);
+const SR = 48000; globalThis.sampleRate = SR; globalThis.currentFrame = 0;
+globalThis.AudioWorkletProcessor = class { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }; globalThis.registerProcessor = () => {};
+const { BandProcessor } = require(path.resolve(benchDir, 'engine.cjs'));
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} }, baseURI: 'http://x/' };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} }); const rt = g.setTimeout; g.setTimeout = () => 0;
+(0, eval)(fs.readFileSync(path.join(app, 'dev/src/page/blocks/09-iv-band.js'), 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;'));
+g.setTimeout = rt; const mods = g.__MODS, S = mods.songs, ST = mods.styles.STYLES;
+const bars = []; for (let i = 0; i < 2; i++) bars.push(...barsArg.split(' '));
+const sec = S.section('Jam', { bars: S.rn(bars.join(' ')) }, 8, +energy);
+const song = S.normalizeSong({ title: 'bench', tonic: 'E', mode: 'major', style, meter: (ST[style].meters || ['4/4'])[0], sections: [sec], tempo: ST[style].tempo, seed: +seed });
+song.seed = +seed;
+const arr = mods.arranger.arrange(JSON.parse(JSON.stringify(song)), { ending: false, countIn: 0 });
+const keep = mode === 'bass' ? (e) => e.inst === 'bass' : mode === 'kick' ? (e) => e.inst === 'drums' : (e) => e.inst !== 'click';
+const ev = arr.events.filter((e) => keep(e) && e.t < +secs).map((e) => ({ ...e, f: Math.round(e.t * SR) + 256 }));
+// the rigs: the app's bassrigs.json, or another table (BASSRIGS=path)
+const J = JSON.parse(fs.readFileSync(process.env.BASSRIGS || path.join(app, 'bassrigs.json'), 'utf8'));
+mods.styles.bassRigs(J);
+const cfg = mods.transport.configMessage(song);
+cfg.extAmp = false; cfg.room = 0; cfg.studio = false; delete cfg.rig;
+cfg.bassRig = rig === 'old' ? null : rig === 'di' ? { id: 'di' } : { ...J.rigs[rig], id: rig, trim: (J.rigs[rig].trim || 0) + (J.mix || 0) };
+cfg.mix.master = 0.5;
+if (mode === 'bass') for (const k of ['drums', 'gtr', 'gtr2', 'keys', 'synth']) cfg.mix[k] = { ...cfg.mix[k], vol: 0 };
+if (mode === 'kick') for (const k of ['bass', 'gtr', 'gtr2', 'keys', 'synth']) cfg.mix[k] = { ...cfg.mix[k], vol: 0 };
+const e = new BandProcessor(); const send = (m) => e.port.onmessage({ data: m });
+send(cfg);
+for (const id of ['bass', 'pick', 'upright']) { const m = JSON.parse(fs.readFileSync(path.join(benchDir, id + '.json'))); const b = fs.readFileSync(path.join(benchDir, id + '.s16')); send({ type: 'inst', ch: 1, ...m, pcm: new Int16Array(b.buffer, b.byteOffset, b.length / 2).slice() }); }
+send({ type: 'events', gen: 0, list: ev });
+const N = Math.ceil(+secs * SR / 128) * 128, L = new Float32Array(N), R = new Float32Array(N);
+const bl = new Float32Array(128), br = new Float32Array(128), s0 = new Float32Array(128), s1 = new Float32Array(128);
+for (let i = 0; i < N; i += 128) { globalThis.currentFrame = i; bl.fill(0); br.fill(0); s0.fill(0); s1.fill(0); e.process([], [[bl, br], [s0, s1]]); L.set(bl, i); R.set(br, i); }
+const wav = (chs, p) => { const n = chs[0].length, b = Buffer.alloc(44 + n * chs.length * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * chs.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(chs.length, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * chs.length * 2, 28); b.writeUInt16LE(chs.length * 2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * chs.length * 2, 40);
+  for (let i = 0; i < n; i++) for (let c = 0; c < chs.length; c++) b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(chs[c][i] * 32767))), 44 + (i * chs.length + c) * 2); fs.writeFileSync(p, b); };
+let pk = 0; for (let i = 0; i < N; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
+wav([L, R], outP);
+console.log(JSON.stringify({ style, rig, mode, voice: song.band.bass.voice, part: song.band.bass.part || ST[style].bass && ST[style].bass.part, events: ev.length, peak: +pk.toFixed(3), tempo: song.tempo }));

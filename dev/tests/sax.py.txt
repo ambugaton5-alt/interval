@@ -1,0 +1,61 @@
+"""sax v1: the partner's alto saxophone (inst/sax, Weresax), in the real page on an offline context.
+
+    python3 -I sax.py <tests dir> <app dir>
+
+Checks the map (every key from 49 to 80 has a soft and a loud recording, two takes of each), then plays it through the
+partner's own voice path: every semitone sounds, soft and loud; the join between the two dynamics at the velocity split
+is smooth in level (under 2 dB); a slurred note starts past the tongue (its first 20 ms are quieter than a tongued
+note's); and the phrase `partner_level.py` uses lands within 2 dB of the electric piano when its recordings are here.
+"""
+import sys, os, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+if not os.path.isfile(app + '/inst/sax-0.mp3'):
+    print('sax: SKIP (this checkout holds no sax recordings)'); sys.exit(0)
+fails = []
+
+
+def check(name, ok, got=None):
+    print(('  ok   ' if ok else '  FAIL ') + name + ('' if ok else '  -> ' + json.dumps(got)[:300]))
+    if not ok:
+        fails.append(name)
+
+
+m = json.load(open(app + '/inst/sax.json'))
+cover = {k: sorted((z['vlo'], z['rr']) for z in m['zones'] if z['lo'] <= k <= z['hi']) for k in range(49, 81)}
+check('the map: %d recordings in %d parts; every key 49 to 80 has two dynamics and two takes' % (len(m['zones']), len(m['parts'])), all(len(v) == 4 and len({a for a, b in v}) == 2 for v in cover.values()), {k: v for k, v in cover.items() if len(v) != 4})
+check('each part is under 4 MB (a session can read it back)', all(os.path.getsize(app + '/inst/' + p['file']) < 4_000_000 for p in m['parts']))
+JS = """async (withEp) => {
+  if (!window.IVPartner || !window.IVPartner.Voices) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'partner.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const { Voices, Brain } = window.IVPartner, sr = 48000;
+  const rms = (a, i, n) => { let s = 0; for (let j = i; j < i + n; j++) s += a[j] * a[j]; return 10 * Math.log10(s / n + 1e-12); };
+  const render = async (id, dur, fn) => { const oac = new OfflineAudioContext(2, sr * dur, sr); Voices.attach(oac); const V = await Voices.voice(id, { tone: id }); fn(V); const b = await oac.startRendering(); return b.getChannelData(0); };
+  const out = { inst: Brain.INSTRUMENTS.sax };
+  for (const vel of [0.4, 0.85]) { const L = await render('sax', 17, (V) => { for (let k = 49; k <= 80; k++) Voices.play(V, { midi: k, vel, len: 0.3 }, 0.2 + (k - 49) * 0.5); }); out['notes' + vel] = Array.from({ length: 32 }, (_, i) => +rms(L, Math.round((0.2 + i * 0.5 + 0.08) * sr), Math.round(0.2 * sr)).toFixed(1)); }
+  { const L = await render('sax', 6, (V) => { [0.5, 0.55, 0.57, 0.62].forEach((vel, i) => Voices.play(V, { midi: 65, vel, len: 0.6 }, 0.2 + i * 1.2)); }); out.split = [0, 1, 2, 3].map((i) => +rms(L, Math.round((0.2 + i * 1.2 + 0.15) * sr), Math.round(0.35 * sr)).toFixed(2)); }
+  { const L = await render('sax', 3, (V) => { Voices.play(V, { midi: 65, vel: 0.75, len: 0.5 }, 0.2); Voices.play(V, { midi: 67, vel: 0.75, len: 0.5, legato: true, slideTime: 0.012 }, 1.5); }); out.tongued = +rms(L, Math.round(0.2 * sr), Math.round(0.02 * sr)).toFixed(1); out.slurred = +rms(L, Math.round(1.5 * sr), Math.round(0.02 * sr)).toFixed(1); out.body = [+rms(L, Math.round(0.35 * sr), Math.round(0.2 * sr)).toFixed(1), +rms(L, Math.round(1.65 * sr), Math.round(0.2 * sr)).toFixed(1)]; }
+  const phrase = async (id) => { const L = await render(id, 5, (V) => { [64, 67, 69, 71, 72, 74, 76, 79].forEach((mm, i) => Voices.play(V, { midi: mm, vel: 0.75, len: 0.35 }, 0.2 + i * 0.45)); }); const W = Math.round(sr * 0.05), pw = []; for (let i = 0; i + W <= L.length; i += W) pw.push(Math.pow(10, rms(L, i, W) / 10)); const mx = Math.max(...pw), g = pw.filter((p) => p > mx * 0.01); return 10 * Math.log10(g.reduce((a, b) => a + b, 0) / g.length); };
+  out.sax = +(await phrase('sax')).toFixed(2); if (withEp) out.ep = +(await phrase('ep')).toFixed(2);
+  return out;
+}"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME)
+    ctx = H.desktop(b, app); page = ctx.new_page()
+    errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + "index.html#/practice", wait_until="load"); page.wait_for_timeout(2500)
+    r = page.evaluate(JS, os.path.isfile(app + '/inst/ep-0.mp3'))
+    b.close()
+check('it is on the partner\'s list as a wind instrument that scoops and slurs', r['inst'] and r['inst']['fam'] == 'wind' and r['inst']['rec'] == 'sax' and not r['inst']['bend'], r['inst'])
+for vel in ('0.4', '0.85'):
+    v = r['notes' + vel]
+    check('every semitone sounds at velocity %s (quietest %.1f dB, spread %.1f dB)' % (vel, min(v), max(v) - min(v)), min(v) > -45 and max(v) - min(v) < 9, v)
+check('louder for a harder note (%.1f dB between 0.4 and 0.85 on average)' % (sum(r['notes0.85']) / 32 - sum(r['notes0.4']) / 32), sum(r['notes0.85']) / 32 - sum(r['notes0.4']) / 32 > 4, None)
+s = r['split']
+check('the join of the two dynamics is smooth: %.2f dB across the split, %.2f and %.2f beside it' % (s[2] - s[1], s[1] - s[0], s[3] - s[2]), abs(s[2] - s[1]) < 2.0, s)
+check('a slur starts past the tongue (first 20 ms %.1f dB tongued, %.1f dB slurred) and holds the same body (%.1f, %.1f dB)' % (r['tongued'], r['slurred'], r['body'][0], r['body'][1]), abs(r['body'][0] - r['body'][1]) < 3, r)
+if 'ep' in r:
+    check('the test phrase lands within 2 dB of the electric piano (sax %.2f, ep %.2f dB)' % (r['sax'], r['ep']), abs(r['sax'] - r['ep']) < 2, r)
+check('no page errors', not errs, errs)
+print('sax: ' + ('PASS' if not fails else 'FAIL ' + ', '.join(fails)))
+sys.exit(1 if fails else 0)

@@ -1,0 +1,99 @@
+"""band polish v1: the progression sheet leads with what fits the key and the band; every acoustic style turns its
+phrase round on the fourth bar; the kits added in quality v5 are the default where they suit.
+
+    python3 -I band_polish.py <tests dir> <app dir>
+
+Chrome, the real page at #/jam with the key set to E Dorian:
+  menu     the list opens with a heading "In E Dorian" and, under it, progressions written in Dorian (the ones in the
+           band's own style first); a row that would change the key says so; "Fits E Dorian" leaves only progressions
+           that play in the key as it is; a search still finds everything, matches for the key first
+  turns    33 of the 43 styles have a fourth-bar variation, each the length of its groove, on lanes its kit plays; the
+           arranger plays it on bar four and not on bars one to three (rock, jazz, bossa)
+  kits     lo-fi hip-hop defaults to the lo-fi kit; ballad, 6/8 soul, gospel, Americana and two-step to Virtuosity
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+errs = []; ok = True
+
+
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + ("" if cond else f"  -> {str(info)[:400]}"))
+    if not cond: ok = False
+
+
+MENU = """() => {
+  const rows = () => [...document.querySelectorAll('.ivb-proglist > *')].map((el) => el.matches('.ivb-lib-h') ? { h: el.textContent } : { id: (el.querySelector('[data-k^="jam-lib-"]') || {}).dataset.k.replace('jam-lib-', ''), meta: (el.querySelector('.ivb-prog-meta') || {}).textContent || '' });
+  const B = window.IntervalBand, mode = (id) => { const p = B.progById(id); return p.scale || p.mode; };
+  const first = rows();
+  const fit = document.querySelector('[data-k="jam-lib-fit"]'); const label = fit && fit.textContent; fit && fit.click();
+  const fitted = rows().filter((r) => r.id);
+  fit && document.querySelector('[data-k="jam-lib-fit"]').click();
+  const q = document.querySelector('[data-k="jam-lib-q"]'); q.value = 'blues'; q.dispatchEvent(new Event('input', { bubbles: true }));
+  const found = rows().filter((r) => r.id).map((r) => r.id);
+  q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true }));
+  return { first: first.map((r) => r.h ? r : { ...r, mode: mode(r.id), style: B.progById(r.id).style }), label, fitted: fitted.map((r) => ({ id: r.id, mode: mode(r.id), meta: r.meta })), found, style: B.prefs.style, all: !!document.querySelector('[data-k="jam-lib-all"]') };
+}"""
+BAND = """async () => {
+  const B = window.IntervalBand, S = B.STYLES, out = { turns: 0, bad: [], kits: {} };
+  out.before = Object.keys(S).filter((id) => S[id].drumsB).length; // the page carries four; the rest are turns.json, fetched for the first play
+  await B.ensureSounds(B.defaultBand('rock'), 6000);
+  for (const id in S) { const st = S[id]; if (!st.drumsB) continue; out.turns++;
+    const lanes = new Set(Object.values(st.drums).flatMap((o) => Object.keys(o)).concat(['O']));
+    for (const lv in st.drumsB) { const len = Object.values(st.drums[lv])[0].length;
+      for (const lane in st.drumsB[lv]) { const p = st.drumsB[lv][lane]; if (p.length !== len || !lanes.has(lane) || !/^[xXog.]+$/.test(p)) out.bad.push([id, lv, lane]); } } }
+  for (const id of ['lofi', 'ballad', 'sixeight', 'gospel', 'country', 'twostep', 'rock', 'jazz']) out.kits[id] = B.defaultBand(id).drums.kit;
+  out.styles = Object.keys(S).length;
+  // the arranger: four bars of one chord; which bars' drums differ from bar one
+  const { arrange } = B.mods.arranger, mk = B.TEMPLATES;
+  out.bars = {};
+  for (const id of ['rock', 'jazz', 'bossa']) {
+    const sid = B.newSong('loop', { bars: ['I', 'I', 'I', 'I', 'I', 'I', 'I', 'I'], tempo: S[id].tempo, one: true }), song = JSON.parse(JSON.stringify(B.prefs.songs[sid]));
+    song.style = id; song.band = B.defaultBand(id); song.meter = S[id].meters[0];
+    const arr = arrange(song, {}), bar = arr.length / 8, st = S[id];
+    const at = (bi) => new Set(arr.events.filter((e) => e.inst === 'drums' && e.t >= bi * bar - 0.02 && e.t < (bi + 1) * bar - 0.02).map((e) => e.p + ':' + Math.round(((e.t - bi * bar) / bar) * 48)));
+    // the hits the turn adds to the groove, at whichever level the arranger chose: all of them in bar four, not all before
+    let hit = null;
+    for (const lv in st.drumsB) { const add = [];
+      for (const lane in st.drumsB[lv]) { const t = st.drumsB[lv][lane], g0 = (st.drums[lv] || {})[lane] || '';
+        for (let k = 0; k < t.length; k++) if ('xXo'.includes(t[k]) && !'xXo'.includes(g0[k] || '.')) add.push(lane + ':' + Math.round((k / t.length) * 48)); }
+      const b4 = at(3), inFour = add.length > 0 && add.every((x) => b4.has(x)), before = [0, 1, 2].some((bi) => { const s0 = at(bi); return add.every((x) => s0.has(x)); });
+      if (inFour) hit = { lv, add, before }; }
+    out.bars[id] = hit || { none: true, four: [...at(3)].slice(0, 40) };
+    B.deleteSong(sid);
+  }
+  return out;
+}"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.desktop(b, app)
+    page = ctx.new_page(); page.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    page.goto(H.BASE + "index.html#/jam", wait_until="load"); page.wait_for_timeout(4500)
+    page.evaluate("() => { const b = document.querySelector('[data-k=\"jam-prog\"]') || document.querySelector('[data-k=\"jam-open-prog\"]'); if (b) b.click(); }"); page.wait_for_timeout(900)
+    # the Jam page takes its key from its song: put the song in E Dorian, then repaint the sheet
+    page.evaluate("() => { const B = window.IntervalBand, sg = B.songs[B.songId]; sg.key = { tonic: 'E', mode: 'dorian' }; B.saveSong(sg); window.interval.context.set({ tonic: { letter: 2, acc: 0 }, scale: 'dorian' }); }"); page.wait_for_timeout(500)
+    page.evaluate("() => { const q = document.querySelector('[data-k=\"jam-lib-q\"]'); q.dispatchEvent(new Event('input', { bubbles: true })); }"); page.wait_for_timeout(300)
+    m = page.evaluate(MENU); g = page.evaluate(BAND)
+    b.close()
+f = m["first"]; heads = [r["h"] for r in f if "h" in r]
+here = []
+for r in f[1:]:
+    if "h" in r: break
+    here.append(r)
+check("menu: the list opens with \"In E Dorian\" and %d Dorian progressions under it" % len(here), bool(f) and f[0].get("h") == "In E Dorian" and len(here) >= 4 and all(r["mode"] == "dorian" for r in here), f[:8])
+st = [i for i, r in enumerate(here) if r["style"] == m["style"]]
+check("menu: the band's own style comes first among them", not st or st == list(range(len(st))), [m["style"], [r["style"] for r in here]])
+rest = [r for r in f if "id" in r and r not in here]
+check("menu: then the starting points, each saying if it would move the key", "More starting points" in heads and any("moves the key to" in r["meta"] for r in rest) and m["all"], [heads, rest[:3]])
+check("menu: \"%s\" leaves only progressions that play in the key as it is (%d)" % (m["label"], len(m["fitted"])), m["label"] == "Fits E Dorian" and len(m["fitted"]) >= 8 and not any("moves the key" in r["meta"] for r in m["fitted"]) and m["fitted"][0]["mode"] == "dorian", m["fitted"][:5])
+check("menu: a search still finds everything (blues: %d)" % len(m["found"]), "blues12" in m["found"] and "minorblues" in m["found"], m["found"])
+check("turns: %d of %d styles have a fourth-bar variation once the band is asked to play (%d before: the table is fetched then), all well formed" % (g["turns"], g["styles"], g["before"]), g["turns"] >= 33 and g["before"] <= 6 and not g["bad"], g["bad"])
+check("turns: the arranger plays the turn's added hits on bar four and not on bars one to three (rock, jazz, bossa)", all(v.get("add") and not v.get("before") for v in g["bars"].values()), g["bars"])
+k = g["kits"]
+check("kits: lo-fi on the lo-fi kit; ballad, 6/8 soul, gospel, Americana and two-step on Virtuosity; rock and jazz as they were",
+      k["lofi"] == "lofi" and all(k[i] == "virtuosity" for i in ("ballad", "sixeight", "gospel", "country", "twostep")) and k["rock"] == "rock" and k["jazz"] == "jazz", k)
+check("no page errors", not errs, errs)
+print("BAND_POLISH", "PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)
