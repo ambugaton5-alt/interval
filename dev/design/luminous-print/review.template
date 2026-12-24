@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wet ink · Interval</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171513;color:#f8f0e2;--rule:#514939;--gold:#f5c078;font:16px/1.4 system-ui;min-height:100svh;display:grid;place-items:center}
+body.day{background:#f0ece5;color:#201e19;--rule:#c8bca9;--gold:#954320}
+main{width:min(92vw,410px);padding:24px 0}
+header,footer,nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+small{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:650}
+h1{font:normal 36px Georgia;margin:4px 0}
+p{font-size:14px;opacity:.8;margin:8px 0 16px}
+button{font:inherit;color:inherit;background:none;min-height:44px;cursor:pointer;border:1px solid var(--rule);border-radius:6px;padding:6px 13px}
+button:hover{border-color:currentColor}
+#play{color:var(--gold);flex:1;border-color:currentColor;font-weight:600}
+#plate{display:block;overflow:hidden;width:min(100%,46svh);margin:0 auto;padding:0;border:0;border-radius:10px;box-shadow:0 7px 16px #0002}
+img{display:block;width:100%;height:auto}
+footer{font-variant-numeric:tabular-nums;font-size:13px;padding:6px 0}
+input{flex:1;min-width:0;accent-color:var(--gold);height:40px;cursor:pointer}
+output{width:64px;text-align:right}
+</style>
+<main>
+<header><div><small>Interval &nbsp; / &nbsp; Chord book</small><h1>Wet ink</h1></div><button id="room">Day</button></header>
+<p>E major · Open position · Silent replay</p>
+<button id="plate" aria-label="Replay the strum"><img alt="E major printed on the chart. The root diamonds and tone circles light from left to right."></button>
+<footer><input type="range" min="0" max="2000" value="160" aria-label="Time in milliseconds"><output>160 ms</output></footer>
+<nav><button id="play">Strum</button><button id="speed">¼ speed</button><button id="reset">Rest</button></nav>
+</main>
+<script>
+const {times,frames}=/*CAPTURE*/;
+const get=s=>document.querySelector(s),slider=get('input'),play=get('#play'),room=get('#room'),speed=get('#speed');
+let theme='dark',rate=1,frame=0;
+function show(t){
+  slider.value=Math.round(t);
+  get('output').textContent=slider.value+' ms';
+  get('img').src=frames[theme][times.findLastIndex(ms=>ms<=t)];
+}
+function stop(){cancelAnimationFrame(frame);frame=0;play.textContent='Strum'}
+function strum(){
+  stop();
+  let last=performance.now(),t=0;
+  function advance(now){
+    t+=Math.max(0,now-last)*rate;last=now;
+    show(Math.min(t,2000));
+    if(t<2000)frame=requestAnimationFrame(advance);else stop();
+  }
+  play.textContent='Pause';advance(last);
+}
+play.onclick=()=>frame?stop():strum();
+get('#plate').onclick=strum;
+room.onclick=()=>{
+  theme=theme==='dark'?'light':'dark';
+  document.body.classList.toggle('day',theme==='light');
+  room.textContent=theme==='dark'?'Day':'Night';
+  show(+slider.value);
+};
+get('#reset').onclick=()=>{stop();show(0)};
+speed.onclick=()=>{rate=rate===1?.25:1;speed.textContent=rate===1?'¼ speed':'1× speed';if(!frame)strum()};
+slider.oninput=()=>{stop();show(+slider.value)};
+show(160);
+</script></html>

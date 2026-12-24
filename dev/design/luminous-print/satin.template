@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satin · Interval</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;min-height:100svh;place-items:center;background:#151412;color:#f7f3ec;--accent:#e3bd89;--hair:#50483e;--active:#332b24;font:16px/1.35 system-ui}
+body.day{background:#f1ede7;color:#201d19;--accent:#894322;--hair:#c8bfb2;--active:#e9dfd0}
+main{width:min(92vw,510px);padding:28px 0}
+header,nav,footer,section{display:flex;align-items:center;gap:8px}
+header,section{justify-content:space-between}
+small{font:600 11px system-ui;text-transform:uppercase;letter-spacing:.18em;color:var(--accent)}
+h1{font:normal 38px Georgia;margin:5px 0 0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--hair);min-height:44px;padding:6px 14px;border-radius:8px;cursor:pointer}
+button:hover{border-color:currentColor}
+nav{margin:22px 0 18px}
+nav button{flex:1}
+button[aria-pressed=true]{color:var(--accent);background:var(--active);border-color:var(--accent)}
+#plate{display:block;overflow:hidden;width:100%;margin:0 auto;padding:0;border:0;border-radius:9px;box-shadow:0 6px 16px #0002}
+.chart #plate{width:min(100%,282px,42svh)}
+.chart.normal #plate{width:180px}
+.caption{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:10px}
+.caption p{margin:0}
+.caption button{font-size:14px}
+img{display:block;width:100%;height:auto}
+p{font-size:14px;margin:14px 0 0;opacity:.86}
+section{font-size:13px;font-variant-numeric:tabular-nums;padding:6px 0}
+input{flex:1;accent-color:var(--accent);height:42px;min-width:0}
+output{width:60px;text-align:right}
+#play{flex:1;border-color:var(--accent);color:var(--accent)}
+</style>
+<main>
+<header><div><small>Interval · Ink</small><h1>Satin</h1></div><button id="room">Night</button></header>
+<nav aria-label="View"><button id="neck" aria-pressed="true">Fretboard</button><button id="chart" aria-pressed="false">Chord book</button></nav>
+<button id="plate" aria-label="Replay"><img alt=""></button>
+<div class="caption"><p id="caption"></p><button id="large" aria-pressed="true">Large</button></div>
+<section><input type="range" min="0" aria-label="Time in milliseconds"><output></output></section>
+<footer><button id="play">Pluck B</button><button id="speed" aria-pressed="false">¼ speed</button><button id="reset">Rest</button></footer>
+</main>
+<script>
+const scenes=/*CAPTURE*/;
+const get=id=>document.querySelector(id),slider=get('input'),play=get('#play'),room=get('#room'),speed=get('#speed');
+let night=false,mode=0,frame=0,slow=false,idx=-1,large=true;
+document.body.classList.add('day');
+const label=()=>mode?'Strum E':'Pluck B';
+function show(t,force=false){
+  const {times,frames}=scenes[mode&&!large?2:mode];
+  slider.max=times.at(-1);slider.value=Math.round(t);
+  get('output').textContent=slider.value+' ms';
+  const k=times.findLastIndex(ms=>ms<=t);
+  if(k!==idx||force)get('img').src=frames[night?'dark':'light'][k];
+  idx=k;
+}
+function stop(){cancelAnimationFrame(frame);frame=0;play.textContent=label()}
+function replay(){
+  stop();
+  // Show the dry impression before the first string speaks.
+  let t=0,last=performance.now()+360;
+  const end=scenes[mode].times.at(-1);
+  function step(now){
+    t+=Math.max(0,now-last)*(slow?.25:1);last=Math.max(now,last);
+    show(Math.min(t,end));
+    if(t<end)frame=requestAnimationFrame(step);else stop();
+  }
+  play.textContent='Pause';step(last);
+}
+function select(chart){
+  mode=chart;stop();
+  document.body.classList.toggle('chart',!!mode);
+  get('#large').hidden=!mode;
+  get('#neck').setAttribute('aria-pressed',!mode);
+  get('#chart').setAttribute('aria-pressed',!!mode);
+  get('#caption').textContent=mode?'E major · Silent replay':'B · Printed note · Silent replay';
+  get('img').alt=mode?'E major chord diagram':'The printed B lights on the string beside the C root';
+  show(mode?144:100,true);
+}
+get('#neck').onclick=()=>select(0);get('#chart').onclick=()=>select(1);
+get('#large').onclick=()=>{large=!large;document.body.classList.toggle('normal',!large);get('#large').setAttribute('aria-pressed',large);show(+slider.value,true)};
+room.onclick=()=>{night=!night;document.body.classList.toggle('day',!night);room.textContent=night?'Day':'Night';show(+slider.value,true)};
+play.onclick=()=>frame?stop():replay();get('#plate').onclick=replay;
+speed.onclick=()=>{slow=!slow;speed.setAttribute('aria-pressed',slow);if(!frame)replay()};
+slider.oninput=()=>{stop();show(+slider.value)};get('#reset').onclick=()=>{stop();show(0)};
+select(1);
+</script></html>
