@@ -1,0 +1,275 @@
+{
+  "title": "Late Bus Home",
+  "notes": "D major, 118. A chiming clean arpeggio carries the harmony so the player can strum. The chorus bass walks D–C♯–B–G (V/7). A two-bar breath strips to the guitar alone before verse 2. Bridge borrows ♭VII (C) for a lift into the last chorus, where strings join. Energy goes 2·3·4·4·2·3·4·5·3·5·2, drums are written per section, and the outro ends on the tonic without drums.",
+  "prefs": {
+    "style": "indie",
+    "rig": "neoclassical_clean_shimmer",
+    "arc": "flat",
+    "room": 0.3,
+    "bleed": 0
+  },
+  "song": {
+    "key": {
+      "tonic": "D",
+      "mode": "major"
+    },
+    "tempo": 118,
+    "meter": "4/4",
+    "seed": 4117,
+    "swing": null,
+    "feel": null,
+    "reverb": "room",
+    "sections": [
+      {
+        "name": "Intro",
+        "bars": 4,
+        "energy": 2,
+        "roman": "I V vi IV",
+        "mute": {
+          "drums": true,
+          "bass": true
+        },
+        "parts": {
+          "keys": "pad"
+        }
+      },
+      {
+        "name": "Verse 1",
+        "bars": 8,
+        "energy": 3,
+        "roman": "I V vi IV I V vi IV",
+        "beat": "verse",
+        "parts": {
+          "keys": "block"
+        }
+      },
+      {
+        "name": "Pre",
+        "bars": 4,
+        "energy": 4,
+        "roman": "ii7 IV IVmaj7 Vsus4,V",
+        "beat": "pre",
+        "parts": {
+          "keys": "block"
+        }
+      },
+      {
+        "name": "Chorus 1",
+        "bars": 8,
+        "energy": 4,
+        "roman": "I V/7 vi IV I V/7 vi IV,V",
+        "beat": "chorus",
+        "parts": {
+          "keys": "block"
+        }
+      },
+      {
+        "name": "Breath",
+        "bars": 2,
+        "energy": 2,
+        "roman": "vi IV",
+        "mute": {
+          "drums": true,
+          "bass": true,
+          "keys": true
+        }
+      },
+      {
+        "name": "Verse 2",
+        "bars": 8,
+        "energy": 3,
+        "roman": "I V vi IV I V vi,V IV",
+        "beat": "verse2",
+        "parts": {
+          "keys": "block"
+        }
+      },
+      {
+        "name": "Pre 2",
+        "bars": 4,
+        "energy": 4,
+        "roman": "ii7 IV IVmaj7 Vsus4,V",
+        "beat": "pre",
+        "parts": {
+          "keys": "block"
+        }
+      },
+      {
+        "name": "Chorus 2",
+        "bars": 8,
+        "energy": 5,
+        "roman": "I V/7 vi IV I V/7 vi IV",
+        "beat": "chorus",
+        "parts": {
+          "keys": "block"
+        }
+      },
+      {
+        "name": "Bridge",
+        "bars": 8,
+        "energy": 3,
+        "roman": "vi IV I V vi IV bVII bVII,V",
+        "beat": "bridge",
+        "parts": {
+          "keys": "ballad",
+          "synth": "pad"
+        }
+      },
+      {
+        "name": "Last Chorus",
+        "bars": 8,
+        "energy": 5,
+        "roman": "I V/7 vi IV I V/7 vi IV,V",
+        "beat": "last",
+        "parts": {
+          "keys": "block",
+          "synth": "pad"
+        }
+      },
+      {
+        "name": "Outro",
+        "bars": 4,
+        "energy": 2,
+        "roman": "I V vi,IV I",
+        "mute": {
+          "drums": true
+        },
+        "parts": {
+          "keys": "pad"
+        }
+      }
+    ],
+    "band": {
+      "drums": {
+        "on": true,
+        "kit": "drs",
+        "vol": 0.78
+      },
+      "bass": {
+        "on": true,
+        "voice": "pick",
+        "vol": 0.78
+      },
+      "gtr": {
+        "on": true,
+        "voice": "clean",
+        "part": "arp",
+        "vol": 0.27,
+        "pan": -0.35
+      },
+      "keys": {
+        "on": true,
+        "voice": "piano",
+        "part": "block",
+        "vol": 0.46,
+        "pan": 0.25,
+        "busy": -1
+      },
+      "synth": {
+        "on": true,
+        "voice": "strings",
+        "part": "none",
+        "vol": 0.38,
+        "pan": 0.1
+      }
+    },
+    "patterns": {
+      "verse": {
+        "bars": 1,
+        "steps": 16,
+        "lanes": {
+          "K": {
+            "s": "x.......x.x....."
+          },
+          "X": {
+            "s": "....x.......x..."
+          },
+          "H": {
+            "s": "x.o.x.o.x.o.x.o."
+          }
+        }
+      },
+      "verse2": {
+        "bars": 2,
+        "steps": 16,
+        "lanes": {
+          "K": {
+            "s": "x.......x.x.....x.....x.x......."
+          },
+          "S": {
+            "s": "....o.......x.......o.......x..g"
+          },
+          "H": {
+            "s": "x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o."
+          }
+        }
+      },
+      "pre": {
+        "bars": 1,
+        "steps": 16,
+        "lanes": {
+          "K": {
+            "s": "x...x...x...x..."
+          },
+          "S": {
+            "s": "....x.......x..."
+          },
+          "H": {
+            "s": "x.x.x.x.x.x.x.x."
+          }
+        }
+      },
+      "chorus": {
+        "bars": 4,
+        "steps": 16,
+        "lanes": {
+          "K": {
+            "s": "x.....x.x.......x.....x.x.....x.x.....x.x.......x.....x.x...x.x."
+          },
+          "S": {
+            "s": "....X.......X.......X.......X.......X.......X.......X.......X..."
+          },
+          "H": {
+            "s": "X.x.X.x.X.x.X.x.X.x.X.x.X.x.X.x.X.x.X.x.X.x.X.x.X.x.X.x.X.x.X.x."
+          },
+          "C": {
+            "s": "x..............................................................."
+          }
+        }
+      },
+      "bridge": {
+        "bars": 2,
+        "steps": 16,
+        "lanes": {
+          "K": {
+            "s": "x.......x.......x.......x.x....."
+          },
+          "F": {
+            "s": "x..x..x.x..x..x.x..x..x.x..x..x."
+          },
+          "X": {
+            "s": "....o.......o.......o.......o..."
+          }
+        }
+      },
+      "last": {
+        "bars": 2,
+        "steps": 16,
+        "lanes": {
+          "K": {
+            "s": "x.....x.x.x.....x.....x.x...x.x."
+          },
+          "S": {
+            "s": "....X.......X.......X.......X..."
+          },
+          "O": {
+            "s": "x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x."
+          },
+          "C": {
+            "s": "x..............................."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+"""Window Seat. Four-bar acoustic opening and four choruses at 86."""
+from pathlib import Path
+import runpy
+globals().update(runpy.run_path(str(Path(__file__).with_name('mix.py.txt'))))
+beat=60/86
+bar=4*beat
+def ix(b): return frames(b*bar)
+size=ix(52)+frames(3.2)
+def stereo(): return np.zeros((size,2),dtype=F)
+keys,drums,bass=stereo(),stereo(),stereo()
+stems={}
+for s in ('bass','drums'):
+    name='neosoul-theme-'+s
+    assert json.loads((D.parent/(name+'.json')).read_text())['events']==json.loads((D.parent/'neosoul-theme.json').read_text())['events']
+    stems[s]=read48(D.parent/(name+'.wav'))[256:]
+def place(track,stem,b,start,length,level=0):
+    # Leave intact each take's leading edge. Fade only the body at edits.
+    y=stem[ix(start):ix(start+length)].copy()
+    fade(y,frames(.037))
+    track[ix(b):ix(b)+len(y)]+=y*F(gain(level))
+for s,y in [('bass',bass),('drums',drums)]:
+    stem=stems[s]
+    place(y,stem,4,0,24)
+    place(y,stem,28,0,24)
+    # At the piano chorus, thin the kit for four bars then recover on IV.
+    changes=[(0,-.6),(4,-.6),(7,0),(15,.1),(16,-1.05),(24,-.5),(27.7,-1.1),
+      (27.98,-4.45 if s=='drums' else -1.6),(31.75,-3.9 if s=='drums' else -1.15),
+      (32,-.68),(34,0),(39,.38),(40,.1),(50,.2),(51,-.65)]
+    curve=np.interp(np.arange(0,len(y),48),[ix(n) for n,_ in changes],[x for _,x in changes])
+    y*=np.repeat(np.power(10,curve/20).astype(F),48)[:len(y),None]
+# The first chorus states the tune. Leave the next two to the player.
+# Rhodes supplies the shell for the first open chorus, the grand the second.
+ep=read48(D/'stem-neosoul-rhodes.wav')
+place(keys,ep,4,0,20)
+place(keys,ep,40,0,8,.15)
+place(keys,ep,48,20,4,.3)
+parts=[];pedals=[]
+def play(i,s,p,d,v,lag=.013):
+    ns=p if isinstance(p,list) else [p]
+    for j,n in enumerate(ns):
+        top=j==len(ns)-1
+        parts.append(dict(t=i*bar+beat*s/4+lag+.0055*j,n=n,d=d*beat/4,v=v if top else v*(.78+.03*(j%2))))
+def pedal(i,s,d):
+    pedals.append(dict(t=i*bar+s*beat/4,d=d*beat/4))
+# The major ninth returns in the Rhodes. The bass descends E to C# to D.
+play(0,0,[36,43],12,.34)
+play(0,.36,[52,59,62],9,.415)
+play(0,2.05,76,3.63,.512);play(0,6,74,2.9,.456);play(0,9,71,4.13,.497)
+play(0,14,67,1.94,.385)
+play(1,0,[40,47,55,62,71],6.41,.466)
+play(1,2.18,74,4.63,.501)
+play(1,8,[33,45,55,61,64],6.42,.44)
+play(1,8.13,73,5.42,.507);play(1,14.24,76,1.58,.388)
+play(2,0,[38,45,53,60,64,72],8.1,.48)
+play(2,3.12,69,2.61,.428);play(2,6,67,3.82,.443);play(2,10,65,3.88,.449)
+play(3,0,[31,43,53,59,64],7.24,.456)
+play(3,2,69,2.92,.431);play(3,5,71,4.34,.503);play(3,10,67,3.46,.401)
+for i in [0,1,2,3]:
+    stop=8 if i==1 else 10
+    pedal(i,.14,stop-.17);pedal(i,stop+.1,15.82-stop)
+# Lower-register turns under the player. Keep the same A–Ab–G descent
+# inside the voicing. At the split ii–V play the third becoming the seventh.
+changes=[[52,59,62,67],[52,55,62],[53,60,64,69],[53,59,64],
+         [52,59,62,67],[52,58,62,67],[53,60,64,69],[53,60,62,68],
+         [55,60,64,67],[52,55,62],[53,60,64],[52,59,62,67]]
+for i in range(24,40):
+    j=(i-4)%12
+    split=j in [1,9,10]
+    at=[1.88,0,.05,2.02,0,1.9,0,.06,0,0,0,1.94][j]
+    ns=changes[j]
+    # Keep one common finger down over Em7 to A7. Give each low chord a
+    # different weight depending on its distance from the resolution.
+    weight=[.443,.417,.456,.41,.461,.416,.465,.436,.418,.406,.432,.423][j]
+    length=[6.9,5.4,8.2,6.3,9,7,11.2,8,8.27,6,6,9.2][j]
+    if split:
+        if j==10:
+            play(i,.06,[53,64],13.54,.369);play(i,.22,60,6.72,.43)
+        else:
+            play(i,.07,[52,55],13.54,.372);play(i,.23,62,6.52,.424)
+    else: play(i,at,ns,length,weight)
+    if split:
+        play(i,8.03,59 if j==10 else 61,5.54,.46)
+        pedal(i,.15,7.46);pedal(i,8.25,7.44)
+    else:
+        pedal(i,.18,10.26)
+        if j==0: play(i,11.04,[59,62],2.05,.361)
+        if j==2: play(i,11.12,67,1.85,.394);play(i,13.08,65,2.13,.379)
+        if j==3: play(i,9.27,62,4.06,.39)
+        if j==5: play(i,10.4,[58,64],3.28,.38)
+        if j==7: play(i,11.05,65,1.46,.36);play(i,13.05,62,2.28,.385)
+        if j==8: play(i,10.04,[60,64],3.38,.382)
+        if j==11 and i==27: play(i,10.36,[59,64],7,.352)
+# Short acoustic answer to the closing chord. No doubled melody under the guest.
+play(51,7.98,[55,64],5.35,.338)
+play(51,10,76,1.78,.382);play(51,12.07,74,1.84,.343);play(51,14.33,72,11.46,.348)
+play(51,14.08,[48,55,64],11.7,.258)
+pedal(51,7,6.96);pedal(51,14.22,14.1)
+raw=Piano('moon',False).perform(dict(duration=52*bar,notes=parts,pedals=pedals))
+piano=render_irl(balance(raw),'room',.25)
+piano=match(piano,-25.6)
+piano[ix(24):ix(40)]*=gain(-1.53)
+keys+=piano[:size]
+# Use separate faders for the upright-style body of the electric bass and
+# the side stick. Modest glue, no look-ahead pumping at the drum accents.
+kit=hp(drums,32)*F(1.155)
+band=hp(bass,31)*F(.904)+kit
+band=render_irl(band,'room',.062)
+dry=band+keys
+result=.68*dry+.32*np.tanh(dry*1.68)/1.68
+write('backing',fade(match(result,-20),frames(.75)))
+print('Window Seat',len(result)/R,'entry',16*bar,'return',40*bar,'peak',db(abs(result).max()))

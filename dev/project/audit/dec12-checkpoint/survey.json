@@ -1,0 +1,1019 @@
+{
+  "build": {
+    ".mcp.json": "e80bb1d58e6f47630d1ad8360ee5632c418c6b18ce1fb14b0fadf65a2856558a",
+    "band-catalogue.json": "6247733cf31931ef5a6cc2afd3e76928631fb7e0ef50811cd1a703eae2c980d4",
+    "bandtext.json": "92b11df4abc2b3da039b7b4db4531277426ab35d05d80221d1231c2c60adb368",
+    "bassrigs.json": "30c29c826ab590283c796699b32717a030dccbf51549cd74bd20c01d1c1675e1",
+    "chords.js": "d0f3ad6b53d91e52abfcfbe00347eb14462ef515fe03d4a260f23646f6847fad",
+    "circle.js": "230665ce8c37f1569cec6d3d9819e63026f1ff9f3d3c6981468ef4e1b8a78f09",
+    "content-text.json": "65cfb0f87d370a65335b23e3320ed33e5be7e46828b93e7b313bea87a638ee8a",
+    "content.json": "ef5a37dc4799fc92214fdbe4fbaa65a0fce805e6e6de70a1e983ae74d8ae5060",
+    "facts.json": "aafdcf9901250dedc044e09ecc526d9af9b3dddf65d0433600492f1eb696f1a0",
+    "fb-calliper.js": "81d0f5bdbd7680b28824bf3398480c287207b543f25b66894889372cc608ee57",
+    "fb-export.js": "e5192791b2e36d1cd0e5e8e03106b11c0b2d4cb7547e17bb276efb3c7a0fc96f",
+    "fb-ribbon.js": "af497a25666480defce702b52f79015465de6df62745cba3e565eeb253924836",
+    "fb.js": "16a0f8d1ac91a3451b5160e508747f051e7b0a6e5b0384810d652edbb738b624",
+    "feel.js": "4bebee287e2724b4a0fffb24832756f9803c35896dc94ca89630a315bf4397a7",
+    "feel.json": "476f916bcb148aaf5e01cbd0f0d9b08568722cb4198727dd560641c3323ea913",
+    "folio-lit.js": "8d2a081d318ea29056040eff440a0fce84fac722a7b8d1959a72c0ad83a8ba26",
+    "folio.css": "357afd26670c7b60b6212062bfebad27c0d42e8829521f2ecd2f8c56f7add782",
+    "gesture.js": "1ede8515090a9bc1a3472c6dfa5b1c449d6556b94b3b12ba2f279e7779d4f0ab",
+    "groove.js": "4ce99e5bac7f53395752d617c5ca1d7ce7b2ac772b714b56e3f2f312d7176aee",
+    "haptics.js": "c3068715bedb0aa8fbf44902eade4a8ca583089773e8c89080ed04a1aef1b5e2",
+    "index.html": "3c595d6a4d56d1f059bf8383ef657d745ffe12eeddbc56e489036a12f50a092a",
+    "lab.js": "feec1c3c34c640be2dfe0a51f083bc7116686befdad45d793bc776f31a60277a",
+    "lenses.js": "b74c97fa5dec5e20fa99adcdb78d5170b3b01dd55de23009e5cf7a97c163dcbf",
+    "lib2.js": "a493881172a7b40bbe92c26b01b1fd64e7a56f9f73c1e17f9d01e36f530be3dc",
+    "licks.json": "c7cfc35a14215f1b5a6fcaad9b058a5ea320df09e6460cd598dd45398dae5541",
+    "listen-worklet.js": "d652ece0ba70825f3eff1fdd746e072a613045e79c8eb0b558a167d88eaccf4d",
+    "moments.js": "dd53a82b721ee93ae1cb80e9d34f543f2097ce002d11711b2d0b84952f77a47b",
+    "music-brain.js": "56641857f5630f9039b41c67ecebd13f546fa9f92808e792de0cd0f7624297c0",
+    "partner.js": "eb62053718c05507a36546f99119dd6763a1bcc10c9141738605b8e42ce97828",
+    "play.js": "cd6128f1b387ca5d6dbd1d5ebd6babb5cfa4c3afd2c1e213a7e9abbf9a7d4265",
+    "practice.js": "a3e46e3a23de00220f3b50c7f25124bee1563eec06bdc2e445dc5adeae8643d6",
+    "pulse.js": "f0b6ec12bfdfa68aec96f2341669d1619fa7b9fb286df382e45d65d59bc08b29",
+    "readtools.js": "86fe8d433e836ed4a82260dcff46bfa937c1835bb0b606bb23f0eba41a62e0b1",
+    "release.json": "f48c57b87c2f234671aea194d156e57c4094ea765c4bf776760d569f308b97a3",
+    "rhythm.js": "9829d9ac53406c799ab5d3c206251d645fb13d7e8814d69d76f4faa45da740cd",
+    "rig-ui.js": "c7aa2c93cddd3caf8b01c0a5e3e03964545c8cec71dcd0eba593f3f2ecb70c24",
+    "sliderule.js": "87901c42f5b9dc3d15e36781322548f57302ba192c9fa54ced531f49c77a7fc4",
+    "stand.js": "7473a7457e1689239ed4424226ff2f6aaabc5dc91a30ae059ca96a9c59edd6cc",
+    "stretch.js": "4046fe61a858c2f72280d8bea7c276c87a603b7e11522f7b485a0b1703dbfb1f",
+    "studio-export.js": "859a687474bf49852f603b4f5975a78b1ac7695e69eec2c181c09efe0f4c5a27",
+    "studio-room.js": "7406b0beea5797d396fa1ab01938ed4d88004a7cc9cc5ed41e8cb05477c3cd3b",
+    "sw.js": "89c267362dd3b49b1c42b0b99e5e02535d8c479ef5c22f6716587aced0a49abd",
+    "synth.js": "1ed30c25d27bb8941a57898af3981db42c3820c623f958e188299fe8ce820a50",
+    "terms.js": "82554306f747e00877a41c7129f75437be0331906fbcdc799b5c0b48acc52e20",
+    "terms.json": "8fda19498ffee18a96ad93f54096bde4ea29fd6166598438767ebd260cb8c1fb",
+    "tour.js": "1e3937f29e49ae00a3fd8d2afc53a9199490e47cbeef68c132f436543520f443",
+    "track-browser.js": "80e05aa2c8db807d1fe885338171c656f8fa174d09c4cb43b685892bbe83b981",
+    "tracks-v2.json": "a720dba9ddde280469e31d261867f46ccf43cdefee6fd1a39ae1f4f69121d374",
+    "tuner.js": "b4a03a6b136debbfe086b0bf8ebbcb38fcae9ba9c0f65041eada9937934b3619",
+    "turns.json": "332e4d48b7732fc3f2717c4b270e5578370ad32a581728930ad3d7eaffeec17b"
+  },
+  "views": [
+    {
+      "width": 390,
+      "height": 844,
+      "route": "stand",
+      "hash": "#/stand",
+      "theme": "light",
+      "overflow": 0,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s",
+      "controls": 13,
+      "short": [
+        [
+          "no playing time yet this week",
+          171,
+          36
+        ],
+        [
+          "Guitar\n· Standard",
+          126,
+          36
+        ],
+        [
+          "C major",
+          72,
+          36
+        ],
+        [
+          "90\nbpm",
+          72,
+          36
+        ]
+      ],
+      "labels": [
+        "no playing time yet this week",
+        "Guitar\n· Standard",
+        "C major",
+        "90\nbpm",
+        "Start today’s set",
+        "Hear it",
+        "Start set",
+        "Note Finder\nName the note · for the neck or hands",
+        "Change",
+        "Tonal Gravity\n1–2–3 gravity · for the ears or time",
+        "Change",
+        "Target the Chord\nChord tones lit · to end on music",
+        "Change"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "practice",
+      "hash": "#/practice",
+      "theme": "light",
+      "overflow": 0,
+      "text": "TODAY’S SESSION · C MAJOR Three short rounds, ~8 min Start session 1 Note Finder Name the note 2 Tonal Gravity 1–2–3 gravity 3 Target the Chord Chord tones lit GUIDED PATH The Unmapped Neck → Instant Landmarks Map every note, landmark, and ",
+      "controls": 8,
+      "short": [],
+      "labels": [
+        "Start session",
+        "1\nNote Finder\nName the note",
+        "2\nTonal Gravity\n1–2–3 gravity",
+        "3\nTarget the Chord\nChord tones lit",
+        "Open course",
+        "All 6 courses",
+        "Quick drills (18)",
+        "Guided courses (6)"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "library",
+      "hash": "#/library",
+      "theme": "light",
+      "overflow": 0,
+      "text": "Library Behind the Song Interactive song studies: open the chords, follow the moving voices on the neck, and make the ideas your own. BEHIND THE SONG · RADIOHEAD · 18 MIN Creep: Inside the four chords Open the four chords into individual vo",
+      "controls": 3,
+      "short": [],
+      "labels": [
+        "Filter this tab",
+        "BEHIND THE SONG · RADIOHEAD · 18 MIN\nCreep: Inside the four chords\nOpen the four chords into individual voices: trace D → D♯ → E → E♭ across G – B – C – Cm, hear why B major and C minor belong, find the same music in new shapes and band arrangements, and build a variation of your own.\n8 chapters · 18 min interactive study",
+        "BEHIND THE SONG · FOO FIGHTERS · DROP D\nEverlong: the chord changes under your fingers\nDrop your low string to D, lock two upper notes stationary on frets 7 and 6, and hear how a fixed A + C♯ dyad transforms from maj7 to 9th to Lydian ♯11 as the bass walks underneath — then widen into the chorus octave shapes.\n6 chapters · 15 min interactive study"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "library/B03",
+      "hash": "#/library/B03",
+      "theme": "light",
+      "overflow": 0,
+      "text": "Library CHORDS & HARMONY 5 MIN Pin Play your first two chords Hear six strings make Em from just three note names, then keep one finger still to find Am, and play the two as a slow ballad. Press Play and hear an Em. EXAMPLE Em and Am Em · s",
+      "controls": 7,
+      "short": [
+        [
+          "Pin",
+          64,
+          36
+        ],
+        [
+          "D string (4)",
+          26,
+          24
+        ],
+        [
+          "G string (3)",
+          26,
+          24
+        ],
+        [
+          "B string (2)",
+          26,
+          24
+        ],
+        [
+          "E string (1)",
+          26,
+          24
+        ]
+      ],
+      "labels": [
+        "Library",
+        "Pin",
+        "Play",
+        "D string (4)",
+        "G string (3)",
+        "B string (2)",
+        "E string (1)"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "fretboard",
+      "hash": "#/fretboard",
+      "theme": "light",
+      "overflow": 0,
+      "text": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D",
+      "controls": 20,
+      "short": [
+        [
+          "Bring the C shape, open position, frets 0–3 forward",
+          40,
+          44
+        ],
+        [
+          "C shape, open position, frets 0–3",
+          42,
+          44
+        ],
+        [
+          "A shape, frets 2–5",
+          42,
+          44
+        ],
+        [
+          "G shape, frets 5–8",
+          42,
+          44
+        ],
+        [
+          "E shape, frets 7–10",
+          42,
+          44
+        ],
+        [
+          "D shape, frets 10–13",
+          42,
+          44
+        ],
+        [
+          "Bring the C shape, open position, frets 0–3 forward",
+          40,
+          44
+        ],
+        [
+          "E string (6)",
+          26,
+          24
+        ],
+        [
+          "A string (5)",
+          26,
+          24
+        ],
+        [
+          "D string (4)",
+          26,
+          24
+        ],
+        [
+          "G string (3)",
+          26,
+          24
+        ],
+        [
+          "B string (2)",
+          26,
+          24
+        ],
+        [
+          "E string (1)",
+          26,
+          24
+        ],
+        [
+          "Walk up the neck, box to box",
+          36,
+          36
+        ]
+      ],
+      "labels": [
+        "Whole neck",
+        "Bring the C shape, open position, frets 0–3 forward",
+        "C shape, open position, frets 0–3",
+        "A shape, frets 2–5",
+        "G shape, frets 5–8",
+        "E shape, frets 7–10",
+        "D shape, frets 10–13",
+        "Bring the C shape, open position, frets 0–3 forward",
+        "E string (6)",
+        "A string (5)",
+        "D string (4)",
+        "G string (3)",
+        "B string (2)",
+        "E string (1)"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "fretboard/modes",
+      "hash": "#/fretboard/modes",
+      "theme": "light",
+      "overflow": 0,
+      "text": "Modes Circle How do modes relate? ? Pin Modes · C Each row is a mode. Same root keeps the home and changes the notes; Same notes keeps the notes and moves the home. × C C Ionian C D E F G A B Same root Same notes Chords Penta + 2 Filter not",
+      "controls": 24,
+      "short": [
+        [
+          "?",
+          32,
+          32
+        ],
+        [
+          "Pin",
+          64,
+          36
+        ],
+        [
+          "Got it: hide this tip",
+          36,
+          36
+        ],
+        [
+          "I",
+          38,
+          34
+        ],
+        [
+          "ii",
+          38,
+          34
+        ],
+        [
+          "iii",
+          38,
+          34
+        ],
+        [
+          "IV",
+          38,
+          34
+        ],
+        [
+          "V",
+          38,
+          34
+        ],
+        [
+          "vi",
+          38,
+          34
+        ],
+        [
+          "vii°",
+          38,
+          34
+        ]
+      ],
+      "labels": [
+        "Modes",
+        "Circle",
+        "?",
+        "Pin",
+        "Got it: hide this tip",
+        "Key down a semitone",
+        "Key up a semitone",
+        "Scale: C Ionian. Choose another scale",
+        "Same root",
+        "Same notes",
+        "Chords",
+        "Penta + 2",
+        "Filter notes",
+        "Recall"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "jam",
+      "hash": "#/jam",
+      "theme": "light",
+      "overflow": 0,
+      "text": "Four-chord loop Change Play Write C I G V Am vi F IV E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 G A B C D E F G A B C D E F G A Hand: frets 2–6 C root C tone also fits in G, coming next C I · C major Aim for E and C. Next",
+      "controls": 17,
+      "short": [
+        [
+          "E string (6)",
+          26,
+          24
+        ],
+        [
+          "A string (5)",
+          26,
+          24
+        ],
+        [
+          "D string (4)",
+          26,
+          24
+        ],
+        [
+          "G string (3)",
+          26,
+          24
+        ],
+        [
+          "B string (2)",
+          26,
+          24
+        ],
+        [
+          "E string (1)",
+          26,
+          24
+        ],
+        [
+          "C root",
+          61,
+          18
+        ],
+        [
+          "C tone",
+          63,
+          18
+        ],
+        [
+          "also fits",
+          69,
+          18
+        ],
+        [
+          "in G, coming next",
+          128,
+          18
+        ]
+      ],
+      "labels": [
+        "Backing track: Four-chord loop, loop in C major, 92 bpm, 4/4. Change the track",
+        "Play",
+        "Write",
+        "Bar 1: C, I, home, C Ionian — hear this chord",
+        "Bar 2: G, V, tension, G Mixolydian — hear this chord",
+        "Bar 3: Am, vi, home, A Aeolian — hear this chord",
+        "Bar 4: F, IV, away, F Lydian — hear this chord",
+        "E string (6)",
+        "A string (5)",
+        "D string (4)",
+        "G string (3)",
+        "B string (2)",
+        "E string (1)",
+        "C root"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "route": "stand",
+      "hash": "#/stand",
+      "theme": "dark",
+      "overflow": 0,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s",
+      "controls": 17,
+      "short": [
+        [
+          "no playing time yet this week",
+          178,
+          36
+        ],
+        [
+          "Guitar\n· Standard",
+          130,
+          36
+        ],
+        [
+          "C major",
+          73,
+          36
+        ],
+        [
+          "90\nbpm",
+          73,
+          36
+        ],
+        [
+          "Start set",
+          78,
+          36
+        ]
+      ],
+      "labels": [
+        "no playing time yet this week",
+        "Guitar\n· Standard",
+        "C major",
+        "90\nbpm",
+        "Start today’s set",
+        "Hear it",
+        "Start set",
+        "Note Finder\nName the note · for the neck or hands",
+        "Change",
+        "Tonal Gravity\n1–2–3 gravity · for the ears or time",
+        "Change",
+        "Target the Chord\nChord tones lit · to end on music",
+        "Change",
+        "Hear it"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "route": "practice",
+      "hash": "#/practice",
+      "theme": "dark",
+      "overflow": 0,
+      "text": "TODAY’S SESSION · C MAJOR Three short rounds, ~8 min Start session 1 Note Finder Name the note 2 Tonal Gravity 1–2–3 gravity 3 Target the Chord Chord tones lit GUIDED PATH The Unmapped Neck → Instant Landmarks Map every note, landmark, and ",
+      "controls": 19,
+      "short": [
+        [
+          "Open course",
+          132,
+          36
+        ],
+        [
+          "All 6 courses",
+          103,
+          36
+        ],
+        [
+          "Quick drills (18)",
+          126,
+          40
+        ],
+        [
+          "Guided courses (6)",
+          148,
+          40
+        ],
+        [
+          "All (18)",
+          71,
+          38
+        ],
+        [
+          "Fretboard\n2",
+          126,
+          38
+        ],
+        [
+          "Scales\n3",
+          104,
+          38
+        ],
+        [
+          "Chords\n3",
+          109,
+          38
+        ],
+        [
+          "Rhythm\n3",
+          113,
+          38
+        ],
+        [
+          "Ear\n5",
+          84,
+          38
+        ],
+        [
+          "Improv\n2",
+          107,
+          38
+        ]
+      ],
+      "labels": [
+        "Start session",
+        "1\nNote Finder\nName the note",
+        "2\nTonal Gravity\n1–2–3 gravity",
+        "3\nTarget the Chord\nChord tones lit",
+        "Open course",
+        "All 6 courses",
+        "Quick drills (18)",
+        "Guided courses (6)",
+        "Search practice drills and courses",
+        "All (18)",
+        "Fretboard\n2",
+        "Scales\n3",
+        "Chords\n3",
+        "Rhythm\n3"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "route": "library",
+      "hash": "#/library",
+      "theme": "dark",
+      "overflow": 0,
+      "text": "Library / Behind the Song Interactive song studies: open the chords, follow the moving voices on the neck, and make the ideas your own. BEHIND THE SONG · RADIOHEAD · 18 MIN Creep: Inside the four chords Open the four chords into individual ",
+      "controls": 16,
+      "short": [
+        [
+          "Later lessons",
+          36,
+          36
+        ],
+        [
+          "Earlier lessons",
+          36,
+          36
+        ],
+        [
+          "All 21 as a list",
+          81,
+          40
+        ]
+      ],
+      "labels": [
+        "Filter this tab",
+        "BEHIND THE SONG · RADIOHEAD · 18 MIN\nCreep: Inside the four chords\nOpen the four chords into individual voices: trace D → D♯ → E → E♭ across G – B – C – Cm, hear why B major and C minor belong, find the same music in new shapes and band arrangements, and build a variation of your own.\n8 chapters · 18 min interactive study",
+        "BEHIND THE SONG · FOO FIGHTERS · DROP D\nEverlong: the chord changes under your fingers\nDrop your low string to D, lock two upper notes stationary on frets 7 and 6, and hear how a fixed A + C♯ dyad transforms from maj7 to 9th to Lydian ♯11 as the bass walks underneath — then widen into the chorus octave shapes.\n6 chapters · 15 min interactive study",
+        "BEHIND THE SONG · THE POLICE · STANDARD\nMessage in a Bottle: two routes for the same stacked fifths\nStack two perfect fifths (1–5–9) into a wide add9 shell with no third, compare three physical routes for the exact same MIDI pitches across the G–B tuning seam, shape the groove with note release, and hear how the chorus supplies the missing thirds.\n6 chapters · 15 min interactive study",
+        "START HERE · 5 MIN\nTune up and meet the strings\nGet comfortable, learn the six strings by number and name, and tune each one with the tuner on this page.",
+        "1. Tune up and meet the strings",
+        "2. Read the neck, a chord box and TAB",
+        "3. Play and stop a note",
+        "4. Keep a beat through a rest",
+        "AFTER THE FIRST STEPS · 6 MIN\nTurn the barre minor\nThe F barre from the first path becomes Fm when one finger lifts. Slide either shape, and the note under your barre on string 6 names the chord.",
+        "1. Turn the barre minor",
+        "2. Barre chords from string 5",
+        "3. The box next door",
+        "Later lessons"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "route": "library/B03",
+      "hash": "#/library/B03",
+      "theme": "dark",
+      "overflow": 0,
+      "text": "Library CHORDS & HARMONY 5 MIN Pin Play your first two chords Hear six strings make Em from just three note names, then keep one finger still to find Am, and play the two as a slow ballad. Press Play and hear an Em. EXAMPLE Em and Am Em · s",
+      "controls": 9,
+      "short": [
+        [
+          "Library",
+          95,
+          36
+        ],
+        [
+          "Pin",
+          65,
+          36
+        ],
+        [
+          "Play",
+          78,
+          36
+        ],
+        [
+          "E string (6)",
+          32,
+          24
+        ],
+        [
+          "A string (5)",
+          32,
+          24
+        ],
+        [
+          "D string (4)",
+          32,
+          24
+        ],
+        [
+          "G string (3)",
+          32,
+          24
+        ],
+        [
+          "B string (2)",
+          32,
+          24
+        ],
+        [
+          "E string (1)",
+          32,
+          24
+        ]
+      ],
+      "labels": [
+        "Library",
+        "Pin",
+        "Play",
+        "E string (6)",
+        "A string (5)",
+        "D string (4)",
+        "G string (3)",
+        "B string (2)",
+        "E string (1)"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "route": "fretboard",
+      "hash": "#/fretboard",
+      "theme": "dark",
+      "overflow": 0,
+      "text": "All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 E F G A B C D E F G A B C D A B C D E F G A B C D E F G D E F G A B C D E F G A B C G A B C D E F G A B C D E F B C D",
+      "controls": 23,
+      "short": [
+        [
+          "Bring the C shape, open position, frets 0–3 forward",
+          40,
+          44
+        ],
+        [
+          "Bring the C shape, open position, frets 0–3 forward",
+          40,
+          44
+        ],
+        [
+          "E string (6)",
+          32,
+          24
+        ],
+        [
+          "A string (5)",
+          32,
+          24
+        ],
+        [
+          "D string (4)",
+          32,
+          24
+        ],
+        [
+          "G string (3)",
+          32,
+          24
+        ],
+        [
+          "B string (2)",
+          32,
+          24
+        ],
+        [
+          "E string (1)",
+          32,
+          24
+        ],
+        [
+          "Whole neck",
+          105,
+          40
+        ],
+        [
+          "One string",
+          94,
+          40
+        ],
+        [
+          "Compare",
+          82,
+          36
+        ],
+        [
+          "Calliper",
+          99,
+          36
+        ],
+        [
+          "Listen",
+          89,
+          36
+        ],
+        [
+          "?",
+          32,
+          32
+        ],
+        [
+          "Pin",
+          65,
+          36
+        ],
+        [
+          "Got it: hide this tip",
+          36,
+          36
+        ]
+      ],
+      "labels": [
+        "Whole neck",
+        "Bring the C shape, open position, frets 0–3 forward",
+        "C shape, open position, frets 0–3",
+        "A shape, frets 2–5",
+        "G shape, frets 5–8",
+        "E shape, frets 7–10",
+        "D shape, frets 10–13",
+        "Bring the C shape, open position, frets 0–3 forward",
+        "E string (6)",
+        "A string (5)",
+        "D string (4)",
+        "G string (3)",
+        "B string (2)",
+        "E string (1)"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "route": "fretboard/modes",
+      "hash": "#/fretboard/modes",
+      "theme": "dark",
+      "overflow": 0,
+      "text": "Modes Circle How do modes relate? ? Pin Modes · C Each row is a mode. Same root keeps the home and changes the notes; Same notes keeps the notes and moves the home. × C C Ionian C D E F G A B Same root Same notes Chords Penta + 2 Filter not",
+      "controls": 48,
+      "short": [
+        [
+          "Modes",
+          73,
+          40
+        ],
+        [
+          "Circle",
+          66,
+          40
+        ],
+        [
+          "?",
+          32,
+          32
+        ],
+        [
+          "Pin",
+          65,
+          36
+        ],
+        [
+          "Got it: hide this tip",
+          36,
+          36
+        ],
+        [
+          "I",
+          38,
+          34
+        ],
+        [
+          "ii",
+          38,
+          34
+        ],
+        [
+          "iii",
+          38,
+          34
+        ],
+        [
+          "IV",
+          38,
+          34
+        ],
+        [
+          "V",
+          38,
+          34
+        ],
+        [
+          "vi",
+          38,
+          34
+        ],
+        [
+          "vii°",
+          38,
+          34
+        ],
+        [
+          "Play Lydian vamp (I → II)",
+          32,
+          50
+        ],
+        [
+          "Play Ionian vamp (I → IV)",
+          32,
+          50
+        ],
+        [
+          "Play Mixolydian vamp (I → ♭VII)",
+          32,
+          50
+        ],
+        [
+          "Play Dorian vamp (i → IV)",
+          32,
+          50
+        ],
+        [
+          "Play Aeolian vamp (i → ♭VI)",
+          32,
+          50
+        ],
+        [
+          "Scale",
+          60,
+          40
+        ],
+        [
+          "On the neck",
+          103,
+          40
+        ],
+        [
+          "One note away\n6",
+          151,
+          40
+        ]
+      ],
+      "labels": [
+        "Modes",
+        "Circle",
+        "?",
+        "Pin",
+        "Got it: hide this tip",
+        "Key down a semitone",
+        "Key up a semitone",
+        "Scale: C Ionian. Choose another scale",
+        "Same root",
+        "Same notes",
+        "Chords",
+        "Penta + 2",
+        "Filter notes",
+        "Recall"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "route": "jam",
+      "hash": "#/jam",
+      "theme": "dark",
+      "overflow": 0,
+      "text": "Four-chord loop Loop · C major · 92 bpm · 4/4 Change Play Write Shapes Pin 1 C I home 2 G V tension 3 Am vi home 4 F IV away C I · C major — C Ionian from the chord’s root Aim for E and C. Next: G. Keep G. Move C down to B and E down to D. ",
+      "controls": 21,
+      "short": [
+        [
+          "Shapes",
+          95,
+          40
+        ],
+        [
+          "Pin",
+          65,
+          40
+        ],
+        [
+          "E string (6)",
+          32,
+          24
+        ],
+        [
+          "A string (5)",
+          32,
+          24
+        ],
+        [
+          "D string (4)",
+          32,
+          24
+        ],
+        [
+          "G string (3)",
+          32,
+          24
+        ],
+        [
+          "B string (2)",
+          32,
+          24
+        ],
+        [
+          "E string (1)",
+          32,
+          24
+        ],
+        [
+          "C root",
+          61,
+          24
+        ],
+        [
+          "C tone",
+          63,
+          24
+        ],
+        [
+          "also fits",
+          69,
+          24
+        ],
+        [
+          "in G, coming next",
+          128,
+          24
+        ]
+      ],
+      "labels": [
+        "Backing track: Four-chord loop, loop in C major, 92 bpm, 4/4. Change the track",
+        "Play",
+        "Write",
+        "Shapes",
+        "Pin",
+        "Bar 1: C, I, home, C Ionian — hear this chord",
+        "Bar 2: G, V, tension, G Mixolydian — hear this chord",
+        "Bar 3: Am, vi, home, A Aeolian — hear this chord",
+        "Bar 4: F, IV, away, F Lydian — hear this chord",
+        "Previous position",
+        "Next position",
+        "E string (6)",
+        "A string (5)",
+        "D string (4)"
+      ]
+    }
+  ],
+  "errors": [],
+  "chrome": "158.0.8127.109",
+  "search": {
+    "term": "Brooding",
+    "option": "i – ♭VII – ♭VI\nBrooding · 3 bars · 3 chords\nCm · B♭ · A♭",
+    "matches": 12
+  },
+  "changed": []
+}

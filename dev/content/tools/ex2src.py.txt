@@ -1,0 +1,23 @@
+"""Turn an exported reading (export/<id>.md) into an editable source in readings.md (content pack v1).
+Usage: ex2src.py id [id...]"""
+import re, sys, os
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build import readings, save_reading
+for rid in sys.argv[1:]:
+    t = open(os.path.join(D, 'export', rid + '.md')).read().split('\n')
+    out = []; body = False
+    for ln in t:
+        if not body:
+            if ln.startswith('# '): continue
+            if ln.startswith('summary:'): out.append('@summary ' + ln[8:].strip()); continue
+            if ln.startswith(('kicker:', 'sources:')): continue
+            if not ln.strip(): out.append('---'); body = True; continue
+            continue
+        m = re.match(r'^\[\[block (\d+) · [\w-]+\]\].*$', ln)
+        if m: out.append(f'[[block {m.group(1)}]]'); continue
+        out.append(ln)
+    s = '\n'.join(out)
+    s = re.sub(r'\n{3,}', '\n\n', s).strip() + '\n'
+    if rid in readings(): print('exists, skipped', rid); continue
+    save_reading(rid, s)

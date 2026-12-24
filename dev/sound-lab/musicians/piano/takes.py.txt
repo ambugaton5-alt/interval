@@ -1,0 +1,37 @@
+"""The same 21.3 notes and backing on each instrument, or the full solo."""
+import runpy
+from pathlib import Path
+globals().update(runpy.run_path(str(Path(__file__).with_name('voice.py.txt'))))
+def plan(style):
+    s=json.loads((D.parent/(style+'-theme.json')).read_text())
+    ends={(e['n'],e['t0']):e['t'] for e in s['events'] if e['inst']=='keys' and e['k']=='off'}
+    notes=[dict(t=e['t'],n=e['n'],v=e['v'],d=ends[e['n'],e['t']]-e['t'])
+        for e in s['events'] if e['inst']=='keys' and e['k']=='on']
+    assert len(ends)==len(notes)==dict(jazz=183,funk=277,neosoul=153)[style]
+    b=60/s['song']['tempo']
+    ped=[]
+    def catch(i,x,d): ped.append(dict(t=(i*4+x)*b,d=d*b))
+    for i in range(round(s['duration']/b/4)):
+        if style=='neosoul':
+            if i%12 in (1,9,10):
+                catch(i,.12,1.84);catch(i,2.12,1.84)
+            else:
+                catch(i,.13,2.12);catch(i,2.38,1.49)
+        if style=='jazz' and (i<16 or i>=24):
+            if i%16 in (0,4,8,10,12): catch(i,.13,1.46)
+            if i%16 in (2,6,9,14): catch(i,1.15,1.98)
+            if i==31:catch(i,.05,3.54)
+        if style=='funk':
+            if i%16 in [8,9,10]: catch(i,.14,1.52)
+            if i==31: catch(i,.06,3)
+    return dict(duration=s['duration'],notes=notes,pedals=ped)
+args=sys.argv[1:]
+for style in args[0].split(','):
+    solo=style=='clair'
+    s=json.loads((D/args[1]).read_text(encoding='utf8')) if solo else plan(style)
+    for bank in args[2:]:
+        voice=Piano(bank,solo)
+        raw=voice.perform(s)
+        name=style+'-'+bank
+        write(name,raw)
+        print(name,len(raw)/R,round(db(rms(raw)),2),round(db(abs(raw).max()),2))

@@ -1,0 +1,305 @@
+"""The lead guitar's real takes (lead guitar v5): inst/lead-takes.json + lead-takes-N.mp3.
+
+    python3 -I dev/tools/make_lead_takes.py.txt <Guitar-TECHS folder> <app dir>
+
+<Guitar-TECHS folder> holds P1_scales/ and P1_techniques/ unpacked (Guitar-TECHS, player 1: Pedroza, Abreu, Corey and
+Roman, ICASSP 2025; CC BY 4.0; https://zenodo.org/records/14963133). Same player, guitar and direct input as the
+lead's plain notes (inst/lead.json, dev/tools/make_lead.py.txt), so these sit beside them without a seam.
+
+The plain set has one deliberate, isolated take of each string-and-fret position: every note the same pick, every
+vibrato and bend a pitch curve applied to it. This adds what the player actually did:
+
+  run    notes cut out of scales played in time (quarter notes at 120 BPM, eight boxes in each of twelve keys): up to
+         four takes of each position, two met from below and two from above where the scales have them, each with the
+         pick, the string change and the last note's ring as they happened. For notes in a line (up to 0.46 s).
+  vib    a held note with the player's own vibrato, every string from fret 1 to 22 (up to 3.9 s).
+  bend   real bends from the player's catalogue (a semitone, a whole tone, a tone and a half; held, with vibrato on
+         top, or let back down), found by tracking the pitch of each picked note. A bend is chosen by its size and
+         played at the pitch asked for (the string's tuning moved by resampling, at most three semitones).
+
+Parts are fret bands as in lead.json (run and vib takes), plus one part of bends. Each take is levelled to the plain
+note of its position over its first quarter second (takes keep up to 2 dB of their own difference), and tuned: `tune`
+is the cents that bring it to pitch (a vibrato take's lowest pitch, the fretted note; a bend's start).
+"""
+import json, os, struct, subprocess, sys
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import resample_poly, butter, sosfiltfilt
+
+SRC, APP = sys.argv[1], sys.argv[2]
+SR, MARK, GAP = 48000, 4096, 2048
+OPEN = [40, 45, 50, 55, 59, 64]  # low E to high e, as lead.json's `str`
+KEYS = ['A', 'Bb', 'B', 'C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab']
+base = json.load(open(f'{APP}/inst/lead.json'))
+BANDS = base['bands']
+RUN_MAX, RUN_PER = 0.47, 4
+# Level: each take matches its position's plain note over the first quarter second. Over a whole phrase the takes
+# still measure about 0.5 dB louder (a note in a line rings fuller than one played alone), which the voice takes off
+# after the amp (partner.js, guitarSetup): a trim here would vanish in a driven amp.
+TRIM_DB = 0.0
+
+
+def vlq(b, i):
+    v = 0
+    while True:
+        c = b[i]; i += 1; v = (v << 7) | (c & 127)
+        if c < 128: return v, i
+
+
+def midi_notes(path):
+    """[(onset s, pitch, channel, end s)]; the pickup writes one channel per string (0 = high e)."""
+    b = open(path, 'rb').read(); div = struct.unpack('>H', b[12:14])[0]; i = 14; us = 500000; ev = []
+    while i < len(b):
+        ln = struct.unpack('>I', b[i + 4:i + 8])[0]; j, end, tick, run = i + 8, i + 8 + ln, 0, 0
+        while j < end:
+            d, j = vlq(b, j); tick += d; st = b[j]
+            if st == 0xFF:
+                t = b[j + 1]; l, j2 = vlq(b, j + 2)
+                if t == 0x51: us = int.from_bytes(b[j2:j2 + l], 'big')
+                j = j2 + l
+            elif st in (0xF0, 0xF7): l, j2 = vlq(b, j + 1); j = j2 + l
+            else:
+                if st & 128: run = st; j += 1
+                hi = run & 0xF0
+                if hi in (0x80, 0x90, 0xA0, 0xB0, 0xE0):
+                    if hi == 0x90 and b[j + 1] > 0: ev.append((tick, 1, b[j], run & 15))
+                    elif hi in (0x80, 0x90): ev.append((tick, 0, b[j], run & 15))
+                    j += 2
+                else: j += 1
+        i = end
+    k = us / 1e6 / div; out = []; held = {}
+    for tick, on, p, ch in sorted(ev):
+        if on: held[(p, ch)] = tick
+        elif (p, ch) in held: out.append((held.pop((p, ch)) * k, p, ch, tick * k))
+    return sorted(out)
+
+
+def load(path):
+    sr, x = wavfile.read(path); x = x.astype(np.float64) / 2.0 ** 31
+    if x.ndim > 1: x = x.mean(axis=1)
+    if sr != SR:
+        from math import gcd
+        g = gcd(SR, sr); x = resample_poly(x, SR // g, sr // g)
+    return x
+
+
+def rms(v): return float(np.sqrt(np.mean(v ** 2) + 1e-20))
+
+
+def smooth(a, n):
+    c = np.cumsum(np.insert(a, 0, 0.0)); return (c[n:] - c[:-n]) / n
+
+
+HP = butter(4, 2500, 'hp', fs=SR, output='sos')
+
+
+def pick_onset(x, t, back=0.09, fwd=0.04):
+    """The pick nearest label time t: where the high-frequency burst of the attack begins (the last note may still
+    be ringing, so the level alone does not show it)."""
+    a = max(0, int((t - back) * SR)); b = min(len(x), int((t + fwd) * SR))
+    h = np.abs(sosfiltfilt(HP, x[max(0, a - 2400):b + 2400]))[min(a, 2400):][:b - a]
+    e = smooth(h, 48); pk = int(np.argmax(e)); thr = 0.2 * e[pk]
+    on = pk
+    while on > 0 and e[on - 1] > thr: on -= 1
+    return a + on
+
+
+def yin(x, fmin=70.0, fmax=1500.0, hop=0.005, win=0.03, thr=0.15):
+    W = int(win * SR); H = int(hop * SR); tmax = int(SR / fmin); tmin = int(SR / fmax)
+    n = max(0, (len(x) - W - tmax) // H); f0 = np.zeros(n); ap = np.ones(n)
+    N = 1 << int(np.ceil(np.log2(W + tmax + 1)))
+    for i in range(n):
+        s = x[i * H:i * H + W + tmax]; a = s[:W]
+        ac = np.fft.irfft(np.conj(np.fft.rfft(a, N)) * np.fft.rfft(s, N), N)[:tmax + 1]
+        cs = np.cumsum(s ** 2); e0 = cs[W - 1]
+        d = e0 + np.concatenate([[e0], cs[W:W + tmax] - cs[:tmax]]) - 2 * ac
+        cm = np.ones_like(d); cm[1:] = d[1:] * np.arange(1, tmax + 1) / np.maximum(np.cumsum(d[1:]), 1e-20)
+        seg = cm[tmin:tmax]; idx = np.where(seg < thr)[0]
+        if len(idx):
+            k = idx[0]
+            while k + 1 < len(seg) and seg[k + 1] < seg[k]: k += 1
+        else: k = int(np.argmin(seg))
+        t = k + tmin
+        if 1 <= t < tmax:
+            p, q, r = cm[t - 1], cm[t], cm[t + 1]; den = p - 2 * q + r
+            ap[i] = q; t = t + (float(np.clip(0.5 * (p - r) / den, -1, 1)) if abs(den) > 1e-12 else 0)
+        f0[i] = SR / t
+    return np.arange(n) * hop + win / 2, f0, ap
+
+
+def pitch_track(x, lo, hi):
+    """(times, midi) of the voiced, sounding frames of a note expected between midi lo and hi."""
+    t, f, ap = yin(x, 440 * 2 ** ((lo - 69 - 3) / 12), 440 * 2 ** ((hi - 69 + 5) / 12))
+    if not len(t): return t, f
+    e = np.array([rms(x[int(a * SR):int(a * SR) + 960]) for a in t])
+    ok = (ap < 0.2) & (e > e.max() * 0.04)
+    return t[ok], 69 + 12 * np.log2(np.maximum(f[ok], 1e-6) / 440)
+
+
+# ---------------------------------------------------------------- the plain set's level, position by position
+def base_levels():
+    lv = {}
+    for pi, pt in enumerate(base['parts']):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f"{APP}/inst/{pt['file']}", '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.float32).astype(np.float64); mk = int(np.argmax(np.abs(y[MARK - 3000:MARK + 3000]))) - 3000
+        for z in base['zones']:
+            if z['part'] == pi and not z.get('pm'):
+                s0 = z['start'] + mk; lv[(z['str'], z['fret'])] = rms(y[s0 + 240:s0 + int(0.25 * SR)])
+    return lv
+
+
+LV = base_levels()
+print('plain set: %d positions, level %.1f dBFS (quarter second), spread %.1f dB' % (len(LV), 20 * np.log10(np.median(list(LV.values()))), 20 * np.log10(max(LV.values()) / min(LV.values()))))
+parts = [[np.zeros(8192)] for _ in range(len(BANDS) + 1)]; pos = [8192] * (len(BANDS) + 1)
+for p in parts: p[0][MARK] = 0.8435
+zones, rep = [], {}
+band_of = lambda f: next(i for i, (lo, hi) in enumerate(BANDS) if lo <= f <= hi)
+
+
+def put(part, note, z):
+    fi = 48; note = note.copy(); note[:fi] *= np.linspace(0, 1, fi)
+    z.update(part=part, start=pos[part], len=len(note)); zones.append(z)
+    parts[part].append(note); parts[part].append(np.zeros(GAP)); pos[part] += len(note) + GAP
+
+
+# ---------------------------------------------------------------- run: notes out of scales played in time
+cand = {}
+for key in KEYS:
+    x = load(f'{SRC}/P1_scales/audio/directinput/directinput_{key}.wav')
+    lab = [n for n in midi_notes(f'{SRC}/P1_scales/midi/midi_{key}.mid') if n[3] - n[0] > 0.15]
+    ons = [pick_onset(x, n[0]) for n in lab]
+    for i, (t, p, ch, _) in enumerate(lab):
+        s = 5 - ch; f = p - OPEN[s] if 0 <= s < 6 else -1
+        if not (0 <= f <= 22) or i + 1 >= len(lab): continue
+        ioi = (ons[i + 1] - ons[i]) / SR
+        if not 0.4 < ioi < 0.62: continue  # the last note of a box, or a stumble
+        prev = lab[i - 1] if i and (ons[i] - ons[i - 1]) / SR < 0.62 else None
+        a = ons[i] - 96; b = min(ons[i + 1] - 384, a + int(RUN_MAX * SR))
+        note = x[a:b].copy()
+        tt, mm = pitch_track(note[int(0.06 * SR):], p, p)
+        if len(mm) < 20 or abs(np.median(mm) - p) > 0.4: continue
+        fo = int(0.012 * SR); note[-fo:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, fo)))
+        cand.setdefault((s, f), []).append(dict(note=note, cents=float((np.median(mm) - p) * 100), lv=rms(note[240:int(0.25 * SR)]),
+                                                dir=0 if not prev else int(np.sign(p - prev[1])), same=bool(prev and 5 - prev[2] == s), key=key))
+n_run = 0; devs = []
+for (s, f), L in sorted(cand.items()):
+    if (s, f) not in LV: continue
+    med = float(np.median([c['lv'] for c in L]))
+    # nearest the position's usual level and pitch first; then two met from below, two from above where there are
+    L.sort(key=lambda c: abs(20 * np.log10(c['lv'] / med)) + abs(c['cents'] - np.median([q['cents'] for q in L])) / 10)
+    up = [c for c in L if c['dir'] > 0][:2]; dn = [c for c in L if c['dir'] < 0][:2]
+    keep = up + dn
+    for c in L:
+        if len(keep) >= RUN_PER: break
+        if not any(c is q for q in keep): keep.append(c)
+    for c in keep:
+        dev = float(np.clip(20 * np.log10(c['lv'] / med), -2, 2)); devs.append(dev)
+        g = LV[(s, f)] / c['lv'] * 10 ** (dev / 20)
+        put(band_of(f), c['note'] * g, {'kind': 'run', 'str': s, 'fret': f, 'root': OPEN[s] + f, 'tune': round(-c['cents'], 1), 'dir': c['dir'], 'same': int(c['same'])})
+        n_run += 1
+rep['run'] = 'run: %d takes of %d positions (%d of the 138 have none), own level kept within %.1f dB (sd)' % (n_run, len(cand), 138 - len([k for k in cand if k in LV]), np.std(devs))
+print(rep['run'])
+
+# ---------------------------------------------------------------- vib: held notes with the player's vibrato
+x = load(f'{SRC}/P1_techniques/audio/directinput/directinput_Vibrato.wav')
+n_vib = 0; ext = []
+for k in range(int(len(x) / SR / 4)):
+    s, f = k // 22, k % 22 + 1
+    if s > 5 or (s, f) not in LV: continue
+    p = OPEN[s] + f
+    seg = x[int(k * 4 * SR):int((k * 4 + 3.97) * SR)]
+    env = smooth(np.abs(seg), 24); w = env[:int(0.4 * SR)]; pk = w.max(); on = int(np.argmax(w > 0.15 * pk))
+    while on > 0 and env[on - 1] > 0.02 * pk and env[on - 1] <= env[on]: on -= 1
+    note = seg[max(0, on - 96):].copy()
+    h = 960; r = np.sqrt(smooth(note ** 2, h)[::h]); live = np.where(r > r.max() * 10 ** (-46 / 20))[0]
+    note = note[:min(len(note), (int(live[-1]) + 3) * h)]
+    if len(note) < 0.7 * SR: continue
+    tt, mm = pitch_track(note, p, p)
+    mm2 = mm[np.abs(mm - p) < 1.2]; tt2 = tt[np.abs(mm - p) < 1.2]
+    if len(mm2) < 60: print('  vibrato: no pitch at string', s, 'fret', f); continue
+    lowp = float(np.percentile(mm2, 10)); width = float(np.percentile(mm2, 95) - np.percentile(mm2, 5)) * 100
+    # where the hand starts: the first time the pitch is 40% of the way up its swing
+    go = np.where(mm2 > lowp + 0.4 * width / 100)[0]; von = float(tt2[go[0]]) if len(go) else 0.3
+    fo = min(len(note) // 3, int(0.08 * SR)); note[-fo:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, fo)))
+    g = LV[(s, f)] / rms(note[240:int(0.25 * SR)])
+    put(band_of(f), note * g, {'kind': 'vib', 'str': s, 'fret': f, 'root': p, 'tune': round(-(lowp - p) * 100, 1), 'width': round(width), 'von': round(von, 2)})
+    n_vib += 1; ext.append(width)
+rep['vib'] = 'vib: %d notes, swing %.0f cents (median; %.0f to %.0f), %.1f s long (median)' % (n_vib, np.median(ext), np.percentile(ext, 10), np.percentile(ext, 90), np.median([z['len'] for z in zones if z['kind'] == 'vib']) / SR)
+print(rep['vib'])
+
+# ---------------------------------------------------------------- bend: the player's catalogue of bends
+x = load(f'{SRC}/P1_techniques/audio/directinput/directinput_Bendings.wav')
+h = np.abs(sosfiltfilt(HP, x)); e = smooth(h, 96); lvl = np.sqrt(smooth(x ** 2, 960))
+# picks: bursts of high-frequency energy well over what came just before, at least 0.35 s apart
+hopn = 240; ef = e[::hopn]; picks = []
+for i in range(8, len(ef) - 4):
+    if ef[i] > 4 * np.median(ef[max(0, i - 40):i - 2]) + 1e-5 and ef[i] == ef[max(0, i - 6):i + 7].max() and ef[i] > 0.02 * ef.max():
+        t = i * hopn
+        if not picks or t - picks[-1] > 0.35 * SR: picks.append(t)
+picks = [pick_onset(x, t / SR, 0.03, 0.03) for t in picks]
+LVB = float(np.median(list(LV.values())))
+n_bend = 0; kinds = {}
+bends = []
+for i, a in enumerate(picks):
+    b = picks[i + 1] - 480 if i + 1 < len(picks) else len(x)
+    b = min(b, a + int(3.9 * SR))
+    seg = x[max(0, a - 96):b]
+    r = np.sqrt(smooth(seg ** 2, 960)[::960]); live = np.where(r > r.max() * 10 ** (-40 / 20))[0]
+    if not len(live): continue
+    seg = seg[:min(len(seg), (int(live[-1]) + 2) * 960)]
+    if len(seg) < 0.5 * SR: continue
+    tt, mm = pitch_track(seg, 45, 86)
+    if len(mm) < 60 or tt[0] > 0.12: continue
+    # keep the first unbroken stretch of pitch (a second note or a noise ends the gesture)
+    cut = len(mm)
+    for j in range(1, len(mm)):
+        if tt[j] - tt[j - 1] > 0.06 or abs(mm[j] - mm[j - 1]) > 0.8: cut = j; break
+    tt, mm = tt[:cut], mm[:cut]
+    if tt[-1] - tt[0] < 0.45: continue
+    p0 = float(np.median(mm[tt < tt[0] + 0.05]))
+    sm = np.convolve(mm, np.ones(5) / 5, mode='same'); sm[:2] = mm[:2]; sm[-2:] = mm[-2:]
+    top = float(sm[tt < tt[0] + 1.6].max()); size = top - p0
+    if not 0.7 < size < 3.4: continue
+    if abs(p0 - round(p0)) > 0.3: continue  # it began already bent (a pre-bend): not a bend up from a fretted note
+    j90 = int(np.argmax(sm >= p0 + 0.9 * size)); rise = float(tt[j90] - tt[0]) + 0.012
+    if np.any(sm[:j90] < p0 - 0.35): continue
+    # after the top: where (if at all) it comes back down to within a third of the way from the start
+    after = sm[j90:]; ta = tt[j90:]
+    down = np.where(after < p0 + 0.33 * size)[0]
+    rel = float(ta[down[0]] - tt[0]) if len(down) else None
+    hold_end = rel if rel is not None else float(tt[-1] - tt[0])
+    held = sm[j90:][ta < tt[0] + (rel - 0.12 if rel is not None else 99)]
+    if len(held) < 8: continue
+    plateau = float(np.median(held)); wob = float(np.percentile(held, 92) - np.percentile(held, 8)) * 100
+    end = int(min(len(seg), (tt[-1] + 0.03) * SR))
+    note = seg[:end].copy(); fo = min(len(note) // 4, int(0.05 * SR)); note[-fo:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, fo)))
+    step = min((1, 2, 3), key=lambda q: abs(q - (plateau - p0)))
+    if abs(plateau - p0 - step) > 0.4: continue
+    g = LVB / rms(note[240:int(0.25 * SR)])
+    bends.append(dict(note=note * g, root=int(round(p0)), tune=round(-(p0 - round(p0)) * 100, 1), step=step, size=round(plateau - p0, 2), rise=round(rise, 3),
+                      hold=round(hold_end - rise, 2), rel=None if rel is None else round(rel, 2), wob=round(wob), t=round(a / SR, 2)))
+for bd in bends:
+    z = {'kind': 'bend', 'root': bd['root'], 'tune': bd['tune'], 'step': bd['step'], 'size': bd['size'], 'rise': bd['rise'], 'hold': bd['hold'], 'wob': bd['wob']}
+    if bd['rel'] is not None: z['rel'] = bd['rel']
+    put(len(BANDS), bd['note'], z); n_bend += 1; kinds[bd['step']] = kinds.get(bd['step'], 0) + 1
+rep['bend'] = 'bend: %d of %d picked notes kept (by semitones: %s); rise %.2f s (median; %.2f to %.2f); %d come back down; roots %d to %d' % (
+    n_bend, len(picks), kinds, np.median([b['rise'] for b in bends]), min(b['rise'] for b in bends), max(b['rise'] for b in bends), sum(1 for b in bends if b['rel'] is not None), min(b['root'] for b in bends), max(b['root'] for b in bends))
+print(rep['bend'])
+for bd in bends: print('   ', {k: v for k, v in bd.items() if k != 'note'})
+
+# ---------------------------------------------------------------- write
+meta = {'format': 'interval-band-inst', 'version': 3, 'name': 'lead-takes', 'mark': MARK, 'sr': SR, 'channels': 1, 'gainDb': round(base.get('gainDb', 0) + TRIM_DB, 2),
+        'bands': BANDS + [[99, 99]], 'runMax': RUN_MAX, 'parts': [], 'license': 'CC-BY-4.0',
+        'attribution': 'Guitar-TECHS, player 1 (Ibanez PF300, bridge pickup, direct input): Pedroza, Abreu, Corey and Roman, ICASSP 2025. Notes cut from scales played in time, held notes with the player\'s vibrato, and bends from the player\'s catalogue; cut, level-matched to the plain notes and encoded for Interval.',
+        'source': 'https://zenodo.org/records/14963133', 'zones': zones}
+total = 0
+for i, p in enumerate(parts):
+    y = np.concatenate(p); peak = np.abs(y[8192:]).max()
+    if peak > 0.98: y[8192:] *= 0.97 / peak; print('  part', i, 'scaled by %.2f dB to fit' % (20 * np.log10(0.97 / peak))); meta.setdefault('partGainDb', {})[str(i)] = round(-20 * np.log10(0.97 / peak), 2)
+    name = 'lead-takes-%d.mp3' % i
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f64le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '112k', f'{APP}/inst/{name}'], input=y.tobytes(), check=True)
+    meta['parts'].append({'file': name, 'frames': len(y), **({'frets': BANDS[i]} if i < len(BANDS) else {'bends': True})})
+    total += os.path.getsize(f'{APP}/inst/{name}')
+    print('  %s: %.1f s, %.2f MB' % (name, len(y) / SR, os.path.getsize(f'{APP}/inst/{name}') / 1e6))
+json.dump(meta, open(f'{APP}/inst/lead-takes.json', 'w'), separators=(',', ':'))
+print('wrote inst/lead-takes.json: %d zones, %.1f MB of audio' % (len(zones), total / 1e6))

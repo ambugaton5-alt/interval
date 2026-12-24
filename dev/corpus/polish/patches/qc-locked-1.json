@@ -1,0 +1,556 @@
+[
+ {
+  "id": "HV01",
+  "where": "summary",
+  "old": "A power chord is a root and a fifth. Leaving out the third is what lets it stay clear under distortion, and one shape plays it anywhere on the neck.",
+  "new": "Play the smallest chord there is: two notes, one shape that slides to any fret, and the reason it stays clear when the amp gets loud.",
+  "why": "engagement: says what the player will do",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "HV01",
+  "where": "lab",
+  "old": "E minor and E major differ by one note, one fret apart. What is left if you play neither of them?",
+  "new": "E minor and E major differ by one note, one fret apart. What is left if you play neither of those two notes?",
+  "why": "QC: “neither of them” read as neither chord",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "HV01",
+  "where": "lab",
+  "old": "the open third string. That G is the ♭3, the note that makes the chord minor.",
+  "new": "open string 3. That G is the ♭3, the note that makes the chord minor.",
+  "why": "voice: canon name “string 3”",
+  "src": "heavy-bass-banjo",
+  "numbers": true
+ },
+ {
+  "id": "HV01",
+  "where": "lab",
+  "old": "Three chord diagrams on the neck from the nut to fret 4. E minor: all six strings, third string open. E major: the same with the third string at fret 1. E5: only strings 6, 5 and 4, played open, fret 2 and fret 2.",
+  "new": "Three chord diagrams on the neck from the nut to fret 4. E minor: all six strings, string 3 open. E major: the same with string 3 at fret 1. E5: only strings 6, 5 and 4, played open, fret 2 and fret 2.",
+  "why": "voice: canon name “string 3” (alt text)",
+  "src": "heavy-bass-banjo",
+  "numbers": true
+ },
+ {
+  "id": "HV03",
+  "where": "summary",
+  "old": "Punk and thrash rhythm parts are picked with downstrokes only. It is harder than alternate picking and sounds different: every stroke starts on the low string with the same weight.",
+  "new": "Pick every stroke down, the way a great deal of punk and thrash is played: harder work than down-up, and every stroke hits the low string first with the same weight.",
+  "why": "QC: “only” overclaims; block 0 says “most of punk”",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "HV04",
+  "where": "summary",
+  "old": "One eighth note and two sixteenths, repeated: the rhythm that drives classic heavy metal. The picking hand keeps swinging in sixteenths and simply misses one.",
+  "new": "One eighth note and two sixteenths, repeated: the rhythm that drives classic heavy metal. Keep the picking hand swinging in sixteenths and miss one stroke on purpose.",
+  "why": "voice: no “simply”; says what the hand does",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "HV04",
+  "where": "tool",
+  "old": "Drill forward & reverse gallops in Clean Picking",
+  "new": "Gallop, then reverse gallop",
+  "why": "voice: a title a player would say",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "HV04",
+  "where": "tool",
+  "old": "Switch between the forward gallop (1 · & a) and reverse gallop (1 e & ·) with a two-bar reference and two-bar solo click check.",
+  "new": "The gallop (1 · & a), then the reverse gallop (1 e & ·). Each one plays for two bars for you to copy, then gives you two bars on your own against the click.",
+  "why": "voice: plain words for what the drill does",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "HV05",
+  "where": "lab",
+  "old": "the A string at fret 1, one short of the fifth. Where the fifth agreed with the root, this refuses to.",
+  "new": "the A string at fret 1, one short of the fifth. Where the fifth settled with the root, this one rubs against it.",
+  "why": "voice: notes don’t agree or refuse",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "HV07",
+  "where": "summary",
+  "old": "Lower the sixth string a whole step and the three lowest strings make a power chord by themselves. One finger laid flat plays any of them, which is why so many heavy riffs move as fast as they do.",
+  "new": "Tune the sixth string down to D and the three thickest strings ring a power chord on their own. Then one finger laid flat plays a power chord at any fret, which is why so many heavy riffs move as fast as they do.",
+  "why": "voice: says which end; “any of them” was unclear",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "HV08",
+  "where": "summary",
+  "old": "Tremolo picking is fast, even alternate picking on one note, so that a slow melody becomes a continuous sheet of sound. It is small, relaxed and counted in sixteenths.",
+  "new": "Pick one note fast and evenly enough that a slow melody turns into a continuous sheet of sound, and keep it relaxed by counting it in sixteenths.",
+  "why": "engagement: says what the player will do",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "bs01",
+  "where": "h2",
+  "old": "Four on the floor",
+  "new": "Four notes a bar",
+  "why": "QC: “four on the floor” names a kick-drum pattern",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "bs02",
+  "where": "summary",
+  "old": "One string up and two frets up from any root is its fifth. Alternate the two and a plain root line starts to move.",
+  "new": "Find the fifth of any chord with one shape, a string thinner and two frets higher, and turn a plain root line into one that bounces.",
+  "why": "voice: “up” has no direction before the lesson",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "bs04",
+  "where": "summary",
+  "old": "Play on 1, 2-and and 4, the rhythm a lot of kick drums play, and hear three notes a bar groove harder than four.",
+  "new": "Play on 1, 2-and and 4, the rhythm a lot of kick drums play, and find out whether three notes a bar can groove harder than four.",
+  "why": "voice: no claim about what the player hears",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "bs07",
+  "where": "summary",
+  "old": "E minor pentatonic in open position, a two-bar riff that asks a question, and the one-note change that answers it.",
+  "new": "Five notes in open position, a two-bar riff that ends on a question, and the one-note change that lands it.",
+  "why": "voice: riffs don’t ask; leads with the hands",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "bs07",
+  "where": "h2",
+  "old": "A riff that asks",
+  "new": "A riff left hanging",
+  "why": "voice: riffs don’t ask",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "bj04",
+  "where": "figure caption",
+  "old": "The open fifth string, G4, on the off-beats between melody notes. Instantly more banjo.",
+  "new": "The open fifth string, G4, dropped in four times, mostly into gaps in the tune. Instantly more banjo.",
+  "why": "QC: three of the four G4s land on beats",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "bj04",
+  "where": "tool",
+  "old": "Play the melody or pinch-and-drone accompaniment alongside the band at a steady 92 bpm.",
+  "new": "Play the first line over the band, or keep pinch and thumb going underneath it and hum the tune. Steady at 92 bpm.",
+  "why": "teaching: names moves the path taught, not “drone”",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "bj04",
+  "where": "summary",
+  "old": "The first line of Stephen Foster’s 1848 song on strings 3, 2 and 1, then the same line with the fifth string ringing between the notes.",
+  "new": "Play your first tune, the first line of Stephen Foster’s 1848 song, on strings 3, 2 and 1, then let the high fifth string ring between its notes.",
+  "why": "engagement: says what the player will do",
+  "src": "heavy-bass-banjo"
+ },
+ {
+  "id": "u01",
+  "where": "summary",
+  "old": "Play a tune you already know with long notes, then short ones. Same notes, a different character, and a semitone you’ll recognise.",
+  "new": "Play a tune you already know with long notes, then short ones, and hear how much the end of a note decides. Then one semitone that sounds like trouble.",
+  "why": "voice: no claim; says what the player gets",
+  "src": "ukulele"
+ },
+ {
+  "id": "u01",
+  "where": "figure caption",
+  "old": "The same seven notes played two ways, then a semitone that everyone recognises.",
+  "new": "The same seven notes played two ways, then a semitone that sounds like trouble.",
+  "why": "voice: no claim about the listener",
+  "variation": "(example description)",
+  "src": "ukulele"
+ },
+ {
+  "id": "u02",
+  "where": "figure caption",
+  "old": "Two bits arrives a beat early. Same notes, and the joke falls flat.",
+  "new": "“Two bits” arrives a beat early. Same notes, and the joke falls flat.",
+  "why": "QC: quote marks, as in the lesson",
+  "variation": "Without the rest",
+  "src": "ukulele"
+ },
+ {
+  "id": "u02",
+  "where": "figure caption",
+  "old": "The rest is gone, so \"two bits\" comes a beat early.",
+  "new": "The rest is gone, so “two bits” comes a beat early.",
+  "why": "typography: curly quotes",
+  "variation": "Without the rest (changed line)",
+  "src": "ukulele"
+ },
+ {
+  "id": "u03",
+  "where": "figure caption",
+  "old": "Pick 4-3-2-1-2-3 on each chord, two bars each. Only one note really changes: G becomes A.",
+  "new": "Pick 4-3-2-1-2-3 twice on each chord. Only one note really changes: G becomes A.",
+  "why": "QC: six beats a chord, not two bars of four",
+  "variation": "C, Am · a slow ballad",
+  "src": "ukulele"
+ },
+ {
+  "id": "u04",
+  "where": "figure caption",
+  "old": "One bar each of Am, F and C, then again: a loop with a lot of pop songs underneath it.",
+  "new": "One bar of Am, one of F, two of C, then again: the kind of loop a lot of pop songs sit on.",
+  "why": "QC: the figure gives C two bars",
+  "variation": "Am–F–C · round and round",
+  "src": "ukulele"
+ },
+ {
+  "id": "u05",
+  "where": "figure caption",
+  "old": "The same three strums moved: 1, the \"and\" of 2, and 4. Long, long, short.",
+  "new": "The same three strums moved: 1, the “and” of 2, and 4. Long, long, short.",
+  "why": "typography: curly quotes",
+  "variation": "The 3-3-2 · 1, 2-and, 4",
+  "src": "ukulele"
+ },
+ {
+  "id": "u09",
+  "where": "figure caption",
+  "old": "The tune from the first lesson, open string 3 to open string 1.",
+  "new": "The first tune you played, open string 3 to open string 1.",
+  "why": "QC: Twinkle is u01; u00 is the first lesson",
+  "variation": "Twinkle · starting on C4",
+  "src": "ukulele"
+ },
+ {
+  "id": "ub00",
+  "where": "summary",
+  "old": "D, G, B and E: the guitar’s top four strings on a ukulele. Name them, tune them, and find out why your chord shapes have guitar names.",
+  "new": "D, G, B and E: the guitar’s four thinnest strings on a ukulele. Name them, tune them, and find out why your chord shapes have guitar names.",
+  "why": "voice: “top” strings named by end",
+  "src": "ukulele"
+ },
+ {
+  "id": "ub00",
+  "where": "figure caption",
+  "old": "D, G, B and E: the guitar’s top four strings, on a ukulele.",
+  "new": "D, G, B and E: the guitar’s four thinnest strings, on a ukulele.",
+  "why": "voice: “top” strings named by end",
+  "variation": "(example description)",
+  "src": "ukulele"
+ },
+ {
+  "id": "ub02",
+  "where": "summary",
+  "old": "One finger makes G. Three make C. Two chords that share a note, picked as a slow ballad.",
+  "new": "One finger makes G. Two make C. Two chords that share a note, picked as a slow ballad.",
+  "why": "QC: C is 2–0–1–0, two fingers",
+  "src": "ukulele"
+ },
+ {
+  "id": "ub02",
+  "where": "figure caption",
+  "old": "One finger for G, three for C, and a slow ballad between them.",
+  "new": "One finger for G, two for C, and a slow ballad between them.",
+  "why": "QC: C is 2–0–1–0, two fingers",
+  "variation": "(example description)",
+  "src": "ukulele"
+ },
+ {
+  "id": "ub02",
+  "where": "figure caption",
+  "old": "Pick 4-3-2-1-2-3 on each chord, two bars each, then back to G.",
+  "new": "Pick 4-3-2-1-2-3 twice on each chord, then back to G.",
+  "why": "QC: six beats a chord, not two bars of four",
+  "variation": "G, C · a slow ballad",
+  "src": "ukulele"
+ },
+ {
+  "id": "ub03",
+  "where": "figure caption",
+  "old": "B for seven notes, then E, G, B; A, then D, F♯, A; B, then C♯, D, E; D, B, A, F♯, E.",
+  "new": "B for seven notes, then E, G, B; A for seven, then D, F♯, A; B for seven, then C♯, D, E; D, B, A, F♯, E, E.",
+  "why": "QC: matches the notes the figure plays",
+  "variation": "The tune · picked",
+  "src": "ukulele"
+ },
+ {
+  "id": "B00",
+  "where": "summary",
+  "old": "Get comfortable, learn the six strings by number and name, and tune each one with the tuner on this page.",
+  "new": "Find out which string is string 1 (it sits nearer the floor than you’d think), get comfortable, and tune all six with the tuner right on this page.",
+  "why": "engagement: the card leads with the odd fact",
+  "src": "guitar-a",
+  "numbers": true
+ },
+ {
+  "id": "B02R",
+  "where": "summary",
+  "old": "Three pictures of the same Em chord. Learn which way each one faces, and any chord diagram opens up.",
+  "new": "One Em drawn three ways: on the neck, in a chord box and in TAB. Learn which way up each one goes, then read a chord nobody has named for you.",
+  "why": "engagement: says what the player will do",
+  "src": "guitar-a"
+ },
+ {
+  "id": "B05S",
+  "where": "figure caption",
+  "old": "A traditional sea shanty in E: two chords, Em and D, eight bars, one strum per bar.",
+  "new": "A traditional sea shanty in E: two chords, Em and D, eight bars, one strum pattern per bar.",
+  "why": "QC: figure plays three strums a bar, not one",
+  "src": "guitar-a"
+ },
+ {
+  "id": "B05A",
+  "where": "figure caption",
+  "old": "The same loop with two of its chords turned minor. E stays major.",
+  "new": "Nearly the same trip: A and D turned minor, E left major, and the last bar goes home to Am.",
+  "why": "QC: bar 4 is Am here, D in the major loop",
+  "src": "guitar-a"
+ },
+ {
+  "id": "B05W",
+  "where": "figure caption",
+  "old": "Count 1, 2, 3. The thumb-side bass note on 1, the top three strings on 2 and 3.",
+  "new": "Count 1, 2, 3. String 6 alone on 1, the three thinnest strings on 2 and 3.",
+  "why": "voice: “top” strings named by their end",
+  "src": "guitar-a",
+  "numbers": true
+ },
+ {
+  "id": "BC1",
+  "where": "figure caption",
+  "old": "Em to Am, G to C, C to D, A to E: two bars of each pair, a strum on every 1.",
+  "new": "Em to Am, G to C, C to D, A to E: each pair twice, one bar a chord, a strum on every 1.",
+  "why": "QC: each pair plays four bars, alternating",
+  "src": "guitar-a"
+ },
+ {
+  "id": "N02",
+  "where": "h2",
+  "old": "Short journeys",
+  "new": "Short moves",
+  "why": "voice: “journey” is a banned word",
+  "src": "neck"
+ },
+ {
+  "id": "N02",
+  "where": "tool",
+  "old": "Pick across each string and shift up two frets on bars 2 and 4 to verify zero dead or buzzing strings.",
+  "new": "Pick each string of the barre on its own, and shift up two frets in bars 2 and 4. A string that buzzes or dies points at the finger to fix.",
+  "why": "voice: “verify zero dead strings” is a manual, not Tess",
+  "src": "neck"
+ },
+ {
+  "id": "N05",
+  "where": "tool",
+  "old": "Strum and pick each of the five CAGED grips up the neck in your active key.",
+  "new": "Strum, then pick, each of the five grips in turn up the neck, in the key you have set.",
+  "why": "voice: “active key” is app jargon",
+  "src": "neck"
+ },
+ {
+  "id": "N06",
+  "where": "tool",
+  "old": "Play smooth voice-led triads on strings 3–2–1 or 4–3–2 without jumping your hand.",
+  "new": "Play the triads on strings 3, 2 and 1, or 4, 3 and 2, choosing the nearest shape each time so the hand barely travels.",
+  "why": "voice: “voice-led” is untaught jargon; en dashes in prose",
+  "src": "neck"
+ },
+ {
+  "id": "N07",
+  "where": "figure caption",
+  "old": "The tune from the first path, on strings 3 and 2. No finger leaves its fret.",
+  "new": "The tune from the first path, on strings 4, 3 and 2. No finger leaves its fret.",
+  "why": "fact: the figure plays G on string 4, fret 5",
+  "src": "neck",
+  "numbers": true
+ },
+ {
+  "id": "N15",
+  "where": "figure caption",
+  "old": "Four notes up and four back on every chord. Only one or two notes move as the chord changes.",
+  "new": "Four notes up and four back on every chord. From Am to Dm two notes move; from Dm to E every note moves.",
+  "why": "fact: Dm to E moves all four notes",
+  "src": "neck"
+ },
+ {
+  "id": "N15",
+  "where": "figure caption",
+  "old": "The hand, in fifth position.",
+  "new": "The hand, at fret 5.",
+  "why": "voice: canon says “fret 5”, not “fifth position”",
+  "src": "neck",
+  "numbers": true
+ },
+ {
+  "id": "N15",
+  "where": "tool",
+  "old": "Play one-octave arpeggios up and back in time, feeling the third and seventh that define each chord.",
+  "new": "Play one-octave arpeggios up and back in time, and listen for the third and seventh, the two notes that name each chord.",
+  "why": "voice: no claim about what the player feels",
+  "src": "neck"
+ },
+ {
+  "id": "N17",
+  "where": "summary",
+  "old": "Two modes, each a scale you know with one note changed. Dorian is minor with a raised sixth, Mixolydian is major with a lowered seventh, and the chords tell you when to use them.",
+  "new": "Two modes, each a scale you know with one note changed. Dorian is minor with a raised sixth, Mixolydian is major with a lowered seventh, and the chords are the clue to when to use each.",
+  "why": "voice: chords don’t tell; matches the body text",
+  "src": "neck"
+ },
+ {
+  "id": "N18",
+  "where": "summary",
+  "old": "Chord melody in three steps: the tune alone on the top strings, then with a bass note, then with small chords tucked under it. One guitar, playing a whole song.",
+  "new": "Chord melody in three steps: the tune alone on the two thinnest strings, then with a bass note, then with small chords tucked under it. One guitar, playing a whole song.",
+  "why": "voice: say which end of the neck",
+  "src": "neck"
+ },
+ {
+  "id": "N18",
+  "where": "figure caption",
+  "old": "Seven of the notes now carry a chord.",
+  "new": "Eight of the notes now carry a chord.",
+  "why": "fact: the figure plays eight chords",
+  "src": "neck"
+ },
+ {
+  "id": "NC2",
+  "where": "tool",
+  "old": "Hear a four-bar progression in the active key and identify its Roman numerals by ear.",
+  "new": "Four bars in the key you have set. Name each chord by its number, by ear alone.",
+  "why": "voice: plain words for “identify its Roman numerals”",
+  "src": "neck"
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "E and F are neighbouring letters. One fret gives a semitone. Play the open first string, then fret 1.",
+  "new": "E and F are neighbouring letters. One fret gives a semitone. Play open string 1, then fret 1.",
+  "why": "voice: canon string name, not “first string”",
+  "src": "guitar-b",
+  "numbers": true
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "Two fret moves give a whole step. E to F♯ still uses neighbouring letters. Play the open first string, then fret 2.",
+  "new": "Two frets give a whole step. E to F♯ still uses neighbouring letters. Play open string 1, then fret 2.",
+  "why": "voice: canon string name, not “first string”",
+  "src": "guitar-b",
+  "numbers": true
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "Three semitones; E–F–G spans three letter positions. Play the open first string, then fret 3.",
+  "new": "Three semitones, and E–F–G spans three letters. Play open string 1, then fret 3.",
+  "why": "voice: canon string name; plainer words",
+  "src": "guitar-b",
+  "numbers": true
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "Four semitones; E–F–G still spans three letter positions. Play the open first string, then fret 4.",
+  "new": "Four semitones, and E–F–G still spans three letters. Play open string 1, then fret 4.",
+  "why": "voice: canon string name; plainer words",
+  "src": "guitar-b",
+  "numbers": true
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "The open first string and fret 12: twelve semitones, eight letter positions.",
+  "new": "Open string 1, then fret 12: twelve semitones, eight letters from E to E.",
+  "why": "voice: canon string name; plainer words",
+  "src": "guitar-b",
+  "numbers": true
+ },
+ {
+  "id": "B06",
+  "where": "figure caption",
+  "old": "Listen to E–G, then E–G♯.",
+  "new": "From the open E: one fret, two, three and four, then a minor third on string 3 and the octave. E–G against E–G♯ is the pair to compare.",
+  "why": "QC: the first version plays E–F, not E–G",
+  "src": "guitar-b",
+  "numbers": true
+ },
+ {
+  "id": "B06",
+  "where": "h2",
+  "old": "Take it somewhere else",
+  "new": "Same third, new notes",
+  "why": "utility: two near-identical headings, “Try it elsewhere” follows",
+  "src": "guitar-b"
+ },
+ {
+  "id": "B07",
+  "where": "lens",
+  "old": "The same G major, built on one string and then folded into four frets, with nothing changing but where you play it.",
+  "new": "The same G major, built on one string and then folded into frets 2 to 5: a second hand position, not the open one in the list above. Same eight notes, new addresses.",
+  "why": "QC: D03 folds into frets 2 to 5, not open position",
+  "src": "guitar-b",
+  "numbers": true
+ },
+ {
+  "id": "B09",
+  "where": "figure caption",
+  "old": "Play string 3 at fret 4, then the open second string. Both give the same B.",
+  "new": "Play string 3 at fret 4, then open string 2. Both give the same B.",
+  "why": "voice: canon string name",
+  "src": "guitar-b",
+  "numbers": true
+ },
+ {
+  "id": "B09",
+  "where": "figure caption",
+  "old": "Play the open second string, then fret 12. Unlike the first comparison, the registered pitch changes.",
+  "new": "Play open string 2, then fret 12. Unlike the first comparison, the pitch itself climbs an octave.",
+  "why": "voice: canon string name; “registered pitch” is jargon",
+  "src": "guitar-b",
+  "numbers": true
+ },
+ {
+  "id": "B09F",
+  "where": "figure caption",
+  "old": "One bar each, twice round. Only the thumb’s first string changes: 5, 6, 5, 6.",
+  "new": "One bar each, twice round. Only the first of the thumb’s two strings changes: 5, 6, 5, 6.",
+  "why": "voice: “first string” misread as string 1",
+  "src": "guitar-b"
+ },
+ {
+  "id": "B11",
+  "where": "figure caption",
+  "old": "Authored for the new edition: the original lesson used two recordings that were not included in the content export.",
+  "new": "Hold the melody’s last G and change what sounds under it.",
+  "why": "QC: an internal production note is showing to players",
+  "src": "guitar-b"
+ },
+ {
+  "id": "B12",
+  "where": "h2",
+  "old": "Why it loves distortion",
+  "new": "Why distortion suits it",
+  "why": "voice: chords don’t love",
+  "src": "guitar-b"
+ },
+ {
+  "id": "B14",
+  "where": "summary",
+  "old": "The A minor pentatonic box, three notes to start, a phrase that ends two ways, and a loop in Jam to play over.",
+  "new": "The A minor pentatonic box, three notes to start, a phrase that ends two ways, and the band holding a loop for you to play over.",
+  "why": "QC: the loop plays in the lesson, not in Jam",
+  "src": "guitar-b"
+ },
+ {
+  "id": "B15",
+  "where": "summary",
+  "old": "Keep the rhythm of a phrase you hear, change where it ends, and trade phrases with Call and answer.",
+  "new": "Keep the rhythm of a phrase you hear, change where it ends, and trade phrases with Call & Answer.",
+  "why": "QC: the exercise’s own name",
+  "src": "guitar-b"
+ }
+]

@@ -1,0 +1,22 @@
+@layer theme.chrome {
+/* iv-lens-legible v1: outlines printed in ink with a light wash; lines with a paper knock-out */
+.iv g.udf-hull{fill:none;stroke:none}
+.iv g.udf-hull > .udf-hull-a{fill:none;fill-opacity:1;stroke-opacity:1;stroke:var(--press-grey,var(--c-ink-2));stroke-width:1.45;stroke-linejoin:round;transition:none}
+.iv g.udf-hull.t-home > .udf-hull-a{fill:var(--wash);stroke:none}
+.iv g.udf-hull:is(.t-chord,.t-sel) > .udf-hull-a{stroke:var(--press-ink,var(--c-ink));stroke-width:1.75}
+.iv g.udf-hull:is(.t-form,.t-same) > .udf-hull-a{stroke-dasharray:5 4}
+.iv g.udf-hull.t-bend > .udf-hull-a{stroke-dasharray:1.5 3.5;stroke-linecap:round}
+.iv g.udf-hull > .udf-hull-t{font:650 10.5px var(--iv-sans,system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;fill:var(--c-ink-2);paint-order:stroke;stroke:var(--udf-board);stroke-width:2.5px;stroke-linejoin:round}
+.iv g.udf-hull:is(.t-chord,.t-sel) > .udf-hull-t{fill:var(--c-ink)}
+.iv .udf-link:is(.k-route,.k-octave,.k-spine,.k-voice,.k-corr,.k-double) > .udf-link-a{stroke:var(--udf-board);stroke-dasharray:none;stroke-width:4.8;opacity:1}
+.iv .udf-link:is(.k-route,.k-octave,.k-spine,.k-voice,.k-corr,.k-double) > .udf-link-b{display:inline;fill:none}
+.iv .udf-link.k-route > .udf-link-b{stroke:var(--c-ink);stroke-width:2.25}
+.iv .udf-link.k-voice > .udf-link-b{stroke:var(--c-ink);stroke-width:2.2}
+.iv .udf-link.k-corr > .udf-link-b{stroke:var(--udf-b);stroke-width:2.2}
+.iv .udf-link.k-octave > .udf-link-b{stroke:var(--c-ink-2);stroke-width:1.85;stroke-dasharray:4 4}
+.iv .udf-link.k-double > .udf-link-b{stroke:var(--c-ink-3);stroke-width:1.6;stroke-dasharray:10 6}
+.iv .udf-link.k-spine > .udf-link-b{stroke:var(--c-ink-2);stroke-width:2;stroke-dasharray:.1 4;stroke-linecap:round}
+.iv .udf-link.k-route > .udf-link-head{fill:var(--c-ink)}
+.iv .udf-link.is-dim{opacity:1}
+.iv .udf-board .udf-link.is-dim > .udf-link-b{stroke:var(--press-mid,var(--c-ink-2))}
+}

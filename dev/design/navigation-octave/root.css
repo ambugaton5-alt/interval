@@ -1,0 +1,97 @@
+.iv[data-menu=tonic][data-octave]{
+  /* Remove chroma from the two paper layers only. The sheet's luminosity,
+     grain and window stay in place. All controls and notes are painted above. */
+  --c-paper:#e9e9e9;
+  --iv-paper:var(--c-paper);
+  --sheet-blend:normal;
+  --sheet-size:512px;
+  background-color:var(--c-paper);
+  background-image:linear-gradient(#808080,#808080),var(--cp-window),var(--fo-sheet);
+  background-blend-mode:color,multiply,var(--sheet-blend);
+  background-size:100% 100%,100% 100%,var(--sheet-size) var(--sheet-size);
+  --accent:var(--udf-tonic);
+  --bed:#dedede;
+  --stock:#fdfdfd;
+  --key-type:var(--press-ink);
+  --ledge:linear-gradient(160deg,#ffffff50,#ffffff09);
+  --seam:rgb(0 0 0 / .11);
+  --milled:rgb(0 0 0 / .115);
+  --cut-light:rgb(255 255 249 / .87);
+  --lip:rgb(255 255 250 / .52);
+  --enamel:linear-gradient(148deg,#ffffff99,#ffffff14 54%,#00000008);
+  --window:linear-gradient(155deg,#fffbe41c,transparent 47%,#1f0a051f);
+  &[data-theme=dark]{
+    --cut-light:rgb(0 0 0 / .95);
+    --accent:var(--press-red);
+    --c-paper:#1e1e1e;
+    --sheet-blend:overlay;
+    --sheet-size:240px;
+    --bed:#101010;
+    --stock:#303030;
+    --ledge:linear-gradient(165deg,#ffffff05,#00000018);
+    --seam:rgb(255 255 255 / .11);
+    --milled:#0009;
+    --lip:#fff6dd18;
+    --enamel:linear-gradient(148deg,#ffffff18,transparent 54%,#0001);
+    --window:linear-gradient(155deg,#fffbe42e,transparent 43%,#1908032c);
+  }
+  & .iv-rail{background-color:color-mix(in srgb,var(--c-paper) 45%,transparent)}
+  & .iv-rail .iv-nav{
+    background-color:color-mix(in srgb,var(--bed) 66%,var(--iv-paper));
+    border-radius:11px;
+  }
+  & .iv-rail .iv-nav .iv-navitem .iv-navitem-pill{
+    width:25px;height:25px;
+    filter:drop-shadow(0 .8px 0 var(--cut-light));
+  }
+  & .iv-rail .iv-nav .iv-navitem .iv-navitem-t{
+    letter-spacing:-.012em;font-weight:525;
+  }
+  & .iv-rail .iv-nav .iv-navitem.is-on{
+    --polish:1;
+    --note-metal:var(--accent);
+    background-color:var(--stock);
+    background-image:var(--enamel),var(--cp-tooth);
+    box-shadow:inset 0 -1px 0 #0002,inset 0 1px 0 var(--lip);
+    color:var(--key-type);
+    & .iv-navitem-t{font-weight:660}
+  }
+  &[data-cloth]:not([data-theme=dark]){--fo-cloth-ink:#fff}
+  &[data-cloth] .iv-rail .iv-nav .iv-navitem.is-on{
+    --note-metal:var(--fo-cloth-ink);
+    --cut-light:rgb(0 0 0 / .42);
+    --polish:.46;
+    color:var(--fo-cloth-ink);
+    background-color:var(--accent);
+    background-image:var(--window),var(--fo-cloth-tile);
+    background-size:100% 100%,210px;
+    background-blend-mode:normal,soft-light;
+    box-shadow:inset 0 1px 0 #fff6d538,inset 0 -1.3px 0 #140a0857,inset 0 0 0 .75px #0002;
+    text-shadow:0 1px 1px rgb(0 0 0 / .28);
+    & .iv-navitem-pill{color:var(--fo-cloth-ink);transition:none}
+  }
+  &[data-cloth][data-theme=dark] .iv-rail .iv-nav .iv-navitem.is-on{
+    --cut-light:#fff7d766;text-shadow:0 1px 0 #fff7d74d;
+  }
+  & .iv-rail .iv-nav .iv-navitem:active{
+    box-shadow:var(--cp-edge),var(--cp-press);
+  }
+  &[data-octave=desk] .iv-nav .iv-navitem{gap:8px}
+  &[data-octave=desk] .iv-rail .iv-nav .iv-navitem:not(.is-on):not(:hover) + .iv-navitem:not(.is-on):not(:hover)::before{
+    content:"";display:block;position:absolute;pointer-events:none;
+    inset:30% auto 30% -.5px;width:1px;height:auto;
+    border:none;box-shadow:1px 0 0 var(--lip);background:var(--milled);
+  }
+  &[data-octave=desk][data-tight] .iv-nav .iv-navitem .iv-navitem-pill{width:21px;height:21px}
+  &[data-octave=desk][data-tight] .iv-nav .iv-navitem{gap:4px}
+  &[data-octave=phone] .iv-rail .iv-nav .iv-navitem{gap:1px;padding-bottom:1px}
+  &[data-octave=phone][data-narrow] .iv-rail .iv-nav .iv-navitem .iv-navitem-t{letter-spacing:-.025em}
+  &[data-octave=side] .iv-rail .iv-nav .iv-navitem .iv-navitem-pill{width:24px;height:24px}
+}
+@media(forced-colors:active){
+  .iv[data-menu=tonic][data-octave] .iv-rail .iv-nav .iv-navitem:is(.is-on,[href]){
+    --polish:0;--note-metal:LinkText;
+    background:Canvas;box-shadow:none;text-shadow:none;
+    & .iv-navitem-pill{color:LinkText;filter:none;forced-color-adjust:none}
+  }
+}

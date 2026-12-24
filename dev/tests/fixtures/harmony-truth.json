@@ -1,0 +1,407 @@
+{
+  "about": {
+    "what": "Thirty progressions with the reading a working musician would accept. Whatever analyses harmony in Interval (today music-brain.js, later the harmony kernel) must agree with these before its labels drive fills, dynamics or explanations.",
+    "run": "node dev/tests/harmony_truth.mjs            (report)   ·   node dev/tests/harmony_truth.mjs --strict   (exit 1 on any miss)",
+    "form": "loop = the last chord leads back to the first and nothing ends. phrase = the last chord is an ending and nothing follows it. This is an input, never a guess.",
+    "functions": {
+      "tonic": "home",
+      "tonic-sub": "vi or iii (III or VI in minor) standing in for home",
+      "predominant": "ii or IV: away from home, usually on the way to the dominant",
+      "dominant": "V or vii°: wants home",
+      "subtonic": "♭VII in a minor or Mixolydian key, part of the mode",
+      "secondary-dominant": "the dominant of a chord other than the tonic; `of` names its target",
+      "tritone-sub": "a dominant seventh a semitone above its target",
+      "borrowed": "taken from the parallel major or minor",
+      "modal": "the chord that gives a mode its colour inside a modal vamp (IV in Dorian, ♭II in Phrygian, II in Lydian)"
+    },
+    "cadences": {
+      "authentic": "dominant to tonic at an ending",
+      "half": "an ending that rests on the dominant",
+      "plagal": "IV (or iv) to tonic at an ending",
+      "deceptive": "dominant to vi or ♭VI where the tonic was expected, at an ending",
+      "tonicization": "a secondary dominant resolving to its target; local, not an ending",
+      "turnaround": "the dominant at the end of a loop leading back to the top; a lift, not an ending",
+      "modal": "an ending without a dominant (♭VII to i, ♭VI ♭VII I)"
+    },
+    "rules": [
+      "`fn` is the reading to prefer. `ok` lists others a musician would not argue with.",
+      "`cadences` lists every cadence that should be reported, by the index of the chord it leaves from. Any other cadence reported is an over-reading.",
+      "`never` lists cadence kinds that must not appear anywhere in that progression at any strength.",
+      "A loop has no authentic, half, plagal or deceptive cadence at its seam. At most it has a turnaround."
+    ]
+  },
+  "progressions": [
+    {
+      "id": "authentic-phrase", "group": "diatonic", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "G", "numeral": "V", "fn": "dominant"},
+        {"sym": "C", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 2, "kind": "authentic"}],
+      "never": ["deceptive", "plagal"],
+      "why": "The plainest sentence in tonal music: home, away, tension, home."
+    },
+    {
+      "id": "half-phrase", "group": "diatonic", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "Am", "numeral": "vi", "fn": "tonic-sub", "ok": ["tonic"]},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "G", "numeral": "V", "fn": "dominant"}
+      ],
+      "cadences": [{"from": 3, "kind": "half"}],
+      "never": ["deceptive", "authentic"],
+      "why": "The phrase stops on V and waits. That is a half cadence, and it is the only cadence here."
+    },
+    {
+      "id": "deceptive-phrase", "group": "diatonic", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "G", "numeral": "V", "fn": "dominant"},
+        {"sym": "Am", "numeral": "vi", "fn": "tonic-sub", "ok": ["tonic"]}
+      ],
+      "cadences": [{"from": 2, "kind": "deceptive"}],
+      "never": ["authentic"],
+      "why": "IV and V set up C and the phrase ends on Am. This is the real deceptive cadence; the loops below are not."
+    },
+    {
+      "id": "plagal-phrase", "group": "diatonic", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "G", "numeral": "V", "fn": "dominant"},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "C", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 2, "kind": "plagal"}],
+      "never": ["deceptive", "authentic", "half"],
+      "why": "V falls back to IV and IV closes on I. One plagal ending, and no cadence where G moves to F."
+    },
+    {
+      "id": "two-five-one", "group": "diatonic", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "Dm7", "numeral": "ii7", "fn": "predominant"},
+        {"sym": "G7", "numeral": "V7", "fn": "dominant"},
+        {"sym": "Cmaj7", "numeral": "Imaj7", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 1, "kind": "authentic"}],
+      "never": ["deceptive", "plagal", "tonicization"],
+      "why": "Predominant, dominant, tonic with sevenths. Dm7 is ii, not a chord being tonicized."
+    },
+    {
+      "id": "fifties-loop", "group": "diatonic", "key": "C major", "form": "loop",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "Am", "numeral": "vi", "fn": "tonic-sub", "ok": ["tonic"]},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "G", "numeral": "V", "fn": "dominant"}
+      ],
+      "cadences": [{"from": 3, "kind": "turnaround", "ok": ["none"]}],
+      "never": ["deceptive", "plagal", "half"],
+      "why": "The V at the end lifts the loop back to the top. A fill belongs there; an ending does not."
+    },
+    {
+      "id": "axis-loop", "group": "diatonic", "key": "C major", "form": "loop",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "G", "numeral": "V", "fn": "dominant"},
+        {"sym": "Am", "numeral": "vi", "fn": "tonic-sub", "ok": ["tonic"]},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"}
+      ],
+      "cadences": [],
+      "never": ["deceptive", "plagal", "authentic", "half"],
+      "why": "Nothing ends in this loop. G to Am is the second step of four, on every lap, so nobody is deceived. F back to C is the seam, not an Amen."
+    },
+    {
+      "id": "axis-loop-from-vi", "group": "ambiguous", "key": "C major", "form": "loop",
+      "chords": [
+        {"sym": "Am", "numeral": "vi", "fn": "tonic-sub", "ok": ["tonic"]},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "G", "numeral": "V", "fn": "dominant"}
+      ],
+      "cadences": [],
+      "never": ["deceptive", "plagal", "authentic", "half"],
+      "why": "The same four chords started on Am, with C major declared. F to C falls in the middle of the phrase, and G to Am is the seam. Neither is a cadence. Compare relative-minor-loop."
+    },
+    {
+      "id": "canon-sequence", "group": "diatonic", "key": "D major", "form": "loop",
+      "chords": [
+        {"sym": "D", "numeral": "I", "fn": "tonic"},
+        {"sym": "A", "numeral": "V", "fn": "dominant"},
+        {"sym": "Bm", "numeral": "vi", "fn": "tonic-sub", "ok": ["tonic"]},
+        {"sym": "F#m", "numeral": "iii", "fn": "tonic-sub", "ok": ["tonic", "dominant"]},
+        {"sym": "G", "numeral": "IV", "fn": "predominant"},
+        {"sym": "D", "numeral": "I", "fn": "tonic"},
+        {"sym": "G", "numeral": "IV", "fn": "predominant"},
+        {"sym": "A", "numeral": "V", "fn": "dominant"}
+      ],
+      "cadences": [{"from": 7, "kind": "turnaround", "ok": ["none"]}],
+      "never": ["deceptive", "half"],
+      "why": "A descending sequence. A to Bm in bars 2 and 3 is a step in the pattern, not a deceptive cadence, and G to D in the middle is passing through home. The F♯m must be spelled with a sharp."
+    },
+    {
+      "id": "minor-fifths-cycle", "group": "diatonic", "key": "A minor", "form": "phrase",
+      "chords": [
+        {"sym": "Am", "numeral": "i", "fn": "tonic"},
+        {"sym": "Dm", "numeral": "iv", "fn": "predominant"},
+        {"sym": "G", "numeral": "VII", "fn": "subtonic", "ok": ["secondary-dominant", "dominant"], "of": "III"},
+        {"sym": "C", "numeral": "III", "fn": "tonic-sub", "ok": ["tonic"]},
+        {"sym": "F", "numeral": "VI", "fn": "predominant", "ok": ["tonic-sub"]},
+        {"sym": "Bdim", "numeral": "ii°", "fn": "predominant"},
+        {"sym": "E7", "numeral": "V7", "fn": "dominant"},
+        {"sym": "Am", "numeral": "i", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 6, "kind": "authentic"}, {"from": 2, "kind": "tonicization", "ok": ["none"]}],
+      "never": ["deceptive", "plagal", "half"],
+      "why": "Roots falling by fifths through the minor key. In A minor the tonic is Am; C is the relative major passing by, and Bdim is ii°, a predominant, not a leading-tone chord."
+    },
+    {
+      "id": "dorian-vamp", "group": "modal", "key": "D dorian", "form": "loop",
+      "chords": [
+        {"sym": "Dm7", "numeral": "i7", "fn": "tonic"},
+        {"sym": "G7", "numeral": "IV7", "fn": "modal", "ok": ["predominant"]}
+      ],
+      "cadences": [],
+      "never": ["authentic", "half", "tonicization", "deceptive"],
+      "why": "Home is Dm. G7 is the Dorian colour chord, the one with B natural in it. It is not the dominant of a C that never arrives."
+    },
+    {
+      "id": "mixolydian-vamp", "group": "modal", "key": "G mixolydian", "form": "loop",
+      "chords": [
+        {"sym": "G", "numeral": "I", "fn": "tonic"},
+        {"sym": "F", "numeral": "♭VII", "fn": "subtonic", "ok": ["modal"]},
+        {"sym": "C", "numeral": "IV", "fn": "predominant"},
+        {"sym": "G", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 2, "kind": "plagal", "ok": ["none"]}],
+      "never": ["authentic", "deceptive", "half", "tonicization"],
+      "why": "F belongs to G Mixolydian, so it is not borrowed and it is no one's dominant. F to C is not a V of IV."
+    },
+    {
+      "id": "aeolian-loop", "group": "modal", "key": "A minor", "form": "loop",
+      "chords": [
+        {"sym": "Am", "numeral": "i", "fn": "tonic"},
+        {"sym": "G", "numeral": "VII", "fn": "subtonic", "ok": ["modal", "dominant"]},
+        {"sym": "F", "numeral": "VI", "fn": "predominant", "ok": ["tonic-sub"]},
+        {"sym": "G", "numeral": "VII", "fn": "subtonic", "ok": ["modal", "dominant"]}
+      ],
+      "cadences": [{"from": 3, "kind": "turnaround", "ok": ["modal", "none"]}],
+      "never": ["authentic", "deceptive", "plagal", "half", "tonicization"],
+      "why": "Natural minor rocking between i, VII and VI. G leads back to Am without a leading tone. G is never the dominant of C here because C never sounds."
+    },
+    {
+      "id": "phrygian-vamp", "group": "modal", "key": "E phrygian", "form": "loop",
+      "chords": [
+        {"sym": "Em", "numeral": "i", "fn": "tonic"},
+        {"sym": "F", "numeral": "♭II", "fn": "modal", "ok": ["predominant"]}
+      ],
+      "cadences": [],
+      "never": ["authentic", "half", "deceptive", "tonicization"],
+      "why": "F is the Phrygian colour chord, a semitone above home. It is a plain triad, so it is not a tritone substitute."
+    },
+    {
+      "id": "lydian-vamp", "group": "modal", "key": "C lydian", "form": "loop",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "D", "numeral": "II", "fn": "modal", "ok": ["predominant"]}
+      ],
+      "cadences": [],
+      "never": ["authentic", "half", "deceptive", "tonicization"],
+      "why": "D major over a C home is the Lydian sound. It is not V of V: no G follows it."
+    },
+    {
+      "id": "andalusian-loop", "group": "modal", "key": "A minor", "form": "loop",
+      "chords": [
+        {"sym": "Am", "numeral": "i", "fn": "tonic"},
+        {"sym": "G", "numeral": "VII", "fn": "subtonic", "ok": ["modal"]},
+        {"sym": "F", "numeral": "VI", "fn": "predominant", "ok": ["tonic-sub"]},
+        {"sym": "E", "numeral": "V", "fn": "dominant"}
+      ],
+      "cadences": [{"from": 3, "kind": "turnaround", "ok": ["none"]}],
+      "never": ["deceptive", "plagal", "tonicization"],
+      "why": "The descending line from A to E. E major is the dominant of A minor, raised third and all, and it turns the loop around."
+    },
+    {
+      "id": "minor-plagal", "group": "borrowed", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "Fm", "numeral": "iv", "fn": "borrowed", "ok": ["predominant"], "of": "parallel minor"},
+        {"sym": "C", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 2, "kind": "plagal"}],
+      "never": ["authentic", "deceptive", "half"],
+      "why": "A falls to A♭ and the phrase closes plagally. One borrowed chord, one cadence."
+    },
+    {
+      "id": "flat-seven-phrase", "group": "borrowed", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "Bb", "numeral": "♭VII", "fn": "borrowed", "ok": ["subtonic"]},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "C", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 2, "kind": "plagal"}],
+      "never": ["authentic", "deceptive", "tonicization"],
+      "why": "B♭ comes from outside C major. B♭ to F sounds like a fifth falling, but B♭ is a plain triad on its way to IV, not V of IV."
+    },
+    {
+      "id": "flat-six-flat-seven", "group": "borrowed", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "Ab", "numeral": "♭VI", "fn": "borrowed"},
+        {"sym": "Bb", "numeral": "♭VII", "fn": "borrowed", "ok": ["subtonic"]},
+        {"sym": "C", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 2, "kind": "modal", "ok": ["none"]}],
+      "never": ["authentic", "deceptive", "plagal", "half"],
+      "why": "Two chords from C minor stepping up into a major tonic. It ends firmly with no dominant anywhere."
+    },
+    {
+      "id": "deceptive-to-flat-six", "group": "borrowed", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "G7", "numeral": "V7", "fn": "dominant"},
+        {"sym": "Ab", "numeral": "♭VI", "fn": "borrowed"}
+      ],
+      "cadences": [{"from": 2, "kind": "deceptive"}],
+      "never": ["authentic", "plagal"],
+      "why": "The dominant is fully prepared and lands on A♭. A deceptive cadence with a borrowed arrival."
+    },
+    {
+      "id": "neapolitan", "group": "borrowed", "key": "A minor", "form": "phrase",
+      "chords": [
+        {"sym": "Am", "numeral": "i", "fn": "tonic"},
+        {"sym": "Dm", "numeral": "iv", "fn": "predominant"},
+        {"sym": "Bb", "numeral": "♭II", "fn": "predominant", "ok": ["borrowed", "modal"]},
+        {"sym": "E7", "numeral": "V7", "fn": "dominant"},
+        {"sym": "Am", "numeral": "i", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 3, "kind": "authentic"}],
+      "never": ["deceptive", "plagal", "tonicization"],
+      "why": "B♭ major in A minor is the Neapolitan, a predominant. It moves to E7, a tritone away, so it is not a tritone substitute for anything."
+    },
+    {
+      "id": "five-of-four", "group": "secondary", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "C7", "numeral": "V7/IV", "fn": "secondary-dominant", "of": "IV"},
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "G", "numeral": "V", "fn": "dominant"},
+        {"sym": "C", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 1, "kind": "tonicization", "ok": ["none"]}, {"from": 3, "kind": "authentic"}],
+      "never": ["deceptive", "plagal"],
+      "why": "The plain C is home. Adding B♭ turns the same root into the dominant of F."
+    },
+    {
+      "id": "five-of-five", "group": "secondary", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "D7", "numeral": "V7/V", "fn": "secondary-dominant", "of": "V"},
+        {"sym": "G7", "numeral": "V7", "fn": "dominant"},
+        {"sym": "C", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 1, "kind": "tonicization", "ok": ["none"]}, {"from": 2, "kind": "authentic"}],
+      "never": ["deceptive", "plagal", "half"],
+      "why": "D7 has an F♯ that C major does not. It points at G, and G points home."
+    },
+    {
+      "id": "five-of-six", "group": "secondary", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "E7", "numeral": "V7/vi", "fn": "secondary-dominant", "of": "vi"},
+        {"sym": "Am", "numeral": "vi", "fn": "tonic-sub", "ok": ["tonic"]},
+        {"sym": "Dm", "numeral": "ii", "fn": "predominant"},
+        {"sym": "G7", "numeral": "V7", "fn": "dominant"},
+        {"sym": "C", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 1, "kind": "tonicization", "ok": ["none"]}, {"from": 4, "kind": "authentic"}],
+      "never": ["deceptive", "plagal"],
+      "why": "E7 makes Am sound like a small arrival, then the phrase walks home through ii and V."
+    },
+    {
+      "id": "turnaround-loop", "group": "secondary", "key": "C major", "form": "loop",
+      "chords": [
+        {"sym": "C", "numeral": "I", "fn": "tonic"},
+        {"sym": "A7", "numeral": "V7/ii", "fn": "secondary-dominant", "of": "ii"},
+        {"sym": "Dm7", "numeral": "ii7", "fn": "predominant"},
+        {"sym": "G7", "numeral": "V7", "fn": "dominant"}
+      ],
+      "cadences": [{"from": 1, "kind": "tonicization", "ok": ["none"]}, {"from": 3, "kind": "turnaround", "ok": ["none"]}],
+      "never": ["deceptive", "plagal", "half"],
+      "why": "The jazz turnaround. A7 is the dominant of Dm, and G7 carries the loop back to C."
+    },
+    {
+      "id": "tritone-sub", "group": "secondary", "key": "C major", "form": "phrase",
+      "chords": [
+        {"sym": "Dm7", "numeral": "ii7", "fn": "predominant"},
+        {"sym": "Db7", "numeral": "subV7", "fn": "tritone-sub", "ok": ["dominant"], "of": "I"},
+        {"sym": "Cmaj7", "numeral": "Imaj7", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 1, "kind": "authentic"}],
+      "never": ["deceptive", "plagal", "half"],
+      "why": "D♭7 shares its tritone with G7 and slides down a semitone into C. It does the dominant's job, and it must be spelled with a flat."
+    },
+    {
+      "id": "dominant-chain-b-flat", "group": "secondary", "key": "Bb major", "form": "phrase",
+      "chords": [
+        {"sym": "Bb", "numeral": "I", "fn": "tonic"},
+        {"sym": "D7", "numeral": "V7/vi", "fn": "secondary-dominant", "of": "vi"},
+        {"sym": "Gm", "numeral": "vi", "fn": "tonic-sub", "ok": ["tonic"]},
+        {"sym": "C7", "numeral": "V7/V", "fn": "secondary-dominant", "of": "V"},
+        {"sym": "F7", "numeral": "V7", "fn": "dominant"},
+        {"sym": "Bb", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [{"from": 1, "kind": "tonicization", "ok": ["none"]}, {"from": 3, "kind": "tonicization", "ok": ["none"]}, {"from": 4, "kind": "authentic"}],
+      "never": ["deceptive", "plagal"],
+      "why": "The same logic away from C: two secondary dominants, then the real one. A reading that works only in C major fails here."
+    },
+    {
+      "id": "four-one-loop", "group": "ambiguous", "key": "C major", "form": "loop",
+      "chords": [
+        {"sym": "F", "numeral": "IV", "fn": "predominant"},
+        {"sym": "C", "numeral": "I", "fn": "tonic"}
+      ],
+      "cadences": [],
+      "never": ["authentic", "half", "deceptive", "tonicization"],
+      "why": "Two chords a fifth apart can be IV and I or I and V. With C declared, C is home and the loop rocks, without a cadence on every bar. In F major the same loop would be I and V."
+    },
+    {
+      "id": "twelve-bar-blues", "group": "ambiguous", "key": "A major", "form": "loop",
+      "chords": [
+        {"sym": "A7", "numeral": "I7", "fn": "tonic"},
+        {"sym": "D7", "numeral": "IV7", "fn": "predominant"},
+        {"sym": "A7", "numeral": "I7", "fn": "tonic"},
+        {"sym": "A7", "numeral": "I7", "fn": "tonic", "ok": ["secondary-dominant"]},
+        {"sym": "D7", "numeral": "IV7", "fn": "predominant"},
+        {"sym": "D7", "numeral": "IV7", "fn": "predominant"},
+        {"sym": "A7", "numeral": "I7", "fn": "tonic"},
+        {"sym": "A7", "numeral": "I7", "fn": "tonic"},
+        {"sym": "E7", "numeral": "V7", "fn": "dominant"},
+        {"sym": "D7", "numeral": "IV7", "fn": "predominant"},
+        {"sym": "A7", "numeral": "I7", "fn": "tonic"},
+        {"sym": "E7", "numeral": "V7", "fn": "dominant"}
+      ],
+      "cadences": [{"from": 11, "kind": "turnaround", "ok": ["none"]}, {"from": 3, "kind": "tonicization", "ok": ["none"]}, {"from": 9, "kind": "plagal", "ok": ["none"]}],
+      "never": ["deceptive", "half"],
+      "why": "In a blues every chord is a dominant seventh and A7 is still home. The quality alone cannot decide the function. E7 falling to D7 in bars 9 and 10 is the form, not a failed resolution. D7 is IV, never a tritone substitute."
+    },
+    {
+      "id": "relative-minor-loop", "group": "ambiguous", "key": "A minor", "form": "loop",
+      "chords": [
+        {"sym": "Am", "numeral": "i", "fn": "tonic"},
+        {"sym": "F", "numeral": "VI", "fn": "predominant", "ok": ["tonic-sub"]},
+        {"sym": "C", "numeral": "III", "fn": "tonic-sub", "ok": ["tonic"]},
+        {"sym": "G", "numeral": "VII", "fn": "subtonic", "ok": ["modal", "dominant"]}
+      ],
+      "cadences": [{"from": 3, "kind": "turnaround", "ok": ["modal", "none"]}],
+      "never": ["deceptive", "plagal", "authentic", "half"],
+      "why": "The chords of axis-loop-from-vi with A minor declared. Now Am is home and C is the relative major. Both readings are legitimate; each must be consistent with the key it was given."
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note markers audit</title>
+<meta name="claude:search" content="An illustrated audit of a guitar app's glossy stone note markers on its fretboard, by day and by night. Enlarged screenshots show the strike animation, highlight placement, night contrast and a first-touch rendering swap, each with a proposed fix. It ends with four short questions about how the pieces should behave.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ecebe6,#141311);--card:light-dark(#f7f6f2,#1d1b18);--ink:light-dark(#1f1c17,#ece7dd);--soft:light-dark(#5d574d,#a9a196);--line:light-dark(#d6d2c8,#2f2c27);--acc:light-dark(#b8391f,#ff8a6b);--ok:light-dark(#2f6b4a,#7fc79c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,section{max-width:1000px;margin:0 auto;padding:20px 16px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0 0 10px}
+h1{font-size:clamp(30px,6vw,46px)}h2{font-size:clamp(22px,4vw,30px);margin-top:18px}h3{font-size:19px;line-height:1.25}
+p{margin:0 0 12px;max-width:68ch}.soft{color:var(--soft);font-size:14px}
+img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#888}
+.hero img{margin:14px 0 6px}
+.fix{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+.fix b.n{color:var(--acc);margin-right:6px}
+.fix .do{border-left:3px solid var(--acc);padding-left:10px;margin-top:10px}
+ul{padding-left:20px;margin:0 0 12px}li{margin:4px 0;max-width:70ch}
+.good li::marker{color:var(--ok)}
+.q{display:grid;gap:10px}.q div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600}
+.q span{display:block;font-weight:400;color:var(--soft);font-size:14px;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+.bad{color:var(--acc);font-weight:600}
+.scroll{display:flex;gap:14px;overflow-x:auto;font-size:14px;padding:4px 0 0}.scroll a{color:var(--soft);flex:none}
+</style>
+</head>
+<body>
+<header class="hero">
+<p class="soft">Interval · audit of the new note markers · 13 December 2026 · read-only</p>
+<h1>The stones read well by day, but five things break the scene</h1>
+<p>The night ivory strike is the best moment on the neck. But the window reflection draws a prime mark on every letter, and at night the home square and the chord root are the faintest pieces on the board. A Standard phone also swaps every stone mid-note on the first touch, an empty-fret tap makes a translucent blue disc, and a played stone lifts up when a note should press down.</p>
+<img src="img/04-night-hierarchy.jpg" alt="The C major neck on a phone, day on the left and night on the right. At night the red home squares nearly vanish while plain notes glow ivory, and a white tick before each letter reads like a prime mark.">
+<p class="soft">C major on the Neck at 412 px, day and night. Look at the red C at night, and at the tick before every letter.</p>
+<nav class="scroll"><a href="#a1">Reflection</a><a href="#a2">Night</a><a href="#a3">First touch</a><a href="#a4">Empty fret</a><a href="#a5">Lift</a><a href="#more">More</a><a href="#good">Keep</a><a href="#ask">Questions</a></nav>
+</header>
+
+<section>
+<h2>Fix these first</h2>
+
+<div class="fix" id="a1">
+<h3><b class="n">1</b>The reflection writes a prime mark on every letter</h3>
+<p>The room’s window lands at about 10 o’clock on each stone, right on the top of the letter. By night it is a slash, so the stones read ‘C ‘E ‘D. Musicians write octaves with primes (c′), so this is a false sign, not just a shine.</p>
+<img src="img/03-face-detail.jpg" alt="One E stone enlarged four ways: day at rest, day struck, night at rest, night struck. The window highlight overlaps the top-left of the E.">
+<p class="do">Move the window beyond the letter, onto the shoulder, or mask it inside the engraving. On small stones, use a soft sheen.</p>
+</div>
+
+<div class="fix" id="a2">
+<h3><b class="n">2</b>At night, home and root nearly disappear</h3>
+<table><tr><th>Night piece</th><th>Against the paper</th></tr>
+<tr><td>Home square</td><td class="bad">1.5 : 1</td></tr>
+<tr><td>Chord root diamond</td><td class="bad">1.4 : 1</td></tr>
+<tr><td>Plain note (ivory)</td><td>3.5 – 4.9 : 1</td></tr></table>
+<p class="soft">By day the home square is 6.9 : 1 and the root 9.8 : 1. Anything under 3 : 1 is hard to find.</p>
+<img src="img/05-jam-root.jpg" alt="Jam on Fm, day and night. At night the green F diamond, the chord's root, is dark green on near-black, while the ivory tones stand out.">
+<p class="do">Give red and green pieces a lit body at night, the way ivory has one, so they are at least as strong as a plain note.</p>
+</div>
+
+<div class="fix" id="a3">
+<h3><b class="n">3</b>The first touch on a phone swaps every stone</h3>
+<p>A Standard phone starts with a simpler finish and loads the full one on your first tap. The swap lands while that first note is still ringing: the shine, shading and paper all change at once.</p>
+<img src="img/06-first-touch-swap.jpg" alt="Three crops of the same stones: Standard before the first tap, after the first tap, and the High finish. The highlight changes from a white wedge to a four-pane window.">
+<p class="do">Load the full finish quietly after the page appears, or make the two finishes match and switch only when nothing is sounding.</p>
+</div>
+
+<div class="fix" id="a4">
+<h3><b class="n">4</b>An empty-fret tap makes a different object</h3>
+<p>Tap F♯ in C major and you get a pale disc with a cold blue glow. It pops in with a bounce and fades out see-through. It isn’t a stone or ink, and nothing explains the blue.</p>
+<img src="img/09-visiting-marker.jpg" alt="Eight frames of tapping F sharp, day and night. A pale disc glows blue, then fades to a see-through ghost.">
+<p class="do">Place a real stone, light it like every other note, and take it away in one frame.</p>
+</div>
+
+<div class="fix" id="a5">
+<h3><b class="n">5</b>A played stone lifts up</h3>
+<p>On a strike the stone rises and its shadow grows. A guitarist presses a note down into the fret, so a rising stone reads as “picked up”.</p>
+<img src="img/01-strike-day.jpg" alt="A C chord strike by day: an E slate stone and a green C diamond at rest, at 42 ms, at 180 ms and just after release.">
+<p class="do">Let the stone settle and its contact shadow tighten, or drop the lift and let the light carry it.</p>
+</div>
+</section>
+
+<section id="more">
+<h2>Also worth fixing</h2>
+<ul>
+<li><b>The day strike is thin on black stones.</b> Only a hairline ring and the letter light up. The paper glow does most of the work, so check it outdoors on a phone.</li>
+<li><b>Chord tones swap material with the room.</b> They are black by day and ivory by night, while red and green stay put.</li>
+<li><b>Night shadows on desktop streak across several frets</b> like smears (below, right).</li>
+<li><b>Stones get cut in half at the edge of the view in Jam</b> (fret 5 in the Fm picture above).</li>
+<li><b>After a tap, the key doesn’t explain the new rings</b> (double means the same pitch, dashed means an octave).</li>
+<li><b>The first tap also re-tints the whole board</b> and greys the string names (the lamp work in progress covers the grey).</li>
+<li><b>Small things:</b> dust-like specks on slate, a slightly soft ivory edge, stones touching at frets 19–22, thin ♯ and ♭ at desktop size.</li>
+</ul>
+<img src="img/08-desktop-high-frets.jpg" alt="Frets 17 to 22 on desktop, day and night. By night long dark diagonal shadows streak across the board.">
+</section>
+
+<section id="good">
+<h2>Keep these</h2>
+<ul class="good">
+<li><b>The night ivory strike.</b> The body glows warm, the letter stays dark, and the light spills onto the paper.</li>
+<li><b>Light timed like a plucked string.</b> A 12 ms attack, a short flash, then the note’s own decay, landing with the sound.</li>
+<li><b>Release that cools like a filament.</b> The letter warms to salmon, then the piece returns exactly to rest.</li>
+<li><b>Forgiving taps.</b> A tap 25 px off a 30 px stone still plays it.</li>
+<li><b>Screen reader labels.</b> Every piece names itself, for example “E2, degree 3, string 6, fret 0”.</li>
+<li><b>The old swelling and CSS glows are gone.</b></li>
+</ul>
+<img src="img/02-strike-night.jpg" alt="The same C chord strike at night: the ivory E glows peach from inside with a dark letter, and the green C diamond glows mint.">
+</section>
+
+<section id="ask">
+<h2>Four quick questions</h2>
+<div class="q">
+<div>1. When you play a note, should its stone press down into the board or lift up toward you?</div>
+<div>2. Should a chord tone be the same stone day and night, or is it fine for it to flip from black to ivory?<span>Always ivory, always black, or flip as now.</span></div>
+<div>3. The little window reflection: keep it moved off the letter, or swap it for a soft sheen?</div>
+<div>4. A note outside the key that you tap: same warm light as the others, or its own colour?<span>It is cool blue now.</span></div>
+</div>
+<p class="soft" style="margin-top:16px">I checked this in headless Chrome at 412 × 749 and 1280 × 800 on the served build from 10:36 today. I didn’t test a real phone, real GPU timing, outdoor brightness or colour-blind vision. The full report with file references is dev/project/audit/claude-dec13-markers/README.md.</p>
+</section>
+</body>
+</html>
