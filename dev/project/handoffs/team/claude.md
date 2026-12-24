@@ -1,3 +1,13 @@
+# Claude · One neck: the interface around Face · 24 Dec 2026 · branch `one-neck` · Committed there · Ready for Owner to try
+
+**What changed.** New files in `dev/render/face/`: `stage.html`, `stage.css`, `stage.js`, `menu.js`, `songs.js`, `follow.js`, `flat.js`, `ONE-NECK.md`, `tools/menu.cjs`, `tools/stage.cjs`. The folder now holds the newest Lab engine from the OneDrive snapshot. `model.js` gains one field, `over`, and `ui.js` imports the plain neck from `flat.js`. The roadmap has a new order, and ADR-120 records Owner's choice. No app source, corpus, generated file or release changed.
+
+**Evidence.** `menu.cjs` 5,031 checks and `stage.cjs` 709, none failed. `model.cjs` 7,481,863, all right. `more.cjs` 161,642,665, none failed. `chords.cjs` has 4 failures of 62 million, about how the app fingers Cm7 and Cmaj7; the untouched Lab fails the same 4.
+
+**Not checked.** The RTX 4080, real speed, a real guitar into Listen, and how the strum sounds.
+
+**Next.** Owner tries it. Then the band joins it on one clock. No action for the other lanes.
+
 # Claude · The finished Jam page in the three-place layout and the grey look · 23 Dec 2026 · copy C:/dev/interval-lanes/f, branch combined · In progress
 
 **Owner.** “Go ahead with steps 1 to 3”: combine the grey copy and the Jam copy in a new, separate copy, bring the Jam page into the grey look there, and test it. No install.

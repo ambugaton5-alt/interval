@@ -22,6 +22,20 @@ Help Owner become a better guitarist and make him want to pick up the guitar aga
 
 A useful place to look is the gap between a great prepared track and a band that can follow a changed bar in real time. Another is the moment a player stops watching the neck and hears where the next chord belongs. Follow whichever discovery would most improve an ordinary evening at the desk. [Texas](PLAYING-CHECK.md) is available for Owner to try on the current build whenever it suits him. Work can continue meanwhile.
 
+## The order since 24 December
+
+Owner chose Face as the neck, asked for a calmer interface, and asked for the most capable guitar theory software this can be. [One neck](../render/face/ONE-NECK.md) is the interface. This is the order. Each step is usable alone.
+
+| Step | Done when |
+|---|---|
+| 1 · **Try the page.** `dev/render/face/stage.html`, twenty minutes with a guitar | Owner has said where he had to hunt |
+| 2 · **Connect the band.** Backing tracks to play over come first. One clock, Jam's chords under the neck, Write and Band beside it | A song plays from this page with the real band, and an edit is safe |
+| 3 · **Light on the 4080.** Finish the Lab's glaze and lamp, add the study light as a real lamp, measure it with the band playing. Independent of step 2 | He prefers it to the old neck, and it holds 60 frames a second |
+| 4 · **Practice that lets go.** Follow the light, One note and One Shape's exercises on this neck. Help fades by what Listen hears, not only by the lap | An exercise can end on a bare neck |
+| 5 · **Any recording as a chart.** Split it, find beats and chords on this PC, open it as a song to play over | A song Owner owns opens with chords he agrees with |
+| 6 · **Delete.** Classic and phone layouts, extra looks, unused drills, download caps, the five tabs | One version is left, and old links and songs still open |
+| 7 · **A player that listens.** Improvising together is an extra. Try Magenta RealTime beside our own band | It is still on after a week |
+
 ## Separate trials
 
 These are resources Claude can use, rethink or set aside. Each has a different starting point. The [current build and evidence](STATE.md) distinguish work in progress from the app Owner opens.
@@ -31,7 +45,7 @@ These are resources Claude can use, rethink or set aside. Each has a different s
 | **Can the musicians play as a band?** | `C:\dev\Interval-band` · `dev/src/ensemble/` has chart, form, ideas, parts, coordination, playable hands, a phrase soloist and a live player. `dev/ensemble/jam.mjs` lets the experiment play inside Jam. A generated solo and an answer to a guitarist are different musical tests. |
 | **How much better can it sound?** | In Band, `dev/ensemble/judge/` checks written and rendered music. `dev/ensemble/replay/` can prepare alternate performances offline, check their timing and notes, rank takes and fall back to the written part. These tools can expose faults. They cannot decide which performance Owner enjoys. `G:\interval-sounds` and the VIOLET study offer other voices. |
 | **Can a player hear the next change unaided?** | In the app since `2026-12-22.study`. [`practice-session.js`](../src/library/practice-session.js) plays the band inside Practice and lets it leave bars empty. Quick change, Major to minor, Five frets and One note are places to try it. It still needs a guitarist’s verdict. |
-| **What makes the neck easier to read?** | Owner likes Face. OneDrive `dev/render/face/` explores real room light and five views across six instruments. The musical test is whether a player can find the sounding note, a changing voice or a new grip at a glance. The current flat view is a fallback. |
+| **What makes the neck easier to read?** | Face is the neck Owner chose. OneDrive `dev/render/lab/` holds its newest light, and [One neck](../render/face/ONE-NECK.md) puts one interface round it. The musical test is whether a player can find the sounding note, a changing voice or a new grip at a glance. The current flat view is a fallback. |
 | **Can the music survive an edit or a change of context?** | OneDrive `dev/design/arrange/` explores Jam Write. `C:\dev\Interval-playalong` connects real recordings, the chart, the neck and Home. Try the surviving Message in a Bottle study, including with video unavailable. Keep the [removals](EXPUNGEMENT_RECONCILIATION.md#second-removal-22-december-2026) intact. |
 | **What can we compare fairly?** | `C:\dev\Interval-ensemble` is the original frozen experiment. Leave it and the unseen comparison material untouched. Use the working Band copy or a new isolated experiment for development. |
 
