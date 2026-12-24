@@ -1,0 +1,17 @@
+"""Recover lenses.js into the source files it was bundled from (it keeps '// ---- <path>' markers).
+python3 -I split_lenses.py <lenses.js> <out_dir>"""
+import sys, os, re
+src = open(sys.argv[1], encoding="utf-8").read()
+out = sys.argv[2]
+parts = re.split(r"^// ---- ([A-Za-z0-9_./-]+)\n", src, flags=re.M)
+head = parts[0]
+os.makedirs(out, exist_ok=True)
+open(os.path.join(out, "_bundle-head.js"), "w", encoding="utf-8").write(head)
+n = 0
+for i in range(1, len(parts), 2):
+    path, body = parts[i], parts[i + 1]
+    p = os.path.join(out, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w", encoding="utf-8").write(body)
+    n += 1
+print(n, "files")

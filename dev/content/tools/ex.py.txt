@@ -1,0 +1,131 @@
+"""Interactive examples for content pass 136. Every event names the pitch it should sound; the build stops on a mismatch.
+Events: (beat, length_in_beats, (string, fret), 'C4') or a chord: (beat, length, [(s,f),...], ['G4','C4',...]).
+Ukulele examples are written once and built for both registers (high G, low G); the low-G pitch of string 4 is
+derived, so name string-4 notes as they sound on a high-G ukulele and the builder lowers them an octave."""
+import json, re
+
+GUITAR = [64, 59, 55, 50, 45, 40]
+BASS = [43, 38, 33, 28]            # G2 D2 A1 E1
+BANJO = [62, 59, 55, 50, 67]       # open G: D4 B3 G3 D3, short 5th string g4
+BARI = [64, 59, 55, 50]            # baritone ukulele: E4 B3 G3 D3
+DROPD = [64, 59, 55, 50, 45, 38]
+DADGAD = [62, 57, 55, 50, 45, 38]
+OPENG = [62, 59, 55, 50, 43, 38]
+UKE = {'high': [69, 64, 60, 67], 'low': [69, 64, 60, 55], 'd': [71, 66, 62, 69]}
+NAMES = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi_of(n):
+    m = re.match(r'^([A-G])([#♯b♭]?)(-?\d)$', n)
+    if not m: raise SystemExit('bad note ' + n)
+    acc = {'#': 1, '♯': 1, 'b': -1, '♭': -1}.get(m.group(2), 0)
+    return 12 * (int(m.group(3)) + 1) + NAMES[m.group(1)] + acc
+
+
+def tones(spec):
+    out = []
+    for item in spec.split():
+        n, d = item.split(':')
+        pc = (NAMES[n[0]] + (1 if n[1:] in ('#', '♯') else -1 if n[1:] in ('b', '♭') else 0)) % 12
+        out.append({'name': n.replace('♯', '#').replace('♭', 'b'), 'pc': pc, 'degree': d})
+    return out
+
+
+def _score(events, tuning, bpm, trim, strum, low=False, banjo=False):
+    sec = 60.0 / bpm
+    score, contacts = [], []
+    for ev in events:
+        at, ln, cs, ns = ev[:4]
+        up = len(ev) > 4 and ev[4] == 'up'
+        if isinstance(cs, tuple): cs, ns = [cs], [ns]
+        order = sorted(range(len(cs)), key=lambda i: (cs[i][0] if up else -cs[i][0])) if len(cs) > 1 else [0]
+        for k, i in enumerate(order):
+            s, f = cs[i]
+            midi = tuning[s - 1] + f - (5 if (banjo and s == 5) else 0)  # banjo 5th string: frets are physical, open = fret 5
+            want = midi_of(ns[i]) - (12 if (low and s == 4) else 0)
+            if midi != want:
+                raise SystemExit(f'string {s} fret {f} sounds {midi}, not {ns[i]} ({want}){" on low G" if low else ""}')
+            score.append({'contact': {'string': s, 'fret': f}, 'midi': midi,
+                          'at': round(at * sec + k * strum, 4), 'length': round(ln * sec, 4), 'trim': trim})
+            c = {'string': s, 'fret': f}
+            if c not in contacts: contacts.append(c)
+    dur = max(x['at'] + x['length'] for x in score)
+    return score, contacts, round(dur, 4)
+
+
+def V(vid, label, description, events, bpm=72, root=None, scale='major', tone_spec=None, changed=None, stayed=None,
+      trim=0.65, strum=0.012, tuning=None, capo=0):
+    """tuning: per-variant open-string MIDI, string 1 first (default: the example's instrument). capo: frets are absolute
+    (counted from the nut), as the app draws them; a G shape behind capo 2 is written at frets 5-4-2-2-2-5."""
+    return dict(id=vid, label=label, description=description, events=events, bpm=bpm, root=root, scale=scale,
+                tone_spec=tone_spec, changed=changed, stayed=stayed, trim=trim, strum=strum, tuning=tuning, capo=capo)
+
+
+def _variant(v, tuning, low=False, register=None, banjo=False):
+    tuning = v.get('tuning') or tuning
+    score, contacts, dur = _score(v['events'], tuning, v['bpm'], v['trim'], v['strum'], low, banjo)
+    out = {'id': v['id'] + (f'-{register}' if register else ''), 'label': v['label'], 'description': v['description'],
+           'setup': {'tuning': tuning, 'capo': v.get('capo', 0)}, 'score': score, 'contacts': contacts, 'duration': dur,
+           'bpm': v['bpm'], 'tempo': v['bpm']}
+    if register: out['register'] = register
+    if v['root']:
+        out['root'] = v['root']
+        if v['scale'] in ('major', 'minor'): out['collection'] = {'root': v['root'], 'scale': v['scale']}
+    if v['tone_spec']: out['tones'] = tones(v['tone_spec'])
+    if v['changed']: out['changed'] = v['changed']
+    if v['stayed']: out['stayed'] = v['stayed']
+    return out
+
+
+EXAMPLES = {}
+_SH = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
+
+
+def _up2(r):
+    return _SH[(NAMES[r[0]] + (1 if r[1:] in ('#', '♯') else -1 if r[1:] in ('b', '♭') else 0) + 2) % 12]
+
+
+def _tr2(n):
+    """Spell a note name a whole tone higher, keeping letter order: C->D, E->F#, B->C#, Bb->C, G#->A#."""
+    L = 'CDEFGAB'; acc = {'#': 1, '♯': 1, 'b': -1, '♭': -1}.get(n[1:2], 0)
+    pc = (NAMES[n[0]] + acc + 2) % 12; nl = L[(L.index(n[0]) + 1) % 7]
+    a = (pc - NAMES[nl] + 6) % 12 - 6
+    return nl + {0: '', 1: '#', 2: '##', -1: 'b', -2: 'bb'}[a]
+
+
+def EX(eid, title, description, variants, instrument='guitar', source=''):
+    if eid in EXAMPLES: raise SystemExit('duplicate ' + eid)
+    if instrument == 'ukulele':
+        vs = [_variant(v, UKE['high'], False, 'high') for v in variants] + [_variant(v, UKE['low'], True, 'low') for v in variants]
+        for v in variants:  # D tuning: the same shapes a whole tone higher (A D F# B)
+            d = _variant(v, UKE['high'], False, 'd')
+            d['setup'] = {'tuning': UKE['d'], 'capo': 0}
+            for x in d['score']: x['midi'] += 2
+            if d.get('root'): d['root'] = _tr2(d['root'])
+            if d.get('collection'): d['collection'] = dict(d['collection'], root=_tr2(d['collection']['root']))
+            if d.get('tones'): d['tones'] = [dict(t, name=_tr2(t['name']), pc=(t['pc'] + 2) % 12) for t in d['tones']]
+            d['description'] = d['description'] + ' (D tuning: every note a tone higher than named.)'
+            vs.append(d)
+        EXAMPLES[eid] = {'id': eid, 'title': title, 'description': description, 'instrument': 'ukulele', 'source': source,
+                         'variants': vs}
+    elif instrument == 'baritone':  # a ukulele tuned D G B E: figures carry only baritone variants
+        EXAMPLES[eid] = {'id': eid, 'title': title, 'description': description, 'instrument': 'ukulele', 'source': source,
+                         'variants': [_variant(v, BARI, False, 'baritone') for v in variants]}
+    else:
+        base = {'guitar': GUITAR, 'bass': BASS, 'banjo': BANJO}[instrument]
+        EXAMPLES[eid] = {'id': eid, 'title': title, 'description': description, 'instrument': instrument, 'source': source,
+                         'setup': {'tuning': base, 'capo': 0}, 'variants': [_variant(v, base, banjo=instrument == 'banjo') for v in variants]}
+
+
+def seq(pairs, start=0, step=1, length=None):
+    length = length or step * 0.9
+    return [(start + i * step, length, c, n) for i, (c, n) in enumerate(pairs)]
+
+
+def chord(beat, length, grip, names, up=False):
+    return (beat, length, grip, names) + (('up',) if up else ())
+
+
+def strums(beats, bar_start, grip, names, length=0.45):
+    """beats like [(0,'d'), (1,'d'), (1.5,'u')]: strokes within one bar starting at bar_start"""
+    return [chord(bar_start + b, length, grip, names, up=(d == 'u')) for b, d in beats]

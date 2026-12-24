@@ -1,0 +1,248 @@
+[
+ {
+  "id": "B00",
+  "old": "Welcome. Before the first note, two jobs: get the guitar sitting comfortably, and get it in tune. It has almost certainly drifted since it left the shop. Guitars do that, and it’s the first thing we fix.",
+  "new": "Welcome. Before the first note, two jobs: get the guitar sitting comfortably, and get it in tune. It has almost certainly drifted since it left the shop. Guitars do that, so tuning comes first.",
+  "why": "no we, reason for order"
+ },
+ {
+  "id": "B00",
+  "old": "An out-of-tune guitar makes correct playing sound wrong, which is the quickest way to stop trusting your fingers. Five minutes now pays you back every time you pick it up.",
+  "new": "An out-of-tune guitar makes correct playing sound wrong, which is the quickest way to stop trusting your fingers. So press Play below and hear the target first. Listen to the first note and the last: do they sound related to you?",
+  "why": "sound first, a real question"
+ },
+ {
+  "id": "B00",
+  "old": "Sit on a chair without arms. Rest the guitar’s waist on the thigh on your strumming side, neck pointing slightly upward.",
+  "new": "Sit on a chair without arms, because chair arms get in the guitar’s way. Rest the guitar’s waist on the thigh on your strumming side, neck pointing slightly upward.",
+  "why": "instruction gets its reason"
+ },
+ {
+  "id": "B00",
+  "old": "Strings are <strong>numbered</strong> from 1, the thinnest, to 6, the thickest. They’re <strong>named</strong> after the note each plays <strong>open</strong>, with no finger on it. Thick to thin: <strong>E, A, D, G, B, E</strong>. A lot of players remember it as “Eddie Ate Dynamite, Good Bye Eddie”.",
+  "new": "Strings are <strong>numbered</strong> from 1, the thinnest, to 6, the thickest. They’re <strong>named</strong> after the note each plays <strong>open</strong>, with no finger on it. Thick to thin: <strong>E, A, D, G, B, E</strong>. Six strings and only five names, because both outside strings are E. A lot of players remember the order as “Eddie Ate Dynamite, Good Bye Eddie”.",
+  "why": "point at the odd thing"
+ },
+ {
+  "id": "B00",
+  "old": "The number after each letter is the <strong>octave</strong>: E4 is the same note name as E2, two octaves higher. Play <strong>All six · thick to thin</strong> and listen for the two Es at either end. They’re the same note at two heights, and you’ll hear them blend.",
+  "new": "The number after each letter is the <strong>octave</strong>: E4 is the same note name as E2, two octaves higher. Play <strong>All six · thick to thin</strong> again and listen for the two Es at either end. Related? They’re the same note at two heights, which is why they blend instead of clashing.",
+  "why": "answers question, no hearing claim"
+ },
+ {
+  "id": "B00",
+  "old": "To tune by ear instead, play <strong>String 6 · E2</strong>, let it ring, and pluck your own string 6 with it. Close to the note you’ll hear a <strong>wobble</strong>, a slow pulsing in the sound. It slows as you get closer, and when it stops, the string is in tune.",
+  "new": "To tune by ear instead, play <strong>String 6 · E2</strong>, let it ring, and pluck your own string 6 with it. As the two notes get close, listen for a <strong>wobble</strong>, a slow pulsing in the sound. It slows as you get closer, and when it stops, the string is in tune.",
+  "why": "listen for, not you’ll hear"
+ },
+ {
+  "id": "B00",
+  "old": "String 1, the high E. The thinnest string sits nearest the floor and string 6, the thickest, nearest your face. It feels upside down for a week, then never again.",
+  "new": "String 1, the high E. The thinnest string sits nearest the floor and string 6, the thickest, nearest your face. It seems upside down for a week, then never again.",
+  "why": "no claim about feeling"
+ },
+ {
+  "id": "B00",
+  "old": "Next time you play a tune, Beethoven’s as it happens, and we get particular about exactly when each note stops.",
+  "new": "Next time you play a tune, Beethoven’s as it happens, and find out that where a note stops matters as much as where it starts.",
+  "why": "no we, stronger close"
+ },
+ {
+  "id": "B01",
+  "old": "Six strings, in tune, numbered from the thinnest. Today you play a tune on two of them, and we’re going to be fussy about how long each note lasts.",
+  "new": "Six strings, in tune, numbered from the thinnest. Today a tune needs only two of them, and I’m going to be fussy about how long each note lasts.",
+  "why": "no we, Tess says I"
+ },
+ {
+  "id": "B01",
+  "old": "Press just behind the fret wire, on the side nearer the headstock. If a note buzzes, slide your fingertip closer to the wire before you press harder. Where you press matters more than how hard.",
+  "new": "Press just behind the fret wire, on the side nearer the headstock, because the closer you are to the wire, the less pressure a clean note takes. If a note buzzes, slide your fingertip closer to the wire before you press harder. Where you press matters more than how hard.",
+  "why": "instruction gets its reason"
+ },
+ {
+  "id": "B01",
+  "old": "Play the same tune, but stop each note after half a beat. For a fretted note, ease the finger’s pressure without lifting it off the string. For the open E, touch the string with a finger of your picking hand. Stopping a string on purpose is called <strong>muting</strong>.",
+  "new": "Play the same tune, but stop each note after half a beat. For a fretted note, ease the finger’s pressure without lifting it off the string, so the fingertip itself damps the sound. For the open E, touch the string with a finger of your picking hand. Stopping a string on purpose is called <strong>muting</strong>.",
+  "why": "why the finger stays on"
+ },
+ {
+  "id": "B01",
+  "old": "Compare with <strong>Ode to Joy · short and crisp</strong>. Same notes, same timing, and it’s a different piece: the first one sings, the second one marches. You changed nothing but where each note ended.",
+  "new": "Compare with <strong>Ode to Joy · short and crisp</strong>. Same notes, same timing. Is it still the same piece? The first one sings, the second one marches, and you changed nothing but where each note ended.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "B01",
+  "old": "Each fret toward the body raises the pitch by one <strong>semitone</strong>, the smallest step the guitar makes. The tune opens with one: E to F, open string to fret 1. Play <strong>E–F, slow then fast</strong>: two notes a semitone apart, repeating and speeding up. You’ve heard that in a film about a shark.",
+  "new": "Each fret toward the body raises the pitch by one <strong>semitone</strong>, the smallest step the guitar makes. The tune opens with one: E to F, open string to fret 1. Play <strong>E–F, slow then fast</strong>: two notes a semitone apart, repeating and speeding up. Recognise it? A film about a shark got a great deal of dread out of that one fret.",
+  "why": "question, sharper smile"
+ },
+ {
+  "id": "B02",
+  "old": "The notes, all on strings 1 and 2:",
+  "new": "Press Play above first and knock along on your knee: does your hand wait through the gap, or jump in early? Then the notes, all on strings 1 and 2:",
+  "why": "sound first, real question"
+ },
+ {
+  "id": "B02",
+  "old": "Then listen to <strong>Without the rest</strong>. Same notes, but “two bits” arrives a beat early, and the knock everybody knows stops sounding like itself. That’s how much a single silent beat carries.",
+  "new": "Now guess what happens when the silent beat is taken out, then listen to <strong>Without the rest</strong>. Same notes, but “two bits” arrives a beat early, and the knock everybody knows stops sounding like itself. That’s how much a single silent beat carries.",
+  "why": "a guess before the answer"
+ },
+ {
+  "id": "B02R",
+  "old": "Your first chord is next, and chords mostly arrive as pictures. There are three common ones: the neck as Interval draws it, the chord box, and TAB. All three describe the same hand on the same strings. They just face different ways, and the only real trick is knowing which way each one faces.",
+  "new": "Your first chord is next, and chords mostly arrive as pictures. There are three common ones: the neck as Interval draws it, the chord box, and TAB. All three describe the same hand on the same strings. They just face different ways, so the whole skill is knowing which way each one faces. Start with the first: press Play below and decide, before you read on, which edge of the drawing is the thinnest string.",
+  "why": "banned phrase out, question in"
+ },
+ {
+  "id": "B02R",
+  "old": "Interval lays the neck on its side: headstock on the left, frets numbered along the bottom, <strong>string 1 at the top</strong>. Each marker is a place to put a finger, labelled with the note it makes. Hear <strong>Em · strummed</strong>, then <strong>Em · string by string</strong>, and watch the markers light.",
+  "new": "It’s the top edge. Interval lays the neck on its side: headstock on the left, frets numbered along the bottom, <strong>string 1 at the top</strong>. Each marker is a place to put a finger, labelled with the note it makes. Hear <strong>Em · strummed</strong>, then <strong>Em · string by string</strong>, and watch the markers light.",
+  "why": "answers the opening question"
+ },
+ {
+  "id": "B02R",
+  "old": "That isn’t the view from where you sit, where the thick string is nearest your face. The drawing puts high notes at the top instead, the same way TAB does, so the two always line up.",
+  "new": "That isn’t the view from where you sit, where the thick string is nearest your face. The drawing puts high notes at the top instead, the same way TAB does, so the two always line up. High notes go high on the page, even though the string that plays them sits nearest the floor.",
+  "why": "point at the odd thing"
+ },
+ {
+  "id": "B02R",
+  "old": "<strong>TAB</strong> draws six lines with <strong>string 1 on top</strong>, just like Interval’s neck. Each number is a fret, not a finger, and 0 means open. Numbers stacked in a column sound together; reading left to right gives the order in time. Plain TAB doesn’t show rhythm, which is why hearing the music still matters.",
+  "new": "<strong>TAB</strong> draws six lines with <strong>string 1 on top</strong>, just like Interval’s neck. Here is the catch: in a chord box a number is a finger, and in TAB each number is a fret, with 0 for open. Same digits, different job. Notation is like that. Numbers stacked in a column sound together; reading left to right gives the order in time. Plain TAB doesn’t show rhythm, which is why hearing the music still matters.",
+  "why": "the one smile, at notation"
+ },
+ {
+  "id": "B04",
+  "old": "Before any timing, know what each finger does. Your middle finger, finger 2, stays on <strong>string 4, fret 2</strong> throughout. That’s your anchor.",
+  "new": "Before any timing, know what each finger does. Make Em, then Am, and watch your hand: which finger never moves? It’s the middle finger, finger 2, on <strong>string 4, fret 2</strong> throughout. That’s your anchor, and it gives the other two fingers something to steer by.",
+  "why": "question, and why anchor matters"
+ },
+ {
+  "id": "B04",
+  "old": "Say the move to yourself once: “middle stays, index across to string 2, ring drops onto string 3.” Then do it slowly, without a beat, and check each chord string by string.",
+  "new": "Say the move to yourself once, so your fingers have a plan before they have a deadline: “middle stays, index across to string 2, ring drops onto string 3.” Then do it slowly, without a beat, and check each chord string by string.",
+  "why": "instruction gets its reason"
+ },
+ {
+  "id": "B05",
+  "old": "Every strum you’ve played has landed on a number. Today some land in between, and you’ll hear what that does to a chord that hasn’t changed at all.",
+  "new": "Every strum you’ve played has landed on a number. Today some land in between, and that alone changes the sound of a chord that hasn’t changed at all.",
+  "why": "no claim about hearing"
+ },
+ {
+  "id": "B05",
+  "old": "Hold Em. Move your strumming hand <strong>down on every number and up on every “and”</strong>, all the time, like a pendulum. Play <strong>All eight half-beats</strong> and copy it: a full strum down, a lighter one up across the thinner strings.",
+  "new": "Hold Em. Move your strumming hand <strong>down on every number and up on every “and”</strong>, all the time, like a pendulum. Play <strong>All eight half-beats</strong> and copy it: a full strum down, a lighter one up across the thinner strings, because those are the strings the hand meets first on the way up.",
+  "why": "instruction gets its reason"
+ },
+ {
+  "id": "B05",
+  "old": "Now move two of them. Strum down on <strong>1</strong>, up on the <strong>and of 2</strong>, and down on <strong>4</strong>. Hear <strong>The 3-3-2 · 1, 2-and, 4</strong> and copy it, with the hand still swinging through every half-beat it doesn’t play.",
+  "new": "Now move two of them. Strum down on <strong>1</strong>, up on the <strong>and of 2</strong>, and down on <strong>4</strong>. Hear <strong>The 3-3-2 · 1, 2-and, 4</strong> and copy it, with the hand still swinging through every half-beat it doesn’t play. Which of the two would you rather tap a foot to?",
+  "why": "a real question for ears"
+ },
+ {
+  "id": "B05",
+  "old": "Count the half-beats between the strums: three, then three, then two. That’s why it’s called the <strong>3-3-2</strong>. Same three strums as before, moved, and the stiffness has gone. You’ll hear this pattern under rock and roll, Latin music, reggaeton and a great deal of pop. Once you know it, it’s everywhere.",
+  "new": "Count the half-beats between the strums: three, then three, then two. That’s why it’s called the <strong>3-3-2</strong>. Same three strums as before, moved, and the stiffness has gone. This pattern sits under rock and roll, Latin music, reggaeton and a great deal of pop. Once you know it, it’s everywhere, and a little hard to stop hearing.",
+  "why": "the one smile"
+ },
+ {
+  "id": "B05S",
+  "old": "Strum strings 4 to 1 only. Strings 6 and 5 stay out of it.",
+  "new": "Strum strings 4 to 1 only. Strings 6 and 5 stay out of it, so the chord’s own D sits at the bottom.",
+  "why": "instruction gets its reason"
+ },
+ {
+  "id": "B05S",
+  "old": "Hear <strong>D · string by string</strong>: D, A, D, F♯. Then pick your own D one string at a time. If string 1 sounds dull, your ring finger is probably leaning on it. Arch it a little more.",
+  "new": "Hear <strong>D · string by string</strong>: D, A, D, F♯. Then pick your own D one string at a time. If string 1 sounds dull, your ring finger is probably leaning on it, because it sits on the string right beside it. Arch it a little more.",
+  "why": "snag gets its because"
+ },
+ {
+  "id": "B05S",
+  "old": "Hold Em: index on string 5, middle on string 4, both at fret 2. Now look at D. Index and middle are <em>also</em> at fret 2. They don’t change fret at all, only strings: index from 5 to 3, middle from 4 to 1. The ring finger is the only one landing somewhere new.",
+  "new": "Hold Em: index on string 5, middle on string 4, both at fret 2. Now look at D before you move. Which fingers are already at the right fret? Index and middle: D has them at fret 2 as well. They don’t change fret at all, only strings: index from 5 to 3, middle from 4 to 1. The ring finger is the only one landing somewhere new.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "B05S",
+  "old": "The change has to fit in the half-beat after 4 now, so the D will want to arrive late. If it does, go back to the quiet-beat-4 strum for the D bars only. Mixing two strums in one song is completely normal.",
+  "new": "The change has to fit in the half-beat after 4 now, so the D is likely to arrive late. If it does, go back to the quiet-beat-4 strum for the D bars only. Mixing two strums in one song is completely normal.",
+  "why": "chords do not want"
+ },
+ {
+  "id": "B05C",
+  "old": "Em, Am and D were enough for a sea shanty. Add C and G and a lot of three- and four-chord songs come within reach. Neither chord is new from scratch: C is one finger away from a chord you already hold.",
+  "new": "Em, Am and D were enough for a sea shanty. Add C and G and a lot of three- and four-chord songs come within reach. And C is barely new: it’s one finger away from a chord you already hold.",
+  "why": "plainer, truer to G"
+ },
+ {
+  "id": "B05C",
+  "old": "Now go back and forth with <strong>Am to C · one finger moves</strong>. Two fingers never leave the strings, which makes this one of the easiest changes on the guitar. It sounds smooth as well, for a reason you can count: Am is A, C and E, and C is C, E and G. Two of the three notes are the same.",
+  "new": "Now go back and forth with <strong>Am to C · one finger moves</strong>. Two fingers never leave the strings, which makes this one of the easiest changes on the guitar. It sounds smooth as well, for a reason you can count. Am is A, C and E. C is C, E and G. How many notes do they share? Two of the three.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "B05C",
+  "old": "Hear <strong>G · string by string, then together</strong>: G, B, D, G, B, G. It’s the widest stretch your hand has made, so give it a few days. If the open strings in the middle come out muted, the index finger is leaning on string 4. Arch it.",
+  "new": "Hear <strong>G · string by string, then together</strong>: G, B, D, G, B, G. Six strings and three names again, the way Em did it. It’s the widest stretch your hand has made, so give it a few days. If the open strings in the middle come out muted, the index finger is leaning on string 4. Arch it.",
+  "why": "odd thing, thread to Em"
+ },
+ {
+  "id": "B05A",
+  "old": "Hear <strong>A · string by string, then together</strong>: A, E, A, C♯, E. Three fingertips share one fret, so space is tight. Line them up on a slant, the index furthest from the fret wire. If string 1 sounds dull, the ring finger is touching it.",
+  "new": "Hear <strong>A · string by string, then together</strong>: A, E, A, C♯, E. Three fingertips share one fret, like three people on a two-seat sofa, so line them up on a slant, the index furthest from the fret wire. If string 1 sounds dull, the ring finger is touching it.",
+  "why": "the one smile, a picture"
+ },
+ {
+  "id": "B05A",
+  "old": "Now look at your hand. Middle and ring side by side at fret 2, index one fret back on the next string toward the floor. That’s the Am shape, sitting one string nearer the ceiling. Hear <strong>E to Am · the same shape, one string over</strong>: all three fingers step one string toward the floor together, and nothing else changes.",
+  "new": "Now look at your hand. Have you made that shape before? Middle and ring side by side at fret 2, index one fret back on the next string toward the floor. That’s the Am shape, sitting one string nearer the ceiling. Hear <strong>E to Am · the same shape, one string over</strong>: all three fingers step one string toward the floor together, and nothing else changes.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "B05A",
+  "old": "Hear <strong>Dm · string by string, then together</strong>, then <strong>D, then Dm · one note moves</strong>. The two differ on string 1 only: fret 2 becomes fret 1, F♯ becomes F. It’s the A and Am story again on different strings, and there’s a whole lesson coming on that one moving note.",
+  "new": "Hear <strong>Dm · string by string, then together</strong>, then <strong>D, then Dm · one note moves</strong>. Which string changed? The two differ on string 1 only: fret 2 becomes fret 1, F♯ becomes F. It’s the A and Am story again on different strings, and there’s a whole lesson coming on that one moving note.",
+  "why": "a question for the ear"
+ },
+ {
+  "id": "B05F",
+  "old": "Beat 3 is the hard part. Your hand comes down exactly as before and passes in front of the strings without touching them. Most hands stop dead there the first few times. If yours does, slow right down and exaggerate the miss: swing down a clear finger’s width away from the strings.",
+  "new": "Beat 3 is the hard part, which is odd, because it’s the one where you play nothing. Your hand comes down exactly as before and passes in front of the strings without touching them. Most hands stop dead there the first few times. If yours does, slow right down and exaggerate the miss: swing down a clear finger’s width away from the strings, so the miss is a movement and not a pause.",
+  "why": "odd thing, and a reason"
+ },
+ {
+  "id": "B05F",
+  "old": "Why not just strum on 3? Hear <strong>With a strum on 3 · for comparison</strong>. It’s busier and flatter. In old faithful, the upstroke on the “and” of 2 is left ringing across beat 3. The ear expects something new on a strong beat and gets the tail of something old instead. That small surprise has a name, <strong>syncopation</strong>, and it’s the same push you heard in the 3-3-2.",
+  "new": "Why not just strum on 3? Hear <strong>With a strum on 3 · for comparison</strong> and decide which you’d rather listen to for a whole song. The extra strum makes it busier and flatter. In old faithful, the upstroke on the “and” of 2 is left ringing across beat 3. The ear expects something new on a strong beat and gets the tail of something old instead. That small surprise has a name, <strong>syncopation</strong>, and it’s the same push the 3-3-2 has.",
+  "why": "ask first, no heard claim"
+ },
+ {
+  "id": "B05F",
+  "old": "<strong>Strum Lab</strong> has Old Faithful ready at Level 2 (<em>The missed strum</em>) so you can lock the skipped beat-3 swing against the drums before adding fast changes, or jump straight to the four-chord band loop below.",
+  "new": "<strong>Strum Lab</strong> has Old Faithful waiting at Level 2 (<em>The missed strum</em>). Settle the skipped beat-3 swing against the drums there before you add fast changes, because a miss that wobbles alone falls apart mid-change. Or go straight to the four-chord band loop below.",
+  "why": "less manual, has a because"
+ },
+ {
+  "id": "B05W",
+  "old": "Hold G and count 1, 2, 3, evenly, leaning a little on 1.",
+  "new": "Hold G and count 1, 2, 3, evenly, leaning a little on 1, because that lean is what tells a listener where each bar starts.",
+  "why": "instruction gets its reason"
+ },
+ {
+  "id": "B05W",
+  "old": "Listen to the tune again on its own. However far it climbs, it uses only five different notes: D, E, G, A and B. Keep that number in mind. A set of five notes like this comes back when you start making up lines of your own.",
+  "new": "Listen to the tune again on its own, and count the different notes it uses. However far it climbs, there are only five: D, E, G, A and B. Keep that number in mind. A set of five notes like this comes back when you start making up lines of your own.",
+  "why": "count before being told"
+ },
+ {
+  "id": "B05W",
+  "old": "Nothing got faster and no note was added. The grouping changed, and with it the feel: a bar of three steps became a bar of two swings. That’s the difference between the time signatures 3/4 and 6/8, and <a href=\"#/library/E04?s=metre-how-beats-are-grouped\">Rhythm and metre</a> puts the two side by side.",
+  "new": "Nothing got faster and no note was added. The grouping changed, and with it the feel: a bar of three steps became a bar of two swings. That’s the difference between the time signatures 3/4 and 6/8. As fractions they’d be the same number, which is how you know they aren’t fractions. <a href=\"#/library/E04?s=metre-how-beats-are-grouped\">Rhythm and metre</a> puts the two side by side.",
+  "why": "the one smile, at notation"
+ }
+]

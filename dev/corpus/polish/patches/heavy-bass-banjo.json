@@ -1,0 +1,362 @@
+[
+ {
+  "id": "HV01",
+  "old": "Play the three versions above clean and the full chords win easily. Turn the gain up and it reverses. Distortion adds new tones to everything you feed it, and it makes more of them from the gaps between your notes. A root and a fifth are so closely related that what gets added mostly lands on notes you were already playing. Add a third and the extras start to argue, which is the mush you hear when a full chord goes through a high-gain amp.",
+  "new": "Play the three versions above clean and the full chords win easily. Turn the gain up and it reverses, which is the odd part: the chord with the fewest notes comes out clearest. Distortion adds new tones to everything you feed it, and it makes more of them from the gaps between your notes. A root and a fifth are so closely related that what gets added mostly lands on notes you were already playing. Add a third and the extras start to clash, which is the mush you hear when a full chord goes through a high-gain amp.",
+  "why": "odd thing named; notes clash"
+ },
+ {
+  "id": "HV01",
+  "old": "Fret it with the index finger on the root and the ring and little fingers two frets higher on the next two strings. Slide the whole hand and the chord’s name follows the index finger.",
+  "new": "Fret it with the index finger on the root and the ring and little fingers two frets higher on the next two strings. Slide the whole hand and the chord’s name follows the index finger, because that finger is always on the root.",
+  "why": "reason for the name moving"
+ },
+ {
+  "id": "HV02",
+  "old": "Lay the edge of your picking hand, the side below the little finger, on the low strings exactly where they leave the bridge. Pick E5 with a downstroke. You should hear the pitch, but short and thick, with the ring taken off it. That sound is a <strong>chug</strong>.",
+  "new": "Lay the edge of your picking hand, the side below the little finger, on the low strings exactly where they leave the bridge. Pick E5 with a downstroke. Is it still a note, or only a thud? You’re after the pitch, but short and thick, with the ring taken off it. That sound is a <strong>chug</strong>.",
+  "why": "real question before the term"
+ },
+ {
+  "id": "HV02",
+  "old": "If the pitch goes sharp, you’re pressing down. The hand only rests; its weight is enough.",
+  "new": "If the pitch goes sharp, you’re pressing down, and a pressed string is a stretched string. The hand only rests; its weight is enough.",
+  "why": "reason for the sharp note"
+ },
+ {
+  "id": "HV02",
+  "old": "Play along with each version on a muted E5: muted on the pale cells, open on the dark ones. Downstrokes throughout.",
+  "new": "Play along with each version on a muted E5: muted on the pale cells, open on the dark ones. Downstrokes throughout, so every stroke carries the same weight and only the muting changes.",
+  "why": "reason for downstrokes"
+ },
+ {
+  "id": "HV03",
+  "old": "Take A5, index on fret 5 of string 6. Play eight eighth notes in a bar, all downstrokes, counting “1 &amp; 2 &amp; 3 &amp; 4 &amp;”. Between strokes the hand comes back up without touching the strings.",
+  "new": "Take A5, index on fret 5 of string 6. Play eight eighth notes in a bar, all downstrokes, counting “1 &amp; 2 &amp; 3 &amp; 4 &amp;”. Between strokes the hand comes back up without touching the strings. Then play the same bar down-up, down-up, and compare. Do the eight notes still sound like one stroke repeated?",
+  "why": "question before the explanation"
+ },
+ {
+  "id": "HV03",
+  "old": "Alternate picking would be half the work, and it would sound like two different strokes taking turns, because a downstroke reaches the low string first and an upstroke reaches it last. With <strong>downpicking</strong> every stroke is the same stroke: low string first, same weight, same angle. Eight of them in a row sound like one machine. That evenness is the sound of the style, which is why players put up with the effort.",
+  "new": "Alternate picking is half the work, and it sounds like two different strokes taking turns, because a downstroke reaches the low string first and an upstroke reaches it last. With <strong>downpicking</strong> every stroke is the same stroke: low string first, same weight, same angle. Eight of them in a row sound like one machine. That evenness is the sound of the style, which is why players put up with the effort.",
+  "why": "answers the question just asked"
+ },
+ {
+  "id": "HV04",
+  "old": "Eighth-note downstrokes took you through last time. Split the second eighth of every beat in two and you get the most recognisable rhythm in heavy metal.",
+  "new": "Eighth-note downstrokes took you through last time. Split the second eighth of every beat in two and you get the most recognisable rhythm in heavy metal. It is named after what a horse does, and the name is fair.",
+  "why": "one smile, at the name"
+ },
+ {
+  "id": "HV04",
+  "old": "The picking follows from one rule you already know: keep the hand swinging evenly, down on “1” and “&amp;”, up on “e” and “a”, whether or not it touches the string. For a gallop the hand goes down, misses on the way up, then down, up. So the strokes that sound are <strong>down, down-up</strong>.",
+  "new": "The picking follows from one rule: keep the hand swinging evenly, down on “1” and “&amp;”, up on “e” and “a”, whether or not it touches the string. For a gallop the hand goes down, misses on the way up, then down, up. So the strokes that sound are <strong>down, down-up</strong>.",
+  "why": "rule was not taught earlier"
+ },
+ {
+  "id": "HV05",
+  "old": "In ordinary minor the second note of the scale is two frets above the root. Lower it to one fret and you have the <strong>♭2</strong>. Because it sits a half step over home it never stops pointing back down at it, which is why riffs use it as a stab: chug on the open string, jab fret 1, fall back.",
+  "new": "In ordinary minor the second note of the scale is two frets above the root. Lower it to one fret and you have the <strong>♭2</strong>. Because it sits a half step over home it never stops leaning back down on it, which is why riffs use it as a stab: chug on the open string, jab fret 1, fall back.",
+  "why": "canon verb: notes lean"
+ },
+ {
+  "id": "HV05",
+  "old": "The fifth of E is B, at fret 2 of the A string: the second note of your E5. Lower it one fret to B♭ and you have the <strong>tritone</strong>. Counted along a single string it is six frets above the root, which is three whole steps, and that is where the name comes from. It divides the octave exactly in half, so it is as distant from the root as any note can be. Slow, it sounds like dread. Fast, it sounds like a threat.",
+  "new": "The fifth of E is B, at fret 2 of the A string: the second note of your E5. Lower it one fret to B♭ and you have the <strong>tritone</strong>. Counted along a single string it is six frets above the root, which is three whole steps, and that is where the name comes from: theory, for once, calling a thing what it is. It divides the octave exactly in half, so it is as distant from the root as any note can be. Slow, it sounds like dread. Fast, it sounds like a threat.",
+  "why": "one smile, at theory’s naming"
+ },
+ {
+  "id": "HV06",
+  "old": "That means playing less than feels natural. Look at the kick row in the second grid: four hits in a bar, with holes between them. The holes are the heavy part. Fill them in and you are back to an ordinary riff.",
+  "new": "That means playing less than feels natural. Look at the kick row in the second grid and count the hits in a bar. Four, with holes between them. The holes are the heavy part. Fill them in and you are back to an ordinary riff.",
+  "why": "a count the eye can do"
+ },
+ {
+  "id": "HV06",
+  "old": "Tap the kick pattern on your leg until you can do it without the grid.",
+  "new": "Tap the kick pattern on your leg until you can do it without the grid, so the rhythm is learned before a pick gets involved.",
+  "why": "reason for the step"
+ },
+ {
+  "id": "HV07",
+  "old": "Strum the three lowest strings open. D, A, D: a root, its fifth and the root again. The tuning has built a power chord into the open strings, and the same thing is true at every fret. Lay one finger flat across those three strings and you have the power chord named by the note on the sixth string.",
+  "new": "Strum the three lowest strings open. Recognise it? D, A, D: a root, its fifth and the root again. The tuning has built a power chord into the open strings, and the same thing is true at every fret. Lay one finger flat across those three strings and you have the power chord named by the note on the sixth string.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "HV07",
+  "old": "In standard tuning a power chord takes three fingers and a stretch. Here it takes one, and moving between chords is a slide. Riffs that hop between three or four power chords inside a single beat are written for this tuning, because in standard they would be nearly unplayable.",
+  "new": "In standard tuning a power chord takes three fingers and a stretch. Here it takes one, which looks like cheating and isn’t, and moving between chords is a slide. Riffs that hop between three or four power chords inside a single beat are written for this tuning, because in standard they would be nearly unplayable.",
+  "why": "one smile, at the tuning"
+ },
+ {
+  "id": "HV08",
+  "old": "Start with sixteenths at 80 bpm on an open string. Raise the tempo only when a full minute feels easy. This is the gallop’s pendulum from two lessons back with nothing left out.",
+  "new": "Start with sixteenths at 80 bpm on an open string. Raise the tempo only when a full minute feels easy, because a tense arm is what stops this technique and hurrying the tempo is how arms get tense. This is the gallop’s pendulum from two lessons back with nothing left out.",
+  "why": "reason for the slow start"
+ },
+ {
+  "id": "bs00",
+  "old": "A bass does two jobs at once. It plays the lowest note in the band, which tells everyone what the chord is, and it plays it in time with the drums, which tells everyone where the beat is. Most of this path is about doing both of those well with very few notes.",
+  "new": "A bass does two jobs at once. It plays the lowest note in the band, which settles what the chord is, and it plays it in time with the drums, which settles where the beat is. Most of this path is about doing both of those well with very few notes.",
+  "why": "instruments do not tell"
+ },
+ {
+  "id": "bs00",
+  "old": "First, get it in tune and get comfortable.",
+  "new": "First, get it in tune and get comfortable. Press Play on the figure below and listen to the steps from one string to the next. Are they all the same size?",
+  "why": "first sound with a question"
+ },
+ {
+  "id": "bs00",
+  "old": "Then check it the bassist’s way: <strong>fret 5 on one string matches the next string open</strong>. String 4 at fret 5 is A, the same as open string 3. It works for every pair, with no exceptions. Guitarists have a kink in their tuning between G and B. Bass doesn’t.",
+  "new": "Then check it the bassist’s way: <strong>fret 5 on one string matches the next string open</strong>. String 4 at fret 5 is A, the same as open string 3. It works for every pair, with no exceptions, which answers the question from the top: every step is the same size. Guitarists have a kink in their tuning between G and B. Bass doesn’t.",
+  "why": "answers the opening question"
+ },
+ {
+  "id": "bs00",
+  "old": "Rest your thumb on the pickup, or on the E string when you’re not playing it.",
+  "new": "Rest your thumb on the pickup, or on the E string when you’re not playing it, so the hand has a fixed point to work from.",
+  "why": "reason for the thumb rest"
+ },
+ {
+  "id": "bs00",
+  "old": "Pluck with the pad of your index finger, pulling it across the string so it comes to rest against the next string down.",
+  "new": "Pluck with the pad of your index finger, pulling it across the string so it comes to rest against the next string down. That landing stops the finger and keeps the string it lands on quiet.",
+  "why": "reason for the rest stroke"
+ },
+ {
+  "id": "bs01",
+  "old": "Every chord is named after one note, its <strong>root</strong>. C major’s root is C, A minor’s is A. When the bass plays the root, the whole band’s chord snaps into focus. It’s the single most useful thing a bassist does, and you can do it today.",
+  "new": "The most important note in any chord is the one the chord is named after, its <strong>root</strong>. C major’s root is C, A minor’s is A. When the bass plays it, the whole band’s chord snaps into focus. That is the single most useful thing a bassist does, and you can do it today.",
+  "why": "opening picks up the thread"
+ },
+ {
+  "id": "bs01",
+  "old": "Hear <strong>Roots · four per bar, stopped short</strong>. Same notes, same beats, each one cut off after half a beat. It’s tighter and punchier, and it leaves room for the drums to be heard.",
+  "new": "Hear <strong>Roots · four per bar, stopped short</strong>. Same notes, same beats, so what changed? Each note is cut off after half a beat. It’s tighter and punchier, and it leaves room for the drums to be heard.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "bs01",
+  "old": "To stop a fretted note, ease the fretting finger’s pressure without lifting it off the string. To stop an open string, touch it with your plucking finger as it comes back, or with a spare finger of the fretting hand. Bass strings ring for a long time, so stopping them is a real skill, and it’s half of what a groove is made of.",
+  "new": "To stop a fretted note, ease the fretting finger’s pressure without lifting it off the string. To stop an open string, touch it with your plucking finger as it comes back, or with a spare finger of the fretting hand. Bass strings ring for a long time, an open E for longer than most people’s patience, so stopping them is a real skill, and it’s half of what a groove is made of.",
+  "why": "one smile, at the instrument"
+ },
+ {
+  "id": "bs01",
+  "old": "<strong>Notes buzz?</strong> Press just behind the fret wire, not in the middle of the gap.",
+  "new": "<strong>Notes buzz?</strong> Press just behind the fret wire, not in the middle of the gap, because that is where the string seats on the fret with the least effort.",
+  "why": "reason for the fix"
+ },
+ {
+  "id": "bs01",
+  "old": "Same notes, different starting point, and it sounds sadder: starting on Am makes the music feel like it’s in A minor. Bass notes tell the ear where home is.",
+  "new": "Same notes, different starting point, and it sounds sadder: starting on Am makes the music feel like it’s in A minor. The bass is where the ear looks for home.",
+  "why": "notes do not tell"
+ },
+ {
+  "id": "bs02",
+  "old": "The root says which chord it is. The <strong>fifth</strong> is the note that agrees with it most: it’s in every major and minor chord, and it sounds solid under anything. Add it to your roots and the bass line starts to bounce.",
+  "new": "The root names the chord. Its closest neighbour is the <strong>fifth</strong>, the note that blends with it most: it’s in every major and minor chord, and it sounds solid under anything. Add it to your roots and the bass line starts to bounce.",
+  "why": "thread; notes do not agree"
+ },
+ {
+  "id": "bs02",
+  "old": "From any root, the fifth is <strong>one string up and two frets up</strong>. From C at string 3, fret 3, the fifth is G at string 2, fret 5. Hear <strong>C, then its fifth</strong>.",
+  "new": "From any root, the fifth is <strong>one string up and two frets up</strong>. From C at string 3, fret 3, the fifth is G at string 2, fret 5. Hear <strong>C, then its fifth</strong>. Does the second note pull away from the first, or sit beside it?",
+  "why": "a real listening question"
+ },
+ {
+  "id": "bs02",
+  "old": "In standard tuning, E A D G from the lowest string, the strings are all a fourth apart, so that shape works from every root on strings 4, 3 and 2. Learn it once and you have the fifth of every chord. The table is in standard tuning too. In Drop D the lowest string is a tone down: a root on it sits two frets higher than the table says, and its fifth is on the same fret, one string up.",
+  "new": "In standard tuning, E A D G from the lowest string, the strings are all a fourth apart, so that shape works from every root on strings 4, 3 and 2. That is the luck of the bass: learn a shape once and you have the fifth of every chord. The table is in standard tuning too. In Drop D the lowest string is a tone down: a root on it sits two frets higher than the table says, and its fifth is on the same fret, one string up.",
+  "why": "the lucky thing pointed at"
+ },
+ {
+  "id": "bs02",
+  "old": "Play <strong>Root–fifth · the loop</strong>: root on beat 1, fifth on beat 3, through C, G, Am and F. Country players call this a <strong>two-beat</strong>, and it’s under a great deal of folk and country music too. Each note lasts two beats.",
+  "new": "Play <strong>Root–fifth · the loop</strong>: root on beat 1, fifth on beat 3, through C, G, Am and F. Country players call this a <strong>two-beat</strong>, and it’s under a great deal of folk music as well. Each note lasts two beats.",
+  "why": "country was said twice"
+ },
+ {
+  "id": "bs02",
+  "old": "<strong>Fifth sounds wrong?</strong> Check you went <em>up</em> a string, towards the floor, not down.",
+  "new": "<strong>Fifth sounds wrong?</strong> Check you went <em>up</em> a string, not down. Up means up in pitch, which is towards the floor. The naming was not done with gravity in mind.",
+  "why": "one smile, at the naming"
+ },
+ {
+  "id": "bs03",
+  "old": "An <strong>octave</strong> is the same note at the next height up. Your ear hears it as the same note, just brighter. On bass that gives you a way to move without changing chord: low C, high C, low C, high C, and the line comes alive.",
+  "new": "Press Play on the figure below and listen to its two notes. The same note, or two different ones? Both answers are fair, and that is the odd thing about an <strong>octave</strong>: it is the same note at the next height up, only brighter. On bass that gives you a way to move without changing chord: low C, high C, low C, high C, and the line comes alive.",
+  "why": "sound and question first"
+ },
+ {
+  "id": "bs03",
+  "old": "From any root on strings 4 or 3, the octave is <strong>two strings up and two frets up</strong>. C at string 3, fret 3 goes to C at string 1, fret 5. Hear <strong>C, then C an octave up</strong>.",
+  "new": "From any root on strings 4 or 3, the octave is <strong>two strings up and two frets up</strong>: the fifth’s shape from last time, carried one string further. C at string 3, fret 3 goes to C at string 1, fret 5. Hear <strong>C, then C an octave up</strong>.",
+  "why": "ties the shape to last time"
+ },
+ {
+  "id": "bs04",
+  "old": "In most bands the bass and the kick drum are a team. When they hit together, the groove feels solid; when they argue, it feels messy even if both are technically in time. So the next skill isn’t a new note. It’s a rhythm.",
+  "new": "In most bands the bass and the kick drum are a team. When they hit together, the groove feels solid; when they miss each other, it feels messy even if both are technically in time. So the next skill isn’t a new note. It’s a rhythm.",
+  "why": "instruments do not argue"
+ },
+ {
+  "id": "bs04",
+  "old": "Now play only three notes: on <strong>1</strong>, on the <strong>and of 2</strong>, and on <strong>4</strong>. Hear <strong>The 3-3-2 · E</strong>. Count the half-beats between the notes: three, three, then two. That’s why it’s called the <strong>3-3-2</strong>, and it’s under rock and roll, Latin music, reggaeton and a great deal of pop. Kick drums play it constantly, which is exactly why a bass line that plays it locks in.",
+  "new": "Now play only three notes: on <strong>1</strong>, on the <strong>and of 2</strong>, and on <strong>4</strong>. Hear <strong>The 3-3-2 · E</strong>. Three notes where there were four: does it groove less, or more? Count the half-beats between the notes: three, three, then two. That’s why it’s called the <strong>3-3-2</strong>, and it’s under rock and roll, Latin music, reggaeton and a great deal of pop. Kick drums play it constantly, which is exactly why a bass line that plays it locks in.",
+  "why": "a question for the ear"
+ },
+ {
+  "id": "bs04",
+  "old": "Start the band and listen to the kick drum before you play. Then play your 3-3-2 and try to make your notes and the kick land as one sound. If the drummer plays something else, follow the drummer: the bass’s job is to agree.",
+  "new": "Start the band and listen to the kick drum before you play. Then play your 3-3-2 and try to make your notes and the kick land as one sound. If the drummer plays something else, follow the drummer, because a bass and a kick that land apart sound like a mistake, whoever was right.",
+  "why": "reason, and the one smile"
+ },
+ {
+  "id": "bs05",
+  "old": "Roots tell the band where it is. A good bass line also tells the band where it’s <em>going</em>. The simplest way is to use the last beat of a bar to step into the next chord’s root.",
+  "new": "Roots show the band where it is. A good bass line also shows where it’s <em>going</em>, the way that one G on the last beat did last time. The simplest way is to use the last beat of a bar to step into the next chord’s root.",
+  "why": "thread; roots do not tell"
+ },
+ {
+  "id": "bs05",
+  "old": "Now replace beat 4 of each bar with the note one fret <strong>below</strong> the next root. Hear <strong>With an approach note on beat 4</strong>:",
+  "new": "Now replace beat 4 of each bar with the note one fret <strong>below</strong> the next root. Hear <strong>With an approach note on beat 4</strong>. Do the changes still arrive as jumps? The three notes:",
+  "why": "question before the answer"
+ },
+ {
+  "id": "bs05",
+  "old": "Notice that the approach notes aren’t always in the key. F♯ isn’t in C major. It doesn’t matter: it lasts one beat and resolves straight away, and that’s exactly why it sounds purposeful rather than wrong.",
+  "new": "Here is the odd part: the approach notes aren’t always in the key. F♯ isn’t in C major. It doesn’t matter, because it lasts one beat and resolves straight away. A wrong note is mostly a note that overstays, and this one never gets the chance.",
+  "why": "odd thing, and one smile"
+ },
+ {
+  "id": "bs06",
+  "old": "Hear <strong>The pattern on A · two bars</strong>: <strong>A, C♯, E, F♯, G, F♯, E, C♯</strong>, one note per beat.",
+  "new": "Hear <strong>The pattern on A · two bars</strong>: <strong>A, C♯, E, F♯, G, F♯, E, C♯</strong>, one note per beat. Listen to the note at the top, the G. Does it sound as if it belongs to a plain A chord?",
+  "why": "a question for the ear"
+ },
+ {
+  "id": "bs06",
+  "old": "Up four notes, down four notes. Root, third and fifth are the A chord; the sixth and flat seventh are what make it the blues.",
+  "new": "Up four notes, down four notes. Root, third and fifth are the A chord. The sixth and that flat seventh at the top are not in it, and they are what make it the blues.",
+  "why": "answers the question"
+ },
+ {
+  "id": "bs06",
+  "old": "<strong>Losing your place?</strong> Say the chord name on beat 1 of every bar.",
+  "new": "<strong>Losing your place?</strong> Say the chord name on beat 1 of every bar, because counting to twelve is harder than it sounds with both hands busy.",
+  "why": "reason, and the one smile"
+ },
+ {
+  "id": "bs07",
+  "old": "Hear <strong>The riff · ending on D</strong>. Bar 1: E, E, G, a longer A, then G, A. Bar 2: B, A, G, then a held D. It sounds good, and it sounds <em>unfinished</em>. D isn’t home, so the ear wants more.",
+  "new": "Hear <strong>The riff · ending on D</strong>. Bar 1: E, E, G, a longer A, then G, A. Bar 2: B, A, G, then a held D. Does it sound <em>finished</em>? D isn’t home, so the ear is left waiting for more.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "bs07",
+  "old": "Same notes, new home: over A minor, A is the note that sounds finished, and E becomes the question. The ending note only means “home” when the music agrees.",
+  "new": "Same notes, new home: over A minor, A is the note that sounds finished, and E becomes the question. An ending note is only home when the chords under it make it home.",
+  "why": "music does not agree"
+ },
+ {
+  "id": "bj00",
+  "old": "The five-string banjo has one strange feature that explains most of its sound: the <strong>fifth string</strong> is short. It starts at the fifth fret, it’s tuned high, and in most banjo music it’s hardly ever fretted. It just rings, over and over, like a bell on top of everything else.",
+  "new": "The five-string banjo has one strange feature that explains most of its sound: the <strong>fifth string</strong> is short. It starts at the fifth fret, it’s tuned high, and in most banjo music it’s hardly ever fretted. It just rings, over and over, like a bell on top of everything else. Press Play on the figure below and listen for where the highest note comes: first, last, or somewhere in the middle?",
+  "why": "first sound with a question"
+ },
+ {
+  "id": "bj00",
+  "old": "Play <strong>All five · string 5 to string 1</strong>, then <strong>All five together · G</strong>. With no fingers on the neck, the open strings make a G major chord. That’s the point of the tuning: you can play a lot of banjo music in G with very little left-hand work, and the open strings keep ringing around whatever you fret.",
+  "new": "Play <strong>All five · string 5 to string 1</strong> again. The highest note came first, from the short string, and the lowest came straight after it. Then play <strong>All five together · G</strong>. With no fingers on the neck, the open strings make a G major chord. That’s the point of the tuning: you can play a lot of banjo music in G with very little left-hand work, and the open strings keep ringing around whatever you fret.",
+  "why": "answers the opening question"
+ },
+ {
+  "id": "bj00",
+  "old": "Pick with small movements. The banjo is loud; you don’t need much force.",
+  "new": "Pick with small movements. The banjo is loud without your help, so you don’t need much force.",
+  "why": "one smile, at the instrument"
+ },
+ {
+  "id": "bj01",
+  "old": "Thumb on string 5, middle finger on string 1. Pluck both at once, as if you were picking something up between them. Hear <strong>The pinch</strong>: G4 and D4 together, the top and bottom of the banjo’s bright end.",
+  "new": "Thumb on string 5, middle finger on string 1. Pluck both at once, as if you were picking something up between them. Hear <strong>The pinch</strong>: G4 and D4 together, the top and bottom of the banjo’s bright end. Then listen to your own. One sound, or two?",
+  "why": "a question for the ear"
+ },
+ {
+  "id": "bj01",
+  "old": "<strong>Your hand drifts?</strong> Check the ring and little fingers are still resting on the head.",
+  "new": "<strong>Your hand drifts?</strong> Check the ring and little fingers are still resting on the head, because they are the hand’s only fixed point.",
+  "why": "reason for the fix"
+ },
+ {
+  "id": "bj01",
+  "old": "The bass line now goes down then up instead of up then down. Same chord, same rhythm, a slightly different swing to it.",
+  "new": "The thumb’s line now starts low and steps up, where before it started high and stepped down. Same chord, same rhythm, a slightly different swing to it.",
+  "why": "clearer which way is which"
+ },
+ {
+  "id": "bj01",
+  "old": "<strong>Gap Click</strong> gives you a click to roll against, then takes it away for a bar. The banjo lives or dies on even timing, so a few rounds a day pay off fast.",
+  "new": "<strong>Gap Click</strong> gives you a click to play your pinches against, then takes it away for a bar. The banjo lives or dies on even timing, so a few rounds a day are well spent.",
+  "why": "rolls not taught yet; less hype"
+ },
+ {
+  "id": "bj02",
+  "old": "A <strong>roll</strong> is a repeating order of fingers across the strings, eight notes to a bar. Played evenly and quickly, rolls are the rippling sound of bluegrass banjo. They’re less hard than they sound, because each finger only ever does one small thing.",
+  "new": "Last time two fingers plucked at once. Now three take turns. A <strong>roll</strong> is a repeating order of fingers across the strings, eight notes to a bar. Played evenly and quickly, rolls are the rippling sound of bluegrass banjo. They’re less hard than they sound, because each finger only ever does one small thing.",
+  "why": "opening picks up the thread"
+ },
+ {
+  "id": "bj02",
+  "old": "Hear <strong>Forward roll · slow</strong>. Count “1 and 2 and 3 and 4 and” and put one note on every syllable.",
+  "new": "Hear <strong>Forward roll · slow</strong>. Count “1 and 2 and 3 and 4 and” and put one note on every syllable. One thing to check against the table as you go: does the thumb always land on a number?",
+  "why": "question before its answer"
+ },
+ {
+  "id": "bj02",
+  "old": "Notice the accents fall in odd places. The roll has three fingers and the bar has eight notes, so the pattern of fingers drifts against the beats. That gentle push and pull is a big part of why rolls sound the way they do.",
+  "new": "It doesn’t, and that is the odd thing about a roll. It has three fingers and the bar has eight notes, so the pattern of fingers drifts against the beats and the accents fall in unexpected places. That gentle push and pull is a big part of why rolls sound the way they do.",
+  "why": "answers it; odd thing named"
+ },
+ {
+  "id": "bj03",
+  "old": "The fifth string stays open on every chord, so its G rings over C and D as well. Over C it’s part of the chord. Over D it rubs a little, a fourth above the root. That rub is part of the banjo sound, so don’t fight it.",
+  "new": "The fifth string stays open on every chord, so its G rings over C and D as well. Play each chord with it and listen: over which one does the G sit less comfortably? Over C it’s part of the chord. Over D it rubs a little, a fourth above the root. That rub is part of the banjo sound, so don’t fight it.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "bj03",
+  "old": "Same for D. If the roll stumbles, slow everything down rather than stopping the roll to change.",
+  "new": "Same for D. If the roll stumbles, slow everything down rather than stopping the roll to change, because the roll is the pulse, and a late finger is forgiven sooner than a stopped pulse.",
+  "why": "reason for the instruction"
+ },
+ {
+  "id": "bj04",
+  "old": "Learn it in two halves. “Oh I come from Alabama” is G, A, B, D, D, E, D, B. “With a banjo on my knee” is G, A, B, B, A, G, A. Notice the line ends on A, not G: it’s a question, and the second line of the song answers it.",
+  "new": "Learn it in two halves. “Oh I come from Alabama” is G, A, B, D, D, E, D, B. “With a banjo on my knee” is G, A, B, B, A, G, A. Does the line sound finished when it stops? It ends on A, not G, so it hangs like a question, and the second line of the song answers it.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "bj04",
+  "old": "Now play <strong>The same line with the fifth string</strong>. Between some of the melody notes, the thumb plays the open fifth string, G4, very lightly. The tune stays on top; the high G fills the gaps.",
+  "new": "Now play <strong>The same line with the fifth string</strong>. Between some of the melody notes, the thumb plays the open fifth string, G4, very lightly, because it is higher than every note of the tune and would bury it at full strength. The tune stays in front; the high G fills the gaps.",
+  "why": "reason for playing lightly"
+ },
+ {
+  "id": "bj05",
+  "old": "Pick open string 3, G. While it rings, bring a fretting finger down hard on fret 2, right behind the fret wire. The string jumps to A without being picked again. Hear <strong>Hammer-on · G to A on string 3</strong>.",
+  "new": "Pick open string 3, G. While it rings, bring a fretting finger down hard on fret 2, right behind the fret wire. The string jumps to A without being picked again. Hear <strong>Hammer-on · G to A on string 3</strong>, then try your own. Is your A as loud as your G?",
+  "why": "a question for the ear"
+ },
+ {
+  "id": "bj05",
+  "old": "The finger has to land firmly and quickly, like a small hammer, hence the name. Too gentle and the A is faint; too slow and there’s a gap.",
+  "new": "The finger has to land firmly and quickly, like a small hammer. For once the name is also the instruction. Too gentle and the A is faint; too slow and there’s a gap.",
+  "why": "one smile, at the naming"
+ }
+]

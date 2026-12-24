@@ -1,0 +1,66 @@
+"""R1: one side by side of the display transforms, on the ground truth. For each card case, sounding: the app as it is,
+then the path-traced frame through today's curve, Khronos PBR Neutral and AgX (tonecurves.py.txt).
+
+    python3 -I tone_sheet.py.txt <out dir> <sheet.png>      (after run.py.txt; reads report.json for the lamp's power)
+
+The scene is the same for every column (the lamp's power is the one report.py.txt matched to the app's lit face with
+today's curve). Each curve gets its own exposure, set from the scene the way the page needs it: open paper must land
+where the page's own paper is (one surface: the neck's strip is the desk), so the exposure is solved on the case's open
+paper, silent, against the app. What a curve does above paper white (lit faces, pools, the root's red) is then its own.
+"""
+import sys, os, json, math, importlib.machinery
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TC = importlib.machinery.SourceFileLoader("tonecurves", os.path.join(HERE, "tonecurves.py.txt")).load_module()
+OUT, SHEET = sys.argv[1], sys.argv[2]
+rep = json.load(open(os.path.join(OUT, "report.json")))
+lum_disp = lambda a: (0.2126 * a[..., 0] ** 2.2 + 0.7152 * a[..., 1] ** 2.2 + 0.0722 * a[..., 2] ** 2.2)
+blur = lambda a: ndimage.gaussian_filter(a, (0.7, 0.7, 0))
+CASES = ["cream-day", "root-day", "stencil-day", "cream-night", "root-night", "stencil-night"]
+COLS = ["app today", "today", "neutral", "agx"]
+
+rows = []
+for case in CASES:
+    d = os.path.join(OUT, case)
+    info = next((c for c in rep["cases"] if c["case"] == case), None)
+    if not info or "lamp" not in info: continue
+    geo = json.load(open(os.path.join(d, "geo.json")))
+    app0 = np.asarray(Image.open(os.path.join(d, "lit0.png")).convert("RGB"), np.float64) / 255
+    app1 = np.asarray(Image.open(os.path.join(d, "lit1.png")).convert("RGB"), np.float64) / 255
+    ref0 = np.load(os.path.join(d, "ref0.npy")).astype(np.float64)
+    b1 = np.load(os.path.join(d, "ref1_base.npy")).astype(np.float64); l1 = np.load(os.path.join(d, "ref1_lamp.npy")).astype(np.float64)
+    # open paper: silent, away from every card (the report's anchor, recomputed simply: pixels the app shows as the
+    # crop's typical paper, far from the target)
+    N = app0.shape[0]; yy, xx = np.mgrid[0:N, 0:N]
+    tg = next(k for k in geo["cards"] if k["target"]); D = geo["dpr"]
+    far = np.hypot(xx / D - tg["cx"], yy / D - tg["cy"]) > tg["w"] / 2 + 14
+    L0 = lum_disp(blur(app0)); med = np.median(L0[far]); paper = far & (np.abs(L0 - med) < 0.25 * med + 0.002)
+    want = np.median(L0[paper])
+    P = info["lamp"]["power"]
+    out = [app1]
+    for name in COLS[1:]:
+        f = TC.CURVES[name]
+        lo, hi = -12.0, 8.0
+        for _ in range(50):
+            m = (lo + hi) / 2
+            if np.median(lum_disp(f(math.exp(m) * ref0))[paper]) < want: lo = m
+            else: hi = m
+        k = math.exp((lo + hi) / 2)
+        out.append(blur(f(k * (b1 + P * l1))))
+    rows.append((case, out))
+
+pad, lab = 8, 22
+cw = rows[0][1][0].shape[1]
+W = 120 + len(COLS) * (cw + pad); H = lab + len(rows) * (cw + pad)
+sheet = Image.new("RGB", (W, H), (236, 233, 226)); dr = ImageDraw.Draw(sheet)
+try: font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
+except Exception: font = ImageFont.load_default()
+for j, c in enumerate(["the app", "reference, today's curve", "reference, PBR Neutral", "reference, AgX"]): dr.text((120 + j * (cw + pad), 2), c, fill=(30, 30, 30), font=font)
+for i, (case, ims) in enumerate(rows):
+    y = lab + i * (cw + pad); dr.text((6, y + cw // 2 - 8), case.replace("-", "\n"), fill=(30, 30, 30), font=font)
+    for j, a in enumerate(ims): sheet.paste(Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8)), (120 + j * (cw + pad), y))
+sheet.save(SHEET)
+print(SHEET, sheet.size)

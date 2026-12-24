@@ -1,0 +1,39 @@
+@layer theme.chrome {
+/* Clean flat editorial underline tabs matching the top navigation bar. */
+.iv .iv-bar:has(.iv-itabs) { padding-bottom: 0; }
+.iv .iv-bar:has(.iv-itabs) .iv-bar-lead { align-self: stretch; }
+.iv .iv-localnav:has(.iv-itabs) { align-self: flex-end; overflow: visible; }
+.iv .iv-fb-nav:has(> .iv-itabs) { width: 100%; overflow: visible; }
+.iv .iv-itabs { display: flex; flex: 1 1 auto; align-items: stretch; gap: 2px; box-sizing: border-box; min-height: 44px; margin: 0; padding: 0;
+  background: none; box-shadow: none; border-radius: 0; isolation: isolate; }
+.iv .iv-itabs > button { position: relative; flex: 0 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 0 14px; border: 0; background: none; box-shadow: none; border-radius: 0;
+  color: var(--places-muted, var(--c-ink-2)); font: inherit; font-size: var(--iv-t-k); font-weight: 500; letter-spacing: 0; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: color 120ms ease; }
+.iv .iv-itabs > button.is-on { color: var(--places-ink, var(--c-ink)); font-weight: 650; }
+.iv .iv-itabs > button.is-on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 1.5px 1.5px 0 0; background: var(--place-cloth, var(--places-ink, var(--c-ink))); }
+.iv .iv-itabs > button:focus-visible { outline: 2px solid var(--places-ink, var(--c-ink)); outline-offset: -4px; border-radius: 6px; }
+@media (hover: hover) and (pointer: fine) {
+  .iv .iv-itabs > button:not(.is-on):hover { color: var(--places-ink, var(--c-ink)); }
+  .iv .iv-itabs > button:not(.is-on):hover::before { content: ""; position: absolute; inset: 6px 2px; border-radius: 7px; background: var(--places-hover, rgb(28 26 24 / .048)); z-index: -1; }
+}
+@media (max-width: 640px) { .iv .iv-itabs > button { padding-inline: 10px; } .iv .iv-itabs > button.is-on::after { left: 6px; right: 6px; } }
+@media (orientation: landscape) and (max-height: 520px) { .iv .iv-itabs, .iv .iv-itabs > button { min-height: 40px; } }
+@media (min-width: 900px) { .iv .iv-bar:not(:has(.iv-itabs)) { padding-bottom: 0; } }
+@media (max-width: 640px) { .iv .iv-fb-nav .iv-itabs > button { padding-inline: 10px; } .iv[data-text=large] .iv-fb-nav .iv-itabs > button { padding-inline: 7px; } }
+}
+@layer theme.chrome {
+  /* Leave room for the controls when titles would wrap on a narrow phone. */
+  @media(max-width:399px) {
+    .iv .iv-bar .iv-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  }
+  @media(max-width:640px) {
+    .iv .iv-bar .iv-bar-tools { margin-inline-start:auto; }
+  }
+  @media(max-width:360px) {
+    .iv .iv-bar .iv-fb-nav .iv-itabs > button { padding-inline:5px; font-size:13px; }
+  }
+  @media(min-width:900px) { .iv .iv-bar .iv-bar-tools .iv-bar-set { display:none; } }
+  .iv .iv-dock.is-away .iv-away-row { display:flex; align-items:center; justify-content:center; gap:12px; }
+  .iv .iv-away-row .iv-btn { min-height:44px; flex:none; }
+  .iv .iv-away-chord { min-width:0; max-width:22em; flex:1; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font:600 var(--iv-t-h3)/1.2 var(--iv-title); }
+}
