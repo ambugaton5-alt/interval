@@ -1,0 +1,989 @@
+[
+  {
+    "id": "A1",
+    "title": "Freeze a reproducible candidate",
+    "status": "resolved",
+    "reason": "Frozen working files matched the recorded hashes. Installed rollback remains a separate device exercise.",
+    "evidence": "build.json"
+  },
+  {
+    "id": "A2",
+    "title": "Separate download requests from confirmed saves",
+    "status": "resolved",
+    "reason": "Requests and confirmations are distinct. Exact-file verification and simulated cancellation passed. Physical picker still open.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "A3",
+    "title": "Keep the last recoverable edit",
+    "status": "resolved",
+    "reason": "A losing commit survived restart and refused writes preserved the draft. Process death with blocked storage remains untested.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "A4",
+    "title": "Keep listening level out of the exported song",
+    "status": "resolved",
+    "reason": "The monitor setting now travels separately. Reference mixes survived volume and click variation. Physical mute still needs ears.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "A5",
+    "title": "Show what is actually available offline",
+    "status": "unverified",
+    "reason": "The loaded article retained its clue offline. Readiness after eviction and restart of a complete lesson remains unproved.",
+    "evidence": "library/skill-offline.jpg"
+  },
+  {
+    "id": "A6",
+    "title": "Define who owns each value",
+    "status": "unverified",
+    "reason": "Compared a running Jam with an article detour. No proof across every tempo writer or OS interruption.",
+    "evidence": "jam/session.json"
+  },
+  {
+    "id": "B1",
+    "title": "Honor the player’s first choice",
+    "status": "superseded",
+    "reason": "The intent questionnaire and assigned set were retired. Home opens directly on strings and voluntary choices.",
+    "evidence": "library/first.jpg"
+  },
+  {
+    "id": "B2",
+    "title": "Protect the discovery in B03",
+    "status": "superseded",
+    "reason": "ADR-095 calls for direct answers. Guessing before B03 plays is no longer a goal.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "B3",
+    "title": "Unify Start, Resume and Again",
+    "status": "superseded",
+    "reason": "The eight-minute assigned set is gone. Current Practice retained a voluntary Transfer step on reload.",
+    "evidence": "library/paths.json"
+  },
+  {
+    "id": "B4",
+    "title": "Keep assistance separate from recall",
+    "status": "superseded",
+    "reason": "ADR-095 and ADR-103 rule out scoring the player. Preserve older history without restoring quizzes.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "B5",
+    "title": "Make listening voluntary and reversible",
+    "status": "unverified",
+    "reason": "Late MIDI grants and device changes passed simulated checks. Physical microphone release remains untested.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "B6",
+    "title": "Give every detour a precise return",
+    "status": "unverified",
+    "reason": "Circle Undo returned to the song and mix. The complete article, neck and Jam chain with Android Back remains open.",
+    "evidence": "checks.txt"
+  },
+  {
+    "id": "B7",
+    "title": "Make Find useful across musical vocabularies",
+    "status": "reproduced",
+    "reason": "The same symptom opens different answers. Buzzing leads to B04 in Find and E28 in Library.",
+    "evidence": "library/search.json"
+  },
+  {
+    "id": "C1",
+    "title": "Replace the compressed A–Z rail on short screens",
+    "status": "resolved",
+    "reason": "Jump to letter now accompanies the narrow rail. Screen-reader use remains an open check.",
+    "evidence": "library/scan.json"
+  },
+  {
+    "id": "C2",
+    "title": "Prioritize actions used while holding a guitar",
+    "status": "reproduced",
+    "reason": "On the 412-pixel phone, Stop band in ordinary Jam Play measured 46 by 44, below the 52-pixel target. The stale Fm message also intercepted chord choices after Undo. A physical reach test remains open.",
+    "evidence": "jam/touch.json"
+  },
+  {
+    "id": "C3",
+    "title": "Make the two neck arrows mean different things",
+    "status": "resolved",
+    "reason": "All offers one Focus nearest box action. The old pair of identical directions is gone.",
+    "evidence": "reference/neck.json"
+  },
+  {
+    "id": "C4",
+    "title": "Give each symbol a stable meaning",
+    "status": "reproduced",
+    "reason": "The same internal gear name still maps to different drawings in the app and UDF icon banks.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "C5",
+    "title": "Make control state consistent across renderers",
+    "status": "reproduced",
+    "reason": "Stepping the Circle returned focus to the document body. This is a concrete loss of keyboard position.",
+    "evidence": "circle.json"
+  },
+  {
+    "id": "C6",
+    "title": "Test the neck without relying on color or sight",
+    "status": "unverified",
+    "reason": "Route and control names were inspected. No complete task with a screen reader was observed.",
+    "evidence": "reference/neck.json"
+  },
+  {
+    "id": "C7",
+    "title": "Protect the first usable view in each mode",
+    "status": "reproduced",
+    "reason": "The first Fm grip runs behind phone navigation. A player must scroll to see it all.",
+    "evidence": "library/chords.jpg"
+  },
+  {
+    "id": "C8",
+    "title": "Keep paper and ink legible in every rendering tier",
+    "status": "unverified",
+    "reason": "Themed captures can support inspection. They cannot settle note legibility in motion or from a music stand.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "C9",
+    "title": "Shorten the trip from track choice to playing",
+    "status": "unverified",
+    "reason": "Cancellation and version recovery passed. A timed comparison against the old chooser remains open.",
+    "evidence": "checks.txt"
+  },
+  {
+    "id": "C10",
+    "title": "Clarify global versus local changes",
+    "status": "resolved",
+    "reason": "Settings close, search and keyboard navigation passed the narrow and landscape checks. Restore wording still differs.",
+    "evidence": "library/suites.log"
+  },
+  {
+    "id": "D1",
+    "title": "Separate Jam editing from boot and navigation",
+    "status": "reproduced",
+    "reason": "Jam boot and UDF Studio remain large modules at roughly 5,370 and 6,110 lines. No leak inferred.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "D2",
+    "title": "Share one timed chord event across views",
+    "status": "unverified",
+    "reason": "Form-aware harmony, split marks and paired export passed. Every fret, hold and release across all consumers remains unverified.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "D3",
+    "title": "Make score time units explicit",
+    "status": "reproduced",
+    "reason": "The score reader still infers seconds or beats when an explicit unit is absent. Historical totals were not reused.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "D4",
+    "title": "Keep every authored change through the whole edit cycle",
+    "status": "resolved",
+    "reason": "Unsupported third changes are rejected and edits survive conflict fixtures. Variable spans remain future work.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "D5",
+    "title": "Move a musical action closer to the question",
+    "status": "reproduced",
+    "reason": "B04 asks for a missing Start action while the playable example is much farther down the reading.",
+    "evidence": "library/start.jpg"
+  },
+  {
+    "id": "D6",
+    "title": "Check playable technique beyond correct pitches",
+    "status": "reproduced",
+    "reason": "The high-G chord pair moves A4 to A♭4. Hear line asks for A3 to A♭3 and G3, below the open C4.",
+    "evidence": "library/ukulele.json"
+  },
+  {
+    "id": "D7",
+    "title": "Connect every lookup to a musical action",
+    "status": "unverified",
+    "reason": "Tritone links to examples and sound. No complete review of every term, card, progression and lick.",
+    "evidence": "library/verify.json"
+  },
+  {
+    "id": "D8",
+    "title": "Keep editorial changes safe across layers",
+    "status": "unverified",
+    "reason": "Preservation and staging tests passed. No promotion or full editorial disposition of outstanding warnings was attempted.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "E1",
+    "title": "Bring night startup inside the existing limits",
+    "status": "resolved",
+    "reason": "All three measured routes were under their historical byte ceilings in both themes for this sample.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "E2",
+    "title": "Load recordings in proportion to intent",
+    "status": "unverified",
+    "reason": "No audio bytes were reported in the sampled startup windows. A complete first-note transfer on a slow link remains open.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "E3",
+    "title": "Judge accompaniment with a player in the mix",
+    "status": "unverified",
+    "reason": "Transport observations cannot establish whether the accompaniment leaves a real player enough room.",
+    "evidence": "jam/session.json"
+  },
+  {
+    "id": "E4",
+    "title": "Make permission and backup scope inspectable",
+    "status": "unverified",
+    "reason": "Backup preview and invalid-file rejection passed. Permission lifetimes and deletion on actual devices remain unverified.",
+    "evidence": "library/verify.json"
+  },
+  {
+    "id": "E5",
+    "title": "Turn the audit into repeatable regression checks",
+    "status": "reproduced",
+    "reason": "The retired Note Finder test failed again. Two missing fixture failures passed on rerun in more.txt.",
+    "evidence": "checks.txt"
+  },
+  {
+    "id": "E6",
+    "title": "Rehearse upgrades and recovery on actual devices",
+    "status": "unverified",
+    "reason": "Only a web candidate was frozen. Phone viewports cannot substitute for installation and interrupted upgrade tests.",
+    "evidence": "build.json"
+  },
+  {
+    "id": "E7",
+    "title": "Validate the changes in a lesson and a rehearsal",
+    "status": "unverified",
+    "reason": "No participant session took place. Ease and enjoyment remain judgments to test.",
+    "evidence": "library/README.md"
+  },
+  {
+    "id": "E8",
+    "title": "Make a release decision from evidence",
+    "status": "unverified",
+    "reason": "The candidate is identified. No review here authorizes distribution or proves rollback.",
+    "evidence": "build.json"
+  },
+  {
+    "id": "PC1",
+    "title": "Screen baselines",
+    "status": "unverified",
+    "reason": "Five viewports cover the main cases. Windows scaling, 4K and a broken-zoom control were not tested.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "PC2",
+    "title": "Layout by screen class",
+    "status": "reproduced",
+    "reason": "The 3440 × 1440 Circle still reports a 1720 × 720 layout. The exact wasted area needs direct measurement.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "PC3",
+    "title": "Lighting resolution",
+    "status": "superseded",
+    "reason": "The requested lighting freeze excludes sampling changes. No 4K verdict.",
+    "evidence": "first.json"
+  },
+  {
+    "id": "PC4",
+    "title": "Graphics governor",
+    "status": "superseded",
+    "reason": "Refresh policy is held fixed. The measured opening gap remains under F16.2.",
+    "evidence": "first.json"
+  },
+  {
+    "id": "PC5",
+    "title": "Short layouts",
+    "status": "unverified",
+    "reason": "The landscape and ultrawide layouts were observed. No threshold sweep at 721 px.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "PC6",
+    "title": "Automatic quality",
+    "status": "superseded",
+    "reason": "Keep present quality selection. Introducing another rendering tier is outside the agreed audit.",
+    "evidence": "build.json"
+  },
+  {
+    "id": "PC7",
+    "title": "Desktop playing controls",
+    "status": "unverified",
+    "reason": "Keyboard search and Settings were checked. The whole passage with shortcuts alone remains unverified.",
+    "evidence": "checks.txt"
+  },
+  {
+    "id": "PC8",
+    "title": "Scaling model",
+    "status": "reproduced",
+    "reason": "The two-to-one ultrawide layout mapping remains. This finding alone cannot decide a replacement.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "PC9",
+    "title": "Sustained PC fidelity",
+    "status": "unverified",
+    "reason": "A short replay recorded all 309 attacks. A 30-minute playing-distance review is still open.",
+    "evidence": "first.warm.json"
+  },
+  {
+    "id": "CO1",
+    "title": "Continuous checks",
+    "status": "unverified",
+    "reason": "The Node suites and live lint are in manual quick and full jobs. Offline cold setup and failure injection were not run.",
+    "evidence": "../../../../.github/workflows/ci.yml"
+  },
+  {
+    "id": "CO2",
+    "title": "Legible module names",
+    "status": "reproduced",
+    "reason": "The studio module still contains many very short function names. No rewrite or syntax-tree comparison.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "CO3",
+    "title": "Root sources",
+    "status": "reproduced",
+    "reason": "Partner and the music brain remain root files. Their presence alone does not establish a player defect.",
+    "evidence": "build.json"
+  },
+  {
+    "id": "CO4",
+    "title": "Shared spelling",
+    "status": "unverified",
+    "reason": "Pitch fixtures passed in selected examples. No exhaustive key and MIDI comparison across consumers.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "CO5",
+    "title": "Single value owners",
+    "status": "duplicate",
+    "reason": "See A6 for clock, key and audio ownership. Factory consolidation was not evaluated separately.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "CO6",
+    "title": "Cleanup per view",
+    "status": "unverified",
+    "reason": "No 20-cycle listener or timer balance run. Static handler counts cannot establish a leak.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "CO7",
+    "title": "Split large modules",
+    "status": "duplicate",
+    "reason": "See D1 for Jam and UDF Studio boundaries.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "CO8",
+    "title": "Shared controls",
+    "status": "duplicate",
+    "reason": "See C5 for the observed focus failure. A new control library remains an untested design choice.",
+    "evidence": "circle.json"
+  },
+  {
+    "id": "CO9",
+    "title": "Retired code and events",
+    "status": "unverified",
+    "reason": "The store emits a save-state event. The full cleanup list was not revalidated and lighting remains fixed.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "CO10",
+    "title": "Test ports",
+    "status": "unverified",
+    "reason": "Chrome and Node ran locally. No equivalent failure injection across all six proposed ports.",
+    "evidence": "build.json"
+  },
+  {
+    "id": "CO11",
+    "title": "Documentation index",
+    "status": "unverified",
+    "reason": "The current roadmap identifies the controlling section. No newcomer navigation study.",
+    "evidence": "../dec14-roadmap/next-phase.md"
+  },
+  {
+    "id": "NV1",
+    "title": "Consistent headers",
+    "status": "unverified",
+    "reason": "The neck has a Fretboard label in the page text. This alone does not settle visible title consistency.",
+    "evidence": "reference/neck.jpg"
+  },
+  {
+    "id": "NV2",
+    "title": "Transitions and returns",
+    "status": "unverified",
+    "reason": "Some return paths passed. No warm-switch timing on a physical midrange phone.",
+    "evidence": "checks.txt"
+  },
+  {
+    "id": "NV3",
+    "title": "Symptom search",
+    "status": "duplicate",
+    "reason": "See B7. Both searches accepted buzzing but led to different answers.",
+    "evidence": "library/search.json"
+  },
+  {
+    "id": "NV4",
+    "title": "First Library view",
+    "status": "superseded",
+    "reason": "The earlier intent-based entrance is retired. The sampled Guides screen puts Guitar first steps above the whole neck.",
+    "evidence": "library/guides.jpg"
+  },
+  {
+    "id": "NV5",
+    "title": "Router edge cases",
+    "status": "unverified",
+    "reason": "Malformed addresses returned Home and keyless events preserved focus. Slash opened Find. Receipt timing remains unverified.",
+    "evidence": "history/routing.log"
+  },
+  {
+    "id": "NV6",
+    "title": "Back and Escape",
+    "status": "duplicate",
+    "reason": "See B6 for the incomplete cross-device return matrix.",
+    "evidence": "checks.txt"
+  },
+  {
+    "id": "UI1",
+    "title": "Home priority",
+    "status": "superseded",
+    "reason": "The assigned daily card is gone. Returning pins now compete with permanent shortcuts.",
+    "evidence": "library/first.jpg"
+  },
+  {
+    "id": "UI2",
+    "title": "B03 opening",
+    "status": "duplicate",
+    "reason": "See B2. Quiz and reveal controls are outside the current direction.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "UI3",
+    "title": "Feedback words",
+    "status": "reproduced",
+    "reason": "Restore directs players to Your data. The visible tab is Data. Confirmation and verification itself worked.",
+    "evidence": "library/restored.jpg"
+  },
+  {
+    "id": "UI4",
+    "title": "Responsive checks",
+    "status": "duplicate",
+    "reason": "See C7 and PC1 for first views. More device classes remain untested.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "UI5",
+    "title": "Accessible use",
+    "status": "duplicate",
+    "reason": "See C6. Room size was exercised, full assistive use remains open.",
+    "evidence": "library/room-settings.jpg"
+  },
+  {
+    "id": "IC1",
+    "title": "Drawn control glyphs",
+    "status": "unverified",
+    "reason": "No complete inventory distinguished text punctuation from interactive icons.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "IC2",
+    "title": "Button hierarchy",
+    "status": "duplicate",
+    "reason": "See C5 and VD4. Current captures show controls in context, without an exhaustive state sheet.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "IC3",
+    "title": "Icon predictions",
+    "status": "unverified",
+    "reason": "No five-player prediction test. Printed names are insufficient evidence of recognition.",
+    "evidence": "library/first.jpg"
+  },
+  {
+    "id": "IC4",
+    "title": "Skill icon style",
+    "status": "superseded",
+    "reason": "The current session uses named steps. The former assigned skill strip is retired.",
+    "evidence": "library/practice.jpg"
+  },
+  {
+    "id": "CT1",
+    "title": "Length warning",
+    "status": "reproduced",
+    "reason": "The voice checker still warns below 280 or above 850 words. K3 withdrew this target.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "CT2",
+    "title": "Reference openings",
+    "status": "unverified",
+    "reason": "Selected introductions were sampled. The original 21 need individual reading before closure.",
+    "evidence": "library/theory.jpg"
+  },
+  {
+    "id": "CT3",
+    "title": "Song study rewrite",
+    "status": "unverified",
+    "reason": "Creep now supports chord substitution and isolated voices. Everlong and the paired human review remain open.",
+    "evidence": "library/creep.jpg"
+  },
+  {
+    "id": "CT4",
+    "title": "Long references",
+    "status": "duplicate",
+    "reason": "See D5. The borrowed-chords passage now puts sound and an application together.",
+    "evidence": "library/skill.jpg"
+  },
+  {
+    "id": "CT5",
+    "title": "Reference consolidation",
+    "status": "unverified",
+    "reason": "The two E30 child titles are absent. E16 remains. Redirects and complete section moves were not traced.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "CT6",
+    "title": "Repeated phrases",
+    "status": "unverified",
+    "reason": "Four literal “Next time” occurrences remain in content-text.json. The full phrase-frequency bar was not retested.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "CT7",
+    "title": "Short lessons",
+    "status": "unverified",
+    "reason": "High-G u04 has a playable action. No complete end-to-end check of the other paths.",
+    "evidence": "library/uke-guide.jpg"
+  },
+  {
+    "id": "CT8",
+    "title": "Audible terms",
+    "status": "unverified",
+    "reason": "Tritone has Hear it. A corpus-wide count requires classifying which terms name sounds.",
+    "evidence": "library/definition.jpg"
+  },
+  {
+    "id": "CT9",
+    "title": "Stand card links",
+    "status": "resolved",
+    "reason": "All 134 cards now carry a link. This resolves the missing-field count. Attribution stays under MU5.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "CT10",
+    "title": "Naming across places",
+    "status": "reproduced",
+    "reason": "Practice is the label on Home, yet its name in Find leads to Tools. The retired Wait model no longer controls wording.",
+    "evidence": "library/search.json"
+  },
+  {
+    "id": "CT11",
+    "title": "Shared lesson titles",
+    "status": "resolved",
+    "reason": "B04 and u04 now share Change chords on the beat with different summaries. Other pairs need separate sampling.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "CT12",
+    "title": "Instrument parity",
+    "status": "reproduced",
+    "reason": "High-G Practice still uses the guitar register and an instruction naming guitar.",
+    "evidence": "library/ukulele.json"
+  },
+  {
+    "id": "CT13",
+    "title": "Enjoyment review",
+    "status": "unverified",
+    "reason": "No paired readings with Owner. A screen check cannot establish delight or retention.",
+    "evidence": "library/README.md"
+  },
+  {
+    "id": "CT14",
+    "title": "Prediction pilots",
+    "status": "superseded",
+    "reason": "Mandatory guessing and hidden answers are retired. D5 covers direct playable explanations.",
+    "evidence": "library/skill.jpg"
+  },
+  {
+    "id": "CT15",
+    "title": "Editorial process",
+    "status": "duplicate",
+    "reason": "See D8. This audit promoted no corpus work.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "MU1",
+    "title": "Eight confirmed corrections",
+    "status": "resolved",
+    "reason": "See MU-E1 to MU-E8 for the narrow source recheck. This does not settle all editorial claims.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU2",
+    "title": "Musical claim register",
+    "status": "unverified",
+    "reason": "u13 exists. The prior learning sequence and all 26 historical judgments were not independently replayed.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU3",
+    "title": "Musical regression fixtures",
+    "status": "unverified",
+    "reason": "The form-aware fixture passed all 30 progressions. No broad injected-error sweep of grips, licks and terms.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "MU4",
+    "title": "Real-instrument checks",
+    "status": "duplicate",
+    "reason": "See D6. Physical reach and articulation remain open.",
+    "evidence": "library/ukulele.json"
+  },
+  {
+    "id": "MU5",
+    "title": "Historical sources",
+    "status": "unverified",
+    "reason": "A populated Stand link does not establish historical support for all attributions.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU6",
+    "title": "Event and time units",
+    "status": "duplicate",
+    "reason": "See D2 and D3. Musical event parity and unit inference need separate checks.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "PF1",
+    "title": "Worker updates",
+    "status": "reproduced",
+    "reason": "Installation still loops through the shell with reload requests. No full upgrade transfer was measured.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "PF2",
+    "title": "Partner memory",
+    "status": "unverified",
+    "reason": "The source now evicts unused samples within a library. Peak memory across all personas remains unmeasured.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "PF3",
+    "title": "Listener balance",
+    "status": "duplicate",
+    "reason": "See CO6. No repeated teardown measurement.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "PF4",
+    "title": "Cost of scaling",
+    "status": "unverified",
+    "reason": "No matched 1.75 versus 1 layout-read profile was taken.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "PF5",
+    "title": "Real device performance",
+    "status": "duplicate",
+    "reason": "See E1, E2 and E6. The desktop trace cannot establish phone latency.",
+    "evidence": "first.json"
+  },
+  {
+    "id": "PF6",
+    "title": "Route ceilings",
+    "status": "duplicate",
+    "reason": "See E1. The historical PC allowance was not used to increase a limit.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "RL1",
+    "title": "Export matrix",
+    "status": "unverified",
+    "reason": "Neck print, save and backup checks passed. Native files and failures across all formats remain open.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "RL2",
+    "title": "Two-tab preferences",
+    "status": "resolved",
+    "reason": "The tested preference change preserved the newer instrument in another tab. No claim about every preference pair.",
+    "evidence": "library/suites.log"
+  },
+  {
+    "id": "RL3",
+    "title": "Save-state event",
+    "status": "duplicate",
+    "reason": "See CO9. Dispatch exists. Consumption on every route remains unverified.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "RL4",
+    "title": "Offline readiness",
+    "status": "duplicate",
+    "reason": "See A5 for current evidence and missing eviction tests.",
+    "evidence": "library/skill-offline.jpg"
+  },
+  {
+    "id": "RL5",
+    "title": "Input permissions",
+    "status": "duplicate",
+    "reason": "See B5 for simulated late grants and remaining hardware checks.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "RL6",
+    "title": "Release manifest",
+    "status": "reproduced",
+    "reason": "The manifest still names 2026-12-06.pc-uke-6. Six recorded hashes differ from the candidate.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "RL7",
+    "title": "Backup migration",
+    "status": "unverified",
+    "reason": "Verified a file, rejected malformed content and recovered a test pin. Older rig and future-schema cases remain open.",
+    "evidence": "library/verify.json"
+  },
+  {
+    "id": "VD1",
+    "title": "Design tokens",
+    "status": "unverified",
+    "reason": "Pigment definitions remain in Folio. No full literal count or computed-style equivalence test.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "VD2",
+    "title": "Theme layers",
+    "status": "unverified",
+    "reason": "The file manifest shows multiple CSS layers. It cannot prove which rules are redundant.",
+    "evidence": "build.json"
+  },
+  {
+    "id": "VD3",
+    "title": "Marker roles",
+    "status": "superseded",
+    "reason": "ADR-102 sets blue square for home, red diamond for chord root and green hexagon for colour. The older palette is superseded. Neck still drops the root cue when C is also home.",
+    "evidence": "marks.json"
+  },
+  {
+    "id": "VD4",
+    "title": "Shared specimen",
+    "status": "unverified",
+    "reason": "The side-by-side comparison samples actual tools. It does not enumerate every state.",
+    "evidence": "coverage.json"
+  },
+  {
+    "id": "VD5",
+    "title": "Spacing and type",
+    "status": "unverified",
+    "reason": "Room size was sampled. All desktop line lengths and zoom levels remain unverified.",
+    "evidence": "library/room-guide.jpg"
+  },
+  {
+    "id": "VD6",
+    "title": "Photographic direction",
+    "status": "superseded",
+    "reason": "Lighting and material response are fixed throughout this review. No rendering choice is reopened.",
+    "evidence": "first.json"
+  },
+  {
+    "id": "UX1",
+    "title": "Cohesion",
+    "status": "reproduced",
+    "reason": "Home and Find disagree on Practice despite the common naming guide. See B7.",
+    "evidence": "library/search.json"
+  },
+  {
+    "id": "UX2",
+    "title": "Cross-tool proof",
+    "status": "superseded",
+    "reason": "ADR-103 prioritizes the borrowed minor fourth chord from lookup through rehearsal. Next-day transfer remains open.",
+    "evidence": "checks.txt"
+  },
+  {
+    "id": "UX3",
+    "title": "Field sessions",
+    "status": "duplicate",
+    "reason": "See E7. No recruited players or seated PC assessment.",
+    "evidence": "library/README.md"
+  },
+  {
+    "id": "UX4",
+    "title": "Marker comparison",
+    "status": "duplicate",
+    "reason": "See VD3. Current meanings are settled. Perceptual agreement in motion is unverified.",
+    "evidence": "reference/neck.json"
+  },
+  {
+    "id": "UX5",
+    "title": "Release decision",
+    "status": "duplicate",
+    "reason": "See E8. No publication or player approval.",
+    "evidence": "build.json"
+  },
+  {
+    "id": "K1",
+    "title": "Screen-specific layout",
+    "status": "resolved",
+    "reason": "ADR-094 records the choice. PC2 still needs visual proof.",
+    "evidence": "../../DECISIONS.md"
+  },
+  {
+    "id": "K2",
+    "title": "Merge choices",
+    "status": "resolved",
+    "reason": "ADR-094 confirms the E30, E16 and E05 direction. CT5 tracks incomplete verification.",
+    "evidence": "../../DECISIONS.md"
+  },
+  {
+    "id": "K3",
+    "title": "Depth and length",
+    "status": "resolved",
+    "reason": "Owner approved the Creep approach and removed the lesson length limit. CT1 records a lingering warning.",
+    "evidence": "../../DECISIONS.md"
+  },
+  {
+    "id": "K4",
+    "title": "Consistent titles",
+    "status": "resolved",
+    "reason": "ADR-094 chooses shared titles with instrument-specific summary lines.",
+    "evidence": "../../DECISIONS.md"
+  },
+  {
+    "id": "K5",
+    "title": "Editorial priority",
+    "status": "resolved",
+    "reason": "Ukulele comes first. CT12 records a current gap.",
+    "evidence": "../../DECISIONS.md"
+  },
+  {
+    "id": "K6",
+    "title": "Teaching voice",
+    "status": "resolved",
+    "reason": "Warm teaching is settled. ADR-104 also keeps tool labels concise.",
+    "evidence": "../../DECISIONS.md"
+  },
+  {
+    "id": "MU-E1",
+    "title": "Bass arpeggios",
+    "status": "resolved",
+    "reason": "Group names now derive from offsets. C11 gives priority to its required eleventh. This is a source check.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU-E2",
+    "title": "Guitar string intervals",
+    "status": "resolved",
+    "reason": "The b-string card correctly counts four of five adjacent gaps.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU-E3",
+    "title": "The descent",
+    "status": "resolved",
+    "reason": "The am-low line describes a fourth then a fifth.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU-E4",
+    "title": "Open D banjo",
+    "status": "resolved",
+    "reason": "The tuning description now says three strings go down.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU-E5",
+    "title": "Turnaround",
+    "status": "resolved",
+    "reason": "ragcircle identifies VI and II as dominant. The first chord remains a triad.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU-E6",
+    "title": "Rising line",
+    "status": "resolved",
+    "reason": "majcliche says this version loops back home and distinguishes the usual move to IV.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU-E7",
+    "title": "Hungarian option",
+    "status": "resolved",
+    "reason": "hungarian now identifies harmonic minor as the frame. Raising the fourth is an optional line.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "MU-E8",
+    "title": "Double harmonic option",
+    "status": "resolved",
+    "reason": "doubleharmonic names Phrygian dominant as the starting scale and the raised seventh as a choice.",
+    "evidence": "history/source.json"
+  },
+  {
+    "id": "F16.1",
+    "title": "Home description",
+    "status": "resolved",
+    "reason": "The current neck text identifies the blue squares as home.",
+    "evidence": "reference/neck.json"
+  },
+  {
+    "id": "F16.2",
+    "title": "Opening pause",
+    "status": "reproduced",
+    "reason": "Cold night High recorded a 62.7 ms maximum frame gap with 309 visible attacks. No lighting change proposed.",
+    "evidence": "first.json"
+  },
+  {
+    "id": "F16.3",
+    "title": "Chord windows",
+    "status": "reproduced",
+    "reason": "All three cold change windows had a frame over 16.7 ms. This does not identify the cause.",
+    "evidence": "changes.json"
+  },
+  {
+    "id": "F16.4",
+    "title": "Visual recall",
+    "status": "unverified",
+    "reason": "The guided line is visible. There was no participant recall comparison and no reveal experiment in this build.",
+    "evidence": "library/practice.jpg"
+  },
+  {
+    "id": "F16.5",
+    "title": "Moving contrast",
+    "status": "unverified",
+    "reason": "Static role and export checks cannot establish readability through movement.",
+    "evidence": "more.txt"
+  },
+  {
+    "id": "F16.6",
+    "title": "Follow and camera",
+    "status": "unverified",
+    "reason": "Manual drag, rotation and resume across the nut and octave on hardware remain unchecked.",
+    "evidence": "reference/neck.json"
+  },
+  {
+    "id": "F16.7",
+    "title": "Retired Note Finder test",
+    "status": "reproduced",
+    "reason": "The old test failed again on the replaced route. It offers no evidence about current recall.",
+    "evidence": "checks.txt"
+  },
+  {
+    "id": "F16.8",
+    "title": "Held versus repeated notes",
+    "status": "resolved",
+    "reason": "Common-tone checks passed at 360 and 1366 after the fixture was supplied. A real player still needs to assess the transition.",
+    "evidence": "more.txt"
+  }
+]

@@ -1,0 +1,8 @@
+{
+ "pulse": [
+  "page.goto: Timeout 3100ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:58343/index.html#/practice\", waiting until \"domcontentloaded\"\u001b[22m\n"
+ ],
+ "tune": [
+  "page.goto: Timeout 3100ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:58343/index.html#/practice\", waiting until \"domcontentloaded\"\u001b[22m\n"
+ ]
+}

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · One print · From the studio to the player</title>
+<style>
+@font-face{font-family:News;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Sans;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}
+:root{--red:#a6331e;--rule:#c9c3b7;--muted:#58554e;--ink:#21201c}
+body{margin:0;background:#f8f6ef;color:var(--ink);font:17px/1.52 Sans,Arial,sans-serif}
+main{width:min(1120px,91%);margin:auto}
+header,footer,.bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:.6em;flex-wrap:wrap}
+header,footer{padding:22px 0;border-bottom:1px solid var(--ink);font-size:14px}
+header b{font-size:21px;letter-spacing:-.04em}
+header b:before{content:"";display:inline-block;width:.55em;height:.55em;background:var(--red);margin-right:.5em;transform:rotate(45deg)}
+h1,h2,.intro,blockquote{font-family:News,Georgia,serif;font-weight:450;text-wrap:balance}
+h1{font-size:clamp(46px,6.4vw,86px);line-height:1.02;letter-spacing:-.045em;margin:.35em 0 .22em}
+h2{font-size:clamp(31px,3.5vw,45px);line-height:1.08;letter-spacing:-.025em;margin:.38em 0}
+h3{font-size:1.12em;margin:1.25em 0 .3em;line-height:1.28}
+.intro{font-size:clamp(22px,2.4vw,29px);line-height:1.3;max-width:835px}
+p{margin:.5em 0 .9em}
+.hero{padding:clamp(28px,5vw,64px) 0 16px}
+.tag{font:bold 13px/1.3 Sans,Arial,sans-serif;color:var(--red);letter-spacing:.105em;text-transform:uppercase}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:4px}
+a:hover{color:var(--red)}
+figure{margin:0 0 30px}
+figure img{width:100%;display:block}
+.bar{padding:.65em 0;border-top:1px solid var(--rule)}
+.controls{justify-content:flex-start;gap:4px}
+button{border:1px solid var(--rule);border-radius:4px;color:inherit;background:transparent;font:600 15px Sans,Arial,sans-serif;cursor:pointer;padding:10px 14px;min-height:42px}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover{border-color:var(--red)}
+:focus-visible{outline:3px solid #195c98;outline-offset:3px}
+figcaption,small,footer{color:var(--muted);font-size:15px}
+figcaption{margin-top:.65em}
+section{display:grid;grid-template-columns:30% 1fr;gap:5%;border-top:1px solid var(--ink);padding:38px 0}
+section>div{min-width:0}
+section p:first-child{margin-top:0}
+ul,ol{margin:.5em 0;padding-left:1.2em}
+li{margin:.6em 0;padding-left:.25em}
+li::marker{color:var(--red);font-weight:bold}
+aside{border-left:3px solid var(--red);padding-left:1em;margin:1.4em 0 .35em}
+summary{cursor:pointer;font-weight:650;padding:.7em 0}
+details{border-top:1px solid var(--rule);font-size:16px}
+details:first-of-type{margin-top:1.5em}
+code{font-size:.9em;overflow-wrap:anywhere}
+blockquote{margin:0;padding:1.2em 0;font-size:clamp(26px,3vw,38px);line-height:1.2;border-block:1px solid var(--ink)}
+footer{margin-bottom:48px;border:0}
+@media(max-width:760px){section{display:block;padding:26px 0}section>div:first-child{margin-bottom:1.4em}body{font-size:16px}button{padding:9px 10px}.bar{align-items:start}header{padding:14px 0}}
+@media print{body{background:#fff;font-size:11pt}main{width:100%}button{display:none}section{display:block;padding:12pt 0}h2,h3,summary{break-after:avoid}li,figure,aside{break-inside:avoid}figure img{max-height:3.1in;object-fit:contain}h1{font-size:38pt}.hero{padding:12pt 0}footer{margin:0}}
+</style>
+</head>
+<body>
+<main>
+<header><b>interval</b><span>One print &nbsp; / &nbsp; Rendering plan &nbsp; / &nbsp; 13 December 2026</span></header>
+<div class="hero">
+<div class="tag">Fretboard &nbsp; · &nbsp; Original proposal</div>
+<h1>From the studio to the player</h1>
+<p class="intro">A full neck should look like a photograph of a beautifully made instrument. The version that earns that judgment must be the one that opens when you launch Interval.</p>
+<p><a href="review.html">Compare the two live finishes, desktop fit and recorded walk</a></p>
+</div>
+<figure>
+<div class="bar"><span class="tag">01 &nbsp; Existing local build</span>
+<div class="controls" id="neck" role="group" aria-label="Stored neck screenshots">
+<button data-frame="light-scale" aria-pressed="true">Day</button><button data-frame="light-press" aria-pressed="false">Play E</button><button data-frame="dark-scale" aria-pressed="false">Night</button><button data-frame="dark-press" aria-pressed="false">Play E at night</button></div></div>
+<a id="neckLink" href="../neck/light-scale.png"><img id="neckImage" src="../neck/light-scale.png" width="1440" height="810" style="height:auto" alt="Existing daytime C major neck with 84 raised positions"></a>
+<figcaption>Previous 1440 × 810 browser captures. Open the image at full resolution. These document the control. The 3440 × 1440 desktop session still needs a matched capture.</figcaption>
+</figure>
+<section>
+<div><span class="tag">01 &nbsp; / &nbsp; First priority</span><h2>Find the first drop in quality.</h2><p>Start with the last study that looked convincing. Keep its original files intact.</p></div>
+<div>
+<p>Two failures can look identical in a screenshot. A finish can lose its appeal when repeated 84 times. A convincing full board can also lose detail as it moves into the application. Test each transition separately before altering the material.</p>
+<ol>
+<li><b>Reconstruct the study.</b> Match the original camera, room, pose and resolution. Preserve its output alongside the reproduction. If it already differs, resolve the missing inputs first.</li>
+<li><b>Change scale and density.</b> Put the same piece at actual playing size, first alone, then among all 84 notes. Inspect the same fret in each. If the effect disappears here, revise the construction or lighting at playing size.</li>
+<li><b>Run it inside Interval.</b> Use the real Neck route, fonts, sheet, labels and playback. Switch the candidate on and off in the same scene. Capture the exact candidate again after generation with the comparison harness removed.</li>
+<li><b>Launch the generated build.</b> Compare a normal desktop launch with the browser capture on the same GPU and display. Test first paint, settled view, maximize, restore, tier change, offline restart and playback. Isolate profile settings with disposable profiles.</li>
+</ol>
+<aside><b>First deliverable</b> &nbsp; A synchronized comparison showing the first frame where quality changes, the cause or remaining uncertainty, and the smallest reversible correction. If the original study cannot be reproduced, label the gap and start a fresh control from the running app.</aside>
+<details><summary>What the project history establishes</summary>
+<p>The <a href="../../../render/truth/set-1121/afterlight/README.md">Afterlight record</a> documents differences between its recorded comparison and live preview, including texture encoding and filtering. The current <a href="../../../src/folio/folio-studio.js">studio</a> uses separate day and night files with 128 px material tiles. Those are distinct checkpoints. This history alone cannot identify what ran in the reported desktop session.</p>
+<p>In the supplied daytime image, the prominent highlight on all 72 black pieces falls roughly 17 pixels left and 13 pixels above the centre. Similar highlights can be physically correct under distant light. Reverse the key and move the camera to test the response. Randomizing the glints would hide the problem.</p>
+</details>
+<details><summary>What to record on every capture</summary>
+<p>Save source and generated hashes, loaded asset hashes, shader switches, selected and effective <a href="../../../src/page/blocks/07-iv-quality.js">quality</a>, fallback reason, browser, GPU, zoom, display scaling, viewport, pixel ratio, canvas dimensions, font readiness, theme, board bounds, note positions and event times. Check the texture actually bound and the count of glazed faces. A High setting alone proves little.</p>
+<p>Use the same clock, room and display transform for matched comparisons. Capture three cold and three warm repeats to measure variation. Compare paper, shadow, face, inscription and emission separately. Inspect original pixels and moving frames. A whole-screen average can hide a missing highlight or a blurred accidental.</p>
+</details>
+</div></section>
+<figure>
+<div class="bar"><span class="tag">02 &nbsp; Archived optical study</span>
+<div class="controls" id="study" role="group" aria-label="Offline porcelain study">
+<button data-frame="day-rest" aria-pressed="true">Rest</button><button data-frame="day-reverse-rest" aria-pressed="false">Reverse window</button><button data-frame="day-closed" aria-pressed="false">Lift only</button><button data-frame="day-lit" aria-pressed="false">Sound E</button><button data-frame="night-lit" aria-pressed="false">Night</button></div></div>
+<a id="studyLink" href="../../../render/truth/set-1121/porcelain-02/frames/day-rest.png"><img id="studyImage" src="../../../render/truth/set-1121/porcelain-02/frames/day-rest.png" width="1536" height="832" style="height:auto" alt="Archived offline study of a jade G, black E and cobalt B flat at rest"></a>
+<figcaption>Earlier <a href="../../../render/truth/set-1121/porcelain-02/README.md">Porcelain study</a>. Compare Rest with Reverse window, then Lift only with Sound E at equal height. Watch the paper below E and the facing edges of G and B♭. These offline stills use different geometry from the neck above. They illustrate the tests and carry no approval.</figcaption>
+</figure>
+<section>
+<div><span class="tag">02 &nbsp; / &nbsp; Art direction</span><h2>Design the whole photograph.</h2><p>The chord chart records where Interval began. The visual target is an instrument that could sit on the desk in front of you.</p></div>
+<div>
+<p><b>Recommended first direction.</b> Low, gently crowned ceramic pieces with a polished shoulder, a quieter field around a crisp, flush inlay and a short visible foot. Deep charcoal by day, warm ivory at night. Keep vermilion, jade and cobalt distinct in silhouette and pigment. A broad window reveals the curve. A closer reading lamp shapes the night scene.</p>
+<p>At a glance the eye should find the scale, home and the sounding note. On closer inspection it should find weight, depth, fine paper fibres and the different ways glaze and lettering catch the light. Repeated bright flecks, muddy shadows, glowing outlines or lost accidentals count against the design.</p>
+<h3>Build one independent reference</h3>
+<p>Extend the existing <a href="../../../render/truth/README.md">Mitsuba rig</a> with the actual profile, inlay, foot, paper relief and a recessed diffuser. Match the app camera and spacing. Compare with cleared photographs of polished ceramics and printed stock under a measured window. Record missing physical evidence. Use the trace to predict light transport and human review to choose the finish.</p>
+<p>Compare two variations at fixed exposure. Start with the satin centre and polished shoulder. Give the second piece a continuous, softer glaze and the same profile. Change profile only after choosing a finish. Show the full neck first, then a three-note crop and finally the macro detail. Allow either or neither to win.</p>
+<aside><b>Decision</b> &nbsp; Advance only a finish that looks distinctly more convincing than the current full board in both rooms, preserves readable labels and makes the playing note immediately obvious. A beautiful close-up earns no exception.</aside>
+</div></section>
+<section>
+<div><span class="tag">03 &nbsp; / &nbsp; Live rendering</span><h2>Keep one version of the piece.</h2></div>
+<div>
+<p>Build the first live candidate in the real renderer behind a temporary development switch. The viewer should load that build and change only the scene and clock. Share a versioned profile, material parameters, light positions, pose and exposure with the offline reference. Keep the reference calculation independent.</p>
+<h3>Test the cheapest convincing method first</h3>
+<ul>
+<li><b>Separate material from illumination.</b> Keep reusable pigment, surface detail and diffuse response. Evaluate the window reflection from the live surface normal, view and finite light source. Remove the old baked reflection from that path to avoid lighting twice.</li>
+<li><b>Ground the pieces.</b> Use the same pose for the face, sidewall, inlay, contact shadow and blocked light. At rest the shadow should touch the foot. Lift should open a narrow gap and soften the cast. Test a reversed window and an intervening piece.</li>
+<li><b>Light the sounding note.</b> Compare a luminous inlay with soft spill underneath against a translucent lower edge. Keep source power fixed. A neighbour may reflect the source but must remain unmistakably silent. Test the current amber channel separately.</li>
+<li><b>Protect the letters.</b> Compare the original glyph mask with the final composited text at fractional positions. Tune coverage and reflection around the cut before increasing resolution. Judge C♯, D♭, B♭, ♭3 and two-digit labels during motion.</li>
+</ul>
+<p>If the hybrid fails the moving-light or profile comparison, trial explicit curved geometry and a live material on the same board. Choose the simplest version that survives the visual review and timing tests. Keep progressive path tracing offline unless it can respond immediately during play.</p>
+<details><summary>Source boundaries and performance decisions</summary>
+<p>Start with <a href="../../../src/folio/folio-lit.js">Folio faces</a>, <a href="../../../src/folio/folio-studio.js">studio</a> and the <a href="../../../src/page/blocks/19-fw-script.js">board and ink passes</a>. Keep debug views and the comparator outside the app. Preserve the <a href="../../MARKERS.md">role key</a>, quiet print, deliberate pitch matching and reduced motion.</p>
+<p>The last Fretboard measurement had 173 raw bytes left under its current route ceiling. Remeasure before integration. Reclaim obsolete work or load optional resources on demand and count their bytes and first-use latency. Preserve the preferred finish in High. If a lower tier needs cheaper secondary reflections or fewer samples, capture and review that tier separately.</p>
+</details>
+</div></section>
+<section>
+<div><span class="tag">04 &nbsp; / &nbsp; Playing tests</span><h2>Review the moments that expose a loss.</h2></div>
+<div>
+<p><b>Start on the ultrawide desktop.</b> Open C major, All, 0–22 in daylight. Reproduce the launch size, maximize to the 3440 × 1440 display, restore and maximize again. Measure the client area separately from the desktop. Compare with a fresh launch at the final size.</p>
+<p>Repair the reproduced stale fit independently in the <a href="../../../src/lenses/src/atlas.js">Atlas view</a> and <a href="../../../src/page/module/03-neck-board.js">board layout</a>. Refitting an automatic view should match a fresh layout within one device pixel. Respect deliberate zoom and scroll. Keep circles round, centre any intentional extra space and replay the walk with the transport visible.</p>
+<ol>
+<li><b>Read.</b> Check 84 raised notes including 12 home squares. Tap E once. Scan frets 12–22, then switch from All to a box and back. Add octave and triad guides in both orders. Confirm every connection, ring and label survives crowded positions.</li>
+<li><b>Play.</b> Hover, press, interrupt release, repeat and strum. Run the 176 bpm box walk and the F → Fm change beside a held voice. Film at normal speed before stepping through contact, peak, sustain and return. Check for a false attack, jumping shadow, stalled ink or a dropped tap.</li>
+<li><b>Stress.</b> Repeat on day and night, High, Standard and Auto. Test 16 active faces competing for six lamp slots, a 22 px Jam Write view, a real phone, a small chord figure and a restored graphics context. Exercise no WebGL, reduced motion, keyboard and hidden answers.</li>
+</ol>
+<details><summary>Proposed acceptance checks</summary>
+<p>At playing size, shuffle the running candidates and the unchanged control. Ask which looks physically made, which note sounded, which moved and which remained silent. Record wrong answers and visible defects. Repeat in the other room with order reversed. Owner’s review of the integrated result decides the visual direction. Unclear results stay open.</p>
+<p>Measure rendered label contrast against the local face at rest, peak and release, starting with the <a href="../../INK_CANON.md">ink canon</a> review targets of 4.5∶1 for ordinary text and 3∶1 for required graphics. Check face, letter, shadow and light registration within one device pixel. Require no missing positions, extra answers or stale ink. Retain original masks and record any changed measurement method.</p>
+<p>On hardware at 60 Hz target p95 frame time ≤ 16.7 ms, first visible response on the next available frame, zero audio dropouts, stable warm memory and no repeatable regression in input or first sound. Measure worst stalls and missed frames over 30 minutes with Studio audio, edits, loops and navigation. Compare graphics alone, audio alone and both. An emulated phone only covers layout and logic.</p>
+<p>Extend the <a href="../../../tests/one_print_neck.cjs">whole-neck</a> and <a href="../../../tests/one_print_fit.cjs">fit</a> checks first. Retain marker motion, touch, ink, shadows, lamps and contrast checks. Validate both builders and <a href="../../../project/ROADMAP.md#device-budgets">device budgets</a> against the exact candidate.</p>
+</details>
+</div></section>
+<section>
+<div><span class="tag">05 &nbsp; / &nbsp; Integration</span><h2>Keep what passed.</h2></div>
+<div>
+<p><b>Compare two versions of the same code.</b> Save the accepted live candidate with its build manifest, then repeat with the generated, uninstrumented app through the <a href="../../../tools/desktop/IntervalLauncher.cs">desktop launcher</a>. Replay identical input. For real-time footage align by event and report timing differences separately. A changed resource, fallback, geometry or timing needs an explanation before visual sign-off.</p>
+<p><b>Prove that the check catches a downgrade.</b> In disposable runs, deliberately substitute a lower-resolution texture, disable the moving reflection and hold an old fit through resize. Each test should flag the relevant difference. Restore the original inputs and verify the warning clears.</p>
+<p><b>Save the full evidence.</b> Keep uncropped day and night PNGs, normal-speed playback, the matched reference, the build and device record, the visual decision and any limitations. Keep the approved version fixed. A later optimization must face that version again. Never replace the reference just because a new build passes functional tests.</p>
+<p><b>Roll out by surface.</b> Start with Neck. Repeat the same review in Boxes, Jam Play and Write, then Library, chord charts, Practice and export. Preserve the last accepted path for rollback. If a step loses quality, revert that step in isolation, regenerate and rerun the failed comparison. No publication is part of this plan.</p>
+</div></section>
+<blockquote>Approve what the player sees, at the size they see it, while the instrument is running.</blockquote>
+<footer><a href="../../ONE_PRINT.md">One print</a><a href="../../FOLIO_REALISM.md">Folio realism</a><a href="../../../render/truth/set-1121/afterlight/README.md">Afterlight record</a><a href="review.html">Open the new comparison</a></footer>
+</main>
+<script>
+for(const id of ['neck','study']){
+ const group=document.getElementById(id),photo=document.getElementById(id+'Image'),link=document.getElementById(id+'Link');
+ const dir=photo.getAttribute('src').slice(0,photo.getAttribute('src').lastIndexOf('/')+1);
+ for(const button of group.querySelectorAll('button'))button.addEventListener('click',()=>{
+  for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
+  link.href=photo.src=dir+button.dataset.frame+'.png';
+  photo.alt=(id==='study'?'Archived offline porcelain study, ':'Existing C major full neck, ')+button.textContent;
+ });
+}
+let closed=[];
+addEventListener('beforeprint',()=>{closed=[...document.querySelectorAll('details:not([open])')];closed.forEach(d=>d.open=true)});
+addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
+</script>
+</body>
+</html>

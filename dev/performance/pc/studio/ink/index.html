@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Ink on paper</title>
+<style>
+@font-face{font-family:Newsreader;src:url(../../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Instrument;src:url(../../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(17px,3vw,56px);max-width:1680px;background:#f7f4ed;color:#282724;font:16px/1.45 Instrument,system-ui,sans-serif}
+header,.toolbar,.tools,.transport,.pair,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.toolbar,.legend{justify-content:space-between}
+header{border-bottom:1px solid #b7b1a4;padding-bottom:15px}
+header span,.label{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:650}
+.label{color:#284b83}
+h1,h2{font:470 clamp(35px,4vw,56px)/1.04 Newsreader,Georgia,serif;margin:.8em 0 .25em;letter-spacing:-.026em}
+h2{font-size:32px;margin-top:0}
+p{margin:.1em 0 1.25em;max-width:66ch;color:#554f47}
+nav,.switch{display:inline-flex;padding:2px;background:#e7e3d9;border-radius:7px}
+button{background:transparent;min-height:40px;border:0;border-radius:5px;cursor:pointer;color:#403d38;padding:7px 15px;font:600 15px Instrument,system-ui,sans-serif}
+[aria-pressed=true],#play{background:#244679;color:#fff}
+button:hover:not([aria-pressed=true]):not(#play){background:#fcfaf6}
+:focus-visible{outline:3px solid #bf4935;outline-offset:3px}
+figure{margin:0}
+#page{overflow:auto;margin:14px 0 12px;border-radius:10px;background:#1c1916;box-shadow:0 3px 10px #23160518}
+#view{display:block;width:100%}
+#page[data-size=actual] #view{width:auto;max-width:none;margin:auto}
+.legend,.pair figcaption{font-size:14px;font-weight:540;color:#544e46}
+#detail{border:1px solid #b7b1a4}
+#motion{margin-top:30px;padding-top:28px;border-top:1px solid #b7b1a4;display:grid;grid-template-columns:minmax(215px,1fr) minmax(450px,1.95fr);gap:26px;align-items:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pair img{display:block;width:100%;margin-top:5px;border-radius:6px}
+.transport{gap:10px}
+output{font-variant-numeric:tabular-nums;font-size:14px;min-width:52px}
+input{min-height:36px;width:80px;flex:1;accent-color:#244679}
+@media(max-width:920px){#motion{grid-template-columns:1fr;gap:16px}.tools{gap:6px}button{padding:6px 12px}.toolbar{gap:8px}}
+@media(max-width:600px){.pair{grid-template-columns:1fr}button{padding:6px 9px;font-size:14px}#page{border-radius:6px}.legend{gap:3px}#motion{margin-top:22px;padding-top:18px}.tools{justify-content:space-between;width:100%}#detail{padding:6px}.pair figcaption{margin-top:3px}}
+</style>
+<header><span>Interval &nbsp; / &nbsp; Fretboard</span><span class="label">Studio &nbsp; · &nbsp; High</span></header>
+<main>
+<h1>Ink on paper</h1>
+<p id="caption"></p>
+<div class="toolbar">
+  <nav aria-label="Example">
+    <button data-scene="neck">G7 in C</button><button data-scene="study">C grip</button><button data-scene="jam">Jam</button>
+  </nav>
+  <div class="tools">
+    <div class="switch" role="group" aria-label="Paper"><button data-room="dark">Night</button><button data-room="light">Day</button></div>
+    <div class="switch" role="group" aria-label="Edition"><button data-edition="before">Before</button><button data-edition="after">After</button></div>
+    <button id="detail">Actual size</button>
+  </div>
+</div>
+<figure>
+  <div id="page" tabindex="0" aria-label="Fretboard detail"><img id="view" alt=""></div>
+  <figcaption class="legend"><span id="subject"></span><span>Live trace · 256 samples</span></figcaption>
+</figure>
+<section id="motion" aria-labelledby="motion-title">
+  <div>
+    <h2 id="motion-title">The octave stroke</h2>
+    <p>Follow the two lines leaving C and G. Step through the first 220 milliseconds of the Night print, or play both at quarter speed.</p>
+    <div class="transport">
+      <button id="play">Play</button>
+      <input type="range" id="time" aria-label="Stroke frame" min="0" max="11" value="3">
+      <output id="elapsed" for="time"></output>
+    </div>
+  </div>
+  <div class="pair">
+    <figure><figcaption>Before</figcaption><img id="old" alt="Previous octave stroke"></figure>
+    <figure><figcaption>After</figcaption><img id="fresh" alt="Revised octave stroke"></figure>
+  </div>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const info={
+  neck:['G7 in C · Octaves','Compare the square around C with the octave paths, the warm grey strings and the lettering on the raised notes.'],
+  study:['C grip · Study light','Watch how the study light falls across the paper at frets 7 to 10. Check the line under G and the colours in the hexagons.'],
+  jam:['Jam · C major','Compare the grid, the dotted line marked M3 and the printed notes around the C major chord.']
+};
+const state={room:'dark',scene:'neck',edition:'after'};
+let actual=matchMedia('(max-width:700px)').matches;
+const pane=el('page'),view=el('view');
+function aim(){
+  const fraction={neck:.38,study:.46,jam:.38}[state.scene];
+  pane.scrollLeft=actual?view.offsetWidth*fraction-pane.clientWidth/2:0;
+}
+function update(keepPosition=false){
+  const {room,scene,edition}=state;
+  for(const key in state){
+    for(const b of document.querySelectorAll('[data-'+key+']')){
+      b.setAttribute('aria-pressed',String(b.dataset[key]===state[key]));
+    }
+  }
+  pane.dataset.size=actual?'actual':'fit';
+  el('detail').textContent=actual?'Fit neck':'Actual size';
+  el('caption').textContent=info[scene][1];
+  el('subject').textContent=view.alt=info[scene][0]+' · '+(room==='dark'?'Night':'Day')+' · '+(edition==='before'?'Before':'After');
+  view.onload=keepPosition?null:aim;
+  view.src=[edition,room,scene].join('-')+'.png';
+  if(view.complete&&!keepPosition)aim();
+}
+for(const key in state)for(const b of document.querySelectorAll('[data-'+key+']')){
+  b.onclick=()=>{state[key]=b.dataset[key];update(key!=='scene')};
+}
+el('detail').onclick=()=>{actual=!actual;update()};
+update();
+const sequence=['before','after'].map(name=>Array.from({length:12},(_,i)=>{
+  const f=new Image();f.src=name+'-dark-neck-'+i+'.png';return f;
+}));
+const play=el('play'),time=el('time');
+let timer;
+function frame(i){
+  time.value=i;
+  el('elapsed').value=(i*20)+' ms';
+  el('old').src=sequence[0][i].src;
+  el('fresh').src=sequence[1][i].src;
+}
+function pause(){
+  clearInterval(timer);timer=0;play.textContent='Play';
+}
+play.onclick=()=>{
+  if(timer){pause();return}
+  frame(0);play.textContent='Pause';
+  timer=setInterval(()=>{const i=Number(time.value)+1;frame(i);if(i===11)pause()},80);
+};
+time.oninput=()=>{pause();frame(+time.value)};
+frame(+time.value);
+</script>
+</html>

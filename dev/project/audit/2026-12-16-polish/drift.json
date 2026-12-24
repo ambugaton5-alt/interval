@@ -1,0 +1,60 @@
+{
+  "scope": "Compared only the original 1128 files against the working copy at close. Later additions are outside this comparison.",
+  "differences": [
+    {
+      "file": "index.html",
+      "before": "ff167e785f0ddc7ca0e4e3a89e7b175008c47c089fe642e1d972efd6c8c6c771",
+      "after": "2ace117ff32109e74503901d163bebc8d0b8ba719b1096e0a1f5bca6489ecd34"
+    },
+    {
+      "file": "inst/CREDITS-guitars.txt",
+      "before": "81683994763815337b352d40e4f2831608d764feb5387208e01aac9458ce27bb",
+      "after": "5c01b85c88c799cc516fd0043b6b63b0cb2ae14f57a26cc2978512d256463830"
+    },
+    {
+      "file": "inst/strokes-0.mp3",
+      "before": "751f753a4c00dc21c4e2284a7ef7701a1800ab836dd19e648119c0644a6d2d2e",
+      "after": "1a98ea6c24fc0e563f7e3a1cafb65f17639e1f59af4df62d22d7413ec4a970bc"
+    },
+    {
+      "file": "inst/strokes.json",
+      "before": "6a1fb8bd6070cd0a57c47999275d7047767516737c04117cf2c5385d262f3c39",
+      "after": "8c2141ca15f2db6cc61ed0c6fcf3e36bb58bc3f911817189802b35add297a684"
+    },
+    {
+      "file": "music-brain.js",
+      "before": "b9cb54ba50afd25d38712b71f0624f99f340051bcd02b0efb779151cd655e0ea",
+      "after": "330c5b6a49c4986d78536bc4e40ab5921c7b30d4bb2bc49ded6790cad141ddba"
+    },
+    {
+      "file": "sw.js",
+      "before": "cd1d380714ac5d87b673a594fffab54c39be3b3572b5c8b754782a4957248097",
+      "after": "b56a1394f4b8d06443ed20a4842d519df2d365b08d40bd24533d3a802475e0c0"
+    },
+    {
+      "file": "dev/src/audio/band-engine.js",
+      "before": "6b8e8f99e32935d800cf9cb43e23d0164a10af4f3d0e8c1ada84928c9e39d6db",
+      "after": "f8173d5f024c2784a899071302e5b5016bc32fc241ddfefdce917d2095a3d1a2"
+    },
+    {
+      "file": "dev/src/page/band/05-transport-io.js",
+      "before": "f09e4ef3ff5b3e8af1f3b0af9bda2cd6f90cf23b9b10fe6c665097cc57cdedb9",
+      "after": "b26ba4153dd17796631e8b14665d5d76f9e49419465c62eb5bbdd9162681eca3"
+    },
+    {
+      "file": "dev/src/page/blocks/08-iv-band-engine.js",
+      "before": "415254d3fba629ce296ca4fe65008617ffd68fd77914ad141ae42218fe3a37eb",
+      "after": "9a2cb5bf02007868c19b8036825b9ff2e1819bcda9b0bfed3a2a763346ae1beb"
+    },
+    {
+      "file": "dev/src/page/blocks/09-iv-band.js",
+      "before": "dcb7be6c577cc3853382edf8024f15c8330ab5cf73b035e17ed130bbb5a81633",
+      "after": "199d114b80e5008e8b699a660c3a0b09f50cde227ee97d1625bf122d8397741a"
+    },
+    {
+      "file": "dev/tests/heavy_playing.mjs",
+      "before": "8d91422a37194e322a69e5d281e682e00d90281c7adc8c8566f06b9d8b872203",
+      "after": "cda5a4e69bcc9f29cec7e79e8160c88c1f1b8a5b7594d38ce8c923604d04c43b"
+    }
+  ]
+}

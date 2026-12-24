@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-room="night">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio · Jam fretboard · Interval</title>
+<style>
+@font-face{font-family:Body;src:url(../../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+@font-face{font-family:Book;src:url(../../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#1b1a19;--ink:#faf5ec;--soft:#c0b9ad;--line:#4b4742;--spot:#f0aa87}
+[data-room=day]{color-scheme:light;--paper:#f7f4ee;--ink:#2c2621;--soft:#60594e;--line:#cfc8bc;--spot:#984633}
+body{margin:auto;max-width:1684px;padding:22px clamp(16px,3.5vw,60px) 36px;background:var(--paper);color:var(--ink);font:17px/1.4 Body,system-ui,sans-serif}
+header,.row,.meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+header span,small,.meta{font-size:.9rem;color:var(--soft)}
+.brand{font-size:1.12rem;color:var(--ink);letter-spacing:.03em}
+.brand:before{display:inline-block;content:"";width:.66em;height:.66em;transform:rotate(45deg);background:var(--spot);border-radius:21%;margin-right:.7em}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Book,Georgia,serif;font-weight:470;letter-spacing:-.025em;line-height:1}
+h1{font-size:clamp(2.6rem,4vw,4.2rem);margin-top:28px}
+h2{font-size:clamp(1.7rem,2.3vw,2.2rem)}
+h3{font-size:1.08rem;font-weight:580;margin-bottom:10px}
+p{color:var(--soft);max-width:72ch;margin-top:6px}
+.row{margin:24px 0 14px}
+[role=group]{display:inline-flex;gap:3px;max-width:100%;padding:3px;border:1px solid var(--line);border-radius:13px}
+button{font:inherit;font-size:.96rem;line-height:1.2;cursor:pointer;border:0;background:transparent;color:var(--soft);padding:.62em 1.04em;border-radius:9px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:hover{box-shadow:inset 0 0 0 1px var(--soft)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--spot);outline-offset:3px}
+a{color:var(--spot);text-underline-offset:.22em}
+#stage{overflow:auto;position:relative;border-radius:12px;outline:1px solid var(--line)}
+#stage img,#stage video{width:100%;display:block;aspect-ratio:3128/609;object-fit:contain}
+#stage [hidden]{display:none}
+.meta{padding:12px 0}
+#caption{flex:1 1 360px}
+section{border-top:1px solid var(--line);margin-top:24px;padding-top:25px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:20px 0}
+figure img{display:block;border-radius:10px;width:100%;height:293px;object-fit:none;object-position:47.6% 0;outline:1px solid var(--line)}
+[data-view=next] figure img{object-position:26% 0}
+figcaption{margin-top:10px;color:var(--soft);font-size:.94rem}
+footer{border-top:1px solid var(--line);padding-top:16px;margin-top:26px}
+@media(max-width:940px){.cards{grid-template-columns:1fr;gap:18px}figure img{height:288px}}
+@media(max-width:660px){
+body{font-size:16px;padding-top:14px}
+h1{margin-top:23px}
+.row [role=group]{width:100%}
+button{padding:.66em .6em;flex:1 1 auto;font-size:.91rem}
+#stage img{min-width:970px}
+#stage video{min-width:0}
+figure img{object-position:47.7% 0}
+.meta{gap:6px}
+}
+</style>
+<header>
+  <span class="brand">Interval</span>
+  <div role="group" aria-label="Light" data-setting="room"><button value="night">Night</button><button value="day">Day</button></div>
+</header>
+<main>
+<h1>Jam fretboard</h1>
+<p>Follow the change from C to F. The C stays under your fingers as E moves up to F and G moves up to A.</p>
+<div class="row">
+  <div role="group" aria-label="Finish" data-setting="finish"><button value="current">Original</button><button value="sampling">Sampling</button><button value="studio">Studio</button></div>
+  <div role="group" aria-label="Passage" data-setting="view"><button value="rest">F chord</button><button value="next">Next notes</button><button value="play">Playback</button></div>
+</div>
+<div id="stage">
+  <img id="board" src="studio-night.png" alt="Studio F chord in Night">
+  <video id="clip" hidden loop muted playsinline controls aria-label="C, F, G and C played in Jam at 120 beats per minute"></video>
+</div>
+<div class="meta"><span id="caption" aria-live="polite"></span><a id="open" href="studio-night.png" target="_blank" rel="noopener">Full size ↗</a></div>
+<section>
+<h2 id="detail">F chord up close</h2>
+<p id="hint">Compare the lettering on the blue C and the reflection along the edge of F.</p>
+<div class="cards">
+  <figure><h3>Original</h3><img alt="Original finish" data-finish="current"><figcaption>The earlier local build, with open circles at unused scale positions.</figcaption></figure>
+  <figure><h3>Sampling</h3><img alt="Sampling trial" data-finish="sampling"><figcaption>The original glaze with continuous refinement and direct sampling of the window and softbox.</figcaption></figure>
+  <figure><h3>Studio</h3><img alt="Studio finish" data-finish="studio"><figcaption>Satin faces, polished shoulders and a softer shadow at the foot. Small dots leave room for the upcoming notes.</figcaption></figure>
+</div>
+</section>
+</main>
+<footer><small>Recorded in Jam at 3440 × 1440 with High graphics. Stills show the settled fretboard. The silent clips use the same song and tempo. Video compression can soften the grain.</small></footer>
+<script>
+const state={room:'night',finish:'studio',view:'rest'};
+const get=id=>document.getElementById(id),clip=get('clip'),board=get('board');
+function show(){
+  const {room,finish,view}=state;
+  const next=view==='next',play=view==='play',file=finish+'-'+room;
+  const suffix='-'+room+(next?'-next':'')+'.png';
+  document.documentElement.dataset.room=room;
+  document.documentElement.dataset.view=view;
+  for(const group of document.querySelectorAll('[data-setting]')){
+    for(const button of group.children)button.setAttribute('aria-pressed',button.value===state[group.dataset.setting]);
+  }
+  clip.pause();
+  board.hidden=play;
+  clip.hidden=!play;
+  if(play){
+    clip.src=file+'.mp4';
+    clip.play().catch(()=>{});
+  }else{
+    board.src=finish+suffix;
+    board.alt=finish+' · '+room+' · '+(next?'C with the upcoming F chord':'F chord');
+  }
+  get('open').href=play?clip.src:board.src;
+  get('caption').textContent=play?'C  ·  F  ·  G  ·  C     /     120 bpm':'';
+  if(!play)get('caption').textContent=next?'C to F · The rings show what comes next.':'F major · F is the root, A the third and C the fifth.';
+  get('detail').textContent=next?'Next notes up close':'F chord up close';
+  get('hint').textContent=next?'Follow the arrows into F. Shared notes keep their place.':'Compare the lettering on the blue C and the reflection along the edge of F.';
+  for(const img of document.querySelectorAll('[data-finish]'))img.src=img.dataset.finish+suffix;
+}
+for(const group of document.querySelectorAll('[data-setting]')){
+  group.addEventListener('click',e=>{
+    if(e.target.tagName!=='BUTTON')return;
+    state[group.dataset.setting]=e.target.value;
+    show();
+  });
+}
+show();
+</script>
+</html>

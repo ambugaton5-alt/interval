@@ -1,0 +1,3773 @@
+{
+ "chrome": "158.0.8127.109",
+ "sizes": [
+  {
+   "route": "jam",
+   "theme": "light",
+   "actual": "/jam",
+   "raw": 2097803,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "band.css",
+     13653
+    ],
+    [
+     "jam.css",
+     32365
+    ],
+    [
+     "paper/folio/sheet-day.webp",
+     95818
+    ],
+    [
+     "paper/well-day.png",
+     1286
+    ],
+    [
+     "paper/folio/bristol-day.webp",
+     31656
+    ],
+    [
+     "paper/key-day.png",
+     2335
+    ],
+    [
+     "stand.js",
+     41342
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "paper/window-day.png",
+     2213
+    ],
+    [
+     "icon.svg",
+     973
+    ]
+   ]
+  },
+  {
+   "route": "library",
+   "theme": "light",
+   "actual": "/library",
+   "raw": 2100826,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "paper/folio/sheet-day.webp",
+     95818
+    ],
+    [
+     "paper/well-day.png",
+     1286
+    ],
+    [
+     "paper/folio/bristol-day.webp",
+     31656
+    ],
+    [
+     "paper/key-day.png",
+     2335
+    ],
+    [
+     "lib2.js",
+     91044
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "paper/card-day.png",
+     2525
+    ]
+   ]
+  },
+  {
+   "route": "fretboard",
+   "theme": "light",
+   "actual": "/fretboard",
+   "raw": 2333754,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "paper/folio/sheet-day.webp",
+     95818
+    ],
+    [
+     "paper/well-day.png",
+     1286
+    ],
+    [
+     "paper/folio/bristol-day.webp",
+     31656
+    ],
+    [
+     "paper/key-day.png",
+     2335
+    ],
+    [
+     "paper/window-day.png",
+     2213
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "lenses.js",
+     293791
+    ],
+    [
+     "fb.js",
+     30493
+    ]
+   ]
+  },
+  {
+   "route": "practice",
+   "theme": "light",
+   "actual": "/practice",
+   "raw": 2105234,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "practice.css",
+     6499
+    ],
+    [
+     "paper/folio/sheet-day.webp",
+     95818
+    ],
+    [
+     "paper/well-day.png",
+     1286
+    ],
+    [
+     "paper/folio/bristol-day.webp",
+     31656
+    ],
+    [
+     "paper/key-day.png",
+     2335
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "compare.js",
+     6861
+    ],
+    [
+     "paper/window-day.png",
+     2213
+    ],
+    [
+     "fonts/interval-sans-normal-4d357f0851.woff",
+     77364
+    ],
+    [
+     "fonts/folio-accidentals-normal-edc803650d.woff2",
+     5040
+    ]
+   ]
+  },
+  {
+   "route": "stand",
+   "theme": "light",
+   "actual": "/stand",
+   "raw": 2095706,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "practice.css",
+     6499
+    ],
+    [
+     "paper/folio/sheet-day.webp",
+     95818
+    ],
+    [
+     "paper/well-day.png",
+     1286
+    ],
+    [
+     "paper/folio/bristol-day.webp",
+     31656
+    ],
+    [
+     "paper/key-day.png",
+     2335
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "stand.js",
+     41342
+    ],
+    [
+     "facts.json",
+     40608
+    ]
+   ]
+  },
+  {
+   "route": "jam",
+   "theme": "dark",
+   "actual": "/jam",
+   "raw": 2003138,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "band.css",
+     13653
+    ],
+    [
+     "jam.css",
+     32365
+    ],
+    [
+     "paper/folio/card-night.webp",
+     22302
+    ],
+    [
+     "paper/bp-well-night.png",
+     4321
+    ],
+    [
+     "paper/bp-key-night.png",
+     5645
+    ],
+    [
+     "stand.js",
+     41342
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "paper/bp-window-night.png",
+     7348
+    ]
+   ]
+  },
+  {
+   "route": "library",
+   "theme": "dark",
+   "actual": "/library",
+   "raw": 2005646,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "paper/folio/card-night.webp",
+     22302
+    ],
+    [
+     "paper/bp-well-night.png",
+     4321
+    ],
+    [
+     "paper/bp-key-night.png",
+     5645
+    ],
+    [
+     "lib2.js",
+     91044
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "paper/bp-card-night.png",
+     6172
+    ]
+   ]
+  },
+  {
+   "route": "fretboard",
+   "theme": "dark",
+   "actual": "/fretboard",
+   "raw": 2240062,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "paper/folio/card-night.webp",
+     22302
+    ],
+    [
+     "paper/bp-well-night.png",
+     4321
+    ],
+    [
+     "paper/bp-key-night.png",
+     5645
+    ],
+    [
+     "paper/bp-window-night.png",
+     7348
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "lenses.js",
+     293791
+    ],
+    [
+     "fb.js",
+     30493
+    ]
+   ]
+  },
+  {
+   "route": "practice",
+   "theme": "dark",
+   "actual": "/practice",
+   "raw": 2011542,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "practice.css",
+     6499
+    ],
+    [
+     "paper/folio/card-night.webp",
+     22302
+    ],
+    [
+     "paper/bp-well-night.png",
+     4321
+    ],
+    [
+     "paper/bp-key-night.png",
+     5645
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "compare.js",
+     6861
+    ],
+    [
+     "paper/bp-window-night.png",
+     7348
+    ],
+    [
+     "fonts/interval-sans-normal-4d357f0851.woff",
+     77364
+    ],
+    [
+     "fonts/folio-accidentals-normal-edc803650d.woff2",
+     5040
+    ]
+   ]
+  },
+  {
+   "route": "stand",
+   "theme": "dark",
+   "actual": "/stand",
+   "raw": 1996879,
+   "audio": 0,
+   "rows": [
+    [
+     "index.html",
+     1444198
+    ],
+    [
+     "content.json",
+     67572
+    ],
+    [
+     "fonts/folio-instrument-normal-2ee17598a9.woff2",
+     30092
+    ],
+    [
+     "folio.css",
+     38627
+    ],
+    [
+     "haptics.js",
+     10171
+    ],
+    [
+     "feel.js",
+     20656
+    ],
+    [
+     "chords.js",
+     56403
+    ],
+    [
+     "gesture.js",
+     18364
+    ],
+    [
+     "folio-lit.js",
+     42497
+    ],
+    [
+     "folio-studio.js",
+     15582
+    ],
+    [
+     "practice.css",
+     6499
+    ],
+    [
+     "paper/folio/card-night.webp",
+     22302
+    ],
+    [
+     "paper/bp-well-night.png",
+     4321
+    ],
+    [
+     "paper/bp-key-night.png",
+     5645
+    ],
+    [
+     "fonts/folio-newsreader-normal-6e4f2958c3.woff2",
+     132000
+    ],
+    [
+     "stand.js",
+     41342
+    ],
+    [
+     "facts.json",
+     40608
+    ]
+   ]
+  }
+ ],
+ "views": [
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 Modes Circle Fifths Compass · C Ionian Each step around the",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [
+    "Capo ring",
+    "Guide-tone axis (3↔7)",
+    "Circle of fifths guide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3",
+   "visible": 31,
+   "small": [],
+   "centreMiss": [
+    "at-nb-show",
+    "at-nb-labels",
+    "at-nb-boxes"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5 6 7 8 9 10 11 12 13 ",
+   "visible": 36,
+   "small": [
+    "chord root",
+    "chord tone",
+    "rest of C major"
+   ],
+   "centreMiss": [
+    "Describe this diagram"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 Modes Circle How do modes relate? ? Modes · C Each row is a",
+   "visible": 38,
+   "small": [],
+   "centreMiss": [
+    "Ion"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Tools C major 92 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1 R ♭3 5",
+   "visible": 49,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-root:G",
+    "cmp-root:Ab",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug",
+    "cmp-practice",
+    "F grips",
+    "Fm grips",
+    "How chords work"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Practice Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Improvise 3 ",
+   "visible": 23,
+   "small": [],
+   "centreMiss": [
+    "Minor iv"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Jam C major 92 Four-chord loop Change Play Write Studio C I G V Am vi F IV Now C 3 2 1 R 3 5 R 3 Next G 2 1 3 R 3 5 ",
+   "visible": 31,
+   "small": [
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "centreMiss": [
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Home C major 92 OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 bpm PRACTICE · 10 MIN ",
+   "visible": 31,
+   "small": [],
+   "centreMiss": [
+    "Look it up",
+    "stand-next",
+    "stand-card-hide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Library Reference Guides Chords Terms C major 92 Library Practice Major to minor · 10 min Compare sounds Major and m",
+   "visible": 25,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Library Reference Guides Chords Terms C major 92 Library 320 terms. A dotted word anywhere in Interval opens the sam",
+   "visible": 50,
+   "small": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "centreMiss": [
+    "terms-chip-instruments",
+    "Accompaniment",
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "light",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Tools C major 92 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1 R ♭3 5",
+   "visible": 49,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-root:G",
+    "cmp-root:Ab",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug",
+    "cmp-practice",
+    "F grips",
+    "Fm grips",
+    "How chords work"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 Modes Circle Fifths Compass · C Ionian Each step around the",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [
+    "Capo ring",
+    "Guide-tone axis (3↔7)",
+    "Circle of fifths guide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3",
+   "visible": 31,
+   "small": [],
+   "centreMiss": [
+    "at-nb-show",
+    "at-nb-labels",
+    "at-nb-boxes"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5 6 7 8 9 10 11 12 13 ",
+   "visible": 36,
+   "small": [
+    "chord root",
+    "chord tone",
+    "rest of C major"
+   ],
+   "centreMiss": [
+    "Describe this diagram"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 Modes Circle How do modes relate? ? Modes · C Each row is a",
+   "visible": 38,
+   "small": [],
+   "centreMiss": [
+    "Ion"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Tools C major 92 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1 R ♭3 5",
+   "visible": 49,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-root:G",
+    "cmp-root:Ab",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug",
+    "cmp-practice",
+    "F grips",
+    "Fm grips",
+    "How chords work"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Practice Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Improvise 3 ",
+   "visible": 23,
+   "small": [],
+   "centreMiss": [
+    "Minor iv"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Jam C major 92 Four-chord loop Change Play Write Studio C I G V Am vi F IV Now C 3 2 1 R 3 5 R 3 Next G 2 1 3 R 3 5 ",
+   "visible": 31,
+   "small": [
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "centreMiss": [
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Home C major 92 OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 bpm PRACTICE · 10 MIN ",
+   "visible": 31,
+   "small": [],
+   "centreMiss": [
+    "Look it up",
+    "stand-next",
+    "stand-card-hide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Library Reference Guides Chords Terms C major 92 Library Practice Major to minor · 10 min Compare sounds Major and m",
+   "visible": 25,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Library Reference Guides Chords Terms C major 92 Library 320 terms. A dotted word anywhere in Interval opens the sam",
+   "visible": 50,
+   "small": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "centreMiss": [
+    "terms-chip-instruments",
+    "Accompaniment",
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "errors": []
+  },
+  {
+   "w": 412,
+   "h": 749,
+   "theme": "dark",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    412,
+    749
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Tools C major 92 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1 R ♭3 5",
+   "visible": 49,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-root:G",
+    "cmp-root:Ab",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug",
+    "cmp-practice",
+    "F grips",
+    "Fm grips",
+    "How chords work"
+   ],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Neck Boxes Chords Intervals Harmony C major 92 4/4 Modes Circle Fifths Compass · C Ionian Each step around ",
+   "visible": 26,
+   "small": [],
+   "centreMiss": [
+    "Capo ring"
+   ],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Neck Boxes Chords Intervals Harmony C major 92 4/4 All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 ",
+   "visible": 22,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Neck Boxes Chords Intervals Harmony C major 92 4/4 E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5 6 7 8 9 10 11 12 ",
+   "visible": 37,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Neck Boxes Chords Intervals Harmony C major 92 4/4 Modes Circle How do modes relate? ? Modes · C Each row i",
+   "visible": 25,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings C major 92 4/4 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1",
+   "visible": 30,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4"
+   ],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Improvise 3 ",
+   "visible": 14,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Four-chord loop Play Write Studio C major 92 4/4 C I home G V tension Am vi home F IV away E A D G B E 6 5 ",
+   "visible": 25,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings C major 92 4/4 OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 bpm PRACTICE ·",
+   "visible": 21,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Reference Guides Chords Terms C major 92 4/4 Library Practice Major to minor · 10 min Compare sounds Major ",
+   "visible": 23,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Reference Guides Chords Terms C major 92 4/4 Library 320 terms. A dotted word anywhere in Interval opens th",
+   "visible": 48,
+   "small": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "centreMiss": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "light",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings C major 92 4/4 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1",
+   "visible": 30,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4"
+   ],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Neck Boxes Chords Intervals Harmony C major 92 4/4 Modes Circle Fifths Compass · C Ionian Each step around ",
+   "visible": 26,
+   "small": [],
+   "centreMiss": [
+    "Capo ring"
+   ],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Neck Boxes Chords Intervals Harmony C major 92 4/4 All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 ",
+   "visible": 22,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Neck Boxes Chords Intervals Harmony C major 92 4/4 E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5 6 7 8 9 10 11 12 ",
+   "visible": 37,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Neck Boxes Chords Intervals Harmony C major 92 4/4 Modes Circle How do modes relate? ? Modes · C Each row i",
+   "visible": 25,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings C major 92 4/4 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1",
+   "visible": 30,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4"
+   ],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Improvise 3 ",
+   "visible": 14,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Four-chord loop Play Write Studio C major 92 4/4 C I home G V tension Am vi home F IV away E A D G B E 6 5 ",
+   "visible": 25,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings C major 92 4/4 OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 bpm PRACTICE ·",
+   "visible": 21,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Reference Guides Chords Terms C major 92 4/4 Library Practice Major to minor · 10 min Compare sounds Major ",
+   "visible": 23,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings Reference Guides Chords Terms C major 92 4/4 Library 320 terms. A dotted word anywhere in Interval opens th",
+   "visible": 48,
+   "small": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "centreMiss": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "errors": []
+  },
+  {
+   "w": 808,
+   "h": 325,
+   "theme": "dark",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    808,
+    325
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Settings C major 92 4/4 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1",
+   "visible": 30,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony Modes Circle Fifths Compass · C Ionian",
+   "visible": 40,
+   "small": [],
+   "centreMiss": [
+    "Capo ring",
+    "Guide-tone axis (3↔7)",
+    "Circle of fifths guide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony All C open A fr 2 G fr 5 E fr 7 D fr 1",
+   "visible": 35,
+   "small": [],
+   "centreMiss": [
+    "at-nb-labels:fingers"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5",
+   "visible": 62,
+   "small": [],
+   "centreMiss": [
+    "fb-nb-show:sh-ghost",
+    "fb-nb-show:sh-triads",
+    "fb-nb-show:sh-oct",
+    "fb-nb-show:sh-ribbon",
+    "fb-nb-labels:notes",
+    "fb-nb-labels:degrees",
+    "fb-nb-labels:both",
+    "fb-nb-labels:blank",
+    "fb-nb-more:zin",
+    "fb-nb-more:zout",
+    "fb-nb-more:zfit",
+    "fb-nb-more:desc",
+    "fb-nb-more:fb-zen",
+    "fb-nb-more:fb-compare-chords",
+    "fb-nb-more:fb-jam-view",
+    "fb-nb-more:fb-lib-view"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony Modes Circle How do modes relate? ? Mo",
+   "visible": 57,
+   "small": [],
+   "centreMiss": [
+    "Read a note",
+    "1:12"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Tools Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear",
+   "visible": 52,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam Practice Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Im",
+   "visible": 24,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Jam Four-chord loop Loop · C major · 92 bpm · 4/4 Change Play Write Studio Band resp",
+   "visible": 47,
+   "small": [],
+   "centreMiss": [
+    "jg-nb-show:key",
+    "jg-nb-show:chord",
+    "jg-nb-labels:notes",
+    "jg-nb-labels:degrees",
+    "jg-nb-labels:both",
+    "jg-nb-more:sys=caged",
+    "jg-nb-more:sys=nps",
+    "jg-nb-more:sys=pent",
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Home OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 b",
+   "visible": 32,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Library Reference Guides Chords Terms Library / Practice Major to minor · 10 min Com",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Library Reference Guides Chords Terms Library / 320 terms. A dotted word anywhere in",
+   "visible": 63,
+   "small": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "centreMiss": [
+    "terms-chip-form",
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "light",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Tools Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear",
+   "visible": 52,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony Modes Circle Fifths Compass · C Ionian",
+   "visible": 40,
+   "small": [],
+   "centreMiss": [
+    "Capo ring",
+    "Guide-tone axis (3↔7)",
+    "Circle of fifths guide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony All C open A fr 2 G fr 5 E fr 7 D fr 1",
+   "visible": 35,
+   "small": [],
+   "centreMiss": [
+    "at-nb-labels:fingers"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5",
+   "visible": 62,
+   "small": [],
+   "centreMiss": [
+    "fb-nb-show:sh-ghost",
+    "fb-nb-show:sh-triads",
+    "fb-nb-show:sh-oct",
+    "fb-nb-show:sh-ribbon",
+    "fb-nb-labels:notes",
+    "fb-nb-labels:degrees",
+    "fb-nb-labels:both",
+    "fb-nb-labels:blank",
+    "fb-nb-more:zin",
+    "fb-nb-more:zout",
+    "fb-nb-more:zfit",
+    "fb-nb-more:desc",
+    "fb-nb-more:fb-zen",
+    "fb-nb-more:fb-compare-chords",
+    "fb-nb-more:fb-jam-view",
+    "fb-nb-more:fb-lib-view"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony Modes Circle How do modes relate? ? Mo",
+   "visible": 57,
+   "small": [],
+   "centreMiss": [
+    "Read a note",
+    "1:12"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Tools Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear",
+   "visible": 52,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam Practice Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Im",
+   "visible": 24,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Jam Four-chord loop Loop · C major · 92 bpm · 4/4 Change Play Write Studio Band resp",
+   "visible": 47,
+   "small": [],
+   "centreMiss": [
+    "jg-nb-show:key",
+    "jg-nb-show:chord",
+    "jg-nb-labels:notes",
+    "jg-nb-labels:degrees",
+    "jg-nb-labels:both",
+    "jg-nb-more:sys=caged",
+    "jg-nb-more:sys=nps",
+    "jg-nb-more:sys=pent",
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Home OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 b",
+   "visible": 32,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Library Reference Guides Chords Terms Library / Practice Major to minor · 10 min Com",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Library Reference Guides Chords Terms Library / 320 terms. A dotted word anywhere in",
+   "visible": 63,
+   "small": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "centreMiss": [
+    "terms-chip-form",
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "errors": []
+  },
+  {
+   "w": 3440,
+   "h": 1440,
+   "theme": "dark",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    1720,
+    720
+   ],
+   "spill": 1720,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Tools Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear",
+   "visible": 52,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 Modes Circle Fifths Compass · C Ionian Each step around the",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [
+    "Capo ring",
+    "Guide-tone axis (3↔7)",
+    "Circle of fifths guide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [
+    "at-nb-view:scale",
+    "at-nb-view:string",
+    "at-nb-listen",
+    "at-nb-more"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5 6 7 8 9 10 11 12 13 ",
+   "visible": 28,
+   "small": [
+    "chord root",
+    "chord tone",
+    "rest of C major"
+   ],
+   "centreMiss": [
+    "Describe this diagram"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 Modes Circle How do modes relate? ? Modes · C Each row is a",
+   "visible": 36,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Tools C major 92 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1 R ♭3 5",
+   "visible": 43,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Practice Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Improvise 3 ",
+   "visible": 21,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Jam C major 92 Four-chord loop Change Play Write Studio C I G V Am vi F IV Now C 3 2 1 R 3 5 R 3 Next G 2 1 3 R 3 5 ",
+   "visible": 31,
+   "small": [
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "centreMiss": [
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Home C major 92 OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 bpm PRACTICE · 10 MIN ",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Library Reference Guides Chords Terms C major 92 Library Practice Major to minor · 10 min Compare sounds Major and m",
+   "visible": 23,
+   "small": [],
+   "centreMiss": [
+    "ref-chip-chords"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Library Reference Guides Chords Terms C major 92 Library 320 terms. A dotted word anywhere in Interval opens the sam",
+   "visible": 48,
+   "small": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "centreMiss": [
+    "terms-chip-instruments",
+    "Accent",
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "light",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Tools C major 92 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1 R ♭3 5",
+   "visible": 43,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 Modes Circle Fifths Compass · C Ionian Each step around the",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [
+    "Capo ring",
+    "Guide-tone axis (3↔7)",
+    "Circle of fifths guide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 All C open A fr 2 G fr 5 E fr 7 D fr 10 E A D G B E 6 5 4 3",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [
+    "at-nb-view:scale",
+    "at-nb-view:string",
+    "at-nb-listen",
+    "at-nb-more"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5 6 7 8 9 10 11 12 13 ",
+   "visible": 28,
+   "small": [
+    "chord root",
+    "chord tone",
+    "rest of C major"
+   ],
+   "centreMiss": [
+    "Describe this diagram"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Fretboard Neck Boxes Chords Intervals Harmony C major 92 Modes Circle How do modes relate? ? Modes · C Each row is a",
+   "visible": 36,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Tools C major 92 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1 R ♭3 5",
+   "visible": 43,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Practice Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Improvise 3 ",
+   "visible": 21,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Jam C major 92 Four-chord loop Change Play Write Studio C I G V Am vi F IV Now C 3 2 1 R 3 5 R 3 Next G 2 1 3 R 3 5 ",
+   "visible": 31,
+   "small": [
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "centreMiss": [
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Home C major 92 OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 bpm PRACTICE · 10 MIN ",
+   "visible": 28,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Library Reference Guides Chords Terms C major 92 Library Practice Major to minor · 10 min Compare sounds Major and m",
+   "visible": 23,
+   "small": [],
+   "centreMiss": [
+    "ref-chip-chords"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Library Reference Guides Chords Terms C major 92 Library 320 terms. A dotted word anywhere in Interval opens the sam",
+   "visible": 48,
+   "small": [
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "centreMiss": [
+    "terms-chip-instruments",
+    "Accent",
+    "terms-az-A",
+    "terms-az-B",
+    "terms-az-C",
+    "terms-az-D",
+    "terms-az-E",
+    "terms-az-F",
+    "terms-az-G",
+    "terms-az-H",
+    "terms-az-I",
+    "terms-az-K",
+    "terms-az-L",
+    "terms-az-M",
+    "terms-az-N",
+    "terms-az-O",
+    "terms-az-P",
+    "terms-az-Q",
+    "terms-az-R",
+    "terms-az-S",
+    "terms-az-T",
+    "terms-az-U",
+    "terms-az-V",
+    "terms-az-W",
+    "terms-az-num"
+   ],
+   "errors": []
+  },
+  {
+   "w": 360,
+   "h": 640,
+   "theme": "dark",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    360,
+    640
+   ],
+   "spill": 0,
+   "heading": "Skip to content Fretboard Library Home Tools Jam Tools C major 92 Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear change Fm 3 1 R ♭3 5",
+   "visible": 43,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony Modes Circle Fifths Compass · C Ionian",
+   "visible": 44,
+   "small": [],
+   "centreMiss": [
+    "Capo ring",
+    "Guide-tone axis (3↔7)",
+    "Circle of fifths guide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony All C open A fr 2 G fr 5 E fr 7 D fr 1",
+   "visible": 40,
+   "small": [],
+   "centreMiss": [
+    "at-nb-show:scale",
+    "at-nb-labels:fingers",
+    "at-nb-boxes:none",
+    "at-nb-more:fb-zen"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5",
+   "visible": 65,
+   "small": [],
+   "centreMiss": [
+    "fb-nb-show:sh-ghost",
+    "fb-nb-show:sh-triads",
+    "fb-nb-show:sh-oct",
+    "fb-nb-show:sh-ribbon",
+    "fb-nb-labels:notes",
+    "fb-nb-labels:degrees",
+    "fb-nb-labels:both",
+    "fb-nb-labels:blank",
+    "fb-nb-more:zin",
+    "fb-nb-more:zout",
+    "fb-nb-more:zfit",
+    "fb-nb-more:desc",
+    "fb-nb-more:fb-zen",
+    "fb-nb-more:fb-compare-chords",
+    "fb-nb-more:fb-jam-view",
+    "fb-nb-more:fb-lib-view"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony Modes Circle How do modes relate? ? Mo",
+   "visible": 61,
+   "small": [],
+   "centreMiss": [
+    "Read a note",
+    "1:12"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Tools Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear",
+   "visible": 54,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-root:G",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam Practice Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Im",
+   "visible": 24,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Jam Four-chord loop Loop · C major · 92 bpm · 4/4 Change Play Write Studio Band resp",
+   "visible": 49,
+   "small": [],
+   "centreMiss": [
+    "jg-nb-show:key",
+    "jg-nb-show:chord",
+    "jg-nb-show:tones",
+    "jg-nb-labels:notes",
+    "jg-nb-labels:degrees",
+    "jg-nb-labels:both",
+    "jg-nb-more:sys=caged",
+    "jg-nb-more:sys=nps",
+    "jg-nb-more:sys=pent",
+    "jg-nb-more:sys=neck",
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Home OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 b",
+   "visible": 32,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Library Reference Guides Chords Terms Library / Practice Major to minor · 10 min Com",
+   "visible": 31,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Library Reference Guides Chords Terms Library / 320 terms. A dotted word anywhere in",
+   "visible": 62,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "light",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Tools Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear",
+   "visible": 54,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-root:G",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "fretboard/keys",
+   "actual": "#/fretboard/keys",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony Modes Circle Fifths Compass · C Ionian",
+   "visible": 44,
+   "small": [],
+   "centreMiss": [
+    "Capo ring",
+    "Guide-tone axis (3↔7)",
+    "Circle of fifths guide"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "fretboard/shapes",
+   "actual": "#/fretboard/shapes",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony All C open A fr 2 G fr 5 E fr 7 D fr 1",
+   "visible": 40,
+   "small": [],
+   "centreMiss": [
+    "at-nb-show:scale",
+    "at-nb-labels:fingers",
+    "at-nb-boxes:none",
+    "at-nb-more:fb-zen"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "fretboard/chords",
+   "actual": "#/fretboard/chords",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony E A D G B E 6 5 4 3 2 1 M3 0 1 2 3 4 5",
+   "visible": 65,
+   "small": [],
+   "centreMiss": [
+    "fb-nb-show:sh-ghost",
+    "fb-nb-show:sh-triads",
+    "fb-nb-show:sh-oct",
+    "fb-nb-show:sh-ribbon",
+    "fb-nb-labels:notes",
+    "fb-nb-labels:degrees",
+    "fb-nb-labels:both",
+    "fb-nb-labels:blank",
+    "fb-nb-more:zin",
+    "fb-nb-more:zout",
+    "fb-nb-more:zfit",
+    "fb-nb-more:desc",
+    "fb-nb-more:fb-zen",
+    "fb-nb-more:fb-compare-chords",
+    "fb-nb-more:fb-jam-view",
+    "fb-nb-more:fb-lib-view"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "fretboard/modes",
+   "actual": "#/fretboard/modes",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Fretboard Neck Boxes Chords Intervals Harmony Modes Circle How do modes relate? ? Mo",
+   "visible": 61,
+   "small": [],
+   "centreMiss": [
+    "Read a note",
+    "1:12"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "practice/compare",
+   "actual": "#/practice/compare",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Tools Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear",
+   "visible": 54,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-root:G",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "library/practice",
+   "actual": "#/library/practice",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam Practice Library PRACTICE · 10 MIN Pin Major to minor C major · 76 bpm · 4/4 Compare 2 min Repeat 3 min Im",
+   "visible": 24,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "jam",
+   "actual": "#/jam",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Jam Four-chord loop Loop · C major · 92 bpm · 4/4 Change Play Write Studio Band resp",
+   "visible": 49,
+   "small": [],
+   "centreMiss": [
+    "jg-nb-show:key",
+    "jg-nb-show:chord",
+    "jg-nb-show:tones",
+    "jg-nb-labels:notes",
+    "jg-nb-labels:degrees",
+    "jg-nb-labels:both",
+    "jg-nb-more:sys=caged",
+    "jg-nb-more:sys=nps",
+    "jg-nb-more:sys=pent",
+    "jg-nb-more:sys=neck",
+    "C home and root",
+    "C tone",
+    "also fits",
+    "in G, coming next"
+   ],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "stand",
+   "actual": "#/stand",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Home OPEN STRINGS Guitar · Standard 6 E2 5 A2 4 D3 3 G3 2 B3 1 E4 Tuner C major 92 b",
+   "visible": 32,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "library",
+   "actual": "#/library",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Library Reference Guides Chords Terms Library / Practice Major to minor · 10 min Com",
+   "visible": 31,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "library/terms",
+   "actual": "#/library/terms",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Library Reference Guides Chords Terms Library / 320 terms. A dotted word anywhere in",
+   "visible": 62,
+   "small": [],
+   "centreMiss": [],
+   "errors": []
+  },
+  {
+   "w": 1366,
+   "h": 768,
+   "theme": "dark",
+   "route": "practice",
+   "actual": "#/practice",
+   "view": [
+    1366,
+    768
+   ],
+   "spill": 0,
+   "heading": "Skip to content ı nterval Fretboard Library Home Tools Jam C major Guitar 92 4/4 Tools Compare chords Pin Root F From Major ⇄ To Minor F 3 2 1 R 3 5 R 1 · 3 · 5 Hear",
+   "visible": 54,
+   "small": [],
+   "centreMiss": [
+    "cmp-root:C",
+    "cmp-root:C#",
+    "cmp-root:Db",
+    "cmp-root:D",
+    "cmp-root:Eb",
+    "cmp-root:E",
+    "cmp-root:F",
+    "cmp-root:F#",
+    "cmp-root:Gb",
+    "cmp-root:G",
+    "cmp-from:maj",
+    "cmp-from:min",
+    "cmp-from:sus2",
+    "cmp-from:sus4",
+    "cmp-from:dim",
+    "cmp-from:aug",
+    "cmp-to:min",
+    "cmp-to:sus2",
+    "cmp-to:sus4",
+    "cmp-to:dim",
+    "cmp-to:aug"
+   ],
+   "errors": []
+  }
+ ]
+}

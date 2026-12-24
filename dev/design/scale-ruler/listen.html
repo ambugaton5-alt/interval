@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scale ruler · Listening review</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f1eb;color:#26221e;max-width:470px;padding:16px;margin:auto;font:16px/1.45 system-ui}h1{font:600 32px Georgia,serif;letter-spacing:-.04em;margin:.3em 0}p{margin:.5rem 0 1rem}
+nav{display:flex;border-block:1px solid #35342c44}
+button{color:inherit;background:none;font:600 14px system-ui;border:0;min-height:48px;flex:1;cursor:pointer;padding:0 4px}
+button[aria-pressed=true]{box-shadow:inset 0 -3px #12644f;color:#12644f}
+img{max-width:100%;display:block;margin:auto;box-shadow:0 2px 10px #49310b1a}
+audio{width:100%;display:block;margin:10px auto 18px}
+a{color:#12644f}small{color:#655c52}
+</style>
+<small>Interval · Listening review</small>
+<h1>Scale ruler</h1>
+<p>Start on string 4. Sing the sixth of E Dorian, then find it one fret lower in E Aeolian.</p>
+<nav aria-label="Compare"><button data-id="change" aria-pressed="true">Hear change</button><button data-id="bass" aria-pressed="false">Hear both homes</button></nav>
+<nav aria-label="Pentatonic plus two"><button data-id="pentatonic" aria-pressed="false">Five notes</button><button data-id="six" aria-pressed="false">Add F♯</button><button data-id="seven" aria-pressed="false">Add C♯ too</button></nav>
+<p id="tip" aria-live="polite">C♯ at fret 11 drops to C at fret 10. Listen for it twice in each phrase.</p>
+<audio controls src="change.wav"></audio>
+<img src="change.jpg" alt="Scale ruler in the app on a phone for the selected example" width="390">
+<p><a href="one-fret.mp4">Watch the change with sound</a> · 5.6 seconds</p>
+<p>PC views · <a href="ruler-pc.png">Day</a> · <a href="night-pc.png">Night</a> · <a href="detail.jpg">Markers</a> · <a href="trainer-pc.png">Parallel modes</a></p>
+<p><small>The stills and audio come from the working app. In Fretboard → Harmony → Modes, tap any marker to measure an interval and hear the pair.</small></p>
+<script>
+const tips={
+  change:'C♯ at fret 11 drops to C at fret 10. Listen for it twice in each phrase.',
+  bass:'Sing A, G, E, A both times. Listen to the bass. What feels like home when D changes to E?',
+  pentatonic:'E, G, A, B, D, E. Leave room between E and G and between B and D.',
+  six:'Play F♯ at fret 4 between E and G. Can you sing the note that would fit between B and D?',
+  seven:'Add C♯ at fret 11. You have E Dorian. Try singing C instead, then go back to Hear change.'
+};
+const player=document.querySelector('audio');
+for (const choice of document.querySelectorAll('button')) choice.onclick=()=>{
+  const id=choice.dataset.id;
+  for(const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===choice));
+  document.getElementById('tip').textContent=tips[id];
+  document.querySelector('img').src=id+'.jpg';
+  player.src=id+'.wav';
+  player.play().catch(()=>{});
+};
+</script></html>
