@@ -1,0 +1,21 @@
+await wheel('Start');
+const snap=()=>p.evaluate(()=>[location.hash,document.body.innerText.slice(0,400)]);
+let run=async (label,func,duration=1750)=>{d.steps.push(await take(label,func,duration));save('played',d)};
+await click('[data-cf-step="1"]');await wait(1800);
+await run('clean',()=>click('[data-cf-step="-1"]'));await run('rise',()=>click('[data-cf-step="1"]'));
+await run('near',()=>p.evaluate(()=>interval.api.audio.playScore([{midi:71,at:0,len:.75,vel:.85},{midi:72,at:.9,len:.75,vel:.85}],{owner:'Circle',exact:true,tempo:90})));
+await run('back',()=>p.evaluate(()=>interval.api.audio.playScore([{midi:72,at:0,len:.75,vel:.85},{midi:71,at:.9,len:.75,vel:.85}],{owner:'Circle',exact:true,tempo:90})));
+for(let i of [0,11,1,2,3,4,5,6,7,8,9,10]){
+await q('svg.iv-cf-wheel').scrollIntoViewIfNeeded();await wait(200);
+const rect=await q('svg.iv-cf-wheel').boundingBox(),a=i*Math.PI/6;
+await run('ch'+i,()=>p.touchscreen.tap(rect.x+rect.width*(.5+.35*Math.sin(a)),rect.y+rect.height*(.5-.35*Math.cos(a))),1280)
+}
+await p.evaluate(()=>interval.context.set({tonic:{letter:0,acc:0},scale:'major'}));await p.go('fretboard/keys');
+await run('dorian',()=>click('[data-cf-pin="3"]'));await click('[data-cf-pin="1"]');await wait(1100);await click('[data-cf-lock="1"]');
+for(let pc of [0,5,7,0]){await click('[data-cf-ch="'+pc+'"]');await wait(780)}
+await run('sketch',()=>click('[data-cf-hear-sk]'),5400);await p.shot('sketch');
+let start=Date.now();await p.reload();await q('svg.iv-cf-wheel').waitFor();d.reload={ms:Date.now()-start,remaining:await p.locator('[data-cf-sk-idx]').count()};save('played',d);
+await p.go('library/practice',1000);await run('chords',()=>p.click('[data-k=study-hear]'),4300);await run('line',()=>p.click('[data-k=study-line]'),3350);
+await p.evaluate(()=>interval.context.set({instrument:'ukulele',tuning:'ukuleleHighG'}));await p.go('library/u04',1400);
+d.uke=await p.evaluate(()=>[...document.querySelectorAll('button[data-k]')].filter(e=>e.offsetWidth).map(e=>[e.dataset.k,e.innerText.slice(0,60)]));save('played',d)
+})

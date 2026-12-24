@@ -1,0 +1,359 @@
+diff --git a/keep/before-gaps/pen.js b/pen.js
+index 2ba96cb..907f439 100644
+--- a/keep/before-gaps/pen.js
++++ b/pen.js
+@@ -2,20 +2,26 @@
+ // Nothing here is a timeline: each thing is an age, or a place on its way to another, so a change halfway carries on from where it is. Nothing here may hold back the sound or the light.
+ import { FIRST_MARK, GAP } from './board.js';
+-const OLD = 1e4, ROW = 20, PRESSED = new Set(['ring', 'dot', 'cue', 'note', 'text', 'cross']);
++const OLD = 1e4, ROW = 24, PRESSED = new Set(['ring', 'dot', 'cue', 'note', 'text', 'cross']);
+ const DEEP = { ring: 1, line: .7, arc: .55, dot: .8, cue: .7, note: .5, text: .45, cross: .7 }, FILM = { ring: 20, line: 14, arc: 13, dot: 20, cue: 14, note: 16, text: 14, cross: 16 };      // how far each bites into the paper, and how much ink it is laid with
+ export function pens({ boards, write, strB, live, state, tone, still }) {
+-  let hear = null, forced = null, press = null, last = null, before = 0, wasBusy = true; const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'), swing = new Float32Array(32 * 16), dents = [], trails = [], seen = new WeakSet(); let tick = 0;
++  let hear = null, forced = null, press = null, last = null, stroke = [], stroke0 = [], before = 0, wasBusy = true; const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'), swing = new Float32Array(32 * 16), dents = [], trails = [], seen = new WeakSet(); let tick = 0;
+   const glow = e => Math.min(1, Math.max(0, (live[key(e)] || 0) - .04) * 1.5);      // gone no later than the piece it comes from
+   const quick = () => still || calm?.matches, pen = (o = {}) => ({ born: -OLD, dur: 0, gone: null, run: null, runs: 0, back: false, ...o }), joins = m => m.ends && (m.kind === 'arc' || m.kind === 'line'), key = e => Number.isInteger(e[0]) ? e[0] * 32 + Math.round(e[1]) : -1;
++  const same = (e, k) => e[0] === k.s && Math.round(e[1]) === k.f, voice = m => m.item?.kind === 'voice';
++  // The light a line takes from the note at its end, so an interval glows from the colour of its first note to that of its second. By day it is deep enough to stand on pale paper.
++  const lampOf = (b, e) => { const n = Number.isInteger(e[0]) ? b.find(e[0], Math.round(e[1])) : null, r = n?.role; return r === 'root' || r === 'home' || r === 'colour' ? tone(r, b.night) : r === 'other' ? tone('colour', b.night) : r === 'degree' ? tone('hue:' + n.hue, b.night) : b.night ? [1, .74, .42] : [.44, .19, .035]; };
+   // Low to high for pitch lines, nut to body for shapes: the order says which way the relationship runs.
+   const rank = m => m.kind === 'line' ? Math.min(...m.item.pts.map(p => p[1])) : m.ends ? m.ends[0][0] * 5 + m.ends[0][1] : 0;
+   // A new picture: what both have stays as it is, what is new is laid, what is no longer there is taken up.
+-  function turn(from, to, now, cut) {
++  function turn(from, to, now, cut, lands = () => 0) {
+     const had = from?.pens, kin = from && to.same(from), at_once = quick() || cut || from && !kin, fresh = []; to.pens ??= new Map(); to.dirty = wasBusy = true;
+     for (const m of to.list) { const was = kin && had?.get(m.key); if (was) { was.gone = null; to.pens.set(m.key, was); } else if (at_once) to.pens.set(m.key, pen()); else fresh.push(m); }
+     const lines = fresh.filter(m => !PRESSED.has(m.kind)).sort((a, z) => rank(a) - rank(z)), gap = Math.min(.045, .24 / Math.max(1, lines.length - 1)), t0 = now + .02;
+-    lines.forEach((m, i) => to.pens.set(m.key, pen({ born: t0 + i * gap, dur: Math.min(.62, Math.max(.2, .10 + .045 * Math.sqrt(m.len))) }))); for (const m of fresh) if (PRESSED.has(m.kind)) to.pens.set(m.key, pen({ born: now + (from ? .10 : .02) }));      // once what was there has mostly gone
+-    if (from) { from.dirty = true; for (const m of from.list) { const p = had?.get(m.key); if (!p || kin && to.pens.get(m.key) === p) continue; from.pens.set(m.key, { ...p, gone: at_once ? now - 9 : now }); } }
+-    const tints = b => JSON.stringify(b.scene.ink.filter(i => i.t === 'wash')); if (!at_once && !(from && tints(from) === tints(to))) to.washAt = now; else to.washAt ??= -OLD; if (!kin) { trails.length = 0; last = null; }
++    // While a progression plays, the arcs that lead into the chord that comes stay a moment, so that the movement can be seen as it is heard. Where the voices go next is drawn after that.
++    const kept = m => !at_once && to.how === 'follow' && voice(m) && to.pieces.some(p => same(m.ends[1], p)), wait_ = from?.list.some(kept) ? .45 : 0;
++    lines.forEach((m, i) => to.pens.set(m.key, pen({ born: t0 + i * gap + (voice(m) ? wait_ : 0), dur: Math.min(.62, Math.max(.2, .10 + .045 * Math.sqrt(m.len))) }))); for (const m of fresh) if (PRESSED.has(m.kind)) to.pens.set(m.key, pen({ born: now + (from ? .10 : .02) }));      // once what was there has mostly gone
++    if (from) { from.dirty = true; for (const m of from.list) { const p = had?.get(m.key); if (!p || kin && to.pens.get(m.key) === p) continue; from.pens.set(m.key, { ...p, gone: at_once ? now - 9 : now + (kept(m) ? .35 : 0) }); } }
++    if (kin && !at_once) { const had = new Set(from.pieces.map(p => p.key)), new_ = to.pieces.filter(p => !had.has(p.key)); if (new_.length <= 8) for (const p of new_) tap(p.p, true, .16, now + lands(p)); }      // clay set down on paper
++    const tints = b => JSON.stringify(b.scene.ink.filter(i => i.t === 'wash')); if (!at_once && !(from && tints(from) === tints(to))) to.washAt = now; else to.washAt ??= -OLD; if (!kin) { trails.length = 0; last = null; stroke = []; stroke0 = []; }
+   }
+   const leaving = (b, now) => { for (const p of b.pens?.values() || []) if (p.gone != null && now - p.gone < .34) return true; return false; };
+@@ -23,7 +29,7 @@ export function pens({ boards, write, strB, live, state, tone, still }) {
+     const n = b.list.length + FIRST_MARK, d = b.told ??= new Float32Array(n * ROW), night = b.night, rest = (i, c, deep) => d.set([...c, deep, OLD, 0, -1, 0, -1, 0, 0, 14, 0, 0, 1, 0, 0, 0, 0, 0], i * ROW); let busy = false; if (b.dirty) { rest(0, tone('ink', night), .5); }
+     b.list.forEach((m, i) => {
+-      const p = b.pens?.get(m.key) || pen(), calm_ = quick(), age = calm_ ? OLD : now - p.born, run = calm_ || p.run == null ? -1 : now - p.run, hot = joins(m), a = hot ? glow(m.ends[0]) : 0, z = hot ? glow(m.ends[1]) : 0, lit = a + z > .004, going = age < p.dur + 8 || p.gone != null || run >= 0 && run < p.runs + 8 || lit;
++      const p = b.pens?.get(m.key) || pen(), calm_ = quick(), age = calm_ ? OLD : now - p.born, run = calm_ || p.run == null ? -1 : now - p.run, hot = joins(m), thin = hot && !(m.item?.w > 1), a = hot ? glow(m.ends[0]) : 0, z = hot ? glow(m.ends[1]) : 0, lit = a + z > .004, going = age < p.dur + 8 || p.gone != null || run >= 0 && run < p.runs + 8 || lit;
+       if (going) busy = true; else if (!m.was && !b.dirty) return; m.was = going;
+-      d.set([...tone(m.tone, night), DEEP[m.kind] ?? .6, age > 60 ? OLD : age, p.dur, p.gone == null ? -1 : calm_ ? 9 : now - p.gone, PRESSED.has(m.kind) ? 1 : 0, run > p.runs + 8 ? -1 : run, p.runs, p.back ? 1 : 0, FILM[m.kind] ?? 14, a, z, m.len, m.oct ? 1 : 0, ...(lit ? tone(m.oct ? m.role : m.tone, night) : [0, 0, 0]), run >= 0 ? (p.kept || 0) * Math.exp(-run / 1.4) : 0], (i + FIRST_MARK) * ROW);
++      d.set([...tone(m.tone, night), DEEP[m.kind] ?? .6, age > 60 ? OLD : age, p.dur, p.gone == null ? -1 : calm_ ? 9 : now - p.gone, PRESSED.has(m.kind) ? 1 : 0, run > p.runs + 8 ? -1 : run, p.runs, p.back ? 1 : 0, FILM[m.kind] ?? 14, a, z, m.len, m.oct || voice(m) ? 1 : 0, ...(!lit ? [0, 0, 0] : thin ? m.lampA ??= lampOf(b, m.ends[0]) : tone(m.tone, night)), run >= 0 ? (p.kept || 0) * Math.exp(-run / 1.4) : 0, ...(!lit ? [0, 0, 0] : thin ? m.lampB ??= lampOf(b, m.ends[1]) : tone(m.tone, night)), thin && !m.oct ? 2.6 : 1], (i + FIRST_MARK) * ROW);
+     }); if (busy || b.dirty || b.busy) write(b.penB, d); b.dirty = false; b.busy = busy; return busy;
+   }
+@@ -43,7 +49,11 @@ export function pens({ boards, write, strB, live, state, tone, still }) {
+   }
+   // ---- From note to note ----  Where a printed line joins the last note to this one, fresh ink runs along it. Where none does and the hand crosses strings, a thin line is drawn across. Along one string the moving string already shows it.
+-  function heard(b, v, now) {
+-    const was = last, t = now - v.t; last = { id: v.id, s: v.s, f: v.f, at: t, many: !!was && t - was.at < .09 }; if (!was || quick()) return; const gap = t - was.at; if (gap < .09 || gap > 2.5 || was.s === v.s && was.f === v.f) return;
+-    const D = Math.min(.24, .6 * gap), same = (e, k) => e[0] === k.s && Math.round(e[1]) === k.f, m = b.list.find(m => joins(m) && (same(m.ends[0], was) && same(m.ends[1], v) || same(m.ends[0], v) && same(m.ends[1], was))); if (m) { const p = b.pens?.get(m.key); if (p) Object.assign(p, { kept: p.run == null ? 0 : Math.exp(-Math.max(0, t - p.run - p.runs) / 1.4), run: t, runs: D, back: !same(m.ends[0], was) }); return; }
++  const again = (b, m, t, D, back) => { const p = b.pens?.get(m.key); if (p) Object.assign(p, { kept: p.run == null ? 0 : Math.exp(-Math.max(0, t - p.run - p.runs) / 1.4), run: t, runs: D, back }); };
++  function heard(b, old, v, now) {
++    const was = last, t = now - v.t; if (!was || t - was.at >= .09) { stroke0 = stroke; stroke = []; } stroke.push({ s: v.s, f: v.f, at: t }); last = { id: v.id, s: v.s, f: v.f, at: t, many: !!was && t - was.at < .09 }; if (!was || quick()) return;
++    // From chord to chord each voice goes its own way: ink runs along the arc from its old place to the one just heard.
++    if (stroke0.length && t - stroke0.at(-1).at < 2.6) { let any = false; for (const o of [old, b]) for (const m of o?.list || []) if (voice(m) && same(m.ends[1], v) && stroke0.some(k => same(m.ends[0], k))) { again(o, m, t, .24, false); any = true; } if (any) return; }
++    const gap = t - was.at; if (gap < .09 || gap > 2.5 || was.s === v.s && was.f === v.f) return;
++    const D = Math.min(.24, .6 * gap), m = b.list.find(m => joins(m) && (same(m.ends[0], was) && same(m.ends[1], v) || same(m.ends[0], v) && same(m.ends[1], was))); if (m) return again(b, m, t, D, !same(m.ends[0], was));
+     if (was.s === v.s || was.many) return;      // from the last string of one strum to the first of the next is not a step in a tune
+     const a = b.at(was.s, was.f), z = b.at(v.s, v.f), L = Math.hypot(z[0] - a[0], z[1] - a[1]); if (L < 14 || L > 75) return; const e = [(z[0] - a[0]) / L, (z[1] - a[1]) / L]; const dim = trails.length ? Math.max(0, 1 - Math.max(0, t - trails[0].t - wait(trails[0])) / .25) ** 2 : 1; for (const l of trails) l.k = (l.k ?? 1) * dim; trails.unshift({ a: [a[0] + e[0] * 5.7, a[1] + e[1] * 5.7], z: [z[0] - e[0] * 5.7, z[1] - e[1] * 5.7], t, D, gap, bow: .08 * (e[0] < 0 ? 1 : -1) }); trails.length = Math.min(3, trails.length);
+@@ -52,9 +62,11 @@ export function pens({ boards, write, strB, live, state, tone, still }) {
+   function step(now) {
+     const [b, old] = boards(), dt = Math.min(.05, Math.max(0, now - before)); before = now; tick = dt; if (!b) return false; const notes = forced || (hear ? hear() : []), two = old && !old.gone; for (const v of notes) if (last && v.id && v.id === last.id) last.f = v.f;      // a slide carries the hand along
+-    for (const v of notes) if (v.id && !seen.has(v.id)) { seen.add(v.id); heard(b, v, now); }
++    for (const v of notes) if (v.id && !seen.has(v.id)) { seen.add(v.id); heard(b, two ? old : null, v, now); if (v.s < b.n) { const on = !!b.find(v.s, v.f)?.solid; tap(b.at(v.s, v.f), on, on ? .25 : .14, now); } }
+     let busy = put(b, now); if (two) busy = put(old, now) || busy; if (strings(b, now, 0, notes)) busy = true; if (two) strings(old, now, 16, notes); if (busy || wasBusy) write(strB, swing);
+-    for (let i = dents.length; i--;) { const d = dents[i], on = press === d; if (quick()) { d.x = on ? d.deep : 0; d.v = 0; d.slow = on ? .12 * d.deep : 0; } else { crit(d, on ? d.deep : 0, on ? 100 : 45, dt); d.slow += ((on ? .12 * d.deep : 0) - d.slow) * (1 - Math.exp(-dt / (on ? .25 : .9))); } if (!on && d.x < .002 && d.slow < .002) dents.splice(i, 1); if (!on || d.x < d.deep * .99) busy = true; }
++    for (let i = dents.length; i--;) { const d = dents[i], on = press === d; if (d.kick && now >= d.t0) { d.v = Math.max(d.v, d.kick); d.kick = 0; } if (quick()) { d.x = on ? d.deep : 0; d.v = 0; d.slow = on ? .12 * d.deep : 0; } else { crit(d, on ? d.deep : 0, on ? 100 : 45, dt); d.slow += ((on ? .12 * d.deep : 0) - d.slow) * (1 - Math.exp(-dt / (on ? .25 : .9))); } if (!on && !d.kick && d.x < .002 && d.slow < .002 && Math.abs(d.v) < .05) dents.splice(i, 1); if (!on || d.x < d.deep * .99) busy = true; }
+     if (quick()) trails.length = 0; if (trails.length) { busy = true; if (now - trails[0].t > wait(trails[0]) + .3) trails.length = 0; } if (now - (b.washAt ?? -OLD) < 1.4) busy = true; const was = wasBusy; wasBusy = busy; return busy || was;
+   }
++  // Every note gives the paper a short push, and so does a piece set down on it: in within a fiftieth of a second, gone in a tenth, and never past its place on the way back.
++  const room = () => { while (dents.length > 8) { const i = dents.findIndex(d => d !== press); dents.splice(i, 1); } }, tap = (p, on, deep, t0) => { if (quick()) return; const kick = deep * 45 * Math.E, d = dents.find(d => Math.hypot(d.p[0] - p[0], d.p[1] - p[1]) < .5); if (d) { if (d !== press) { d.t0 = d.kick ? Math.min(d.t0, t0) : t0; d.kick = Math.max(d.kick || 0, kick); } return; } dents.push({ p, on, deep: 0, x: 0, v: 0, slow: 0, kick, t0 }); room(); };
+   // Tints soak in from where the scene starts.
+   const soak = (b, now) => { const t = now - (b.washAt ?? -OLD); if (t > 1.3 || !b.scene.ink.some(i => i.t === 'wash')) return [0, 0, 999, 1]; const o = b.pieces.find(p => p.role === 'root' || p.role === 'home') || b.pieces[0]; const p = o?.p || b.mid, far = Math.max(230, Math.hypot(Math.max(...[b.X(-13), b.X(b.wire(b.scene.frets.count))].map(x => Math.abs(x - p[0]))), b.n * GAP)); return [...p, far * Math.sqrt(Math.max(0, t) / 1.1), 3 + 5 * t]; };
+@@ -62,6 +74,6 @@ export function pens({ boards, write, strB, live, state, tone, still }) {
+     turn, leaving, step, soak, trails, hear: f => { hear = f; }, force: v => { forced = v; }, get pressed() { return press; },
+     // The hand: down at a place, moved along, or up. on: it is a piece that is pressed, not the bare paper. deep in mm.
+-    press: (p, on, deep = on ? .85 : .7) => { if (!p) { press = null; return; } if (press && Math.hypot(press.p[0] - p[0], press.p[1] - p[1]) < .5) return; press = { p, on, deep, x: 0, v: 0, slow: 0 }; dents.push(press); if (dents.length > 6) dents.shift(); },
+-    dents: () => { const d = new Float32Array(16); dents.slice(-4).forEach((v, i) => d.set([v.p[0], v.p[1], v.x * .88 + v.slow, v.on ? 1 : 0], i * 4)); return d; },
++    press: (p, on, deep = on ? .85 : .7) => { if (!p) { press = null; return; } if (press && Math.hypot(press.p[0] - p[0], press.p[1] - p[1]) < .5) return; press = { p, on, deep, x: 0, v: 0, slow: 0 }; dents.push(press); room(); },
++    dents: () => { const d = new Float32Array(32); dents.slice(-8).forEach((v, i) => d.set([v.p[0], v.p[1], v.x * .88 + v.slow, v.on ? 1 : 0], i * 4)); return d; },
+     lines: now => { const d = new Float32Array(24); trails.forEach((l, i) => d.set([...l.a, ...l.z, now - l.t, l.D, [1, .44, .11][i] * (l.k ?? 1) * Math.max(0, 1 - Math.max(0, now - trails[0].t - wait(trails[0])) / .25) ** 2, l.bow], i * 8)); return d; }
+   };
+diff --git a/keep/before-gaps/face.js b/face.js
+index 733a85b..406ec54 100644
+--- a/keep/before-gaps/face.js
++++ b/face.js
+@@ -51,9 +51,9 @@ function cellOf(w, mine = []) {
+ const glazeB = [false, true].map(n => { const d = new Float32Array(192); d.set(glazes(n)); const b = dev.createBuffer({ size: 768, usage: B.UNIFORM | B.COPY_DST }); Q.writeBuffer(b, 0, d); return b; });
+ const RING = 2048, ub = dev.createBuffer({ size: RING * 256, usage: B.UNIFORM | B.COPY_DST }), ud = new ArrayBuffer(RING * 256), db = dev.createBuffer({ size: 80, usage: B.UNIFORM | B.COPY_DST }); let slot = 0;
+-const ib = dev.createBuffer({ size: 1 << 16, usage: B.VERTEX | B.COPY_DST }), nil = tex(HF, 1, 1, RW), inkB = dev.createBuffer({ size: 320, usage: B.UNIFORM | B.COPY_DST }), strB = dev.createBuffer({ size: 32 * 64, usage: B.STORAGE | B.COPY_DST }), consts = new Map();
++const ib = dev.createBuffer({ size: 1 << 16, usage: B.VERTEX | B.COPY_DST }), nil = tex(HF, 1, 1, RW), inkB = dev.createBuffer({ size: 768, usage: B.UNIFORM | B.COPY_DST }), strB = dev.createBuffer({ size: 32 * 64, usage: B.STORAGE | B.COPY_DST }), consts = new Map();
+ const constant = (w, h, step, fade) => { const k = [w, h, step, fade].join(); if (!consts.has(k)) { const b = dev.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }); Q.writeBuffer(b, 0, new Uint32Array([w, h, step])); Q.writeBuffer(b, 12, new Float32Array([fade])); consts.set(k, { buffer: b }); } return consts.get(k); };
+ const qs = dev.features.has('timestamp-query') ? dev.createQuerySet({ type: 'timestamp', count: 4 }) : null, qres = dev.createBuffer({ size: 32, usage: B.QUERY_RESOLVE | B.COPY_SRC }), clocks = [];
+ 
+-const LOOK = { night: { power: +(q.get('pn') || 15), expose: +(q.get('en') || .96) }, day: { power: +(q.get('pd') || 12), expose: +(q.get('ed') || .79) } }, look = b => b.night ? LOOK.night : LOOK.day, FULL = Math.max(128, +(q.get('full') || 1600)), FIRST = 48, LIT = 192, PAPER = Math.ceil(FULL / 4), MOST = +(q.get('most') || 17), KEEP = +(q.get('keep') || 7);
++const LOOK = { night: { power: +(q.get('pn') || 15), expose: +(q.get('en') || .96) }, day: { power: +(q.get('pd') || 12), expose: +(q.get('ed') || .79) } }, look = b => b.night ? LOOK.night : LOOK.day, FULL = Math.max(128, +(q.get('full') || 1600)), FIRST = 48, LIT = 192, PAPER = Math.ceil(FULL / 4), MOST = +(q.get('most') || 17), KEEP = +(q.get('keep') || 7), LAMPS = 6e8;      // bytes the lamps of prepared pictures may take
+ const state = { swap: 1, gain: +(q.get('gain') || 1), glare: +(q.get('glare') || .009), iris: 1, shut: +(q.get('iris') || .20), forced: null, hold: false, budget: 0, mode: q.has('furnace') ? 1 : 0 }, stat = { trace: 0, show: 0, paths: 0, frames: [], cpu: 0, gpu: [] };
+ const live = new Float32Array(512), none = new Float32Array(512), boards = new Map(), inset = { l: 24, r: 24, t: 70, b: 96 }; let W, H, V, want = null, cam = null, cur = null, prev = null, next_ = null, ahead = [], pool = [], tmp = [], hover = -1, source = null, marks = [], clean = true, grip = { x: 0, y: 0, z: 1, on: false }, tick = 0; let held = -1; const PUSH = .34;      // how far a finger pushes a piece down, in lifts
+@@ -66,9 +66,9 @@ function size() {
+   const r = devicePixelRatio || 1, w = Math.max(320, Math.round(canvas.clientWidth * r)), h = Math.max(200, Math.round(canvas.clientHeight * r)); if (w === W && h === H) return; if (soft && Math.max(w, h) * 2 > dev.limits.maxTextureDimension2D) return void dev.destroy();      // too large to trace this way, so the flat neck takes over
+   W = canvas.width = w; H = canvas.height = h; const g = Math.ceil(GLOW * MOST * Math.max(1, H / 1440)), tw = Math.max(W, g), th = Math.max(H, g);      // a lamp's own square can be wider than a phone
+-  for (const b of boards.values()) b.free(); boards.clear(); for (const t of [...pool.flatMap(p => p.t), ...tmp, ...(V ? [V.hdr, V.s0, V.s1, V.s2, V.over, ...V.mip] : [])]) t.destroy(); pool = []; cur = prev = next_ = null; ahead = [];
++  for (const b of boards.values()) b.free(); boards.clear(); for (const t of [...pool.flatMap(p => p.t), ...tmp, ...(V ? [V.hdr, V.s0, V.s1, V.s2, V.over, V.turn, ...V.mip] : [])]) t.destroy(); pool = []; cur = prev = next_ = null; ahead = [];
+   canvas.getContext('webgpu').configure({ device: dev, format: fmt, alphaMode: 'opaque' }); tmp = [HF, HF, 'rgba8unorm', HF, HF].map(f => tex(f, tw, th, RW));
+-  V = { hdr: tex(HF, W, H, RT), s0: tex(HF, W, H, RT), s1: tex(HF, W, H, RT), s2: tex(HF, W, H, RT), over: tex('rgba8unorm', W, H, CP | U.RENDER_ATTACHMENT), pen: new OffscreenCanvas(W, H), mip: Array.from({ length: 7 }, (_, i) => tex(HF, Math.max(1, W >> i + 1), Math.max(1, H >> i + 1), RT)) }; V.g = V.pen.getContext('2d'); clean = true;
++  V = { hdr: tex(HF, W, H, RT), s0: tex(HF, W, H, RT), s1: tex(HF, W, H, RT), s2: tex(HF, W, H, RT), over: tex('rgba8unorm', W, H, CP | U.RENDER_ATTACHMENT), turn: tex('r8unorm', 192, 88, CP), pen: new OffscreenCanvas(W, H), mip: Array.from({ length: 7 }, (_, i) => tex(HF, Math.max(1, W >> i + 1), Math.max(1, H >> i + 1), RT)) }; V.g = V.pen.getContext('2d'); clean = true;
+   V.lens = [P.down, P.up].map(p => dev.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [{ binding: 1, resource: lin }] })); V.down = V.mip.map((m, i) => bind(P.down.getBindGroupLayout(1), [(i ? V.mip[i - 1] : V.hdr).createView()])); V.up = V.mip.map(m => bind(P.up.getBindGroupLayout(1), [m.createView()]));
+-  V.d = Object.fromEntries(['room', 'glow', 'lift', 'ink', 'sheet', 'film'].map(k => [k, bind(P[k].getBindGroupLayout(0), [{ buffer: db }, k === 'sheet' || k === 'film' ? lin : null, k === 'sheet' || k === 'room' ? { buffer: inkB } : null])])); if (want) set(want.state, want.scene);
++  V.d = Object.fromEntries(['room', 'glow', 'lift', 'ink', 'sheet', 'film'].map(k => [k, bind(P[k].getBindGroupLayout(0), [{ buffer: db }, k === 'sheet' || k === 'film' || k === 'room' ? lin : null, k === 'sheet' || k === 'room' ? { buffer: inkB } : null])])); if (want) set(want.state, want.scene);
+ }
+ // Where the camera stands: the frets asked for, as large as the space between the controls allows.
+@@ -84,5 +84,5 @@ function board(st, scene, c = null) {
+   b.all = [...b.pieces, ...b.printed];
+   const M = 4, pmin = [Math.floor(view[0]) - M, Math.floor(view[1]) - M], ps = [Math.ceil(W / ppm) + 2 * M + 1, Math.ceil(H / ppm) + 2 * M + 1], N = b.pieces.length, fine = ppm * Math.min(1.5, 7680 / (ps[0] * ppm)), print = (as, k, format) => { const img = plate(b, fine * k, pmin, ps, night, ppm / (devicePixelRatio || 1), as), t = tex(format, img.width, img.height, CP | U.RENDER_ATTACHMENT); Q.copyExternalImageToTexture({ source: img }, { texture: t }, [img.width, img.height]); return t; };
+-  const cover = print('cover', 1, 'rgba8unorm'), clear = print('clear', .67, 'r8unorm'), wash = print('wash', .4, 'rgba8unorm-srgb'), which = tex('rg16uint', W, H, U.TEXTURE_BINDING | U.RENDER_ATTACHMENT), list_ = marksOf(b), penB = dev.createBuffer({ size: (list_.length + FIRST_MARK) * 80, usage: B.STORAGE | B.COPY_DST });
++  const cover = print('cover', 1, 'rgba8unorm'), clear = print('clear', .67, 'r8unorm'), wash = print('wash', .4, 'rgba8unorm-srgb'), which = tex('rg16uint', W, H, U.TEXTURE_BINDING | U.RENDER_ATTACHMENT), list_ = marksOf(b), penB = dev.createBuffer({ size: (list_.length + FIRST_MARK) * 96, usage: B.STORAGE | B.COPY_DST });
+   const K = Math.max(1, N), pb = dev.createBuffer({ size: K * PIECE, usage: B.STORAGE | B.COPY_DST }), pd = new ArrayBuffer(K * PIECE), pf = new Float32Array(pd), pu = new Uint32Array(pd), near = new Uint32Array(ps[0] * ps[1]); pf.set([-9999, -9999]); b.labels = [];
+   b.pieces.forEach((p, i) => { const w = p.words = words(p); b.labels.push([w.text, w.sub, w.size].join('|')); p.me = person(p.s, p.f, p.glaze === 0); p.q = [p.p[0] + p.me.shift[0], p.p[1] + p.me.shift[1]]; pack(pf, pu, i, p, cellOf(w, b.labels)); }); Q.writeBuffer(pb, 0, pd);      // p is the place on the neck, q where the piece came to lie
+@@ -104,5 +104,5 @@ function board(st, scene, c = null) {
+   for (let y = 0; y < H; y += 256) for (let x = 0; x < W; x += 256) b.tiles.push({ x, y, w: Math.min(256, W - x), h: Math.min(256, H - y), n: 0, old: old && still(x, y) ? worth : 0 });
+   // The pieces' own lamps take most of the memory, so only a picture on show gets them. What has not moved brings its light along.
+-  b.light = () => { if (b.glow) return; b.glow = tex(HF, G, G, RW | U.COPY_DST, K); b.lift = tex(HF, F, F, RW | U.COPY_DST, K); const old = b.from; if (!old?.glow) return; const e = dev.createCommandEncoder(); for (const [kind, reach] of [['glow', 36], ['lift', 18]]) if (old[kind].width === b[kind].width) for (const j of b[kind + 's']) { const p = b.pieces[j.i], o = old.byKey.get(p.key), z = o != null && old[kind + 's'][o]; if (z && z.have && away(p, reach)) { e.copyTextureToTexture({ texture: old[kind], origin: [0, 0, z.i] }, { texture: b[kind], origin: [0, 0, j.i] }, [j.s, j.s, 1]); j.have = Math.min(z.have, 24); } } Q.submit([e.finish()]); };
++  b.light = () => { if (b.glow) return; b.glow = tex(HF, G, G, RW | U.COPY_DST, K); b.lift = tex(HF, F, F, RW | U.COPY_DST, K); const old = b.from; if (!old?.glow) return; const e = dev.createCommandEncoder(); for (const [kind, reach] of [['glow', 36], ['lift', 18]]) if (old[kind].width === b[kind].width) for (const j of b[kind + 's']) { const p = b.pieces[j.i], o = old.byKey.get(p.key), z = o != null && old[kind + 's'][o]; if (z && z.have && (away(p, reach) || kind === 'glow' && id(p) === id(old.pieces[o]))) { e.copyTextureToTexture({ texture: old[kind], origin: [0, 0, z.i] }, { texture: b[kind], origin: [0, 0, j.i] }, [j.s, j.s, 1]); j.have = away(p, reach) ? Math.min(z.have, 24) : 1; } } Q.submit([e.finish()]); };
+   b.dark = () => { for (const j of [...b.glows, ...b.lifts]) { j.a?.t.forEach(t => t.destroy()); j.a = null; j.n = j.have = 0; } b.glow?.destroy(); b.lift?.destroy(); b.glow = b.lift = null; };
+   b.keep = old && dev.createBuffer({ size: 32, usage: B.UNIFORM | B.COPY_DST }); if (old) Q.writeBuffer(b.keep, 0, new Float32Array([...view, ppm, worth, ...pmin, ...ps]));
+@@ -116,5 +116,6 @@ function board(st, scene, c = null) {
+ // Show a scene. The board on show stays until the new one has its first picture, then fades across.
+ function set(st, scene, o = {}) { want = { state: st, scene }; if (o.view) { cam = null; grip.on = false; } if (!W || ended) return; next_ = board(st, scene, cam); next_.how = o.how; next_.due = o.due ? clock() + o.due : 0; next_.light(); dim(); if (next_ === cur) { next_ = null; if (!grip.on) grip = { x: 0, y: 0, z: 1, on: false }; } hover = -1; wake(); }
+-function dim() { const lit = [...boards.values()].filter(b => b.glow && b !== cur && b !== prev && b !== next_).sort((p, q) => q.used - p.used); for (const b of lit.slice(1)) b.dark(); }      // the lamps of pictures no longer on show are the first thing to go
++const lampsOf = b => b.pieces.length * (b.G ** 2 + b.F ** 2) * 8, afford = b => !soft && lampsOf(b) + [...boards.values()].reduce((s, o) => s + (o.glow ? lampsOf(o) : 0), 0) < LAMPS;
++function dim() { let left = LAMPS; const lit = [...boards.values()].filter(b => b.glow && b !== cur && b !== prev && b !== next_).sort((p, q) => ahead.includes(q) - ahead.includes(p) || q.used - p.used); lit.forEach((b, i) => { left -= lampsOf(b); if (left < 0 || i && !ahead.includes(b)) b.dark(); }); }      // the lamps of pictures no longer on show are the first thing to go
+ 
+ // ---- Tracing ----
+@@ -124,9 +125,10 @@ function phase(b, me, deep, start) {
+   if (!b.glow) return try_(() => room(deep ? FULL / 4 : 24));
+   if (deep) return try_(() => room(FULL / 4), () => need(b.glows, FULL / 4), () => need(b.lifts, FULL / 8), () => room(FULL));
+-  return try_(() => b.shown ? [] : room(8), () => me ? need(b.glows.filter(j => live[j.key] > .002), FIRST) : [], () => room(24), () => me && held >= 0 ? need(b.lifts.filter(j => j.key === held), 48) : [], () => me ? need(b.glows.filter(j => live[j.key] > .002), LIT) : [], () => need(b.glows.filter(j => b.first.includes(j.key)), FIRST), () => room(me ? 96 : 24), () => need(b.glows, FIRST), () => start ? [] : room(me ? 256 : 128), () => start ? [] : need(b.lifts, 96), () => me && !start && hover >= 0 ? need(b.lifts.filter(j => j.key === hover), 384) : []);      // the one under the pointer is looked at closely
++  return try_(() => b.shown ? [] : room(8), () => me ? need(b.glows.filter(j => live[j.key] > .002), 4) : [], () => me ? need(b.glows.filter(j => live[j.key] > .002), FIRST) : [], () => room(24), () => me && held >= 0 ? need(b.lifts.filter(j => j.key === held), 48) : [], () => me ? need(b.glows.filter(j => live[j.key] > .002), LIT) : [], () => need(b.glows.filter(j => b.first.includes(j.key)), FIRST), () => room(me ? 96 : 24), () => need(b.glows, FIRST), () => start ? [] : room(me ? 256 : 128), () => start ? [] : need(b.lifts, 96), () => me && !start && hover >= 0 ? need(b.lifts.filter(j => j.key === hover), 384) : []);      // the one under the pointer is looked at closely
+ }
+ function next() {
+   const main = next_ || cur; if (!main) return null; let r = phase(main, true, false, true); if (r) return [main, r]; if (grip.on) return null;
+-  for (const b of ahead) if (r = phase(b, false, false, true)) return [b, r]; for (const b of [main, ...ahead]) if (r = phase(b, b === main, false)) return [b, r]; for (const b of [main, ...ahead]) if (r = phase(b, b === main, true)) return [b, r]; return null;
++  for (const b of ahead) if (r = phase(b, false, false, true)) return [b, r]; for (const b of ahead) if (!b.glow && afford(b)) { b.light(); if (r = phase(b, false, false, true)) return [b, r]; }      // the pieces a play will strike next are lit before it gets there
++  for (const b of [main, ...ahead]) if (r = phase(b, b === main, false)) return [b, r]; for (const b of [main, ...ahead]) if (r = phase(b, b === main, true)) return [b, r]; return null;
+ }
+ const cost = { paper: 3e-6, clay: 3e-5, nearPaper: 5e-6, nearClay: 5e-5 }; let settled = false, timed = 0, pending = 0;   // milliseconds for one path per pixel, corrected by the graphics card's own clock
+@@ -156,5 +158,5 @@ function trace(enc, budget) {
+   }
+   pass.end(); pass = enc.beginComputePass();
+-  for (const [j, target] of touched) { const end = j.n >= target, glow = j.kind === 'glow'; if (end || (glow && b === cur && live[j.key] > .002 && j.n > j.have && (!j.have || now - j.at > 50))) { resolve(pass, j.a, b[j.kind].createView({ dimension: '2d', baseArrayLayer: j.i, arrayLayerCount: 1 }), tmp[2].createView(), j.s, j.s, glow ? 1 : 0, j.n); j.have = j.n; j.at = now; } if (end) { pool.push(j.a); j.a = null; while (pool.length > 6) { const p = pool.shift(); Q.onSubmittedWorkDone().then(() => p.t.forEach(t => t.destroy())); } } }
++  for (const [j, target] of touched) { const end = j.n >= target, glow = j.kind === 'glow'; if (end || (glow && (b === cur || b === next_) && live[j.key] > .002 && j.n > j.have && (!j.have || now - j.at > 50))) { resolve(pass, j.a, b[j.kind].createView({ dimension: '2d', baseArrayLayer: j.i, arrayLayerCount: 1 }), tmp[2].createView(), j.s, j.s, glow ? 1 : 0, j.n); j.have = j.n; j.at = now; } if (end && target > 4) { pool.push(j.a); j.a = null; while (pool.length > 6) { const p = pool.shift(); Q.onSubmittedWorkDone().then(() => p.t.forEach(t => t.destroy())); } } }
+   const got = Math.min(b.c, b.n >= PAPER ? FULL : b.n * 2);      // how far the least finished part has come: kept pieces must not speak for paper that has no light yet
+   if (jobs[0].room && got > b.shown && (got >= jobs[0].target || !b.shown || ((b === cur || b === next_) && got >= b.shown * 1.4 && now - b.seen > 90))) { const real = Math.min(...[...b.chunks, ...b.tiles].filter(t => !t.old).map(t => t.n), 9999); resolve(pass, b.a, b.room.createView(), b.alb.createView(), W, H, 0, real === 9999 ? b.c : real, b.dir.createView()); if (b.from) { pass.setPipeline(keepP); pass.setBindGroup(0, bind(keepP.getBindGroupLayout(0), [{ buffer: b.keep }, b.room.createView(), b.from.room.createView(), b.dir.createView(), b.from.dir.createView(), b.still.createView(), b.a.t[0].createView(), lin, b.a.t[1].createView(), b.from.alb.createView(), b.alb.createView()])); pass.dispatchWorkgroups(Math.ceil(W / 8), Math.ceil(H / 8)); } b.shown = got; b.seen = now; if (b.c >= FULL && b.n >= PAPER) { const a = b.a; b.a = null; Q.onSubmittedWorkDone().then(() => a.t.forEach(t => t.destroy())); } }
+@@ -167,29 +169,43 @@ const ink = pens({ boards: () => [cur, prev], write: (b, d) => Q.writeBuffer(b,
+ // Everything the sheet needs to know this moment: where the window and the eye are, how the frets close up, what is soaking in and where the paper gives.
+ function sheetData(old) {
+-  const b = cur, d = new Float32Array(80), n = b.night, o = old || b, k = n ? .38 * Math.max(1, W / b.ppm / 254) : 1, WIN = [-.652, -.758], near = n ? 1250 : 2200, w0 = b.wire(1), Q_ = b.wire(2) > w0 * 1.9999 ? 1 : (b.wire(2) - w0) / w0;
++  const b = cur, d = new Float32Array(192), n = b.night, o = old || b, k = n ? .38 * Math.max(1, W / b.ppm / 254) : 1, WIN = [-.652, -.758], near = n ? 1250 : 2200, w0 = b.wire(1), Q_ = b.wire(2) > w0 * 1.9999 ? 1 : (b.wire(2) - w0) / w0;
+   d.set([...o.view, o.ppm, clock() % 4096, ...o.pmin, ...o.ps, Q_, w0, b.left ? -1 : 1, b.wire(b.scene.frets.count), b.scene.strings.length, GAP, old ? 1 : 0, +(q.get('grain') || 1) * tooth]); d.set(ink.soak(b, clock()), 16); d.set(ink.soak(o, clock()), 20);
+-  d.set([b.mid[0] + k * WIN[0] * near, b.mid[1] + k * WIN[1] * near, k * 1440, k * 765], 24); d.set([...(n ? [1.13, .98, .78].map(v => 1.5 * (.85 + .15 * v)) : [3, 3, 3]).map(v => v * .75), k * 840], 28); d.set([b.mid[0], b.mid[1] + 130, 2000, .6105], 32); d.set(ink.dents(), 36); d.set(ink.lines(clock()), 52); return d;
++  d.set([b.mid[0] + k * WIN[0] * near, b.mid[1] + k * WIN[1] * near, k * 1440, k * 765], 24); d.set([...(n ? [1.13, .98, .78].map(v => 1.5 * (.85 + .15 * v)) : [3, 3, 3]).map(v => v * .75), k * 840], 28); d.set([b.mid[0], b.mid[1] + 130, 2000, .6105], 32); d.set(ink.dents(), 36); d.set(ink.lines(clock()), 68); d.set(ages(clock()), 92); return d;
+ }
+ function show(enc, ck) {
+-  const S = state.swap, pair = prev && S < 1 ? [[prev, 1 - S], [cur, S]] : [[cur, 1]], A = pair[0][0], list = [], draws = [], ex = pair.reduce((s, [b, w]) => s + look(b).expose * w, 0) * state.iris;
+-  Q.writeBuffer(db, 0, new Float32Array([W, H, ...cur.view, cur.ppm, S, ex, cur.night ? 1 : 0, cur.G, cur.F, ...cur.pmin, ...cur.ps, state.glare, grip.z, grip.x, grip.y, 0, 0])); const Z = prev && !prev.gone ? prev : null; Q.writeBuffer(inkB, 0, sheetData(Z)); const s0 = V.s0.createView(), s1 = V.s1.createView(), s2 = V.s2.createView();
++  // A lamp the last picture had too goes on burning while its piece changes hands. One it did not have is there at once, with the whole of its attack.
++  const S = state.swap, turn = p => S >= 1 || !landing ? 1 : ease((S - landing.at(...p)) / landing.soft), lamp = (b, k) => { const i = b.byKey.get(k); return i != null && i < b.pieces.length && b.glows[i].have > 0; }, pair = prev && S < 1 ? [[prev, 1 - S], [cur, S]] : [[cur, 1]], A = pair[0][0], list = [], draws = [], ex = pair.reduce((s, [b, w]) => s + look(b).expose * w, 0) * state.iris;
++  Q.writeBuffer(db, 0, new Float32Array([W, H, ...cur.view, cur.ppm, S, ex, cur.night ? 1 : 0, cur.G, cur.F, ...cur.pmin, ...cur.ps, state.glare, grip.z, grip.x, grip.y, landing?.soft || 1, 0])); const Z = prev && !prev.gone ? prev : null; Q.writeBuffer(inkB, 0, sheetData(Z)); const s0 = V.s0.createView(), s1 = V.s1.createView(), s2 = V.s2.createView();
+   const put = (k, g, rows) => { if (rows.length) { draws.push([k, g, list.length / 4, rows.length]); list.push(...rows.flat()); } };
+   for (const [b, w] of pair) {
+-    const lv = b === cur ? live : none, l1 = k => P[k].getBindGroupLayout(1); if (b.G === cur.G) {
+-    put('lift', () => bind(l1('lift'), [b.lift.createView({ dimension: '2d-array' }), b.room.createView(), s0, null, b.alb.createView()]), b.lifts.filter(j => Math.abs(b.h[j.i]) > .001 && j.have).map(j => [...j.org, b.h[j.i] * w, j.i]));
+-    put('glow', () => bind(l1('glow'), [b.glow.createView({ dimension: '2d-array' }), b.alb.createView(), s0, s1]), b.glows.filter(j => lv[j.key] > .0005 && j.have).map(j => [...j.org, lv[j.key] * w * state.gain, j.i + EMBER[b.pieces[j.i].glaze] * .999])); }
+-    if (b === cur) { const rows = b.printed.filter(p => lv[p.key] > .001).map(p => [...p.px, lv[p.key] * w * (b.night ? 1.1 : 1), p.role === 'rest' ? 4 : p.role === 'passing' ? 0 : p.shape]); for (let k = 0; k < 512; k++) if (lv[k] > .001 && !b.byKey.has(k) && (k >> 5) < b.scene.strings.length) { const p = b.at(k >> 5, k & 31); rows.push([(p[0] - b.view[0]) * b.ppm, (p[1] - b.view[1]) * b.ppm, lv[k] * w * (b.night ? .10 : 1), 5]); } put('ink', () => bind(l1('ink'), [null, null, s0]), rows); }
++    const two = pair.length > 1, old_ = two && b === prev, part = (p, k) => old_ ? 1 - turn(p) : two && lamp(prev, k) ? turn(p) : 1, inked_ = (p, k) => old_ ? lamp(cur, k) ? 0 : 1 - turn(p) : two ? turn(p) : 1, l1 = k => P[k].getBindGroupLayout(1); if (b.G === cur.G) {
++    put('lift', () => bind(l1('lift'), [b.lift.createView({ dimension: '2d-array' }), b.room.createView(), s0, null, b.alb.createView()]), b.lifts.filter(j => Math.abs(b.h[j.i]) > .001 && j.have).map(j => [...j.org, b.h[j.i] * (old_ ? 1 - turn(b.pieces[j.i].p) : turn(b.pieces[j.i].p)), j.i]));
++    put('glow', () => bind(l1('glow'), [b.glow.createView({ dimension: '2d-array' }), b.alb.createView(), s0, s1]), b.glows.filter(j => live[j.key] > .0005 && j.have).map(j => [...j.org, live[j.key] * part(b.pieces[j.i].p, j.key) * state.gain, j.i + EMBER[b.pieces[j.i].glaze] * .999])); }
++    if (b.G === cur.G) { const rows = b.printed.filter(p => live[p.key] > .001).map(p => [...p.px, live[p.key] * inked_(p.p, p.key) * (b.night ? 1.1 : 1), p.role === 'rest' ? 4 : p.role === 'passing' ? 0 : p.shape]); for (let k = 0; k < 512; k++) if (live[k] > .001 && !b.byKey.has(k) && (k >> 5) < b.scene.strings.length) { const p = b.at(k >> 5, k & 31); rows.push([(p[0] - b.view[0]) * b.ppm, (p[1] - b.view[1]) * b.ppm, live[k] * inked_(p, k) * (b.night ? .10 : 1), 5]); } put('ink', () => bind(l1('ink'), [null, null, s0, s1]), rows); }
+   }
+   if (list.length) Q.writeBuffer(ib, 0, new Float32Array(list));
+   const pass = (t, keep, extra) => enc.beginRenderPass({ colorAttachments: [{ view: t.createView(), loadOp: keep ? 'load' : 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }], ...extra }), use = (p, k, g) => { p.setPipeline(P[k]); p.setBindGroup(0, V.d[k]); if (g) p.setBindGroup(1, g); };
+   const plates = (b, g) => bind(P.sheet.getBindGroupLayout(g), [b.cover.createView(), b.clear.createView(), b.wash.createView(), b.which.createView(), { buffer: b.penB }]), old = Z || cur;
+-  let p = enc.beginRenderPass({ colorAttachments: [s0, s1, s2].map(view => ({ view, loadOp: 'clear', storeOp: 'store', clearValue: [1, 1, 1, 0] })), ...(ck ? { timestampWrites: { querySet: qs, beginningOfPassWriteIndex: 2 } } : {}) }); use(p, 'sheet', bind(P.sheet.getBindGroupLayout(1), [null, paperT.createView(), rep, { buffer: strB }, V.over.createView(), old.alb.createView(), cur.alb.createView()])); p.setBindGroup(2, plates(cur, 2)); p.setBindGroup(3, plates(old, 3)); p.draw(3); p.end();
+-  p = pass(V.hdr); use(p, 'room', bind(P.room.getBindGroupLayout(1), [A.room.createView(), cur.room.createView(), A.dir.createView(), cur.dir.createView(), A.alb.createView(), cur.alb.createView(), s0, s1, (cur.night ? envNight : envDay).createView(), s2, tri])); p.draw(3); for (const [k, g, first, n] of draws) { use(p, k, g()); p.setVertexBuffer(0, ib); p.draw(4, n, 0, first); } p.end();
++  let p = enc.beginRenderPass({ colorAttachments: [s0, s1, s2].map(view => ({ view, loadOp: 'clear', storeOp: 'store', clearValue: [1, 1, 1, 0] })), ...(ck ? { timestampWrites: { querySet: qs, beginningOfPassWriteIndex: 2 } } : {}) }); use(p, 'sheet', bind(P.sheet.getBindGroupLayout(1), [null, paperT.createView(), rep, { buffer: strB }, V.over.createView(), old.alb.createView(), cur.alb.createView(), V.turn.createView()])); p.setBindGroup(2, plates(cur, 2)); p.setBindGroup(3, plates(old, 3)); p.draw(3); p.end();
++  p = pass(V.hdr); use(p, 'room', bind(P.room.getBindGroupLayout(1), [A.room.createView(), cur.room.createView(), A.dir.createView(), cur.dir.createView(), A.alb.createView(), cur.alb.createView(), s0, s1, (cur.night ? envNight : envDay).createView(), s2, tri, V.turn.createView()])); p.draw(3); for (const [k, g, first, n] of draws) { use(p, k, g()); p.setVertexBuffer(0, ib); p.draw(4, n, 0, first); } p.end();
+   const lens = (t, k, i, keep) => { const p = pass(t, keep); p.setPipeline(P[k]); p.setBindGroup(0, V.lens[k === 'up' ? 1 : 0]); p.setBindGroup(1, V[k][i]); p.draw(3); p.end(); }; V.mip.forEach((m, i) => lens(m, 'down', i)); for (let i = V.mip.length - 1; i > 0; i--) lens(V.mip[i - 1], 'up', i, true);
+-  p = pass(canvas.getContext('webgpu').getCurrentTexture(), false, ck ? { timestampWrites: { querySet: qs, endOfPassWriteIndex: 3 } } : {}); use(p, 'film', bind(P.film.getBindGroupLayout(1), [V.hdr, V.mip[0], null, A.alb, cur.alb].map(t => t && t.createView()))); p.draw(3); p.end();
++  p = pass(canvas.getContext('webgpu').getCurrentTexture(), false, ck ? { timestampWrites: { querySet: qs, endOfPassWriteIndex: 3 } } : {}); use(p, 'film', bind(P.film.getBindGroupLayout(1), [V.hdr, V.mip[0], null, A.alb, cur.alb, V.turn].map(t => t && t.createView()))); p.draw(3); p.end();
++}
++// When each place goes over to the new picture, as a share of the whole change. Between two pictures that lie differently, or where no piece changes, all of it goes at once, softly.
++const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, SPAN = 220; let landing = null;
++function arrive(a, b) {
++  const id = p => [p.key, p.shape, p.glaze, p.words.text, p.words.sub].join(), A = new Set(a.pieces.map(id)), Z = new Set(b.pieces.map(id)), M = b.same(a) ? [...b.pieces.filter(p => !A.has(id(p))), ...a.pieces.filter(p => !Z.has(id(p)))] : [], w = 192, h = 88, t = new Uint8Array(w * h);
++  if (!M.length) { Q.writeTexture({ texture: V.turn }, t, { bytesPerRow: w }, [w, h]); return { span: 170, soft: 1, at: () => 0 }; } const lo = Math.min(...M.map(p => p.s)), P = M.map(p => [p.p[0], p.p[1], (p.s - lo) * 13]);
++  const at = (x, y) => { let m = 1e9; for (const p of P) { const d = (x - p[0]) ** 2 + (y - p[1]) ** 2, v = p[2] + 45 * Math.sqrt(Math.sqrt(d) / 5); if (v < m) m = v; } return Math.min(.9, m / SPAN); };
++  for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) t[o] = Math.round(255 * at(b.pmin[0] + (x + .5) / w * b.ps[0], b.pmin[1] + (y + .5) / h * b.ps[1])); Q.writeTexture({ texture: V.turn }, t, { bytesPerRow: w }, [w, h]); return { span: SPAN, soft: .1, at };
++}
++// Marks that come and go while playing. The canvas only says where: red for a name, green for a ring, blue for the paper a name keeps clear. sheet.wgsl prints them as ink, by their ages.
++const laid = new Map(), tag = i => [i.t, i.s, i.f, i.kind, i.text].join('|');
++function ages(now) {
++  const d = new Float32Array(96), by = new Map(); for (const o of laid.values()) { const k = keyOf(o.i.s, o.i.f); let e = by.get(k); if (!e) by.set(k, e = { p: cur.at(o.i.s, o.i.f), name: [1e4, -1], ring: [1e4, -1] }); e[o.i.t === 'name' ? 'name' : 'ring'] = [now - o.born, o.gone == null ? -1 : now - o.gone]; }
++  [...by.values()].slice(-12).forEach((e, i) => d.set([...e.p, e.name[0], e.ring[0], e.name[1], e.ring[1], 1, 0], i * 8)); return d;
+ }
+-// Marks that come and go while playing. They are drawn flat and take the room's light, so nothing is traced again.
+ function overlay(items = marks) {
+-  marks = items; if (!cur || clean && !items.length) return; const g = V.g, k = cur.ppm; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(k, 0, 0, k, -cur.view[0] * k, -cur.view[1] * k); for (const i of items) stamp(g, cur, i, cur.night); clean = !items.length;
++  marks = items; if (!cur) return; const now = clock(), on = new Set(items.map(tag)); for (const i of items) { const o = laid.get(tag(i)); if (o) { if (o.gone != null) Object.assign(o, { born: now, gone: null }); } else laid.set(tag(i), { i, born: quiet.matches ? now - 99 : now, gone: null }); } for (const [k, o] of laid) if (!on.has(k) && o.gone == null) o.gone = now; for (const [k, o] of laid) if (o.gone != null && (quiet.matches || now - o.gone > .3)) laid.delete(k); if (clean && !laid.size) return; const g = V.g, k = cur.ppm; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(k, 0, 0, k, -cur.view[0] * k, -cur.view[1] * k); g.globalCompositeOperation = 'lighter'; for (const { i } of laid.values()) if (i.s < cur.n) stamp(g, cur, i, cur.night, null, i.t === 'name' ? k => k === 'paper' ? '#00f' : '#f00' : () => '#0f0'); g.globalCompositeOperation = 'source-over'; clean = !laid.size;
+   Q.copyExternalImageToTexture({ source: V.pen }, { texture: V.over, premultipliedAlpha: true }, [W, H]); wake();
+ }
+@@ -199,10 +215,10 @@ function frame(t) {
+   const c0 = performance.now(), dt = last ? Math.min(50, t - last) : 10; if (last) { stat.frames.push(t - last); if (stat.frames.length > 4000) stat.frames.shift(); } last = t; let moving = false, sounding = false;
+   if (state.forced) { live.fill(0); for (const [i, x] of state.forced) { const n = cur?.all[i]; if (n) live[n.key] = x; } } else { live.fill(0); moving = sounding = source ? source(live) > 0 : false; }
+-  if (next_ && next_.shown >= (grip.z !== 1 || grip.x ? 8 : 1)) { const jump = grip.z !== 1 || grip.x !== 0; prev = jump || quiet.matches ? null : cur; ink.turn(prev, next_, Math.max(clock(), next_.due || 0), !prev && inked || next_.how === 'step' || next_.how === 'near'); inked = true; const was = cur, g = grip, k = was ? was.ppm * g.z : 1; cur = next_; next_ = null; grip = g.on && was ? { x: g.x + (cur.view[0] - was.view[0]) * k, y: g.y + (cur.view[1] - was.view[1]) * k, z: k / cur.ppm, on: true } : { x: 0, y: 0, z: 1, on: false };      // a hand still on the neck keeps its hold
++  if (next_ && next_.shown >= (grip.z !== 1 || grip.x ? 8 : 1)) { const jump = grip.z !== 1 || grip.x !== 0; prev = jump || quiet.matches ? null : cur; landing = prev && arrive(prev, next_); ink.turn(prev, next_, Math.max(clock(), next_.due || 0), !prev && inked || next_.how === 'step' || next_.how === 'near', p => landing.at(...p.p) * landing.span / 1000); inked = true; const was = cur, g = grip, k = was ? was.ppm * g.z : 1; cur = next_; next_ = null; grip = g.on && was ? { x: g.x + (cur.view[0] - was.view[0]) * k, y: g.y + (cur.view[1] - was.view[1]) * k, z: k / cur.ppm, on: true } : { x: 0, y: 0, z: 1, on: false };      // a hand still on the neck keeps its hold
+     state.swap = prev ? 0 : 1; ready(); if (marks.length || !clean) overlay(); for (const f of heard) f(cur); }
+   if (cur) {
+     for (const b of new Set([cur, prev])) b?.h.forEach((h, i) => { const k = b.pieces[i].key, to = b !== cur || !b.lifts[i].have ? 0 : k === held ? -PUSH : k === hover && live[hover] < .02 ? 1 : 0; if (h !== to) { const n = quiet.matches ? to : h + (to - h) * (1 - Math.exp(-dt / (to > 0 ? 38 : 13))); b.h[i] = Math.abs(n - to) < .004 ? to : n; moving = true; } });
+-    if (prev) { state.swap = Math.min(1, state.swap + dt / 170); if (state.swap >= 1 && !ink.leaving(prev, clock())) prev = null; moving = true; }
+-    if (ink.step(clock())) moving = true; if (tooth < 1 && paperT !== reliefT) { tooth = Math.min(1, tooth + dt / 300); moving = true; }
++    if (prev) { state.swap = Math.min(1, state.swap + dt / (landing?.span || 170)); if (state.swap >= 1 && !ink.leaving(prev, clock())) prev = null; moving = true; }
++    if (ink.step(clock())) moving = true; for (const o of laid.values()) if (o.gone != null || clock() - o.born < 1.6) moving = true; if ([...laid.values()].some(o => o.gone != null && clock() - o.gone > .3)) overlay(); if (tooth < 1 && paperT !== reliefT) { tooth = Math.min(1, tooth + dt / 300); moving = true; }
+   }
+   // The eye closes a little when several lamps light up at once, quickly, and opens again slowly.
+diff --git a/keep/before-gaps/sheet.wgsl b/sheet.wgsl
+index a6dee99..6a5a192 100644
+--- a/keep/before-gaps/sheet.wgsl
++++ b/sheet.wgsl
+@@ -1,5 +1,5 @@
+ // The sheet, printed again every frame. The tracer gives the light that lands on bare paper; this lays the paper's fibres, the ink and the strings under it, so what moves is lit, shaded and mirrored like what does not. Lengths in mm, times in seconds.
+-struct Ink { viewA: vec2f, ppmA: f32, time: f32, pminA: vec2f, psizeA: vec2f, neck: vec4f /* fret ratio, first fret, hand, last wire */, n: f32, gap: f32, two: f32, tooth: f32, washB: vec4f /* from where, how far, how soft */, washA: vec4f, lamp: vec4f /* middle of the window, half its width */, lampE: vec4f /* its light, half its height */, eye: vec4f, dents: array<vec4f, 4> /* where, how deep, 1 under a piece and 0 under a finger */, trail: array<vec4f, 6> /* from, to; then age, seconds to draw, how strong, bow */ };
+-struct Mark { tone: vec4f /* its ink, how deep it bites */, t: vec4f /* seconds since it began, seconds it takes, seconds since it began to leave or -1, 1 if pressed on whole */, p: vec4f /* seconds since fresh ink last ran along it or -1, seconds that takes, 1 to run backwards, thousandths of a mm laid */, q: vec4f /* how loud its two ends are, its length, 1 if one end alone may shine */, lamp: vec4f /* the light it takes, how fresh it still is from the time before */ };
++struct Ink { viewA: vec2f, ppmA: f32, time: f32, pminA: vec2f, psizeA: vec2f, neck: vec4f /* fret ratio, first fret, hand, last wire */, n: f32, gap: f32, two: f32, tooth: f32, washB: vec4f /* from where, how far, how soft */, washA: vec4f, lamp: vec4f /* middle of the window, half its width */, lampE: vec4f /* its light, half its height */, eye: vec4f, dents: array<vec4f, 8> /* where, how deep, 1 under a piece and 0 under a finger */, trail: array<vec4f, 6> /* from, to; then age, seconds to draw, how strong, bow */, live: array<vec4f, 24> /* marks that come and go: where, how long ago its name and its ring were printed; then how long ago each began to leave, or -1 */ };
++struct Mark { tone: vec4f /* its ink, how deep it bites */, t: vec4f /* seconds since it began, seconds it takes, seconds since it began to leave or -1, 1 if pressed on whole */, p: vec4f /* seconds since fresh ink last ran along it or -1, seconds that takes, 1 to run backwards, thousandths of a mm laid */, q: vec4f /* how loud its two ends are, its length, 1 if one end alone may shine */, lamp: vec4f /* the light it takes, how fresh it still is from the time before */, lamp2: vec4f /* the light at its other end, how strongly it glows */ };
+ struct Str { a: vec4f /* y, width, fret it is stopped at, throw with its direction */, b: vec4f /* where it was plucked, how much of the first shape is left, first tone, third */, c: vec4f /* second tone, where it starts, where it is bent, 1 if there */, d: vec4f /* how far it is bent, lean, the fret where it is held fast */ };
+ @group(0) @binding(2) var<uniform> i: Ink;
+@@ -10,4 +10,5 @@ struct Str { a: vec4f /* y, width, fret it is stopped at, throw with its directi
+ @group(1) @binding(5) var clayA: texture_2d<f32>;
+ @group(1) @binding(6) var clayB: texture_2d<f32>;
++@group(1) @binding(7) var turnS: texture_2d<f32>;
+ @group(2) @binding(0) var coverB: texture_2d<f32>;
+ @group(2) @binding(1) var clearB: texture_2d<f32>;
+@@ -72,6 +73,6 @@ fn when(st: Mark, tau: f32, pap: f32) -> Laid {
+ fn shine(st: Mark, tau: f32) -> f32 { let a = st.q.x; let b = st.q.y; if (a + b < .004) { return 0.; } let j = sqrt(a * b); let s = tau * st.q.z; return saturate(j + st.q.w * ((a - j) * exp(-s / 14.) + (b - j) * exp(-(st.q.z - s) / 14.))); }      // the whole line only while both its notes sound
+ fn gather(c0: vec3f, gx: vec3f, gy: vec3f, around: vec3f, st: Mark, tau: f32, cut: f32, own: f32, wash: vec4f, pap: f32) -> Lay {
+-  let v = when(st, tau, pap); let film = smoothstep(-1.6, 1.6, st.p.w - DRINK * sqrt(v.age * 1000.) - 2.7 * pap) * v.on; let damp = exp(-v.age / DAMP) * v.on; let hot = shine(st, tau);
+-  return Lay(saturate(c0.x * v.on * (1. + FRESH * v.more + select(1.2, 0., d.night > .5) * hot)), mix(st.tone.rgb * (1. + select(0., .75, d.night > .5) * v.more), st.lamp.rgb, hot), film, damp, st.lamp.rgb * hot * v.on, vec2f(gx.x, gy.x) * v.on * st.tone.w, (.25 * c0.x + .125 * around.x) * v.on, cut * select(v.on, 1., st.t.x > 60. && st.t.z < 0.), wash, c0.yz, vec4f(gx.y, gy.y, gx.z, gy.z), own, cut * own);
++  let v = when(st, tau, pap); let film = smoothstep(-1.6, 1.6, st.p.w - DRINK * sqrt(v.age * 1000.) - 2.7 * pap) * v.on; let damp = exp(-v.age / DAMP) * v.on; let hot = shine(st, tau); let lamp = mix(st.lamp.rgb, st.lamp2.rgb, smoothstep(.15, .85, tau));
++  return Lay(saturate(c0.x * v.on * (1. + FRESH * v.more + select(1.2, 0., d.night > .5) * hot)), mix(st.tone.rgb * (1. + select(0., .75, d.night > .5) * v.more), lamp, hot), film, damp, lamp * st.lamp2.w * hot * v.on, vec2f(gx.x, gy.x) * v.on * st.tone.w, (.25 * c0.x + .125 * around.x) * v.on, cut * select(v.on, 1., st.t.x > 60. && st.t.z < 0.), wash, c0.yz, vec4f(gx.y, gy.y, gx.z, gy.z), own, cut * own);
+ }
+ fn soak(w: vec4f, at: vec2f, k: vec4f, rough: f32) -> vec4f { let q = k.z - distance(at, k.xy) + rough * 2.2; let on = smoothstep(0., max(k.w, .1), q); let rim = exp(-q * q / 1.2) * step(k.z, 900.); return vec4f(w.rgb, w.a * on * (1. + 1.2 * rim)); }
+@@ -97,4 +98,17 @@ fn trail(mm: vec2f) -> Trace {
+   } return o;
+ }
++// The names, rings and cues printed while the player plays. They are ink like the rest: wet at first, dry in a second, and taken up again.
++struct Live { ink: f32, clear: f32, film: f32, damp: f32, g: vec2f };
++fn laid(age: f32, gone: f32, pap: f32) -> vec3f {
++  var on = smoothstep(0., .03, age) * (.86 + .14 * smoothstep(0., .06, age)); if (gone >= 0.) { let k = 26. * gone; on *= pow(max(0., (1. + k) * exp(-k)), 1.3 + .45 * clamp(pap, -1., 1.)); }
++  let a = max(age, 0.); return vec3f(on, smoothstep(-1.6, 1.6, 16. - DRINK * sqrt(a * 1000.) - 2.7 * pap) * on, exp(-a / DAMP) * on);
++}
++fn liveAt(at: vec2i, mm: vec2f, pap: f32) -> Live {
++  let o = textureLoad(over, at, 0).rgb; let x1 = textureLoad(over, at + vec2i(1, 0), 0).rg; let x0 = textureLoad(over, max(at - vec2i(1, 0), vec2i(0)), 0).rg; let y1 = textureLoad(over, at + vec2i(0, 1), 0).rg; let y0 = textureLoad(over, max(at - vec2i(0, 1), vec2i(0)), 0).rg;
++  if (o.r + o.g + o.b + x1.x + x1.y + x0.x + x0.y + y1.x + y1.y + y0.x + y0.y < .004) { return Live(0., 0., 0., 0., vec2f(0.)); }
++  var near = 9.; var a = vec4f(0., 0., 1e4, 1e4); var z = vec2f(-1.); for (var j = 0; j < 12; j++) { let m = i.live[j * 2]; let e = i.live[j * 2 + 1]; if (e.z < .5) { continue; } let r = distance(mm, m.xy); if (r < near) { near = r; a = m; z = e.xy; } }
++  let n = laid(a.z, z.x, pap); let r = laid(a.w, z.y, pap); let k = vec2f(n.x, r.x); let ink = max(o.r * n.x, o.g * r.x); let ring = step(o.r * n.x, o.g * r.x);
++  return Live(ink, o.b * n.x, mix(n.y, r.y, ring), mix(n.z, r.z, ring), vec2f(dot(x1 - x0, k), dot(y1 - y0, k)) * .5 * d.ppm);
++}
+ override BITE: f32 = .065; override PROUD: f32 = .10; override INKN: f32 = .84; override FRESH: f32 = 1.1;      // how much more ink lies along a line while it is freshly gone over
+  override SKIP: f32 = .14; override CREEP: f32 = .011; override YULE: f32 = .16; override CLOUD: f32 = .010; override PITS: f32 = .012; override HAIR: f32 = .05; override TOOTHD: f32 = 1.; override TOOTHN: f32 = 1.3; override LIFTD: f32 = 2.4; override LIFTN: f32 = 1.15;
+@@ -107,13 +121,14 @@ struct Sheet { @location(0) a: vec4f /* its colour beside bare paper, how much i
+   let night = d.night > .5; let stock = stockOf(night); let mm = d.view + p.xy / d.ppm; let pap = paperAt(mm); let px = 1. / d.ppm;
+   // Ink reaches out along whatever fibre it meets, so an edge wavers with the paper it lies on.
+-  let fine = smoothstep(3., 6., .19 * d.ppm); let stray = CREEP * (vec2f(wave(mm * 1.7), wave(mm * 1.7 + 80.)) * .7 + fine * vec2f(wave(mm * 5.3), wave(mm * 5.3 + 40.))) + CREEP * 16. * pap.xy; let q = mm + stray;
++  let fine = smoothstep(3., 6., .19 * d.ppm); let stray = CREEP * (vec2f(wave(mm * 1.7), wave(mm * 1.7 + 80.)) * .7 + fine * vec2f(wave(mm * 5.3), wave(mm * 5.3 + 40.))) + CREEP * 16. * pap.xy; let q = mm + stray; let S = goes(turnS, p.xy); let v = liveAt(at, mm, pap.z);
+   var l = layB(mm, q, at, pap); var t = threads(mm + stray * .8, 0u, px); var open = 1. - l.cut;
+   if (i.two > .5) {      // the picture before is still being taken up
+-    let mA = i.viewA + p.xy / i.ppmA; let k = layA(mA, mA + stray, at, pap); let u = threads(mA + stray * .8, 16u, px); let more = k.cov > l.cov; open = (1. - mix(k.cut * (1. - k.own), l.cut * (1. - l.own), d.swap)) * (1. - k.cut * k.own) * (1. - l.cut * l.own) * (1. - k.gap * l.gap); t = Thread(mix(u.cov, t.cov, d.swap), mix(u.edge, t.edge, d.swap), mix(u.slope, t.slope, d.swap), max(u.wide, t.wide));
+-    l = Lay(max(l.cov, k.cov), select(l.tone, k.tone, more), select(l.film, k.film, more), select(l.damp, k.damp, more), max(l.glow, k.glow), select(l.g, k.g, more), max(l.edge, k.edge), 0., mix(k.wash, l.wash, d.swap), mix(k.type_, l.type_, d.swap), mix(k.lines, l.lines, d.swap), 0., 0.);
++    let mA = i.viewA + p.xy / i.ppmA; let k = layA(mA, mA + stray, at, pap); let u = threads(mA + stray * .8, 16u, px); let more = k.cov > l.cov; open = (1. - mix(k.cut * (1. - k.own), l.cut * (1. - l.own), S)) * (1. - k.cut * k.own) * (1. - l.cut * l.own) * (1. - k.gap * l.gap); t = Thread(mix(u.cov, t.cov, S), mix(u.edge, t.edge, S), mix(u.slope, t.slope, S), max(u.wide, t.wide));
++    l = Lay(max(l.cov, k.cov), select(l.tone, k.tone, more), select(l.film, k.film, more), select(l.damp, k.damp, more), max(l.glow, k.glow), select(l.g, k.g, more), max(l.edge, k.edge), 0., mix(k.wash, l.wash, S), mix(k.type_, l.type_, S), mix(k.lines, l.lines, S), 0., 0.);
+   }
++  open *= 1. - v.clear; l.cov *= 1. - v.clear;
+   let tr = trail(mm + stray); let ct = tr.cov * open * .5; let fret = l.type_.y * open;
+   // Bare paper: faint clouds, pits and hairs. Near ink it is a little darker, because light that goes in beside a stroke is lost under it; near wet ink it is damp.
+-  let near = saturate(l.edge + t.edge * open + .6 * (l.type_.x + fret)); let base = stock * (1. + CLOUD * wave(mm * .17) + CLOUD * .8 * wave(mm * .5 + 9.) + PITS * pap.z + HAIR * pap.w) * (1. - select(YULE, .03, night) * near) * (1. - select(.05, .16, night) * l.damp * near * (1. - l.cov)); let tint = mix(base, l.wash.rgb, saturate(l.wash.a * (1. + .16 * clamp(-pap.z, -1.5, 1.5))));
++  let near = saturate(l.edge + t.edge * open + .6 * (l.type_.x + fret)); let base = stock * (1. + CLOUD * wave(mm * .17) + CLOUD * .8 * wave(mm * .5 + 9.) + PITS * pap.z + HAIR * pap.w) * (1. - select(YULE, .03, night) * near) * (1. - select(.05, .16, night) * max(l.damp * near * (1. - l.cov), v.damp * v.clear * (1. - v.ink))); let tint = mix(base, l.wash.rgb, saturate(l.wash.a * (1. + .16 * clamp(-pap.z, -1.5, 1.5))));
+   // The ink: a little thicker where the press squeezed it to the edge, thinner on the tops of the fibres. By day it dries lighter; pale ink on black goes on thin and blooms as it dries.
+   let string = select(vec3f(.0085, .0070, .0058), vec3f(.624, .552, .423), night); let even = SKIP * smoothstep(-.4, 1.8, pap.z + .6 * wave(mm * .9)); let rim = saturate((1. - l.edge) * 1.5);
+@@ -121,9 +136,9 @@ struct Sheet { @location(0) a: vec4f /* its colour beside bare paper, how much i
+   let black = select(vec3f(.0085, .0070, .0058), vec3f(.624, .552, .423), night); rho = mix(rho, coat(tint, black, 1. - even, night), saturate(l.type_.x));
+   let wet = max(l.film, .6 * l.damp); rho = mix(rho, coat(tint, l.tone * mix(1., select(.86, .72, night), wet), (1. - even * (1. - l.film)) * (.92 + .20 * rim + .25 * l.film), night), saturate(l.cov));
+-  { let o = textureLoad(over, at, 0); if (o.a > .003) { let g = o.rgb / o.a; rho = mix(rho, select(pow((g + .055) / 1.055, vec3f(2.4)), g / 12.92, g < vec3f(.04045)), o.a); } }
+-  let k = saturate(max(max(max(l.cov, cs * exp(-t.wide * 3.)), ct), max(l.type_.x, fret)));
++  rho = mix(rho, coat(tint, black * mix(1., select(.86, .72, night), max(v.film, .6 * v.damp)), (1. - even * (1. - v.film)) * (1. + .25 * v.film), night), saturate(v.ink));
++  let k = saturate(max(max(max(max(l.cov, v.ink), cs * exp(-t.wide * 3.)), ct), max(l.type_.x, fret))); let film = max(l.film * saturate(l.cov), v.film * v.ink);
+   // Which way the surface leans. By day type is pressed in and the paper rolls over into it; by night the ink stands proud. Wet ink lies level, hides the fibres and swells a little.
+-  var n = -pap.xy * select(TOOTHD, TOOTHN, night) * i.tooth * (1. - .4 * k) * (1. - .9 * l.film) + select(BITE, -PROUD, night) * (l.g + vec2f(0., t.slope * open * select(0., .5, night)) + .5 * l.lines.xy + .7 * open * l.lines.zw) - l.g * .012 * l.film;
+-  for (var j = 0; j < 4; j++) { let z = i.dents[j]; if (abs(z.z) < .002) { continue; } let v = mm - z.xy; let r = max(length(v), 1e-3); let e = select(sqrt(r * r + 4.) - 2., max(r - 4., 0.), z.w > .5) / 4.; n += v / r * exp(-.88 * e) * (-.124 * cos(.62 * e) - 1.694 * sin(.62 * e)) * z.z / 4.; }
+-  return Sheet(vec4f(rho / stock, k), vec4f(n, mix(mix(.66, select(.52, .47, night), k), .16, l.film * saturate(l.cov)), 0.), vec4f(l.glow * saturate(l.cov), 1.));
++  var n = -pap.xy * select(TOOTHD, TOOTHN, night) * i.tooth * (1. - .4 * k) * (1. - .9 * max(l.film, v.film * v.ink)) + select(BITE, -PROUD, night) * (l.g + .7 * v.g + vec2f(0., t.slope * open * select(0., .5, night)) + .5 * l.lines.xy + .7 * open * l.lines.zw) - l.g * .012 * l.film;
++  for (var j = 0; j < 8; j++) { let z = i.dents[j]; if (abs(z.z) < .002) { continue; } let v = mm - z.xy; let r = max(length(v), 1e-3); let e = select(sqrt(r * r + 4.) - 2., max(r - 4., 0.), z.w > .5) / 4.; n += v / r * exp(-.88 * e) * (-.124 * cos(.62 * e) - 1.694 * sin(.62 * e)) * z.z / 4.; }
++  return Sheet(vec4f(rho / stock, k), vec4f(n, mix(mix(.66, select(.52, .47, night), k), .16, film), pap.z), vec4f(l.glow * saturate(l.cov), 1.));
+ }
+diff --git a/keep/before-gaps/show.wgsl b/show.wgsl
+index 52ef82d..d11d6b7 100644
+--- a/keep/before-gaps/show.wgsl
++++ b/show.wgsl
+@@ -1,8 +1,11 @@
+ // Every frame: the room, plus each sounding piece's own light times how loud it is, through one film.
+-struct D { size: vec2f, view: vec2f, ppm: f32, swap: f32, exposure: f32, night: f32, tile: vec2f, pmin: vec2f, psize: vec2f, glare: f32, zoom: f32, pan: vec2f };
++struct D { size: vec2f, view: vec2f, ppm: f32, swap: f32, exposure: f32, night: f32, tile: vec2f, pmin: vec2f, psize: vec2f, glare: f32, zoom: f32, pan: vec2f, soft: f32 };
+ @group(0) @binding(0) var<uniform> d: D;
+ @group(0) @binding(1) var lin: sampler;
+ @vertex fn vsFull(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1u) * 4. - 1., f32(i >> 1u) * 4. - 1., 0., 1.); }
+ 
++// From one picture to the next. Each piece that changes has its moment, the lowest string first, as a strum goes, and the change spreads from there, so that no piece is ever seen half there. The map says when each place has its turn.
++fn goes(t: texture_2d<f32>, px: vec2f) -> f32 { if (d.swap >= 1.) { return 1.; } return smoothstep(0., 1., (d.swap - textureSampleLevel(t, lin, (d.view + px / d.ppm - d.pmin) / d.psize, 0.).x) / d.soft); }
++@group(1) @binding(11) var turnR: texture_2d<f32>;
+ @group(1) @binding(0) var roomA: texture_2d<f32>;
+ @group(1) @binding(1) var roomB: texture_2d<f32>;
+@@ -28,6 +31,6 @@ fn mirror(mm: vec2f, n: vec3f, rough: f32, sees: f32) -> vec3f {
+ }
+ @fragment fn fsRoom(@builtin(position) p: vec4f) -> @location(0) vec4f {
+-  let q = vec2i(p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, d.swap); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, d.swap); if (clay > .995) { return vec4f(light, 1.); }
+-  let dir = mix(textureLoad(dirA, q, 0), textureLoad(dirB, q, 0), d.swap); let s = textureLoad(sheet0, q, 0); let b = textureLoad(sheet1, q, 0); let lean = clamp(1. + dot(b.xy, dir.xy), .25, 2.2); let mm = d.view + p.xy / d.ppm;
++  let q = vec2i(p.xy); let S = goes(turnR, p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, S); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, S); if (clay > .995) { return vec4f(light, 1.); }
++  let dir = mix(textureLoad(dirA, q, 0), textureLoad(dirB, q, 0), S); let s = textureLoad(sheet0, q, 0); let b = textureLoad(sheet1, q, 0); let lean = clamp(1. + dot(b.xy, dir.xy), .25, 2.2); let mm = d.view + p.xy / d.ppm;
+   return vec4f(light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * (mirror(mm, normalize(vec3f(b.xy, 1.)), b.z, dir.z / max(1. - clay, .05)) + textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5)), 1.);
+ }
+@@ -61,10 +64,11 @@ override HOLD: f32 = .55; override GIVE: f32 = .22;
+ override STOCKN: f32 = 1.2;
+ // A printed note has no piece to light, so its lamp lies under the sheet: brightest in the middle, soft past the ring. By day the paper lets it through and the ink stands dark against it. By night the paper is nearly black and the pale ink glows.
+-override UNDER: f32 = 1.; const TINT = array<vec3f, 4>(vec3f(1., .70, .36), vec3f(.36, .62, 1.15), vec3f(1.2, .34, .07), vec3f(.22, 1., .40));
++override UNDER: f32 = 1.; override FORM: f32 = .13; const TINT = array<vec3f, 4>(vec3f(1., .70, .36), vec3f(.36, .62, 1.15), vec3f(1.2, .34, .07), vec3f(.22, 1., .40));
+ @vertex fn vsInk(@builtin(vertex_index) i: u32, @location(0) a: vec4f) -> Q { let s = vec2f(18. * d.ppm); return Q(quad(i, a.xy - s * .5, s), a.xy, a.z, u32(a.w), 0.); }
+ @fragment fn fsInk(q: Q) -> @location(0) vec4f {
+   let s = textureLoad(sheetA, vec2i(q.p.xy), 0); let c = s.rgb * .0197 * STOCKN; let k = smoothstep(.05, .95, s.a); let v = (q.p.xy - q.org) / d.ppm; let w = abs(select(v, vec2f(v.x + v.y, v.x - v.y) * .7071068, q.layer == 2u)); let sq = w - 2.4;
+   var r = length(v); if (q.layer == 1u || q.layer == 2u) { r = length(max(sq, vec2f(0))) + min(max(sq.x, sq.y), 0.) + 2.79; } if (q.layer == 3u) { r = max(abs(v.y), abs(v.x) * .8660254 + abs(v.y) * .5) * 1.06; } if (q.layer == 4u) { r = length(v) + 2.2; }
+-  let spot = exp(-r * r / 13.) + .16 * exp(-r / 2.2); let t = TINT[select(q.layer, 0u, q.layer > 3u)] * spot * q.w * UNDER * (1. - smoothstep(7.5, 9., length(v)));
++  let mm = d.view + q.p.xy / d.ppm; let thin = clamp(1. - FORM * textureLoad(sheetB, vec2i(q.p.xy), 0).w - .09 * wave(mm * .42 + 17.) - .06 * wave(mm * 1.1 + 5.), .4, 1.7);      // held up to a light, paper shows how unevenly its fibres lie
++  let spot = (exp(-r * r / 13.) + .16 * exp(-r / 2.2)) * mix(thin, 1., k); let t = TINT[select(q.layer, 0u, q.layer > 3u)] * spot * q.w * UNDER * (1. - smoothstep(7.5, 9., length(v)));
+   if (d.night < .5) { return vec4f(mix(t, vec3f(dot(t, vec3f(.3, .5, .2))), .25) * 1.9 * (1. - .97 * k), 0.); }
+   return vec4f(t * (.10 + 3.2 * k) + c / max(max(c.r, c.g), max(c.b, .02)) * k * spot * q.w * UNDER * 1.6, 0.);
+@@ -88,4 +92,5 @@ override HALO: f32 = .95;
+ @group(1) @binding(3) var albA: texture_2d<f32>;
+ @group(1) @binding(4) var albB: texture_2d<f32>;
++@group(1) @binding(5) var turnF: texture_2d<f32>;
+ // Gran Turismo 7's film curve, Polyphony Digital 2025 (MIT), in its standard-range setting.
+ const PK = 2.5;
+@@ -118,5 +123,5 @@ fn film(c709: vec3f) -> vec3f {
+ }
+ fn hash(p: vec2u) -> f32 { var x = (p.x * 73856093u) ^ (p.y * 19349663u); x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; return f32((x ^ (x >> 16u)) >> 8u) / 16777216.; }
+-fn look(q: vec2i) -> vec4f { let p = clamp(q, vec2i(0), vec2i(d.size) - 1); return mix(textureLoad(albA, p, 0), textureLoad(albB, p, 0), d.swap); }      // the colour a point is made of, and how much of it is clay
++fn look(q: vec2i) -> vec4f { let p = clamp(q, vec2i(0), vec2i(d.size) - 1); if (d.swap >= 1.) { return textureLoad(albB, p, 0); } return mix(textureLoad(albA, p, 0), textureLoad(albB, p, 0), goes(turnF, vec2f(p) + .5)); }      // the colour a point is made of, and how much of it is clay
+ fn grey(c: vec4f) -> f32 { return dot(c.rgb, vec3f(.3, .5, .2)); }
+ fn side(q: vec2i, veil: vec3f) -> vec3f { return film(mix(textureLoad(hdr, clamp(q, vec2i(0), vec2i(d.size) - 1), 0).rgb, veil, d.glare) * d.exposure); }

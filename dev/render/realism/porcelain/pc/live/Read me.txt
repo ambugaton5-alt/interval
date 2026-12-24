@@ -1,0 +1,15 @@
+Interval Live · PC prototype
+
+Open Interval Prototype.exe for the Neck or Open Jam.cmd for Jam.
+Keep the app folder beside the launcher. Chrome or Edge is required.
+Each launch has a separate temporary session. Your changes in this
+prototype do not carry over to the next session.
+
+The white paper, shadows and ceramic lighting are computed at build time
+from 256-sample path traces. Labels, movement and note lighting respond
+to the running app. Try a fast mouse sweep across the neck. In Jam
+play the four chords, then choose Write and change F to Minor.
+
+Alt+L moves the light. Alt+G changes the glaze. Alt+F changes night fill.
+Alt+M loads the regular renderer for comparison and can pause on first use.
+In High mode, charts without traced materials use the app's SVG display.

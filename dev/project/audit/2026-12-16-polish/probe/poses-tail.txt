@@ -1,0 +1,11 @@
+for(let i of [0,5,10,3,8,1,6,11,4,9,2,7,0]){
+await q('svg.iv-cf-wheel').scrollIntoViewIfNeeded();await wait(180);let rect=await q('svg.iv-cf-wheel').boundingBox(),a=i*Math.PI/6;
+await p.touchscreen.tap(rect.x+rect.width*(.5+.35*Math.sin(a)),rect.y+rect.height*(.5-.35*Math.cos(a)));await wait(420);await wheel('key'+i);
+d.steps.push([i,(await read()).title]);save('poses',d)
+}
+await click('[data-cf-lock="1"]');for(let pc of [0,5,7,0]){await click('[data-cf-ch="'+pc+'"]');await wait(800)}
+await wait(2000);d.song=await take('four',()=>click('[data-cf-hear-sk]'),5750);save('poses',d);
+await p.go('fretboard/shapes?box=all&tones=roles&chord=4',1300);await p.addScriptTag({url:'fb-export.js'});
+const popup=p.waitForEvent('popup');await p.evaluate(()=>{let old=window.open;window.open=(...args)=>{let w=old(...args);w.print=()=>{};return w};IVFbExport.printFolioSheet()});
+const sheet=await popup;await sheet.setViewportSize({width:860,height:600});await sheet.waitForTimeout(550);await sheet.screenshot({path:dest('plates/sheet.jpg'),quality:90,fullPage:true});
+})
