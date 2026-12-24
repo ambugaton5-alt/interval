@@ -1,0 +1,59 @@
+"""Library commission: the band library in the real page (headless Chrome).
+Checks the library and aliases, applies library grooves through the Jam page's own button (polymeter lane, swing),
+plays a preset through the AudioWorklet and reads the engine's reported output peak (new limiter: <= -1.3 dBFS)."""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]
+errs = []; ok = True
+def check(name, cond, info=""):
+    global ok
+    print(("  ok   " if cond else "  FAIL ") + name + (f"  ({info})" if info else ""))
+    if not cond: ok = False
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.desktop(b, app); page = ctx.new_page()
+    page.on("pageerror", lambda e: errs.append(("pageerror", str(e)[:300])))
+    page.on("console", lambda m: m.type == "error" and not any(x in m.text for x in ("Failed to load resource", "GL Driver", "GPU stall", "kit audio", "kit map")) and errs.append((m.type, m.text[:300])))
+    page.goto(H.BASE + "index.html#/jam", wait_until="load"); page.wait_for_timeout(5000)
+    lib = page.evaluate("""()=>{const B=window.IntervalBand; return {n:B.library.length, genres:B.GENRES.length, punk:B.progById('punk')&&B.progById('punk').id, celtic:B.progById('celtic')&&B.progById('celtic').id,
+      bird:!!B.progById('birdblues'), search:B.search({q:'greensleeves'}).map(p=>p.id), grooves:B.RHYTHMS.length, gGenres:B.RHYTHM_GENRES.join('|'), presets:B.TEMPLATES.length,
+      shelf:B.library.slice(0,12).map(p=>p.id).join(' ')}}""")
+    print(json.dumps(lib))
+    check("169 progressions (141 + 20 with heavy library v1 + 8 with band data v1)", lib["n"] == 169, lib["n"])
+    check("old ids resolve (punk -> axis, celtic -> celticmix)", lib["punk"] == "axis" and lib["celtic"] == "celticmix")
+    check("search reads aka", "passamezzo" in lib["search"] and "romanesca" in lib["search"], lib["search"])
+    check("209 grooves (101 + 96 with the drum machine v2 + 12 with heavy library v1), Balkan, Polyrhythm and Practice filters", lib["grooves"] == 209 and "Polyrhythm" in lib["gGenres"] and "Balkan" in lib["gGenres"] and "Practice" in lib["gGenres"])
+    check("61 presets (51 + 10 with heavy library v1; this check still said 43)", lib["presets"] == 61, lib["presets"])
+    # the Jam page renders the library shelf and the groove buttons
+    shown = page.evaluate("""()=>({progs:document.querySelectorAll('[data-k^="jam-lib-"]').length, grooves:document.querySelectorAll('[data-k^="ivr-lib-"]').length})""")
+    print("  on screen:", shown)
+    # open Build, then the Drums tray, where "Start from a groove" lives
+    page.click('[data-k="jam-build"]'); page.wait_for_timeout(1200)
+    page.click('[data-k="jam-tray:drums"]'); page.wait_for_timeout(1500)
+    # the groove library lives inside the drum machine (99d_drums_v2): open it
+    page.evaluate("""()=>{const s=document.querySelector('[data-k="ivr-lib-open"]'); if(s&&s.parentElement&&!s.parentElement.open) s.click()}"""); page.wait_for_timeout(800)
+    print("  groove buttons:", page.evaluate("document.querySelectorAll('[data-k^=\"ivr-lib-\"]').length"))
+    for gid, want in [("sevens", "len"), ("hshuffle", "swing"), ("bodiddley", "unit")]:
+        clicked = page.evaluate(f"""()=>{{const el=document.querySelector('[data-k="ivr-lib-{gid}"]'); if(!el) return false; el.click(); return true}}""")
+        page.wait_for_timeout(800)
+        st = page.evaluate(f"""()=>{{const B=window.IntervalBand; const bt=B.prefs.beats['lib-{gid}']; const s=B.songs&&B.songId&&B.songs[B.songId];
+           return {{beat:!!bt, from:bt&&bt.from, klen:bt&&bt.lanes&&bt.lanes.K&&bt.lanes.K.len, swing:s?s.swing:null}}}}""")
+        check(f"groove {gid} applied from the Jam page", clicked and st["beat"] and st["from"] == gid, st)
+        if want == "len": check("polymeter lane kept (kick cycles in 7)", bool(st["klen"]) and st["klen"] in (7, 5), st["klen"])
+        if want == "swing": check("Purdie shuffle sets full triplet swing", st["swing"] == 1, st["swing"])
+    # play a preset through the worklet and read the engine's own peak reports
+    page.evaluate("""()=>{const B=window.IntervalBand; B.unlock&&B.unlock(); const id=B.newSong('samba'); B.useSong&&B.useSong(id); B.playSong({song:B.songs[id]})}""")
+    page.wait_for_timeout(9000)
+    stat = page.evaluate("""()=>{const B=window.IntervalBand, T=B.transport; return {playing:B.playing, status:B.status&&B.status(), peak:T&&T.peak, limiting:T&&T.limiting}}""")
+    print("  transport:", json.dumps(stat)[:400])
+    peak = stat.get("peak")
+    check("band is playing", stat["playing"])
+    if isinstance(peak, (int, float)) and peak > 0:
+        check("engine output peak <= -1.3 dBFS (new limiter is running)", peak <= 0.8611, f"{peak:.4f}")
+    page.evaluate("()=>window.IntervalBand.stop&&window.IntervalBand.stop()")
+    b.close()
+for e in errs: print("  !", e)
+if errs: ok = False
+print("LIBRARY", "PASS" if ok else "FAIL")

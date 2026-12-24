@@ -1,0 +1,19 @@
+# amp bench, step 1: decode instrument sets, extract the engine and wrap the amp engine for Node.
+#   python3 -I prep.py <app dir> <bench dir> electric chug
+import json, os, subprocess, sys, numpy as np
+app, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
+s = open(os.path.join(app, 'dev/src/page/blocks/08-iv-band-engine.js'), encoding='utf-8').read()
+a = s.index('window.__makeBandProcessor = function (sampleRate) {'); a = s.index('{', a) + 1; b = s.index('\nreturn globalThis.__BandProcessor;', a) + 1
+open(os.path.join(out, 'engine.cjs'), 'w').write(s[a:b] + '\nmodule.exports = { BandProcessor: globalThis.__BandProcessor || (typeof BandProcessor !== "undefined" ? BandProcessor : null) };\n')
+for name in sys.argv[3:]:
+    m = json.load(open(os.path.join(app, 'inst', name + '.json'))); pcm, zones, at = [], [], 0
+    for pi, pt in enumerate(m['parts']):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(app, 'inst', pt['file']), '-f', 's16le', '-ac', '1', '-ar', str(m['sr']), '-'], capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.int16); mk = int(np.argmax(np.abs(y[m['mark'] - 3000:m['mark'] + 3000].astype(np.int32)))) - 3000
+        zones += [{**z, 'start': z['start'] + at + mk} for z in m['zones'] if z['part'] == pi]; pcm.append(y); at += len(y)
+    np.concatenate(pcm).tofile(os.path.join(out, name + '.s16'))
+    json.dump({'id': name, 'sr': m['sr'], 'rel': m['rel'], 'layers': m.get('layers', 1), 'gainDb': m.get('gainDb', 0), 'zones': zones, **({'rr': m['rr']} if 'rr' in m else {})}, open(os.path.join(out, name + '.json'), 'w'))
+# the captured amp's engine (rig/nam-worklet.js is an AudioWorklet module): stub the worklet globals, export the factory
+w = open(os.path.join(app, 'rig/nam-worklet.js'), encoding='utf-8').read()
+open(os.path.join(out, 'nam.mjs'), 'w').write("globalThis.AudioWorkletProcessor = class { constructor(){ this.port = { postMessage(){}, onmessage:null }; } }; globalThis.registerProcessor = () => {}; globalThis.sampleRate = 48000;\n" + w + "\nexport { createNamEngine };\n")
+print('prepared', sys.argv[3:])

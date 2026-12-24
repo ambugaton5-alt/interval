@@ -1,0 +1,106 @@
+"""E1, side B: real strums cut from one GuitarSet comping take and put back in a new order, nothing else done to them.
+
+    python3 -I e1_real.py <guitarset dir> <take> <out.wav> "<chords, one per bar>" "<steps to cut at>" [seed]
+
+<guitarset dir> holds ann/ (annotation.zip), mic/ (audio_mono-mic.zip) and pickup/ (audio_mono-pickup_mix.zip).
+GuitarSet: Xi, Bittner, Pauwels, Ye and Bello, ISMIR 2018; CC BY 4.0; https://zenodo.org/records/3371780.
+
+A gesture is the microphone recording from just before one stroke's attack to just before a later stroke's: the
+strokes at <steps to cut at> (sixteenths of the bar, e.g. "0 3 8 11") start gestures, and whatever the hand did in
+between (softer strokes, muted hits, the damping) stays inside the gesture, untouched.
+A gesture goes only into the place in the bar it was played in, on the chord it was played on, at the take's own
+tempo, and plays for exactly as long as it lasted in the take. No gesture is used twice, and none follows the gesture
+it followed in the take, so every join in the result is a real cut between two different bars.
+No pitch change, no stretch, no gain per gesture, no effects. Mono, 44.1 kHz, as recorded.
+
+Where a stroke starts is read from the pickup recording (onsets.py): GuitarSet's annotated onsets come from pitch
+tracking and trail the attack by 15 to 30 ms on this take, which is enough to cut a pick stroke in half.
+"""
+import json, os, sys, random
+import numpy as np
+from scipy.io import wavfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gs, onsets
+
+SRC, TAKE, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+TARGET = sys.argv[4].split()
+CUTS = [int(v) for v in sys.argv[5].split()]
+SEED = int(sys.argv[6]) if len(sys.argv) > 6 else 1
+PRE, XF, LEAD = 0.018, 0.008, 0.30          # kept before an attack; the crossfade at a join; silence before the first stroke
+
+def rd(p):
+    sr, x = wavfile.read(p); x = x.astype(np.float64) / (32768.0 if x.dtype == np.int16 else 1.0)
+    return sr, (x.mean(axis=1) if x.ndim > 1 else x)
+sr, x = rd(os.path.join(SRC, 'mic', TAKE + '_mic.wav')); sr2, pk = rd(os.path.join(SRC, 'pickup', TAKE + '_mix.wav')); assert sr == sr2
+n = gs.name(TAKE + '.jams'); t = gs.load(os.path.join(SRC, 'ann', TAKE + '.jams'))
+beat = 60.0 / n['bpm']; step = beat / 4; bar_s = beat * 4; b0 = t['beats'][0][0]; nbars = int(round(t['dur'] / bar_s))
+S = gs.strokes(t['notes'])
+fl, tt, dt = onsets.flux(pk, sr)
+onsets.starts(S, fl, tt[0], dt)             # adds 'st' (where the attack begins) and 'str' (how far it stands above what rang before)
+
+# strokes that start gestures: at one of the steps to cut at, with a clear attack
+at = []
+for s in S:
+    p = (s['st'] - b0) / step; k = int(round(p)); d = p - k
+    if (k % 16) in CUTS and abs(d) <= 0.45 and s['str'] >= 1.6 and s['n'] >= 2:
+        if at and at[-1]['k'] == k: continue                 # two annotated strokes at one step: the first is the stroke
+        s['k'] = k; s['bar'] = k // 16; s['slot'] = CUTS.index(k % 16); s['dev'] = d * step; at.append(s)
+G = []
+for i, s in enumerate(at[:-1]):
+    nx = at[i + 1]
+    if (nx['bar'] * len(CUTS) + nx['slot']) - (s['bar'] * len(CUTS) + s['slot']) != 1: continue      # the next cut was not played (or not clearly): leave this one out
+    chord = gs.chord_at(t['chords'][0], s['st'] + 0.05); pchord = gs.chord_at(t['chords'][0], max(0, s['st'] - 0.3)) or chord
+    i0 = int(s['st'] * sr); q = lambda a, b: 20 * np.log10(np.sqrt(np.mean(x[max(0, a):max(1, b)] ** 2)) + 1e-9)
+    G.append(dict(i=len(G), src=i, slot=s['slot'], bar=s['bar'], on=s['st'], L=nx['st'] - s['st'], dev=s['dev'], chord=chord.split(':')[0], prev=pchord.split(':')[0], n=s['n'], str=s['str'],
+                  before=q(i0 - int(0.022 * sr), i0 - int(0.010 * sr)), after=q(i0, i0 + int(0.03 * sr))))
+by = {}
+for g in G: by.setdefault((g['chord'], g['slot']), []).append(g)
+print('take %s: %d bars at %d bpm, %d annotated strokes, %d start a gesture, %d usable gestures' % (TAKE, nbars, n['bpm'], len(S), len(at), len(G)))
+print('gestures per chord at steps %s: %s' % (CUTS, {c: [len(by.get((c, k), [])) for k in range(len(CUTS))] for c in sorted(set(g['chord'] for g in G))}))
+
+# choose. The running total of the real lengths is kept near the beat, the way the player kept near the click.
+NOM = [((CUTS[(k + 1) % len(CUTS)] - CUTS[k]) % 16 or 16) * step for k in range(len(CUTS))]
+want = [(bi, k, ch, (TARGET[bi - 1] if k == 0 and bi > 0 else ch)) for bi, ch in enumerate(TARGET) for k in range(len(CUTS))]
+def attempt(rng):
+    used, seq, cost, drift = set(), [], 0.0, 0.0
+    for (bi, k, ch, pv) in want:
+        best, bc = None, 1e9
+        for g in by.get((ch, k), []):
+            if g['i'] in used: continue
+            if seq and g['src'] == seq[-1]['src'] + 1: continue
+            cst = rng.random() + (3 if g['prev'] != pv else 0) + 150 * abs(drift + g['L'] - NOM[k])
+            if cst < bc: best, bc = g, cst
+        if best is None: return None, 1e9
+        used.add(best['i']); seq.append(best); drift += best['L'] - NOM[k]; cost += bc
+    return seq, cost
+rng = random.Random(SEED); seq, bc = None, 1e9
+for _ in range(4000):
+    s_, c_ = attempt(rng)
+    if c_ < bc: seq, bc = s_, c_
+if seq is None: sys.exit('not enough gestures for that progression')
+
+# place and join: each gesture starts where the one before it reached its next attack
+T = [LEAD]
+for g in seq[:-1]: T.append(T[-1] + g['L'])
+grid = [LEAD + w_[0] * bar_s + (CUTS[w_[1]] - CUTS[0]) * step for w_ in want]
+off = [1000 * (a_ - b_) for a_, b_ in zip(T, grid)]
+out = np.zeros(int((T[-1] + seq[-1]['L'] + 0.6) * sr)); nx_ = int(XF * sr); fi = np.sin(np.linspace(0, np.pi / 2, nx_)); fo = np.cos(np.linspace(0, np.pi / 2, nx_))
+for j, g in enumerate(seq):
+    a0 = int(round((g['on'] - PRE) * sr)); ln = int(round(g['L'] * sr)) + nx_
+    seg = np.concatenate([np.zeros(max(0, -a0)), x[max(0, a0):a0 + ln]]); assert len(seg) == ln and ln > 4 * nx_, (j, a0, ln, len(seg))
+    seg[:nx_] *= fi
+    if j + 1 < len(seq): seg[-nx_:] *= fo
+    else: f = int(0.25 * sr); seg[-f:] *= np.linspace(1, 0, f) ** 2           # the last one fades: the take runs on
+    o0 = int(round((T[j] - PRE) * sr)); out[o0:o0 + len(seg)] += seg; g['place'] = [o0, a0, ln]
+wavfile.write(OUT, sr, (np.clip(out, -1, 1) * 32767).astype(np.int16))
+L = len(CUTS)
+info = dict(take=TAKE, bpm=n['bpm'], target=TARGET, cuts=CUTS, n=len(seq), unique=len(set(g['i'] for g in seq)), onsets=[round(v, 4) for v in T],
+            context_mismatch=sum(1 for w_, g in zip(want, seq) if g['prev'] != w_[3]), off_grid_ms=[round(o, 1) for o in off], src_bars=[g['bar'] + 1 for g in seq],
+            src_on=[round(g['on'], 4) for g in seq], src_len=[round(g['L'], 4) for g in seq], peak=float(np.abs(out).max()), seconds=round(len(out) / sr, 2), pre=PRE, xf=XF, place=[g['place'] for g in seq])
+json.dump(info, open(OUT[:-4] + '.json', 'w'), indent=1)
+print('result: %d gestures, %d different, %.1f s, peak %.3f; joins whose chord before does not match the take: %d' % (info['n'], info['unique'], info['seconds'], info['peak'], info['context_mismatch']))
+print('source bar of each gesture, bar by bar:')
+for bi in range(len(TARGET)): print('  bar %d %-3s from take bars %s   off the grid (ms) %s' % (bi + 1, TARGET[bi], info['src_bars'][bi * L:(bi + 1) * L], [round(o) for o in off[bi * L:(bi + 1) * L]]))
+sd = [1000 * g['dev'] for g in G]
+print('timing against the grid, result: sd %.1f ms, worst %.1f ms | the player in the take: sd %.1f ms, worst %.1f ms' % (np.std(off), np.max(np.abs(off)), np.std(sd), np.max(np.abs(sd))))
+bf = np.array([g['before'] - g['after'] for g in seq]); print('level just before each cut against the stroke after it: median %.1f dB, loudest %.1f dB (0 would be a cut through sound as loud as the stroke)' % (np.median(bf), bf.max()))

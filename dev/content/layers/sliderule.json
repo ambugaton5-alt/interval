@@ -1,0 +1,648 @@
+{
+ "readings": [
+  {
+   "id": "LX-NAMES",
+   "slug": "one-scale-many-names",
+   "kind": "reference",
+   "topic": "Theory",
+   "instrument": "guitar",
+   "title": "One scale, many names",
+   "summary": "Most “exotic” scales in guitar books are modes of families you already have, under an old or borrowed name. Here’s the lookup, and how to read a modern scale name on sight.",
+   "kicker": "Theory · 6 min",
+   "minutes": 6,
+   "edition": "LX-NAMES.rule.1",
+   "edited": true,
+   "fresh": true,
+   "keywords": [
+    "scale names",
+    "exotic scales",
+    "spanish scale",
+    "gypsy scale",
+    "hungarian minor",
+    "hungarian major",
+    "byzantine",
+    "double harmonic",
+    "phrygian dominant",
+    "lydian dominant",
+    "mixolydian b6",
+    "altered scale",
+    "melodic minor",
+    "harmonic minor",
+    "harmonic major",
+    "neapolitan",
+    "hirajoshi",
+    "in scale",
+    "kumoi",
+    "iwato",
+    "pelog",
+    "enigmatic",
+    "overtone scale",
+    "hindu scale",
+    "arabian scale",
+    "persian scale",
+    "javanese",
+    "scotty west"
+   ],
+   "asks": [
+    "what is the spanish scale",
+    "what is the gypsy scale called now",
+    "is the jewish scale phrygian dominant",
+    "what is the hungarian minor scale",
+    "list of exotic scales",
+    "what does dominant mean in a scale name",
+    "what is the overtone scale",
+    "why do scales have so many names"
+   ],
+   "related": [
+    "LX-MODES",
+    "E02",
+    "LX-HOME",
+    "LX-PENTA"
+   ],
+   "sections": [
+    {
+     "id": "thirty-six-names-twenty-eight-scales",
+     "title": "Thirty-six names, twenty-eight scales"
+    },
+    {
+     "id": "why-some-names-had-to-go",
+     "title": "Why some names had to go"
+    },
+    {
+     "id": "how-to-read-a-modern-name",
+     "title": "How to read a modern name"
+    },
+    {
+     "id": "try-it-elsewhere",
+     "title": "Try it elsewhere"
+    }
+   ],
+   "tools": [
+    {
+     "label": "Open the slide rule",
+     "href": "#/fretboard/modes?tonic=E&fam=harmonicMinor&m=5&view=relative&from=library",
+     "icon": "fretboard"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Scotty West, Absolutely Understand Guitar: the music slide rule",
+     "href": "https://www.absolutelyunderstandguitar.com/Mobile/scotty-s-famous-music-slide-rule.php"
+    }
+   ],
+   "blocks": [
+    {
+     "t": "p",
+     "html": "<strong>Short answer:</strong> a scale is a set of distances from home, and two books can give the same distances two different names. Scotty West’s list of 36 exotic scales holds 28 different scales, and a dozen of the names turn out to be modes of families you already have: major, melodic minor, harmonic minor, harmonic major and the pentatonic."
+    },
+    {
+     "t": "p",
+     "html": "That isn’t one book’s quirk. Scale names pile up because every tradition, teacher and publisher names what they meet, and a 12-note version of someone else’s music tends to travel under that music’s name. Interval leads with the plainest current name and keeps the book’s name searchable, so a lookup still lands."
+    },
+    {
+     "t": "h2",
+     "id": "thirty-six-names-twenty-eight-scales",
+     "text": "Thirty-six names, twenty-eight scales"
+    },
+    {
+     "t": "p",
+     "html": "Put each name’s notes on the slide rule and most of them collapse into rows you’ve met. Spanish, Jewish and Major Phrygian are one scale: the fifth mode of harmonic minor, now usually called Phrygian dominant. Byzantine, Gypsy and Double Harmonic Major are another. Hawaiian is melodic minor. Mohammedan is plain harmonic minor."
+    },
+    {
+     "t": "lab",
+     "kind": "rule",
+     "id": "rule-names-spanish",
+     "kicker": "Try it",
+     "title": "Three book names, one row",
+     "tonic": "E",
+     "fam": "harmonicMinor",
+     "m": 5,
+     "view": "relative",
+     "views": [
+      "relative",
+      "parallel"
+     ],
+     "predict": {
+      "q": "Spanish, Jewish and Major Phrygian are three names for the highlighted row. Before you play it: what is its home chord?",
+      "a": "E7: E, G♯, B and D. The major 3rd, G♯, sitting right above Phrygian’s ♭2, F, is the whole sound of the scale. It’s also why the row is now called Phrygian <em>dominant</em>."
+     },
+     "listen": "the jump from F up to G♯, a step and a half, right where plain Phrygian would take a whole step.",
+     "alt": "The harmonic minor family on the slide rule, with E Phrygian dominant selected: E F G♯ A B C D, the same notes as A harmonic minor heard from E."
+    },
+    {
+     "t": "table",
+     "caption": "Every name on Scotty West’s exotic-scales page, alphabetically. <strong>From home</strong> is each note’s distance from the home note.",
+     "head": [
+      "In the book",
+      "Called here",
+      "From home",
+      "Where it lives"
+     ],
+     "rows": [
+      [
+       "Algerian",
+       "Hungarian minor",
+       "1 2 ♭3 ♯4 5 ♭6 7",
+       "mode 4 of double harmonic major"
+      ],
+      [
+       "Arabian",
+       "Major Locrian",
+       "1 2 3 4 ♭5 ♭6 ♭7",
+       "mode 5 of Neapolitan major"
+      ],
+      [
+       "Balinese",
+       "Pelog, 12-note approximation (Balinese)",
+       "1 ♭2 ♭3 5 ♭6",
+       "its own family"
+      ],
+      [
+       "Byzantine",
+       "Double harmonic major",
+       "1 ♭2 3 4 5 ♭6 7",
+       "its own family"
+      ],
+      [
+       "Chinese",
+       "Major pentatonic",
+       "1 2 3 5 6",
+       "mode 1 of the pentatonic family"
+      ],
+      [
+       "Chinese 2",
+       "Hirajōshi (Burrows)",
+       "1 3 ♯4 5 7",
+       "mode 5 of Hirajōshi"
+      ],
+      [
+       "Double Harmonic Major",
+       "Double harmonic major",
+       "1 ♭2 3 4 5 ♭6 7",
+       "its own family"
+      ],
+      [
+       "Egyptian",
+       "Suspended pentatonic",
+       "1 2 4 5 ♭7",
+       "mode 2 of the pentatonic family"
+      ],
+      [
+       "Enigmatic",
+       "Enigmatic",
+       "1 ♭2 3 ♯4 ♯5 ♯6 7",
+       "its own family"
+      ],
+      [
+       "Gypsy",
+       "Double harmonic major",
+       "1 ♭2 3 4 5 ♭6 7",
+       "its own family"
+      ],
+      [
+       "Harmonic Major",
+       "Harmonic major",
+       "1 2 3 4 5 ♭6 7",
+       "mode 1 of harmonic major"
+      ],
+      [
+       "Hawaiian",
+       "Melodic minor",
+       "1 2 ♭3 4 5 6 7",
+       "mode 1 of melodic minor"
+      ],
+      [
+       "Hindu",
+       "Mixolydian ♭6",
+       "1 2 3 4 5 ♭6 ♭7",
+       "mode 5 of melodic minor"
+      ],
+      [
+       "Hirajoshi",
+       "Hirajōshi",
+       "1 2 ♭3 5 ♭6",
+       "its own family"
+      ],
+      [
+       "Hungarian Gypsy",
+       "Aeolian ♯4",
+       "1 2 ♭3 ♯4 5 ♭6 ♭7",
+       "mode 4 of Neapolitan minor"
+      ],
+      [
+       "Hungarian Major",
+       "Hungarian major",
+       "1 ♯2 3 ♯4 5 6 ♭7",
+       "its own family"
+      ],
+      [
+       "Hungarian Minor",
+       "Hungarian minor",
+       "1 2 ♭3 ♯4 5 ♭6 7",
+       "mode 4 of double harmonic major"
+      ],
+      [
+       "Iwato",
+       "Iwato",
+       "1 ♭2 4 ♭5 ♭7",
+       "mode 2 of Hirajōshi"
+      ],
+      [
+       "Japanese",
+       "In scale",
+       "1 ♭2 4 5 ♭6",
+       "mode 4 of Hirajōshi"
+      ],
+      [
+       "Javanese",
+       "Dorian ♭2",
+       "1 ♭2 ♭3 4 5 6 ♭7",
+       "mode 2 of melodic minor"
+      ],
+      [
+       "Jewish",
+       "Phrygian dominant",
+       "1 ♭2 3 4 5 ♭6 ♭7",
+       "mode 5 of harmonic minor"
+      ],
+      [
+       "Kumoi",
+       "In scale",
+       "1 ♭2 4 5 ♭6",
+       "mode 4 of Hirajōshi"
+      ],
+      [
+       "Leading Whole Tone",
+       "Leading whole tone",
+       "1 2 3 ♯4 ♯5 ♯6 7",
+       "mode 2 of Neapolitan major"
+      ],
+      [
+       "Lydian Minor",
+       "Lydian minor",
+       "1 2 3 ♯4 5 ♭6 ♭7",
+       "mode 4 of Neapolitan major"
+      ],
+      [
+       "Major Locrian",
+       "Major Locrian",
+       "1 2 3 4 ♭5 ♭6 ♭7",
+       "mode 5 of Neapolitan major"
+      ],
+      [
+       "Major Phrygian",
+       "Phrygian dominant",
+       "1 ♭2 3 4 5 ♭6 ♭7",
+       "mode 5 of harmonic minor"
+      ],
+      [
+       "Mohammedan",
+       "Harmonic minor",
+       "1 2 ♭3 4 5 ♭6 7",
+       "mode 1 of harmonic minor"
+      ],
+      [
+       "Mongolian",
+       "Major pentatonic",
+       "1 2 3 5 6",
+       "mode 1 of the pentatonic family"
+      ],
+      [
+       "Neapolitan Major",
+       "Neapolitan major",
+       "1 ♭2 ♭3 4 5 6 7",
+       "its own family"
+      ],
+      [
+       "Neapolitan Minor",
+       "Neapolitan minor",
+       "1 ♭2 ♭3 4 5 ♭6 7",
+       "its own family"
+      ],
+      [
+       "Oriental",
+       "Mixolydian ♭2 ♭5",
+       "1 ♭2 3 4 ♭5 6 ♭7",
+       "mode 5 of double harmonic major"
+      ],
+      [
+       "Overtone",
+       "Lydian dominant",
+       "1 2 3 ♯4 5 6 ♭7",
+       "mode 4 of melodic minor"
+      ],
+      [
+       "Pelog",
+       "Pelog, 12-note approximation",
+       "1 ♭2 ♭3 5 ♭7",
+       "its own family"
+      ],
+      [
+       "Persian",
+       "Double harmonic major ♭5",
+       "1 ♭2 3 4 ♭5 ♭6 7",
+       "its own family"
+      ],
+      [
+       "Spanish",
+       "Phrygian dominant",
+       "1 ♭2 3 4 5 ♭6 ♭7",
+       "mode 5 of harmonic minor"
+      ],
+      [
+       "Spanish 8 Tone",
+       "Spanish eight-tone",
+       "1 ♭2 ♯2 3 4 ♭5 ♭6 ♭7",
+       "its own family"
+      ]
+     ]
+    },
+    {
+     "t": "h2",
+     "id": "why-some-names-had-to-go",
+     "text": "Why some names had to go"
+    },
+    {
+     "t": "p",
+     "html": "Three kinds of name get replaced here."
+    },
+    {
+     "t": "ul",
+     "items": [
+      "<strong>A plainer name already existed.</strong> Mohammedan is harmonic minor, Hawaiian is melodic minor, Mongolian and Chinese are both the major pentatonic. The old name adds nothing except a guess about where the scale came from.",
+      "<strong>The name is a slur or a catch-all.</strong> “Gypsy” is widely considered a slur, and “Oriental” folds half the world into one adjective. The scales keep their sound; they lose the label.",
+      "<strong>The name borrows a tradition the scale can’t represent.</strong> Javanese and Balinese gamelan use pelog and slendro tunings that don’t fit 12 equal notes. Arabic music is organised in maqamat and Persian music in dastgāh, systems with their own intervals and their own rules for melody. A 12-note version can be a fair sketch, so Interval keeps it, with a note saying what it approximates."
+     ]
+    },
+    {
+     "t": "p",
+     "html": "None of this moves a single fret. It changes what the name promises."
+    },
+    {
+     "t": "h2",
+     "id": "how-to-read-a-modern-name",
+     "text": "How to read a modern name"
+    },
+    {
+     "t": "p",
+     "html": "Most current names are a mode you know, plus the notes that differ. Read them left to right."
+    },
+    {
+     "t": "ul",
+     "items": [
+      "<strong>Mixolydian ♭6:</strong> Mixolydian with its 6th lowered. The book called it Hindu.",
+      "<strong>Lydian dominant:</strong> Lydian with a ♭7. The book called it Overtone.",
+      "<strong>Phrygian dominant:</strong> Phrygian with a major 3rd.",
+      "<strong>Dorian ♭2:</strong> Dorian with a ♭2. The book’s Javanese.",
+      "<strong>Altered:</strong> over a dominant chord, every note that can be altered is: ♭9, ♯9, ♯11 and ♭13."
+     ]
+    },
+    {
+     "t": "p",
+     "html": "“Dominant” in a scale name always means the same thing: a major 3rd and a ♭7 above home, the outline of a dominant 7th chord. That’s why Lydian dominant and Phrygian dominant both have a 7th chord at home, even though they sound nothing alike."
+    },
+    {
+     "t": "lab",
+     "kind": "rule",
+     "id": "rule-names-read",
+     "kicker": "Try it",
+     "title": "Read the name off the row",
+     "tonic": "C",
+     "fam": "melodicMinor",
+     "m": 4,
+     "view": "relative",
+     "predict": {
+      "q": "Blue marks show where each row differs from plain major or minor. Before you look: which two notes should be blue in C Lydian dominant?",
+      "a": "♯4 and ♭7. The ♯4 is the Lydian part and the ♭7 the dominant part; every other note is plain C major. Its home chord is C7, and the F♯ above it is the ♯11 jazz players reach for over that chord."
+     },
+     "listen": "how many of these names are a familiar mode plus one or two changes. The blue marks are the changes.",
+     "alt": "The melodic minor family on the slide rule, with C Lydian dominant selected: C D E F♯ G A B♭, the same notes as G melodic minor."
+    },
+    {
+     "t": "quote",
+     "html": "A scale name is a promise about distances from home. Check the distances, and the name can’t mislead you."
+    },
+    {
+     "t": "h2",
+     "id": "try-it-elsewhere",
+     "text": "Try it elsewhere"
+    },
+    {
+     "t": "p",
+     "html": "A book lists a Byzantine scale and, two pages later, a Gypsy scale. Spell both from E. What are they, and which chord sits on E?"
+    },
+    {
+     "t": "check",
+     "html": "They’re one scale, double harmonic major: E F G♯ A B C D♯. Stack every other note from E and you get E G♯ B D♯, an E major 7th. The ♭2 and ♭6 make the sound; the names don’t."
+    },
+    {
+     "t": "p",
+     "html": "Next in the library: every name on this page is a set of notes plus a home. <a href=\"#/library/LX-HOME\">What makes home feel like home</a> is about the second half of that."
+    }
+   ]
+  }
+ ],
+ "patches": [
+  {
+   "reading": "LX-MODES",
+   "section": "seven-modes-one-ladder",
+   "related": [
+    "LX-NAMES"
+   ],
+   "blocks": [
+    {
+     "t": "lab",
+     "kind": "rule",
+     "id": "rule-ladder",
+     "kicker": "Try it",
+     "title": "The ladder on the slide rule",
+     "tonic": "D",
+     "fam": "diatonic",
+     "m": 2,
+     "view": "parallel",
+     "views": [
+      "parallel",
+      "relative"
+     ],
+     "predict": {
+      "q": "Slide the tape to another key. Do the blue marks move to different columns?",
+      "a": "They don’t. The rungs of the ladder are degrees, not notes: ♯4 to 4, 7 to ♭7, 3 to ♭3, 6 to ♭6, 2 to ♭2, 5 to ♭5. Only the letters behind the windows change."
+     },
+     "listen": "each row down: one note drops a semitone, and the mode gets a shade darker.",
+     "alt": "The seven major-scale modes on D, brightest first, aligned by semitone. Each row has one note lowered compared with the row above."
+    }
+   ]
+  },
+  {
+   "reading": "LX-MODES",
+   "section": "where-relative-still-helps",
+   "blocks": [
+    {
+     "t": "lab",
+     "kind": "rule",
+     "id": "rule-relative",
+     "kicker": "Try it",
+     "title": "Same frets, seven homes",
+     "tonic": "D",
+     "fam": "diatonic",
+     "m": 2,
+     "view": "relative",
+     "listen": "the same seven letters in every row. Only the red home moves, and every number is measured from it. Tap one window and read that note’s seven different jobs.",
+     "alt": "The relative view: C major’s seven notes, with each of its seven modes starting one note higher, D Dorian selected."
+    }
+   ]
+  },
+  {
+   "reading": "E02",
+   "section": "relative-and-parallel",
+   "related": [
+    "LX-NAMES"
+   ],
+   "blocks": [
+    {
+     "t": "p",
+     "html": "On the slide rule the two words are two switch positions. <strong>Same notes</strong> keeps the letters and moves the home down a staircase; <strong>Same root</strong> keeps the home and changes the letters."
+    },
+    {
+     "t": "lab",
+     "kind": "rule",
+     "id": "rule-rel-par",
+     "kicker": "Try it",
+     "title": "Two words, two views",
+     "tonic": "G",
+     "fam": "diatonic",
+     "m": 1,
+     "view": "relative",
+     "views": [
+      "relative",
+      "parallel"
+     ],
+     "listenWord": "Notice",
+     "listen": "in Same notes the letters never change from row to row; in Same root the red 1 never moves.",
+     "alt": "G Ionian on the slide rule, switchable between the relative view (same notes, seven homes) and the parallel view (same home, seven modes)."
+    }
+   ]
+  },
+  {
+   "reading": "E02",
+   "section": "from-scale-to-chords",
+   "at": "lead",
+   "blocks": [
+    {
+     "t": "lab",
+     "kind": "rule",
+     "id": "rule-chords",
+     "kicker": "Try it",
+     "title": "Stack every other note",
+     "tonic": "C",
+     "fam": "diatonic",
+     "m": 1,
+     "view": "chords",
+     "stack": 3,
+     "deg": 2,
+     "stacks": true,
+     "predict": {
+      "q": "Before you look: which of the seven chords will be minor?",
+      "a": "ii, iii and vi: Dm, Em and Am. Their first gap is 3 spaces, a minor 3rd, then 4. vii is the odd one out: 3 then 3, so B° is diminished."
+     },
+     "listen": "the gaps printed between the windows. 4 then 3 is major, 3 then 4 is minor. Switch to 7th and the fourth note tells you which kind of seventh.",
+     "alt": "C major on the slide rule in the chords view: seven rows, each stacking every other note of the scale from one degree, Dm selected."
+    }
+   ]
+  },
+  {
+   "reading": "LX-ONENOTE",
+   "section": "three-kinds-of-job",
+   "blocks": [
+    {
+     "t": "lab",
+     "kind": "rule",
+     "id": "rule-one-e",
+     "kicker": "Try it",
+     "title": "One E, seven chords",
+     "tonic": "C",
+     "fam": "diatonic",
+     "m": 1,
+     "view": "chords",
+     "stack": 4,
+     "deg": 1,
+     "run": "E",
+     "stacks": true,
+     "predict": {
+      "q": "The blue column marks E in every row. In how many of C major’s seven seventh chords is E a chord tone at all?",
+      "a": "Four. It’s the 3 of Cmaj7, the 1 of Em7, the 7 of Fmaj7 and the 5 of Am7. Stack one more note and it joins Dm9 as the 9: colour, not a chord tone."
+     },
+     "listen": "how the number above the E changes from row to row while the note itself never moves. Tap any other window to read that note instead.",
+     "alt": "C major’s seven seventh chords on the slide rule with E marked in every row, showing which chords contain E and what number it is in each."
+    }
+   ]
+  },
+  {
+   "reading": "B07",
+   "section": "why-f-needs-a-sharp",
+   "blocks": [
+    {
+     "t": "lab",
+     "kind": "rule",
+     "id": "rule-b07",
+     "kicker": "Try it",
+     "title": "Slide the pattern to G",
+     "tonic": "C",
+     "fam": "diatonic",
+     "m": 1,
+     "view": "relative",
+     "lanes": [
+      0
+     ],
+     "plain": true,
+     "legend": false,
+     "predict": {
+      "q": "The windows are the major pattern, 2–2–1–2–2–2–1. The tape behind them holds all twelve notes. Drag the tape until G sits in the red window: which window changes to a sharp?",
+      "a": "The 7th. F becomes F♯ and every other window stays a plain letter. One sharp is G major’s key signature, and it’s the F♯ you played at fret 11."
+     },
+     "listen": "the windows never move. Only the notes behind them slide.",
+     "alt": "One row of windows in the major-scale pattern over a sliding tape of all twelve notes, starting on C."
+    }
+   ]
+  },
+  {
+   "reading": "u07",
+   "section": "use-a-few-notes",
+   "blocks": [
+    {
+     "t": "lab",
+     "kind": "rule",
+     "id": "rule-u07",
+     "kicker": "Try it",
+     "title": "Slide the pattern to D",
+     "tonic": "C",
+     "fam": "diatonic",
+     "m": 1,
+     "view": "relative",
+     "lanes": [
+      0
+     ],
+     "plain": true,
+     "legend": false,
+     "predict": {
+      "q": "The windows are the major pattern, 2–2–1–2–2–2–1. Drag the tape until D sits in the red window. How many windows show a sharp now?",
+      "a": "Two: F♯ and C♯. Same pattern, so the same frets on one string, but two notes need sharps to keep the steps in order."
+     },
+     "listen": "the windows never move. Only the notes behind them slide.",
+     "alt": "One row of windows in the major-scale pattern over a sliding tape of all twelve notes, starting on C."
+    }
+   ]
+  }
+ ],
+ "collections": [
+  {
+   "id": "reference",
+   "add": [
+    {
+     "id": "LX-NAMES",
+     "after": "LX-MODES"
+    }
+   ]
+  }
+ ]
+}

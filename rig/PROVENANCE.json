@@ -1,0 +1,124 @@
+{
+  "engine": {
+    "package": "neural-amp-modeler-wasm",
+    "version": "3.0.7",
+    "license": "MIT",
+    "source": "https://github.com/tone-3000/neural-amp-modeler-wasm",
+    "sourceCommit": "ea8dc285462d6cedd982691b9f090cd03dac04a2",
+    "packageIntegrity": "sha512-y0grDbAtr+im9eJP+KjDbcLhbYR8NM1mvjd8u7o4NeUC2f5SlU3E2jLTLmWqCZJ5gbzGBlT03DLCPCRHY9OEiw==",
+    "packageSha256": "e8169b99459a7eedc4c140b901ad8447ed5480cfc268104bcff1da4b133285ce",
+    "onlyStandaloneEngineVendored": true,
+    "runtimeDependencies": [],
+    "sourceAvailability": {
+      "NeuralAmpModelerCore": "https://github.com/sdatkinson/NeuralAmpModelerCore/tree/v0.5.4",
+      "Eigen": "https://gitlab.com/libeigen/eigen/-/tree/bc3b39870ecb690a623a3f49149a358b95c5781d",
+      "AudioDSPTools": "https://github.com/sdatkinson/AudioDSPTools/tree/0827c6c2fc0deced568536142ea86f189e0b98a1",
+      "nlohmann": "https://github.com/sdatkinson/NeuralAmpModelerCore/tree/v0.5.4/Dependencies/nlohmann"
+    }
+  },
+  "models": {
+    "author": "Matt Hartman",
+    "sourceRepository": "https://github.com/hartmamt/riffsmith",
+    "commit": "228b801ccc8b518d0a1fb53a8e63355a2fbd153f",
+    "license": "MIT",
+    "explicitRightsStatement": "RIFFSMITH-SOURCE-README.md Credits and licenses: MIT covers the four bundled author-trained captures.",
+    "captureKind": "amp_cab",
+    "sampleRate": 48000,
+    "softwareModelingStatus": "Third-party trained capture; audible quality/device acceptance not asserted."
+  },
+  "assets": [
+    {
+      "file": "riffsmith-clean.nam",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/public/nam/models/riffsmith-clean.nam",
+      "bytes": 297028,
+      "sha256": "433f93c73abfc86b1ab46adc8ec7e0eaa46a7286727708880c285c10a1642741",
+      "servedAs": "riffsmith-clean.json"
+    },
+    {
+      "file": "riffsmith-distorted.nam",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/public/nam/models/riffsmith-distorted.nam",
+      "bytes": 294305,
+      "sha256": "ec52e16296f96fdd1d07d1aaa699e33e17df253f026f785f135080e1eb5db007",
+      "servedAs": "riffsmith-distorted.json"
+    },
+    {
+      "file": "riffsmith-bass-clean.nam",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/public/nam/models/riffsmith-bass-clean.nam",
+      "bytes": 295794,
+      "sha256": "af11453ec552c93acc9cf2de76de56b730a3cad4c18bffba9a71b9b84ca7eff6",
+      "servedAs": null
+    },
+    {
+      "file": "riffsmith-bass-distorted.nam",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/public/nam/models/riffsmith-bass-distorted.nam",
+      "bytes": 296482,
+      "sha256": "88e43dad1b88d423857b2c45e34241af74dc56e8ab5526efa327523a70d7b58e",
+      "servedAs": null
+    },
+    {
+      "file": "RIFFSMITH-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/LICENSE",
+      "bytes": 1069,
+      "sha256": "ccaf828b0ad6a1c64b70b2bc0a35e8f283990fbadf2bc9748679b74a8af5b5f4"
+    },
+    {
+      "file": "RIFFSMITH-SOURCE-README.md",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/README.md",
+      "bytes": 21073,
+      "sha256": "1b879d8af7b00616f03f1f3e4e4c71f5bdc768d5b5f4504fe42bd7aae87194b1",
+      "servedAs": null
+    },
+    {
+      "file": "index.js",
+      "source": "npm:neural-amp-modeler-wasm@3.0.7",
+      "bytes": 9389,
+      "sha256": "ddf4966382d0096b34f7b908b3ba56b9a1c86314f57bf2b8508d8dffb05881cc"
+    },
+    {
+      "file": "nam-worklet.js",
+      "source": "npm:neural-amp-modeler-wasm@3.0.7",
+      "bytes": 18736,
+      "sha256": "999c8d50e0216d44b7fa6afba8e8394e236992f88f8d4228880cf67f0687ef32"
+    },
+    {
+      "file": "nam-engine.wasm",
+      "source": "npm:neural-amp-modeler-wasm@3.0.7",
+      "bytes": 415300,
+      "sha256": "a477f51681c26eb27a791b18447010481bd4ceb5cee65fce0376772f2d5f4c81"
+    },
+    {
+      "file": "NAM-ENGINE-LICENSE.txt",
+      "source": "npm:neural-amp-modeler-wasm@3.0.7",
+      "bytes": 1065,
+      "sha256": "bbb84aa0a04089376ba052ea319fa025dbde1dfe01f25d4f209b8eb8f412f1b9"
+    }
+  ],
+  "dependencyLicenses": [
+    {
+      "file": "NAM-CORE-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/sdatkinson/NeuralAmpModelerCore/v0.5.4/LICENSE",
+      "bytes": 1072,
+      "sha256": "ba9624e2138bc70749ccf6742b14ec9fac26b2197ca8de85c4d0bd4eeafa0a21"
+    },
+    {
+      "file": "AUDIODSPTOOLS-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/sdatkinson/AudioDSPTools/0827c6c2fc0deced568536142ea86f189e0b98a1/LICENSE",
+      "bytes": 1072,
+      "sha256": "ba9624e2138bc70749ccf6742b14ec9fac26b2197ca8de85c4d0bd4eeafa0a21"
+    },
+    {
+      "file": "EIGEN-COPYING.MPL2",
+      "source": "https://gitlab.com/libeigen/eigen/-/raw/bc3b39870ecb690a623a3f49149a358b95c5781d/COPYING.MPL2",
+      "bytes": 16727,
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "servedAs": "EIGEN-COPYING-MPL2.txt"
+    },
+    {
+      "file": "NLOHMANN-LICENSE.MIT",
+      "source": "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/LICENSE.MIT",
+      "bytes": 1076,
+      "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
+      "servedAs": "NLOHMANN-LICENSE.txt"
+    }
+  ]
+}

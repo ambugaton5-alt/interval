@@ -1,0 +1,80 @@
+"""How loud each string is inside a strum, by direction and by its place in the sweep, from GuitarSet's per-string recordings.
+    python3 -I strings.py <guitarset dir> <out.json>
+<guitarset dir>/hex holds <take>_hex_cln.wav (six channels, low E first), beside ann/ and pickup/.
+A pickup hears each string at its own level, and a player plays some strings harder than others whatever the stroke, so
+every level is taken against that string's own usual level in the same take (its median over all strokes), and then
+against the stroke's own mean. What is left is what the direction and the order of the sweep do."""
+import glob, json, os, sys, collections
+import numpy as np
+from scipy.io import wavfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gs, onsets
+SRC, OUT = sys.argv[1], sys.argv[2]
+db = lambda v: 20 * np.log10(np.sqrt(np.mean(v ** 2)) + 1e-9)
+rows = []
+for f in sorted(glob.glob(os.path.join(SRC, 'ann', '*_comp.jams'))):
+    take = os.path.basename(f)[:-5]; hx = os.path.join(SRC, 'hex', take + '_hex_cln.wav')
+    if not os.path.exists(hx): continue
+    n = gs.name(f); t = gs.load(f); S = gs.strokes(t['notes'])
+    full = [q for q in S if q['n'] >= 4]
+    if len(full) < 0.4 * len(S) or len(full) < 20: continue          # the strummed takes, as in anatomy.py
+    sr, x = wavfile.read(hx); x = x.astype(np.float64) / 32768.0
+    if x.ndim != 2 or x.shape[1] != 6: continue
+    # each string's own attack: flux on its channel, the first rise near the annotated onset
+    fl = [onsets.flux(x[:, s], sr) for s in range(6)]
+    take_rows = []
+    for si, s in enumerate(S):
+        if s['n'] < 3: continue
+        notes = []
+        for (nt, nd, pitch, string) in s['notes']:
+            F, tt, dt = fl[string]; sm = np.convolve(F, np.ones(3) / 3, 'same')
+            i0 = max(0, int((nt - 0.05 - tt[0]) / dt)); i1 = int((nt + 0.012 - tt[0]) / dt); w = sm[i0:i1]
+            if len(w) < 5: continue
+            b0 = max(0, i0 - 50); base = float(np.median(sm[b0:i0])) if i0 > b0 else 0.0; pk = float(w.max())
+            if pk < 2.0 * base + 0.3: continue                                   # no clear attack on this string's channel
+            on = tt[0] + (i0 + int(np.argmax(w >= base + 0.35 * (pk - base)))) * dt
+            a = int(on * sr); lv = db(x[a:a + int(0.05 * sr), string])
+            notes.append(dict(s=string, on=on, lv=lv))
+        if len(notes) < 3: continue
+        notes.sort(key=lambda q: q['on']); strs = [q['s'] for q in notes]; ts = [q['on'] for q in notes]
+        if np.std(ts) == 0: continue
+        d = float(np.corrcoef(strs, ts)[0, 1])
+        if abs(d) < 0.8: continue                                                 # a clean sweep one way
+        take_rows.append(dict(take=take, style=n['style'], bpm=n['bpm'], player=n['player'], dir='D' if d > 0 else 'U', notes=notes, span=ts[-1] - ts[0]))
+    # each string's usual level in this take
+    by = collections.defaultdict(list)
+    for r in take_rows:
+        for q in r['notes']: by[q['s']].append(q['lv'])
+    usual = {s: float(np.median(v)) for s, v in by.items() if len(v) >= 8}
+    for r in take_rows:
+        if not all(q['s'] in usual for q in r['notes']): continue
+        rel = [q['lv'] - usual[q['s']] for q in r['notes']]; m = float(np.mean(rel))
+        r['rel'] = [round(v - m, 2) for v in rel]; r['loud'] = round(m, 2); r['gaps'] = [round((r['notes'][i + 1]['on'] - r['notes'][i]['on']) * 1000, 2) for i in range(len(r['notes']) - 1)]
+        r['strings'] = [q['s'] for q in r['notes']]; del r['notes']; rows.append(r)
+    print(take, len(take_rows), flush=True)
+json.dump(rows, open(OUT, 'w'))
+R = rows; print('\nclean sweeps measured: %d (down %d, up %d) from %d takes' % (len(R), sum(r['dir'] == 'D' for r in R), sum(r['dir'] == 'U' for r in R), len(set(r['take'] for r in R))))
+for d in 'DU':
+    print('\n%s strokes: level of each string against the stroke\'s mean, by its place in the sweep (dB, median; first hit to last)' % ('DOWN' if d == 'D' else 'UP'))
+    for nn in (3, 4, 5, 6):
+        a = np.array([r['rel'] for r in R if r['dir'] == d and len(r['rel']) == nn])
+        if len(a) >= 15: print('   %d strings (n=%4d): %s   | sd within a place %.1f dB' % (nn, len(a), '  '.join('%+5.1f' % v for v in np.median(a, axis=0)), float(np.mean(np.std(a, axis=0)))))
+    # by normalised place, all sizes
+    xs, ys = [], []
+    for r in R:
+        if r['dir'] != d: continue
+        k = len(r['rel'])
+        for i, v in enumerate(r['rel']): xs.append(i / (k - 1)); ys.append(v)
+    xs, ys = np.array(xs), np.array(ys); c = np.polyfit(xs, ys, 2)
+    print('   all sizes: first %+.1f dB, middle %+.1f dB, last %+.1f dB (fitted curve); straight-line fall first to last %.1f dB' % (np.polyval(c, 0), np.polyval(c, 0.5), np.polyval(c, 1), -np.polyfit(xs, ys, 1)[0]))
+    g = np.array([v for r in R if r['dir'] == d for v in r['gaps']]); print('   gap from one string to the next: median %.1f ms (25th %.1f, 75th %.1f); whole sweep, 4+ strings: %.0f ms' % (np.median(g), np.percentile(g, 25), np.percentile(g, 75), 1000 * np.median([r['span'] for r in R if r['dir'] == d and len(r['rel']) >= 4])))
+    gp = collections.defaultdict(list)
+    for r in R:
+        if r['dir'] == d and len(r['gaps']) == 4:
+            for i, v in enumerate(r['gaps']): gp[i].append(v)
+    if gp: print('   5 strings, each gap in turn (ms): %s' % '  '.join('%.1f' % np.median(gp[i]) for i in sorted(gp)))
+# does a louder stroke change the shape?
+for d in 'DU':
+    a = [r for r in R if r['dir'] == d and len(r['rel']) >= 4]
+    lo = [r['rel'][0] - r['rel'][-1] for r in a if r['loud'] < -2]; hi = [r['rel'][0] - r['rel'][-1] for r in a if r['loud'] > 2]
+    if len(lo) > 10 and len(hi) > 10: print('%s: first string over last, quiet strokes %+.1f dB (n=%d), loud strokes %+.1f dB (n=%d)' % (d, np.median(lo), len(lo), np.median(hi), len(hi)))
