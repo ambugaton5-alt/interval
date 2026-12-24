@@ -1,0 +1,239 @@
+"""A small path tracer for paper scenes (2.5D: sheets of paper at heights above a desk, seen from above).
+
+Light:  a window (area light, upper left, the lit-paper neck's key direction) + a soft sky dome.
+Paths:  per pixel, rays toward the window and the sky are marched through the height field. A ray that hits a sheet
+        takes the light that sheet transmits (thin paper passes ~10 % of what falls on it, dyed by its colour) and, for
+        sky rays, the light the sheet's side bounces back (colour bleeding). A sounding note is a lamp under its card.
+Paper:  fibre formation, cut fibres and micro-tooth; albedo varies by about 1 %, relief is lit by the window.
+Output: linear radiance, filmic tone curve, sRGB.
+
+python3 trace.py <name> [night]   reads <name>_albedo.png, <name>_geo.json, lamp.json; writes <name>_render.png
+"""
+import sys, json, time
+import numpy as np
+from PIL import Image
+
+NAME = sys.argv[1]
+NIGHT = len(sys.argv) > 2 and sys.argv[2] == "night"
+rng = np.random.default_rng(7)
+t0 = time.time()
+
+def srgb2lin(c): return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+def lin2srgb(c): return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - 0.055)
+
+alb2 = srgb2lin(np.asarray(Image.open(NAME + "_albedo.png").convert("RGB"), dtype=np.float32) / 255.0)
+H2px, W2px = alb2.shape[:2]
+S = 2                                 # albedo is at 2x
+W1, H1n = W2px // S, H2px // S
+geo = json.load(open(NAME + "_geo.json"))
+
+# ------------------------------------------------------------------------------------------- the height field
+def sd_rrect(X, Y, x, y, w, h, r):
+    cx, cy = x + w / 2, y + h / 2
+    qx, qy = np.abs(X - cx) - (w / 2 - r), np.abs(Y - cy) - (h / 2 - r)
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+def radius(g):
+    r = g["r"]
+    if isinstance(r, str):
+        if "%" in r: return min(g["w"], g["h"]) / 2
+        r = float(r.split("px")[0] or 0)
+    return min(r, g["w"] / 2, g["h"] / 2)
+
+def heightfield(scale):
+    W, Hh = W1 * scale, H1n * scale
+    X, Y = np.meshgrid((np.arange(W) + 0.5) / scale, (np.arange(Hh) + 0.5) / scale)
+    Hf = np.zeros((Hh, W), np.float32)
+    for g in geo:
+        d = sd_rrect(X, Y, g["x"], g["y"], g["w"], g["h"], radius(g))
+        if g.get("hole"):
+            hx, hy, hw, hh, hr = [float(v) for v in g["hole"].split(",")]
+            d = np.maximum(d, -sd_rrect(X, Y, hx, hy, hw, hh, hr))
+        cov = np.clip(0.5 - d * scale, 0, 1).astype(np.float32)
+        Hf = Hf * (1 - cov) + g["z"] * cov
+    return Hf
+
+Hhi = heightfield(S)
+H1 = Hhi.reshape(H1n, S, W1, S).mean(axis=(1, 3))
+alb1 = alb2.reshape(H1n, S, W1, S, 3).mean(axis=(1, 3))
+print(f"height field {time.time()-t0:.1f}s")
+
+# ------------------------------------------------------------------------------------------- light
+if not NIGHT:
+    L = np.array([-0.45, -0.55, 0.58]); L /= np.linalg.norm(L)       # screen x right, y down, z up (window ~37 deg up)
+    SUN, SKY, CONE = 1.0, 0.58, np.radians(17)
+    TRANS, BOUNCE = 0.15, 0.17
+    EXPO = 0.845
+else:
+    L = np.array([-0.55, -0.68, 0.22]); L /= np.linalg.norm(L)       # the low lamp
+    SUN, SKY, CONE = 1.5, 0.12, np.radians(9)
+    TRANS, BOUNCE = 0.12, 0.17
+    EXPO = 1.1
+
+def cone_dirs(axis, half, n):
+    a = axis / np.linalg.norm(axis)
+    t = np.cross(a, [0, 0, 1.0]); t /= np.linalg.norm(t); b = np.cross(a, t)
+    u = rng.random(n); v = rng.random(n)
+    cosr = 1 - u * (1 - np.cos(half)); sinr = np.sqrt(1 - cosr ** 2); ph = 2 * np.pi * v
+    return (a[None] * cosr[:, None] + t[None] * (sinr * np.cos(ph))[:, None] + b[None] * (sinr * np.sin(ph))[:, None])
+
+def sky_dirs(n):
+    # cosine-weighted hemisphere, stratified
+    k = int(np.sqrt(n)); out = []
+    for i in range(k):
+        for j in range(k):
+            u = (i + rng.random()) / k; v = (j + rng.random()) / k
+            r = np.sqrt(u); ph = 2 * np.pi * v
+            out.append([r * np.cos(ph), r * np.sin(ph), np.sqrt(max(0.0, 1 - u))])
+    return np.array(out)
+
+STEPS = np.array([0.6, 1.2, 1.9, 2.7, 3.6, 4.7, 6.0, 7.6, 9.5, 12, 15, 19, 24, 31, 40, 52])
+# lighting is solved at the albedo's own resolution (2x), sampling the height field bilinearly
+H1n, W1 = H2px, W2px
+H1 = Hhi; alb1 = alb2
+Yi, Xi = np.mgrid[0:H1n, 0:W1].astype(np.float32)
+Hp = H1
+
+def bil(A, x, y):
+    x = np.clip(x, 0, W1 - 1.001); y = np.clip(y, 0, H1n - 1.001)
+    x0 = x.astype(np.int32); y0 = y.astype(np.int32); fx = x - x0; fy = y - y0
+    return (A[y0, x0] * (1 - fx) * (1 - fy) + A[y0, x0 + 1] * fx * (1 - fy) + A[y0 + 1, x0] * (1 - fx) * fy + A[y0 + 1, x0 + 1] * fx * fy)
+
+def march(d):
+    """For one direction: per pixel, the colour of the first sheet the ray meets, or -1 where it reaches the light."""
+    dxy = np.hypot(d[0], d[1]); ux, uy = d[0] / max(dxy, 1e-6), d[1] / max(dxy, 1e-6); tan = d[2] / max(dxy, 1e-6)
+    hit = np.zeros((H1n, W1), bool); hc = np.zeros((H1n, W1, 3), np.float32)
+    for s in STEPS:
+        rz = Hp + s * tan + 0.12
+        if rz.min() > 14.0: break
+        fxq = Xi + ux * s * S; fyq = Yi + uy * s * S
+        hq = bil(H1, fxq, fyq)
+        new = (hq > rz) & ~hit
+        if new.any():
+            qx = np.clip(fxq.astype(np.int32), 0, W1 - 1); qy = np.clip(fyq.astype(np.int32), 0, H1n - 1)
+            hc[new] = alb1[qy[new], qx[new]]
+            hit |= new
+    return hit, hc
+
+sun = np.zeros((H1n, W1, 3), np.float32)
+dirs = cone_dirs(L, CONE, 28)
+for d in dirs:
+    hit, hc = march(d)
+    sun += np.where(hit[..., None], TRANS * hc, 1.0)
+sun /= len(dirs)
+print(f"window {time.time()-t0:.1f}s")
+
+sky = np.zeros((H1n, W1, 3), np.float32)
+sd = sky_dirs(49)
+for d in sd:
+    hit, hc = march(d)
+    sky += np.where(hit[..., None], BOUNCE * hc + 0.5 * TRANS * hc, 1.0)
+sky /= len(sd)
+print(f"sky {time.time()-t0:.1f}s")
+
+# ------------------------------------------------------------------------------------------- the sounding note's lamp
+lampE = np.zeros((H1n, W1, 3), np.float32)
+try:
+    lamp = json.load(open("lamp.json"))
+except Exception:
+    lamp = None
+if lamp:
+    lx, ly = lamp["x"], lamp["y"]; Z0 = lamp.get("z0", 0.0); hl = Z0 + 3.6
+    col = np.array([int(lamp["color"][i:i + 2], 16) / 255 for i in (1, 3, 5)])
+    dye = srgb2lin(col); dye = dye / dye.max()
+    lampc = srgb2lin(np.array([1.0, 0.86, 0.62]))                # warm-white lamp
+    through = lampc * (0.12 + 0.88 * dye ** 1.5)                 # what crosses the card's dye
+    r2 = ((Xi + 0.5) / S - lx) ** 2 + ((Yi + 0.5) / S - ly) ** 2
+    rel = hl - Hp
+    E = 6500.0 * np.clip(rel, 0.2, None) / (r2 + rel ** 2 + 70.0) ** 1.5
+    # shadowed by neighbouring cards: march toward the lamp
+    vis = np.ones((H1n, W1), np.float32)
+    dist = np.sqrt(r2)
+    for f in (0.2, 0.35, 0.5, 0.65, 0.8):
+        qxf = Xi + (lx * S - Xi) * f; qyf = Yi + (ly * S - Yi) * f
+        rz = Hp + (hl - Hp) * f
+        own = ((qxf / S - lx) ** 2 + (qyf / S - ly) ** 2) < 15.5 ** 2
+        qx = np.clip(qxf.astype(np.int32), 0, W1 - 1); qy = np.clip(qyf.astype(np.int32), 0, H1n - 1)
+        vis *= np.where((H1[qy, qx] > rz) & ~own & (dist > 16), 0.35, 1.0)
+    lampE = (E * vis)[..., None] * through[None, None]
+    print(f"lamp {time.time()-t0:.1f}s")
+
+# ------------------------------------------------------------------------------------------- paper
+def up(a):
+    return a
+
+def blur(a, r):
+    # separable box blur x3 (close to gaussian)
+    for _ in range(3):
+        k = int(max(1, r))
+        a = (np.cumsum(np.pad(a, ((0, 0), (k, k)), mode="wrap"), 1)[:, 2 * k:] - np.cumsum(np.pad(a, ((0, 0), (k, k)), mode="wrap"), 1)[:, :-2 * k]) / (2 * k)
+        a = (np.cumsum(np.pad(a, ((k, k), (0, 0)), mode="wrap"), 0)[2 * k:] - np.cumsum(np.pad(a, ((k, k), (0, 0)), mode="wrap"), 0)[:-2 * k]) / (2 * k)
+    return a[:H2px, :W2px] if a.shape[0] >= H2px else a
+
+def noise(sig):
+    n = rng.standard_normal((H2px + 2, W2px + 2)).astype(np.float32)
+    n = blur(n, sig)[:H2px, :W2px]
+    return n / (n.std() + 1e-6)
+
+formation = noise(26) * 0.6 + noise(9) * 0.4
+grain = noise(1)
+# fibres: many short slightly curved strokes
+fib = np.zeros((H2px, W2px), np.float32)
+nf = int(W2px * H2px / 90)
+x0 = rng.random(nf) * W2px; y0 = rng.random(nf) * H2px; ang = rng.random(nf) * np.pi; ln = 6 + rng.random(nf) * 22
+amp = rng.choice([-1.0, 1.0], nf) * (0.4 + rng.random(nf))
+for t in np.linspace(0, 1, 14):
+    bend = 0.25 * np.sin(t * np.pi)
+    xs = np.clip((x0 + np.cos(ang + bend) * ln * t).astype(int), 0, W2px - 1)
+    ys = np.clip((y0 + np.sin(ang + bend) * ln * t).astype(int), 0, H2px - 1)
+    np.add.at(fib, (ys, xs), amp)
+fib = blur(fib, 1)[:H2px, :W2px]; fib /= fib.std() + 1e-6
+
+lum = alb2 @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+sat = alb2.max(-1) - alb2.min(-1)
+dark = lum < 0.08
+# albedo: ~1 % formation, cut fibres a touch stronger on coloured and dark stock
+a_var = 0.007 * formation + 0.004 * grain + (0.006 + 0.012 * sat) * fib
+a_var = np.where(dark, 0.010 * fib + 0.010 * formation, a_var)
+albedo = np.clip(alb2 * (1 + a_var[..., None]) + np.where(dark, 0.0025 * np.clip(fib, 0, None), 0)[..., None], 0, 1)
+
+# relief: the tooth lit by the window, strongest at night (a raking lamp)
+relief = 0.55 * grain + 0.35 * fib + 0.25 * formation
+gy, gx = np.gradient(relief)
+k = 0.022 if not NIGHT else 0.06
+nl = 1 + k * (-(gx * L[0] + gy * L[1]) / max(L[2], 0.2))
+
+# ------------------------------------------------------------------------------------------- the cut edges
+gyh, gxh = np.gradient(Hhi)
+gm = np.hypot(gxh, gyh)
+edge = np.clip(gm / 1.2, 0, 1)
+facing = np.where(gm > 1e-3, -(gxh * L[0] + gyh * L[1]) / (gm * np.hypot(L[0], L[1]) + 1e-6), 0)
+rim_lit = edge * np.clip(facing, 0, 1)          # a cut face toward the light: the paper's white core catches it
+rim_dark = edge * np.clip(-facing, 0, 1)
+
+# ------------------------------------------------------------------------------------------- compose
+Yh, Xh = np.mgrid[0:H2px, 0:W2px]
+diag = ((Xh / W2px) * 0.62 + (Yh / H2px) * 0.78) / 1.4
+vig = 1 - 0.05 * (((Xh / W2px) - 0.5) ** 2 + ((Yh / H2px) - 0.45) ** 2) * 4
+window = ((1.06 - 0.12 * diag) if not NIGHT else (1.15 - 0.45 * diag)) * vig
+WARM = np.array([1.0, 0.965, 0.915], np.float32) if not NIGHT else np.array([1.0, 0.86, 0.66], np.float32)
+COOL = np.array([0.93, 0.965, 1.03], np.float32) if not NIGHT else np.array([0.75, 0.82, 1.0], np.float32)
+E = (SUN * L[2] * up(sun) * nl[..., None] * WARM + SKY * up(sky) * COOL) * window[..., None]
+rad = albedo * E + albedo * up(lampE) * 1.0
+# the lit card itself: lamp light through its own dye
+if lamp:
+    r2h = ((Xh + 0.5) / S - lamp["x"]) ** 2 + ((Yh + 0.5) / S - lamp["y"]) ** 2
+    inside = np.clip((14.0 - np.sqrt(r2h)) * 2, 0, 1) * (Hhi > lamp.get("z0", 0.0) + 3.5)
+    glow = 0.72 + 0.28 * np.exp(-r2h / (2 * 9.0 ** 2))
+    rad = rad * (1 - 0.35 * inside[..., None]) + (inside * glow)[..., None] * (1.25 * through[None, None] * (0.25 + 0.75 * dye[None, None]) + 0.35 * albedo)
+core = np.clip(albedo * 0.5 + 0.5, 0, 1)
+rad = rad * (1 - 0.35 * rim_lit[..., None]) + core * E * 0.35 * rim_lit[..., None] * 1.15
+rad = rad * (1 - 0.10 * rim_dark[..., None])
+
+x = rad * EXPO
+# gentle filmic shoulder
+x = x / (1 + 0.10 * x)
+x = x * 1.08
+out = np.clip(lin2srgb(np.clip(x, 0, 1)), 0, 1)
+Image.fromarray((out * 255 + 0.5).astype(np.uint8)).save(NAME + ("_night" if NIGHT else "") + "_render.png")
+print(f"done {time.time()-t0:.1f}s")

@@ -1,0 +1,40 @@
+{
+  "assignment": {
+    "A": {
+      "source": "Session trio",
+      "sha256": "64efbf8588bccc659eb6d98e9624a12cedb4a5234f099bf8840381fb03ea9755",
+      "lu": -16.000266019543783,
+      "peak": -3.8453684792653804
+    },
+    "B": {
+      "source": "Session remix",
+      "sha256": "241743dfaf0c8517d34a14400491423f0d6fa28f44071ef20b6a94a28aa9f033",
+      "lu": -16.000265411728073,
+      "peak": -3.8794627991683415
+    },
+    "C": {
+      "source": "Band v2",
+      "sha256": "9a19fb1c010dfbdd2dc1ff375fceab5d3a86ed270399ae41828957e3fd80673f",
+      "lu": -16.000265998362014,
+      "peak": -2.383827230162353
+    }
+  },
+  "info": {
+    "engine": "v2",
+    "bars": 24,
+    "tempo": 114,
+    "key": "A",
+    "changes": "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7",
+    "attacks": {
+      "drums": 225,
+      "bass": 80,
+      "gtr": 120,
+      "keys": 106
+    },
+    "amped": true,
+    "room": true,
+    "bytes": 9797164
+  },
+  "frames": 1212632,
+  "sr": 48000
+}

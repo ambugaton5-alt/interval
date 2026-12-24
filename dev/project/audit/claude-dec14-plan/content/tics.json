@@ -1,0 +1,222 @@
+{
+ "a great deal of": {
+  "tot": 13,
+  "docs": 13,
+  "ids": "E08 B01 B05 u05 u08 LX-POLY B14 E26 bs02 bs04 E31 N13 HV03"
+ },
+ "before you read on": {
+  "tot": 10,
+  "docs": 10,
+  "ids": "E04 E11 E21 u03 B02R B12 ub02 N17 N18 HX-TUNINGS"
+ },
+ "read on": {
+  "tot": 9,
+  "docs": 9,
+  "ids": "E04 E11 E21 u03 B02R B12 ub02 N17 N18"
+ },
+ "the whole (point|reason|trick|idea|job|mood|lesson|secret)": {
+  "tot": 3,
+  "docs": 3,
+  "ids": "E15 MINI16 E29"
+ },
+ "that’s the whole": {
+  "tot": 1,
+  "docs": 1,
+  "ids": "N02"
+ },
+ "which is why": {
+  "tot": 29,
+  "docs": 25,
+  "ids": "E02×3 E03 E06 E10 HLS-READING B01 B03 MINI16 u03 LX-HOME×2 LX-LENSES B00 B02R×2 B12 E25 E26 bj01 B13S E27.blue-third.1 E29 E34 N04 LX-CAGED.use.1 HV03 HV05"
+ },
+ "worth (knowing|it|the)": {
+  "tot": 5,
+  "docs": 5,
+  "ids": "E04 MINI16 E01.registered-third.1 B13 HX-TUNINGS"
+ },
+ "Next time": {
+  "tot": 94,
+  "docs": 88,
+  "ids": "HLS-PRACTICE B01 B02 B03 B04 B05×2 B06×2 B07×2 B08 B09 B10 B11 ML10 u01 u02 u03 u04 u05 u06 u07×2 u08 u09 u10×2 B00 B01T"
+ },
+ "Don’t take my word": {
+  "tot": 1,
+  "docs": 1,
+  "ids": "B03"
+ },
+ "for free": {
+  "tot": 4,
+  "docs": 4,
+  "ids": "LX-ONENOTE bj03 B11R LX-CAGED.use.1"
+ },
+ "unfair": {
+  "tot": 2,
+  "docs": 2,
+  "ids": "B03 B12"
+ },
+ "on purpose": {
+  "tot": 23,
+  "docs": 23,
+  "ids": "E06 E09 E15 B01 B02 B10 ML10 HLS-RIFF u01 u02 B12 B15 bs03 u11 ub01 B05A B13B B13S E27 N13 N18 E04.sixteenths.1 BTS-CREEP"
+ },
+ "isn’t X. It’s": {
+  "tot": 7,
+  "docs": 7,
+  "ids": "E03 HLS-PRACTICE B06 B07 LX-CAGED bs04 B14B"
+ },
+ "Not X. Y": {
+  "tot": 2,
+  "docs": 2,
+  "ids": "HLS-LISTEN LX-HOME"
+ },
+ "honestly": {
+  "tot": 2,
+  "docs": 2,
+  "ids": "HLS-RIFF B14"
+ },
+ "quietly": {
+  "tot": 1,
+  "docs": 1,
+  "ids": "BTS-CREEP"
+ },
+ "nothing more": {
+  "tot": 0,
+  "docs": 0,
+  "ids": ""
+ },
+ "that’s it": {
+  "tot": 0,
+  "docs": 0,
+  "ids": ""
+ },
+ "Here are": {
+  "tot": 16,
+  "docs": 16,
+  "ids": "E08 B03 u03 LX-BSTRING B02R B14 bs05 ub02 B13S E28.pressure.1 N05 N07 N17 HV04 BTS-EVERLONG BTS-MIAB"
+ },
+ "in other words": {
+  "tot": 0,
+  "docs": 0,
+  "ids": ""
+ },
+ "simply": {
+  "tot": 6,
+  "docs": 6,
+  "ids": "E03 E24 HLS-TAB E25 HX-PROG HX-TUNINGS"
+ },
+ "just": {
+  "tot": 88,
+  "docs": 63,
+  "ids": "E01 E04×3 E06×2 E08×2 E09×2 E10 E11 E12×2 E13×3 E15 E18×2 E19 E22×2 E23 HLS-LISTEN×2 HLS-CHORDS HLS-PRACTICE×2 B01 B04 B05 B06 B07×3 ML10×2 E03.first-inversion.1×2 u01×2"
+ },
+ "really": {
+  "tot": 8,
+  "docs": 8,
+  "ids": "E11 B03 B09 u03 LX-SHAPES ub01 HX-POLY HX-STYLES"
+ },
+ "actually": {
+  "tot": 15,
+  "docs": 13,
+  "ids": "E02×2 E03 E08 E11 E15 E18×2 B04 B07 B11 u09 LX-SHAPES N01 HX-TUNINGS"
+ },
+ "Notice": {
+  "tot": 19,
+  "docs": 17,
+  "ids": "E11 E12×2 E13 E15 E17 E20 E24 HLS-READING ML10 MINI16 LX-PENTA LX-CAGED E30 LX-PENTA.boxes.1 BTS-EVERLONG BTS-MIAB BTS-CREEP×2"
+ },
+ "Guess": {
+  "tot": 34,
+  "docs": 31,
+  "ids": "E01 E03 E08 E09 E17 E21 HLS-TAB×2 B02 B07 B08 B10 u01 u02 u03 u08 LX-MODES LX-PENTA LX-NAMES u12 ub01 ub02 ub05 B09F×2 E34 E35"
+ },
+ "Predict": {
+  "tot": 6,
+  "docs": 6,
+  "ids": "E11 E18 B06 u09 LX-LENSES BTS-CREEP"
+ },
+ "Which ": {
+  "tot": 60,
+  "docs": 53,
+  "ids": "E06×2 E14 E20 E21 E22 HLS-READING HLS-CHORDS B03 B04 B05 B06 B07×2 B08 B09 HLS-RIFF u06 LX-MODES LX-PENTA LX-CAGED B00 B02R B05S B12 B13×3 B14"
+ },
+ "What ": {
+  "tot": 27,
+  "docs": 25,
+  "ids": "E10 E13×2 E17 E23 E24 HLS-READING B08 LX-ONENOTE LX-ODDMETER LX-NAMES B01T E25 bj02 E30 E35 N02 N05 N07 N14 N16 HV06 HX-PROG HX-TUNINGS HX-TWIN BTS-CREEP×2"
+ },
+ "Can you": {
+  "tot": 5,
+  "docs": 5,
+  "ids": "HLS-PRACTICE B03 ub04 B14B NC1"
+ },
+ "odd/strange/weird": {
+  "tot": 34,
+  "docs": 26,
+  "ids": "E03 E04×2 E05 E08 E16 HLS-TAB HLS-READING HLS-PRACTICE HLS-RIFF u07 LX-ODDMETER×3 LX-POLY bj00 bj02 bs03 bs05 ub00 B05F B11R B13B N12 HV01 HX-POLY×5 HX-PROG×2 BTS-EVERLONG"
+ },
+ "colour": {
+  "tot": 27,
+  "docs": 20,
+  "ids": "E01 E02 E03 E14 E22 B11 E01.registered-third.1×2 LX-MODES×3 LX-ONENOTE×2 LX-PENTA×2 LX-LENSES×2 LX-SHAPES×2 E27 E31.dorian.1 E31 E32 N11 N17 HX-SCALES BTS-EVERLONG"
+ },
+ "fretboard (word)": {
+  "tot": 17,
+  "docs": 14,
+  "ids": "E01 E04 E07 E19 E01.registered-third.1 LX-LENSES B02R E26×3 E29 E31 E32 E33 E35×2 N15"
+ },
+ "fingerboard": {
+  "tot": 0,
+  "docs": 0,
+  "ids": ""
+ },
+ "backing track": {
+  "tot": 1,
+  "docs": 1,
+  "ids": "E17"
+ },
+ "top string / bottom string": {
+  "tot": 0,
+  "docs": 0,
+  "ids": ""
+ },
+ "first string": {
+  "tot": 2,
+  "docs": 2,
+  "ids": "E10 u00"
+ },
+ "3rd fret style": {
+  "tot": 1,
+  "docs": 1,
+  "ids": "bs00"
+ },
+ "position III": {
+  "tot": 0,
+  "docs": 0,
+  "ids": ""
+ },
+ "chord library/dictionary": {
+  "tot": 0,
+  "docs": 0,
+  "ids": ""
+ },
+ "favourite": {
+  "tot": 2,
+  "docs": 2,
+  "ids": "E22 BTS-MIAB"
+ },
+ "we": {
+  "tot": 0,
+  "docs": 0,
+  "ids": ""
+ },
+ "Start (button)": {
+  "tot": 1,
+  "docs": 1,
+  "ids": "B04"
+ },
+ "cheesy wants": {
+  "tot": 0,
+  "docs": 0,
+  "ids": ""
+ }
+}

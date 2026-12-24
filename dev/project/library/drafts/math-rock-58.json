@@ -1,0 +1,86 @@
+{
+  "$draft": "S-M batch 1 · research/math-rock.md",
+  "id": "v2:math-rock-58",
+  "subtitle": "ONE-two-three FOUR-five · a clean motif that gathers a band, unison hits, a pedal breakdown and a ride-bell climax",
+  "tempo": 132,
+  "seed": 5832,
+  "arc": "swell",
+  "previewSection": 2,
+  "altPreviewSection": 7,
+  "sections": [
+    { "name": "Motif", "bars": 8, "energy": 1, "roman": "Imaj7 IVmaj7#11 Imaj7 IVmaj7#11 vi7 IVmaj7#11 Imaj7 Vsus2", "mute": { "drums": true, "bass": true, "keys": true, "synth": true } },
+    { "name": "Layers", "bars": 8, "energy": 2, "roman": "Imaj7 IVmaj7#11 vi7 Vsus2 Imaj7 IVmaj7#11 vi7 Vsus2", "beat": "intro", "mute": { "keys": true, "synth": true } },
+    { "name": "Groove A", "bars": 16, "energy": 3, "roman": "Iadd9 iii7 vi7 IVmaj7#11 ii9 Iadd9/3 bVIIadd9 IVmaj7 Iadd9 iii7 vi7 IVmaj7#11 ii9 Iadd9/3 bVIIadd9 IVmaj7", "beat": "grooveA", "mute": { "keys": true } },
+    { "name": "Hits", "bars": 2, "energy": 1, "roman": "IVmaj7 Vsus2", "beat": "hits", "parts": { "gtr": "strum" }, "mute": { "keys": true, "synth": true }, "fill": false },
+    { "name": "Groove B", "bars": 16, "energy": 4, "roman": "Imaj7 Imaj7 vi9 vi9 IVmaj7 bVImaj7 Vsus2 Vsus2 Imaj7 Imaj7 vi9 vi9 IVmaj7 bVImaj7 Vsus2 Vsus2", "beat": "grooveB", "mute": { "synth": true } },
+    { "name": "Hits again", "bars": 2, "energy": 1, "roman": "bVImaj7 Vsus2", "beat": "hits", "parts": { "gtr": "strum" }, "mute": { "keys": true, "synth": true }, "fill": false },
+    { "name": "Pedal breakdown", "bars": 8, "energy": 2, "roman": "I IV/1 bVII/1 IVmaj7/1 I IV/1 bVII/1 IVmaj7/1", "beat": "breakdown", "parts": { "gtr": "travis", "keys": "pad" }, "mute": { "synth": true } },
+    { "name": "Build", "bars": 8, "energy": 4, "roman": "ii9 Iadd9/3 IVmaj7 Vsus2 ii9 Iadd9/3 IVmaj7 Vsus2", "beat": "build", "fill": false },
+    { "name": "Climax", "bars": 32, "energy": 5, "roman": "Iadd9 iii7 vi7 IVmaj7#11 ii9 Iadd9/3 bVIIadd9 IVmaj7 Imaj7 Imaj7 vi9 vi9 IVmaj7 bVImaj7 Vsus2 Vsus2 Iadd9 iii7 vi7 IVmaj7#11 ii9 Iadd9/3 bVIIadd9 IVmaj7 Imaj7 Imaj7 vi9 vi9 IVmaj7 bVImaj7 Vsus2 Vsus2", "beat": "climax" },
+    { "name": "Last hits", "bars": 2, "energy": 1, "roman": "IVmaj7 Vsus2", "beat": "hits", "parts": { "gtr": "strum" }, "mute": { "keys": true, "synth": true }, "fill": false },
+    { "name": "Coda", "bars": 8, "energy": 1, "roman": "Imaj7 IVmaj7#11 Imaj7 IVmaj7#11 vi7 IVmaj7#11 Iadd9 Iadd9", "mute": { "drums": true, "bass": true, "synth": true }, "parts": { "keys": "pad" }, "loopable": false }
+  ],
+  "patterns": {
+    "intro": { "bars": 1, "steps": 10, "lanes": {
+      "R": { "s": "X.x.x.X.x." },
+      "K": { "s": "x........." } } },
+    "grooveA": { "bars": 2, "steps": 10, "lanes": {
+      "H": { "s": "X.x.x.X.x.X.x.X.x.x." },
+      "K": { "s": "x...o.....x...o....." },
+      "S": { "s": "...g..X..g....X....." } } },
+    "hits": { "bars": 1, "steps": 10, "lanes": {
+      "C": { "s": "X.....X..." },
+      "K": { "s": "X.....X..." },
+      "S": { "s": "X.....X.gg" } } },
+    "grooveB": { "bars": 1, "steps": 10, "lanes": {
+      "H": { "s": ".ox.x..xx." },
+      "K": { "s": "x....x...." },
+      "S": { "s": "...g..X..g" } } },
+    "breakdown": { "bars": 1, "steps": 10, "lanes": {
+      "H": { "s": "o.o.o.o.o." },
+      "X": { "s": "......x..." },
+      "K": { "s": "o........." } } },
+    "build": { "bars": 4, "steps": 10, "lanes": {
+      "S": { "s": "o.o.x.x.x.o.o.x.x.x.x.x.x.x.x.xxxxxxXXXX" },
+      "K": { "s": "x.....x...x.....x...x.....x...x.x.x.x.x." },
+      "H": { "s": "x.x.x.x.x.x.x.x.x.x.x.x.x.x.x..........." } } },
+    "climax": { "bars": 8, "steps": 10, "lanes": {
+      "B": { "s": "X.x.x.X.x.", "len": 10 },
+      "K": { "s": "x.x...o.x.", "len": 10 },
+      "S": { "s": "......X..g", "len": 10 },
+      "C": { "s": "X...............................................................................", "len": 80 } } }
+  },
+  "parts": {
+    "drums": { "on": true, "kit": "tight", "vol": 0.74 },
+    "bass": { "on": true, "voice": "finger", "vol": 0.6 },
+    "gtr": { "on": true, "voice": "clean", "part": "arp", "vol": 0.5, "pan": -0.3 },
+    "keys": { "on": true, "voice": "ep", "part": "comp", "vol": 0.34, "pan": 0.32 },
+    "synth": { "on": true, "voice": "a_glass", "part": "arp", "vol": 0.26, "pan": 0.18 }
+  },
+  "invitation": {
+    "template": "Count ONE two three FOUR five. Every chord changes on ONE, never inside the three. Answer the guitar’s motif on FOUR over {c0} and {c1}, and when the hits come, play into the silence after them.",
+    "barRefs": [0, 1]
+  },
+  "mixChain": {
+    "rigId": "neoclassical_clean_shimmer",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "room",
+    "room": 0.24,
+    "bleed": 0.04,
+    "targetLufs": -16,
+    "truePeakMaxDbTP": -1,
+    "notes": "Clean, bright, fairly dry guitar; the glass arp stands in for a second interlocking guitar or vibraphone, panned apart; tight kit, crisp snare."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/math-rock.md",
+    "heard": false,
+    "assetNote": "Recorded tight kit, finger bass, clean electric through the glassy clean rig, electric piano, synth glass arp. No tapping, open-tuning drones or second guitar.",
+    "traits": [
+      { "claim": "loop-built form: solo motif, layers entering one at a time, grooves repeated with variation, unison hits, a quiet breakdown, a build and a ride-bell climax", "source": "published", "ref": "Wikipedia, Math rock; Ableton, Battles: The Art of Repetition; Bandcamp Daily, Brutalist Riffs" },
+      { "claim": "5/8 felt as a long and a short beat; the snare on the start of the two-group with ghost notes; a 2+3 answer bar paired with 3+2", "source": "published", "ref": "Drumscore 5/8 lessons; Not So Modern Drummer, 5/8 rock beats" },
+      { "claim": "maj7, add9, sus2, m9 and IVmaj7♯11 colours from open tunings; borrowed ♭VI and ♭VII; slash chords over a tonic pedal", "source": "published", "ref": "Riffhard, Midwest emo guitar; Soundfly, dreamier guitar chords; Premier Guitar, American Football rig rundown" },
+      { "claim": "chords change on the downbeat, never inside the three-group", "source": "inferred", "ref": "research/math-rock.md §8" }
+    ]
+  }
+}

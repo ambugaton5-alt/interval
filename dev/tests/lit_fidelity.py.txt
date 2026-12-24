@@ -1,0 +1,105 @@
+"""Pixel comparison of the lit layer between two builds, on a frozen clock.
+python3 -I lit_fidelity.py <tests_dir> <build_a> <build_b>
+Lights the same notes at the same frozen instants in both builds and compares the under, over and glass canvases
+over the visible stretch of the neck."""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+A, B = sys.argv[2], sys.argv[3]
+
+FREEZE = """
+(() => { const real = performance.now.bind(performance); let fz = null;
+  performance.now = () => (fz === null ? real() : fz);
+  window.__freeze = (t) => { fz = t; }; window.__real = real; })();
+"""
+
+GRAB = """(sel) => {
+  const out = {};
+  const board = [...document.querySelectorAll('.udf-board')].find(b => b.getBoundingClientRect().width > 200 && b.getBoundingClientRect().top < innerHeight);
+  if (!board) return null;
+  for (const cls of ['ivl-under', 'ivl-over', 'ivl-glass']) {
+    const c = board.querySelector('canvas.' + cls); if (!c) { out[cls] = null; continue; }
+    const sc = board.querySelector('.udf-scroller'); const a = c.getBoundingClientRect(), b = sc.getBoundingClientRect();
+    const dpr = c.width / a.width;
+    const x0 = Math.max(0, Math.floor((Math.max(a.left, b.left, 0) - a.left) * dpr)), x1 = Math.min(c.width, Math.floor((Math.min(a.right, b.right, innerWidth) - a.left) * dpr));
+    const d = c.getContext('2d').getImageData(x0, 0, x1 - x0, c.height).data;
+    out[cls] = { w: x1 - x0, h: c.height, data: Array.from(d) };
+  }
+  return out;
+}"""
+
+
+def scenario(app, route, script):
+    shots = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=H.CHROME)
+        ctx = H.phone(b, app, FREEZE)
+        page = ctx.new_page()
+        page.goto(H.BASE + "index.html" + route, wait_until="load")
+        page.wait_for_timeout(4500)
+        T0 = page.evaluate("window.__real()")
+        page.evaluate(f"window.__freeze({T0})")
+        for step in script:
+            kind, arg = step
+            if kind == "js":
+                page.evaluate(arg)
+            elif kind == "at":
+                page.evaluate(f"window.__freeze({T0} + {arg})")
+                page.wait_for_timeout(int(__import__("os").environ.get("LIT_WAIT", "700")))
+            elif kind == "tap":
+                bx = page.evaluate("(()=>{const s=document.querySelector('.udf-board .udf-scroller'); const r=s.getBoundingClientRect(); return [r.x,r.y,r.width,r.height]})()")
+                page.touchscreen.tap(bx[0] + bx[2] * arg[0], bx[1] + bx[3] * arg[1])
+            elif kind == "tapnote":
+                pt = page.evaluate("(n)=>{const sc=document.querySelector('.udf-board .udf-scroller').getBoundingClientRect(); const gs=[...document.querySelectorAll('.udf-board g.udf-n .udf-n-shape')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>4&&r.left>sc.left+10&&r.right<sc.right-10); const r=gs[n]; return [r.x+r.width/2, r.y+r.height/2]}", arg)
+                page.touchscreen.tap(pt[0], pt[1])
+            elif kind == "grab":
+                shots.append(page.evaluate(GRAB))
+        b.close()
+    return shots
+
+
+SOUND = """(ids) => { for (const id of ids) { const g = document.querySelector('.udf-board g.udf-n[data-id="' + id + '"]'); if (g) g.classList.add('is-sounding'); } }"""
+UNSOUND = """(ids) => { for (const id of ids) { const g = document.querySelector('.udf-board g.udf-n[data-id="' + id + '"]'); if (g) g.classList.remove('is-sounding'); } }"""
+
+SCEN = {
+    "fretboard: tap a note (octave rings), then an empty string (temporary marker)": ("#/fretboard", [
+        ("tapnote", 4), ("at", 120), ("grab", None), ("at", 900), ("grab", None),
+        ("tap", (0.52, 0.5)), ("at", 1100), ("grab", None), ("at", 1600), ("grab", None), ("at", 4000), ("grab", None)]),
+    "fretboard: three notes held, then released": ("#/fretboard", [
+        ("js", f"({SOUND})(['0:3','1:2','2:0'])"), ("at", 90), ("grab", None), ("at", 400), ("grab", None),
+        ("js", f"({UNSOUND})(['1:2'])"), ("at", 700), ("grab", None), ("at", 2600), ("grab", None)]),
+    "jam: a chord struck through the band path": ("#/jam", [
+        ("js", "document.querySelector('.iv-jam') && document.querySelector('.iv-jam').classList.add('is-playing'); dispatchEvent(new CustomEvent('ivl-notes', {detail: {midis: [48, 52, 55, 60, 64], vel: 0.8, dur: 1.2}}))"),
+        ("at", 60), ("grab", None), ("at", 300), ("grab", None), ("at", 1200), ("grab", None)]),
+}
+
+
+def compare(sa, sb):
+    res = []
+    for i, (x, y) in enumerate(zip(sa, sb)):
+        if x is None or y is None:
+            res.append({"shot": i, "missing": True}); continue
+        for cls in x:
+            p, q = x[cls], y[cls]
+            if p is None and q is None: continue
+            if (p is None) != (q is None) or p["w"] != q["w"] or p["h"] != q["h"]:
+                res.append({"shot": i, "canvas": cls, "shape": [p and (p["w"], p["h"]), q and (q["w"], q["h"])]}); continue
+            d = [abs(u - v) for u, v in zip(p["data"], q["data"])]
+            n1 = sum(1 for v in d if v > 1); mx = max(d) if d else 0
+            lit = sum(1 for k in range(0, len(p["data"]), 4) if p["data"][k + 3] > 0)
+            res.append({"shot": i, "canvas": cls, "px": p["w"] * p["h"], "nonEmptyA": lit, "maxDiff": mx, "over1": n1})
+    return res
+
+
+ok = True
+import os
+for name, (route, script) in SCEN.items():
+    if os.environ.get("LIT_ONLY") and os.environ["LIT_ONLY"] not in name: continue
+    sa = scenario(A, route, script); sb = scenario(B, route, script)
+    r = compare(sa, sb)
+    print("==", name)
+    for row in r:
+        print("  ", row)
+        if row.get("missing") or "shape" in row or row.get("maxDiff", 0) > 2:
+            ok = False
+print("FIDELITY", "PASS" if ok else "FAIL")

@@ -1,0 +1,85 @@
+"""The metronome's recorded clicks (rhythm engine v1, phase 1: "click voices join the kit").
+
+    python3 -I dev/tools/make_click.py.txt <VCSL folder> <app dir>
+
+Source: VCSL by Versilian Studios (CC0), https://github.com/sgossner/VCSL, two folders only:
+  Idiophones/Struck Idiophones/Woodblock   (a large block about 1.35 kHz in five dynamics, a small one about 2.9 kHz)
+  Idiophones/Struck Idiophones/Claves      (two pairs: about 2.0 and 2.35 kHz, three dynamics each)
+Fetch them without the rest of the library (about 3 MB):
+  git clone --depth 1 --filter=blob:none --no-checkout https://github.com/sgossner/VCSL vcsl && cd vcsl
+  git sparse-checkout init --no-cone
+  printf '/Idiophones/Struck Idiophones/Woodblock/*\\n/Idiophones/Struck Idiophones/Claves/*\\n' > .git/info/sparse-checkout
+  git checkout HEAD
+
+Writes kits/click.json and kits/click.mp3 in the kit format (interval-band-kit v2, the same as every other kit), with
+four lanes the engine's click reads (`{ inst: 'click', k: 'tick', voice }`, blocks/08-iv-band-engine.js, playClick):
+  W   woodblock, the large block (every take)        W! its accent, the small block (a higher pitch, as a metronome's
+  V   claves, the lower pair                          V! its accent, the higher pair            accent bell is)
+Level: each lane's loudest take is set so its first 50 ms are as loud (RMS) as the engine's synthesized click at full
+strength (0.35 peak for a beat, 0.5 for an accent: ClickVoice), so switching the click's sound keeps its level.
+"""
+import json, os, subprocess, sys, glob
+import numpy as np
+
+LIB, APP = sys.argv[1], sys.argv[2]
+SR, MARK, GAP = 44100, 4096, 1024
+WB = os.path.join(LIB, 'Idiophones', 'Struck Idiophones', 'Woodblock')
+CL = os.path.join(LIB, 'Idiophones', 'Struck Idiophones', 'Claves')
+
+LANES = {
+    'W': sorted(glob.glob(os.path.join(WB, 'wood_click_*.wav'))),
+    'W!': [os.path.join(WB, 'wood_click2_mp.wav')],
+    'V': sorted(glob.glob(os.path.join(CL, 'Claves1_Hit_*.wav'))),
+    'V!': sorted(glob.glob(os.path.join(CL, 'Claves2_Hit_*.wav'))),
+}
+
+
+def dec(f):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32).copy()
+
+
+def cut(y, longest=0.45):
+    a = np.abs(y)
+    on = int(np.argmax(a > 0.05 * a.max()))
+    y = y[max(0, on - int(0.001 * SR)):][:int(longest * SR)].copy()  # 1 ms before the strike: the attack is the time
+    f = min(int(0.06 * SR), len(y) // 3)
+    y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)
+    return y
+
+
+def rms50(y):
+    return float(np.sqrt(np.mean(y[:int(0.05 * SR)] ** 2)))
+
+
+# the synthesized click's first 50 ms at full strength (sin * exp(-t / 12 ms), peak 0.5 * v, a beat at 0.7 of an accent)
+t = np.arange(int(0.05 * SR)) / SR
+synth = lambda peak: float(np.sqrt(np.mean((peak * np.sin(2 * np.pi * 1320 * t) * np.exp(-t / 0.012)) ** 2)))
+TARGET = {'W': synth(0.35), 'V': synth(0.35), 'W!': synth(0.5), 'V!': synth(0.5)}
+
+frames = [np.zeros((8192, 2), np.float32)]
+frames[0][MARK, :] = 0.8435
+at, zones = 8192, []
+for lane, files in LANES.items():
+    if not files:
+        sys.exit(f'no recordings for {lane}: is {LIB} the VCSL folder?')
+    ys = [cut(dec(f)) for f in files]
+    r = [rms50(y) for y in ys]
+    top = max(r)
+    g = TARGET[lane] / top
+    for y, ri, f in zip(ys, r, files):
+        y = np.clip(y * g, -0.98, 0.98).astype(np.float32)
+        z = {'lane': lane[0], 'start': at, 'len': len(y), 'v': round((ri / top) ** (1 / 1.35), 4)}
+        if lane.endswith('!'):
+            z['accent'] = True
+        zones.append(z)
+        frames += [np.stack([y, y], axis=1), np.zeros((GAP, 2), np.float32)]
+        at += len(y) + GAP
+    print(f'{lane}: {len(ys)} takes, gain {20 * np.log10(g):+.1f} dB')
+pcm = np.concatenate(frames)
+subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '128k', f'{APP}/kits/click.mp3'], input=pcm.tobytes(), check=True)
+meta = {'format': 'interval-band-kit', 'version': 2, 'mark': MARK, 'name': 'Metronome clicks (recorded)', 'sr': SR, 'channels': 2, 'frames': len(pcm),
+        'license': 'CC0-1.0', 'attribution': 'Woodblock and claves: VCSL by Versilian Studios (CC0).',
+        'source': 'https://github.com/sgossner/VCSL', 'rev': 0, 'sref': -15.1, 'zones': zones}
+json.dump(meta, open(f'{APP}/kits/click.json', 'w'), separators=(',', ':'))
+print(f'click: {len(zones)} takes, {len(pcm) / SR:.1f} s, {os.path.getsize(f"{APP}/kits/click.mp3") / 1e3:.0f} KB')

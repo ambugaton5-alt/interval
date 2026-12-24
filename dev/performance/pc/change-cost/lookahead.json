@@ -1,0 +1,172 @@
+{
+  "playback": [
+    {
+      "page": "b4d4fa9b4814b4e61af9930f13a321535c8c2a004a65fbaa7cb49fa5ddf4f7d9",
+      "warm": false,
+      "late": [
+        {
+          "ms": 2061.69,
+          "gap": 31.4,
+          "phase": "change",
+          "chord": "F"
+        },
+        {
+          "ms": 4045.59,
+          "gap": 31.3,
+          "phase": "change",
+          "chord": "G"
+        },
+        {
+          "ms": 6057.9,
+          "gap": 30.8,
+          "phase": "change",
+          "chord": "C"
+        }
+      ]
+    },
+    {
+      "page": "b4d4fa9b4814b4e61af9930f13a321535c8c2a004a65fbaa7cb49fa5ddf4f7d9",
+      "warm": true,
+      "late": [
+        {
+          "ms": 3537.73,
+          "gap": 31.3,
+          "phase": "before",
+          "chord": "G"
+        },
+        {
+          "ms": 5549.77,
+          "gap": 32,
+          "phase": "before",
+          "chord": "C"
+        },
+        {
+          "ms": 6031.12,
+          "gap": 31.3,
+          "phase": "change",
+          "chord": "C"
+        }
+      ]
+    },
+    {
+      "page": "4b59f71c0166a0219aaf3b075fcdc8d1d7b2784215c3865644ad89cf134b295c",
+      "warm": false,
+      "late": [
+        {
+          "ms": 3534.8,
+          "gap": 31.2,
+          "phase": "before",
+          "chord": "G"
+        },
+        {
+          "ms": 4038.01,
+          "gap": 30.6,
+          "phase": "change",
+          "chord": "G"
+        }
+      ]
+    },
+    {
+      "page": "4b59f71c0166a0219aaf3b075fcdc8d1d7b2784215c3865644ad89cf134b295c",
+      "warm": true,
+      "late": [
+        {
+          "ms": 3542.77,
+          "gap": 30.4,
+          "phase": "before",
+          "chord": "G"
+        },
+        {
+          "ms": 5536.36,
+          "gap": 31.2,
+          "phase": "before",
+          "chord": "C"
+        }
+      ]
+    },
+    {
+      "page": "4b59f71c0166a0219aaf3b075fcdc8d1d7b2784215c3865644ad89cf134b295c",
+      "warm": false,
+      "late": [
+        {
+          "ms": 3534.44,
+          "gap": 30.7,
+          "phase": "before",
+          "chord": "G"
+        },
+        {
+          "ms": 5529.15,
+          "gap": 30.9,
+          "phase": "before",
+          "chord": "C"
+        }
+      ]
+    },
+    {
+      "page": "4b59f71c0166a0219aaf3b075fcdc8d1d7b2784215c3865644ad89cf134b295c",
+      "warm": true,
+      "late": [
+        {
+          "ms": 4047.33,
+          "gap": 31,
+          "phase": "change",
+          "chord": "G"
+        }
+      ]
+    }
+  ],
+  "traces": [
+    {
+      "page": "b4d4fa9b4814b4e61af9930f13a321535c8c2a004a65fbaa7cb49fa5ddf4f7d9",
+      "rows": [
+        {
+          "chord": "F",
+          "ms": 1505.53,
+          "board": 1.7,
+          "task": 19.5,
+          "measure": 12.5
+        },
+        {
+          "chord": "G",
+          "ms": 3514.07,
+          "board": 1.6,
+          "task": 19.4,
+          "measure": 12.3
+        },
+        {
+          "chord": "C",
+          "ms": 5511.54,
+          "board": 1.8,
+          "task": 19.9,
+          "measure": 13.2
+        }
+      ]
+    },
+    {
+      "page": "4b59f71c0166a0219aaf3b075fcdc8d1d7b2784215c3865644ad89cf134b295c",
+      "rows": [
+        {
+          "chord": "F",
+          "ms": 1505.81,
+          "board": 1.7,
+          "task": 17,
+          "measure": 9.6
+        },
+        {
+          "chord": "G",
+          "ms": 3500.79,
+          "board": 1.6,
+          "task": 17,
+          "measure": 9.6
+        },
+        {
+          "chord": "C",
+          "ms": 5505.1,
+          "board": 1.8,
+          "task": 16.7,
+          "measure": 10
+        }
+      ]
+    }
+  ]
+}

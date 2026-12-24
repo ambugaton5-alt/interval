@@ -1,0 +1,12 @@
+{
+  "contest": "Interval backing-track contest · December 2026",
+  "rounds": [
+    { "id": "r1", "genre": "Indie pop-rock", "progression": "I V vi IV", "mode": "major",
+      "note": "The most-played four chords in pop. Make the familiar worth playing over." },
+    { "id": "r2", "genre": "Shuffle blues", "progression": "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7", "mode": "major",
+      "note": "A twelve-bar blues with a quick change." },
+    { "id": "r3", "genre": "Minor ballad in 6/8", "progression": "i bVI bIII bVII", "mode": "minor",
+      "note": "A slow, sad piece in 6/8." }
+  ],
+  "limits": { "minSeconds": 90, "maxSeconds": 180, "backboneShare": 0.5 }
+}

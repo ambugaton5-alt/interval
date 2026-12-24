@@ -1,0 +1,20 @@
+"""bass rigs v1: write bassrigs.json (the app's bass rigs: one line a rig) from a rig table and its trims.
+    python3 -I write_rigs.py.txt <app dir> <rigs.json> [<trims.json>]
+bassrigs.json: { v, mix (dB: where every bass guitar sits against the chain it replaced), for (style -> rig, '*' for
+any other), rigs (id -> stages and trim, dB: the level that makes it as loud as that chain on its styles) }. The page
+names it by hash: run page.py build after writing it."""
+import json, os, sys
+app, rp = sys.argv[1], sys.argv[2]
+rigs = json.load(open(rp)); out = os.path.join(app, 'bassrigs.json')
+old = json.load(open(out)) if os.path.exists(out) else {'v': 1, 'mix': -2, 'for': {}, 'rigs': {}}
+if len(sys.argv) > 3:
+    for k, t in json.load(open(sys.argv[3])).items():
+        if k in rigs: rigs[k]['trim'] = t
+for k, R in rigs.items():
+    if 'trim' not in R: R['trim'] = old['rigs'].get(k, {}).get('trim', 0)
+rigs = {**{k: v for k, v in old['rigs'].items() if k not in rigs}, **rigs}
+c = lambda x: json.dumps(x, separators=(',', ':'))
+text = '{"v":1,"mix":' + c(old['mix']) + ',\n"for":' + c(old['for']) + ',\n"rigs":{\n' + ',\n'.join(f'{json.dumps(k)}:{c(v)}' for k, v in rigs.items()) + '}}\n'
+assert json.loads(text)['rigs'] == rigs
+open(out, 'w').write(text)
+print('bassrigs.json:', len(text), 'bytes,', len(rigs), 'rigs')

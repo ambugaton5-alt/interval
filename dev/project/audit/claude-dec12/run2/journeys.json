@@ -1,0 +1,172 @@
+{
+  "first-run": [
+    {
+      "step": "cold open",
+      "result": null,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand"
+    },
+    {
+      "step": "tap Guitar",
+      "result": "stand-clip-tuner",
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand"
+    },
+    {
+      "step": "tap primary",
+      "result": "no dialog",
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand"
+    }
+  ],
+  "stand-set": [
+    {
+      "step": "Start today’s set",
+      "result": "ok",
+      "text": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Note Finder Pin 1 Name the note 2 One string 3 Find every note 4 Same pitch 5 Octaves 6 Against the clock A natural note is marked at a landmark fret on one of the two lowest strings. Name it. Tap Play Wait TODAY · 0 OF 3 DONE Note Finder Tonal Gravity Target the Chord What note is this? String 5, fret 2. E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 ? C D♭ D E♭ E F F♯ G A♭ A B♭ B See the whole neck Read Name the notes on the two low strings",
+      "hash": "#/practice/find-note?level=1&today=1"
+    },
+    {
+      "step": "after 6 s",
+      "result": null,
+      "text": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Note Finder Pin 1 Name the note 2 One string 3 Find every note 4 Same pitch 5 Octaves 6 Against the clock A natural note is marked at a landmark fret on one of the two lowest strings. Name it. Tap Play Wait TODAY · 0 OF 3 DONE Note Finder Tonal Gravity Target the Chord What note is this? String 5, fret 2. E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 ? C D♭ D E♭ E F F♯ G A♭ A B♭ B See the whole neck Read Name the notes on the two low strings",
+      "hash": "#/practice/find-note?level=1&today=1"
+    }
+  ],
+  "practice-session": [
+    {
+      "step": "Start session",
+      "result": "ok",
+      "text": "Practice FRETBOARD GEOGRAPHY · LEVEL 1 OF 6 Note Finder Pin 1 Name the note 2 One string 3 Find every note 4 Same pitch 5 Octaves 6 Against the clock A natural note is marked at a landmark fret on one of the two lowest strings. Name it. Tap Play Wait TODAY · 0 OF 3 DONE Note Finder Tonal Gravity Target the Chord What note is this? String 5, fret 3. E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 ? C D♭ D E♭ E F F♯ G A♭ A B♭ B See the whole neck Read Name the notes on the two low strings",
+      "hash": "#/practice/find-note?level=1&today=1"
+    }
+  ],
+  "jam-write": [
+    {
+      "step": "Write",
+      "result": "ok",
+      "text": "Four-chord loop Change Play Write C I G V Am vi F IV E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 G A B C D E F G A B C D E F G A Chords Section Band Drums Undo Bar 1 Split bar Progressions… Major Minor 7 maj7 sus4 add9 I C ii Dm iii Em IV F V G vi Am vii° B° Imaj7 Cmaj7 ii7 Dm7 iii7 Em7 IVmaj7 Fmaj7 V7 G7 vi7 Am7 Vsus4 Gsus4 Iadd9 Cadd9 ♭VII B♭ iv Fm ♭VI A♭ ♭III E♭ II7 D7 III7 E7 HARMONY As written Added color Swapped chords Circle C I · C major Aim for E and C. Next: G. G stays put. C and E sink to B and D. Show Scale Labels Notes ⋯ 5-2 · frets 2–6 Why these notes Shapes Pin",
+      "hash": "#/jam"
+    },
+    {
+      "step": "Play pressed",
+      "result": "no play",
+      "text": "Four-chord loop Change Play Write C I G V Am vi F IV E A D G B E 6 5 4 3 2 1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 G A B C D E F G A B C D E F G A Chords Section Band Drums Undo Bar 1 Split bar Progressions… Major Minor 7 maj7 sus4 add9 I C ii Dm iii Em IV F V G vi Am vii° B° Imaj7 Cmaj7 ii7 Dm7 iii7 Em7 IVmaj7 Fmaj7 V7 G7 vi7 Am7 Vsus4 Gsus4 Iadd9 Cadd9 ♭VII B♭ iv Fm ♭VI A♭ ♭III E♭ II7 D7 III7 E7 HARMONY As written Added color Swapped chords Circle C I · C major Aim for E and C. Next: G. G stays put. C and E sink to B and D. Show Scale Labels Notes ⋯ 5-2 · frets 2–6 Why these notes Shapes Pin",
+      "hash": "#/jam"
+    }
+  ],
+  "keyboard": [
+    {
+      "step": "Tab 1",
+      "result": null,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand",
+      "probe": {
+        "tag": "A",
+        "name": "Skip to content",
+        "outline": "solid 2px rgb(28, 26, 24)",
+        "shadow": "none"
+      }
+    },
+    {
+      "step": "Tab 2",
+      "result": null,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand",
+      "probe": {
+        "k": "nav-fretboard",
+        "tag": "A",
+        "name": "Fretboard",
+        "outline": "solid 2px rgb(28, 26, 24)",
+        "shadow": "none"
+      }
+    },
+    {
+      "step": "Tab 3",
+      "result": null,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand",
+      "probe": {
+        "k": "nav-library",
+        "tag": "A",
+        "name": "Library",
+        "outline": "solid 2px rgb(28, 26, 24)",
+        "shadow": "none"
+      }
+    },
+    {
+      "step": "Tab 4",
+      "result": null,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand",
+      "probe": {
+        "k": "nav-stand",
+        "tag": "A",
+        "name": "Stand",
+        "outline": "solid 2px rgb(28, 26, 24)",
+        "shadow": "rgb(186, 54, 36) 0px 2.5px 0px 0px inset, rgba(31, 28, 24, 0"
+      }
+    },
+    {
+      "step": "Tab 5",
+      "result": null,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand",
+      "probe": {
+        "k": "nav-practice",
+        "tag": "A",
+        "name": "Practice",
+        "outline": "solid 2px rgb(28, 26, 24)",
+        "shadow": "none"
+      }
+    },
+    {
+      "step": "Tab 6",
+      "result": null,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand",
+      "probe": {
+        "k": "nav-jam",
+        "tag": "A",
+        "name": "Jam",
+        "outline": "solid 2px rgb(28, 26, 24)",
+        "shadow": "none"
+      }
+    },
+    {
+      "step": "Tab 7",
+      "result": null,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand",
+      "probe": {
+        "k": "ctx-chip",
+        "tag": "BUTTON",
+        "name": "Key: C major. Guitar. Change",
+        "outline": "solid 2px rgb(28, 26, 24)",
+        "shadow": "rgba(255, 255, 255, 0.75) 0.5px 0.6px 0px 0px inset, rgba(31"
+      }
+    },
+    {
+      "step": "Tab 8",
+      "result": null,
+      "text": "Saturday 12 December · no playing time yet this week ON THE STAND · READY TO PLAY Start today’s set Three short rounds — neck, ears, and music — or open any room and your last setup waits here. Guitar · Standard C major 90 bpm Start today’s set Hear it Today’s set Start set 1 Note Finder Name the note · for the neck or hands Change 2 Tonal Gravity 1–2–3 gravity · for the ears or time Change 3 Target the Chord Chord tones lit · to end on music Change Pinned 0 of 8 Pin anything from its own page: the pin is beside its title. WORTH KNOWING · GUITAR NO. 36 CAGED is the five open chord shapes C, A, G, E and D. Move up the neck in any key and the shapes arrive in that order, each one starting where the last one ended. Hear it Scale Shapes Another Hide",
+      "hash": "#/stand",
+      "probe": {
+        "k": "pulse-chip",
+        "tag": "BUTTON",
+        "name": "Pulse: 92 bpm, 4/4. Open the m",
+        "outline": "solid 2px rgb(28, 26, 24)",
+        "shadow": "none"
+      }
+    }
+  ],
+  "b03": [
+    {
+      "step": "body",
+      "result": null,
+      "text": "Library CHORDS & HARMONY 5 MIN Pin Play your first two chords Hear six strings make Em from just three note names, then keep one finger still to find Am, and play the two as a slow ballad. Press Play. That sound costs two fingers. Guess how many different notes are in it, then read on. EXAMPLE Em and Am Em · string by string, then together Play E A D G B E 6 5 4 3 2 1 0 1 2 3 4 E 2 B 2 E 3 G 3 B 3 E 4 See E minor on the neck Every Em grip in the Chord book Six strings, three note names: E, G and B. You’ve read one Em three ways now: on the neck, in a chord box and in TAB. The reading is over. This one you get to hold. E minor, written Em, is the most sound the guitar gives you for the least effort. It’s an unfair deal, and you should take it. Today you’ll play it, count what is really inside it, and move one step to A minor without letting go. Then the two together as a slow ballad, the ",
+      "hash": "#/library/B03",
+      "probe": "Library\nCHORDS & HARMONY\n5 MIN\nPin\nPlay your first two chords\n\nHear six strings make Em from just three note names, then keep one finger still to find Am, and play the two as a slow ballad.\n\nPress Play. That sound costs two fingers. Guess how many different notes are in it, then read on.\n\nEXAMPLE\nEm and Am\nEm · string by string, then together\nPlay\nE\nA\nD\nG\nB\nE\n6\n5\n4\n3\n2\n1\n0\n1\n2\n3\n4\nE\n2\nB\n2\nE\n3\nG\n3\nB\n3\nE\n4\nSee E minor on the neck\nEvery Em grip in the Chord book\n\nSix strings, three note names: E, G and B.\n\nYou’ve read one Em three ways now: on the neck, in a chord box and in TAB. The reading is over. This one you get to hold.\n\nE minor, written Em, is the most sound the guitar gives you for the least effort. It’s an unfair deal, and you should take it.\n\nToday you’ll play it, count what is really inside it, and move one step to A minor without letting go. Then the two together as a slow ballad, the kind of picking that starts a lot of songs.\n\nPlay Em\nIndex finger on string 5, fret 2.\nMiddle finger on string 4, fret 2.\nLeave the other four strings open and brush all six gently, thick to thin.\n\nNow pick the strings one at a time and let them ring into each other, as in \nEm · string by string, then together. If one sounds dull, a fretting finger is probably leaning on it, because a fingertip laid flat is wider than the gap between two strings. Arch that finger so only the tip touches its own string, and listen again.\n\nSix strings, three names\n\nWhat did you guess? Count the names from thick to thin: E–B–E–G–B–E. Six strings, and only three names: E, G and B. The guitar is repeating itself at different heights, which is how two fingers manage to sound so full. Those three names are the chord. The repeats add weight, not identity.\n\nDon’t take my word for it. Play \nThree-string Em: strings 4, 3 and 2 only, fret 2, open, open. That’s E, G and B once each. Thinner, and still unmistakably Em.\n\nFind Am without letting go\n\nKeep your middle finger exactly where it is, on string 4, fret 2. Move your index to string 2, fret 1, and put your ring finger on string 3, fret 2. Brush strings 5 to 1 and leave string 6 quiet, because this chord is built on A and string 6 would slip an E underneath it.\n\nThat’s Am: A, C and E. Hear \nAm · string by string, then together. One finger stayed, two moved, and it’s a different chord.\n\nWhy did the middle finger get to stay? Not for convenience. Em and Am both contain E, and here it’s the very same E: string 4, fret 2. A finger that stays put through a change is called an anchor. This one is anchored to the music as well as the wood.\n\nHere are both as the Chord book draws them, in the boxes you learned to read last time. Grip check then takes your own version a string at a time and asks which rang and which buzzed. Buzzes are welcome: each one points at the finger to fix.\n\nCHORD BOOK\nEm and Am on your guitar\n\nPress a chart to hear it. The diamond is the root; the numbers are fingers.\n\nEm\n1\n2\nR\n5\nR\n♭3\n5\nR\nEvery Em grip\nAm\n2\n3\n1\nR\n5\nR\n♭3\n5\nEvery Am grip\nPractice these changes · Grip check\nPlay the ballad\n\nNow \nEm, Am · a slow ballad: on each chord, pick the bass string, then strings 4, 3, 2, 1 and back to 2. Two bars of Em, two of Am, back to Em. One question before you play: which notes never change? Listen for them. The open top E and the anchored E ring through everything. The rest shifts by a step or so, which is why the change sounds like a sigh and not a jolt.\n\nNothing is timed against you yet. Make Em, pick it, take as long as you like, make Am. Slow and ringing beats fast and buzzing, every time.\n\nA chord is its note names, not its shape. Em is E, G and B, whether you play six strings or three.\nTry it elsewhere\n\nPlay Em and then Am one string at a time, from string 5 to string 1. Which strings play exactly the same note in both chords?\n\nCheck your answer\n\nEvery chord after these is in the Chord book too, worked out for the instrument in your hands.\n\nNext time you change between them in time with the beat, and find out the change starts earlier than the strum.\n\nSOURCES\nJustinGuitar · E minor chord\nMusic Theory for the 21st-Century Classroom · Triads\nPREVIOUS\nKeep a beat through a rest\nNEXT · 6 OF 32\nChange chords on the beat\nREAD NEXT\nChords and chord symbols\nRead a chord symbol, know which notes it promises, and separate the chord from the grip you happen to play it with.\nArticulation and muting\nA note has a beginning, a middle and an end, and all three belong to the part. How guitarists start, connect, shape and stop notes on purpose."
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Band sounds · real or fake</title>
+<meta name="claude:search" content="A sound check of a practice app’s backing-band instruments: short solo clips of each guitar, keyboard and synth sound, each rated as real enough, a bit fake or clearly fake, with an optional note, then copied as answers. A phone-sized player page with one card per clip.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#12110f);--card:light-dark(#fff,#1d1b18);--ink:light-dark(#1a1814,#f1ece2);--mute:light-dark(#625b50,#b0a796);--rule:light-dark(#ddd5c6,#38342d);--a:#c2410c;--b:#0f6f8a;--c:#6d28d9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font:600 clamp(28px,7vw,40px)/1.05 "Space Grotesk",sans-serif;margin:8px 0 10px}
+h2{font:600 22px/1.15 "Space Grotesk",sans-serif;margin:0}
+.lede{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px;margin:0 0 18px}
+.grp{font:600 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:26px 0 8px}
+.prog{color:var(--mute);margin:4px 0 14px;font-size:15px}
+.trk{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.tag{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:600 20px "Space Grotesk",sans-serif;color:#fff}
+.A{background:var(--a)}.B{background:var(--b)}.C{background:var(--c)}.D{background:#4d7c0f}
+audio{width:100%;height:44px}audio[hidden],button[hidden]{display:none}.load{min-height:44px}.load:disabled{opacity:.7;cursor:progress}
+.st{font-size:13px;color:var(--mute)}
+fieldset{border:0;padding:0;margin:14px 0 0}
+legend{font-weight:600;margin-bottom:8px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts label{flex:1 1 0;min-width:84px}
+.opts input{position:absolute;opacity:0}
+.opts span{display:block;text-align:center;padding:11px 8px;border:1px solid var(--rule);border-radius:10px;cursor:pointer;font-weight:600}
+.opts input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts input:focus-visible+span{outline:3px solid var(--b);outline-offset:2px}
+textarea{width:100%;margin-top:12px;font:16px Inter,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-height:64px}
+button{font:600 16px Inter,sans-serif;padding:13px 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;width:100%}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#sum{white-space:pre-wrap;background:var(--card);border:1px dashed var(--rule);border-radius:10px;padding:12px;margin-top:12px;font-size:15px}
+</style></head><body><main>
+<h1>Which band sounds are fake?</h1>
+<p class="lede">Each clip is one instrument from the Jam tracks, playing alone for about 15 seconds, exactly as the band plays it. They’re all at the same loudness. Rate each one, and if you can, say in a word or two what bothers you.</p>
+<div id="rounds"></div>
+<button id="copy" type="button">Copy my answers</button>
+<div id="sum" aria-live="polite"></div>
+</main>
+<script>
+{
+const PAIRS = /*PAIRS*/[];
+const KEY = 'iv-sound-check';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const qs = [
+  { id: 'real', q: 'How does it sound?', opts: ['Real enough', 'A bit fake', 'Clearly fake'] },
+];
+const opts = (r, q, labels) => labels.map((v) => `<label><input type="radio" name="${r}-${q}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join('');
+document.getElementById('rounds').innerHTML = PAIRS.map((p, i) => `${i === 0 || PAIRS[i - 1].group !== p.group ? `<h2 class="grp">${esc(p.group)}</h2>` : ''}
+  <section class="card" id="${esc(p.id)}">
+    <h2>${i + 1} · ${esc(p.genre)}</h2>
+    <p class="prog">${esc(p.progression)}</p>
+    ${p.audio.map((a) => `<div class="trk">
+      <div><button type="button" class="load" data-parts="${esc(a.parts.join('|'))}">Load clip</button>
+      <audio controls preload="auto" hidden aria-label="Clip ${i + 1}, ${esc(p.genre)}"></audio>
+      <div class="st" data-st>${Math.floor(a.seconds / 60)}:${String(Math.round(a.seconds % 60)).padStart(2, '0')} · about ${(a.seconds * (a.parts[0].endsWith('.wav') ? 0.183 : 0.02)).toFixed(1)} MB</div></div></div>`).join('')}
+    ${qs.map((q) => `<fieldset><legend>${esc(q.q)}</legend><div class="opts">${opts(p.id, q.id, q.opts)}</div></fieldset>`).join('')}
+    <textarea name="${esc(p.id)}-note" placeholder="What bothers you? For example harsh, buzzy, plastic, robotic, muffled (optional)"></textarea>
+  </section>`).join('');
+
+// Restore and save answers in this browser only.
+for (const el of document.querySelectorAll('input,textarea')) {
+  const v = saved[el.name];
+  if (el.type === 'radio') el.checked = v === el.value; else if (v) el.value = v;
+  el.addEventListener('input', () => {
+    saved[el.name] = el.value;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  });
+}
+
+// A player with no file is disabled on phones, so each track loads from its own button first.
+// The track arrives in parts (complete WAVs of consecutive frames); join their PCM into one file.
+for (const btn of document.querySelectorAll('button.load')) {
+  const box = btn.parentElement, au = box.querySelector('audio'), st = box.querySelector('[data-st]');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      const parts = btn.dataset.parts.split('|');
+      const wav = parts[0].endsWith('.wav');
+      if (!wav && !au.canPlayType('audio/ogg; codecs=opus')) {
+        st.textContent = 'This browser can’t play these tracks. Try Chrome or Firefox.';
+        return;
+      }
+      const bufs = [];
+      let got = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const r = await fetch(parts[i]);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const chunks = [], rd = r.body.getReader();
+        for (;;) {
+          const { done, value } = await rd.read();
+          if (done) break;
+          chunks.push(value); got += value.length;
+          btn.textContent = `Loading… ${(got / 1048576).toFixed(1)} MB`;
+        }
+        const buf = await new Blob(chunks).arrayBuffer();
+        bufs.push(i === 0 || !wav ? buf : buf.slice(44)); // WAV: keep the first header, then PCM only
+      }
+      if (wav) {
+        const total = bufs.reduce((n, b) => n + b.byteLength, 0);
+        const head = new DataView(bufs[0]);
+        head.setUint32(4, total - 8, true); head.setUint32(40, total - 44, true);
+      }
+      au.src = URL.createObjectURL(new Blob(bufs, { type: wav ? 'audio/wav' : 'audio/ogg' }));
+      au.hidden = false; btn.hidden = true;
+      st.textContent = st.textContent.split(' · ')[0] + ' · ready';
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'Try again';
+      st.textContent = 'Couldn’t load this track. Check the connection and try again.';
+    }
+  });
+  // Only one track plays at a time.
+  au.addEventListener('play', () => { for (const o of document.querySelectorAll('audio')) if (o !== au) o.pause(); });
+}
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const lines = PAIRS.map((p, i) => {
+    const pick = (q) => saved[`${p.id}-${q}`] || '—';
+    const note = saved[`${p.id}-note`] ? ` · ${saved[`${p.id}-note`]}` : '';
+    return `${i + 1} ${p.genre} (${p.id}) · ${pick('real')}${note}`;
+  });
+  const text = lines.join('\n');
+  const sum = document.getElementById('sum');
+  try { await navigator.clipboard.writeText(text); sum.textContent = 'Copied. Paste it into the chat:\n\n' + text; }
+  catch (e) { sum.textContent = 'Copy this into the chat:\n\n' + text; }
+});
+}
+</script>
+</body></html>

@@ -1,0 +1,29 @@
+"""Dump every custom-property definition (selector, value) and the OKLCH of each colour literal in the CSS."""
+import re, sys, json, math
+from collections import defaultdict
+s = open(sys.argv[1], encoding="utf-8").read()
+css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", s, re.S))
+css = re.sub(r"url\(data:[^)]*\)", "url()", css)
+def srgb2lin(c): return c/12.92 if c <= 0.04045 else ((c+0.055)/1.055)**2.4
+def oklch(hexs):
+    h = hexs.lstrip('#')
+    if len(h) in (3,4): h = ''.join(ch*2 for ch in h[:3])
+    r,g,b = [srgb2lin(int(h[i:i+2],16)/255) for i in (0,2,4)]
+    l = 0.4122214708*r+0.5363325363*g+0.0514459929*b; m = 0.2119034982*r+0.6806995451*g+0.1073969566*b; s_ = 0.0883024619*r+0.2817188376*g+0.6299787005*b
+    l,m,s_ = [x**(1/3) for x in (l,m,s_)]
+    L = 0.2104542553*l+0.7936177850*m-0.0040720468*s_; A = 1.9779984951*l-2.4285922050*m+0.4505937099*s_; B = 0.0259040371*l+0.7827717662*m-0.8086757660*s_
+    return round(L,3), round(math.hypot(A,B),3), round(math.degrees(math.atan2(B,A))%360)
+defs = defaultdict(list)
+for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+    sel = m.group(1).strip()[-80:]
+    for d in re.finditer(r"(--[\w-]+)\s*:\s*([^;]+)", m.group(2)):
+        defs[d.group(1)].append((sel, d.group(2).strip()[:90]))
+json.dump(defs, open(sys.argv[2], "w"), indent=0)
+# colour literal census in declarations (not custom props)
+lits = defaultdict(int)
+for h in re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", css): lits[h.lower()] += 1
+hi = [(h, n, oklch(h)) for h, n in lits.items()]
+hi.sort(key=lambda x: -x[2][1])
+print("distinct hex literals:", len(hi), " with chroma>0.08:", sum(1 for x in hi if x[2][1] > 0.08))
+for h, n, o in hi[:45]: print(f"  {h} x{n:3d}  L={o[0]:.2f} C={o[1]:.3f} h={o[2]}")
+print("custom props:", len(defs), " defined >1 time:", sum(1 for v in defs.values() if len(v) > 1))

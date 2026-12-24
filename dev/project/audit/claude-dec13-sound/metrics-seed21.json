@@ -1,0 +1,5737 @@
+[
+ {
+  "id": "four-chords-g",
+  "bars": 36,
+  "secs": 94,
+  "parts": {
+   "bass": {
+    "attacks": 264,
+    "onsetsPerBar": 7.3,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 12,
+    "velMean": 0.74,
+    "velSD": 0.101,
+    "secDensity": [
+     2,
+     8.9,
+     8.9,
+     8.8,
+     8.9,
+     2
+    ],
+    "secVelSpanDb": 1.1,
+    "silentBars": 0,
+    "range": [
+     30,
+     52
+    ]
+   },
+   "gtr": {
+    "attacks": 1148,
+    "onsetsPerBar": 7.6,
+    "distinctRhythmBars": 12,
+    "distinctFullBars": 36,
+    "velMean": 0.74,
+    "velSD": 0.099,
+    "secDensity": [
+     4.8,
+     7.5,
+     9.6,
+     7,
+     9,
+     4.3
+    ],
+    "secVelSpanDb": 1.8,
+    "silentBars": 0,
+    "range": [
+     40,
+     67
+    ]
+   },
+   "keys": {
+    "attacks": 936,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 6,
+    "velMean": 0.6,
+    "velSD": 0.062,
+    "secDensity": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 2.1,
+    "silentBars": 0,
+    "range": [
+     40,
+     76
+    ]
+   },
+   "drums": {
+    "attacks": 434,
+    "onsetsPerBar": 12.1,
+    "distinctRhythmBars": 13,
+    "distinctFullBars": 13,
+    "velMean": 0.7,
+    "velSD": 0.143,
+    "secDensity": [
+     0,
+     13.4,
+     17.3,
+     13.5,
+     16.9,
+     0
+    ],
+    "secVelSpanDb": 1.8,
+    "silentBars": 8,
+    "range": null
+   },
+   "gtr2": {
+    "attacks": 637,
+    "onsetsPerBar": 4.2,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 18,
+    "velMean": 0.75,
+    "velSD": 0.092,
+    "secDensity": [
+     0,
+     0.1,
+     9.3,
+     0.3,
+     9.4,
+     0
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 18,
+    "range": [
+     40,
+     67
+    ]
+   }
+  },
+  "midAttacksPerBar": 59.3,
+  "lowNonBassAttacks": 334
+ },
+ {
+  "id": "bluegrass-break",
+  "bars": 36,
+  "secs": 76,
+  "parts": {
+   "bass": {
+    "attacks": 142,
+    "onsetsPerBar": 3.9,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 16,
+    "velMean": 0.76,
+    "velSD": 0.091,
+    "secDensity": [
+     3.1,
+     3.1,
+     5,
+     5,
+     3
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     48
+    ]
+   },
+   "gtr": {
+    "attacks": 1052,
+    "onsetsPerBar": 7.5,
+    "distinctRhythmBars": 16,
+    "distinctFullBars": 35,
+    "velMean": 0.74,
+    "velSD": 0.169,
+    "secDensity": [
+     6.1,
+     7,
+     8.3,
+     9.3,
+     6
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     41,
+     67
+    ]
+   },
+   "gtr2": {
+    "attacks": 525,
+    "onsetsPerBar": 3.9,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 18,
+    "velMean": 0.69,
+    "velSD": 0.157,
+    "secDensity": [
+     0,
+     0.1,
+     9.5,
+     7.9,
+     0
+    ],
+    "secVelSpanDb": 2.4,
+    "silentBars": 19,
+    "range": [
+     41,
+     67
+    ]
+   }
+  },
+  "midAttacksPerBar": 26.6,
+  "lowNonBassAttacks": 321
+ },
+ {
+  "id": "math-rock-58",
+  "bars": 24,
+  "secs": 26,
+  "parts": {
+   "drums": {
+    "attacks": 187,
+    "onsetsPerBar": 7.8,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 12,
+    "velMean": 0.71,
+    "velSD": 0.192,
+    "secDensity": [
+     6.8,
+     8.8,
+     8.5,
+     6.8,
+     7.3
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 112,
+    "onsetsPerBar": 4.7,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 14,
+    "velMean": 0.63,
+    "velSD": 0.083,
+    "secDensity": [
+     5,
+     5,
+     5,
+     3,
+     5
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 228,
+    "onsetsPerBar": 2.7,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 11,
+    "velMean": 0.62,
+    "velSD": 0.097,
+    "secDensity": [
+     2,
+     4,
+     4,
+     0,
+     2
+    ],
+    "secVelSpanDb": 0.9,
+    "silentBars": 4,
+    "range": [
+     68,
+     78
+    ]
+   },
+   "bass": {
+    "attacks": 72,
+    "onsetsPerBar": 3,
+    "distinctRhythmBars": 14,
+    "distinctFullBars": 20,
+    "velMean": 0.81,
+    "velSD": 0.09,
+    "secDensity": [
+     2.5,
+     4.3,
+     4.3,
+     0.8,
+     2
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 1,
+    "range": [
+     28,
+     54
+    ]
+   }
+  },
+  "midAttacksPerBar": 12.1,
+  "lowNonBassAttacks": 27
+ },
+ {
+  "id": "heavy-riff-pocket",
+  "bars": 32,
+  "secs": 63,
+  "parts": {
+   "drums": {
+    "attacks": 536,
+    "onsetsPerBar": 16.8,
+    "distinctRhythmBars": 11,
+    "distinctFullBars": 11,
+    "velMean": 0.78,
+    "velSD": 0.082,
+    "secDensity": [
+     12.8,
+     19.4,
+     18.9,
+     12.6,
+     19.5
+    ],
+    "secVelSpanDb": 1.5,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 174,
+    "onsetsPerBar": 5.4,
+    "distinctRhythmBars": 11,
+    "distinctFullBars": 12,
+    "velMean": 0.75,
+    "velSD": 0.139,
+    "secDensity": [
+     7,
+     4.4,
+     4.4,
+     7.3,
+     4.5
+    ],
+    "secVelSpanDb": 2.4,
+    "silentBars": 0,
+    "range": [
+     33,
+     46
+    ]
+   },
+   "gtr": {
+    "attacks": 702,
+    "onsetsPerBar": 9.1,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 20,
+    "velMean": 0.82,
+    "velSD": 0.097,
+    "secDensity": [
+     7,
+     10.3,
+     10.3,
+     7.3,
+     10.5
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   },
+   "gtr2": {
+    "attacks": 702,
+    "onsetsPerBar": 9.1,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 20,
+    "velMean": 0.82,
+    "velSD": 0.099,
+    "secDensity": [
+     7,
+     10.3,
+     10.3,
+     7.3,
+     10.5
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   },
+   "keys": {
+    "attacks": 67,
+    "onsetsPerBar": 0.9,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 16,
+    "velMean": 0.69,
+    "velSD": 0.072,
+    "secDensity": [
+     1,
+     1,
+     1,
+     0.6,
+     1
+    ],
+    "secVelSpanDb": 0.9,
+    "silentBars": 4,
+    "range": [
+     54,
+     77
+    ]
+   }
+  },
+  "midAttacksPerBar": 14.9,
+  "lowNonBassAttacks": 718
+ },
+ {
+  "id": "post-rock-build",
+  "bars": 36,
+  "secs": 103,
+  "parts": {
+   "gtr": {
+    "attacks": 538,
+    "onsetsPerBar": 6.8,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 19,
+    "velMean": 0.71,
+    "velSD": 0.156,
+    "secDensity": [
+     4,
+     4,
+     8.1,
+     12.3,
+     4
+    ],
+    "secVelSpanDb": 4.2,
+    "silentBars": 0,
+    "range": [
+     42,
+     67
+    ]
+   },
+   "keys": {
+    "attacks": 90,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 18,
+    "velMean": 0.65,
+    "velSD": 0.09,
+    "secDensity": [
+     1,
+     1,
+     1,
+     1,
+     0.8
+    ],
+    "secVelSpanDb": 2.6,
+    "silentBars": 1,
+    "range": [
+     57,
+     79
+    ]
+   },
+   "synth": {
+    "attacks": 74,
+    "onsetsPerBar": 0.9,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 10,
+    "velMean": 0.62,
+    "velSD": 0.078,
+    "secDensity": [
+     1,
+     1,
+     1,
+     0.9,
+     0.8
+    ],
+    "secVelSpanDb": 2.7,
+    "silentBars": 2,
+    "range": [
+     57,
+     69
+    ]
+   },
+   "drums": {
+    "attacks": 380,
+    "onsetsPerBar": 10.6,
+    "distinctRhythmBars": 11,
+    "distinctFullBars": 11,
+    "velMean": 0.64,
+    "velSD": 0.181,
+    "secDensity": [
+     0,
+     12.1,
+     18,
+     17.4,
+     0
+    ],
+    "secVelSpanDb": 4,
+    "silentBars": 12,
+    "range": null
+   },
+   "bass": {
+    "attacks": 224,
+    "onsetsPerBar": 6.2,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 7,
+    "velMean": 0.71,
+    "velSD": 0.118,
+    "secDensity": [
+     0,
+     8,
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 2.8,
+    "silentBars": 8,
+    "range": [
+     28,
+     50
+    ]
+   }
+  },
+  "midAttacksPerBar": 14.1,
+  "lowNonBassAttacks": 98
+ },
+ {
+  "id": "synthwave-outrun",
+  "bars": 32,
+  "secs": 71,
+  "parts": {
+   "drums": {
+    "attacks": 609,
+    "onsetsPerBar": 19,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.73,
+    "velSD": 0.103,
+    "secDensity": [
+     10.5,
+     23.6,
+     23.1,
+     0,
+     24.1
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 4,
+    "range": null
+   },
+   "bass": {
+    "attacks": 444,
+    "onsetsPerBar": 13.9,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.72,
+    "velSD": 0.108,
+    "secDensity": [
+     8,
+     15.8,
+     15.8,
+     8,
+     16
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     29,
+     57
+    ]
+   },
+   "keys": {
+    "attacks": 90,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 22,
+    "velMean": 0.7,
+    "velSD": 0.083,
+    "secDensity": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "secVelSpanDb": 1.8,
+    "silentBars": 0,
+    "range": [
+     45,
+     69
+    ]
+   },
+   "synth": {
+    "attacks": 448,
+    "onsetsPerBar": 14,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 7,
+    "velMean": 0.53,
+    "velSD": 0.054,
+    "secDensity": [
+     8,
+     16,
+     16,
+     8,
+     16
+    ],
+    "secVelSpanDb": 1.5,
+    "silentBars": 0,
+    "range": [
+     57,
+     86
+    ]
+   }
+  },
+  "midAttacksPerBar": 15.9,
+  "lowNonBassAttacks": 9
+ },
+ {
+  "id": "synthwave-dreamwave",
+  "bars": 24,
+  "secs": 61,
+  "parts": {
+   "bass": {
+    "attacks": 41,
+    "onsetsPerBar": 1.7,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.75,
+    "velSD": 0.074,
+    "secDensity": [
+     1,
+     1,
+     3.1,
+     1
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     28,
+     53
+    ]
+   },
+   "keys": {
+    "attacks": 49,
+    "onsetsPerBar": 0.9,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 20,
+    "velMean": 0.63,
+    "velSD": 0.075,
+    "secDensity": [
+     0.8,
+     0.9,
+     1,
+     1
+    ],
+    "secVelSpanDb": 1.9,
+    "silentBars": 2,
+    "range": [
+     48,
+     72
+    ]
+   },
+   "synth": {
+    "attacks": 256,
+    "onsetsPerBar": 10.7,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 8,
+    "velMean": 0.47,
+    "velSD": 0.049,
+    "secDensity": [
+     8,
+     8,
+     16,
+     8
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 0,
+    "range": [
+     57,
+     84
+    ]
+   },
+   "drums": {
+    "attacks": 145,
+    "onsetsPerBar": 6,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.62,
+    "velSD": 0.131,
+    "secDensity": [
+     0,
+     6.5,
+     11.6,
+     0
+    ],
+    "secVelSpanDb": 1.5,
+    "silentBars": 8,
+    "range": null
+   }
+  },
+  "midAttacksPerBar": 11,
+  "lowNonBassAttacks": 0
+ },
+ {
+  "id": "two-chord-warmup",
+  "bars": 20,
+  "secs": 63,
+  "parts": {
+   "drums": {
+    "attacks": 140,
+    "onsetsPerBar": 7,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.48,
+    "velSD": 0.165,
+    "secDensity": [
+     6.5,
+     11,
+     0
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 4,
+    "range": null
+   },
+   "bass": {
+    "attacks": 30,
+    "onsetsPerBar": 1.5,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.75,
+    "velSD": 0.068,
+    "secDensity": [
+     1,
+     2.3,
+     1
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 0,
+    "range": [
+     31,
+     41
+    ]
+   },
+   "gtr": {
+    "attacks": 151,
+    "onsetsPerBar": 1.6,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 17,
+    "velMean": 0.83,
+    "velSD": 0.128,
+    "secDensity": [
+     1.3,
+     2.3,
+     0.8
+    ],
+    "secVelSpanDb": 1.7,
+    "silentBars": 1,
+    "range": [
+     41,
+     64
+    ]
+   },
+   "keys": {
+    "attacks": 60,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.63,
+    "velSD": 0.035,
+    "secDensity": [
+     1,
+     1,
+     1
+    ],
+    "secVelSpanDb": 0.9,
+    "silentBars": 0,
+    "range": [
+     67,
+     76
+    ]
+   }
+  },
+  "midAttacksPerBar": 8.6,
+  "lowNonBassAttacks": 26
+ },
+ {
+  "id": "modern-pop",
+  "bars": 24,
+  "secs": 50,
+  "parts": {
+   "drums": {
+    "attacks": 348,
+    "onsetsPerBar": 14.5,
+    "distinctRhythmBars": 15,
+    "distinctFullBars": 15,
+    "velMean": 0.65,
+    "velSD": 0.161,
+    "secDensity": [
+     13.1,
+     13.5,
+     16.9,
+     13.5
+    ],
+    "secVelSpanDb": 3.5,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 158,
+    "onsetsPerBar": 6.6,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 12,
+    "velMean": 0.75,
+    "velSD": 0.104,
+    "secDensity": [
+     2,
+     8.8,
+     8.9,
+     9
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     32,
+     57
+    ]
+   },
+   "gtr": {
+    "attacks": 695,
+    "onsetsPerBar": 7,
+    "distinctRhythmBars": 11,
+    "distinctFullBars": 24,
+    "velMean": 0.74,
+    "velSD": 0.107,
+    "secDensity": [
+     4.6,
+     7.5,
+     9.1,
+     7.3
+    ],
+    "secVelSpanDb": 1.5,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 624,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 5,
+    "velMean": 0.6,
+    "velSD": 0.07,
+    "secDensity": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 2.1,
+    "silentBars": 0,
+    "range": [
+     40,
+     78
+    ]
+   },
+   "synth": {
+    "attacks": 46,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 12,
+    "velMean": 0.65,
+    "velSD": 0.064,
+    "secDensity": [
+     1,
+     1,
+     1,
+     0.8
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 1,
+    "range": [
+     59,
+     69
+    ]
+   }
+  },
+  "midAttacksPerBar": 45.9,
+  "lowNonBassAttacks": 118
+ },
+ {
+  "id": "piano-ballad",
+  "bars": 24,
+  "secs": 80,
+  "parts": {
+   "bass": {
+    "attacks": 41,
+    "onsetsPerBar": 1.7,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.77,
+    "velSD": 0.087,
+    "secDensity": [
+     1,
+     1,
+     3.1,
+     1
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     46
+    ]
+   },
+   "gtr": {
+    "attacks": 128,
+    "onsetsPerBar": 5.3,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 14,
+    "velMean": 0.56,
+    "velSD": 0.078,
+    "secDensity": [
+     4,
+     4,
+     8,
+     4
+    ],
+    "secVelSpanDb": 1.9,
+    "silentBars": 0,
+    "range": [
+     41,
+     65
+    ]
+   },
+   "keys": {
+    "attacks": 162,
+    "onsetsPerBar": 3.8,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 9,
+    "velMean": 0.47,
+    "velSD": 0.075,
+    "secDensity": [
+     2,
+     2,
+     7.3,
+     2
+    ],
+    "secVelSpanDb": 1.7,
+    "silentBars": 0,
+    "range": [
+     41,
+     79
+    ]
+   },
+   "drums": {
+    "attacks": 110,
+    "onsetsPerBar": 4.6,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.6,
+    "velSD": 0.174,
+    "secDensity": [
+     0,
+     6.5,
+     7.3,
+     0
+    ],
+    "secVelSpanDb": 4.3,
+    "silentBars": 8,
+    "range": null
+   },
+   "synth": {
+    "attacks": 18,
+    "onsetsPerBar": 0.3,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 7,
+    "velMean": 0.66,
+    "velSD": 0.036,
+    "secDensity": [
+     0,
+     0.1,
+     0.9,
+     0
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 16,
+    "range": [
+     58,
+     70
+    ]
+   }
+  },
+  "midAttacksPerBar": 9,
+  "lowNonBassAttacks": 29
+ },
+ {
+  "id": "city-pop",
+  "bars": 20,
+  "secs": 43,
+  "parts": {
+   "drums": {
+    "attacks": 488,
+    "onsetsPerBar": 24.4,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 10,
+    "velMean": 0.65,
+    "velSD": 0.18,
+    "secDensity": [
+     21.9,
+     25.6,
+     27
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 187,
+    "onsetsPerBar": 9.3,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 13,
+    "velMean": 0.69,
+    "velSD": 0.14,
+    "secDensity": [
+     7,
+     10.9,
+     11
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 0,
+    "range": [
+     28,
+     53
+    ]
+   },
+   "gtr": {
+    "attacks": 994,
+    "onsetsPerBar": 12.8,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 20,
+    "velMean": 0.49,
+    "velSD": 0.138,
+    "secDensity": [
+     8,
+     16,
+     16
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     50,
+     73
+    ]
+   },
+   "synth": {
+    "attacks": 38,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 8,
+    "velMean": 0.68,
+    "velSD": 0.046,
+    "secDensity": [
+     1,
+     1,
+     1
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     55,
+     68
+    ]
+   },
+   "keys": {
+    "attacks": 144,
+    "onsetsPerBar": 2,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 10,
+    "velMean": 0.69,
+    "velSD": 0.053,
+    "secDensity": [
+     2,
+     2,
+     2
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     64,
+     77
+    ]
+   }
+  },
+  "midAttacksPerBar": 54,
+  "lowNonBassAttacks": 0
+ },
+ {
+  "id": "college-jangle",
+  "bars": 24,
+  "secs": 46,
+  "parts": {
+   "drums": {
+    "attacks": 396,
+    "onsetsPerBar": 16.5,
+    "distinctRhythmBars": 14,
+    "distinctFullBars": 14,
+    "velMean": 0.67,
+    "velSD": 0.17,
+    "secDensity": [
+     12.3,
+     16.3,
+     17.9,
+     18.5
+    ],
+    "secVelSpanDb": 3.8,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 192,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.76,
+    "velSD": 0.114,
+    "secDensity": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 0,
+    "range": [
+     28,
+     59
+    ]
+   },
+   "gtr": {
+    "attacks": 176,
+    "onsetsPerBar": 7.3,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 17,
+    "velMean": 0.62,
+    "velSD": 0.078,
+    "secDensity": [
+     4,
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 63,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 16,
+    "velMean": 0.69,
+    "velSD": 0.07,
+    "secDensity": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 0,
+    "range": [
+     52,
+     79
+    ]
+   }
+  },
+  "midAttacksPerBar": 7.6,
+  "lowNonBassAttacks": 27
+ },
+ {
+  "id": "math-rock-44",
+  "bars": 20,
+  "secs": 36,
+  "parts": {
+   "drums": {
+    "attacks": 268,
+    "onsetsPerBar": 13.4,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 10,
+    "velMean": 0.69,
+    "velSD": 0.147,
+    "secDensity": [
+     16.1,
+     17.4,
+     0
+    ],
+    "secVelSpanDb": 0.9,
+    "silentBars": 4,
+    "range": null
+   },
+   "bass": {
+    "attacks": 160,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.75,
+    "velSD": 0.11,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.5,
+    "silentBars": 0,
+    "range": [
+     28,
+     50
+    ]
+   },
+   "gtr": {
+    "attacks": 144,
+    "onsetsPerBar": 7.2,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 17,
+    "velMean": 0.62,
+    "velSD": 0.077,
+    "secDensity": [
+     8,
+     8,
+     4
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   }
+  },
+  "midAttacksPerBar": 4.8,
+  "lowNonBassAttacks": 25
+ },
+ {
+  "id": "math-rock-78",
+  "bars": 20,
+  "secs": 30,
+  "parts": {
+   "drums": {
+    "attacks": 232,
+    "onsetsPerBar": 11.6,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 8,
+    "velMean": 0.77,
+    "velSD": 0.13,
+    "secDensity": [
+     11,
+     12.5,
+     11
+    ],
+    "secVelSpanDb": 3,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 128,
+    "onsetsPerBar": 6.4,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 12,
+    "velMean": 0.64,
+    "velSD": 0.087,
+    "secDensity": [
+     7,
+     7,
+     4
+    ],
+    "secVelSpanDb": 1.8,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "bass": {
+    "attacks": 98,
+    "onsetsPerBar": 4.9,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 14,
+    "velMean": 0.85,
+    "velSD": 0.105,
+    "secDensity": [
+     4.4,
+     6.9,
+     2
+    ],
+    "secVelSpanDb": 1.9,
+    "silentBars": 0,
+    "range": [
+     28,
+     40
+    ]
+   }
+  },
+  "midAttacksPerBar": 4.6,
+  "lowNonBassAttacks": 21
+ },
+ {
+  "id": "post-rock-68",
+  "bars": 28,
+  "secs": 49,
+  "parts": {
+   "gtr": {
+    "attacks": 168,
+    "onsetsPerBar": 6,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 12,
+    "velMean": 0.61,
+    "velSD": 0.086,
+    "secDensity": [
+     2,
+     6,
+     12,
+     2
+    ],
+    "secVelSpanDb": 2.2,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 92,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 6,
+    "velMean": 0.64,
+    "velSD": 0.094,
+    "secDensity": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "secVelSpanDb": 2.6,
+    "silentBars": 0,
+    "range": [
+     40,
+     76
+    ]
+   },
+   "bass": {
+    "attacks": 68,
+    "onsetsPerBar": 2.4,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 13,
+    "velMean": 0.73,
+    "velSD": 0.105,
+    "secDensity": [
+     1,
+     2.3,
+     4.8,
+     1
+    ],
+    "secVelSpanDb": 0.9,
+    "silentBars": 2,
+    "range": [
+     30,
+     43
+    ]
+   },
+   "drums": {
+    "attacks": 156,
+    "onsetsPerBar": 5.6,
+    "distinctRhythmBars": 11,
+    "distinctFullBars": 11,
+    "velMean": 0.62,
+    "velSD": 0.177,
+    "secDensity": [
+     0,
+     9.5,
+     10,
+     0
+    ],
+    "secVelSpanDb": 3.3,
+    "silentBars": 12,
+    "range": null
+   },
+   "synth": {
+    "attacks": 30,
+    "onsetsPerBar": 0.5,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 9,
+    "velMean": 0.67,
+    "velSD": 0.053,
+    "secDensity": [
+     0,
+     0.9,
+     0.9,
+     0
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 14,
+    "range": [
+     59,
+     71
+    ]
+   }
+  },
+  "midAttacksPerBar": 8,
+  "lowNonBassAttacks": 23
+ },
+ {
+  "id": "post-rock-motorik",
+  "bars": 24,
+  "secs": 46,
+  "parts": {
+   "drums": {
+    "attacks": 334,
+    "onsetsPerBar": 13.9,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.68,
+    "velSD": 0.188,
+    "secDensity": [
+     14.1,
+     15.6,
+     12
+    ],
+    "secVelSpanDb": 2.9,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 144,
+    "onsetsPerBar": 6,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 6,
+    "velMean": 0.8,
+    "velSD": 0.112,
+    "secDensity": [
+     8,
+     8,
+     2
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     33,
+     45
+    ]
+   },
+   "gtr": {
+    "attacks": 1228,
+    "onsetsPerBar": 13.2,
+    "distinctRhythmBars": 16,
+    "distinctFullBars": 21,
+    "velMean": 0.71,
+    "velSD": 0.17,
+    "secDensity": [
+     21,
+     17.8,
+     0.9
+    ],
+    "secVelSpanDb": 2.3,
+    "silentBars": 1,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 40,
+    "onsetsPerBar": 0.6,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 12,
+    "velMean": 0.7,
+    "velSD": 0.074,
+    "secDensity": [
+     0.5,
+     1,
+     0.4
+    ],
+    "secVelSpanDb": 1.5,
+    "silentBars": 9,
+    "range": [
+     56,
+     78
+    ]
+   },
+   "synth": {
+    "attacks": 32,
+    "onsetsPerBar": 0.6,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 6,
+    "velMean": 0.67,
+    "velSD": 0.064,
+    "secDensity": [
+     0.5,
+     0.9,
+     0.4
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 10,
+    "range": [
+     59,
+     69
+    ]
+   }
+  },
+  "midAttacksPerBar": 40.3,
+  "lowNonBassAttacks": 217
+ },
+ {
+  "id": "shoegaze-pop",
+  "bars": 20,
+  "secs": 36,
+  "parts": {
+   "drums": {
+    "attacks": 316,
+    "onsetsPerBar": 15.8,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.67,
+    "velSD": 0.18,
+    "secDensity": [
+     16.1,
+     17.4,
+     12
+    ],
+    "secVelSpanDb": 4.4,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 160,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.77,
+    "velSD": 0.123,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 2.2,
+    "silentBars": 0,
+    "range": [
+     28,
+     52
+    ]
+   },
+   "gtr": {
+    "attacks": 628,
+    "onsetsPerBar": 8.1,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 19,
+    "velMean": 0.73,
+    "velSD": 0.141,
+    "secDensity": [
+     7.3,
+     12,
+     1.8
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 52,
+    "onsetsPerBar": 0.9,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 12,
+    "velMean": 0.7,
+    "velSD": 0.075,
+    "secDensity": [
+     0.9,
+     1,
+     1
+    ],
+    "secVelSpanDb": 1.7,
+    "silentBars": 1,
+    "range": [
+     54,
+     78
+    ]
+   },
+   "synth": {
+    "attacks": 45,
+    "onsetsPerBar": 0.9,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 11,
+    "velMean": 0.66,
+    "velSD": 0.063,
+    "secDensity": [
+     0.9,
+     0.9,
+     1
+    ],
+    "secVelSpanDb": 2.1,
+    "silentBars": 2,
+    "range": [
+     57,
+     71
+    ]
+   }
+  },
+  "midAttacksPerBar": 28.5,
+  "lowNonBassAttacks": 81
+ },
+ {
+  "id": "shoegaze-drift",
+  "bars": 20,
+  "secs": 29,
+  "parts": {
+   "drums": {
+    "attacks": 147,
+    "onsetsPerBar": 7.3,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.6,
+    "velSD": 0.21,
+    "secDensity": [
+     8.4,
+     10,
+     0
+    ],
+    "secVelSpanDb": 5.4,
+    "silentBars": 4,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 247,
+    "onsetsPerBar": 3,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 19,
+    "velMean": 0.72,
+    "velSD": 0.191,
+    "secDensity": [
+     1.3,
+     6,
+     0.8
+    ],
+    "secVelSpanDb": 2.5,
+    "silentBars": 1,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 35,
+    "onsetsPerBar": 0.6,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 11,
+    "velMean": 0.7,
+    "velSD": 0.09,
+    "secDensity": [
+     0.3,
+     1,
+     0.5
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 8,
+    "range": [
+     54,
+     78
+    ]
+   },
+   "synth": {
+    "attacks": 32,
+    "onsetsPerBar": 0.7,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 10,
+    "velMean": 0.66,
+    "velSD": 0.074,
+    "secDensity": [
+     0.5,
+     0.9,
+     0.5
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 7,
+    "range": [
+     58,
+     70
+    ]
+   },
+   "bass": {
+    "attacks": 51,
+    "onsetsPerBar": 2.5,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 11,
+    "velMean": 0.77,
+    "velSD": 0.116,
+    "secDensity": [
+     1,
+     5,
+     0.8
+    ],
+    "secVelSpanDb": 0.2,
+    "silentBars": 2,
+    "range": [
+     28,
+     44
+    ]
+   }
+  },
+  "midAttacksPerBar": 11.3,
+  "lowNonBassAttacks": 39
+ },
+ {
+  "id": "shoegaze-mediant",
+  "bars": 16,
+  "secs": 40,
+  "parts": {
+   "drums": {
+    "attacks": 244,
+    "onsetsPerBar": 15.3,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.61,
+    "velSD": 0.18,
+    "secDensity": [
+     12.1,
+     18.4
+    ],
+    "secVelSpanDb": 3.3,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 128,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 1,
+    "velMean": 0.72,
+    "velSD": 0.106,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     33,
+     55
+    ]
+   },
+   "gtr": {
+    "attacks": 96,
+    "onsetsPerBar": 6,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 10,
+    "velMean": 0.6,
+    "velSD": 0.078,
+    "secDensity": [
+     4,
+     8
+    ],
+    "secVelSpanDb": 0.9,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 44,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 12,
+    "velMean": 0.66,
+    "velSD": 0.064,
+    "secDensity": [
+     1,
+     1
+    ],
+    "secVelSpanDb": 1,
+    "silentBars": 0,
+    "range": [
+     52,
+     76
+    ]
+   },
+   "synth": {
+    "attacks": 35,
+    "onsetsPerBar": 0.9,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 10,
+    "velMean": 0.62,
+    "velSD": 0.048,
+    "secDensity": [
+     1,
+     0.9
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 1,
+    "range": [
+     58,
+     69
+    ]
+   }
+  },
+  "midAttacksPerBar": 8.8,
+  "lowNonBassAttacks": 17
+ },
+ {
+  "id": "alt-grunge",
+  "bars": 20,
+  "secs": 44,
+  "parts": {
+   "drums": {
+    "attacks": 291,
+    "onsetsPerBar": 14.6,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.69,
+    "velSD": 0.199,
+    "secDensity": [
+     12.1,
+     15.9,
+     16.8
+    ],
+    "secVelSpanDb": 2.9,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 112,
+    "onsetsPerBar": 5.6,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 5,
+    "velMean": 0.79,
+    "velSD": 0.101,
+    "secDensity": [
+     2,
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     47
+    ]
+   },
+   "gtr": {
+    "attacks": 600,
+    "onsetsPerBar": 10,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 4,
+    "velMean": 0.85,
+    "velSD": 0.093,
+    "secDensity": [
+     1,
+     16,
+     16
+    ],
+    "secVelSpanDb": 1.1,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   },
+   "gtr2": {
+    "attacks": 576,
+    "onsetsPerBar": 9.6,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 3,
+    "velMean": 0.85,
+    "velSD": 0.094,
+    "secDensity": [
+     0,
+     16,
+     16
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 8,
+    "range": [
+     40,
+     62
+    ]
+   }
+  },
+  "midAttacksPerBar": 32.6,
+  "lowNonBassAttacks": 329
+ },
+ {
+  "id": "alt-indie-angular",
+  "bars": 20,
+  "secs": 38,
+  "parts": {
+   "drums": {
+    "attacks": 316,
+    "onsetsPerBar": 15.8,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.68,
+    "velSD": 0.179,
+    "secDensity": [
+     16.1,
+     17.4,
+     12
+    ],
+    "secVelSpanDb": 4.2,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 160,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 3,
+    "velMean": 0.77,
+    "velSD": 0.121,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 0,
+    "range": [
+     29,
+     57
+    ]
+   },
+   "gtr": {
+    "attacks": 713,
+    "onsetsPerBar": 8.3,
+    "distinctRhythmBars": 12,
+    "distinctFullBars": 20,
+    "velMean": 0.8,
+    "velSD": 0.142,
+    "secDensity": [
+     7.5,
+     12.4,
+     1.8
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     67
+    ]
+   }
+  },
+  "midAttacksPerBar": 27.4,
+  "lowNonBassAttacks": 98
+ },
+ {
+  "id": "pop-punk",
+  "bars": 20,
+  "secs": 29,
+  "parts": {
+   "drums": {
+    "attacks": 322,
+    "onsetsPerBar": 16.1,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 10,
+    "velMean": 0.82,
+    "velSD": 0.108,
+    "secDensity": [
+     16.3,
+     15.6,
+     16.8
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 160,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.83,
+    "velSD": 0.116,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": [
+     28,
+     42
+    ]
+   },
+   "gtr": {
+    "attacks": 480,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.96,
+    "velSD": 0.079,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": [
+     40,
+     59
+    ]
+   },
+   "gtr2": {
+    "attacks": 480,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.96,
+    "velSD": 0.079,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": [
+     40,
+     59
+    ]
+   }
+  },
+  "midAttacksPerBar": 20.8,
+  "lowNonBassAttacks": 400
+ },
+ {
+  "id": "hardcore-punk",
+  "bars": 20,
+  "secs": 27,
+  "parts": {
+   "drums": {
+    "attacks": 279,
+    "onsetsPerBar": 13.9,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.86,
+    "velSD": 0.076,
+    "secDensity": [
+     14,
+     14,
+     13.8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 160,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.87,
+    "velSD": 0.11,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     35,
+     45
+    ]
+   },
+   "gtr": {
+    "attacks": 474,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 1.01,
+    "velSD": 0.058,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   },
+   "gtr2": {
+    "attacks": 474,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 1.01,
+    "velSD": 0.058,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   }
+  },
+  "midAttacksPerBar": 22,
+  "lowNonBassAttacks": 324
+ },
+ {
+  "id": "classic-rock",
+  "bars": 24,
+  "secs": 49,
+  "parts": {
+   "drums": {
+    "attacks": 373,
+    "onsetsPerBar": 15.5,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.75,
+    "velSD": 0.191,
+    "secDensity": [
+     14.1,
+     15.9,
+     16.6
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 192,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.82,
+    "velSD": 0.116,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     31,
+     45
+    ]
+   },
+   "gtr": {
+    "attacks": 1152,
+    "onsetsPerBar": 16,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.85,
+    "velSD": 0.11,
+    "secDensity": [
+     16,
+     16,
+     16
+    ],
+    "secVelSpanDb": 1.7,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   },
+   "gtr2": {
+    "attacks": 1152,
+    "onsetsPerBar": 16,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.85,
+    "velSD": 0.11,
+    "secDensity": [
+     16,
+     16,
+     16
+    ],
+    "secVelSpanDb": 1.7,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   },
+   "keys": {
+    "attacks": 69,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 15,
+    "velMean": 0.72,
+    "velSD": 0.07,
+    "secDensity": [
+     1,
+     1,
+     1
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 1,
+    "range": [
+     52,
+     79
+    ]
+   }
+  },
+  "midAttacksPerBar": 54.5,
+  "lowNonBassAttacks": 704
+ },
+ {
+  "id": "prog-symphonic",
+  "bars": 28,
+  "secs": 65,
+  "parts": {
+   "bass": {
+    "attacks": 166,
+    "onsetsPerBar": 5.9,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 15,
+    "velMean": 0.76,
+    "velSD": 0.1,
+    "secDensity": [
+     2,
+     8.9,
+     8.9,
+     2
+    ],
+    "secVelSpanDb": 1,
+    "silentBars": 0,
+    "range": [
+     28,
+     52
+    ]
+   },
+   "gtr": {
+    "attacks": 176,
+    "onsetsPerBar": 6.3,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 12,
+    "velMean": 0.62,
+    "velSD": 0.084,
+    "secDensity": [
+     4,
+     8,
+     8,
+     4
+    ],
+    "secVelSpanDb": 1.9,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 565,
+    "onsetsPerBar": 6.8,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 9,
+    "velMean": 0.59,
+    "velSD": 0.12,
+    "secDensity": [
+     2.9,
+     10,
+     10,
+     2
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     66,
+     86
+    ]
+   },
+   "synth": {
+    "attacks": 38,
+    "onsetsPerBar": 0.6,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 11,
+    "velMean": 0.69,
+    "velSD": 0.04,
+    "secDensity": [
+     0.1,
+     1,
+     1,
+     0
+    ],
+    "secVelSpanDb": 1.9,
+    "silentBars": 11,
+    "range": [
+     59,
+     69
+    ]
+   },
+   "drums": {
+    "attacks": 280,
+    "onsetsPerBar": 10,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.7,
+    "velSD": 0.206,
+    "secDensity": [
+     0,
+     17.8,
+     17.3,
+     0
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 12,
+    "range": null
+   }
+  },
+  "midAttacksPerBar": 26.1,
+  "lowNonBassAttacks": 28
+ },
+ {
+  "id": "prog-78",
+  "bars": 24,
+  "secs": 38,
+  "parts": {
+   "drums": {
+    "attacks": 311,
+    "onsetsPerBar": 13,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.87,
+    "velSD": 0.098,
+    "secDensity": [
+     13,
+     12.8,
+     13.1
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 504,
+    "onsetsPerBar": 7,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.95,
+    "velSD": 0.053,
+    "secDensity": [
+     7,
+     7,
+     7
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     41,
+     62
+    ]
+   },
+   "gtr2": {
+    "attacks": 504,
+    "onsetsPerBar": 7,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.96,
+    "velSD": 0.054,
+    "secDensity": [
+     7,
+     7,
+     7
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     41,
+     62
+    ]
+   },
+   "keys": {
+    "attacks": 517,
+    "onsetsPerBar": 7.2,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 5,
+    "velMean": 0.64,
+    "velSD": 0.119,
+    "secDensity": [
+     7.5,
+     7,
+     7
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     64,
+     86
+    ]
+   },
+   "bass": {
+    "attacks": 168,
+    "onsetsPerBar": 7,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 20,
+    "velMean": 0.88,
+    "velSD": 0.1,
+    "secDensity": [
+     7.1,
+     7,
+     6.9
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     46
+    ]
+   }
+  },
+  "midAttacksPerBar": 43.2,
+  "lowNonBassAttacks": 196
+ },
+ {
+  "id": "prog-canterbury",
+  "bars": 16,
+  "secs": 33,
+  "parts": {
+   "drums": {
+    "attacks": 266,
+    "onsetsPerBar": 16.6,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 7,
+    "velMean": 0.66,
+    "velSD": 0.191,
+    "secDensity": [
+     15.1,
+     18.1
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 112,
+    "onsetsPerBar": 7,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 11,
+    "velMean": 0.75,
+    "velSD": 0.09,
+    "secDensity": [
+     5,
+     9
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     28,
+     55
+    ]
+   },
+   "gtr": {
+    "attacks": 128,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 12,
+    "velMean": 0.63,
+    "velSD": 0.073,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     40,
+     68
+    ]
+   },
+   "keys": {
+    "attacks": 440,
+    "onsetsPerBar": 7.5,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 11,
+    "velMean": 0.58,
+    "velSD": 0.121,
+    "secDensity": [
+     5,
+     10
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     67,
+     77
+    ]
+   },
+   "synth": {
+    "attacks": 36,
+    "onsetsPerBar": 0.9,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 10,
+    "velMean": 0.65,
+    "velSD": 0.024,
+    "secDensity": [
+     1,
+     0.9
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 1,
+    "range": [
+     59,
+     71
+    ]
+   }
+  },
+  "midAttacksPerBar": 33.7,
+  "lowNonBassAttacks": 10
+ },
+ {
+  "id": "odd-five-four",
+  "bars": 16,
+  "secs": 35,
+  "parts": {
+   "bass": {
+    "attacks": 105,
+    "onsetsPerBar": 6.6,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 12,
+    "velMean": 0.8,
+    "velSD": 0.102,
+    "secDensity": [
+     4.3,
+     8.9
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     28,
+     50
+    ]
+   },
+   "drums": {
+    "attacks": 264,
+    "onsetsPerBar": 16.5,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.7,
+    "velSD": 0.143,
+    "secDensity": [
+     14.9,
+     18.1
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 597,
+    "onsetsPerBar": 8.7,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 16,
+    "velMean": 0.76,
+    "velSD": 0.128,
+    "secDensity": [
+     7.5,
+     9.9
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 488,
+    "onsetsPerBar": 8.5,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 8,
+    "velMean": 0.61,
+    "velSD": 0.113,
+    "secDensity": [
+     7,
+     10
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     66,
+     76
+    ]
+   }
+  },
+  "midAttacksPerBar": 58.4,
+  "lowNonBassAttacks": 97
+ },
+ {
+  "id": "odd-seven-four",
+  "bars": 12,
+  "secs": 45,
+  "parts": {
+   "drums": {
+    "attacks": 249,
+    "onsetsPerBar": 20.8,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 4,
+    "velMean": 0.69,
+    "velSD": 0.145,
+    "secDensity": [
+     19.5,
+     23.3
+    ],
+    "secVelSpanDb": 1.9,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 192,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 2,
+    "velMean": 0.73,
+    "velSD": 0.095,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     40,
+     60
+    ]
+   },
+   "gtr2": {
+    "attacks": 192,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 2,
+    "velMean": 0.73,
+    "velSD": 0.099,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.1,
+    "silentBars": 0,
+    "range": [
+     40,
+     60
+    ]
+   },
+   "keys": {
+    "attacks": 488,
+    "onsetsPerBar": 12,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 5,
+    "velMean": 0.61,
+    "velSD": 0.125,
+    "secDensity": [
+     11,
+     14
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     67,
+     79
+    ]
+   },
+   "bass": {
+    "attacks": 77,
+    "onsetsPerBar": 6.4,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 8,
+    "velMean": 0.81,
+    "velSD": 0.099,
+    "secDensity": [
+     4.3,
+     10.8
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     28,
+     52
+    ]
+   }
+  },
+  "midAttacksPerBar": 51.8,
+  "lowNonBassAttacks": 152
+ },
+ {
+  "id": "odd-eleven-eight",
+  "bars": 16,
+  "secs": 42,
+  "parts": {
+   "drums": {
+    "attacks": 286,
+    "onsetsPerBar": 17.9,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 4,
+    "velMean": 0.85,
+    "velSD": 0.153,
+    "secDensity": [
+     17.6,
+     18.1
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 528,
+    "onsetsPerBar": 11,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.96,
+    "velSD": 0.053,
+    "secDensity": [
+     11,
+     11
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   },
+   "gtr2": {
+    "attacks": 528,
+    "onsetsPerBar": 11,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.96,
+    "velSD": 0.052,
+    "secDensity": [
+     11,
+     11
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   },
+   "keys": {
+    "attacks": 541,
+    "onsetsPerBar": 11.4,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 5,
+    "velMean": 0.63,
+    "velSD": 0.109,
+    "secDensity": [
+     11.8,
+     11
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     64,
+     86
+    ]
+   },
+   "bass": {
+    "attacks": 129,
+    "onsetsPerBar": 8.1,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 14,
+    "velMean": 0.91,
+    "velSD": 0.084,
+    "secDensity": [
+     8.3,
+     7.9
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     40
+    ]
+   }
+  },
+  "midAttacksPerBar": 69.2,
+  "lowNonBassAttacks": 352
+ },
+ {
+  "id": "post-metal-drop",
+  "bars": 28,
+  "secs": 76,
+  "parts": {
+   "bass": {
+    "attacks": 72,
+    "onsetsPerBar": 2.6,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 10,
+    "velMean": 0.76,
+    "velSD": 0.114,
+    "secDensity": [
+     1,
+     3.3,
+     4.3,
+     1
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 0,
+    "range": [
+     31,
+     41
+    ]
+   },
+   "gtr": {
+    "attacks": 135,
+    "onsetsPerBar": 1.7,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 10,
+    "velMean": 0.82,
+    "velSD": 0.107,
+    "secDensity": [
+     1,
+     2,
+     2.5,
+     1
+    ],
+    "secVelSpanDb": 2.7,
+    "silentBars": 0,
+    "range": [
+     41,
+     63
+    ]
+   },
+   "keys": {
+    "attacks": 48,
+    "onsetsPerBar": 0.8,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 12,
+    "velMean": 0.67,
+    "velSD": 0.088,
+    "secDensity": [
+     0.5,
+     1,
+     1,
+     0.8
+    ],
+    "secVelSpanDb": 2.5,
+    "silentBars": 5,
+    "range": [
+     55,
+     79
+    ]
+   },
+   "drums": {
+    "attacks": 142,
+    "onsetsPerBar": 5.1,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 10,
+    "velMean": 0.75,
+    "velSD": 0.097,
+    "secDensity": [
+     0,
+     8.5,
+     9.3,
+     0
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 12,
+    "range": null
+   },
+   "gtr2": {
+    "attacks": 99,
+    "onsetsPerBar": 1.3,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 9,
+    "velMean": 0.87,
+    "velSD": 0.08,
+    "secDensity": [
+     0,
+     2,
+     2.5,
+     0
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 12,
+    "range": [
+     41,
+     63
+    ]
+   }
+  },
+  "midAttacksPerBar": 6.6,
+  "lowNonBassAttacks": 37
+ },
+ {
+  "id": "post-metal-68",
+  "bars": 16,
+  "secs": 29,
+  "parts": {
+   "drums": {
+    "attacks": 152,
+    "onsetsPerBar": 9.5,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 7,
+    "velMean": 0.6,
+    "velSD": 0.21,
+    "secDensity": [
+     8.4,
+     10.6
+    ],
+    "secVelSpanDb": 5.3,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 168,
+    "onsetsPerBar": 3.5,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 4,
+    "velMean": 0.92,
+    "velSD": 0.076,
+    "secDensity": [
+     1,
+     6
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 0,
+    "range": [
+     41,
+     61
+    ]
+   },
+   "keys": {
+    "attacks": 31,
+    "onsetsPerBar": 0.8,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 9,
+    "velMean": 0.7,
+    "velSD": 0.085,
+    "secDensity": [
+     0.5,
+     1
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 4,
+    "range": [
+     53,
+     77
+    ]
+   },
+   "bass": {
+    "attacks": 48,
+    "onsetsPerBar": 3,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 7,
+    "velMean": 0.77,
+    "velSD": 0.121,
+    "secDensity": [
+     1,
+     5
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 0,
+    "range": [
+     29,
+     48
+    ]
+   },
+   "gtr2": {
+    "attacks": 144,
+    "onsetsPerBar": 3,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 3,
+    "velMean": 0.95,
+    "velSD": 0.053,
+    "secDensity": [
+     0,
+     6
+    ],
+    "secVelSpanDb": 0,
+    "silentBars": 8,
+    "range": [
+     41,
+     61
+    ]
+   }
+  },
+  "midAttacksPerBar": 12.3,
+  "lowNonBassAttacks": 54
+ },
+ {
+  "id": "whalecore-surge",
+  "bars": 20,
+  "secs": 67,
+  "parts": {
+   "gtr": {
+    "attacks": 396,
+    "onsetsPerBar": 6.6,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 4,
+    "velMean": 0.91,
+    "velSD": 0.063,
+    "secDensity": [
+     1,
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.7,
+    "silentBars": 0,
+    "range": [
+     41,
+     63
+    ]
+   },
+   "keys": {
+    "attacks": 51,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 10,
+    "velMean": 0.69,
+    "velSD": 0.081,
+    "secDensity": [
+     1,
+     1,
+     1
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 0,
+    "range": [
+     50,
+     77
+    ]
+   },
+   "bass": {
+    "attacks": 136,
+    "onsetsPerBar": 6.8,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 16,
+    "velMean": 0.73,
+    "velSD": 0.097,
+    "secDensity": [
+     2,
+     8.1,
+     7.9
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     47
+    ]
+   },
+   "drums": {
+    "attacks": 309,
+    "onsetsPerBar": 15.4,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.66,
+    "velSD": 0.206,
+    "secDensity": [
+     0,
+     19,
+     19.6
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 4,
+    "range": null
+   },
+   "gtr2": {
+    "attacks": 384,
+    "onsetsPerBar": 6.4,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 3,
+    "velMean": 0.92,
+    "velSD": 0.06,
+    "secDensity": [
+     0,
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 4,
+    "range": [
+     41,
+     63
+    ]
+   }
+  },
+  "midAttacksPerBar": 26.8,
+  "lowNonBassAttacks": 98
+ },
+ {
+  "id": "whalecore-stoner",
+  "bars": 16,
+  "secs": 42,
+  "parts": {
+   "drums": {
+    "attacks": 263,
+    "onsetsPerBar": 16.4,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.77,
+    "velSD": 0.169,
+    "secDensity": [
+     16.3,
+     16.6
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 65,
+    "onsetsPerBar": 4.1,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 3,
+    "velMean": 0.85,
+    "velSD": 0.113,
+    "secDensity": [
+     4.1,
+     4
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     35,
+     45
+    ]
+   },
+   "gtr": {
+    "attacks": 288,
+    "onsetsPerBar": 6,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.96,
+    "velSD": 0.05,
+    "secDensity": [
+     6,
+     6
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   },
+   "gtr2": {
+    "attacks": 288,
+    "onsetsPerBar": 6,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 2,
+    "velMean": 0.96,
+    "velSD": 0.053,
+    "secDensity": [
+     6,
+     6
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     62
+    ]
+   }
+  },
+  "midAttacksPerBar": 18,
+  "lowNonBassAttacks": 204
+ },
+ {
+  "id": "thrash-80s",
+  "bars": 24,
+  "secs": 33,
+  "parts": {
+   "drums": {
+    "attacks": 398,
+    "onsetsPerBar": 16.6,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 6,
+    "velMean": 0.88,
+    "velSD": 0.082,
+    "secDensity": [
+     16.5,
+     16.5,
+     16.8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 192,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 3,
+    "velMean": 0.87,
+    "velSD": 0.104,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     35,
+     43
+    ]
+   },
+   "gtr": {
+    "attacks": 639,
+    "onsetsPerBar": 11.7,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 8,
+    "velMean": 0.9,
+    "velSD": 0.089,
+    "secDensity": [
+     12,
+     12,
+     11
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     40,
+     64
+    ]
+   },
+   "gtr2": {
+    "attacks": 639,
+    "onsetsPerBar": 11.7,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 8,
+    "velMean": 0.9,
+    "velSD": 0.09,
+    "secDensity": [
+     12,
+     12,
+     11
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     40,
+     64
+    ]
+   }
+  },
+  "midAttacksPerBar": 18.5,
+  "lowNonBassAttacks": 528
+ },
+ {
+  "id": "nwobhm-gallop",
+  "bars": 24,
+  "secs": 37,
+  "parts": {
+   "drums": {
+    "attacks": 532,
+    "onsetsPerBar": 22.2,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 7,
+    "velMean": 0.83,
+    "velSD": 0.084,
+    "secDensity": [
+     22,
+     21.6,
+     22.9
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 286,
+    "onsetsPerBar": 11.9,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 4,
+    "velMean": 0.81,
+    "velSD": 0.114,
+    "secDensity": [
+     11.9,
+     11.9,
+     12
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     31,
+     43
+    ]
+   },
+   "gtr": {
+    "attacks": 840,
+    "onsetsPerBar": 12,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 8,
+    "velMean": 0.88,
+    "velSD": 0.084,
+    "secDensity": [
+     12,
+     12,
+     12
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     40,
+     64
+    ]
+   },
+   "gtr2": {
+    "attacks": 840,
+    "onsetsPerBar": 12,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 8,
+    "velMean": 0.88,
+    "velSD": 0.085,
+    "secDensity": [
+     12,
+     12,
+     12
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     40,
+     64
+    ]
+   }
+  },
+  "midAttacksPerBar": 37.4,
+  "lowNonBassAttacks": 416
+ },
+ {
+  "id": "swedish-death",
+  "bars": 20,
+  "secs": 29,
+  "parts": {
+   "drums": {
+    "attacks": 476,
+    "onsetsPerBar": 23.8,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 7,
+    "velMean": 0.84,
+    "velSD": 0.068,
+    "secDensity": [
+     23.8,
+     23.4,
+     24.8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 160,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.88,
+    "velSD": 0.103,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     33,
+     46
+    ]
+   },
+   "gtr": {
+    "attacks": 711,
+    "onsetsPerBar": 16,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 5,
+    "velMean": 0.89,
+    "velSD": 0.088,
+    "secDensity": [
+     16,
+     16,
+     16
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     41,
+     63
+    ]
+   },
+   "gtr2": {
+    "attacks": 711,
+    "onsetsPerBar": 16,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 5,
+    "velMean": 0.89,
+    "velSD": 0.088,
+    "secDensity": [
+     16,
+     16,
+     16
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     41,
+     63
+    ]
+   }
+  },
+  "midAttacksPerBar": 36.4,
+  "lowNonBassAttacks": 312
+ },
+ {
+  "id": "bluegrass-waltz",
+  "bars": 16,
+  "secs": 28,
+  "parts": {
+   "gtr": {
+    "attacks": 350,
+    "onsetsPerBar": 5.7,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 14,
+    "velMean": 0.82,
+    "velSD": 0.129,
+    "secDensity": [
+     4.1,
+     7.3
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 0,
+    "range": [
+     43,
+     67
+    ]
+   },
+   "bass": {
+    "attacks": 41,
+    "onsetsPerBar": 2.6,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.83,
+    "velSD": 0.097,
+    "secDensity": [
+     2.1,
+     3
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 0,
+    "range": [
+     28,
+     43
+    ]
+   },
+   "gtr2": {
+    "attacks": 218,
+    "onsetsPerBar": 3.6,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 10,
+    "velMean": 0.76,
+    "velSD": 0.132,
+    "secDensity": [
+     0.1,
+     7.1
+    ],
+    "secVelSpanDb": 1.7,
+    "silentBars": 7,
+    "range": [
+     43,
+     67
+    ]
+   }
+  },
+  "midAttacksPerBar": 26.3,
+  "lowNonBassAttacks": 64
+ },
+ {
+  "id": "bluegrass-modal",
+  "bars": 16,
+  "secs": 31,
+  "parts": {
+   "bass": {
+    "attacks": 80,
+    "onsetsPerBar": 5,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 8,
+    "velMean": 0.83,
+    "velSD": 0.097,
+    "secDensity": [
+     5,
+     5
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     47
+    ]
+   },
+   "gtr": {
+    "attacks": 469,
+    "onsetsPerBar": 8.1,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 16,
+    "velMean": 0.75,
+    "velSD": 0.171,
+    "secDensity": [
+     8.4,
+     7.9
+    ],
+    "secVelSpanDb": 0.2,
+    "silentBars": 0,
+    "range": [
+     40,
+     67
+    ]
+   },
+   "gtr2": {
+    "attacks": 584,
+    "onsetsPerBar": 8.9,
+    "distinctRhythmBars": 12,
+    "distinctFullBars": 16,
+    "velMean": 0.72,
+    "velSD": 0.156,
+    "secDensity": [
+     9.4,
+     8.5
+    ],
+    "secVelSpanDb": 1,
+    "silentBars": 0,
+    "range": [
+     40,
+     67
+    ]
+   }
+  },
+  "midAttacksPerBar": 46.4,
+  "lowNonBassAttacks": 219
+ },
+ {
+  "id": "country-twostep",
+  "bars": 24,
+  "secs": 46,
+  "parts": {
+   "drums": {
+    "attacks": 373,
+    "onsetsPerBar": 15.5,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.75,
+    "velSD": 0.125,
+    "secDensity": [
+     12.3,
+     16.8,
+     17.6
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 113,
+    "onsetsPerBar": 4.7,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 10,
+    "velMean": 0.83,
+    "velSD": 0.112,
+    "secDensity": [
+     4.1,
+     5,
+     5
+    ],
+    "secVelSpanDb": 0.9,
+    "silentBars": 0,
+    "range": [
+     28,
+     45
+    ]
+   },
+   "gtr": {
+    "attacks": 796,
+    "onsetsPerBar": 7.9,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 24,
+    "velMean": 0.79,
+    "velSD": 0.101,
+    "secDensity": [
+     7.3,
+     8,
+     8.4
+    ],
+    "secVelSpanDb": 0.9,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 528,
+    "onsetsPerBar": 7.3,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 4,
+    "velMean": 0.61,
+    "velSD": 0.128,
+    "secDensity": [
+     6,
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     66,
+     76
+    ]
+   },
+   "gtr2": {
+    "attacks": 605,
+    "onsetsPerBar": 5.5,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 18,
+    "velMean": 0.8,
+    "velSD": 0.1,
+    "secDensity": [
+     0.1,
+     8.4,
+     8.1
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 7,
+    "range": [
+     40,
+     66
+    ]
+   }
+  },
+  "midAttacksPerBar": 65.5,
+  "lowNonBassAttacks": 297
+ },
+ {
+  "id": "indie-folk",
+  "bars": 20,
+  "secs": 49,
+  "parts": {
+   "bass": {
+    "attacks": 64,
+    "onsetsPerBar": 3.2,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 7,
+    "velMean": 0.76,
+    "velSD": 0.09,
+    "secDensity": [
+     2,
+     5,
+     2
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     28,
+     41
+    ]
+   },
+   "gtr": {
+    "attacks": 172,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 12,
+    "velMean": 0.62,
+    "velSD": 0.091,
+    "secDensity": [
+     8,
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.1,
+    "silentBars": 0,
+    "range": [
+     41,
+     67
+    ]
+   },
+   "keys": {
+    "attacks": 148,
+    "onsetsPerBar": 4.4,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 9,
+    "velMean": 0.49,
+    "velSD": 0.067,
+    "secDensity": [
+     2,
+     7,
+     4
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     41,
+     77
+    ]
+   },
+   "drums": {
+    "attacks": 163,
+    "onsetsPerBar": 8.2,
+    "distinctRhythmBars": 10,
+    "distinctFullBars": 10,
+    "velMean": 0.66,
+    "velSD": 0.122,
+    "secDensity": [
+     0,
+     14.1,
+     12.5
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 8,
+    "range": null
+   }
+  },
+  "midAttacksPerBar": 11.6,
+  "lowNonBassAttacks": 36
+ },
+ {
+  "id": "blues-shuffle",
+  "bars": 24,
+  "secs": 51,
+  "parts": {
+   "drums": {
+    "attacks": 324,
+    "onsetsPerBar": 13.5,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.71,
+    "velSD": 0.204,
+    "secDensity": [
+     12.6,
+     14.4
+    ],
+    "secVelSpanDb": 2.2,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 192,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 3,
+    "velMean": 0.73,
+    "velSD": 0.113,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": [
+     28,
+     44
+    ]
+   },
+   "gtr": {
+    "attacks": 384,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.76,
+    "velSD": 0.106,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     60
+    ]
+   },
+   "gtr2": {
+    "attacks": 384,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.76,
+    "velSD": 0.108,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": [
+     40,
+     60
+    ]
+   },
+   "keys": {
+    "attacks": 264,
+    "onsetsPerBar": 3,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 7,
+    "velMean": 0.73,
+    "velSD": 0.061,
+    "secDensity": [
+     2,
+     4
+    ],
+    "secVelSpanDb": 1.1,
+    "silentBars": 0,
+    "range": [
+     66,
+     78
+    ]
+   }
+  },
+  "midAttacksPerBar": 24.2,
+  "lowNonBassAttacks": 280
+ },
+ {
+  "id": "blues-slow-128",
+  "bars": 24,
+  "secs": 99,
+  "parts": {
+   "drums": {
+    "attacks": 441,
+    "onsetsPerBar": 18.4,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.64,
+    "velSD": 0.195,
+    "secDensity": [
+     17.2,
+     19.6
+    ],
+    "secVelSpanDb": 1.5,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 216,
+    "onsetsPerBar": 9,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 11,
+    "velMean": 0.67,
+    "velSD": 0.088,
+    "secDensity": [
+     6,
+     12
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     43,
+     67
+    ]
+   },
+   "keys": {
+    "attacks": 71,
+    "onsetsPerBar": 1.4,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 20,
+    "velMean": 0.71,
+    "velSD": 0.074,
+    "secDensity": [
+     1.5,
+     1.3
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 3,
+    "range": [
+     48,
+     86
+    ]
+   },
+   "bass": {
+    "attacks": 156,
+    "onsetsPerBar": 6.5,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 21,
+    "velMean": 0.76,
+    "velSD": 0.1,
+    "secDensity": [
+     5.1,
+     7.9
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     28,
+     48
+    ]
+   }
+  },
+  "midAttacksPerBar": 8.6,
+  "lowNonBassAttacks": 18
+ },
+ {
+  "id": "jazz-standard",
+  "bars": 16,
+  "secs": 29,
+  "parts": {
+   "drums": {
+    "attacks": 259,
+    "onsetsPerBar": 16.2,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.64,
+    "velSD": 0.186,
+    "secDensity": [
+     14.3,
+     18.1
+    ],
+    "secVelSpanDb": 1,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 65,
+    "onsetsPerBar": 4.1,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 11,
+    "velMean": 0.78,
+    "velSD": 0.076,
+    "secDensity": [
+     4.1,
+     4
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     46
+    ]
+   },
+   "gtr": {
+    "attacks": 254,
+    "onsetsPerBar": 3.5,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 14,
+    "velMean": 0.76,
+    "velSD": 0.063,
+    "secDensity": [
+     3,
+     4
+    ],
+    "secVelSpanDb": 0,
+    "silentBars": 0,
+    "range": [
+     41,
+     67
+    ]
+   },
+   "keys": {
+    "attacks": 200,
+    "onsetsPerBar": 3.5,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 12,
+    "velMean": 0.6,
+    "velSD": 0.047,
+    "secDensity": [
+     3,
+     4
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     63,
+     75
+    ]
+   }
+  },
+  "midAttacksPerBar": 23.2,
+  "lowNonBassAttacks": 26
+ },
+ {
+  "id": "jazz-waltz",
+  "bars": 16,
+  "secs": 20,
+  "parts": {
+   "drums": {
+    "attacks": 156,
+    "onsetsPerBar": 9.8,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.65,
+    "velSD": 0.189,
+    "secDensity": [
+     8.1,
+     11.4
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 80,
+    "onsetsPerBar": 5,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 10,
+    "velMean": 0.64,
+    "velSD": 0.081,
+    "secDensity": [
+     5,
+     5
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     41,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 112,
+    "onsetsPerBar": 2,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 9,
+    "velMean": 0.69,
+    "velSD": 0.049,
+    "secDensity": [
+     2,
+     2
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     65,
+     77
+    ]
+   },
+   "bass": {
+    "attacks": 57,
+    "onsetsPerBar": 3.6,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 11,
+    "velMean": 0.77,
+    "velSD": 0.1,
+    "secDensity": [
+     3.3,
+     3.9
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     28,
+     45
+    ]
+   }
+  },
+  "midAttacksPerBar": 9.6,
+  "lowNonBassAttacks": 18
+ },
+ {
+  "id": "jazz-bebop-blues",
+  "bars": 24,
+  "secs": 35,
+  "parts": {
+   "drums": {
+    "attacks": 432,
+    "onsetsPerBar": 18,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.71,
+    "velSD": 0.209,
+    "secDensity": [
+     17.9,
+     18.1
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 97,
+    "onsetsPerBar": 4,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 13,
+    "velMean": 0.87,
+    "velSD": 0.082,
+    "secDensity": [
+     4.1,
+     4
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     28,
+     46
+    ]
+   },
+   "gtr": {
+    "attacks": 443,
+    "onsetsPerBar": 4.1,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 24,
+    "velMean": 0.81,
+    "velSD": 0.07,
+    "secDensity": [
+     4.3,
+     4
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     40,
+     68
+    ]
+   },
+   "keys": {
+    "attacks": 384,
+    "onsetsPerBar": 4,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 6,
+    "velMean": 0.62,
+    "velSD": 0.036,
+    "secDensity": [
+     4,
+     4
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     64,
+     77
+    ]
+   }
+  },
+  "midAttacksPerBar": 28.8,
+  "lowNonBassAttacks": 72
+ },
+ {
+  "id": "neo-soul",
+  "bars": 12,
+  "secs": 33,
+  "parts": {
+   "drums": {
+    "attacks": 293,
+    "onsetsPerBar": 24.4,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 7,
+    "velMean": 0.49,
+    "velSD": 0.205,
+    "secDensity": [
+     23.5,
+     26.3
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 80,
+    "onsetsPerBar": 6.7,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 9,
+    "velMean": 0.66,
+    "velSD": 0.148,
+    "secDensity": [
+     6,
+     8
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     28,
+     48
+    ]
+   },
+   "gtr": {
+    "attacks": 96,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 11,
+    "velMean": 0.61,
+    "velSD": 0.069,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     41,
+     67
+    ]
+   },
+   "keys": {
+    "attacks": 192,
+    "onsetsPerBar": 4.7,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 10,
+    "velMean": 0.57,
+    "velSD": 0.093,
+    "secDensity": [
+     4,
+     6
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     63,
+     75
+    ]
+   },
+   "synth": {
+    "attacks": 26,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 8,
+    "velMean": 0.64,
+    "velSD": 0.02,
+    "secDensity": [
+     1,
+     1
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     56,
+     68
+    ]
+   }
+  },
+  "midAttacksPerBar": 22.6,
+  "lowNonBassAttacks": 14
+ },
+ {
+  "id": "funk-pocket",
+  "bars": 12,
+  "secs": 27,
+  "parts": {
+   "drums": {
+    "attacks": 323,
+    "onsetsPerBar": 26.9,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.66,
+    "velSD": 0.206,
+    "secDensity": [
+     26.5,
+     27.8
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 130,
+    "onsetsPerBar": 10.8,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 5,
+    "velMean": 0.67,
+    "velSD": 0.171,
+    "secDensity": [
+     10.8,
+     11
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     28,
+     52
+    ]
+   },
+   "gtr": {
+    "attacks": 750,
+    "onsetsPerBar": 16,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 10,
+    "velMean": 0.49,
+    "velSD": 0.135,
+    "secDensity": [
+     16,
+     16
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     50,
+     72
+    ]
+   },
+   "keys": {
+    "attacks": 96,
+    "onsetsPerBar": 2,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 2,
+    "velMean": 0.72,
+    "velSD": 0.038,
+    "secDensity": [
+     2,
+     2
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     66,
+     76
+    ]
+   }
+  },
+  "midAttacksPerBar": 63.3,
+  "lowNonBassAttacks": 0
+ },
+ {
+  "id": "motown-soul",
+  "bars": 20,
+  "secs": 41,
+  "parts": {
+   "drums": {
+    "attacks": 441,
+    "onsetsPerBar": 22.1,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 7,
+    "velMean": 0.66,
+    "velSD": 0.151,
+    "secDensity": [
+     17.1,
+     25,
+     26
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 172,
+    "onsetsPerBar": 8.6,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 14,
+    "velMean": 0.76,
+    "velSD": 0.124,
+    "secDensity": [
+     8,
+     9,
+     9
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     28,
+     55
+    ]
+   },
+   "synth": {
+    "attacks": 41,
+    "onsetsPerBar": 0.9,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 9,
+    "velMean": 0.67,
+    "velSD": 0.042,
+    "secDensity": [
+     1,
+     0.9,
+     1
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 1,
+    "range": [
+     59,
+     69
+    ]
+   },
+   "gtr": {
+    "attacks": 244,
+    "onsetsPerBar": 3.8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 18,
+    "velMean": 0.82,
+    "velSD": 0.12,
+    "secDensity": [
+     2,
+     5,
+     5
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     50,
+     69
+    ]
+   },
+   "keys": {
+    "attacks": 263,
+    "onsetsPerBar": 3.8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 7,
+    "velMean": 0.69,
+    "velSD": 0.067,
+    "secDensity": [
+     2,
+     5,
+     5
+    ],
+    "secVelSpanDb": 1,
+    "silentBars": 0,
+    "range": [
+     64,
+     74
+    ]
+   }
+  },
+  "midAttacksPerBar": 27.3,
+  "lowNonBassAttacks": 0
+ },
+ {
+  "id": "gospel-128",
+  "bars": 16,
+  "secs": 56,
+  "parts": {
+   "drums": {
+    "attacks": 333,
+    "onsetsPerBar": 20.8,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 7,
+    "velMean": 0.66,
+    "velSD": 0.187,
+    "secDensity": [
+     19,
+     22.6
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 144,
+    "onsetsPerBar": 9,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 12,
+    "velMean": 0.67,
+    "velSD": 0.087,
+    "secDensity": [
+     6,
+     12
+    ],
+    "secVelSpanDb": 1.1,
+    "silentBars": 0,
+    "range": [
+     41,
+     67
+    ]
+   },
+   "keys": {
+    "attacks": 41,
+    "onsetsPerBar": 1.3,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 16,
+    "velMean": 0.7,
+    "velSD": 0.07,
+    "secDensity": [
+     1.4,
+     1.1
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 1,
+    "range": [
+     53,
+     77
+    ]
+   },
+   "bass": {
+    "attacks": 104,
+    "onsetsPerBar": 6.5,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 16,
+    "velMean": 0.77,
+    "velSD": 0.108,
+    "secDensity": [
+     5.1,
+     7.9
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     28,
+     51
+    ]
+   }
+  },
+  "midAttacksPerBar": 9.1,
+  "lowNonBassAttacks": 10
+ },
+ {
+  "id": "soul-68",
+  "bars": 16,
+  "secs": 30,
+  "parts": {
+   "drums": {
+    "attacks": 152,
+    "onsetsPerBar": 9.5,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.58,
+    "velSD": 0.191,
+    "secDensity": [
+     8.4,
+     10.6
+    ],
+    "secVelSpanDb": 4.8,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 112,
+    "onsetsPerBar": 7,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 7,
+    "velMean": 0.63,
+    "velSD": 0.076,
+    "secDensity": [
+     2,
+     12
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 45,
+    "onsetsPerBar": 1.1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 8,
+    "velMean": 0.65,
+    "velSD": 0.066,
+    "secDensity": [
+     1.1,
+     1.1
+    ],
+    "secVelSpanDb": 1,
+    "silentBars": 0,
+    "range": [
+     54,
+     79
+    ]
+   },
+   "bass": {
+    "attacks": 48,
+    "onsetsPerBar": 3,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 8,
+    "velMean": 0.73,
+    "velSD": 0.114,
+    "secDensity": [
+     1,
+     5
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     28,
+     43
+    ]
+   }
+  },
+  "midAttacksPerBar": 7.3,
+  "lowNonBassAttacks": 12
+ },
+ {
+  "id": "synthwave-darksynth",
+  "bars": 20,
+  "secs": 39,
+  "parts": {
+   "drums": {
+    "attacks": 406,
+    "onsetsPerBar": 20.3,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.74,
+    "velSD": 0.08,
+    "secDensity": [
+     17.9,
+     32.9,
+     0
+    ],
+    "secVelSpanDb": 0.9,
+    "silentBars": 4,
+    "range": null
+   },
+   "keys": {
+    "attacks": 52,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 13,
+    "velMean": 0.68,
+    "velSD": 0.067,
+    "secDensity": [
+     1,
+     1,
+     1
+    ],
+    "secVelSpanDb": 1.7,
+    "silentBars": 0,
+    "range": [
+     48,
+     70
+    ]
+   },
+   "synth": {
+    "attacks": 288,
+    "onsetsPerBar": 14.4,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 8,
+    "velMean": 0.53,
+    "velSD": 0.062,
+    "secDensity": [
+     16,
+     16,
+     8
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": [
+     57,
+     87
+    ]
+   },
+   "bass": {
+    "attacks": 206,
+    "onsetsPerBar": 10.3,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 3,
+    "velMean": 0.67,
+    "velSD": 0.071,
+    "secDensity": [
+     11.9,
+     11.9,
+     4
+    ],
+    "secVelSpanDb": 1.6,
+    "silentBars": 0,
+    "range": [
+     33,
+     51
+    ]
+   }
+  },
+  "midAttacksPerBar": 14.6,
+  "lowNonBassAttacks": 0
+ },
+ {
+  "id": "italo-synthpop",
+  "bars": 16,
+  "secs": 32,
+  "parts": {
+   "drums": {
+    "attacks": 299,
+    "onsetsPerBar": 18.7,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 4,
+    "velMean": 0.76,
+    "velSD": 0.092,
+    "secDensity": [
+     10.3,
+     27.1
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 192,
+    "onsetsPerBar": 12,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 3,
+    "velMean": 0.76,
+    "velSD": 0.106,
+    "secDensity": [
+     8,
+     16
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     29,
+     51
+    ]
+   },
+   "synth": {
+    "attacks": 256,
+    "onsetsPerBar": 16,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 4,
+    "velMean": 0.53,
+    "velSD": 0.061,
+    "secDensity": [
+     16,
+     16
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     58,
+     87
+    ]
+   },
+   "keys": {
+    "attacks": 192,
+    "onsetsPerBar": 4,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 2,
+    "velMean": 0.63,
+    "velSD": 0.057,
+    "secDensity": [
+     4,
+     4
+    ],
+    "secVelSpanDb": 1.1,
+    "silentBars": 0,
+    "range": [
+     58,
+     68
+    ]
+   }
+  },
+  "midAttacksPerBar": 25,
+  "lowNonBassAttacks": 0
+ },
+ {
+  "id": "deep-house",
+  "bars": 16,
+  "secs": 31,
+  "parts": {
+   "drums": {
+    "attacks": 342,
+    "onsetsPerBar": 21.4,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.72,
+    "velSD": 0.088,
+    "secDensity": [
+     8.4,
+     34.4
+    ],
+    "secVelSpanDb": 1.9,
+    "silentBars": 0,
+    "range": null
+   },
+   "keys": {
+    "attacks": 184,
+    "onsetsPerBar": 3,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 7,
+    "velMean": 0.63,
+    "velSD": 0.041,
+    "secDensity": [
+     1,
+     5
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     55,
+     68
+    ]
+   },
+   "synth": {
+    "attacks": 28,
+    "onsetsPerBar": 0.9,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 11,
+    "velMean": 0.65,
+    "velSD": 0.075,
+    "secDensity": [
+     0.8,
+     1
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 2,
+    "range": [
+     58,
+     70
+    ]
+   },
+   "bass": {
+    "attacks": 88,
+    "onsetsPerBar": 5.5,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 5,
+    "velMean": 0.68,
+    "velSD": 0.088,
+    "secDensity": [
+     4,
+     7
+    ],
+    "secVelSpanDb": 2,
+    "silentBars": 0,
+    "range": [
+     31,
+     53
+    ]
+   }
+  },
+  "midAttacksPerBar": 13.5,
+  "lowNonBassAttacks": 0
+ },
+ {
+  "id": "lofi-boombap",
+  "bars": 16,
+  "secs": 46,
+  "parts": {
+   "drums": {
+    "attacks": 232,
+    "onsetsPerBar": 14.5,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.62,
+    "velSD": 0.117,
+    "secDensity": [
+     17,
+     12
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 49,
+    "onsetsPerBar": 3.1,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.7,
+    "velSD": 0.096,
+    "secDensity": [
+     4.1,
+     2
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 0,
+    "range": [
+     28,
+     45
+    ]
+   },
+   "keys": {
+    "attacks": 120,
+    "onsetsPerBar": 2.5,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 11,
+    "velMean": 0.61,
+    "velSD": 0.043,
+    "secDensity": [
+     3,
+     2
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 0,
+    "range": [
+     60,
+     69
+    ]
+   },
+   "synth": {
+    "attacks": 35,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 9,
+    "velMean": 0.61,
+    "velSD": 0.025,
+    "secDensity": [
+     1,
+     1
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     55,
+     69
+    ]
+   }
+  },
+  "midAttacksPerBar": 9.7,
+  "lowNonBassAttacks": 0
+ },
+ {
+  "id": "regional-dub",
+  "bars": 16,
+  "secs": 51,
+  "parts": {
+   "drums": {
+    "attacks": 192,
+    "onsetsPerBar": 12,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 4,
+    "velMean": 0.55,
+    "velSD": 0.143,
+    "secDensity": [
+     14,
+     10
+    ],
+    "secVelSpanDb": 0.2,
+    "silentBars": 0,
+    "range": null
+   },
+   "keys": {
+    "attacks": 384,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 8,
+    "velMean": 0.53,
+    "velSD": 0.046,
+    "secDensity": [
+     12,
+     4
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 0,
+    "range": [
+     53,
+     76
+    ]
+   },
+   "bass": {
+    "attacks": 64,
+    "onsetsPerBar": 4,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 3,
+    "velMean": 0.73,
+    "velSD": 0.09,
+    "secDensity": [
+     5,
+     3
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 0,
+    "range": [
+     28,
+     38
+    ]
+   },
+   "gtr": {
+    "attacks": 102,
+    "onsetsPerBar": 2,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 9,
+    "velMean": 0.78,
+    "velSD": 0.13,
+    "secDensity": [
+     2,
+     2
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     50,
+     69
+    ]
+   }
+  },
+  "midAttacksPerBar": 30,
+  "lowNonBassAttacks": 0
+ },
+ {
+  "id": "regional-highlife",
+  "bars": 16,
+  "secs": 33,
+  "parts": {
+   "drums": {
+    "attacks": 468,
+    "onsetsPerBar": 29.3,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 9,
+    "velMean": 0.69,
+    "velSD": 0.16,
+    "secDensity": [
+     19.9,
+     38.6
+    ],
+    "secVelSpanDb": 1.4,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 120,
+    "onsetsPerBar": 7.5,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 11,
+    "velMean": 0.7,
+    "velSD": 0.146,
+    "secDensity": [
+     6,
+     9
+    ],
+    "secVelSpanDb": 0.1,
+    "silentBars": 0,
+    "range": [
+     28,
+     55
+    ]
+   },
+   "gtr": {
+    "attacks": 128,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 7,
+    "velMean": 0.65,
+    "velSD": 0.086,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     43,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 98,
+    "onsetsPerBar": 2,
+    "distinctRhythmBars": 1,
+    "distinctFullBars": 2,
+    "velMean": 0.69,
+    "velSD": 0.063,
+    "secDensity": [
+     2,
+     2
+    ],
+    "secVelSpanDb": 1.2,
+    "silentBars": 0,
+    "range": [
+     66,
+     76
+    ]
+   }
+  },
+  "midAttacksPerBar": 11.7,
+  "lowNonBassAttacks": 16
+ },
+ {
+  "id": "regional-ethio-jazz",
+  "bars": 16,
+  "secs": 21,
+  "parts": {
+   "drums": {
+    "attacks": 160,
+    "onsetsPerBar": 10,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 7,
+    "velMean": 0.64,
+    "velSD": 0.175,
+    "secDensity": [
+     9.4,
+     10.6
+    ],
+    "secVelSpanDb": 2.8,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 144,
+    "onsetsPerBar": 9,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 8,
+    "velMean": 0.64,
+    "velSD": 0.077,
+    "secDensity": [
+     6,
+     12
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "keys": {
+    "attacks": 96,
+    "onsetsPerBar": 2,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 4,
+    "velMean": 0.68,
+    "velSD": 0.055,
+    "secDensity": [
+     2,
+     2
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     66,
+     76
+    ]
+   },
+   "bass": {
+    "attacks": 57,
+    "onsetsPerBar": 3.6,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 12,
+    "velMean": 0.75,
+    "velSD": 0.115,
+    "secDensity": [
+     2.1,
+     5
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     28,
+     43
+    ]
+   }
+  },
+  "midAttacksPerBar": 13.5,
+  "lowNonBassAttacks": 18
+ },
+ {
+  "id": "regional-desert-blues",
+  "bars": 16,
+  "secs": 18,
+  "parts": {
+   "drums": {
+    "attacks": 160,
+    "onsetsPerBar": 10,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 8,
+    "velMean": 0.66,
+    "velSD": 0.191,
+    "secDensity": [
+     9.4,
+     10.6
+    ],
+    "secVelSpanDb": 3.4,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 144,
+    "onsetsPerBar": 9,
+    "distinctRhythmBars": 4,
+    "distinctFullBars": 6,
+    "velMean": 0.66,
+    "velSD": 0.089,
+    "secDensity": [
+     6,
+     12
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     40,
+     66
+    ]
+   },
+   "bass": {
+    "attacks": 57,
+    "onsetsPerBar": 3.6,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 12,
+    "velMean": 0.78,
+    "velSD": 0.119,
+    "secDensity": [
+     2.1,
+     5
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     33,
+     45
+    ]
+   }
+  },
+  "midAttacksPerBar": 7.5,
+  "lowNonBassAttacks": 19
+ },
+ {
+  "id": "regional-choro",
+  "bars": 16,
+  "secs": 37,
+  "parts": {
+   "bass": {
+    "attacks": 98,
+    "onsetsPerBar": 6.1,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 6,
+    "velMean": 0.76,
+    "velSD": 0.127,
+    "secDensity": [
+     4.3,
+     8
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     28,
+     41
+    ]
+   },
+   "gtr": {
+    "attacks": 128,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 13,
+    "velMean": 0.63,
+    "velSD": 0.064,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     41,
+     66
+    ]
+   }
+  },
+  "midAttacksPerBar": 6.6,
+  "lowNonBassAttacks": 12
+ },
+ {
+  "id": "regional-bossa",
+  "bars": 16,
+  "secs": 30,
+  "parts": {
+   "drums": {
+    "attacks": 426,
+    "onsetsPerBar": 26.6,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.6,
+    "velSD": 0.13,
+    "secDensity": [
+     28.1,
+     25.1
+    ],
+    "secVelSpanDb": 2.2,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 98,
+    "onsetsPerBar": 6.1,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 3,
+    "velMean": 0.76,
+    "velSD": 0.129,
+    "secDensity": [
+     4.3,
+     8
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     28,
+     41
+    ]
+   },
+   "gtr": {
+    "attacks": 391,
+    "onsetsPerBar": 6.1,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 16,
+    "velMean": 0.7,
+    "velSD": 0.103,
+    "secDensity": [
+     6.3,
+     6
+    ],
+    "secVelSpanDb": 1,
+    "silentBars": 0,
+    "range": [
+     41,
+     67
+    ]
+   },
+   "keys": {
+    "attacks": 312,
+    "onsetsPerBar": 5.5,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 7,
+    "velMean": 0.51,
+    "velSD": 0.13,
+    "secDensity": [
+     5,
+     6
+    ],
+    "secVelSpanDb": 1.3,
+    "silentBars": 0,
+    "range": [
+     64,
+     77
+    ]
+   },
+   "gtr2": {
+    "attacks": 205,
+    "onsetsPerBar": 3.1,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 10,
+    "velMean": 0.72,
+    "velSD": 0.1,
+    "secDensity": [
+     0.1,
+     6
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 7,
+    "range": [
+     41,
+     67
+    ]
+   }
+  },
+  "midAttacksPerBar": 47.9,
+  "lowNonBassAttacks": 88
+ },
+ {
+  "id": "regional-salsa",
+  "bars": 16,
+  "secs": 21,
+  "parts": {
+   "drums": {
+    "attacks": 381,
+    "onsetsPerBar": 23.8,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.81,
+    "velSD": 0.067,
+    "secDensity": [
+     23.6,
+     24
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 128,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 9,
+    "velMean": 0.69,
+    "velSD": 0.08,
+    "secDensity": [
+     8,
+     8
+    ],
+    "secVelSpanDb": 0.7,
+    "silentBars": 0,
+    "range": [
+     41,
+     65
+    ]
+   },
+   "keys": {
+    "attacks": 364,
+    "onsetsPerBar": 7,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 6,
+    "velMean": 0.67,
+    "velSD": 0.082,
+    "secDensity": [
+     7,
+     7
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     64,
+     76
+    ]
+   },
+   "bass": {
+    "attacks": 64,
+    "onsetsPerBar": 4,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 5,
+    "velMean": 0.76,
+    "velSD": 0.07,
+    "secDensity": [
+     4,
+     4
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     29,
+     45
+    ]
+   }
+  },
+  "midAttacksPerBar": 28.9,
+  "lowNonBassAttacks": 12
+ },
+ {
+  "id": "regional-rumba",
+  "bars": 16,
+  "secs": 33,
+  "parts": {
+   "drums": {
+    "attacks": 429,
+    "onsetsPerBar": 26.8,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.77,
+    "velSD": 0.076,
+    "secDensity": [
+     27,
+     26.6
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "bass": {
+    "attacks": 96,
+    "onsetsPerBar": 6,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 8,
+    "velMean": 0.81,
+    "velSD": 0.098,
+    "secDensity": [
+     6,
+     6
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     45
+    ]
+   },
+   "gtr": {
+    "attacks": 1016,
+    "onsetsPerBar": 14.9,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 16,
+    "velMean": 0.78,
+    "velSD": 0.103,
+    "secDensity": [
+     14.9,
+     14.9
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     40,
+     67
+    ]
+   },
+   "gtr2": {
+    "attacks": 1053,
+    "onsetsPerBar": 15.1,
+    "distinctRhythmBars": 9,
+    "distinctFullBars": 16,
+    "velMean": 0.76,
+    "velSD": 0.101,
+    "secDensity": [
+     15.1,
+     15
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     40,
+     67
+    ]
+   }
+  },
+  "midAttacksPerBar": 90.7,
+  "lowNonBassAttacks": 303
+ },
+ {
+  "id": "regional-celtic-jig",
+  "bars": 16,
+  "secs": 17,
+  "parts": {
+   "drums": {
+    "attacks": 313,
+    "onsetsPerBar": 19.6,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.76,
+    "velSD": 0.127,
+    "secDensity": [
+     19.5,
+     19.6
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 440,
+    "onsetsPerBar": 8.2,
+    "distinctRhythmBars": 12,
+    "distinctFullBars": 16,
+    "velMean": 0.72,
+    "velSD": 0.168,
+    "secDensity": [
+     8.3,
+     8.1
+    ],
+    "secVelSpanDb": 0.3,
+    "silentBars": 0,
+    "range": [
+     43,
+     67
+    ]
+   },
+   "gtr2": {
+    "attacks": 424,
+    "onsetsPerBar": 8,
+    "distinctRhythmBars": 12,
+    "distinctFullBars": 16,
+    "velMean": 0.74,
+    "velSD": 0.177,
+    "secDensity": [
+     8.1,
+     7.9
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 0,
+    "range": [
+     43,
+     67
+    ]
+   },
+   "bass": {
+    "attacks": 79,
+    "onsetsPerBar": 4.9,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 13,
+    "velMean": 0.79,
+    "velSD": 0.129,
+    "secDensity": [
+     5,
+     4.9
+    ],
+    "secVelSpanDb": 0.4,
+    "silentBars": 0,
+    "range": [
+     28,
+     42
+    ]
+   }
+  },
+  "midAttacksPerBar": 39.3,
+  "lowNonBassAttacks": 100
+ },
+ {
+  "id": "regional-balkan-98",
+  "bars": 16,
+  "secs": 37,
+  "parts": {
+   "drums": {
+    "attacks": 272,
+    "onsetsPerBar": 17,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 3,
+    "velMean": 0.88,
+    "velSD": 0.095,
+    "secDensity": [
+     16.9,
+     17.1
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": null
+   },
+   "gtr": {
+    "attacks": 720,
+    "onsetsPerBar": 9.3,
+    "distinctRhythmBars": 8,
+    "distinctFullBars": 16,
+    "velMean": 0.83,
+    "velSD": 0.142,
+    "secDensity": [
+     9.6,
+     8.9
+    ],
+    "secVelSpanDb": 0.8,
+    "silentBars": 0,
+    "range": [
+     40,
+     67
+    ]
+   },
+   "gtr2": {
+    "attacks": 677,
+    "onsetsPerBar": 9.1,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 16,
+    "velMean": 0.8,
+    "velSD": 0.133,
+    "secDensity": [
+     9.1,
+     9
+    ],
+    "secVelSpanDb": 0.5,
+    "silentBars": 0,
+    "range": [
+     40,
+     67
+    ]
+   },
+   "bass": {
+    "attacks": 97,
+    "onsetsPerBar": 6.1,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 14,
+    "velMean": 0.9,
+    "velSD": 0.083,
+    "secDensity": [
+     6.1,
+     6
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 0,
+    "range": [
+     28,
+     46
+    ]
+   }
+  },
+  "midAttacksPerBar": 62.3,
+  "lowNonBassAttacks": 276
+ },
+ {
+  "id": "thall-cataclysm",
+  "bars": 24,
+  "secs": 76,
+  "parts": {
+   "bass": {
+    "attacks": 106,
+    "onsetsPerBar": 4.4,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 8,
+    "velMean": 0.71,
+    "velSD": 0.106,
+    "secDensity": [
+     2,
+     6,
+     4.3,
+     4
+    ],
+    "secVelSpanDb": 2.1,
+    "silentBars": 0,
+    "range": [
+     24,
+     35
+    ]
+   },
+   "gtr": {
+    "attacks": 364,
+    "onsetsPerBar": 6.3,
+    "distinctRhythmBars": 6,
+    "distinctFullBars": 6,
+    "velMean": 0.77,
+    "velSD": 0.106,
+    "secDensity": [
+     2,
+     6,
+     8,
+     8
+    ],
+    "secVelSpanDb": 2.1,
+    "silentBars": 0,
+    "range": [
+     23,
+     45
+    ]
+   },
+   "keys": {
+    "attacks": 56,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 2,
+    "distinctFullBars": 8,
+    "velMean": 0.67,
+    "velSD": 0.082,
+    "secDensity": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "secVelSpanDb": 2.5,
+    "silentBars": 0,
+    "range": [
+     52,
+     76
+    ]
+   },
+   "synth": {
+    "attacks": 44,
+    "onsetsPerBar": 1,
+    "distinctRhythmBars": 3,
+    "distinctFullBars": 5,
+    "velMean": 0.64,
+    "velSD": 0.07,
+    "secDensity": [
+     1,
+     1,
+     0.9,
+     1
+    ],
+    "secVelSpanDb": 2.8,
+    "silentBars": 1,
+    "range": [
+     57,
+     71
+    ]
+   },
+   "drums": {
+    "attacks": 300,
+    "onsetsPerBar": 12.5,
+    "distinctRhythmBars": 7,
+    "distinctFullBars": 7,
+    "velMean": 0.78,
+    "velSD": 0.104,
+    "secDensity": [
+     0,
+     12.1,
+     16.9,
+     17
+    ],
+    "secVelSpanDb": 0.6,
+    "silentBars": 4,
+    "range": null
+   },
+   "gtr2": {
+    "attacks": 348,
+    "onsetsPerBar": 6,
+    "distinctRhythmBars": 5,
+    "distinctFullBars": 5,
+    "velMean": 0.78,
+    "velSD": 0.103,
+    "secDensity": [
+     0,
+     6,
+     8,
+     8
+    ],
+    "secVelSpanDb": 1,
+    "silentBars": 4,
+    "range": [
+     23,
+     46
+    ]
+   }
+  },
+  "midAttacksPerBar": 4.2,
+  "lowNonBassAttacks": 712
+ }
+]
