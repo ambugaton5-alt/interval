@@ -1,0 +1,13 @@
+<!-- VectorDrawable version of the Interval icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp"
+    android:height="108dp" android:viewportWidth="64" android:viewportHeight="64">
+    <path android:fillColor="#1C1A18"
+        android:pathData="M13,0 H51 A13,13 0,0 1,64 13 V51 A13,13 0,0 1,51 64 H13 A13,13 0,0 1,0 51 V13 A13,13 0,0 1,13 0Z"/>
+    <path android:strokeColor="#EBE5D8" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M13,39 H51"/>
+    <group android:rotation="45" android:pivotX="23" android:pivotY="39">
+        <path android:fillColor="#FF6245"
+            android:pathData="M18.5,32 H27.5 Q30,32 30,34.5 V43.5 Q30,46 27.5,46 H18.5 Q16,46 16,43.5 V34.5 Q16,32 18.5,32Z"/>
+    </group>
+    <path android:fillColor="#90B9FC" android:pathData="M32.25,25a8.75,8.75 0,1 0,17.5 0a8.75,8.75 0,1 0,-17.5 0"/>
+</vector>

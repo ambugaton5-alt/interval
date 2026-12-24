@@ -1,0 +1,41 @@
+"""Reproduce the two ZIP imports from the project root. All media stays local."""
+from pathlib import Path
+import argparse, hashlib, json, zipfile, subprocess
+
+D=Path('dev/sound-lab/out/musicians/214')
+archives={
+ 'moon':('https://archive.org/download/httpswww.ir.isas.jaxa.jpcyamauchaccuratesalamander/MoonlightSalamanderGrandPianoV6.3_48khz24bit_flac.zip',641),
+ 'headroom':('https://codeload.github.com/sfzinstruments/BengtNilsson.HeadroomPiano/zip/2a7df3f7252227a3484202c1d61bc1bfe352a971',300),
+ 'meta':('https://github.com/facebookincubator/Meta-open-sound/releases/download/meta-piano-v1.0.0/meta-open-sound-meta-piano-wav.zip',352)}
+def sha(f):
+    with f.open('rb') as a: return hashlib.file_digest(a,'sha256').hexdigest()
+
+def audit(name,fetch):
+    url,count=archives[name]
+    path=D/(name+'.zip')
+    if fetch and not path.is_file():
+        subprocess.run(['curl.exe','-fsSL','--retry','2','--max-time','650','-o',str(path),url],check=True)
+    digest=sha(path)
+    with zipfile.ZipFile(path) as z:
+        if name=='headroom':
+            # GitHub uses different zip root names for HEAD and pinned refs.
+            assert z.comment.decode()==url.split('/')[-1]
+        elif name=='moon': assert digest=='2abc5628a9a556d1a917829e644a57057c4acbfd66062fbad7ef95a95cfc3cb2'
+        else: assert digest=='0536f29ea2342fe63571d3031e9c8edde2558f6abf7f31ebc866dee3a635bf60'
+        for item in z.infolist():
+            out=D/name/item.filename
+            assert out.resolve().is_relative_to((D/name).resolve())
+            if not out.exists(): z.extract(item,D/name)
+            if not item.is_dir():
+                assert out.stat().st_size==item.file_size
+                assert hashlib.sha256(z.read(item)).hexdigest()==sha(out)
+    files={p.relative_to(D/name).as_posix():sha(p) for p in sorted((D/name).rglob('*')) if p.is_file()}
+    assert len([p for p in files if p.endswith(('.flac','.wav'))])==count
+    (D/(name+'-audit.json')).write_text(json.dumps(dict(url=url,size=path.stat().st_size,sha256=digest,files=files),indent=2))
+    print(name,count,digest)
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--fetch',action='store_true')
+    args=parser.parse_args()
+    D.mkdir(parents=True,exist_ok=True)
+    for name in archives: audit(name,args.fetch)

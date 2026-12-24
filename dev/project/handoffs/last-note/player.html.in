@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@title · Interval</title>
+<!--licenses-->
+<style>
+/*fonts*/
+:root{--paper:#f9f5ea;--ink:#202e2a;--quiet:#645e52;--leaf:#155344;--brass:#eac790;--rust:#994825;--line:#cfc4ae;--book:"Signs","Newsreader",Georgia,serif;--sans:"Signs","Instrument Sans",sans-serif}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:16px var(--sans)}
+body{margin:0;background:radial-gradient(ellipse at 10% 2%,#fffdf6,transparent 56rem)}
+header,footer{max-width:60rem;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:.8rem;border-bottom:1px solid var(--line);padding:1.4rem 0}
+.brand{display:flex;align-items:center;gap:.55rem;font:600 1.7rem/1 var(--book);letter-spacing:-.04em}
+.icon{width:1.95rem;height:1.95rem;transform:translateY(-.12rem)}
+.eyebrow,.kicker,.num{font:650 .75rem/1.4 var(--sans);color:var(--quiet);text-transform:uppercase;letter-spacing:.13em}
+main{max-width:42rem;margin:clamp(2.2rem,6vw,5rem) auto 4rem;font:400 clamp(1.24rem,2.2vw,1.415rem)/1.48 var(--book)}
+.kicker,.num{color:var(--rust)}
+h1,h2{font-weight:530;letter-spacing:-.037em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(2.9rem,7vw,5.1rem);margin:1rem 0 1.45rem}
+h2{font-size:clamp(2.1rem,4.8vw,3rem);margin:.84rem 0 1.2rem}
+.num{border-top:1px solid var(--line);margin-top:2.4rem;padding-top:1.6rem}
+p,ol{margin:.95em 0;text-wrap:pretty}
+ol{padding-left:1.5em}
+li{margin:.7em 0;padding-left:.24em}
+li::marker{color:var(--rust);font-weight:600}
+strong{font-weight:650}
+blockquote{margin:2.2rem 0;padding:.2rem 0 0 1.25rem;border-left:3px solid var(--rust);font:460 italic 1.25em/1.28 var(--book);text-wrap:pretty;color:var(--leaf)}
+button,summary{color:var(--leaf);font:600 1rem/1.3 var(--sans);cursor:pointer;touch-action:manipulation}
+button{border:1px solid var(--line);min-height:44px;border-radius:.45rem;padding:.5rem .89rem;background:#fffdf6}
+button:focus-visible,summary:focus-visible{outline:3px solid #ba6128;outline-offset:4px}
+button:hover:not(:disabled){border-color:var(--rust)}
+button:disabled{opacity:.55;cursor:default}
+button.say{font:600 .97em/1.3 var(--book);background:none;border:0;border-radius:0;border-bottom:1px dotted currentColor;min-height:0;padding:0 .04em;white-space:nowrap}
+.say:before,.play:before{display:inline-block;content:"";width:.62em;height:.66em;clip-path:polygon(5% 0,98% 50%,5% 100%);background:currentColor;margin-right:.33em}
+.say:before{width:.46em;height:.49em;vertical-align:.04em;margin-right:.2em}
+.say[aria-pressed=true]:before,.play[aria-pressed=true]:before{clip-path:none}
+.say:hover,.say[aria-pressed=true]{color:var(--rust)}
+details{margin:.8rem 0;color:var(--leaf)}
+summary{min-height:44px;padding:.77rem 0}
+summary:hover{color:var(--rust)}
+details p{margin:.2rem 0;font-size:.95em}
+.panel{margin:1.45rem 0 .7rem;background:#193f36;color:var(--paper);padding:1.15rem 1.3rem 1.3rem;border-radius:.75rem;font:500 .95rem/1.4 var(--sans)}
+.panel .cap,.row,.boxes,.bars,.beats,.mixer{display:flex;align-items:center;gap:.5rem}
+.panel .cap{justify-content:space-between;gap:1rem;margin-bottom:.95rem;font-size:1rem}
+.rate{color:#e5dac7;font-size:.83rem}
+.row{flex-wrap:wrap}
+.row button{flex:1 1 auto}
+.panel button{background:transparent;color:#fffdf5;border-color:#ffffff60}
+.panel button:where(:hover:not(:disabled)){background:#ffffff16;border-color:var(--brass)}
+.panel .play[aria-pressed=true],.panel button.chosen{background:var(--brass);border-color:var(--brass);color:#20362b}
+.bars{gap:.9rem;margin-top:1rem}
+.bar{flex:1;min-width:0}
+.beats{gap:.25rem}
+.beats span{flex:1;text-align:center;line-height:1.6;font-size:.87rem;font-variant-numeric:tabular-nums;border-radius:.25rem;color:#f2e8d6;background:#ffffff0c}
+.beats .lit{background:var(--brass);color:#142f28;font-weight:700}
+.beats .cue{box-shadow:0 0 0 1.5px var(--brass)}
+.bar>b{font:550 1.4rem/1.2 var(--book);display:block;text-align:center}
+.bar:has(.lit)>b{color:var(--brass)}
+.mixer{margin-top:1rem;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #ffffff40;padding-top:.9rem}
+.mixer .row{gap:.25rem}
+.mixer button{min-width:44px;padding:.45rem .55rem}
+.boxes{justify-content:center;gap:clamp(.35rem,2vw,1rem);margin:1.2rem 0 0}
+.boxes button{width:min(31%,10rem);padding:.95rem .4rem .5rem;font-size:1.14rem;font-weight:650;border-radius:.6rem}
+.boxes button[aria-pressed=true]{border-color:var(--rust);color:var(--rust);background:#fff1d8}
+.boxes svg{display:block;margin:.5rem auto 0;max-width:8rem;width:100%;overflow:visible}
+.key{font:500 .86rem/1.6 var(--sans);color:var(--quiet);text-align:center;margin:.5rem 0 1.55rem}
+.question{color:var(--paper);font-size:.98rem}
+.hint{margin:.7rem 0 0;color:#f6e8d3;font-size:.91rem;line-height:1.45}
+.question:empty{display:none}
+footer{border-top:1px solid var(--line);border-bottom:none;font-size:.84rem;color:var(--quiet);line-height:1.4}
+footer a{color:inherit}
+#msg:not(:empty){position:fixed;bottom:1rem;left:5%;background:var(--ink);color:white;padding:.85rem;border-radius:.5rem;max-width:90%}
+@media(max-width:64rem){body{padding:0 clamp(1rem,5vw,3rem)}}
+@media(max-width:32rem){header{padding:1rem 0}.brand{font-size:1.5rem}.eyebrow{font-size:.67rem}.panel{padding:1rem .8rem}.panel button{padding:.4rem .56rem;font-size:.92rem}.bars{gap:.55rem}.beats{gap:.15rem}.beats span{font-size:.78rem}.mixer .row{flex:1}.boxes button{font-size:1rem}.row{gap:.38rem}.key{font-size:.79rem}footer{flex-wrap:wrap}}
+@media print{.panel,footer,.key{display:none}details>p{display:block}summary{display:none}body{background:white}main{font-size:13pt}h1{font-size:30pt}h2{font-size:20pt}.num,h2{break-after:avoid}.boxes,blockquote,li{break-inside:avoid}button.say{color:inherit;border:0}.say:before{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#1c5043" stroke-width="1.6"><path d="M2 8h28M2 16h28M2 24h28"/><circle fill="#1c5043" cx="9" cy="24" r="4"/><circle fill="#fbf7eb" cx="22" cy="8" r="4"/></g></svg>Interval</div><span class="eyebrow">Guitar · Standard tuning</span></header>
+<main><div class="kicker" id="kicker"></div><h1>@@title</h1>
+<noscript>Open this file with JavaScript enabled to read and play the lesson.</noscript>
+</main>
+<footer><span>Interval &nbsp; / &nbsp; An original guitar study</span><span>Steel-string guitar · <a id="credit" rel="noreferrer">Meta Open Sound</a> · CC0</span></footer>
+<div role="status" id="msg"></div>
+<script>
+'use strict';
+const {reading, byID, zones, audio, origin} = /*lesson*/;
+const $ = s => document.querySelector(s);
+const article = $('main');
+const variants = Object.values(byID).flat();
+const names = new Map(variants.map((v,i)=>[v.label,i]));
+const tracks = variants.slice();
+const handlers = [], panels = new Map();
+$('#kicker').textContent = reading.kicker;
+$('#credit').href = origin;
+const inline = html => html.replace(/<strong>([^<>]+)<\/strong>/g,(all,label) => names.has(label) ?
+  '<button class="say" data-play="'+names.get(label)+'">'+label+'</button>' : all);
+const write = html => article.insertAdjacentHTML('beforeend',html);
+const beatGrid = (n,labels=[]) => '<div class="bars" aria-hidden="true">'+Array.from({length:n},(_,i)=>
+  '<div class="bar">'+(labels[i]?'<b>'+labels[i]+'</b>':'')+'<div class="beats"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>').join('')+'</div>';
+function figure(b) {
+  const set=byID[b.example], verse=b.example==='last-verse', fork=b.example==='last-fork';
+  // The two-note study has its own inline play key, outside the timing comparison.
+  const shown=fork?set.slice(0,2):set;
+  write('<section class="panel" aria-label="'+b.title+'"><div class="cap"><b>'+b.title+'</b><span class="rate">'+set[0].bpm+' bpm</span></div><div class="row">'+
+    shown.map(v=>'<button class="play" data-play="'+names.get(v.label)+'">'+v.label+'</button>').join('')+
+    '</div>'+beatGrid(verse?4:2,verse?['D','A','G','D']:[])+
+    (fork?'<div class="mixer"><span>Land on beat</span><div class="row" role="group" aria-label="Beat in the second bar">'+[1,2,3,4].map(i=>'<button data-beat="'+i+'" aria-pressed="'+(i===2)+'" class="'+(i===2?'chosen':'')+'">'+i+'</button>').join('')+'</div><p class="hint">Pick a beat to hear the last note move in the second bar.</p>':'')+
+    (verse?'<p class="hint" hidden>Come in on each marked four. Start on string 2, then try string 1.</p>':'')+'</section>');
+  shown.forEach(v=>panels.set(names.get(v.label),article.lastElementChild));
+}
+function grip(name,shape,fingers) {
+  const score=[], pos=[...shape];
+  let svg='<svg aria-hidden="true" viewBox="0 0 106 104">';
+  for(let i=0;i<5;i++) svg+='<path d="M8 '+(19+i*20)+'h90" stroke="currentColor" stroke-width="'+(i?1:3)+'"/>';
+  pos.forEach((f,i)=>{
+    const x=8+i*18;
+    svg+='<path d="M'+x+' 19v80" stroke="currentColor" stroke-width="'+(1.65-i*.18)+'"/>';
+    if(f==='x') svg+='<path d="M'+(x-3)+' 4l6 6m-6 0l6-6" stroke="currentColor" stroke-width="1.5"/>';
+    else {
+      score.push({contact:{string:6-i,fret:Number(f)},at:.019*score.length,length:2.2});
+      const y=f==='0'?7:9+Number(f)*20;
+      svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(f==='0'?3.6:7.7)+'" fill="'+(f==='0'?'none':'currentColor')+'" stroke="currentColor" stroke-width="1.4"/>';
+      if(Number(f)&&fingers) svg+='<text x="'+x+'" y="'+(y+3.6)+'" font-size="11" font-weight="650" text-anchor="middle" fill="white">'+fingers[i]+'</text>';
+    }
+  });
+  const id=tracks.push({label:name,score})-1;
+  const desc=pos.map(v=>v==='x'?'quiet':v==='0'?'open':'fret '+v).join(', ');
+  return '<button class="play" data-play="'+id+'" aria-label="'+name+', thick to thin, '+desc+'">'+name+svg+'</svg></button>';
+}
+function charts(b) {
+  const fingered=b.chords.includes('/');
+  write('<div class="boxes" role="group" aria-label="'+b.title+'">'+b.chords.split(',').map(t=>grip(...t.split(/[:/]/))).join('')+'</div>'+
+    '<p class="key">× quiet &nbsp; ○ open'+(fingered?' &nbsp; · &nbsp; 1 index, 2 middle, 3 ring, 4 little':' &nbsp; · &nbsp; thick to thin, left to right')+'</p>');
+}
+function ear() {
+  const id=tracks.push({label:'Chord Ear'})-1;
+  write('<section class="panel"><div class="cap"><b>Chord Ear</b><span class="rate">Major or minor</span></div><div class="row"><button class="play" data-play="'+id+'">Play</button><button data-answer="0" disabled>Major</button><button data-answer="1" disabled>Minor</button></div><p class="question" role="status"></p></section>');
+  const panel=article.lastElementChild, key=panel.querySelector('.play'), options=panel.querySelectorAll('[data-answer]');
+  let result, tried=false;
+  handlers[id]=()=>{
+    if(result===undefined||tried){
+      tried=false;
+      result=Math.random()<.5?0:1;
+      const notes=byID['last-fork'][result].score.filter(n=>n.at>=3);
+      tracks[id].score=notes.map(n=>({...n,at:0,length:2.4}));
+      options.forEach(o=>{o.disabled=false});
+      panel.querySelector('.question').textContent='';
+      key.textContent='Replay';
+    }
+  };
+  options.forEach(o=>o.addEventListener('click',()=>{
+    if(tried) return;
+    const right=Number(o.dataset.answer)===result;
+    panel.querySelector('.question').textContent=(right?'Yes. ':'Listen for the highest note. ')+(result?'F makes this D minor.':'F♯ makes this D major.');
+    tried=true;
+    key.textContent='Another';
+    options.forEach(btn=>{btn.disabled=true});
+    if(current?.id===id)stop();
+    key.focus({preventScroll:true});
+  }));
+}
+let section=0;
+for(const b of reading.blocks) {
+  switch(b.t){
+    case 'p':write('<p>'+inline(b.html)+'</p>');break;
+    case 'figure':figure(b);break;
+    case 'h2':write('<div class="num">0'+(++section)+'</div><h2 id="'+b.id+'">'+b.text+'</h2>');break;
+    case 'ol':write('<ol>'+b.items.map(t=>'<li>'+inline(t)+'</li>').join('')+'</ol>');break;
+    case 'quote':write('<blockquote>'+b.html+'</blockquote>');break;
+    case 'check':write('<details><summary>Check your answer</summary><p>'+inline(b.html)+'</p></details>');break;
+    case 'tool':b.tool==='chords'?charts(b):ear();break;
+  }
+}
+
+// Each pick has its own source and release. Changing bar two must never re-pick G.
+let ctx, decoded, current, landing=2, choice=names.get('One fret');
+const plays=[...document.querySelectorAll('button[data-play]')];
+function state(id=-1){
+  for(const b of plays){
+    const active=Number(b.dataset.play)===id;
+    b.setAttribute('aria-pressed',String(active));
+    if(!b.dataset.name) b.dataset.name=b.getAttribute('aria-label')||b.textContent;
+    const name=b.closest('section')?.querySelector('.question')?'Chord Ear':b.dataset.name;
+    b.setAttribute('aria-label',(active?'Stop ':'Play ')+name);
+  }
+}
+function stop(){
+  if(!current)return;
+  const {bus,sources,frame}=current;
+  current=null;
+  cancelAnimationFrame(frame);
+  if(bus){
+    const t=ctx.currentTime;
+    bus.gain.setTargetAtTime(0,t,.009);
+    sources.forEach(n=>n.stop(t+.05));
+    setTimeout(()=>bus.disconnect(),75);
+  }
+  state();
+  document.querySelectorAll('.lit,.cue').forEach(e=>e.classList.remove('lit','cue'));
+  const hint=panels.get(names.get('Your part')).querySelector('.hint');
+  hint.hidden=true;
+}
+function scoreFor(v){
+  if(!byID['last-fork'].slice(0,2).includes(v))return v.score;
+  const sec=60/v.bpm, at=(3+landing)*sec;
+  return v.score.map(n=>{
+    if(n.contact.string!==1)return n;
+    return n.midi===67?{...n,length:at-n.at}:{...n,at,length:8*sec-at};
+  });
+}
+async function play(id){
+  const same=current?.id===id;
+  stop();
+  if(same)return;
+  const job=current={id,sources:[]};
+  $('#msg').textContent='';
+  try {
+    ctx??=new AudioContext();
+    state(id);
+    const resumed=ctx.resume();
+    decoded??=ctx.decodeAudioData(Uint8Array.from(atob(audio),c=>c.charCodeAt(0)).buffer);
+    const [buffer]=await Promise.all([decoded,resumed]);
+    if(job!==current)return;
+    handlers[id]?.();
+    const v=tracks[id], score=scoreFor(v);
+    if(byID['last-fork'].slice(0,2).includes(v))choice=id;
+    const begin=ctx.currentTime+.055;
+    const bus=job.bus=ctx.createGain();
+    bus.gain.value=.95;
+    bus.connect(ctx.destination);
+    let end=0;
+    for(const {contact,at,length} of score){
+      const z=zones[contact.string+'-'+contact.fret], t=begin+at;
+      const src=ctx.createBufferSource(), gain=ctx.createGain();
+      src.buffer=buffer;
+      src.playbackRate.value=2**(z.cents/1200);
+      src.connect(gain).connect(bus);
+      const level=z.gain*(contact.string===1?1.23:contact.string===2?1.07:.96);
+      gain.gain.setValueAtTime(level,t);
+      gain.gain.setValueAtTime(level,t+length-.04);
+      gain.gain.exponentialRampToValueAtTime(.00001,t+length+.085);
+      // The streamed MP3 carries one encoder delay, common to the whole bank.
+      src.start(t,z.at+.022);
+      src.stop(t+length+.1);
+      job.sources.push(src);
+      end=Math.max(end,at+length);
+    }
+    const strip=panels.get(id)?.querySelectorAll('.beats span');
+    if(v.label==='Your part'){
+      strip[3].classList.add('cue');
+      strip[11].classList.add('cue');
+      panels.get(id).querySelector('.hint').hidden=false;
+    }
+    let last=-1;
+    function tick(){
+      if(current!==job)return;
+      const time=ctx.currentTime-begin;
+      if(time>=end+.11){stop();return}
+      const step=Math.floor(time*v.bpm/60);
+      if(strip && step!==last) {
+        strip[last]?.classList.remove('lit');
+        strip[step]?.classList.add('lit');
+        last=step;
+      }
+      job.frame=requestAnimationFrame(tick);
+    }
+    tick();
+  } catch(e) {
+    if(job===current){stop();decoded=null;$('#msg').textContent='The guitar couldn’t play. Tap again to retry.'}
+    console.error(e);
+  }
+}
+for(const b of plays)b.addEventListener('click',()=>play(Number(b.dataset.play)));
+const beatKeys=[...document.querySelectorAll('button[data-beat]')];
+for(const b of beatKeys)b.addEventListener('click',()=>{
+  landing=Number(b.dataset.beat);
+  for(const k of beatKeys){k.classList.toggle('chosen',k===b);k.setAttribute('aria-pressed',String(k===b))}
+  stop();
+  play(choice);
+});
+state();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('pagehide',stop);
+</script>
+</body>
+</html>

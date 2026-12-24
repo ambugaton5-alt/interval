@@ -1,0 +1,38 @@
+{
+  n: 147,
+  banned: 0,
+  presume: 0,
+  ascii: 0,
+  straight: 0,
+  personify: 0,
+  we: 0,
+  questions: 0,
+  medWords: 76,
+  noQuip: 97
+}
+E03: Formula Builder asks you to spell the chord before you hear it, and Chord Ear trains the difference by ear, t
+E04: The first note you hear isn’t necessarily beat one, which is worth knowin
+E04: Odd metres are twos and threes lets you hear seven pulses regrouped three ways
+E04: nd: it strums a bar and asks which of three written rhythms you heard
+E10: One question before you hear it: if the same notes moved to other strings, whi
+E11: You hear a riff, a melody or a chord change, and work out
+E11: A wobbly sung note doesn’t mean you heard it wrong; singing adds the separate job of contro
+E17: In a live band nobody hears a perfect grid; you hear the bass attack, the hi-hat, the singer’s consona
+HLS-READING: Sheet music looks like code until you notice that you already know three of the notes
+HLS-READING: Fix one thing you heard
+HLS-LISTEN: Move up a fret at a time until the guitar matches what you hear
+B03: How many different note names do you hear
+B03: From thick to thin you heard E–B–E–G–B–E
+B06: ame pace, and try to sing or imagine the second note before you hear it, because a distance you can predict is one you
+B06: Next time you hear a third, ask which song it starts
+E01.registered-third.1: On the two-string routes, stop C before you sound E, so you hear the interval as a leap rather than a chord
+LX-HOME: travels well is the principle: a reference note shapes how you hear every other note
+B01T: If you hear the wobble from tuning, turn string 5’s peg until
+ub04: Can you hear the hole where the downstroke on 3 should be
+ub04: nce your hands know it, listen for it in the next few songs you hear
+B14B: Stop when you hear E
+BC2: e start of Brahms’ Lullaby, the minor, and decide which one you heard
+NC1: third chorus if you can, and on playback ask one thing: can you hear the line climbing
+N13: a sixteenths level with patterns like these over a band, so you hear whether you stay with it
+LX-PENTA.boxes.1: Boxes 3 and 4, when you notice you keep running out of neck
+HV04: You hear “down-up-down, gap” on every beat

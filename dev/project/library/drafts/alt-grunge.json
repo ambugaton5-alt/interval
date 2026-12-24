@@ -1,0 +1,323 @@
+{
+  "$draft": "S-M batch 2 · research/grunge.md",
+  "id": "v2:alt-grunge",
+  "subtitle": "E minor, quiet verse and loud chorus · the bass carries the verse, fuzz power chords move by thirds, a stop before the last chorus",
+  "tempo": 110,
+  "seed": 1991,
+  "previewSection": 3,
+  "altPreviewSection": 1,
+  "sections": [
+    {
+      "name": "Riff alone",
+      "bars": 4,
+      "energy": 4,
+      "roman": "i5 bIII5 bVII5 IV5",
+      "mute": {
+        "drums": true,
+        "bass": true
+      },
+      "fill": false
+    },
+    {
+      "name": "Quiet verse",
+      "bars": 16,
+      "energy": 2,
+      "roman": "i bIII IV bVI i bIII IV bVI i bIII IV bVI i bIII IV V",
+      "beat": "verse",
+      "mute": {
+        "gtr": true
+      }
+    },
+    {
+      "name": "Pre-chorus",
+      "bars": 4,
+      "energy": 3,
+      "roman": "IV5 V5 bVI5 bVI5,bVII5",
+      "beat": "pre",
+      "parts": {
+        "gtr": "chug"
+      },
+      "fill": false
+    },
+    {
+      "name": "Loud chorus",
+      "bars": 8,
+      "energy": 5,
+      "roman": "i5 bIII5 bVII5 IV5 i5 bIII5 bVII5 IV5",
+      "beat": "chorusA"
+    },
+    {
+      "name": "Quiet verse 2",
+      "bars": 16,
+      "energy": 2,
+      "roman": "i bIII IV bVI i bIII IV bVI i bIII IV bVI i bIII IV V",
+      "beat": "verse2",
+      "mute": {
+        "gtr": true
+      }
+    },
+    {
+      "name": "Pre-chorus 2",
+      "bars": 4,
+      "energy": 3,
+      "roman": "IV5 V5 bVI5 bVI5,bVII5",
+      "beat": "pre",
+      "parts": {
+        "gtr": "chug"
+      },
+      "fill": false
+    },
+    {
+      "name": "Loud chorus 2",
+      "bars": 8,
+      "energy": 5,
+      "roman": "i5 bIII5 bVII5 IV5 i5 bIII5 bVII5 IV5",
+      "beat": "chorusB"
+    },
+    {
+      "name": "Solo over the verse",
+      "bars": 16,
+      "energy": 3,
+      "roman": "i5 bIII5 IV5 bVI5 i5 bIII5 IV5 bVI5 i5 bIII5 IV5 bVI5 i5 bIII5 IV5 V5",
+      "beat": "tom"
+    },
+    {
+      "name": "Stop",
+      "bars": 2,
+      "energy": 2,
+      "roman": "bVI5 V5",
+      "beat": "stop",
+      "fill": false,
+      "mute": {
+        "bass": true
+      }
+    },
+    {
+      "name": "Last chorus",
+      "bars": 16,
+      "energy": 5,
+      "roman": "i5 bIII5 bVII5 IV5 i5 bIII5 bVII5 IV5 i5 bIII5 bVII5 IV5 i5 bIII5 bVII5 IV5",
+      "beat": "chorusA"
+    },
+    {
+      "name": "Vamp and out",
+      "bars": 8,
+      "energy": 5,
+      "roman": "i5 bIII5 bVII5 IV5 i5 bIII5 bVII5 i5",
+      "beat": "outro",
+      "loopable": false,
+      "fill": false
+    }
+  ],
+  "patterns": {
+    "verse": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.....x...x....."
+        },
+        "S": {
+          "s": "....x.......x..."
+        },
+        "H": {
+          "s": "x.o.x.o.x.o.x.o."
+        }
+      }
+    },
+    "verse2": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.....x.x......."
+        },
+        "S": {
+          "s": "....x.......x..."
+        },
+        "F": {
+          "s": "x.o.x.o.x.o.x.o."
+        }
+      }
+    },
+    "pre": {
+      "bars": 4,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.x...x.x.x...x.x.x...x.x.x...x.x.x...x.x.x...x.x...x...x...x..."
+        },
+        "S": {
+          "s": "....X.......X.......X.......X.......X.......X...x.x.x.x.xxxxXXXX"
+        },
+        "O": {
+          "s": "x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x................."
+        }
+      }
+    },
+    "chorusA": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "X.....x.X.x....."
+        },
+        "S": {
+          "s": "....X.......X..."
+        },
+        "C": {
+          "s": "X.x.x.x.X.x.x.x."
+        }
+      }
+    },
+    "chorusB": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "X.x...x.X.....x."
+        },
+        "S": {
+          "s": "....X.......X..."
+        },
+        "R": {
+          "s": "..x.x.x...x.x.x."
+        },
+        "C": {
+          "s": "X.......X......."
+        }
+      }
+    },
+    "tom": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.....x.x......."
+        },
+        "S": {
+          "s": "....X.......X..."
+        },
+        "F": {
+          "s": "x.x.x.x.x.x.x.x."
+        },
+        "R": {
+          "s": "x...x...x...x..."
+        }
+      }
+    },
+    "stop": {
+      "bars": 2,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...............................",
+          "len": 32
+        },
+        "K": {
+          "s": "X...............................",
+          "len": 32
+        },
+        "S": {
+          "s": "X...............X...X...X.X.X.XX"
+        }
+      }
+    },
+    "outro": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "X.....x.X.x.....X.....x.X.x.....X.....x.X.x.....X.....x.X.x.....X.....x.X.x.....X.....x.X.x.....X.....x.X.x.....X..............."
+        },
+        "S": {
+          "s": "....X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X...x.x.xxxxXXXXXXXX"
+        },
+        "C": {
+          "s": "X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X.x.x.x.X..............."
+        }
+      }
+    }
+  },
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "vintage",
+      "vol": 0.8
+    },
+    "bass": {
+      "on": true,
+      "voice": "pick",
+      "vol": 0.6
+    },
+    "gtr": {
+      "on": true,
+      "voice": "crunch",
+      "part": "power",
+      "vol": 0.6,
+      "pan": -0.3
+    },
+    "keys": {
+      "on": false,
+      "voice": "o_rock",
+      "part": "pad",
+      "vol": 0.3
+    },
+    "synth": {
+      "on": false,
+      "voice": "p_dark",
+      "part": "pad",
+      "vol": 0.25
+    }
+  },
+  "invitation": {
+    "template": "The band guitar sits out of every verse, so the bass carries {c4} to {c5} alone: play quiet clean arpeggios there. In the chorus, slam power chords on {c28} and {c29}, roots a minor third apart. After the two-bar stop, everybody comes back in together.",
+    "barRefs": [
+      4,
+      5,
+      28,
+      29
+    ]
+  },
+  "mixChain": {
+    "rigId": "tweed_garage_fuzz",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "room",
+    "room": 0.3,
+    "bleed": 0.08,
+    "targetLufs": -15,
+    "truePeakMaxDbTP": -1,
+    "notes": "Dry and close: a forward pick bass alone under the verse, fuzz power chords only in the pre-chorus and chorus, a vintage kit hit hard with a crash wash, and the quiet-to-loud jump left uncompressed."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/grunge.md",
+    "heard": false,
+    "assetNote": "Recorded vintage kit, pick bass, crunch guitar through the tweed fuzz rig. The rig can’t switch per section, so the verse guitar sits out instead of playing clean; no chorus effect on clean guitar, no drop D, no feedback ending.",
+    "traits": [
+      {
+        "claim": "loud–quiet–loud form from the Pixies by way of Nirvana: the verse guitar drops away and the bass carries it, the chorus is fuzz power chords over a crash wash",
+        "source": "published",
+        "ref": "research/grunge.md §1–2, with sources there"
+      },
+      {
+        "claim": "simple, hard-hit drumming with few fills; one fill per four or eight bars",
+        "source": "published",
+        "ref": "research/grunge.md §4 (Dave Grohl interviews)"
+      },
+      {
+        "claim": "power chords leave out the third; roots move by thirds and borrowed ♭III, ♭VI and ♭VII; the major IV against the minor i",
+        "source": "published",
+        "ref": "Stereogum harmony analysis; research/grunge.md §5"
+      },
+      {
+        "claim": "a solo over the verse chords, a stop, a doubled last chorus and a vamp that ends on a hit",
+        "source": "inferred",
+        "ref": "research/grunge.md §3"
+      }
+    ],
+    "exceptions": {
+      "rest": "Grunge breathes by dropping instruments, not by stopping: the band guitar sits out of all 32 verse bars, the intro riff plays alone, and there is a full two-bar stop before the last chorus."
+    }
+  }
+}

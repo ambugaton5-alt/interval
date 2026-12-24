@@ -1,0 +1,226 @@
+[
+ {
+  "id": "HLS-TAB",
+  "where": "figure caption",
+  "old": "Beethoven’s melody in C major, 4/4 at 100 BPM, on the top two strings.",
+  "new": "Beethoven’s melody in C major, 4/4 at 100 BPM, on the two thinnest strings.",
+  "why": "canon: say which end; same example in HLS-READING"
+ },
+ {
+  "id": "HLS-LISTEN",
+  "where": "table",
+  "old": "What you’ll hear",
+  "new": "What to listen for",
+  "why": "voice: a thing to listen for, not a claim"
+ },
+ {
+  "id": "HLS-PRACTICE",
+  "where": "figure caption",
+  "old": "The traditional tune New Britain in G major, 3/4 at 90 BPM, on the four middle strings.",
+  "new": "The traditional tune New Britain in G major, 3/4 at 90 BPM, on strings 4, 3 and 2.",
+  "why": "QC: the figure plays strings 4, 3 and 2 only"
+ },
+ {
+  "id": "HLS-PRACTICE",
+  "where": "tool",
+  "old": "Test cold chart recall in Fade & Carry",
+  "new": "Play the chords from memory in Fade & Carry",
+  "why": "voice: plain words a player would use"
+ },
+ {
+  "id": "HLS-PRACTICE",
+  "where": "tool",
+  "old": "Hide the chord bars after Bar 1 so you verify true recall rather than reading off the page.",
+  "new": "The chord bars disappear after bar 1, so you find out whether the changes are in your hands or only on the page.",
+  "why": "voice: clinical lead made Tess’s; “Bar” lower case"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "where": "summary",
+  "old": "Drop your low string to D, lock two upper notes stationary on frets 7 and 6, and hear how a fixed A + C♯ dyad transforms from maj7 to 9th to Lydian ♯11 as the bass walks underneath — then widen into the chorus octave shapes.",
+  "new": "Drop your low string to D, park two fingers on frets 7 and 6, and let the bass alone turn the same two notes into three different chords. Then climb the octave shapes into the chorus.",
+  "why": "engagement: says what the player will do; em dash out"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "where": "tool",
+  "old": "Drop your 6th string from E2 down to D2",
+  "new": "Drop string 6 from E2 down to D2",
+  "why": "canon: string 6, not “6th string”"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "where": "tool",
+  "old": "Match your low 6th string an octave below your open 4th (D) string.",
+  "new": "Match string 6 an octave below open string 4 (D).",
+  "why": "canon: string numbers"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "where": "table",
+  "old": "<strong>Dmaj7</strong> (no 3rd or with F♯3)",
+  "new": "<strong>Dmaj7</strong> (F♯3 is the third)",
+  "why": "QC: grip 0–9–7–6 sounds F♯3 on string 5"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "where": "lab",
+  "old": "Over D, C♯4 is the <strong>major 7th</strong>. Over B, C♯4 becomes the warm <strong>9th</strong> of Bm9. Over G, that exact same C♯4 turns into the bright Lydian <strong>♯11</strong> — one unmoved note, three distinct harmonic jobs.",
+  "new": "Over D, C♯4 is the <strong>major 7th</strong>. Over B, C♯4 becomes the warm <strong>9th</strong> of Bm9. Over G, that exact same C♯4 turns into the bright Lydian <strong>♯11</strong>: one unmoved note, three different jobs.",
+  "why": "house style: em dash out"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "where": "lab",
+  "old": "C♯4 rubs gently against the D root one semitone below the octave — creating the open, luminous lift.",
+  "new": "C♯4 sits one semitone below the octave D and rubs gently against it, which is where the open, luminous lift comes from.",
+  "why": "house style: em dash out"
+ },
+ {
+  "id": "BTS-MIAB",
+  "where": "summary",
+  "old": "Stack two perfect fifths (1–5–9) into a wide add9 shell with no third, compare three physical routes for the exact same MIDI pitches across the G–B tuning seam, shape the groove with note release, and hear how the chorus supplies the missing thirds.",
+  "new": "Build the wide, glassy sound from two fifths stacked with no third, find the same three notes in three places on the neck, clip them short for the groove, then hear the chorus put the missing thirds back.",
+  "why": "engagement: what the player will do, in plain words"
+ },
+ {
+  "id": "BTS-MIAB",
+  "where": "h2",
+  "old": "2. Same three pitches, three fretboard routes",
+  "new": "2. Same three pitches, three routes on the neck",
+  "why": "canon: “the neck”, not “fretboard”"
+ },
+ {
+  "id": "BTS-MIAB",
+  "where": "checkpoint",
+  "old": "Notice how open and unsentimental each three-note group sounds at 0:00 — because no 3rd is played, your ear hears pure fifths until the four roots sketch C♯ minor.",
+  "new": "At 0:00, listen to how open and unsentimental each three-note group is. No third is played, so nothing settles major or minor until the four roots sketch C♯ minor.",
+  "why": "voice: no claim about the ear; em dash out"
+ },
+ {
+  "id": "BTS-MIAB",
+  "where": "checkpoint",
+  "old": "Compare 0:34 (hollow 1–5–9 shells) against 0:51 (full chords with thirds): the harmony instantly feels warmer and wider.",
+  "new": "Compare 0:34 (hollow 1–5–9 shells) against 0:51 (full chords with thirds), and listen for which one is warmer and wider.",
+  "why": "voice: a thing to listen for, not a claim"
+ },
+ {
+  "id": "BTS-MIAB",
+  "where": "table",
+  "old": "<strong>Root (1)</strong> — names the chord",
+  "new": "<strong>Root (1)</strong>: names the chord",
+  "why": "house style: em dash out (same for the next two cells)"
+ },
+ {
+  "id": "BTS-MIAB",
+  "where": "table",
+  "old": "<strong>Fifth (5)</strong> — stabilises the root",
+  "new": "<strong>Fifth (5)</strong>: steadies the root",
+  "why": "house style: em dash out"
+ },
+ {
+  "id": "BTS-MIAB",
+  "where": "table",
+  "old": "<strong>Ninth (9)</strong> — wide, glassy colour with no major/minor 3rd",
+  "new": "<strong>Ninth (9)</strong>: wide, glassy colour with no major or minor third",
+  "why": "house style: em dash out"
+ },
+ {
+  "id": "BTS-MIAB",
+  "where": "table",
+  "old": "All three notes belong to C♯ natural minor (C♯ tonic rings on top!)",
+  "new": "All three notes belong to C♯ natural minor (the tonic, C♯, rings on top)",
+  "why": "voice: exclamation on a plain fact"
+ },
+ {
+  "id": "BTS-MIAB",
+  "where": "lab",
+  "old": "Frets 9–13 (~28% narrower physical spacing)",
+  "new": "Frets 9–13 (about 25% narrower physical spacing)",
+  "why": "QC: five frets higher, spacing scales by 2^(-5/12) = 0.75"
+ },
+ {
+  "id": "BTS-CREEP",
+  "where": "summary",
+  "old": "Open the four chords into individual voices: trace D → D♯ → E → E♭ across G – B – C – Cm, hear why B major and C minor belong, find the same music in new shapes and band arrangements, and build a variation of your own.",
+  "new": "Follow one note as it climbs D, D♯, E and sinks to E♭ under G, B, C and Cm, find out why two chords from outside the key sound right, then build a variation of your own.",
+  "why": "engagement: one clear promise a beginner would tap"
+ },
+ {
+  "id": "BTS-CREEP",
+  "where": "tool",
+  "old": "Tap each chart to hear it. Every one is built exclusively from <code>G</code>, <code>B</code>, and <code>D</code>. Now compare those chord ingredients with the notes the key of G major would normally give us.",
+  "new": "Tap each chart to hear it. Every one is built only from <code>G</code>, <code>B</code>, and <code>D</code>. Now compare those chord ingredients with the notes the key of G major would normally give you.",
+  "why": "voice: “us” out"
+ },
+ {
+  "id": "BTS-CREEP",
+  "where": "tool",
+  "old": "A-family and E-family C → Cm in the Chord Book",
+  "new": "A-family and E-family C → Cm in the Chord book",
+  "why": "canon: “the Chord book”"
+ },
+ {
+  "id": "BTS-CREEP",
+  "where": "h2",
+  "old": "5. The band changes how the chords speak",
+  "new": "5. The band changes how the chords sound",
+  "why": "voice: chords do not speak"
+ },
+ {
+  "id": "BTS-CREEP",
+  "where": "table",
+  "old": "<strong>Chromatic minor 3rd against a major-3rd chord</strong> — tense rub wanting to move",
+  "new": "<strong>Chromatic minor 3rd against a major-3rd chord</strong>: a tense, restless rub",
+  "why": "voice: no wishes for notes; em dash out (other cells too)"
+ },
+ {
+  "id": "BTS-CREEP",
+  "where": "table",
+  "old": "Rhythm, breathing space, octave register, or fretboard route",
+  "new": "Rhythm, breathing space, octave register, or route on the neck",
+  "why": "canon: “the neck”, not “fretboard”"
+ },
+ {
+  "id": "BTS-CREEP",
+  "where": "lab",
+  "old": "E4 snaps discretely one fret lower to E♭4 on B-string fret 4.",
+  "new": "E4 drops one fret to E♭4, on B-string fret 4.",
+  "why": "voice: canon verb; “discretely” was filler"
+ },
+ {
+  "id": "BTS-CREEP",
+  "where": "checkpoint",
+  "old": "Listen at 0:19 as C major’s third (E) drops one fret to E♭ on Cm and glides back into G. Notice how clearly that single moving note stands out now.",
+  "new": "Listen at 0:19 as C major’s third (E) drops one fret to E♭ on Cm and glides back into G. Can you follow that one moving note now?",
+  "why": "voice: a question, not a claim about the ear"
+ },
+ {
+  "id": "ML10",
+  "where": "lab",
+  "old": "Four notes in G major: G4–A4–B4–D5 (1–2–3–5). Notice the major-third leap at the top.",
+  "new": "Four notes in G major: G4–A4–B4–D5 (1–2–3–5). Notice the minor-third leap at the top.",
+  "why": "QC: B4 to D5 is three semitones, a minor third"
+ },
+ {
+  "id": "MINI16",
+  "where": "summary",
+  "old": "The complete sixteen-bar miniature that several readings borrow from: melody, compact guitar part, open-chord alternative and bass, with every note on the page.",
+  "new": "A whole sixteen-bar piece in E minor, with every note on the page: play it once and five other readings make more sense. It ends on a silence everyone has to share.",
+  "why": "engagement: what the player gets, and the odd thing"
+ },
+ {
+  "id": "E03.shell.1",
+  "where": "summary",
+  "old": "A seventh chord cut down to three notes: root, third and seventh. The fifth is left out because it sounds the same in most chords and tells the ear nothing.",
+  "new": "A seventh chord cut down to three notes: root, third and seventh. The fifth is left out because it is the same in most chords and gives the ear nothing to go on.",
+  "why": "voice: notes do not tell; matches the page’s quote"
+ },
+ {
+  "id": "E27.where-am-i.1",
+  "where": "summary",
+  "old": "Listen for two landmarks. The first move to the IV chord is bar 5, and the first V chord is bar 9.",
+  "new": "Listen for two landmarks: the IV chord at the start of bar 5, and the first V chord at bar 9.",
+  "why": "QC: a quick change reaches IV in bar 2; matches patched answer"
+ }
+]

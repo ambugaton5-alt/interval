@@ -1,0 +1,38 @@
+[
+ {
+  "id": "B00",
+  "where": "body [12], shared with u00",
+  "old": "A tuner is quickest, and there’s no prize for doing without one. Interval’s is right here. Pluck one string and let it ring: the tuner names the string it hears and moves its pointer, left of the notch when the string is flat, right when it’s sharp. Turn that string’s peg until the pointer settles in the notch and the tuner says <strong>In tune</strong>. It then names the next string for you.",
+  "new": "A tuner is quickest, and there’s no prize for doing without one. Interval’s is right here. Pluck one string and let it ring: the tuner names the string it hears and moves its pointer, left of the notch when the string is <strong>flat</strong>, too low, and right when it’s <strong>sharp</strong>, too high. Turn that string’s peg until the pointer settles in the notch and the tuner says <strong>In tune</strong>. It then names the next string for you.",
+  "why": "flat and sharp are used here before anything has defined them",
+  "shared": true,
+  "numbers": true
+ },
+ {
+  "id": "B05",
+  "where": "body [20], shared with u05",
+  "old": "<strong>Strumming</strong>, on its second level, has this rhythm with a band behind it: four bars with Interval strumming, then four where you carry it over the drums.",
+  "new": "<strong>Strum Lab</strong>, on its second level, has this rhythm among its patterns, with a band behind it: four bars with Interval strumming, then four where you carry it over the drums.",
+  "why": "the exercise is called Strum Lab, and level 2 opens on a different pattern first",
+  "shared": true,
+  "numbers": true
+ },
+ {
+  "id": "B02",
+  "where": "body [6], shared with u02",
+  "old": "Count <strong>1, 2, 3, 4</strong> steadily. In bar 1, play <strong>G</strong> on 1, <strong>D-D</strong> quickly on 2, <strong>E</strong> on 3 and <strong>D</strong> on 4. In bar 2, play <em>nothing</em> on beat 1, then <strong>F♯</strong> on 2 and <strong>G</strong> on 3. Listen to <strong>Shave and a haircut · two bits</strong> first, then play along.",
+  "new": "Count <strong>1, 2, 3, 4</strong> steadily. In bar 1, play <strong>G</strong> on 1, <strong>D-D</strong> quickly on 2, <strong>E</strong> on 3 and <strong>D</strong> on 4. In bar 2, play <em>nothing</em> on beat 1, then <strong>F♯</strong> on 2 and <strong>G</strong> on 3. Listen to <strong>Shave and a haircut · two bits</strong> first, because a rhythm is easier to copy once it is in your ear, then play along.",
+  "why": "the instruction gets its because",
+  "shared": true,
+  "numbers": true
+ },
+ {
+  "id": "LX-PENTA",
+  "where": "body [3]",
+  "old": "Below is the box most guitarists learn first, A minor pentatonic at the fifth fret, over an A drone. Guess where two more notes could fit, then switch the tabs and watch: the box doesn’t move. Two notes appear in the gaps.",
+  "new": "Below is the box most guitarists learn first, A minor pentatonic at fret 5, over an A drone. Guess where two more notes could fit, then switch the tabs and watch: the box doesn’t move. Two notes appear in the gaps.",
+  "why": "canon: fret 5",
+  "shared": false,
+  "numbers": true
+ }
+]

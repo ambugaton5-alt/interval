@@ -1,0 +1,31 @@
+"""Library shows only the path for the instrument in hand, live as the instrument changes. Usage: pathcheck.py port"""
+import sys, json
+from playwright.sync_api import sync_playwright
+port=sys.argv[1]
+CASES=[("guitar","standard"),("ukulele","ukuleleHighG"),("ukulele","ukuleleLowG"),("ukulele","ukuleleBaritone"),("guitar7","sevenString"),
+       ("bass","bassStandard"),("banjo","banjoOpenG"),("guitar","dropD")]
+Q="""()=>({paths:[...document.querySelectorAll('.iv-lx-path strong:first-child, .iv-lx-path-top strong')].map(e=>e.textContent),
+  note:[...document.querySelectorAll('.iv-lx-box.is-quiet .iv-note')].map(e=>e.textContent),
+  jump:(document.querySelector('.iv-lx-jump')||{}).textContent||null,
+  go:[...document.querySelectorAll('.iv-lx-go')].map(a=>a.getAttribute('href')),
+  first:window.ivFirstLesson&&window.ivFirstLesson()})"""
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    for fresh in (True, False):
+        pg=b.new_page(viewport={"width":1200,"height":900}); errs=[]
+        pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        pg.add_init_script("try{localStorage.setItem('interval.tour.v1','done')}catch(e){}")
+        if not fresh:  # someone who has done the early lessons: paths move to the side, jump button appears
+            pg.add_init_script("try{let v={};['B00','B01','B01T','B02','B02R','B03','u00','u01','u02','u03'].forEach(i=>v[i]=1);localStorage.setItem('interval.library.v1',JSON.stringify({visited:v,places:{},last:null}))}catch(e){}")
+        pg.goto(f"http://127.0.0.1:{port}/index.html#/library"); pg.wait_for_timeout(4000)
+        print("== fresh" if fresh else "== early lessons done")
+        for ins,tu in CASES:
+            pg.evaluate(f"()=>window.interval.context.set({{instrument:'{ins}',tuning:'{tu}',capo:0}})"); pg.wait_for_timeout(400)
+            print(f"{ins:8} {tu:16}", json.dumps(pg.evaluate(Q), ensure_ascii=False))
+        # change instrument away from the Library, then come back
+        pg.evaluate("location.hash='#/fretboard/map'"); pg.wait_for_timeout(800)
+        pg.evaluate("()=>window.interval.context.set({instrument:'ukulele',tuning:'ukuleleHighG',capo:0})"); pg.wait_for_timeout(400)
+        pg.evaluate("location.hash='#/library'"); pg.wait_for_timeout(800)
+        print("after map→uke→library", json.dumps(pg.evaluate(Q), ensure_ascii=False))
+        print("errors:", errs[:5]); pg.close()
+    b.close()

@@ -1,0 +1,123 @@
+"""Generate from the verified MP3 links supplied as command-line arguments."""
+from pathlib import Path
+import sys
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.lib.colors import HexColor
+from reportlab.pdfbase.pdfmetrics import registerFont, stringWidth
+from reportlab.pdfbase.ttfonts import TTFont
+from pypdf import PdfReader
+urls=sys.argv[1:]
+assert len(urls)==4 and all(u.startswith('https://private.invalid') for u in urls)
+out=Path('output/pdf/00 - Practice guide.pdf')
+out.parent.mkdir(exist_ok=True,parents=True)
+for name,ttf in [('book','georgia'),('bold','segoeuib'),('plain','segoeui')]:
+    registerFont(TTFont(name,'C:/Windows/Fonts/'+ttf+'.ttf'))
+c=Canvas(str(out),pagesize=(390,690))
+c.setTitle('Five notes. Four grooves.')
+c.setAuthor('Interval')
+paper='#FAF7EF'
+ink='#142A30'
+muted='#485D60'
+line='#CACDC4'
+white='#FFFFFF'
+colors=['#9A4428','#106650','#344E92','#6F3E65']
+def text(x,y,t,size=16,font='plain',color=ink,align='left'):
+    c.setFont(font,size)
+    c.setFillColor(HexColor(color))
+    w=stringWidth(t,font,size)
+    left=x-w/2 if align=='center' else x-w if align=='right' else x
+    assert left>3 and left+w<387,(t,w)
+    c.drawString(left,690-y,t)
+def rule(x,y,x2,y2,color=line,width=.75):
+    c.setStrokeColor(HexColor(color))
+    c.setLineWidth(width)
+    c.line(x,690-y,x2,690-y2)
+def rect(x,y,w,h,color):
+    c.setFillColor(HexColor(color))
+    c.rect(x,690-y-h,w,h,fill=1,stroke=0)
+def para(y,t,size=16,leading=23):
+    s=''
+    for w in t.split():
+        if stringWidth(s+' '+w,'plain',size)>335:
+            text(24,y,s,size)
+            y+=leading
+            s=''
+        s=(s+' '+w).strip()
+    text(24,y,s,size)
+    return y
+def page(i,sub):
+    rect(0,0,390,690,paper)
+    text(24,32,'I N T E R V A L',12,'bold')
+    text(366,32,sub,12,'bold',muted,'right')
+    rule(24,46,366,46,ink,1.2)
+    rule(24,645,366,645)
+    text(24,670,'PRACTICE LOOPS',11,'bold',muted)
+    text(366,670,str(i+1)+'  /  5',12,'bold',muted,'right')
+data=[
+ ('Linen','Neo-soul',80,'4:48','Fmaj9 Em7 Dm9 Cmaj9','A G F E',
+  'Rhodes, fingerstyle bass and a rim click','C major','Start with E. It rings as a major seventh over F, then becomes the root of Em7. Hold it across all four bars. Let the bass carry the movement.',
+  'Play the falling line above. F is the extra note that takes you outside the five-note shape.'),
+ ('Latch','Funk',100,'5:07','Am7 Am7 D9 D9','A C D F#',
+  'Muted guitar, upright piano and electric bass','A Dorian','Leave beat one to the bass. Try a short C on the offbeat, then answer it with D. The guitar changes one finger when D9 arrives.',
+  'Add F# over D9. It is the third of that chord. On guitar, try fret 7 on the B string.'),
+ ('Elm','Jazz',120,'5:20','Gm9 C13 Fmaj9 Dm7','Bb Bb A A',
+  'Moonlight grand, upright bass and ride','F major','Count four walking bass notes to a bar. Hold Bb through the first two chords, then drop a half step to A when the piano lands on Fmaj9.',
+  'Try F, E, E, F on the next pass. Let the short swung offbeat lead into a sustained note.'),
+ ('Blue Stove','Blues',96,'6:00','A7 A7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7','A E G A D C A E E D A E',
+  'Upright piano, electric bass and shuffle kit','A minor pentatonic','Play a short call in bars 1 and 2. Rest for two bars. Start your answer on D in bar 5. Let the last E7 lead you home to A.',
+  'Lean C towards C# on A7. Keep C natural over D7, where it is the seventh.')]
+page(0,'SCALE STUDY')
+text(24,94,'Five notes. Four grooves.',28,'book')
+text(24,132,'A    C    D    E    G',23,'bold',colors[1])
+para(164,'Start with A minor pentatonic. Keep the same five notes and change where you land.',16)
+text(24,222,'GUITAR    /    STANDARD TUNING',11,'bold',muted)
+for j in range(5):rule(74+72*j,253,74+72*j,399)
+for j in range(4):text(110+72*j,246,str(j+5),13,'bold',muted,'center')
+for k,(name,a,b,fret) in enumerate([('e','A','C',8),('B','E','G',8),('G','C','D',7),('D','G','A',7),('A','D','E',7),('E','A','C',8)]):
+    y=261+26*k
+    text(45,y+5,name,14,'bold',muted,'center')
+    rule(74,y,362,y,muted,.55+k*.18)
+    for pos,n in [(5,a),(fret,b)]:
+        x=110+(pos-5)*72
+        c.setFillColor(HexColor(colors[0] if n=='A' else ink))
+        c.circle(x,690-y,11,fill=1,stroke=0)
+        text(x,y+4,n,12,'bold',white,'center')
+text(24,437,'TAP A TRACK TO OPEN DRIVE',11,'bold',muted)
+for i,(title,genre,bpm,dur,*rest) in enumerate(data):
+    y=472+44*i
+    rect(24,y-19,4,24,colors[i])
+    text(38,y,genre,16,'bold',colors[i])
+    text(133,y,title,16,'book')
+    text(303,y,str(bpm)+' bpm',13,'plain',muted,'right')
+    text(364,y,dur,14,'bold',ink,'right')
+    c.linkURL(urls[i],(24,690-y-10,366,690-y+27),relative=0,thickness=0)
+c.showPage()
+for i,(title,genre,bpm,dur,symbols,landing,players,scale,tip,other) in enumerate(data):
+    color=colors[i]
+    page(i+1,genre.upper()+'    /    0'+str(i+1))
+    text(24,99,title,34,'book')
+    text(364,96,str(bpm)+' bpm',18,'bold',color,'right')
+    text(24,130,players,14,'plain',muted)
+    text(24,165,'ONE BAR PER CHORD',11,'bold',color)
+    text(365,165,'LAND ON THE NOTE BELOW',10.5,'bold',muted,'right')
+    for j,(ch,note) in enumerate(zip(symbols.split(),landing.split(),strict=True)):
+        x=24+86*(j%4)
+        y=180+64*(j//4)
+        rect(x,y,84,62,[ink,color][j%4==0])
+        text(x+42,y+26,ch,19,'bold',white,'center')
+        text(x+42,y+48,note,15,'plain',white,'center')
+    y=412 if i==3 else 292
+    text(24,y,scale,22,'book',color)
+    y=para(y+29,tip,15 if i==3 else 17,20 if i==3 else 24)
+    y=para(y+30,other,15 if i==3 else 16,20 if i==3 else 23)
+    assert y<579,y
+    rect(24,590,342,42,color)
+    text(195,617,'Play '+title+'    /    '+dur,16,'bold',white,'center')
+    c.linkURL(urls[i],(24,58,366,100),relative=0,thickness=0)
+    c.showPage()
+c.save()
+pdf=PdfReader(out)
+assert len(pdf.pages)==5
+assert all(d[0] in p.extract_text() for d,p in zip(data,pdf.pages[1:]))
+assert [a.get_object()['/A']['/URI'] for p in pdf.pages for a in p['/Annots']]==urls*2
+print('Five pages and eight verified playback links')

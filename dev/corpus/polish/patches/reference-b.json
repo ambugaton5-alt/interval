@@ -1,0 +1,266 @@
+[
+  {
+    "id": "E08",
+    "old": "Each one starts at home on C. Switch between them while the band plays, and listen to how differently they end.",
+    "new": "Each one starts at home on C. Switch between them while the band plays, and ask of each ending: could the song stop here?",
+    "why": "a question for the ear"
+  },
+  {
+    "id": "E34",
+    "old": "Hear <strong>Romanesca</strong>, <strong>Pachelbel’s Canon, in C</strong> and <strong>The four-chord loop</strong>, in that order.",
+    "new": "Hear <strong>Romanesca</strong>, <strong>Pachelbel’s Canon, in C</strong> and <strong>The four-chord loop</strong>, in that order. Follow the bass under the first three chords of each: does it make the same two moves every time?",
+    "why": "question before its answer"
+  },
+  {
+    "id": "E09",
+    "old": "The progression is <strong>C–Am/C–F/C–G/B–C</strong> in C major, played on strings 3, 2 and 1 only.",
+    "new": "The progression is <strong>C–Am/C–F/C–G/B–C</strong> in C major, played on strings 3, 2 and 1 only. Guess, before the table tells you, how far any one finger has to move.",
+    "why": "a guess before the table"
+  },
+  {
+    "id": "E10",
+    "old": "Hear <strong>Route A · open first string for E</strong>, then <strong>Route B · E on string 2, fret 5</strong>. They sound almost identical. The staff for both would be exactly the same, because it records pitch and rhythm, not location. Only the TAB changes.",
+    "new": "Hear <strong>Route A · open first string for E</strong>, then <strong>Route B · E on string 2, fret 5</strong>. Could you tell them apart with your eyes shut? Only just: they sound almost identical. The staff for both would be exactly the same, because it records pitch and rhythm, not location. Only the TAB changes.",
+    "why": "ask before telling"
+  },
+  {
+    "id": "E10",
+    "old": "Stems don’t tell you anything about pitch. A stem pointing down isn’t a lower note. Follow the notehead.",
+    "new": "Stems don’t tell you anything about pitch. They flip up or down to stay tidy on the staff, so a stem pointing down isn’t a lower note. Follow the notehead.",
+    "why": "the reason stems flip"
+  },
+  {
+    "id": "E10",
+    "old": "The longer jumps use Italian:",
+    "new": "The longer jumps come in abbreviated Italian, which is notation’s idea of plain speaking:",
+    "why": "one dry line, at notation"
+  },
+  {
+    "id": "E11",
+    "old": "The cleanest ear exercise is a comparison where only one thing changes.",
+    "new": "The cleanest ear exercise is a comparison where only one thing changes, because then there is only one thing to listen for.",
+    "why": "claim gets its reason"
+  },
+  {
+    "id": "E11",
+    "old": "Hear <strong>A · C4–D4–E4</strong>, then <strong>B · C4–D4–E♭4</strong>. Same rhythm (short, short, long), same tone, same first two notes. Both rise twice. Only the final step differs: two semitones in A, one in B.",
+    "new": "Hear <strong>A · C4–D4–E4</strong>, then <strong>B · C4–D4–E♭4</strong>, and say which note changed before you read on. Same rhythm (short, short, long), same tone, same first two notes. Both rise twice. Only the final step differs: two semitones in A, one in B.",
+    "why": "question before the answer"
+  },
+  {
+    "id": "E12",
+    "old": "Hear <strong>Melody alone</strong>. It’s simple, and it works. The rest of this reading is about why.",
+    "new": "Hear <strong>Melody alone</strong>, and notice which moment your ear goes to first. It’s simple, and it works. The rest of this reading is about why.",
+    "why": "something to listen for"
+  },
+  {
+    "id": "LX-PENTA",
+    "old": "Below is the box most guitarists learn first, A minor pentatonic at the fifth fret, over an A drone. Switch the tabs and watch: the box doesn’t move. Two notes appear in the gaps.",
+    "new": "Below is the box most guitarists learn first, A minor pentatonic at the fifth fret, over an A drone. Guess where two more notes could fit, then switch the tabs and watch: the box doesn’t move. Two notes appear in the gaps.",
+    "why": "a guess before the reveal"
+  },
+  {
+    "id": "LX-PENTA",
+    "old": "Notice where the new notes land: in the obvious holes, mostly a fret beside a box note you already play. You don’t need a new shape. You need to know which two frets to add, and what they’ll say.",
+    "new": "Notice where the new notes land: in the obvious holes, mostly a fret beside a box note you already play. You don’t need a new shape. You need to know which two frets to add, and what each one does to the sound.",
+    "why": "notes do not speak"
+  },
+  {
+    "id": "LX-PENTA",
+    "old": "<strong>Add one note at a time.</strong> Spend a session with just the 6 added. You’ll hear its personality far better than if you add everything at once.",
+    "new": "<strong>Add one note at a time.</strong> Spend a session with just the 6 added. Its character is far easier to hear alone than when everything arrives at once.",
+    "why": "no claim about hearing"
+  },
+  {
+    "id": "LX-ONENOTE",
+    "old": "The sound of a note depends on the chord underneath it. Over one chord it’s home, over another it’s a colour, over a third it’s a tension that wants to move. The pitch never changes. Its <strong>job</strong> does.",
+    "new": "The sound of a note depends on the chord underneath it. Over one chord it’s home, over another it’s a colour, over a third it’s a tension that leans towards the next note along. The pitch never changes. Its <strong>job</strong> does.",
+    "why": "notes lean, not want"
+  },
+  {
+    "id": "LX-ONENOTE",
+    "old": "Guitarists get a perfect demonstration for free. The open top string rings through half the chords you know. You’ve heard that E hundreds of times without noticing that it never sounds the same twice.",
+    "new": "Guitarists get a perfect demonstration for free. The thinnest string, left open, rings through half the chords you know. That E has been in hundreds of your strums, and it never sounds the same twice.",
+    "why": "canon string name, no assumption"
+  },
+  {
+    "id": "LX-ONENOTE",
+    "old": "<strong>Colour</strong> (usually 6, 9, and a major 7 over a major chord). Not in the basic triad, but happy to stay. A phrase can linger here.",
+    "new": "<strong>Colour</strong> (usually 6, 9, and a major 7 over a major chord). Not in the basic triad, but it sits there without pulling. A phrase can linger here.",
+    "why": "notes have no moods"
+  },
+  {
+    "id": "LX-ONENOTE",
+    "old": "The open-E trick works in reverse, too. Hold any chord and walk one note up and down the scale against it, stopping on each. You’ll hear which notes sit, which glow and which lean. Ten minutes of that teaches more about melody than a chart of “safe” notes.",
+    "new": "The open-E trick works in reverse, too. Hold any chord and walk one note up and down the scale against it, stopping on each. Listen for which notes sit, which glow and which lean. Ten minutes of that teaches more about melody than a chart of “safe” notes.",
+    "why": "instruction, not a prediction"
+  },
+  {
+    "id": "E29",
+    "old": "Hear <strong>By key · C major, straight through</strong>. Nothing in it is wrong. Every note comes from C major, and so do all three chords. Then the line stops on F while the band lands on C, and F sits one semitone above E, the chord’s third. Now hear <strong>By chord · land on each third</strong>. It has fewer notes, and each bar opens on the one that names its chord.",
+    "new": "Hear <strong>By key · C major, straight through</strong>, and listen hardest to its last note. Nothing in it is wrong. Every note comes from C major, and so do all three chords. Then the line stops on F while the band lands on C, and F sits one semitone above E, the chord’s third. Now hear <strong>By chord · land on each third</strong>. It has fewer notes, and each bar opens on the one that names its chord.",
+    "why": "points the ear first"
+  },
+  {
+    "id": "E29",
+    "old": "Not all chord tones tell the listener the same amount. The root is usually in the bass already. The fifth is the same in major and minor chords. The <strong>third</strong> says whether the chord is major or minor, and the <strong>seventh</strong> says which kind of seventh chord it is. Those two are called <strong>guide tones</strong>.",
+    "new": "Not all chord tones tell the listener the same amount. The root is usually in the bass already. The fifth is the same in major and minor chords. The <strong>third</strong> decides whether the chord is major or minor, and the <strong>seventh</strong> decides which kind of seventh chord it is. Those two are called <strong>guide tones</strong>.",
+    "why": "notes decide, not say"
+  },
+  {
+    "id": "E27",
+    "old": "Hear <strong>C against A7, then inside D7</strong>. Over the A7, C sounds sour for a beat and then gives way to C♯, the note the chord was holding. Then the chord changes to D7 and the same C sits there untroubled. One note doing two jobs is most of this article in eight beats.",
+    "new": "Hear <strong>C against A7, then inside D7</strong>, and listen for which chord the C fights. Over the A7, C sounds sour for a beat and then gives way to C♯, the note the chord was holding. Then the chord changes to D7 and the same C sits there untroubled. One note doing two jobs is most of this article in eight beats.",
+    "why": "question before the answer"
+  },
+  {
+    "id": "E13",
+    "old": "In the last section, the chords change twice per bar in bars 14 and 15. The tempo doesn’t change; the section doesn’t get longer; the harmony just arrives more often. That faster <strong>harmonic rhythm</strong> pushes towards the ending, a classic way to signal “we’re nearly done” without saying it.",
+    "new": "In the last section, the chords change twice per bar in bars 14 and 15. The tempo doesn’t change; the section doesn’t get longer; the harmony just arrives more often. That faster <strong>harmonic rhythm</strong> pushes towards the ending, a classic way to signal that the end is close without saying it.",
+    "why": "no we"
+  },
+  {
+    "id": "E13",
+    "old": "One trap: in jazz and blues, a <strong>chorus</strong> means one complete pass through the whole form. “Take two choruses” means solo through the tune twice, not sing the hook twice.",
+    "new": "One trap, courtesy of music’s habit of reusing its words: in jazz and blues, a <strong>chorus</strong> means one complete pass through the whole form. “Take two choruses” means solo through the tune twice, not sing the hook twice.",
+    "why": "the odd naming, pointed at"
+  },
+  {
+    "id": "HX-RIFF",
+    "old": "A useful test: a good riff rhythm is still recognisable when it is clapped.",
+    "new": "A useful test: clap it. A good riff rhythm is still recognisable with no notes in it.",
+    "why": "instruction first, same test"
+  },
+  {
+    "id": "E14",
+    "old": "Hear <strong>Full Em · six strings</strong>, then <strong>Compact Em · strings 4–3–2</strong>. Both contain E, G and B. One spreads them across three octaves with doubles; the other packs them into the middle. Neither is “the real Em”. They’re two answers to two different situations.",
+    "new": "Hear <strong>Full Em · six strings</strong>, then <strong>Compact Em · strings 4–3–2</strong>, and decide which you’d put under a singer. Both contain E, G and B. One spreads them across three octaves with doubles; the other packs them into the middle. Neither is “the real Em”. They’re two answers to two different situations.",
+    "why": "a choice to make by ear"
+  },
+  {
+    "id": "E15",
+    "old": "All three use the compact Em on strings 4–3–2, frets 2–0–0: E3, G3, B3.",
+    "new": "All three use the compact Em on strings 4–3–2, frets 2–0–0: E3, G3, B3. As you listen, ask which of the three is keeping time.",
+    "why": "question before the figure"
+  },
+  {
+    "id": "E15",
+    "old": "Hear <strong>C arrives on 1</strong>, then <strong>C anticipated on 4 &amp;</strong>. In the second, the new chord arrives half a beat before the bar line and rings across it. That <strong>anticipation</strong> is everywhere in pop and rock; it makes a change feel pushed forward. It’s a different part, not a sloppy version of the first, so decide which one the song wants.",
+    "new": "Hear <strong>C arrives on 1</strong>, then <strong>C anticipated on 4 &amp;</strong>. In the second, the new chord arrives half a beat before the bar line and rings across it. That <strong>anticipation</strong> is everywhere in pop and rock; it makes a change feel pushed forward. It’s a different part, not a sloppy version of the first, so choose it on purpose.",
+    "why": "songs do not want"
+  },
+  {
+    "id": "E15",
+    "old": "Down and up arrows tell the picking hand which way to move, not when. The reliable method from <a href=\"#/library/B05\">Play between the beats</a>: keep the hand moving down on the beats and up on the “ands”, and choose which strokes touch the strings.",
+    "new": "Down and up arrows tell the picking hand which way to move, not when. The reliable method from <a href=\"#/library/B05\">Play between the beats</a>: keep the hand moving down on the beats and up on the “ands”, and choose which strokes touch the strings. The hand keeps the time whether it hits or not.",
+    "why": "reason for constant motion"
+  },
+  {
+    "id": "E16",
+    "old": "In music psychology, <em>groove</em> often means the pleasurable urge to move. Here we’re interested in the musical ingredients that produce it.",
+    "new": "In music psychology, <em>groove</em> often means the pleasurable urge to move. This page is about the musical ingredients that produce it.",
+    "why": "no we"
+  },
+  {
+    "id": "E16",
+    "old": "Start the band on Em at 80 and play those four strikes against it. Then change only how long each one rings.",
+    "new": "Start the band on Em at 80 and play those four strikes against it. Then change only how long each one rings, and ask whether it’s still the same groove.",
+    "why": "question before the answer"
+  },
+  {
+    "id": "E16",
+    "old": "Hear <strong>Short and clipped</strong>, then <strong>Ringing to the next attack</strong>. The attacks are identical. Only the note lengths change. The clipped version is tight and funky, leaving holes for the snare to speak through. The ringing version is smooth and continuous, a pad that carries the bar. Same rhythm on paper, genuinely different groove.",
+    "new": "Hear <strong>Short and clipped</strong>, then <strong>Ringing to the next attack</strong>. The attacks are identical. Only the note lengths change. The clipped version is tight and funky, leaving holes for the snare to cut through. The ringing version is smooth and continuous, a pad that carries the bar. Same rhythm on paper, genuinely different groove.",
+    "why": "drums do not speak"
+  },
+  {
+    "id": "E17",
+    "old": "Most bands rehearse the last chord. Fewer rehearse the moment it stops, and that’s where endings fall apart.",
+    "new": "Most bands rehearse the last chord. Fewer rehearse the moment it stops, and that’s where endings fall apart. Hear both endings below and name what went wrong in the second.",
+    "why": "a task for the ear"
+  },
+  {
+    "id": "E17",
+    "old": "If you lose your place, stop playing rather than guessing. Listen for the next landmark you’re sure of, and come back in there. Suppose you know the band is in the B section: the next safe entrance is the return of the opening melody at bar 13. B7 alone won’t tell you, because it also happens at bar 8, where it leads somewhere else. A landmark with its continuation will.",
+    "new": "If you lose your place, stop playing rather than guessing, because silence fits every chord and a guess may not. Listen for the next landmark you’re sure of, and come back in there. Suppose you know the band is in the B section: the next safe entrance is the return of the opening melody at bar 13. B7 alone won’t tell you, because it also happens at bar 8, where it leads somewhere else. A landmark with its continuation will.",
+    "why": "instruction gets its reason"
+  },
+  {
+    "id": "E18",
+    "old": "<strong>Mental rehearsal</strong> is working through music without playing it: hearing it, picturing the fretboard, feeling the movement. It helps most once you know the music accurately; rehearsing a wrong version in your head just stores the wrong version. Keep it specific: picture bar 12’s D♯4 rising to E4 at bar 13, the chord changing underneath, and your hand moving.",
+    "new": "<strong>Mental rehearsal</strong> is working through music without playing it: hearing it, picturing the neck, feeling the movement. It helps most once you know the music accurately; rehearsing a wrong version in your head just stores the wrong version. Keep it specific: picture bar 12’s D♯4 rising to E4 at bar 13, the chord changing underneath, and your hand moving.",
+    "why": "canon name: the neck"
+  },
+  {
+    "id": "E19",
+    "old": "Hear <strong>C · root position</strong>, <strong>C/E · first inversion</strong> and <strong>C/G · second inversion</strong>. The chord never changes. The top note climbs G–C–E, a little tune riding on one harmony. That’s the basic trick of chord-melody playing, in miniature.",
+    "new": "Hear <strong>C · root position</strong>, <strong>C/E · first inversion</strong> and <strong>C/G · second inversion</strong>, and follow only the highest note. The chord never changes. The top note climbs G–C–E, a little tune riding on one harmony. That’s the basic trick of chord-melody playing, in miniature.",
+    "why": "points the ear first"
+  },
+  {
+    "id": "E19",
+    "old": "Every major and minor triad on these strings is one of six shapes: three inversions, each in major and minor. Learn them on one chord, and every other chord is the same shapes at different frets. The B string is in this set, so the shapes differ from the ones on strings 4–3–2; <a href=\"#/library/E05\">Fretboard organisation</a> explains why.",
+    "new": "Every major and minor triad on these strings is one of six shapes: three inversions, each in major and minor. Learn them on one chord, and every other chord is the same shapes at different frets, which is about as generous as the neck ever gets. The B string is in this set, so the shapes differ from the ones on strings 4–3–2; <a href=\"#/library/E05\">Fretboard organisation</a> explains why.",
+    "why": "one dry line"
+  },
+  {
+    "id": "E20",
+    "old": "The tempting shortcut is to find one comfortable shape and slide it up the neck. Hear <strong>One shape slid up · sharps sneak in</strong>. Every pair is a major third now, so the lower notes are still in key but the tune on top has become E–F♯–G♯–A. Two notes have left C major. It might be a sound you want. It’s not the tune you started with.",
+    "new": "The tempting shortcut is to find one comfortable shape and slide it up the neck. Hear <strong>One shape slid up · sharps sneak in</strong>, and listen for the note where the tune turns unfamiliar. Every pair is a major third now, so the lower notes are still in key but the tune on top has become E–F♯–G♯–A. Two notes have left C major. It might be a sound you want. It’s not the tune you started with.",
+    "why": "something to listen for"
+  },
+  {
+    "id": "E21",
+    "old": "In <strong>Let the strings ring</strong>: G, C and E again, but they arrived one by one, so you heard the chord being built.",
+    "new": "In <strong>Let the strings ring</strong>: G, C and E again, but they arrived one by one, so the chord is built while you listen.",
+    "why": "no claim about hearing"
+  },
+  {
+    "id": "E21",
+    "old": "Now <strong>C | Am · let the strings ring</strong>. The overlapping notes turn back into chords, and you hear the harmony shift under a figure that barely moved.",
+    "new": "Now <strong>C | Am · let the strings ring</strong>. The overlapping notes turn back into chords, and the harmony shifts under a figure that barely moved.",
+    "why": "no claim about hearing"
+  },
+  {
+    "id": "E22",
+    "old": "Hear <strong>Upper chords alone</strong>: C, Dm, C on strings 3–2–1, one bar each. Then hear <strong>Over a low C pedal</strong>: the same chords with C3 (string 5, fret 3) ringing underneath for all three bars.",
+    "new": "Hear <strong>Upper chords alone</strong>: C, Dm, C on strings 3–2–1, one bar each. Then hear <strong>Over a low C pedal</strong>: the same chords with C3 (string 5, fret 3) ringing underneath for all three bars. Which of the three bars does the pedal change most?",
+    "why": "question before the answer"
+  },
+  {
+    "id": "E22",
+    "old": "Upper chords on strings 3, 2 and 1: C is frets 0, 1, 0; Dm is 2, 3, 1. Add C3 at string 5, fret 3, and leave strings 6 and 4 quiet. The pedal finger stays on fret 3 throughout while the other fingers change above it.",
+    "new": "Upper chords on strings 3, 2 and 1: C is frets 0, 1, 0; Dm is 2, 3, 1. Add C3 at string 5, fret 3, and leave strings 6 and 4 quiet, so the pedal stays the lowest note and nothing extra rings. The pedal finger stays on fret 3 throughout while the other fingers change above it.",
+    "why": "instruction gets its reason"
+  },
+  {
+    "id": "E22",
+    "old": "A pedal stays put while the harmony moves. Its notes don’t change; their job does.",
+    "new": "A pedal stays put while the harmony moves. The note doesn’t change; its job does.",
+    "why": "a pedal is one note"
+  },
+  {
+    "id": "E24",
+    "old": "Hear <strong>Melody and bass</strong>. A single bass note on each downbeat: C3, F3, G2, C3. Already the chords are clear, because the bass gives the root and the melody often supplies a third or fifth above it. For many tunes, this lean version is all the arrangement needs.",
+    "new": "Hear <strong>Melody and bass</strong>. A single bass note on each downbeat: C3, F3, G2, C3. Is that enough to tell the chords apart? It is, because the bass gives the root and the melody often supplies a third or fifth above it. For many tunes, this lean version is all the arrangement needs.",
+    "why": "ask, then answer"
+  },
+  {
+    "id": "E24",
+    "old": "Now hear <strong>Full arrangement</strong>. One extra voice on string 3 fills in what the outer two can’t say.",
+    "new": "Now hear <strong>Full arrangement</strong>. One extra voice on string 3 fills in what the outer two leave out.",
+    "why": "voices do not speak"
+  },
+  {
+    "id": "E24",
+    "old": "Then, into bar 4, F4 steps <strong>down</strong> a semitone to E4 and B3 steps <strong>up</strong> a semitone to C4. The tritone resolves inwards, by the smallest possible moves, onto the third and root of C. That’s the classic V7–I resolution, and you just played it with two fingers. <a href=\"#/library/E09\">Voice leading</a> calls these two notes guide tones.",
+    "new": "Then, into bar 4, F4 steps <strong>down</strong> a semitone to E4 and B3 steps <strong>up</strong> a semitone to C4. The tritone resolves inwards, by the smallest possible moves, onto the third and root of C. That’s the classic V7–I resolution, and it takes two fingers. <a href=\"#/library/E09\">Voice leading</a> calls these two notes guide tones.",
+    "why": "no claim about the player"
+  },
+  {
+    "id": "E24",
+    "old": "<strong>The third and seventh say the most.</strong> If you can only add one or two notes, choose those. The fifth is usually the first to go.",
+    "new": "<strong>The third and seventh carry the most.</strong> If you can only add one or two notes, choose those. The fifth is usually the first to go.",
+    "why": "notes do not speak"
+  }
+]

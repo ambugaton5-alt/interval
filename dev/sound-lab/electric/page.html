@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#132641">
+<title>Northbound · Interval Sessions 04</title>
+<style>
+:root{--ink:#152943;--sea:#1b5364;--rust:#a13a24;--fire:#ff9671;--paper:#f9f6ed;--rule:#c7cec9;--soft:#506270;--line:#9daeb4}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1020px;margin:auto}
+h1,h2,p{margin:0}
+header,.row,.transport,.choice,.brand,.beat,.track,.track label,.slider,.player{display:flex;align-items:center;gap:8px}
+header,.row{justify-content:space-between}
+.cover{position:relative;isolation:isolate;background:var(--ink);color:var(--paper);padding:12px clamp(15px,4vw,36px) 19px;overflow:hidden}
+.land{position:absolute;right:0;bottom:0;width:100%;height:100%;z-index:-1}
+.brand{font:700 21px Georgia,serif;letter-spacing:-.9px}
+small,summary,.eyebrow{font-size:11px;letter-spacing:.13em;font-weight:700;text-transform:uppercase}
+small b{margin-left:3px;color:var(--fire)}
+h1{margin:11px 0 3px;font:400 clamp(36px,10vw,72px)/1 Georgia,serif;letter-spacing:-.055em}
+.cover p{font-size:12px;color:#e9ede6}
+.desk,footer{margin:0 clamp(14px,4vw,36px)}
+.desk{padding-top:14px}
+button,input,select,summary{cursor:pointer;touch-action:manipulation;color:inherit}
+button,select{background:transparent;min-height:44px;border:1px solid var(--line);border-radius:6px;font:600 14px system-ui,sans-serif;padding:0 12px}
+button:disabled{cursor:default}
+button[aria-pressed=true]{background:#fce1d2;color:#872e1f;border-color:#bb5737}
+button:enabled:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px;z-index:1}
+#play{display:flex;align-items:center;justify-content:center;gap:10px;flex:1;background:var(--ink);border:0;color:white;font-size:16px}
+#play:before{content:"";border-left:11px solid var(--fire);border-block:7px solid transparent}
+#play.running:before{background:var(--fire);border:0;border-radius:2px;width:12px;height:12px}
+.transport button{min-height:48px}
+#click{width:98px}
+.track,.slider{min-height:46px;font-size:14px;font-weight:600}
+input{min-width:0;flex:1;height:44px;appearance:none;accent-color:var(--sea);background:transparent;margin:0}
+input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--sea) var(--value),var(--rule) var(--value))}
+input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7px;background:var(--sea);box-shadow:0 0 0 2px var(--paper);border-radius:50%}
+output{font-size:13px;min-width:42px;text-align:right}
+#tempo{min-width:61px}
+.player{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,47%);background:#e3ebe8;border-radius:7px;padding:12px 13px}
+#chord{font:normal clamp(30px,9vw,49px)/1.1 Georgia,serif;letter-spacing:-.055em}
+#grip{padding:18px 0 0 18px}
+#neck{height:95px;border-block-start:1px solid #a4b6b9;position:relative;display:flex;justify-content:space-between;background:repeating-linear-gradient(transparent 0 calc(20% - 1px),#a4b6b9 calc(20% - 1px) 20%)}
+#neck.nut{box-shadow:0 -2px var(--sea)}
+#frets{position:absolute;transform:translate(-22px,1px);font-size:12px;color:var(--soft)}
+#neck i{height:100%;width:1px;background:#627883;position:relative}
+#neck i:nth-child(-n+3){width:2px}
+#neck b{position:absolute;transform:translate(-50%,-50%);left:50%;display:grid;place-content:center;width:19px;height:19px;border-radius:50%;background:var(--ink);color:white;font:600 12px/1 system-ui}
+#neck .silent b,#neck .open b{color:var(--ink);background:transparent;font-size:17px}
+#neck i:last-child:not(.silent,.open) b{background:var(--rust)}
+#grip{margin-right:7px}
+#pulse{display:flex;gap:4px;margin-top:8px}
+#pulse i{width:12px;height:5px;border-radius:2px;background:#a1b5b8}
+#pulse i.on{background:var(--rust)}
+#section{font-size:13px;color:var(--sea);margin-bottom:3px}
+#position{font-size:12px;color:var(--soft);display:block;margin-top:4px}
+#chart,#edits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0}
+.cell{position:relative;overflow:hidden;padding:12px 0 2px;min-height:50px;font:400 clamp(18px,5.3vw,26px)/1 Georgia,serif;letter-spacing:-.045em;border-color:var(--rule);border-radius:4px}
+.cell span{position:absolute;left:6px;top:4px;color:var(--soft);font:500 10px/1 system-ui;letter-spacing:0}
+.cell.here{background:var(--sea);border-color:var(--sea);color:white}
+.cell.here span{color:#fff}
+.cell.here:after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--played);background:var(--fire)}
+.choice select{min-width:0;flex:1}
+#repeat{min-width:82px}
+#repeat:disabled{background:#e3ebe8;border-color:var(--rule);color:var(--soft)}
+.status,.turn p{font-size:12px;color:var(--soft)}
+.status{min-height:33px;padding:6px 0}
+#pending{color:var(--rust)}
+#pending:not(:empty)+span{display:none}
+.turn{padding:11px 0 1px;border-block:1px solid var(--rule)}
+.turn h2{font:400 clamp(21px,5.3vw,28px)/1.1 Georgia,serif;letter-spacing:-.035em}
+.turn p{margin-top:6px;font-size:13px}
+#edits{margin:10px 0 0}
+#edits button{padding:5px 0}
+#edits span{display:block;font-size:11px}
+#edits strong{font:400 21px Georgia,serif}
+#edits .sounding{box-shadow:inset 0 -3px var(--sea)}
+#turn{border:0;color:var(--rust);padding:0;text-decoration:underline;text-underline-offset:3px;background:none;font-size:13px}
+.mix{padding-top:14px}
+.mix h2{color:var(--soft);margin-bottom:4px}
+.track>label:first-child,.mix .slider span{width:50px}
+.track label:nth-child(2){min-width:0;flex:1}
+.track button{width:60px;padding:0;font-size:12px}
+.track:has([aria-pressed=true]) input{opacity:.5}
+.mix .slider{border-top:1px solid var(--rule);margin-top:7px}
+footer{padding:10px 0 26px}
+details{border-top:1px solid var(--rule);font-size:13px;line-height:1.6;color:var(--soft);overflow-wrap:anywhere}
+summary{padding:15px 0}
+details p{margin:0 0 10px}
+@media(prefers-reduced-motion:no-preference){#neck b{transition:top .16s ease-out}}
+@media(max-width:360px){
+  .cover p{font-size:11px}
+  .cover{padding-bottom:15px}
+  .desk{padding-top:10px}
+  .player{grid-template-columns:minmax(0,1fr) 137px}
+  button,select{font-size:13px;padding:0 7px}
+  .cell{min-height:46px}
+  .track,.slider{gap:5px}
+}
+@media(min-width:700px){
+  .land{width:70%;mask-image:linear-gradient(to right,transparent,#000 36%)}
+  main{padding:clamp(18px,5vh,55px) 24px 0}
+  .cover{padding-top:20px;padding-bottom:27px;border-radius:7px}
+  h1{margin-top:17px}
+  .cover p{font-size:15px}
+  .desk,footer{margin:0}
+  .desk{display:grid;grid-template-columns:1.14fr 1fr;gap:clamp(24px,5vw,56px);padding-top:24px}
+  .turn{border-top:0;padding-top:0}
+  .player{padding:13px 19px;grid-template-columns:1fr 51%}
+  #neck{height:110px}
+  #neck b{width:21px;height:21px}
+  #pulse i{width:16px}
+  #chart{margin:11px 0}
+  .cell{min-height:57px}
+  #edits button{padding:8px 0}
+  .track,.slider{min-height:52px}
+  footer{padding-top:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="cover">
+  <svg class="land" aria-hidden="true" viewBox="0 0 600 200" preserveAspectRatio="xMaxYMid slice">
+    <defs>
+      <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#132641"/><stop offset=".6" stop-color="#376782"/><stop offset="1" stop-color="#fac098"/></linearGradient>
+      <linearGradient id="mist"><stop offset=".2" stop-color="#152943"/><stop offset=".82" stop-color="#152943" stop-opacity="0"/></linearGradient>
+      <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdc94"/><stop offset="1" stop-color="#ff7049"/></linearGradient>
+    </defs>
+    <path fill="url(#dusk)" d="M0 0H600V200H0Z"/>
+    <circle cx="487" cy="111" r="42" fill="url(#sun)"/>
+    <path fill="#729298" d="M184 157L281 69 359 129 400 114 443 125 471 148 525 114 551 111 594 86 610 93V200H184Z"/>
+    <path fill="#28536b" d="M282 165L335 139 371 117 398 103 427 125 448 129 473 145 501 157 539 125 562 117 616 82V200H284Z"/>
+    <path fill="#11273f" d="M239 158L330 117 397 150 443 155 481 180 521 169 561 146 602 130V200H239Z"/>
+    <path fill="#487682" d="M365 162H535L514 175 530 182 414 200H331L465 179Z"/>
+    <path fill="#ffb381" d="M465 163H507L476 166 498 168 468 170 486 172 470 173 456 168 484 166Z"/>
+    <path fill="#12253f" d="M600 159L510 185 483 189 463 200H600Z"/>
+    <path fill="url(#mist)" d="M0 0H600V200H0Z"/>
+    <g fill="#fff8de"><circle cx="432" cy="68" r="1.3"/><circle cx="555" cy="49" r="1"/><circle cx="372" cy="72" r=".8"/><path d="M521 28L522 35 528 36 522 37 521 44 520 37 514 36 520 35Z"/></g>
+  </svg>
+  <header>
+    <div class="brand"><svg aria-hidden="true" width="21" height="23" viewBox="0 0 23 25" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 9v8m6-13v17m6-20v23m6-18v13"/></svg>Interval</div>
+    <small>Sessions <b>04</b></small>
+  </header>
+  <h1>Northbound</h1>
+  <p>Electric trio &nbsp;·&nbsp; 48 bars &nbsp;·&nbsp; 4/4</p>
+</div>
+<div class="desk">
+  <section aria-label="Playback">
+    <div class="transport">
+      <button id="play" disabled>Play</button>
+      <button id="click" aria-pressed="false">Click off</button>
+    </div>
+    <label class="slider" for="bpm">Tempo <input id="bpm" type="range" min="76" max="124" value="100"><output for="bpm" id="tempo"></output></label>
+    <div class="player">
+      <div>
+        <h2 id="section"></h2>
+        <div id="chord"></div>
+        <span id="position"></span>
+        <div id="pulse" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="grip" role="img">
+        <span id="frets"></span>
+        <div aria-hidden="true" id="neck"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+      </div>
+    </div>
+    <div id="chart" role="group" aria-label="Jump to a bar"></div>
+    <div class="choice">
+      <select id="loop" aria-label="Song or section to loop">
+        <option value="0">Whole song</option>
+      </select>
+      <button id="repeat" aria-pressed="false">Repeat</button>
+    </div>
+    <div class="status"><span id="pending" role="status"></span><span>Tap a chord to jump to that bar.</span></div>
+  </section>
+  <section aria-label="Arrangement and mix">
+    <div class="turn">
+      <div class="row">
+        <h2>One fret apart</h2>
+        <select id="variant" aria-label="Set all four chords">
+          <option value="0">All Gm6</option>
+          <option value="1">All G6</option>
+          <option value="mixed" disabled>Custom</option>
+        </select>
+      </div>
+      <p>Tap a bar to keep the high B on G6 or drop it to B♭ on Gm6. The other three notes stay put.</p>
+      <div id="edits" role="group" aria-label="Keep the high B at selected bars"></div>
+      <button id="turn" aria-pressed="false">Loop bars 43–46</button>
+    </div>
+    <div class="mix">
+      <h2 class="eyebrow">Mix</h2>
+      <div class="track"><label for="bass">Bass</label><label><input id="bass" aria-label="Bass level" type="range" value="100"><output for="bass"></output></label><button id="muteBass" aria-label="Mute bass" aria-pressed="false">Mute</button></div>
+      <div class="track"><label for="kit">Drums</label><label><input id="kit" aria-label="Drum level" type="range" value="100"><output for="kit"></output></label><button id="muteKit" aria-label="Mute drums" aria-pressed="false">Mute</button></div>
+      <div class="track"><label for="guitar">Guitar</label><label><input id="guitar" aria-label="Guitar level" type="range" value="100"><output for="guitar"></output></label><button id="muteGuitar" aria-label="Mute guitar" aria-pressed="false">Mute</button></div>
+      <label class="slider" for="volume"><span>Volume</span><input id="volume" type="range" value="78"><output for="volume"></output></label>
+    </div>
+  </section>
+</div>
+<footer>
+  <details>
+    <summary>Playing notes &amp; credits</summary>
+    <p>Play along by muting the guitar. Read the diagram from low E on the left to high E on the right. Each dot shows the fret to play. A circle means an open string and × means skip that string.</p>
+    <p>Loop bars 43–46, then tap bar 45 under One fret apart. Listen for the change on the thinnest string. If the chord has already sounded, you’ll hear your choice on the next pass.</p>
+    <p>The band plays once through the song. Choose a section to loop it or turn on Repeat for the whole song.</p>
+    <p>Tempo and section changes land on a bar line. Stop takes you back to the start of your selection.</p>
+    <p id="amp"></p>
+    <p id="ghost"></p>
+    CREDITS_HTML
+  </details>
+</footer>
+</main>
+<script type="application/json" id="data">BANK_JSON</script>
+<script>
+BAND_CODE
+</script>
+</body>
+</html>

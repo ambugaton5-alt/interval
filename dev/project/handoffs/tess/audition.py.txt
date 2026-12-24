@@ -1,0 +1,20 @@
+"""Export the two actual demo outputs captured by dev/tests/tess.cjs."""
+import sys, json, wave
+from pathlib import Path
+import numpy as np
+
+for name in ['A','B']:
+    d = Path(sys.argv[1]) / name
+    data = np.fromfile(d / 'guitar.f32le',dtype='<f4').reshape(-1,2)
+    info = json.loads((d/'audio.json').read_text())
+    assert info['sr']==48000 and np.max(np.abs(data))<1
+    start = np.argmax(np.max(np.abs(data),axis=1)>.003)
+    data = data[max(0,start-4800):]
+    # Same gain for both. No speech edit or guitar replacement.
+    with wave.open(str(Path(__file__).parent/('Tess-'+name+'.wav')),'wb') as output:
+        output.setparams((2,2,48000,0,'NONE','NONE'))
+        output.writeframes((data*32766).astype('<i2').tobytes())
+    with wave.open(str(d/'listen.wav'),'wb') as mono:
+        mono.setparams((1,2,24000,0,'NONE','NONE'))
+        mono.writeframes((data[:len(data)//2*2].reshape(-1,4).mean(axis=1)*32766).astype('<i2').tobytes())
+    print(name,round(len(data)/48000,2),info['peak'])

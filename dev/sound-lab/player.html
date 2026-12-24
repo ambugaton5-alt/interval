@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Sessions</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#222e2c;--fine:#cfc9b9;--paper:#f5f1e6;--clay:#aa4024;--soft:#595f58}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+main{width:min(950px,92%);margin:0 auto;padding:clamp(20px,4vh,52px) 0}
+header,nav,.line,.strip,.transport,.track{display:flex;align-items:center;gap:16px}
+header{border-bottom:2px solid;justify-content:space-between;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;font:600 25px Georgia,serif;letter-spacing:-.8px}
+small,.number,.label,time{font:600 12px/1.3 Consolas,monospace;letter-spacing:1.2px;text-transform:uppercase}
+small,.label,.number{color:var(--soft)}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:transparent;border-radius:4px;padding:9px 14px}
+button:hover{background:#dedbcd}button:focus-visible,input:focus-visible{outline:3px solid #ce7339;outline-offset:2px}
+nav{gap:6px;margin:14px 0 28px;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{text-align:left;border-bottom:1px solid var(--fine);padding:11px;font-weight:600;font-size:15px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+nav button[aria-pressed=true] .number{color:#eab993}.number{margin-right:10px}
+h1{margin:0;font:normal clamp(36px,5.6vw,58px)/1.1 Georgia,serif;letter-spacing:-1.8px}
+.line{justify-content:space-between;align-items:baseline}
+p{margin:8px 0 20px;color:var(--soft)}
+#meter{color:var(--clay)}
+.board{background:#1b302f;color:#faf5e7;border-radius:7px;padding:18px 20px 16px}
+#bars{display:grid;grid-template-columns:repeat(8,1fr)}
+#bars button{position:relative;font:normal 25px/1.1 Georgia,serif;text-align:left;padding:9px 10px;border-left:1px solid #ffffff29;border-radius:0}
+#bars button:hover{background:#36504e}
+#bars button[aria-current=true]{background:#f2bd83;color:#202b28}
+#bars span{display:block;font:12px Consolas,monospace;opacity:.82;margin-bottom:4px}
+.trace{position:relative;height:82px;margin:6px 0 10px;cursor:pointer}
+canvas{width:100%;height:100%}#needle{position:absolute;inset:0 auto 0 0;width:2px;background:#ffbf79;pointer-events:none}
+#seek{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.trace:focus-within{outline:2px solid #ffbf79}
+.transport{border-top:1px solid #ffffff35;padding-top:14px;gap:12px}
+#play{min-width:106px;background:#f5efd9;color:#23312e;font-weight:650}
+#play:hover{background:#f2bd83}
+#restart{padding:7px 8px;font-size:15px}
+#restart:hover{background:#36504e}
+time{font-size:14px;letter-spacing:.3px;font-weight:400}
+#volume{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px}
+input[type=range]{accent-color:var(--clay);min-width:0}
+#master{accent-color:#eab27a;width:126px}
+.strip{margin:18px 0 6px;justify-content:space-between}
+.strip button{color:var(--clay);font-weight:600;font-size:14px;padding:7px}
+.track{display:grid;grid-template-columns:165px 1fr 46px 80px 80px;gap:16px;padding:10px 0;border-top:1px solid var(--fine)}
+.track b{font-weight:600}.track input{width:100%;margin:0}.track output{color:var(--soft);font:14px Consolas,monospace;text-align:right}
+.track button{border:1px solid var(--fine);padding:6px 8px;font-size:14px;font-weight:600}
+.track button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.track button.mute[aria-pressed=true]{background:var(--clay)}
+.track.off b{color:#73776e}.track.off input{accent-color:#777a70}
+details{border-top:1px solid var(--fine);padding-top:14px;color:var(--soft);font-size:13px}summary{cursor:pointer}details p{margin:10px 0}
+#issue{color:#ffbc93} #issue:empty{display:none}
+@media(max-width:690px){
+nav{grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 18px}nav button{padding:9px 6px;font-size:14px}
+.line{display:block}.line small{display:block;margin-top:8px}
+.board{padding:12px 9px}.trace{height:65px}#bars button{font-size:clamp(14px,4.5vw,21px);padding:7px 2px}
+.transport{flex-wrap:wrap;gap:8px}#play{min-width:89px}#volume{width:100%;margin:4px 0}#master{flex:1}
+time{font-size:13px;margin-left:auto}.track{grid-template-columns:1fr auto auto;gap:6px 12px;padding:11px 0}
+.track output{display:none}.track input{grid-row:2;grid-column:1/4;height:27px}
+.track button{min-width:63px;padding:9px}.brand{font-size:22px}small{font-size:11px}p{font-size:15px}
+}
+</style>
+<main>
+<header><div class="brand"><svg width="32" height="27" viewBox="0 0 32 27" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M2 8v13m7-18v18m7-11v14m7-21v14m7-11v14"/></svg> Interval</div><small>Sessions · 01</small></header>
+<nav aria-label="Choose a session"></nav>
+<div class="line"><h1></h1><small id="meter"></small></div>
+<p id="hint"></p>
+<section class="board" aria-label="Transport">
+<div id="bars" aria-label="Jump to a bar"></div>
+<div class="trace"><canvas aria-hidden="true"></canvas><div id="needle"></div>
+<input id="seek" type="range" min="0" max="10000" value="0" aria-label="Seek in loop"></div>
+<div class="transport">
+<button id="play">▶　Play</button><button id="restart">Restart</button><time></time>
+<label id="volume">Volume <input id="master" type="range" min="0" max="100" value="78"></label>
+</div>
+<div id="issue" role="alert"></div>
+</section>
+<section aria-label="Mixer">
+<div class="strip"><span class="label">Players</span><button id="reset">Reset mix</button></div>
+<div id="tracks"></div>
+</section>
+<details><summary>About these sessions &amp; recording credits</summary>
+<p>Eight bars repeat until you pause. Pick a chord to jump there. Mute a part to sit in, or solo a player. Space plays or pauses when the page has focus. The controls stay on this page.</p>
+<p>Interval’s local session prototype uses a new sampler and separate drum, bass and guitar tracks rendered at 48 kHz. The guitar parts use one recording per position. The funk duet leaves the scratch rhythm to you.</p>
+<p>Black And Blue Basses and Gogodze Phu Vol II by Karoryfer Samples. DRSKit by Lars Muldjord, Bent Bisballe Nyeng and Jes Eiler of DRSDrums, mixed for Interval. VSCO-2 CE and VCSL percussion by Versilian Studios.</p>
+<p>Guitar-TECHS by Pedroza, Abreu, Corey and Roman, player 1, direct recordings cut for Interval (Zenodo 14963133). RiffSmith Clean by Matt Hartman. Neural Amp Modeler by Steven Atkinson and TONE3000. Dixon Studio Theatre room response by Ben Lavin, Darren Robinson and Ya-Hsin Chou, Audiolab, University of York, OpenAIR, adapted for Interval.</p>
+<p>DRSKit, Guitar-TECHS and the OpenAIR room recording use CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Local development copy.</p></details>
+</main>
+<script id="music" type="application/json">__MUSIC__</script>
+<script>__SCRIPT__</script>
+</html>

@@ -1,0 +1,49 @@
+"""Does the assembled clip have attacks where no stroke was placed (a cut that clicks, a doubled pick)?
+Runs one attack detector over the result and over the untouched take, and compares what it finds off the strokes."""
+import json, sys, os
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import butter, lfilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gs
+def attacks(x, sr, thr=8.0):
+    b, a = butter(4, 2000 / (sr / 2), 'high'); y = lfilter(b, a, x); w = int(0.002 * sr)
+    E = 10 * np.log10(np.convolve(y * y, np.ones(w) / w, 'same') + 1e-12); h = int(0.004 * sr)
+    rise = E[h:] - E[:-h]; floor = np.percentile(E, 20)
+    out, i = [], 0
+    while i < len(rise):
+        if rise[i] >= thr and E[i + h] > floor + 6:
+            j = i + int(np.argmax(rise[i:i + int(0.03 * sr)])); out.append((j / sr, float(rise[j]))); i = j + int(0.04 * sr)
+        else: i += 1
+    return out
+def rd(p):
+    sr, x = wavfile.read(p); x = x.astype(np.float64) / 32768.0
+    return sr, (x.mean(axis=1) if x.ndim > 1 else x)
+res, src_dir, take = sys.argv[1], sys.argv[2], sys.argv[3]
+info = json.load(open(res[:-4] + '.json'))
+sr, y = rd(res); A = attacks(y, sr); T = np.array(info['onsets'])
+stray = [(round(t, 3), round(r, 1)) for t, r in A if np.min(np.abs(T - t)) > 0.02]
+hit = sum(1 for t in T if any(abs(t - a) <= 0.02 for a, _ in A))
+print('result: %d attacks found; %d of %d placed strokes found; %d attacks away from any placed stroke' % (len(A), hit, len(T), len(stray)))
+# the same in the take itself: attacks away from the strokes used as gesture starts
+sr2, x = rd(os.path.join(src_dir, 'mic', take + '_mic.wav')); A2 = attacks(x, sr2)
+t = gs.load(os.path.join(src_dir, 'ann', take + '.jams')); S = np.array(sorted(set(info['src_on'])))
+allS = np.array([s['t'] for s in gs.strokes(t['notes'])])
+stray2 = [a for a, _ in A2 if np.min(np.abs(allS - a)) > 0.06]
+print('take:   %d attacks found in %.1f s; %d away from every annotated stroke (the detector\'s own noise, or unannotated muted strokes)' % (len(A2), len(x) / sr2, len(stray2)))
+# each stray in the result: is it inside a gesture (it was in the take too) or at a join?
+J = T - info.get('pre', 0.015)
+for ts, r in stray:
+    j = int(np.searchsorted(T, ts)) - 1; into = ts - T[j]; src_t = info['src_on'][j] + into
+    in_take = any(abs(a - src_t) <= 0.006 for a, _ in A2)
+    near_join = min(abs(ts - q) for q in J) <= 0.012
+    print('   %.3f s  rise %.1f dB  %s  %s' % (ts, r, 'in the take too (%.3f s)' % src_t if in_take else 'NOT in the take', 'AT A JOIN' if near_join else 'inside a gesture, %.0f ms after its attack' % (into * 1000)))
+# level across each join against the same 8 ms just before it
+nx = int(0.008 * sr); d = []
+for q in J[1:]:
+    i = int(q * sr); a = np.sqrt(np.mean(y[i - nx:i] ** 2) + 1e-12); b = np.sqrt(np.mean(y[i:i + nx] ** 2) + 1e-12); d.append(20 * np.log10(b / a))
+d = np.array(d); print('level in the 8 ms of each join against the 8 ms before it: median %+.1f dB, range %+.1f to %+.1f dB' % (np.median(d), d.min(), d.max()))
+dd = []
+for s0 in S[1:]:
+    i = int((s0 - info.get('pre', 0.015)) * sr2); a = np.sqrt(np.mean(x[i - nx:i] ** 2) + 1e-12); b = np.sqrt(np.mean(x[i:i + nx] ** 2) + 1e-12); dd.append(20 * np.log10(b / a))
+dd = np.array(dd); print('the same two windows before each stroke in the untouched take:       median %+.1f dB, range %+.1f to %+.1f dB' % (np.median(dd), dd.min(), dd.max()))

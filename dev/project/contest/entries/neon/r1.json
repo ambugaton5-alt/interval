@@ -1,0 +1,147 @@
+{
+  "title": "Three Knocks on the Skylight",
+  "notes": "The drummer knocks three times across the bar. The kick keeps that shape under the backbeat, then the floor tom brings it back after the piano break. I left the first four bars of the last chorus clear of keys for a guitar line to climb. Let the G chord slip into G minor before the drummer counts everyone home.",
+  "prefs": {
+    "style": "pop",
+    "rig": null,
+    "arc": "flat",
+    "room": 0.28,
+    "bleed": 0.05
+  },
+  "song": {
+    "key": {
+      "tonic": "D",
+      "mode": "major"
+    },
+    "tempo": 118,
+    "meter": "4/4",
+    "seed": 81763,
+    "swing": null,
+    "feel": null,
+    "reverb": "room",
+    "sections": [
+      {"name":"Pickup","bars":4,"energy":2,"roman":"Iadd9 V/7 vi7 IVadd9","mute":{"keys":true},"parts":{"gtr":"travis"},"fill":false,"beat":"knock"},
+      {"name":"Verse","bars":4,"energy":2,"roman":"I V vi IVadd9","mute":{"keys":true},"parts":{"gtr":"arp"},"fill":false,"beat":"close"},
+      {"name":"Reply","bars":4,"energy":3,"roman":"Iadd9 V/7 vi7 IV","parts":{"gtr":"travis","keys":"pad"},"fill":false,"beat":"drive"},
+      {"name":"Climb","bars":4,"energy":3,"roman":"ii7 I/3 IVadd9 Vsus4,V","mute":{"gtr":true},"parts":{"keys":"comp"},"fill":false,"beat":"steps"},
+      {"name":"Chorus","bars":8,"energy":4,"roman":"I V vi7 IVadd9 Iadd9 V/7 vi IV,iv6","fill":false,"beat":"wide"},
+      {"name":"Downstairs","bars":4,"energy":2,"roman":"I V vi7 IVadd9","mute":{"gtr":true},"parts":{"keys":"comp"},"fill":false,"beat":"return"},
+      {"name":"Verse reprise","bars":4,"energy":3,"roman":"I V/7 vi7 IVadd9","mute":{"keys":true},"parts":{"gtr":"travis"},"fill":false,"beat":"drive"},
+      {"name":"Chorus again","bars":8,"energy":4,"roman":"Iadd9 V vi IV I V/7 vi7 IV,iv6","parts":{"keys":"pad"},"fill":false,"beat":"wide"},
+      {"name":"Break","bars":4,"energy":1,"roman":"vi7 V/7 Iadd9 I7/3","mute":{"bass":true,"drums":true,"gtr":true},"parts":{"keys":"ballad"},"fill":false},
+      {"name":"Upstairs","bars":4,"energy":3,"roman":"IVmaj7 I/3 ii7 Vsus4,V","parts":{"gtr":"arp","keys":"block"},"fill":false,"beat":"lift"},
+      {"name":"Last chorus","bars":4,"energy":4,"roman":"I V vi7 IVadd9","mute":{"keys":true},"fill":false,"beat":"wide"},
+      {"name":"Last reply","bars":4,"energy":5,"roman":"Iadd9 V/7 vi7 IV","parts":{"keys":"arp"},"fill":false,"beat":"roof"},
+      {"name":"Tag","bars":3,"energy":2,"roman":"vi7 V/7 IV,iv6","parts":{"gtr":"travis","keys":"pad"},"fill":false,"beat":"tag"},
+      {"name":"Three knocks","bars":1,"energy":2,"roman":"Iadd9","mute":{"bass":true,"keys":true,"gtr":true},"fill":false,"beat":"cue"}
+    ],
+    "band": {
+      "drums": {"on":true,"kit":"drs","vol":0.83,"rev":0.13},
+      "bass": {"on":true,"voice":"pick","vol":0.8,"rev":0.02,"busy":-1},
+      "gtr": {"on":true,"voice":"acoustic","part":"strum","double":false,"vol":0.66,"pan":-0.34,"rev":0.15,"busy":-1},
+      "keys": {"on":true,"voice":"piano","part":"pad","vol":0.56,"pan":0.32,"rev":0.21,"busy":-1},
+      "synth": {"on":false}
+    },
+    "patterns": {
+      "knock": {
+        "bars": 4, "steps": 16,
+        "lanes": {
+          "K": {"s":"X.....x.....x...X.....x.....x...X.....x.....x...x.....x........."},
+          "F": {"s":"x.....x.....o...o.....o.........x.....x.....o...x.....x.......x."},
+          "P": {"s":"....x.......x.......x.......x.......x.......x.......o..........."},
+          "M": {"s":"............................x..................................."},
+          "S": {"s":"............................................................Xo.."}
+        }
+      },
+      "close": {
+        "bars": 4, "steps": 16,
+        "lanes": {
+          "K": {"s":"x.....x.x.......x.........x...o.x.....x.....x...x.....o.x......."},
+          "X": {"s":"....x.......x.......x.......x.......x.......x.......x.......x..."},
+          "H": {"s":"x.o.x.o.x.o.x.o.x.o.x.ogx.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x..."},
+          "O": {"s":"..............................................................o."}
+        }
+      },
+      "drive": {
+        "bars": 4, "steps": 16,
+        "lanes": {
+          "K": {"s":"X.....x.x.....o.x.....o...x.....x.....x.x.......x.......x.x...x."},
+          "S": {"s":"....x..g....X.......x....g..x.......x..g....X.......X......ox..."},
+          "H": {"s":"x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x..."},
+          "O": {"s":"..............................................................o."}
+        },
+        "ext": {"S:7":{"c":60},"S:39":{"c":45}}
+      },
+      "steps": {
+        "bars": 4, "steps": 16,
+        "lanes": {
+          "K": {"s":"X.....x.x.....o.x...x...x...x...x...x...x...x...x.....x........."},
+          "S": {"s":"....x..g....X.......x.......X.......X.......X.g.....x...X.o....."},
+          "H": {"s":"x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.o.x.o.x.o.x.o.x.x.o.x..........."},
+          "O": {"s":"......................................................x........."},
+          "T": {"s":"...........................................................o...."},
+          "M": {"s":"............................................................x..."},
+          "F": {"s":"..............................................................X."}
+        }
+      },
+      "wide": {
+        "bars": 4, "steps": 16,
+        "lanes": {
+          "K": {"s":"X.....x.x.x.....x...x.....x...x.X.....x.x...x...x.....x.x.....x."},
+          "S": {"s":"....X..g....X.......X....g..X.......X..g....X.......X.......X..g"},
+          "H": {"s":"x.x.x.o.x.x.x.o.x.o.x.x.x.o.x...x.x.x.o.x.x.x.o.x.x.x.o.x.x....."},
+          "O": {"s":"..............................o.............................x..."}
+        },
+        "ext": {"S:7":{"c":70},"S:39":{"c":50},"S:63":{"e":2}}
+      },
+      "return": {
+        "bars": 4, "steps": 16,
+        "lanes": {
+          "K": {"s":"x.....x.....x...x.....x.x.......x.....x.....x...x.....x.x......."},
+          "X": {"s":"....x...............x.......x.......x.......x.......x..........."},
+          "H": {"s":"x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x......."},
+          "S": {"s":"............................................................x.oo"}
+        }
+      },
+      "lift": {
+        "bars": 4, "steps": 16,
+        "lanes": {
+          "K": {"s":"X.....x.....x...X.....x.....x...x...x...x...x...x.....x........."},
+          "F": {"s":"x.....x.....o...x.....x.....o...x.o.x.o.x.o.x.o.x.....X........."},
+          "P": {"s":"....x.......x.......x.......x...........................o...x..."},
+          "S": {"s":"....................x.......x.......x.......X...x.oo..X........."}
+        }
+      },
+      "roof": {
+        "bars": 4, "steps": 16,
+        "lanes": {
+          "K": {"s":"X.....x.x.x.....X...x.....x...o.X.....x.....x...x.....x.x......."},
+          "S": {"s":"....X..g....X.......X....g..X.......X.......X.......X.......X..o"},
+          "R": {"s":"x.o.x.o.x.o.x.o.x.o.x.x.x.o.x.x.x.o.x.o.x.x.x.o.x.o.x.o.x......."},
+          "P": {"s":"....x.......x.......x.......x.......x.......x..................."},
+          "T": {"s":"..........................................................x....."},
+          "F": {"s":"..............................................................x."}
+        }
+      },
+      "tag": {
+        "bars": 3, "steps": 16,
+        "lanes": {
+          "K": {"s":"X.....x.....x...X.....x.....x...x.....x.x......."},
+          "F": {"s":"x.....x.....o...o.....x.........x.....o........."},
+          "P": {"s":"....x.......x.......x.......x.......x.......x..."},
+          "M": {"s":"............................x..................."},
+          "S": {"s":"........................................X......."}
+        }
+      },
+      "cue": {
+        "bars": 1, "steps": 16,
+        "lanes": {
+          "K": {"s":"x.....x........."},
+          "T": {"s":"x..............."},
+          "M": {"s":"......x........."},
+          "F": {"s":"............X..."}
+        }
+      }
+    }
+  }
+}

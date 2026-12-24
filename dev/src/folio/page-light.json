@@ -1,0 +1,22 @@
+{
+  "day": {
+    "angleDeg": 141,
+    "stops": [
+      { "at": 0, "hex": "#fff" },
+      { "at": 0.18, "hex": "#fff" },
+      { "at": 1, "hex": "#EFECE7" }
+    ]
+  },
+  "night": {
+    "center": [0.39, 0.16],
+    "radii": [1.25, 0.95],
+    "lampZ": 480,
+    "stops": [
+      { "at": 0, "hex": "#F0E8DC" },
+      { "at": 0.25, "hex": "#E2D9CC" },
+      { "at": 0.55, "hex": "#C2BBB0" },
+      { "at": 0.82, "hex": "#9E988F" },
+      { "at": 1, "hex": "#858078" }
+    ]
+  }
+}

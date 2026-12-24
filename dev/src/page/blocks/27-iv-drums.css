@@ -1,0 +1,44 @@
+@layer components {
+/* ---------------------------------------------------------------- Jam, decluttered
+   Two lines above the chords: the track (its menu), Shapes and Build; then the transport: play, tempo,
+   loop and the chords door. The key lives in the top bar only; style and metre live in Build. Section
+   tabs appear only when the track has more than one section. */
+.ivj-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+.ivj-bar .iv-jam-play { flex: none; }
+.ivj-bar .ivj-gap { flex: 1 1 0; min-width: 0; }
+.ivj-tempo.iv-stepper { flex: none; min-width: 0; }
+.ivj-bpm { display: inline-flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 54px; padding: 0 2px; cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.ivj-bpm b { font-family: var(--fw-mono); font-size: var(--iv-t-m); font-weight: 600; letter-spacing: -.02em; color: var(--iv-ink); }
+.ivj-bpm small { font-size: var(--iv-t-xs); color: var(--iv-ink-3); }
+.ivj-bpm.is-dragging b { color: var(--fw-live); }
+.ivj-loopbtn, .ivj-shapesbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-width: 44px; min-height: 44px; padding: 0 11px; border: 0; border-radius: 10px; font: inherit; font-size: var(--iv-t-s); color: var(--iv-ink-2); background: linear-gradient(180deg, var(--fw-key-hi), var(--fw-key)); box-shadow: inset 0 0 0 1px var(--fw-key-edge), 0 2px 0 var(--fw-key-edge); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ivj-loopbtn:active, .ivj-shapesbtn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--fw-key-edge), 0 0 0 var(--fw-key-edge); }
+.ivj-loopbtn:focus-visible, .ivj-shapesbtn:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; }
+.ivj-loopbtn.is-section, .ivj-loopbtn.is-chord, .ivj-shapesbtn[aria-pressed=true] { color: var(--iv-ink); box-shadow: inset 0 0 0 1.5px var(--iv-ink), 0 2px 0 var(--fw-key-edge); }
+.ivj-loopbtn.is-off { color: var(--iv-ink-3); }
+.ivj-loopico, .ivj-shapesico { display: block; width: 20px; height: 20px; }
+.ivj-loopico svg, .ivj-shapesico svg { display: block; width: 20px; height: 20px; }
+.ivj-shapes-t, .ivj-looplbl { white-space: nowrap; }
+.ivj-centre > .ivj-secnav { margin: 0 0 10px; }
+
+/* the groove library, folded under the drum machine */
+.ivj-libdet { margin-top: 18px; border-top: 1px solid var(--iv-rule); padding-top: 4px; }
+.ivj-libsum { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-height: 48px; padding: 10px 2px; cursor: pointer; list-style: none; }
+.ivj-libsum::-webkit-details-marker { display: none; }
+.ivj-libsum::after { content: ""; width: 8px; height: 8px; margin-left: auto; align-self: center; border-right: 1.75px solid var(--iv-ink-3); border-bottom: 1.75px solid var(--iv-ink-3); transform: rotate(45deg) translateY(-2px); }
+.ivj-libdet[open] > .ivj-libsum::after { transform: rotate(-135deg) translateY(-2px); }
+.ivj-libsum small { font-family: var(--iv-serif); font-style: italic; font-size: var(--iv-t-k); color: var(--iv-ink-3); }
+.ivj-libsum:focus-visible { outline: 2px solid var(--iv-focus); outline-offset: 2px; border-radius: 6px; }
+.ivj-libdet .ivj-rlib-in { display: grid; gap: 10px; }
+
+@media (max-width: 640px) {
+  .ivj-shapes-t { display: none; }
+  .ivj-loopbtn, .ivj-shapesbtn { padding: 0 10px; }
+}
+@media (max-width: 640px) {
+  .ivj-bar { gap: 6px; }
+  .ivj-looplbl, .ivj-bpm small { display: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+}
+}
