@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "interval-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["dev/tools/serve.mjs", "41732"],
+      "port": 41732
+    }
+  ]
+}

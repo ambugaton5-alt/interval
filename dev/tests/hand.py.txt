@@ -1,0 +1,90 @@
+"""the hand v1 (5 Dec 2026): how the band's guitarist plays a strummed stroke (dev/project/research/strum-anatomy.md).
+The arranger runs in Node on dev/src/page/blocks/09-iv-band.js.
+
+    python3 -I hand.py <tests dir> <app dir>
+
+  the same twice   a song arranged twice is the same arrangement (the hand draws from the song's seed)
+  one touch        every string of every strummed stroke names one recorded dynamic for the bar (lv), on the
+                   acoustic, nylon, clean and crunch voices
+  not the lot      over eight seeds, strokes do not all take every string of the shape; none takes fewer than two
+  habits           the same place in the pattern, a bar later on the same chord, takes the same strings more often
+                   than not, and not always
+  on the beat      with the feel set to tight, the middle of each sweep is on its step
+  the sweep        a stroke of four or more strings takes 10 to 45 ms; upstrokes run high string to low
+  lets go          with a third of a second or more to the next stroke, a shape with no open string is let go before
+                   it; a shape with open strings rings
+  heavy untouched  the high-gain voice strums as it did: no touch named, every string of the shape on a downstroke
+"""
+import json, os, subprocess, sys, tempfile
+
+tests, app = sys.argv[1], sys.argv[2]
+tmp = tempfile.mkdtemp(prefix='ivhand-')
+NODE = r"""
+const fs = require('fs'); const band09 = process.argv[2];
+const src = fs.readFileSync(band09, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;');
+const g = globalThis; g.window = g; g.location = { hash: '' }; g.setTimeout = () => 0; g.localStorage = { getItem: () => null, setItem() {} };
+g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+(0, eval)(src); const mods = g.__MODS, S = mods.styles.STYLES;
+const song = (style, tonic, prog, edit) => { const sec = mods.songs.section('Jam', { bars: mods.songs.rn(prog) }, prog.split(' ').length, 3, { parts: { gtr: 'strum' } }); sec.fill = false;
+  const s = mods.songs.normalizeSong({ title: 'x', key: { tonic, mode: 'major' }, style, meter: '4/4', sections: [sec], tempo: 100 }); s.band.gtr.part = 'strum'; s.band.gtr.double = false; s.seed = 7; if (edit) edit(s); return s; };
+const arr = (s) => mods.arranger.arrange(JSON.parse(JSON.stringify(s)), { only: 0, countIn: 0 });
+// strokes: unmuted plucks within 70 ms of the first
+const strokes = (a) => { const pl = a.events.filter((e) => e.inst === 'gtr' && e.k === 'pluck' && !e.mute).sort((x, y) => x.t - y.t); const out = []; let cur = null;
+  for (const e of pl) { if (cur && e.t - cur[0].t < 0.07) cur.push(e); else { cur = [e]; out.push(cur); } } return out; };
+const out = {};
+const PAT = 'D...D.U.D...D.U.';
+const withPat = (style, fn) => { const keep = S[style].strum, sw = S[style].swing; S[style].strum = { low: PAT, mid: PAT, high: PAT }; S[style].swing = 0; try { return fn(); } finally { S[style].strum = keep; S[style].swing = sw; } };
+withPat('pop', () => {
+  const barre = song('pop', 'D♭', 'I I I I I I I I'), open = song('pop', 'G', 'I I I I I I I I');
+  const a = arr(barre), b = arr(barre); out.twice = a.hash === b.hash;
+  const st = strokes(a), stepSec = 60 / 100 / 4, barSec = stepSec * 16;
+  out.touch = { strokes: st.length, named: st.every((s) => s.every((e) => e.lv != null)), one: st.every((s) => new Set(s.map((e) => e.lv)).size === 1), values: [...new Set(st.flat().map((e) => e.lv))] };
+  // over eight players (seeds): a habit is drawn once per place, so one player alone may happen to take the whole shape often
+  const many = []; for (let sd = 1; sd <= 8; sd++) many.push(...strokes(arr(song('pop', 'D♭', 'I I I I I I I I', (s) => { s.seed = sd; }))));
+  const grip = new Set(many.flat().map((e) => e.s)).size;
+  out.strings = { grip, min: Math.min(...many.map((s) => s.length)), mean: many.reduce((n, s) => n + s.length, 0) / many.length, whole: many.filter((s) => s.length === grip).length / many.length };
+  // habits: bars 1..6 against the bar before, by step
+  const at = {}; for (const s of st) { const mid = (s[0].t + s[s.length - 1].t) / 2, k = Math.round(mid / stepSec); at[k] = s.map((e) => e.s).sort().join(''); }
+  let same = 0, n = 0; for (const k of Object.keys(at)) { const p = at[k - 16]; if (k >= 16 && k < 112 && p) { n++; if (p === at[k]) same++; } }
+  out.habits = { pairs: n, same };
+  // the sweep
+  const big = st.filter((s) => s.length >= 4); out.sweep = { n: big.length, min: Math.min(...big.map((s) => s[s.length - 1].t - s[0].t)), max: Math.max(...big.map((s) => s[s.length - 1].t - s[0].t)) };
+  let upOk = 0, ups = 0, downOk = 0, downs = 0; for (const s of st) { if (s.length < 2) continue; const k = Math.round(((s[0].t + s[s.length - 1].t) / 2) / stepSec) % 16; const up = PAT[k] === 'U'; const falling = s[0].s > s[s.length - 1].s; if (up) { ups++; if (falling) upOk++; } else { downs++; if (!falling) downOk++; } }
+  out.direction = { ups, upOk, downs, downOk };
+  // on the beat, feel tight
+  const tight = arr(song('pop', 'D♭', 'I I I I I I I I', (s) => { s.feel = 'tight'; })); let worst = 0; for (const s of strokes(tight)) { const mid = (s[0].t + s[s.length - 1].t) / 2; if (s[0].t <= 0) continue; worst = Math.max(worst, Math.abs(mid - Math.round(mid / stepSec) * stepSec)); }
+  out.beat = { worstMs: worst * 1000 };
+  // lets go: slow damps in a bar, by shape
+  const lifts = (x) => x.events.filter((e) => e.inst === 'gtr' && e.k === 'damp' && !e.fast && e.t < 6 * barSec).length;
+  const opens = (x) => strokes(x).flat().filter((e) => [40, 45, 50, 55, 59, 64].includes(e.n)).length;
+  out.lift = { barre: lifts(a), barreOpen: opens(a), open: lifts(arr(open)), openOpen: opens(arr(open)) };
+  // and each lift comes before the next stroke
+  const starts = st.map((s) => s[0].t); out.liftOrder = a.events.filter((e) => e.inst === 'gtr' && e.k === 'damp' && !e.fast && e.t < 6 * barSec).every((d) => { const nx = starts.find((t) => t > d.t - 0.02); return nx == null || nx - d.t > 0.02; });
+});
+// the other voices
+out.voices = {}; for (const v of ['acoustic', 'nylon', 'clean', 'crunch', 'heavy']) withPat('pop', () => { const st = strokes(arr(song('pop', 'D♭', 'I I I I', (s) => { s.band.gtr.voice = v; })));
+  const grip = new Set(st.flat().map((e) => e.s)).size; out.voices[v] = { named: st.every((s) => s.every((e) => e.lv != null)), none: st.every((s) => s.every((e) => e.lv == null)), downsWhole: st.filter((s) => s.length === grip).length }; });
+console.log(JSON.stringify(out));
+"""
+open(os.path.join(tmp, 'run.js'), 'w').write(NODE)
+r = subprocess.run(['node', os.path.join(tmp, 'run.js'), os.path.join(app, 'dev/src/page/blocks/09-iv-band.js')], capture_output=True, text=True)
+if r.returncode != 0:
+    print(r.stderr[-3000:]); sys.exit(1)
+o = json.loads(r.stdout.strip().splitlines()[-1])
+fails = []
+def check(name, ok, detail):
+    print(('PASS  ' if ok else 'FAIL  ') + name + ': ' + detail)
+    if not ok: fails.append(name)
+
+check('the same twice', o['twice'], 'one song, two arrangements, one hash')
+t = o['touch']; check('one touch', t['named'] and t['one'] and len(t['values']) == 1, '%d strokes, touch %s' % (t['strokes'], t['values']))
+s = o['strings']; check('not the lot', s['min'] >= 2 and s['whole'] < 0.7 and 3 <= s['mean'] < s['grip'], 'shape of %d strings: %.1f a stroke, least %d, the whole shape in %.0f%% of strokes' % (s['grip'], s['mean'], s['min'], 100 * s['whole']))
+h = o['habits']; check('habits', h['pairs'] >= 20 and 0.5 <= h['same'] / max(1, h['pairs']) < 1, 'same strings a bar later in %d of %d' % (h['same'], h['pairs']))
+check('on the beat', o['beat']['worstMs'] <= 1.0, 'tight feel: the middle of a sweep is at most %.2f ms from its step' % o['beat']['worstMs'])
+w = o['sweep']; d = o['direction']
+check('the sweep', w['n'] > 10 and w['min'] >= 0.010 and w['max'] <= 0.045 and d['upOk'] == d['ups'] and d['downOk'] == d['downs'] and d['ups'] > 5, 'four strings or more: %.0f to %.0f ms; %d of %d upstrokes run high to low, %d of %d downstrokes low to high' % (w['min'] * 1000, w['max'] * 1000, d['upOk'], d['ups'], d['downOk'], d['downs']))
+l = o['lift']; check('lets go', l['barre'] >= 20 and l['barreOpen'] == 0 and l['open'] == 0 and l['openOpen'] > 0 and o['liftOrder'], 'a shape with no open string: %d strings let go in six bars, each before the next stroke; a shape with open strings: %d' % (l['barre'], l['open']))
+v = o['voices']; check('heavy untouched', all(v[k]['named'] for k in ('acoustic', 'nylon', 'clean', 'crunch')) and v['heavy']['none'] and v['heavy']['downsWhole'] >= 8, 'touch named on acoustic, nylon, clean and crunch; none on heavy, whose downstrokes take the whole shape (%d strokes)' % v['heavy']['downsWhole'])
+print('\n%d failed' % len(fails) if fails else '\nall passed')
+sys.exit(1 if fails else 0)
