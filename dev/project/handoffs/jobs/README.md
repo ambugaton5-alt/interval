@@ -2,6 +2,10 @@
 
 24 December 2026. Owner asked Claude to hand the slow, checkable work to ChatGPT. Claude keeps the band, saved songs, the neck's look, the page's layout and all teaching. Claude reviews every job before it joins anything.
 
+## Without the PC
+
+Owner's PC is off for now. These run in ChatGPT's cloud from branches already on GitHub, with Node alone: `lesson-check` (in four parts), `one-shape-instruments`, `lesson-loops` and `old-promises`. Their prompts stand on their own and add only new files. Rehearsed from a clean copy on 24 December: One Shape's 47 tests pass, and the band arranges all 81 play cards that write out their bars, with `session()` from `dev/tools/sound_audit.mjs`.
+
 ## Every job
 
 1. Start from the branch `one-neck` in a folder of its own: `git worktree add C:\dev\jobs\NAME -b codex/NAME one-neck`. Replace NAME with the job's name.
