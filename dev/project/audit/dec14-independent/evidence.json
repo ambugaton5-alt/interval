@@ -1,0 +1,554 @@
+{
+  "description": "Local Interval audit, 14 December 2026. Synthetic data only. Successful probe execution can demonstrate a defect.",
+  "A": {
+    "root": "bc21e71080cc9377e64055f2537d4c4176171e8c",
+    "files": 1221,
+    "changedDuringFreeze": [
+      "index.html",
+      "sw.js",
+      "dev/src/page/blocks/09-iv-band.js"
+    ],
+    "sha256": {
+      "index.html": "b22a5c32ea5b625a2db0ee37f6e352eb412936e2f2ba5a8d6cdc2767006e3cf1",
+      "sw.js": "2bdc495a7558a055f55dae4f10bab0b93f02d544e03b39316909e3c8c63fc993",
+      "practice.js": "26d981fd647cc6f429ad05c62286e925abddd06b3ab64169b2fea7b5258cf7d4",
+      "play.js": "ddef6ae9ab69851640caa5da7ba252e1930f470cdbadb03533f9ee99635f547c",
+      "content.json": "bfbd06fe279f2a4ea2ebd0a61d51205a37ae8b6a4ce2f861b29dc91a5dce2d2a",
+      "content-text.json": "7fdcd5363f08eb82ad7ec35293745498b6ac221f9f8e466726fc948549e820b7",
+      "music-brain.js": "271c094fa840c2c615aba1ef278288d0e27b925917f88cd815c96bbc6de3a4b3",
+      "optics/folio.js": "4ee160d0ef1b93c37dfe40f9f0487a812d0bc095dced8e11d80e1b25f60692b7",
+      "dev/src/page/module/08-jam-boot.js": "d3662d4bc1071718d1faba9d5874c998c15f24feff3fc445efb4d54346b825cc",
+      "dev/src/page/module/07-library-stand-practice.js": "8f3330c49ed4a8fd09d3f96be19f4bc4015757c0fc59a315bd8b1a3c94e1ec79",
+      "dev/src/page/blocks/00-iv-store.js": "fbc4eb585a8aa715845d230c0fef8ec23ee4d73f4615da0084cd8c60cbb70269",
+      "dev/src/stand/stand.js": "24545e7c6c4321f3120ac5f1ec1907e973fa5ebbdcc08db16e9f8204ad7bf255",
+      "dev/src/page/band/05-transport-io.js": "c9325a12978e79045f70c88b439b2536d3ca5e18182f775a7bb650273e61a348",
+      "dev/src/page/band/06-public-api.js": "dedc06288cbfc034414b7a0e9cecdd1cf21b061df0fe603b6718fa7bdd415a9c",
+      "dev/src/page/band/03-arranger.js": "139d253faa37bd025f7e2501a1267620cd42e8cbc81180ec0ac973ca47a68df7"
+    },
+    "defaultNodeTests": {
+      "tests": 129,
+      "pass": 129,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "defaultSuites": "6/6 suites passed",
+    "browser": {
+      "tempo.cjs": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "today.cjs": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "navigation.cjs": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "viewports.cjs": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "responsive.cjs": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "jam_handoff.cjs": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "audit_repairs.cjs": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "partner_output.cjs": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "remediation.cjs": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "return_flow.cjs": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "search_flow.cjs": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "settings_flow.cjs": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "track_flow.cjs": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "rig_audio.cjs": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "marker_pixels.cjs": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "smoke.mjs": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "smokeRerun": "1/1 passed separately after Chrome GPU exit on the first run",
+    "ensembleMonitor": {
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "B": {
+    "root": "bc21e71080cc9377e64055f2537d4c4176171e8c",
+    "files": 1222,
+    "changedDuringFreeze": [],
+    "sha256": {
+      "index.html": "fc5fdd4b6a97b5b0302bc8ddf4746d8beb177938e13f11c47704f239df919aad",
+      "sw.js": "092c53526a6043ecd5bf92396bc1297667c24ba7768f77fc7c5849ef9b9afb9f",
+      "practice.js": "26d981fd647cc6f429ad05c62286e925abddd06b3ab64169b2fea7b5258cf7d4",
+      "play.js": "ddef6ae9ab69851640caa5da7ba252e1930f470cdbadb03533f9ee99635f547c",
+      "content.json": "bfbd06fe279f2a4ea2ebd0a61d51205a37ae8b6a4ce2f861b29dc91a5dce2d2a",
+      "content-text.json": "7fdcd5363f08eb82ad7ec35293745498b6ac221f9f8e466726fc948549e820b7",
+      "music-brain.js": "b170f677b152930745e1c0ebb7a74d0f33e01af645a98b3a822f313de36794a3",
+      "optics/folio.js": "43261c6873ebbbdc0fc37c78d6a35d3916df1ccb6e96323f45415d14d251551f",
+      "dev/src/page/module/08-jam-boot.js": "d3662d4bc1071718d1faba9d5874c998c15f24feff3fc445efb4d54346b825cc",
+      "dev/src/page/module/07-library-stand-practice.js": "8f3330c49ed4a8fd09d3f96be19f4bc4015757c0fc59a315bd8b1a3c94e1ec79",
+      "dev/src/page/blocks/00-iv-store.js": "fbc4eb585a8aa715845d230c0fef8ec23ee4d73f4615da0084cd8c60cbb70269",
+      "dev/src/stand/stand.js": "24545e7c6c4321f3120ac5f1ec1907e973fa5ebbdcc08db16e9f8204ad7bf255",
+      "dev/src/page/band/05-transport-io.js": "c9325a12978e79045f70c88b439b2536d3ca5e18182f775a7bb650273e61a348",
+      "dev/src/page/band/06-public-api.js": "dedc06288cbfc034414b7a0e9cecdd1cf21b061df0fe603b6718fa7bdd415a9c",
+      "dev/src/page/band/03-arranger.js": "139d253faa37bd025f7e2501a1267620cd42e8cbc81180ec0ac973ca47a68df7"
+    },
+    "defaultNodeTests": {
+      "tests": 137,
+      "pass": 137,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "defaultSuites": "6/6 suites passed",
+    "focused": {
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "tess": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "smoke": "1/1 passed separately",
+    "probes": {
+      "flows": {
+        "page": "fc5fdd4b6a97b5b0302bc8ddf4746d8beb177938e13f11c47704f239df919aad",
+        "node": "v26.15.0",
+        "errors": [],
+        "graphics": "disabled",
+        "chrome": "158.0.8127.109",
+        "stop": {
+          "mode": "Start Wait mode",
+          "wrong": 2,
+          "items": [
+            {
+              "id": "lens.E14",
+              "evidence": "independent",
+              "ratio": 0,
+              "dueHours": 6,
+              "attempt": "atqedq7aa"
+            },
+            {
+              "id": "practice:land",
+              "evidence": "independent",
+              "ratio": 0,
+              "dueHours": 6,
+              "attempt": "atqedq7aa"
+            }
+          ]
+        },
+        "linked": {
+          "right": 2,
+          "items": [
+            {
+              "id": "practice:find-note",
+              "checked": false,
+              "ratio": 1,
+              "attempt": "find-note/1/2009192801"
+            },
+            {
+              "id": "reading:B11R",
+              "checked": true,
+              "ratio": 1,
+              "attempt": "find-note/1/2009192801"
+            }
+          ]
+        },
+        "refusal": {
+          "refusals": 1,
+          "unsaved": false,
+          "storedDone": true,
+          "hasReview": false,
+          "afterReload": {
+            "done": true,
+            "hasReview": false
+          }
+        },
+        "bars": {
+          "array": {
+            "accepted": false,
+            "bandIssue": "Section 1, bar 2 has more than two chords. Jam can play two per bar."
+          },
+          "roman": {
+            "accepted": true,
+            "bandIssue": "Section 1, bar 2 has more than two chords. Jam can play two per bar."
+          },
+          "chart": "I | IV,iv | V | I",
+          "targets": [
+            "1 · I",
+            "2 · IV",
+            "3 · iv",
+            "4 · V"
+          ],
+          "after": [
+            "I",
+            "IV",
+            "iv",
+            "iv",
+            "I"
+          ]
+        },
+        "gap": {
+          "ex": "keep-time",
+          "started": true,
+          "done": false,
+          "changeVisible": false
+        },
+        "unchanged": true
+      },
+      "beats": {
+        "page": "fc5fdd4b6a97b5b0302bc8ddf4746d8beb177938e13f11c47704f239df919aad",
+        "node": "v26.15.0",
+        "errors": [],
+        "graphics": "disabled",
+        "chrome": "158.0.8127.109",
+        "beats": {
+          "sequential": [
+            "audit-a",
+            "audit-b"
+          ],
+          "accepted": [
+            true,
+            true
+          ],
+          "immediate": [
+            "audit-a",
+            "audit-b",
+            "audit-d"
+          ],
+          "reloaded": [
+            "audit-a",
+            "audit-b",
+            "audit-d"
+          ]
+        },
+        "unchanged": true
+      },
+      "pin": {
+        "page": "fc5fdd4b6a97b5b0302bc8ddf4746d8beb177938e13f11c47704f239df919aad",
+        "node": "v26.15.0",
+        "errors": [],
+        "graphics": "disabled",
+        "chrome": "158.0.8127.109",
+        "pin": {
+          "pinned": "Original",
+          "before": {
+            "title": "Revised",
+            "fourth": "min",
+            "revisedCopies": 1,
+            "undoDepth": 1
+          },
+          "opened": {
+            "title": "Original",
+            "fourth": "maj",
+            "revisedCopies": 0,
+            "undoDepth": 0
+          },
+          "reloaded": {
+            "title": "Original",
+            "fourth": "maj",
+            "revisedCopies": 0,
+            "undoDepth": 0
+          }
+        },
+        "unchanged": true
+      },
+      "bytes": {
+        "page": "fc5fdd4b6a97b5b0302bc8ddf4746d8beb177938e13f11c47704f239df919aad",
+        "node": "v26.15.0",
+        "errors": [],
+        "graphics": "default",
+        "chrome": "158.0.8127.109",
+        "light-stand": {
+          "raw": 2178358,
+          "mp3": 0,
+          "count": 17,
+          "missing": []
+        },
+        "light-practice": {
+          "raw": 2308203,
+          "mp3": 0,
+          "count": 15,
+          "missing": []
+        },
+        "light-fretboard": {
+          "raw": 2474754,
+          "mp3": 0,
+          "count": 20,
+          "missing": []
+        },
+        "light-library": {
+          "raw": 2174889,
+          "mp3": 0,
+          "count": 18,
+          "missing": []
+        },
+        "light-jam": {
+          "raw": 2135848,
+          "mp3": 0,
+          "count": 17,
+          "missing": []
+        },
+        "dark-stand": {
+          "raw": 2075523,
+          "mp3": 0,
+          "count": 15,
+          "missing": []
+        },
+        "dark-practice": {
+          "raw": 2206341,
+          "mp3": 0,
+          "count": 14,
+          "missing": []
+        },
+        "dark-fretboard": {
+          "raw": 2370923,
+          "mp3": 0,
+          "count": 18,
+          "missing": []
+        },
+        "dark-library": {
+          "raw": 2079709,
+          "mp3": 0,
+          "count": 17,
+          "missing": []
+        },
+        "dark-jam": {
+          "raw": 2032990,
+          "mp3": 0,
+          "count": 16,
+          "missing": []
+        },
+        "unchanged": true
+      },
+      "neck": {
+        "page": "fc5fdd4b6a97b5b0302bc8ddf4746d8beb177938e13f11c47704f239df919aad",
+        "node": "v26.15.0",
+        "errors": [],
+        "graphics": "default",
+        "chrome": "158.0.8127.109",
+        "jam1366": {
+          "play": {
+            "visible": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "width": 837,
+            "wireMargin": -185
+          },
+          "write": {
+            "visible": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "width": 837,
+            "wireMargin": -185
+          }
+        },
+        "jam1920": {
+          "play": {
+            "visible": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "width": 1455,
+            "wireMargin": -136
+          },
+          "write": {
+            "visible": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "width": 1455,
+            "wireMargin": -136
+          }
+        },
+        "jam3440": {
+          "play": {
+            "visible": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "width": 1115,
+            "wireMargin": -258
+          },
+          "write": {
+            "visible": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "width": 1115,
+            "wireMargin": -258
+          }
+        },
+        "unchanged": true
+      },
+      "offline": {
+        "page": "fc5fdd4b6a97b5b0302bc8ddf4746d8beb177938e13f11c47704f239df919aad",
+        "node": "v26.15.0",
+        "errors": [],
+        "graphics": "disabled",
+        "chrome": "158.0.8127.109",
+        "offline": {
+          "shell": "interval-shell-0c49407edd",
+          "files": 113,
+          "length": 52364,
+          "round": "#/practice/find-note?level=1&today=1",
+          "responses": [
+            {
+              "status": 200,
+              "bytes": 52364,
+              "signal": null
+            },
+            {
+              "status": 503,
+              "bytes": 32,
+              "signal": "1"
+            }
+          ]
+        },
+        "unchanged": true
+      }
+    }
+  }
+}

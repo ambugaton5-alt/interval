@@ -1,0 +1,187 @@
+{
+  "engine": {
+    "package": "neural-amp-modeler-wasm",
+    "version": "3.0.7",
+    "license": "MIT",
+    "source": "https://github.com/tone-3000/neural-amp-modeler-wasm",
+    "sourceCommit": "ea8dc285462d6cedd982691b9f090cd03dac04a2",
+    "packageIntegrity": "sha512-y0grDbAtr+im9eJP+KjDbcLhbYR8NM1mvjd8u7o4NeUC2f5SlU3E2jLTLmWqCZJ5gbzGBlT03DLCPCRHY9OEiw==",
+    "packageSha256": "e8169b99459a7eedc4c140b901ad8447ed5480cfc268104bcff1da4b133285ce",
+    "onlyStandaloneEngineVendored": true,
+    "runtimeDependencies": [],
+    "sourceAvailability": {
+      "NeuralAmpModelerCore": "https://github.com/sdatkinson/NeuralAmpModelerCore/tree/v0.5.4",
+      "Eigen": "https://gitlab.com/libeigen/eigen/-/tree/bc3b39870ecb690a623a3f49149a358b95c5781d",
+      "AudioDSPTools": "https://github.com/sdatkinson/AudioDSPTools/tree/0827c6c2fc0deced568536142ea86f189e0b98a1",
+      "nlohmann": "https://github.com/sdatkinson/NeuralAmpModelerCore/tree/v0.5.4/Dependencies/nlohmann"
+    }
+  },
+  "models": {
+    "author": "Matt Hartman",
+    "sourceRepository": "https://github.com/hartmamt/riffsmith",
+    "commit": "228b801ccc8b518d0a1fb53a8e63355a2fbd153f",
+    "license": "MIT",
+    "explicitRightsStatement": "RIFFSMITH-SOURCE-README.md Credits and licenses: MIT covers the four bundled author-trained captures.",
+    "captureKind": "amp_cab",
+    "sampleRate": 48000,
+    "softwareModelingStatus": "Third-party trained capture; audible quality/device acceptance not asserted."
+  },
+  "assets": [
+    {
+      "file": "riffsmith-clean.nam",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/public/nam/models/riffsmith-clean.nam",
+      "bytes": 297028,
+      "sha256": "433f93c73abfc86b1ab46adc8ec7e0eaa46a7286727708880c285c10a1642741",
+      "servedAs": "riffsmith-clean.json"
+    },
+    {
+      "file": "riffsmith-distorted.nam",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/public/nam/models/riffsmith-distorted.nam",
+      "bytes": 294305,
+      "sha256": "ec52e16296f96fdd1d07d1aaa699e33e17df253f026f785f135080e1eb5db007",
+      "servedAs": "riffsmith-distorted.json"
+    },
+    {
+      "file": "riffsmith-bass-clean.nam",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/public/nam/models/riffsmith-bass-clean.nam",
+      "bytes": 295794,
+      "sha256": "af11453ec552c93acc9cf2de76de56b730a3cad4c18bffba9a71b9b84ca7eff6",
+      "servedAs": null
+    },
+    {
+      "file": "riffsmith-bass-distorted.nam",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/public/nam/models/riffsmith-bass-distorted.nam",
+      "bytes": 296482,
+      "sha256": "88e43dad1b88d423857b2c45e34241af74dc56e8ab5526efa327523a70d7b58e",
+      "servedAs": null
+    },
+    {
+      "file": "RIFFSMITH-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/LICENSE",
+      "bytes": 1069,
+      "sha256": "ccaf828b0ad6a1c64b70b2bc0a35e8f283990fbadf2bc9748679b74a8af5b5f4"
+    },
+    {
+      "file": "RIFFSMITH-SOURCE-README.md",
+      "source": "https://raw.githubusercontent.com/hartmamt/riffsmith/228b801ccc8b518d0a1fb53a8e63355a2fbd153f/README.md",
+      "bytes": 21073,
+      "sha256": "1b879d8af7b00616f03f1f3e4e4c71f5bdc768d5b5f4504fe42bd7aae87194b1",
+      "servedAs": null
+    },
+    {
+      "file": "index.js",
+      "source": "npm:neural-amp-modeler-wasm@3.0.7",
+      "bytes": 9389,
+      "sha256": "ddf4966382d0096b34f7b908b3ba56b9a1c86314f57bf2b8508d8dffb05881cc"
+    },
+    {
+      "file": "nam-worklet.js",
+      "source": "npm:neural-amp-modeler-wasm@3.0.7",
+      "bytes": 18736,
+      "sha256": "999c8d50e0216d44b7fa6afba8e8394e236992f88f8d4228880cf67f0687ef32"
+    },
+    {
+      "file": "nam-engine.wasm",
+      "source": "npm:neural-amp-modeler-wasm@3.0.7",
+      "bytes": 415300,
+      "sha256": "a477f51681c26eb27a791b18447010481bd4ceb5cee65fce0376772f2d5f4c81"
+    },
+    {
+      "file": "NAM-ENGINE-LICENSE.txt",
+      "source": "npm:neural-amp-modeler-wasm@3.0.7",
+      "bytes": 1065,
+      "sha256": "bbb84aa0a04089376ba052ea319fa025dbde1dfe01f25d4f209b8eb8f412f1b9"
+    },
+    {
+      "file": "LICENSE",
+      "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/ffcdf45877799c727226c6698cb736cb43da3112",
+      "path": "LICENSE",
+      "bytes": 1167,
+      "sha256": "c6cbc47bb4ccb43771b97c4c1dba1fd35d4f50cbde3ef92fd32d0b13a6b33534",
+      "blob": "ffcdf45877799c727226c6698cb736cb43da3112",
+      "servedAs": "VOLUM-LICENSE.txt"
+    },
+    {
+      "file": "V30-Herb-4.nam",
+      "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/f0682089b7b5347c95d67d8028d09d90bbe04fed",
+      "path": "rigs/Diezel Herbert Mk1/V30-Herb-4.nam",
+      "bytes": 309494,
+      "sha256": "3c66f7f1b69ba59f70a7058861888e07855d407855c506182346846fb21c611c",
+      "blob": "f0682089b7b5347c95d67d8028d09d90bbe04fed",
+      "servedAs": "volum-herbert.json"
+    },
+    {
+      "file": "V30-2203-4.nam",
+      "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/576297513372f670dd3d070371a75fbf19942dee",
+      "path": "rigs/Marshall JMP 2203 1976/V30-2203-4.nam",
+      "bytes": 310120,
+      "sha256": "1f33e8291e703754cc85494eb005fa71435d38ed65d90dfe3e63c2fbdeda1506",
+      "blob": "576297513372f670dd3d070371a75fbf19942dee",
+      "servedAs": "volum-2203.json"
+    },
+    {
+      "file": "V30-SLO1-3.nam",
+      "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/cac8b36b1d0c9bb1b2039af0f66bf03ffc10c389",
+      "path": "rigs/Soldano SLO100/V30-SLO1-3.nam",
+      "bytes": 309180,
+      "sha256": "c45cacae142e82b9ae20e4a3671b2dfcdf0fd903acda17a961c229aafd0f0852",
+      "blob": "cac8b36b1d0c9bb1b2039af0f66bf03ffc10c389",
+      "servedAs": "volum-slo.json"
+    }
+  ],
+  "dependencyLicenses": [
+    {
+      "file": "NAM-CORE-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/sdatkinson/NeuralAmpModelerCore/v0.5.4/LICENSE",
+      "bytes": 1072,
+      "sha256": "ba9624e2138bc70749ccf6742b14ec9fac26b2197ca8de85c4d0bd4eeafa0a21"
+    },
+    {
+      "file": "AUDIODSPTOOLS-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/sdatkinson/AudioDSPTools/0827c6c2fc0deced568536142ea86f189e0b98a1/LICENSE",
+      "bytes": 1072,
+      "sha256": "ba9624e2138bc70749ccf6742b14ec9fac26b2197ca8de85c4d0bd4eeafa0a21"
+    },
+    {
+      "file": "EIGEN-COPYING.MPL2",
+      "source": "https://gitlab.com/libeigen/eigen/-/raw/bc3b39870ecb690a623a3f49149a358b95c5781d/COPYING.MPL2",
+      "bytes": 16727,
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "servedAs": "EIGEN-COPYING-MPL2.txt"
+    },
+    {
+      "file": "NLOHMANN-LICENSE.MIT",
+      "source": "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/LICENSE.MIT",
+      "bytes": 1076,
+      "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
+      "servedAs": "NLOHMANN-LICENSE.txt"
+    }
+  ],
+  "volum": {
+    "author": "Lum",
+    "sourceRepository": "https://github.com/guitarlum/VoLum",
+    "tree": "79c19374ca3399151144505ce28155772c9b3445",
+    "license": "MIT",
+    "notice": "VOLUM-LICENSE.txt",
+    "captureKind": "amp_cab",
+    "sampleRate": 48000,
+    "documentation": [
+      {
+        "file": "README.md",
+        "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/27c4bc366832663d36f77618eac91e0a9dbfab89",
+        "path": "README.md",
+        "bytes": 7127,
+        "sha256": "8e720a8553cfae29ba5eb183be561f4f5c4501c17d122ce8c8a8b99ef1005ba6",
+        "blob": "27c4bc366832663d36f77618eac91e0a9dbfab89"
+      },
+      {
+        "file": "THIRD_PARTY_LICENSES.md",
+        "source": "https://api.github.com/repos/guitarlum/VoLum/git/blobs/80f6cca04478a0d4ac5b1b092bbe50b95de6ab2f",
+        "path": "THIRD_PARTY_LICENSES.md",
+        "bytes": 2585,
+        "sha256": "3784332cce5b3ccbdc74e3a8f836a92e360b53cfcfbacc7291a6fc2df6c517ba",
+        "blob": "80f6cca04478a0d4ac5b1b092bbe50b95de6ab2f"
+      }
+    ]
+  }
+}

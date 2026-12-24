@@ -1,0 +1,23 @@
+// render the band engine offline in Node: notes, a long silence, notes again
+const which = process.argv[2];
+globalThis.sampleRate = 48000;
+globalThis.currentFrame = 0;
+class AWP { constructor() { this.port = { postMessage: () => {}, onmessage: null }; } }
+globalThis.AudioWorkletProcessor = AWP;
+globalThis.registerProcessor = () => {};
+const { BandProcessor } = require('./engine_' + which + '.js');
+const e = new BandProcessor();
+const N = 48000 * 32, L = new Float32Array(N), R = new Float32Array(N);
+const send = (m) => e.port.onmessage({ data: m });
+send({ type: 'config', voices: { gtr: 'acoustic', bass: 'finger', keys: 'epiano', kit: 'studio' }, mix: {} });
+const ev = [];
+const burst = (t0) => { for (let k = 0; k < 8; k++) { const f = Math.round((t0 + k * 0.25) * 48000);
+  ev.push({ inst: 'drums', k: 'hit', p: k % 2 ? 'S' : 'K', v: 0.8, f }); ev.push({ inst: 'drums', k: 'hit', p: 'H', v: 0.6, f });
+  ev.push({ inst: 'gtr', k: 'pluck', s: k % 6, n: 52 + k, v: 0.7, f }); ev.push({ inst: 'bass', k: 'on', n: 40 + (k % 3), v: 0.7, art: 'pluck', f }); ev.push({ inst: 'bass', k: 'off', n: 40 + (k % 3), f: f + 9000 }); } };
+burst(0.2);
+send({ type: 'events', gen: 0, list: ev.sort((a, b) => a.f - b.f) }); ev.length = 0; burst(25.0); const ev2 = ev.slice().sort((a, b) => a.f - b.f);
+const bl = new Float32Array(128), br = new Float32Array(128);
+let asleepBlocks = 0;
+for (let i = 0; i < N; i += 128) { globalThis.currentFrame = i; if (i === 128 * Math.round(24.4 * 48000 / 128)) send({ type: 'events', gen: 0, list: ev2 }); bl.fill(0); br.fill(0); e.process([], [[bl, br]]); L.set(bl, i); R.set(br, i); if (e.asleep) asleepBlocks++; }
+require('fs').writeFileSync('out_' + which + '.f32', Buffer.from(new Float32Array([...L, ...R]).buffer));
+console.log(which, 'asleep blocks', asleepBlocks, 'of', N / 128);

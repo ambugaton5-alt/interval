@@ -1,0 +1,449 @@
+/* The plain sheet (22 Dec 2026, a trial for Owner on the Song screen). Everything lies on one grey sheet and is print,
+   except the notes and the Play key. The interface has no colour of its own, so any fretboard palette can be tried on it.
+
+   A paper is --sheet and its ink --print, nothing more: rules, washes and quiet text are mixed from the two.
+   Type: five sizes (--t1 to --t5) and three weights. Chosen: full ink with a rule under it, everywhere. */
+.iv[data-room][data-look=plain]:not(#_){
+  --sheet:#e4e4e4;--print:#161616;
+  --t1:13px;--t2:15px;--t3:17px;--t4:21px;--t5:30px;--w1:440;--w2:560;--w3:640;
+  &[data-text=large]{--t1:15px;--t2:17px;--t3:19px;--t4:24px;--t5:34px}
+  --iv-t-xs:var(--t1);--iv-t-s:var(--t1);--iv-t-k:var(--t2);--iv-t-m:var(--t2);--iv-t-l:var(--t3);--iv-t-h3:var(--t4);--iv-t-xl:var(--t4);
+  --quiet:color-mix(in srgb,var(--print) 70%,var(--sheet));
+  --hair:color-mix(in srgb,var(--print) 17%,var(--sheet));
+  --touch:color-mix(in srgb,var(--print) 6%,transparent);
+  --rule:2px;--hand:.11;--mark-red:#9a1812;--mark-tone:var(--print);
+
+  /* the older names, all answered by the ones above, also where a panel sets its own */
+  & .udf{--c-ink:var(--print);--c-ink-2:var(--quiet);--c-ink-3:var(--quiet);--iv-ink:var(--print);--iv-ink-2:var(--quiet);--iv-ink-3:var(--quiet);--udf-paper:var(--sheet);--udf-surface:var(--sheet);--udf-ink:var(--print);--udf-ink2:var(--quiet);--udf-ink3:var(--quiet);--udf-line:var(--hair);--udf-rule:var(--hair)}
+  &,& :is(.ivst,.ivst-sheet,.ivst-panel,.ivtb,.iv-menu,.ivj-insp){
+    --c-paper:var(--sheet);--iv-paper:var(--sheet);--c-surface:var(--sheet);--iv-surface:var(--sheet);--c-raised:var(--sheet);--panel:var(--sheet);
+    --places-ink:var(--print);--places-muted:var(--quiet);--places-seam:var(--hair);--places-hover:var(--touch);--places-active-bg:var(--touch);--seam:var(--hair);--on:transparent;
+    --iv-ink:var(--print);--c-ink:var(--print);--iv-ink-2:var(--quiet);--c-ink-2:var(--quiet);--iv-ink-3:var(--quiet);--c-ink-3:var(--quiet);--iv-line:var(--hair);--iv-rule:var(--hair);
+    --cp-edge:0 0 #0000;--cp-press:0 0 #0000;--cp-laid:0 0 #0000;
+    --c-sunken:var(--sheet);--iv-sunken:var(--sheet);
+  }
+  background:var(--sheet);color:var(--print);
+  &[data-theme=dark]{--sheet:#1b1b1b;--print:#ececec;--hand:.02;--mark-red:#d34c2b;--mark-tone:#c5c7c6}
+  &[data-paper=white]{--sheet:#f8f8f8;--print:#161616}
+  &[data-paper=ivory]{--sheet:#ece6da;--print:#1a1612}
+  &[data-paper=stone]{--sheet:#c6cacb;--print:#101416}
+  &[data-theme=dark][data-paper=white]{--sheet:#0d0d0d;--print:#ececec}
+  &[data-theme=dark][data-paper=ivory]{--sheet:#1f1b17;--print:#efe8db}
+  &[data-theme=dark][data-paper=stone]{--sheet:#23282b;--print:#e8edef}
+
+  /* ── one sheet: bars, panel and neck are parts of it, parted by hairlines ── */
+  & :is(.iv-rail,.iv-dock,.iv-bar){background:none}
+  /* the song stands in the middle of the window, whatever stands beside it */
+  &[data-room=desk] .iv-rail{
+    --brand:114px;grid-template-columns:var(--brand) minmax(max-content,1fr) minmax(0,auto) minmax(0,1fr) var(--brand);
+    & .iv-room-keys{grid-column:4/6;justify-self:end}
+  }
+  & .iv-room-song .ivj-trackbar{gap:10px}
+  /* one arrow for "opens a list", the size and weight of the others */
+  & .iv-room-song .ivj-trackbar .ivj-caret{width:6px;height:6px;margin:-4px 3px 0 0;border-width:0 1.5px 1.5px 0;border-color:var(--quiet);border-radius:0}
+  & .iv-room-song .iv-room-more{order:3}
+  & .iv-brand{color:var(--print);--mark-root:var(--print);--mark-home:var(--print);& .iv-brand-mark{margin-right:5px}& .fw-wm-t{background:var(--print)}}
+  & .iv-ctxchip-mark{display:none}
+  & :is(dialog.is-docked,.iv-room-bed,.iv-term-card[data-dock=room]),&:is([data-room=desk],[data-side=jam]) .iv-room-stage .iv-jam.ivj2 .ivj-insp{border-radius:0;box-shadow:-1px 0 var(--hair)}
+
+  /* ── type: the bars and the controls speak in one size ── */
+  & .iv-rail .iv-navitem-t,& .iv-room-keys .iv-btn{font:var(--w1) var(--t2)/1.2 var(--iv-sans)}
+  & .iv-rail .iv-navitem.is-on .iv-navitem-t,& .iv-room-keys .iv-btn.is-on{font-weight:var(--w3)}
+  & .iv-room-song .ivj-trackbar .ivj-trackbar-n,& .iv-side-head h2{font-size:var(--t4)}
+  & .iv-ctxchip :is(.iv-ctxchip-key,.iv-ctxchip-inst){font:var(--w1) var(--t2)/1.2 var(--iv-sans)}
+  & .iv-ctxchip .iv-ctxchip-key{font-weight:var(--w3)}
+
+  /* ── chosen: a rule under the words ── */
+  & .iv-nav .iv-navitem.is-on::after{height:var(--rule);background:var(--print);border-radius:0}
+  &[data-room=desk] .iv-nav .iv-navitem.is-on::after{bottom:-1px}
+  & .iv-dock{
+    & :is(.iv-stepper .iv-btn,.ivj-meter-pill,.ivj-loopbtn,.iv-mbtn,[data-k=jam-write],[data-k=jam-response],[data-k=dock-listen],[data-k=jam-rec]){
+      position:relative;border-radius:4px;font:var(--w1) var(--t2)/1 var(--iv-sans);
+      &:is([aria-pressed=true],.is-on){background:none;font-weight:var(--w3)}
+      &:is([aria-pressed=true],.is-on)::after{content:"";position:absolute;inset:auto 12px 6px;height:var(--rule);background:var(--print)}
+    }
+    & .ivj-bpm{font-size:var(--t2);& b{font-weight:var(--w3)}& small{font:var(--w1) var(--t2)/1 var(--iv-sans);color:var(--quiet)}}
+    & .iv-room-neck .iv-seg{padding:0;gap:0;background:none;border-radius:0}
+    & .iv-room-neck .iv-seg > button{position:relative;min-width:0;min-height:44px;padding:0 12px;border-radius:4px;font:var(--w1) var(--t2)/1 var(--iv-sans);
+      &.is-on{background:none;box-shadow:none;font-weight:var(--w3)}
+      &.is-on::after{content:"";position:absolute;inset:auto 12px 6px;height:var(--rule);background:var(--print)}
+    }
+    & .iv-room-neckbar .iv-mbtn :is(.iv-mbtn-l,.iv-mbtn-v){font:var(--w1) var(--t2)/1 var(--iv-sans)}
+    & .iv-room-neckbar .iv-mbtn .iv-mbtn-v{font-weight:var(--w2)}
+    & .iv-jg-where{font:var(--w2) var(--t2)/1 var(--iv-sans)}
+    & [data-k=jam-play]{border-radius:8px;background:var(--print);color:var(--sheet);border:0;border-image:none;box-shadow:0 1px 1px rgb(0 0 0/.3),0 3px 6px rgb(0 0 0/.22),inset 0 1px rgb(255 255 255/.18)}
+  }
+
+  /* ── the neck, printed on the sheet ── */
+  & .udf-board{
+    --press-stock:var(--sheet);--udf-board:var(--sheet);--press-ink:var(--print);--press-grey:var(--quiet);--press-mid:color-mix(in srgb,var(--print) 60%,var(--sheet));--press-faint:color-mix(in srgb,var(--print) 25%,var(--sheet));--press-blue:var(--quiet);
+    &[data-orient]::before{background:none}
+    &[data-orient]::after{content:none}
+    & .udf-gutter{box-shadow:none}
+    & .udf-warp-seam{stroke:var(--quiet)}
+    & .udf-string{stroke:var(--print)}
+    & .udf-nutp{fill:var(--print)}
+    /* the hand lies on the neck as a faint shade. Nothing is drawn beside the frets, and nothing says it twice */
+    & .udf-region:is(.t-win-cur,.t-win){fill:var(--print);fill-opacity:var(--hand);stroke:none;rx:0}
+    & .udf-tab.t-n{display:none}
+    & .udf-inlay.is-side{display:none}
+    /* fret numbers: one size. Under the hand they are ink */
+    & .udf-fretnum{fill:var(--quiet);font-size:13px;font-weight:var(--w1);&.is-in{fill:var(--print);font-weight:var(--w3)}}
+    & :is(.udf-g-names,.udf-g-snums,.udf-g-gbadges) text{fill:var(--quiet);font-weight:var(--w1)}
+    & .udf-g-names text{fill:var(--print);font-size:13px;font-weight:var(--w2)}
+  }
+  /* The lit scene arrives as one finished picture on tan paper. Its paper is balanced to white and the picture is multiplied
+     over the sheet, so the sheet shows through whatever its colour. By night its paper is taken down to black and the
+     picture is screened. The numbers are the scene's own paper, measured. */
+  & .udf-board > .udf-scroller:has(> .pc-porcelain){isolation:isolate;background:var(--sheet)}
+  /* where the neck runs on past the edge, its strings fade out as they do at the nut. At the last fret they do not */
+  & .udf-board:has(+ .fw-neckmap:not([hidden])) > .udf-scroller{--more:36px;mask-image:linear-gradient(90deg,#000 calc(100% - var(--more)),transparent);animation:iv-more linear both;animation-timeline:scroll(self inline)}
+  & .udf-board .pc-porcelain{mix-blend-mode:multiply;filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.205' intercept='0'/%3E%3CfeFuncG type='linear' slope='1.240' intercept='0'/%3E%3CfeFuncB type='linear' slope='1.290' intercept='0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#p")}
+  &[data-theme=dark] .udf-board .pc-porcelain{mix-blend-mode:screen;filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.12' intercept='-0.125'/%3E%3CfeFuncG type='linear' slope='1.12' intercept='-0.117'/%3E%3CfeFuncB type='linear' slope='1.12' intercept='-0.106'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#p")}
+  /* phones and narrow windows draw the neck another way, on a paper of its own. It is taken down to the same sheet */
+  & .udf-board > .udf-scroller:has(> .ivl-under){isolation:isolate;background:var(--sheet)}
+  & .udf-board :is(.udf-scroller,.ivsr-rbox) > .ivl-under:not(.pc-porcelain){mix-blend-mode:multiply;filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.35' intercept='0'/%3E%3CfeFuncG type='linear' slope='1.36' intercept='0'/%3E%3CfeFuncB type='linear' slope='1.38' intercept='0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#p")}
+  &[data-theme=dark] .udf-board :is(.udf-scroller,.ivsr-rbox) > .ivl-under:not(.pc-porcelain){mix-blend-mode:screen;filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.12' intercept='-0.115'/%3E%3CfeFuncG type='linear' slope='1.14' intercept='-0.115'/%3E%3CfeFuncB type='linear' slope='1.18' intercept='-0.115'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#p")}
+  & .iv-room-stage .iv-jam.ivj2[data-jam-desk="1"] :is(.iv-jam-neck > .udf-board,.iv-jam-neck > .fw-neckmap){margin-left:-8px;width:auto}
+  & .iv-room-stage .iv-jam.ivj2[data-jam-desk="1"] .iv-jam-neck > .iv-mk-legend{margin-left:0;padding-left:0}
+  & .fw-neckmap :is(.fw-nm-neck,.fw-nm-tether){fill-opacity:0}
+  /* in Song the bottom bar already names the hand's place */
+  &[data-room=desk] .iv-jam-neck .fw-neckmap-label{display:none}
+  & .fw-neckmap{& .fw-nm-neck{stroke:var(--hair);stroke-opacity:1}& .fw-nm-fret{stroke:var(--hair);stroke-opacity:1}& .fw-nm-win{fill:var(--print);fill-opacity:.3}& .fw-nm-dot{fill:var(--quiet)}& .fw-nm-nut{stroke:var(--quiet);stroke-width:1.5}& .fw-nm-view{fill:var(--print);fill-opacity:.055;stroke:none}& .fw-nm-handle{fill:var(--print);fill-opacity:1}}
+  & .fw-neckmap{color:var(--print);--udf-ink:var(--print);& .fw-neckmap-label{font:var(--w1) var(--t1)/1 var(--iv-sans);letter-spacing:0;& b{font-weight:var(--w2)}}}
+
+  /* ── the chords: a line of music. Bar lines part them, and the chosen bar has the rule ── */
+  & .iv-room-stage .iv-jam.ivj2[data-jam-desk="1"] .iv-jam-rail.is-fit:not(.ivj-index){
+    column-gap:0;padding-left:0;
+    /* a name and its shape stand together, and the space goes after them */
+    & [data-card=beside]{& button{grid-template-columns:minmax(0,100px) auto minmax(0,1fr);column-gap:4px}& .ivj-grip{justify-self:start;margin-left:0}}
+    & [data-card=under] .ivj-grip{justify-self:start;margin-left:-5px}
+    & .iv-jam-bar{position:relative;border:0;&::after{content:"";position:absolute;inset:0 9px 0 auto;width:1px;background:var(--hair)}}
+    & .iv-jam-bar button{padding:4px 18px 12px 0}
+    & .iv-jam-bar{padding-left:0}
+    & .iv-jam-bar button{border:0;border-image:none;border-radius:0;background:none;box-shadow:none;transform:none}
+    & .iv-jam-bar button::before{content:none}
+    & .iv-jam-bar button::after{content:none}
+    & .iv-jam-bar:is(.is-sel,.is-now) button::before{content:"";position:absolute;inset:auto 18px 0 0;height:var(--rule);background:var(--print);box-shadow:none;border-radius:0;opacity:1}
+    & .iv-jam-bar.is-now button::before{height:4px}
+    & .iv-jam-bar .iv-jam-sym{font-weight:var(--w2)}
+    & .ivj-numrow{gap:0 8px}
+    & .ivj-numrow .iv-jam-num{font:var(--w1) var(--t2)/17px var(--iv-title);color:var(--print)}
+    & .ivj-fn,& .iv-jam-bar-n{font:var(--w1) var(--t1)/17px var(--iv-sans);letter-spacing:0;color:var(--quiet)}
+  }
+
+  /* ── what to aim for: the key, the notes to land on, the next move ── */
+  &[data-room=desk]:not([data-side]) .iv-room-stage .iv-jam.ivj2[data-jam-desk="1"] .iv-jam-rail.is-fit:not(.ivj-index){width:80%}
+  & .iv-room-stage .iv-jam.ivj2[data-jam-desk="1"] .iv-jg-read{
+    border:0;padding:4px 0 0;width:20%;align-content:start;gap:4px;
+    & :is(.iv-jg-now,.iv-jg-next){max-width:none}
+    & .iv-jg-now{font:0/0 a;& > *{font:var(--w1) var(--t2)/1.4 var(--iv-sans)}& > :not(.iv-jg-persp,.iv-jg-sub){display:none}& .iv-jg-persp{font-weight:var(--w2)}}
+    & .iv-jg-next{font:var(--w1) var(--t2)/1.4 var(--iv-sans);& .iv-jg-aim{display:block;font-weight:var(--w2);color:var(--print)}}
+  }
+  & .iv-mk-legend .mk-sym:is(.is-home,.is-root) .mk-shape{fill:var(--mark-red)}
+  & .iv-mk-legend .mk-sym.is-tone .mk-shape{fill:var(--mark-tone);stroke:none}
+  & .iv-mk-legend .mk-sym.is-scale .mk-shape{fill:none;stroke:var(--quiet)}
+  &[data-theme=dark] .fw-c-tone.is-root{fill:#ff8a6a}
+  & .iv-mk-legend .iv-mk span{font:var(--w1) var(--t1)/1.3 var(--iv-sans);text-decoration-color:color-mix(in srgb,var(--print) 28%,var(--sheet))}
+
+  /* ── panels and menus: the same three parts everywhere ──
+     A choice is words, and the chosen one has the rule. A button is a hairline box. A field is a line to write on. */
+  & :is(.ivj-insp,dialog,.iv-room-stage,.iv-dock,.iv-room-song,.iv-term-card,#iv-main){
+    & :is(.iv-seg:not(.is-tabs),.udf-seg,.ir-options,.ivst-seg,.ivtb-subtabs,.iv-find-scopes,.ivj-chordpop-quals,.ivc-labseg,.ivc-tabs,.iv-s3-tchips,.iv-cf-modes){
+      padding:0;gap:0 4px;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;
+      & > button{
+        position:relative;min-height:44px;padding:0 10px;border:0;border-image:none;border-radius:4px;background:none;box-shadow:none;transform:none;color:var(--quiet);font:var(--w1) var(--t2)/1.2 var(--iv-sans);
+        &::before{content:none}
+        &:hover{color:var(--print)}
+        &:is(.is-on,[aria-checked=true],[aria-pressed=true],[aria-selected=true]){color:var(--print);font-weight:var(--w3)}
+        &:is(.is-on,[aria-checked=true],[aria-pressed=true],[aria-selected=true])::after{content:"";position:absolute;inset:auto 10px 6px;width:auto;height:var(--rule);opacity:1;background:var(--print);border-radius:0;box-shadow:none}
+      }
+    }
+    & :is(.iv-seg:not(.is-tabs),.udf-seg,.ir-options,.ivst-seg,.ivc-tabs,.iv-s3-tchips,.iv-cf-modes):not(.iv-dock *){margin-left:-10px}
+    & :is(.iv-lx-chip:not(.ivc-tab,.ivc-labbtn,.iv-s3-tchips *),.iv-chip,.iv-ig-chip,.udf-btn:not(.is-quiet),.iv-cf-preset,.sr-key,.iv-pathnav > a,.ivc-keychord,.iv-st-key,.iv-cf-more > summary,.iv-st-pinbtn,.ivsr-pick,.ivsr-key,.ivsr-pcbtn,.ivsr-degbtn,.iv-stepper,.ivs-pal,.ir-presets > button,.ivb-genre,.ivj-rigcard,.ivst-tog,.ivj-tl-chip,.ivtb-fchip,.ivtb-qbtn,.ivtb-act,.ivj-tl-b,.iv-cmp-chem > button,.iv-tool-quick > button,.ivst-kitkey,.iv-btn:not(.is-link,.is-quiet,.is-primary,.is-ink,.ivj-chordpop-quals *,.iv-dock *,.iv-side-head *,.iv-room-title *,.iv-room-more *,.iv-stepper *,.ivsr-key *,.iv-cf-modes *,.sr-quick,.sr-study [data-study=play])){
+      position:relative;border:0;border-image:none;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px var(--hair);transform:none;color:var(--print);
+      &:hover{background:var(--touch)}
+      &:is(.is-on,.is-primary,[aria-pressed=true],[aria-checked=true],[aria-current=true],[aria-current=page]){background:none;color:var(--print);box-shadow:inset 0 0 0 1px var(--hair),inset 0 -3px var(--print);& *{color:inherit}}
+    }
+    & :is(.iv-stepper,.ivsr-key) :is(button,output,span){border:0;border-image:none;background:none;box-shadow:none;transform:none}
+    & .ivst-tog:not(.is-on,[aria-pressed=true]){box-shadow:none;color:var(--quiet)}
+    & :is(.iv-btn.is-primary,.iv-btn.is-ink,.sr-quick,.sr-study [data-study=play]):not(.iv-cf-modes *,.iv-dock *,.ir-presets *){border:0;border-image:none;border-radius:4px;background:var(--print);color:var(--sheet);box-shadow:none;transform:none}
+    & :is(.iv-set-search,.iv-find-field,.ivj-tl-q,.iv-data-text,select,.iv-select){border:0;border-image:none;border-radius:4px;background-color:transparent;box-shadow:inset 0 0 0 1px var(--hair);color:var(--print)}
+    & .iv-find-field input{border-image:none;background:none;box-shadow:none}
+    & .iv-find-field{border-radius:0;box-shadow:inset 0 -1px var(--hair);&:focus-within{box-shadow:inset 0 -2px var(--print)}}
+    /* Key, Tuner and Pulse: the same boxes, small words and edges as every other panel */
+    & .iv-tonics{padding-top:4px}
+    & .iv-tonic{border:0;border-image:none;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px var(--hair);transform:none;color:var(--print);&:hover{background:var(--touch)}&.is-on{background:none;color:var(--print);font-weight:var(--w3);box-shadow:inset 0 0 0 1px var(--hair),inset 0 -3px var(--print)}}
+    & :is(.iv-kp-label,.ivtn-over,.ivtn-label){text-transform:none;letter-spacing:0;font:var(--w2) var(--t1)/1.4 var(--iv-sans);color:var(--quiet)}
+    & .ivtn-notice{border-left:2px solid var(--hair)}
+    /* cards lie on the sheet. Where one part ends and the next begins there is a hairline */
+    & :is(.iv-lx-box,.iv-ln-card,.iv-tool-neck,.udf-readout,.iv-sth-now,.ivc-flow,.iv-cf-sketch,.iv-tool-rt-step,.ivsr-rule){border:0;border-image:none;border-radius:0;background:none;box-shadow:none}
+    & :is(.iv-lx-box,.ivc-flow){border-top:1px solid var(--hair);padding-inline:0}
+    & .iv-tool-rt-step{border-bottom:1px solid var(--hair);padding-inline:0}
+    & .iv-tool-rt-chk{border-color:var(--quiet);border-radius:4px;box-shadow:none}
+    /* small headings are words, not capitals */
+    & :is(.iv-label,.iv-kicker,.iv-song-label,.iv-term-rel-h,.iv-cf-sec-l,.iv-fbx-lbl,.udf-field-label,.iv-sth-kick,.iv-st-place,.iv-sth-last small,.iv-st-card-top :is(b,span),.ivsr-degbar-l,.ivp-dial-unit,.iv-lab-listen > b,.iv-lab-ref > span,.iv-table-wrap caption){text-transform:none;letter-spacing:0;font:var(--w2) var(--t1)/1.4 var(--iv-sans);color:var(--quiet)}
+    & .iv-lab-ref{padding-inline:0;border:0;border-radius:0;background:none;box-shadow:none}
+    /* a lesson: print on the sheet. Links are ink with a line under them */
+    & .iv-article-head{margin-left:0;padding-inline:0;border:0}
+    & .iv-terms-row{align-items:start}
+    & .iv-prose{& blockquote{border-left:2px solid var(--hair);color:var(--print)}& .iv-term{color:inherit}& .iv-varlink{border-radius:0;background:none;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
+    & .iv-lesson-answer > summary{color:var(--print)}
+    & :is(.iv-tool-links,.iv-cmp-links,.iv-cmp-more) a{color:var(--print);text-decoration-color:var(--quiet);border-color:var(--quiet)}
+    & .iv-yt-stage{border-radius:4px;box-shadow:0 0 0 1px var(--hair)}
+    & .iv-song-disc{filter:grayscale(1);box-shadow:none}
+    & .iv-s3-dock::before{background:var(--sheet);border-image:none;box-shadow:0 1px var(--hair)}
+    & .iv-fbx-badge{padding-inline:0;border-radius:0;background:none;color:var(--quiet)}
+    & .ivp-dial-mark::before{background:var(--print)}
+    & .ivc-tone{border-radius:4px}
+    & .iv-find-item{border-radius:4px}
+    & .iv-sth-guide{color:var(--print)}
+    /* the way back is in the bar above the page */
+    & .ivc-crumb{display:none}
+    & .ivc-famwrap .ivc-tabs.ivc-tabs{z-index:3;background:var(--sheet)}
+    & .ivc-chart i{color:var(--quiet)}
+    /* the Mode ruler prints on its own layer, so the sheet goes under it there too */
+    & :is(.ivsr-rule,.ivsr-rbox){background:var(--sheet)}
+    & .ivsr-bar{box-shadow:none;&::before{box-shadow:0 1px var(--hair)}}
+    & .ivsr-fltbtn{border-radius:4px}
+    /* a tool's title stands clear of the tabs above it */
+    & :is(.iv-cf-head,.ivsr-head){margin-top:14px}
+    & .iv-cf-sketch{padding-inline:0}
+    & .iv-cf{column-gap:28px}
+    & .iv-fbx-panel{column-gap:32px}
+    & .iv-cf-ico{filter:grayscale(1)}
+    & .iv-tool-bar{border-radius:4px;box-shadow:0 0 0 1px var(--hair)}
+    & :is(.iv-sth-shortcuts a,.iv-sth-setup,.iv-st-card-top){border-color:var(--hair)}
+    & .ivj-harm{border-color:var(--hair)}
+    & .iv-jg-gear{border-radius:4px}
+    & .iv-s3-letters button{border:0;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px var(--hair);font:var(--w2) var(--t2)/1 var(--iv-sans);&[aria-current=true]{box-shadow:inset 0 0 0 1px var(--hair),inset 0 -3px var(--print)}}
+    /* Five sizes. Notes and small headings, words and keys, a lede and list names, headings, a page's own name */
+    & :is(.iv-lx-kbd,.ivc-tone small,.iv-lx-chip small,.iv-s3 a > small,.ivsr-legend,.ivsr-legend *,.sr-study small,.iv-ln-legend li,.ivc-chart-key *,.ivj-tl-m,.iv-ln-blurb,.iv-mbtn-l,.iv-s3-scrub button){font-size:var(--t1)}
+    & :is(.iv-mbtn-v,.iv-itabs > button,.iv-btn,.iv-btn-t,.iv-stepper-v,.iv-ln-stepper-v,.iv-chip,.ivc-name,.ivc-name *,.ivsr-pcbtn,.iv-st-fact,.iv-st-fact *,.iv-lx-chip,.iv-lx-chip > span,.ivtb-fchip,.ivtb-act,.iv-seg > button,.ir-label,.ivsr-degbtn,.iv-at-tab b,.iv-ln-caption,.iv-lab-listen,.iv-lab-listen *,.sr-quick *,.iv-s3-allcols a):not(.is-huge,.iv-cmp-pick *,.iv-prose .iv-ln-caption){font-size:var(--t2)}
+    & :is(.iv-article-lede,.iv-article-lede *,.iv-lab-ref a,.iv-toc a,.iv-sources a,.iv-related a,.iv-related a *,.iv-lesson-answer strong,.sr-delta,.sr-take,.sr-take *,.ivj-tl-n,.ivsr-key output){font-size:var(--t3)}
+    & :is(.iv-s3 h2.iv-h,.iv-fig-title,.iv-fig-title strong,.iv-lesson-answer > summary,.iv-ig-big,.iv-ig-big *,.iv-th-title,.iv-cf-title,.iv-ln-card-title,.ivtn-say,.ivc-tone b,.iv-lx-box h2){font-size:var(--t4)}
+    & .iv-jg-now > strong{font-size:var(--t4)}
+    & .iv-study{
+      & :is(.iv-itabs > a,.is-heading span,.is-chord small,.is-switch small){font-size:var(--t2)}
+      & .is-words summary{font-size:var(--t3)}
+      & .is-words .is-tip{font-size:var(--t4)}
+      & :is(.is-chord strong,.is-heading h1,.is-form button,.is-key strong,.one-line strong){font-size:var(--t5)}
+      & small,& :is(.is-five-window,.pm-songs) span{font-size:var(--t2)}
+      & .is-line strong{font-size:var(--t4)}
+      & .is-form .active{background:none}
+      & .shuffle-tempo a{background:none;color:var(--quiet);&:hover{color:var(--print)}&[aria-current]{color:var(--print);font-weight:var(--w3)}}
+      & .shuffle-held .is-key{border:0;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px var(--hair)}
+      & .shuffle-held button[aria-checked=true] .is-key{box-shadow:inset 0 0 0 1px var(--hair),inset 0 -3px var(--print)}
+      & .iv-btn.is-quiet .iv-btn-t{color:inherit}
+    }
+    & .iv-btn{border-radius:4px}
+    & .iv-missing{border:1px solid var(--hair);border-radius:4px;background:none;box-shadow:none;color:var(--quiet)}
+    & .iv-mbtn:not(:has(.iv-mbtn-v)) .iv-mbtn-l{font-size:var(--t2)}
+    & :is(.sr-study-h,.sr-step,.iv-article-title){font-size:var(--t5)}
+    & .iv-cmp-summary{font-size:var(--t4)}
+    /* two sets of choices in one row keep a clear space between them */
+    & .iv-fbx-row{gap:6px 20px;& .iv-seg{margin-left:0}& > .iv-btn.is-quiet:first-child{margin-left:-12px}& .iv-btn.is-quiet{font-size:var(--t2)}}
+    & .iv-diagram-sheet.udf-board.udf-board{border-radius:0;background:var(--sheet);box-shadow:none;&::after{content:none}}
+    & .ivp-tap{border-radius:4px}
+    & :is(.ivj-arcbox,.iv-set-badge,.iv-set-bridge){background:none}
+    & .iv-set-sec h3,& .iv-sheet-sec > h3{font:520 var(--t4)/1.2 var(--iv-title);letter-spacing:-.01em;text-transform:none;color:var(--print)}
+    & :is(.ivj-tl-on,.ivtb-badge){padding:0;border:0;background:none;box-shadow:none;color:var(--quiet);font:var(--w1) var(--t1)/1.3 var(--iv-sans);letter-spacing:0;text-transform:none}
+    & .ivj-tl-on{color:var(--print);font-weight:var(--w3)}
+    & :is(.ivj-tl-n)::before{background:var(--print)}
+    & .iv-set-tab-pip{background:var(--print)}
+    & input[type=range]{accent-color:var(--print);background:none}
+  }
+  & .ivs-pal .ivs-pal-n{color:var(--quiet)}
+  /* everything in a panel starts on one edge, and a choice is as wide as its word */
+  & .iv-room-stage .ivj-insp .ivs-palette{& [data-k=ivs-split]{margin-left:-12px}& .ivj-chordpop-quals{margin-left:-10px}}
+  & .ivj-sheet-track .ivtb-subtabs{margin-left:-10px}
+  & .ir-options{display:flex;flex-wrap:wrap;& > button{flex:none}}
+  & dialog.iv-response.is-docked .ir-main .ir-section + .ir-section{border:0}
+  & dialog.is-docked.ivj-sheet-track{
+    & .iv-sheet-in{padding-inline:20px}
+    & .iv-sheet-head{& h2{font:520 var(--t4)/1.2 var(--iv-title);letter-spacing:-.01em}}
+  }
+  /* sections of a song: tabs like any other */
+  & .ivj-tabline{
+    & .ivj-secs{gap:0 24px;padding:0;border-radius:0;overflow:visible;border:0;border-image:none;background:none;box-shadow:none}
+    & .ivj-secs button{padding:0;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;color:var(--quiet);font:var(--w1) var(--t2)/1.2 var(--iv-sans);
+      &:hover{color:var(--print)}
+      &.is-on{color:var(--print);font-weight:var(--w3)}
+      &::after{content:none}
+      /* the section the band is in: a dot of ink before its name */
+      &.is-now::before{left:-11px;top:calc(50% - 2.5px);width:5px;height:5px;background:var(--print)}
+      &.is-on::after{content:"";position:absolute;inset:auto 0 2px;width:auto;height:var(--rule);opacity:1;background:var(--print);border-radius:0;box-shadow:none}}
+    & .ivj-invite{border:0;padding:0;background:none;box-shadow:none;color:var(--quiet);font:var(--w1) var(--t1)/1.4 var(--iv-sans)}
+  }
+  & .iv-dock .iv-room-now strong{font-size:var(--t2)}
+  /* a message, a term card and a small window float as a menu does */
+  & .iv-skip{color:var(--sheet)}
+  & :is(.iv-receipt-in,.iv-term-card:not([data-dock=room]),dialog:is(.iv-s3-jump,.iv-s3-sheet)){border:0;border-image:none;border-radius:6px;background:var(--sheet);color:var(--print);box-shadow:0 0 0 1px var(--hair),0 8px 24px rgb(0 0 0/.16)}
+  & .iv-menu{
+    border:0;border-radius:6px;background:var(--sheet);box-shadow:0 0 0 1px var(--hair),0 8px 24px rgb(0 0 0/.16);
+    & .iv-menu-i{border-radius:4px;color:var(--print);&:hover{background:var(--touch)}}
+    & .iv-menu-i.is-on{background:none;color:var(--print);box-shadow:inset 3px 0 var(--print);border-radius:0;font-weight:var(--w3)}
+    & .iv-menu-i small{color:var(--quiet);font-weight:var(--w1)}
+  }
+  & .iv-dock details[open] > .iv-mbtn{background:none}
+
+  & .ivj-next{font:var(--w1) var(--t1)/15px var(--iv-sans);letter-spacing:0;color:var(--quiet)}
+  /* the count: the rule under the chord in hand is the bar, and it fills a beat at a time */
+  & .ivb-s{border-radius:0;background:var(--hair);box-shadow:none;&:is(.is-past,.is-now){background:var(--print)}}
+  & .iv-room-stage .iv-jam.ivj2[data-jam-desk="1"] .iv-jam-rail.is-fit:not(.ivj-index) .iv-jam-bar.is-now:has(.ivb-s){
+    & button::before{content:none}
+    & .iv-jam-bar-n{visibility:visible}
+    & .ivj-beat{position:absolute;grid-area:auto;justify-self:auto;align-self:auto;inset:auto 18px 0 0;display:block;height:4px;min-height:0;max-width:none;margin:0;padding:0}
+    & .ivb{display:flex;gap:3px;width:100%;height:4px}
+    & .ivb-g{display:contents}
+    & .ivb-s{flex:1 1 0;width:auto;max-width:none;height:4px;margin:0}
+  }
+
+  /* ── the Neck view: the same choices, the same rule. Play stays the only solid key ── */
+  & .iv-room-stage .iv-place-fretboard{
+    & :is(.iv-at-bar > .iv-at-tab,.iv-at-scroll > .iv-at-tab,.iv-at-revgrp > button,.iv-at-qbtn,.iv-fb-chords .udf-chip){
+      position:relative;border-radius:4px;color:var(--quiet);font-size:var(--t2);
+      &:hover{color:var(--print)}
+      &:is(.is-on,[aria-pressed=true],[aria-checked=true]){background:none;color:var(--print);font-weight:var(--w3)}
+      &:is(.is-on,[aria-pressed=true],[aria-checked=true])::after{content:"";position:absolute;inset:auto 11px 3px;width:auto;height:var(--rule);margin:0;border-radius:0;background:var(--print)}
+      & :is(small,.udf-chip-sub){color:var(--quiet);font-size:var(--t1)}
+      &.is-on .udf-chip-main{color:var(--print)}
+    }
+    & .iv-at-bar > .iv-at-tab.is-all{margin-left:-12px}
+    & .iv-at-revgrp{margin-right:-11px}
+    & .is-primary:not(.iv-at-hearbtn){background:none;color:var(--print);box-shadow:inset 0 0 0 1px var(--hair)}
+    & :is(.iv-ln-card,.iv-hint){background:none;border-color:var(--hair);box-shadow:none}
+    & .iv-hint{border-left:0;padding-left:0}
+  }
+  & .iv-mk,& .iv-at-key{font-size:var(--t1)}
+
+  /* ── Practice: the exercise lies on the same sheet ── */
+  &[data-nav=practice] .iv-room-song .iv-room-more{order:0}
+  & #iv-main .iv-study{
+    --rule:2px;position:relative;
+    /* the line under the studies runs the width of the window, like the ones above and below */
+    & .is-top{border:0;&::after{content:"";position:absolute;inset:44px 0 auto;height:1px;background:var(--hair)}}
+    & .is-chord > div{justify-content:center;align-items:baseline;gap:12px}
+    & .is-steps{
+      justify-content:start;grid-auto-columns:max-content;gap:0 40px;height:auto;margin:14px 0 22px;border:0;
+      & > :is(a,button){position:relative;padding:4px 0 10px;text-align:left;background:none;color:var(--quiet);font:var(--w1) var(--t2)/1.4 var(--iv-sans);
+        & strong{font-weight:var(--w2);color:inherit}
+        & small{color:var(--quiet);font-size:var(--t1)}
+        &:hover{background:none;color:var(--print)}
+        &:is([aria-current=step],[aria-current=true],[aria-pressed=true]){background:none;box-shadow:none;color:var(--print);& strong{font-weight:var(--w3)}&::after{content:"";position:absolute;inset:auto 0 0;height:var(--rule);background:var(--print)}}
+      }
+    }
+    & .is-paper{--press-stock:var(--sheet);--udf-board:var(--sheet);--press-ink:var(--print);background:none!important;border-radius:0;box-shadow:none}
+    & .is-work > .is-paper{padding:0}
+    & .is-sheet{margin:0;padding:0}
+    & .is-pair .is-chord + .is-chord{border-left:1px solid var(--hair)}
+    & .is-switch button{border:0;border-radius:4px;background:none;color:var(--print);box-shadow:inset 0 0 0 1px var(--hair);
+      &:hover{background:var(--touch)}
+      &:is([aria-pressed=true],[aria-checked=true],.is-on){box-shadow:inset 0 0 0 1px var(--hair),inset 0 -3px var(--print)}
+    }
+    & .is-notes{padding:0 0 0 24px;border-radius:0;box-shadow:none;border-left:1px solid var(--hair)}
+    & :is(details,.is-sounds){border-color:var(--hair)}
+  }
+
+  /* printed, the hand's shade would take the colour and grain of the ink. A clipped shape is never printed, so the shade lies flat and grey */
+  & .udf-board .udf-region:is(.t-win-cur,.t-win){clip-path:inset(0);fill-opacity:.05}
+
+  /* ── Large charts: this chord and the next, on the sheet itself ── */
+  & .iv-room-stage .iv-jam.ivj2[data-jam-desk="1"][data-jam-shapes=large]{
+    & .ivj-pair .ivj-chord{background:var(--sheet);background-blend-mode:normal}
+    & .ivj-pair strong{font-weight:var(--w2)}
+    & .ivj-pair .ivj-caption{font-weight:var(--w1);color:var(--quiet)}
+    & .ivj-pair .ivb{gap:2px}
+    & .ivj-pair .ivb-s,& .ivj-pair .ivb-s:is(.is-one,.is-gs){height:6px;border-radius:0}
+    & .iv-jam-rail.ivj-index{border-bottom:0;& .iv-jam-bar button{border-top:0}& .iv-jam-bar button::before{z-index:1;height:var(--rule);margin:0;background:var(--print);box-shadow:none}& .iv-jam-bar.is-now button{color:var(--print)}}
+  }
+
+  /* ── panels: one search field, one edge, one way to close ── */
+  & dialog.iv-find.is-docked{
+    & .iv-find-field input:focus-visible{outline:0}
+    & .iv-find-scopes{padding-left:8px}
+    & .iv-find-group{text-transform:none;letter-spacing:0;font:var(--w2) var(--t1)/1.4 var(--iv-sans);color:var(--quiet)}
+  }
+  & input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin:0 4px;cursor:pointer;opacity:.62;background:var(--print);
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M5.5 5.5l9 9m0-9l-9 9'/%3E%3C/svg%3E") center/20px no-repeat;&:hover{opacity:1}}
+  & dialog.is-docked .iv-sheet-head{border-color:var(--hair)}
+  & dialog.is-docked .iv-sheet-head:has(.iv-set-searchwrap) h2{margin-left:6px;font:520 var(--t4)/1.2 var(--iv-title);letter-spacing:-.01em}
+  & dialog.is-docked .iv-set-pane :is(.iv-field,.iv-set-paper) .iv-label,& dialog.is-docked .iv-set-pane legend{text-transform:none;letter-spacing:0;font:var(--w2) var(--t1)/1.4 var(--iv-sans);color:var(--quiet)}
+  & .ivj-sheet-track .ivtb-subtabs > button{flex:none}
+  & .ivj-sheet-track .ivtb-current{margin-top:8px}
+  & #iv-main .iv-practice.iv-tools{& .iv-tool-list,& .iv-tool-quick{width:100%}}
+  /* the Library's field and keys take the same line as every other */
+  & #iv-main{
+    & .iv-lx-search input{border:0;border-image:none;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px var(--hair)}
+    & .iv-lx-kbd{border:1px solid var(--hair);border-radius:4px;background:none;box-shadow:none;color:var(--quiet)}
+    & :is(.iv-st-card-go,.iv-st-next){border:0;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px var(--hair);&:hover{background:var(--touch)}}
+  }
+
+  /* ── phones: the same line of music. Bar lines part the chords, and the chosen one has the rule ── */
+  & .iv-room-stage .iv-jam.ivj2 :is(.iv-jam-rail.ivj-index,.ivj-pair){--press-stock:var(--sheet);background-image:none!important;background-color:transparent!important;border-radius:0;box-shadow:none;color:var(--print)}
+  & .iv-room-stage .iv-jam.ivj2 .iv-jam-rail.ivj-index{
+    border-bottom:1px solid var(--hair);
+    & .iv-jam-bar button{border-color:var(--hair);background:none}
+    & .iv-jam-bar button::before{content:none}
+    & .iv-jam-bar:is(.is-sel,.is-now) button::before{content:"";position:absolute;z-index:1;inset:auto 12px 0;width:auto;height:var(--rule);border-radius:0;background:var(--print);opacity:1}
+    & .iv-jam-bar.is-now button::before{height:4px}
+    & .iv-jam-sym{font-weight:var(--w2)}
+    & .iv-jam-bar:is(.is-sel,.is-now) .iv-jam-sym{font-weight:var(--w3)}
+    & .iv-jam-num{font:var(--w1) var(--t2)/17px var(--iv-title);color:var(--quiet)}
+  }
+  & .iv-room-stage .iv-jam.ivj2 .ivj-pair > button{border-color:var(--hair);background:none}
+  &:is([data-room=side],[data-room=hand]) .iv-room-stage .iv-jam.ivj2 .iv-jam-rail:not(.ivj-index){
+    gap:0;
+    & .iv-jam-bar{position:relative;padding:0;&::after{content:"";position:absolute;inset:6px 9px 6px auto;width:1px;background:var(--hair)}&:last-child::after{content:none}}
+    & .iv-jam-bar button{height:44px;margin:0;padding:0 18px 4px 0;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;transform:none;
+      &::before,&::after{content:none}}
+    & .iv-jam-bar:is(.is-sel,.is-now) button::before{content:"";position:absolute;inset:auto 18px 0 0;width:auto;height:var(--rule);border-radius:0;background:var(--print);opacity:1}
+    & .iv-jam-bar.is-now button::before{height:4px}
+    & .iv-jam-sym{font-weight:var(--w2)}
+    & .iv-jam-num{color:var(--print)}
+    & .ivj-fn{font:var(--w1) var(--t1)/17px var(--iv-sans);color:var(--quiet)}
+  }
+  /* what the neck shows, under the song: words and arrows, no boxes */
+  &:is([data-room=side],[data-room=hand]) .iv-jg-bar .iv-mbtn{box-shadow:none;background:none}
+
+  /* ── a narrow window: the bars give up air before anything touches ── */
+  /* the Pin key is not in this row in the hand, so the ruler keeps its title */
+  &:is([data-room=hand],[data-room=side]) .iv-room-stage .ivsr-head .iv-th-row.iv-th-row h2{position:static;clip-path:none;width:auto;height:auto}
+  /* on its side a phone has no height to spare: the ruler's controls take one row, and Jump to letter stands in for the letters */
+  &[data-room=side]{
+    & .iv-bar{box-sizing:border-box;height:100%;min-height:0}
+    & #iv-main .iv-s3-scrub{display:none}
+    & .iv-room-stage .ivsr{
+      gap:6px;
+      & .ivsr-head{margin-top:6px}
+      & .ivsr-bar{flex-wrap:nowrap}
+      & .ivsr-pick{flex:0 1 190px;width:auto;min-width:0}
+      & .ivsr-views{flex:1 1 auto;width:auto;min-width:0;& > button{flex:1 1 auto;padding-inline:8px;white-space:nowrap}}
+      & .ivsr-hear{flex:none;width:48px;padding:0;justify-content:center;& .ivsr-hl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+    }
+  }
+  /* in the hand: each row starts at the page's edge, and the letters down the side have a lane of their own */
+  & .iv-itabs.iv-itabs.iv-itabs.iv-itabs > :is(button,a){font-size:var(--t2)}
+  &[data-room=hand]{
+    @media (orientation:portrait){& .iv-nav .iv-navitem .iv-navitem-t,& .iv-room-keys.iv-room-keys.iv-room-keys .iv-btn .iv-btn-t{font-size:var(--t2)}}
+    & .iv-room-stage .iv-fbx-row{margin-left:-12px;gap:0 10px;& > .iv-btn.is-quiet:first-child{margin-left:0}}
+    & #iv-main .iv-s3-terms-h{padding-right:28px}
+    & #iv-main .iv-study .is-notes{padding-left:0;border-left:0}
+    & #iv-main .iv-s3-terms .iv-s3-tchips{margin-right:24px;padding-right:0}
+  }
+  &[data-room=desk][data-tight]{
+    & .iv-rail .iv-nav .iv-navitem{padding-inline:10px;&.is-on::after{inset-inline:10px}}
+    & .iv-rail .iv-room-keys .iv-btn{padding-inline:9px}
+    & .iv-dock .iv-room-neckbar{& .iv-jg-bar{gap:0;margin:0}& .iv-jg-where .iv-btn{width:36px!important;min-width:36px!important;padding:0}}
+    & .iv-brand{gap:15px}
+    & .iv-dock .ivj-bpm{min-width:40px;width:auto;padding-inline:4px;& small{display:none}}
+    & .iv-dock .iv-room-neckbar .iv-mbtn-i{display:none}
+    & .iv-dock .iv-room-neckbar .iv-mbtn{padding-inline:6px}
+    & .iv-dock .iv-room-neck .iv-seg > button{padding-inline:8px;&.is-on::after{inset-inline:8px}}
+  }
+}
+
+/* Paper is a choice of the plain look alone. */
+.iv:not([data-look=plain]) .iv-set-paper{display:none}
+@property --more{syntax:"<length>";inherits:false;initial-value:0px}
+@keyframes iv-more{0%,96%{--more:36px}100%{--more:0px}}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Acoustic study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#efeade;color:#212f2b;font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:8vh auto;padding:clamp(16px,4vw,32px)}
+header{font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:#52645c}
+h1{font:normal clamp(34px,7vw,54px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:.45em 0 .2em}
+p{margin:.6em 0 1.5em}section{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0}
+section label{padding:8px 0;background:#fffdf7;border:2px solid transparent;border-radius:10px;min-width:0}
+label span{font:600 12px system-ui;margin-left:9px;color:#586b62}
+.active{border-color:#22674e;background:#d5ebdb}
+select{width:100%;height:52px;color:inherit;border:0;background:transparent;font:600 clamp(15px,4vw,24px) system-ui;padding:4px}
+select option{background:white;color:#212f2b}button,input{font:inherit;accent-color:#205e4b;cursor:pointer}
+button{min-height:48px;border:1px solid #a59f90;border-radius:9px;background:transparent;padding:8px 16px;color:inherit}
+#play{background:#205e4b;color:white;font-weight:600;border:0;flex:1}
+div{display:flex;align-items:center;gap:16px}input{flex:1;min-width:40px;height:44px}
+output{font-variant-numeric:tabular-nums;min-width:74px;text-align:right}footer{margin-top:32px;font-size:13px;color:#586359}
+a{color:inherit}summary{cursor:pointer}#status{font-size:14px;min-height:22px}button:disabled{opacity:.65}
+@media(max-width:460px){main{margin-top:3vh}section{gap:4px}select{font-size:14px;padding:0}label span{margin-left:4px}}
+</style>
+<main>
+<header>Interval · Acoustic study</header>
+<h1>Four bars on steel strings</h1>
+<p>Pick a chord for each bar. You can change chords and tempo as the guitar plays.</p>
+<section id="chords" aria-label="Four chords"></section>
+<div><label for="tempo">Tempo</label><input type="range" id="tempo" min="56" max="144" value="76"><output for="tempo">76 bpm</output></div>
+<p role="status" id="status">Loading guitar…</p>
+<div><button id="play" disabled>Play loop</button><button id="reset">Reset</button></div>
+<footer><details><summary>Recordings and credits</summary><p id="credits"></p></details></footer>
+</main>
+<script type="module">
+/* MODULES */
+const $=s=>document.querySelector(s);
+const pack=JSON.parse($('#bank').textContent);
+$('#bank').remove();
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const bank={name:'acoustic',zones:[],planner:{performance,coverage,editableStudy}};
+for(const z of pack.notes){
+  const {skip,data}=prepareNote(new Int16Array(bytes(z.audio).buffer));
+  const buffer=new AudioBuffer({numberOfChannels:1,length:data.length,sampleRate});
+  buffer.copyToChannel(data,0);
+  bank.zones.push({...z,audio:undefined,skip,buffer});
+}
+const impulse=new AudioBuffer({numberOfChannels:4,length:pack.room.n,sampleRate});
+pack.room.channels.forEach((s,i)=>impulse.copyToChannel(new Float32Array(bytes(s).buffer),i));
+pack.notes=null;pack.room=null;
+const render=options=>bounce(options,bank,impulse);
+const defaults=['C','G','Am','F'];
+const selectors=defaults.map((chord,i)=>{
+  const label=document.createElement('label');
+  label.innerHTML='<span>Bar '+(i+1)+'</span>';
+  const sel=document.createElement('select');
+  for(const c of chordChoices) sel.add(new Option(c,c));
+  sel.value=chord; label.append(sel); $('#chords').append(label);return sel;
+});
+const tempo=$('#tempo'),play=$('#play'),status=$('#status');
+const settings=()=>({chords:selectors.map(s=>s.value),tempo:+tempo.value,loopOnly:true});
+let ctx,current,serial=0,timer,playing=false;
+function retire(at){
+  if(!current)return;
+  const {src,gain}=current;
+  gain.gain.cancelAndHoldAtTime(at);
+  gain.gain.linearRampToValueAtTime(0,at+.045);
+  src.stop(at+.05); current=null;
+}
+function stop(){
+  playing=false; ++serial; clearTimeout(timer);
+  if(ctx)retire(ctx.currentTime);
+  play.textContent='Play loop';status.textContent='Ready';
+  selectors.forEach(s=>s.parentElement.classList.remove('active'));
+}
+function showBar(){
+  if(!current)return;
+  const pos=Math.max(0,ctx.currentTime-current.start)/current.src.buffer.duration;
+  selectors.forEach((s,i)=>s.parentElement.classList.toggle('active',Math.floor((pos-Math.floor(pos))*4)===i));
+  requestAnimationFrame(showBar);
+}
+async function refresh(id){
+  try {
+    const {clip}=await render(settings());
+    if(id!==serial||!playing)return;
+    const src=ctx.createBufferSource(),gain=ctx.createGain();
+    src.buffer=clip; src.loop=true; src.connect(gain).connect(ctx.destination);
+    const at=ctx.currentTime+.025, wasPlaying=!!current;
+    const pos=current?((at-current.start)/current.src.buffer.duration)%1:0;
+    retire(at);
+    gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(1,at+.045);
+    src.start(at,pos*clip.duration);current={src,gain,start:at-pos*clip.duration};
+    if(!wasPlaying)showBar();
+    status.textContent='Playing · '+settings().chords.join('  /  ');
+  }catch(e){if(id===serial){stop();status.textContent=e.message;}}
+}
+function update(){
+  $('output').value=tempo.value+' bpm';
+  if(!playing)return;
+  const id=++serial;
+  clearTimeout(timer);status.textContent='Updating loop…';
+  timer=setTimeout(()=>refresh(id),120);
+}
+play.onclick=async()=>{
+  if(playing){stop();return;}
+  ctx??=new AudioContext();
+  playing=true; play.textContent='Stop';status.textContent='Preparing loop…';
+  const id=++serial;
+  try{await ctx.resume();if(id===serial)await refresh(id);}
+  catch(e){stop();status.textContent=e.message;}
+};
+selectors.forEach(s=>s.onchange=update);tempo.oninput=update;
+$('#reset').onclick=()=>{selectors.forEach((s,i)=>s.value=defaults[i]);tempo.value=76;update();};
+$('#credits').textContent=pack.credit;
+window.study={render,notes:bank.zones.map(({str,root,skip})=>({str,root,skip}))};
+stop();play.disabled=false;
+</script>
+<script id="bank" type="application/json">/* DATA */</script>
+</html>

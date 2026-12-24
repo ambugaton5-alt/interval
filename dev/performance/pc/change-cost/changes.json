@@ -1,0 +1,284 @@
+[
+  {
+    "page": "b4d4fa9b4814b4e61af9930f13a321535c8c2a004a65fbaa7cb49fa5ddf4f7d9",
+    "warm": false,
+    "attacks": 309,
+    "missing": [],
+    "duplicateObservations": 0,
+    "changesOverTarget": 3,
+    "bars": [
+      {
+        "chord": "Opening C",
+        "at": 0,
+        "frames": 64,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "F",
+        "at": 2000,
+        "frames": 21,
+        "p95": 16,
+        "max": 31.4,
+        "late": [
+          [
+            61.69,
+            31.4
+          ]
+        ]
+      },
+      {
+        "chord": "G",
+        "at": 4000,
+        "frames": 21,
+        "p95": 16.1,
+        "max": 31.3,
+        "late": [
+          [
+            45.59,
+            31.3
+          ]
+        ]
+      },
+      {
+        "chord": "Return C",
+        "at": 6000,
+        "frames": 21,
+        "p95": 15.9,
+        "max": 30.8,
+        "late": [
+          [
+            57.9,
+            30.8
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "page": "b4d4fa9b4814b4e61af9930f13a321535c8c2a004a65fbaa7cb49fa5ddf4f7d9",
+    "warm": true,
+    "attacks": 309,
+    "missing": [],
+    "duplicateObservations": 0,
+    "changesOverTarget": 1,
+    "bars": [
+      {
+        "chord": "Opening C",
+        "at": 0,
+        "frames": 65,
+        "p95": 16.1,
+        "max": 16.2,
+        "late": []
+      },
+      {
+        "chord": "F",
+        "at": 2000,
+        "frames": 22,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "G",
+        "at": 4000,
+        "frames": 22,
+        "p95": 16.1,
+        "max": 16.4,
+        "late": []
+      },
+      {
+        "chord": "Return C",
+        "at": 6000,
+        "frames": 21,
+        "p95": 16.1,
+        "max": 31.3,
+        "late": [
+          [
+            31.12,
+            31.3
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "page": "4b59f71c0166a0219aaf3b075fcdc8d1d7b2784215c3865644ad89cf134b295c",
+    "warm": false,
+    "attacks": 309,
+    "missing": [],
+    "duplicateObservations": 0,
+    "changesOverTarget": 1,
+    "bars": [
+      {
+        "chord": "Opening C",
+        "at": 0,
+        "frames": 64,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "F",
+        "at": 2000,
+        "frames": 22,
+        "p95": 16,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "G",
+        "at": 4000,
+        "frames": 21,
+        "p95": 16.2,
+        "max": 30.6,
+        "late": [
+          [
+            38.01,
+            30.6
+          ]
+        ]
+      },
+      {
+        "chord": "Return C",
+        "at": 6000,
+        "frames": 22,
+        "p95": 16,
+        "max": 16.1,
+        "late": []
+      }
+    ]
+  },
+  {
+    "page": "4b59f71c0166a0219aaf3b075fcdc8d1d7b2784215c3865644ad89cf134b295c",
+    "warm": true,
+    "attacks": 309,
+    "missing": [],
+    "duplicateObservations": 0,
+    "changesOverTarget": 0,
+    "bars": [
+      {
+        "chord": "Opening C",
+        "at": 0,
+        "frames": 65,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "F",
+        "at": 2000,
+        "frames": 22,
+        "p95": 16.1,
+        "max": 16.5,
+        "late": []
+      },
+      {
+        "chord": "G",
+        "at": 4000,
+        "frames": 22,
+        "p95": 16.1,
+        "max": 16.2,
+        "late": []
+      },
+      {
+        "chord": "Return C",
+        "at": 6000,
+        "frames": 22,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      }
+    ]
+  },
+  {
+    "page": "4b59f71c0166a0219aaf3b075fcdc8d1d7b2784215c3865644ad89cf134b295c",
+    "warm": false,
+    "attacks": 309,
+    "missing": [],
+    "duplicateObservations": 0,
+    "changesOverTarget": 0,
+    "bars": [
+      {
+        "chord": "Opening C",
+        "at": 0,
+        "frames": 64,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "F",
+        "at": 2000,
+        "frames": 22,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "G",
+        "at": 4000,
+        "frames": 22,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "Return C",
+        "at": 6000,
+        "frames": 23,
+        "p95": 15.9,
+        "max": 15.9,
+        "late": []
+      }
+    ]
+  },
+  {
+    "page": "4b59f71c0166a0219aaf3b075fcdc8d1d7b2784215c3865644ad89cf134b295c",
+    "warm": true,
+    "attacks": 309,
+    "missing": [],
+    "duplicateObservations": 0,
+    "changesOverTarget": 1,
+    "bars": [
+      {
+        "chord": "Opening C",
+        "at": 0,
+        "frames": 64,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "F",
+        "at": 2000,
+        "frames": 23,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      },
+      {
+        "chord": "G",
+        "at": 4000,
+        "frames": 21,
+        "p95": 16.1,
+        "max": 31,
+        "late": [
+          [
+            47.33,
+            31
+          ]
+        ]
+      },
+      {
+        "chord": "Return C",
+        "at": 6000,
+        "frames": 23,
+        "p95": 16.1,
+        "max": 16.1,
+        "late": []
+      }
+    ]
+  }
+]

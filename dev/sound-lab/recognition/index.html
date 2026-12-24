@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Listen &amp; reply</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/room.css">
+</head>
+<body>
+<main>
+<header><span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 23V9m6 18V5m6 15v-8m6 15V5m6 18V9"/></svg>Interval</span>
+<span class="small">Sound studio &nbsp; / &nbsp; Listen live</span></header>
+<section class="mast">
+<div><h1>Listen <i>&amp;</i> reply</h1><p>Play a phrase. Leave a little space for the band.</p></div>
+<div class="actions"><button id="start" class="primary" disabled>Listen to input</button><button id="stop" disabled>Stop</button></div>
+</section>
+<div class="timing">
+<label for="timing">Live timing</label>
+<select id="timing">
+<option value="original">Listen, then reply</option>
+<option value="follow">Follow my pulse</option>
+<option value="together">Play together</option>
+<option value="harmony">Adaptive harmony</option>
+<option value="pocket">Keep time</option>
+<option value="cue">Wait for my cue</option>
+</select>
+<label id="group-label" hidden>Band
+<select id="group">
+<option value="">Original</option>
+<option value="low">Low Light</option>
+<option value="high">High Wire</option>
+</select></label>
+<button id="cue" disabled>Take the lead</button>
+</div>
+<section class="board" aria-label="Live phrase">
+<div class="line"><span id="state" class="small">Ready</span><span id="meter">Input off</span></div>
+<div class="reading"><h2 id="title" aria-live="polite">The floor is yours</h2><span id="facts">No audio stored</span></div>
+<canvas id="chart" aria-label="Attack and pitch trace. Copper marks your phrase. Blue marks the band's answer."></canvas>
+<footer><span><b class="dot"></b> <span id="copper">Guitar</span></span><span><b class="dot band"></b> Band</span>
+<span id="bass" hidden><b class="dot"></b> <span id="bass-count"></span></span><span id="count">Waiting for a phrase</span></footer>
+</section>
+<div class="caption" id="caption" role="status">Start with a studio take below or use a dry guitar signal and headphones.</div>
+<section class="comparison" id="quartets" hidden aria-labelledby="quartet-title">
+<div><h3 id="quartet-title">Trade places</h3>
+<p>One guitar take, three replies. Low Light lets the chords ring over a lilting beat. High Wire plays short, syncopated accents.</p></div>
+<div class="pair" role="group" aria-labelledby="quartet-title">
+<button id="ensemble-low" value="low">Low Light</button>
+<button id="ensemble-high" value="high">High Wire</button>
+</div>
+</section>
+<section class="comparison" id="sustain" hidden aria-labelledby="held-title">
+<div><h3 id="held-title">One held D</h3>
+<p>Hear D on its own, over D minor, or above B♭ and A. Compare <b>The Turn</b> with <b>Keep time</b> for the same harmony with a different handoff.</p></div>
+<div class="pair" role="group" aria-labelledby="held-title">
+<button id="open">Left Open</button>
+<button id="support">Close to Home</button>
+<button id="turning">The Turn</button>
+<button id="pocket" class="primary">Keep time</button>
+<button id="ensemble" hidden>Trade places</button>
+</div>
+</section>
+<section class="comparison" id="comparison" hidden aria-labelledby="turn-title">
+<div><h3 id="turn-title">Room to Breathe</h3>
+<p>Compare four bands on the original take. Listen for the gap in bar two and the drummer’s lift into the climb.</p></div>
+<div class="pair" role="group" aria-labelledby="turn-title">
+<button id="original">Listen, then reply</button>
+<button id="follow">Follow the guitar</button>
+<button id="together">Play together</button>
+<button id="reprise">Adaptive harmony</button>
+</div>
+</section>
+<section class="bottom"><div>
+<h3>Studio takes</h3>
+<div id="takes"></div>
+</div><div>
+<h3>The players</h3>
+<label>Musical direction <select id="style"><option value="auto">Follow the phrase</option><option value="prog">Progressive</option><option value="rock">Rock</option><option value="jazz">Jazz</option><option value="funk">Funk</option><option value="bossa">Bossa nova</option><option value="soul">Neo-soul</option></select></label>
+<label>Tempo hint <span><input type="number" value="112" min="55" max="190" id="tempo"> bpm</span></label>
+<div class="memory"><button id="remember" disabled>Remember phrase</button><button id="forget" disabled>Clear memory</button></div>
+<p id="saved">Remembered phrases stay in this tab until you clear them or close the page.</p>
+</div></section>
+<section class="returns" aria-labelledby="form-title">
+<h3 id="form-title">The long way home</h3>
+<div class="bottom">
+<div><p id="theme" role="status">Play a phrase, then choose its ending as the theme.</p>
+<button id="carry" disabled>Use ending as theme</button></div>
+<div>
+<label>Hear it in <select id="scene">
+<option value="9">Piano ballad</option>
+<option value="17">Dance groove</option>
+<option value="113">Heavy breakdown</option>
+<option value="137">Final cadence</option>
+<option value="all">Full trio · 88 bars</option>
+</select></label>
+<div class="memory"><button id="plain" disabled>As written</button><button class="primary" id="develop" disabled>With theme</button></div>
+</div>
+</div>
+<p>Compare the same passage with and without your idea. Playback closes the input. The trio uses piano, bass and drums. <a href="/returns" target="_blank" rel="noopener">Session notes</a></p>
+</section>
+<details><summary>About this rehearsal</summary>
+<p>In <b>Adaptive harmony</b>, let a returning note ring. The pianist listens for a clear major or minor third and a fifth in your phrase. If the harmony is uncertain, the drums can play alone. With <b>Neo-soul</b>, listen for the piano to answer a falling triad.</p>
+<p id="exchange-help" hidden>For <b>Trade places</b>, play in four and end on a falling fifth, third and root. Let the last note ring. The band can trade ideas for four bars. Play again to come back in.</p>
+<p>Set the tempo hint close to your first beat. Choose <b>Follow my pulse</b> to bring the drummer in as you play. In <b>Play together</b>, try getting louder and softer. The drummer follows your touch. Play ten notes and let the last one ring for two beats. The bassist can double it.</p>
+<p>Leave a gap for the band’s answer, or choose <b>Take the lead</b> and release the string. <b>Wait for my cue</b> holds the piano and bass back until you ask. <a href="/anticipation" target="_blank" rel="noopener">Timing notes</a></p>
+<p>Input uses the first channel of the browser’s selected microphone or guitar interface. Set a clean direct signal as the default input and use headphones to keep the band out of the microphone. You’ll hear the band only. Stop closes the input. Selecting a take stops live input.</p>
+<p>The band knows eleven original pieces. A partial match can stay unnamed. The band listens for a release and plays two bars, yielding when you play again. Memory stores up to eight phrases as notes in this tab. Nothing is sent off the device.</p>
+<p id="titles"></p>
+<p id="credits">Guitars use FreePats FSBS, Guitar-TECHS P1 and EG-IPT with RiffSmith Clean and Distorted. The band uses Salamander Grand Piano, Killer Bass and DRSKit. <a href="/notes" target="_blank" rel="noopener">Read rehearsal notes and full credits</a></p>
+</details>
+</main>
+<script src="/music-brain.js"></script>
+<script type="module" src="/app.mjs"></script>
+</body></html>

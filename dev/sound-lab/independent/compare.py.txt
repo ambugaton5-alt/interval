@@ -1,0 +1,27 @@
+"""Relative low-mid balance at the repeated pedal, computed on isolated Jam WAVs."""
+import json
+from pathlib import Path
+import wave
+import numpy as np
+root=Path('dev/sound-lab/out/heavy-jam')
+def measures(tag,style,pedal):
+    stem=root/(tag+'-'+style+'-gtr')
+    events=json.loads(stem.with_suffix('.json').read_text())['events']
+    onsets=[e['t'] for e in events if e['inst']=='gtr' and e['k']=='pluck'
+            and e['s']==0 and e['n']==pedal and e['mute']>=.7]
+    with wave.open(str(stem.with_suffix('.wav')),'rb') as source:
+        assert (source.getframerate(),source.getsampwidth(),source.getnchannels())==(48000,2,2)
+        x=np.frombuffer(source.readframes(source.getnframes()),'<i2').reshape(-1,2)/32768
+    # The Studio export schedules each event after two 128-frame buffers.
+    starts=[round(t*48000)+256 for t in onsets]
+    y=np.stack([x[f:f+3840] for f in starts])
+    power=abs(np.fft.rfft(y*np.hanning(3840)[None,:,None],n=4800,axis=1))**2
+    def db(a,b):
+        return 10*np.log10(power[:,a//10:b//10].sum(axis=1).mean(axis=1))
+    return onsets,np.median(db(70,200)-db(1000,4000))
+for style,pedal in [('thrash',40),('djent',35)]:
+    a,old=measures('pairedTakes',style,pedal)
+    b,new=measures('pairedTakes12',style,pedal)
+    assert a==b
+    print(style,len(a),'onsets. 70–200 Hz relative to 1–4 kHz, median dB, before / after / change',
+          np.round([old,new,new-old],2))

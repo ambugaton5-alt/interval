@@ -1,0 +1,227 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Interval · token form specimen</title>
+<!-- Stage 2 of the physical marker token exploration (dev/design/FOLIO_REALISM.md).
+     Every profile in families.json in one neutral matte under raking light. Not part of the app.
+     Run with: node dev/design/tokens/specimen.mjs   (or open through any local server) -->
+<style>
+  @font-face { font-family: "Instrument Sans"; font-weight: 400 700; src: url("../../../fonts/folio-instrument-normal-2ee17598a9.woff2") format("woff2"); }
+  @font-face { font-family: "Folio Accidentals"; src: url("../../../fonts/folio-accidentals-normal-edc803650d.woff2") format("woff2"); unicode-range: U+266D-266F; size-adjust: 86%; ascent-override: 92%; descent-override: 22%; }
+  body { margin: 12px; background: #FBFAF7; color: #2B2825; font: 13px "Segoe UI", Helvetica, Arial, sans-serif; }
+  canvas.sheet { display: block; margin: 0 0 18px; max-width: 100%; }
+</style>
+<body>
+<div id="out"></div>
+<pre id="results" hidden></pre>
+<script>
+const FS = `#version 300 es
+precision highp float;
+uniform vec2 u_res; uniform float u_ppw;
+uniform int u_view, u_shape, u_type, u_ring, u_ss, u_rep, u_label, u_outline;
+uniform float u_t, u_a, u_b, u_c, u_d, u_e, u_f, u_scale, u_ow, u_ls;
+uniform vec2 u_shear; uniform sampler2D u_tex;
+out vec4 o;
+float rbox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return min(max(q.x, q.y), 0.) + length(max(q, 0.)) - r; }
+float box2(vec2 p, vec2 lo, vec2 hi){ vec2 d = abs(p - (lo + hi) * .5) - (hi - lo) * .5; return min(max(d.x, d.y), 0.) + length(max(d, 0.)); }
+float hexa(vec2 p, float r){ const vec3 k = vec3(-0.8660254, 0.5, 0.57735027); p = abs(p); p -= 2. * min(dot(k.xy, p), 0.) * k.xy; p -= vec2(clamp(p.x, -k.z * r, k.z * r), r); return length(p) * sign(p.y); }
+float solid(vec2 p){
+  float M = .5 * u_scale;
+  if (u_shape == 0) return rbox(p, vec2(.9 * M), .17 * M);
+  if (u_shape == 1) return rbox(vec2(p.x - p.y, p.x + p.y) * .70710678, vec2(.89 * M), .16 * M);
+  if (u_shape == 2) return length(p) - M;
+  return hexa(p, (.9526 - .16) * M) - .16 * M;
+}
+float foot(vec2 p){ float d = solid(p); return u_outline == 1 ? abs(d + u_ow * .5) - u_ow * .5 : d; }
+float prof(vec2 q, float rad){
+  if (u_type == 0 || u_type == 4){ float r = u_a; vec2 w = vec2(q.x + r, q.y - (u_t - r)); return max(min(max(w.x, w.y), 0.) + length(max(w, 0.)) - r, -q.y); }
+  if (u_type == 1) return max(max(max(q.x, q.y - u_t), (q.x + q.y - (u_t - u_a)) * .70710678), -q.y);
+  if (u_type == 2){
+    float r = u_a, cr = u_b * (1. - rad * rad), top = 2. * r + cr, y = q.y - u_e;
+    vec2 w = vec2(q.x + r, abs(y - top * .5) - (top * .5 - r));
+    float body = min(max(w.x, w.y), 0.) + length(max(w, 0.)) - r;
+    return min(body, box2(q, vec2(-u_c - u_d, 0.), vec2(-u_c, u_e + .01)));
+  }
+  float cr = u_b * (1. - rad * rad);
+  float face = max(max(q.x + u_a, q.y - (u_e + u_f + cr)), u_e - q.y);
+  return min(box2(q, vec2(-u_a, 0.), vec2(0., u_t)) - .003, face);
+}
+vec3 fold(vec3 p){ if (u_rep == 1) p.z -= .5 * u_ls * sign(p.z); return p; }
+float tok(vec3 p){ p = fold(p); return prof(vec2(foot(p.xz), p.y), clamp(length(p.xz) / (.5 * u_scale), 0., 1.)); }
+float map(vec3 p){ return min(p.y, tok(p)); }
+vec3 nrm(vec3 p){ const vec2 e = vec2(.0015, 0.); return normalize(vec3(map(p + e.xyy) - map(p - e.xyy), map(p + e.yxy) - map(p - e.yxy), map(p + e.yyx) - map(p - e.yyx))); }
+float shadow(vec3 ro, vec3 rd){ float res = 1., t = .004; for (int i = 0; i < 48; i++){ float h = tok(ro + rd * t); res = min(res, 9. * h / t); t += clamp(h, .004, .05); if (res < .003 || t > 1.6) break; } return clamp(res, 0., 1.); }
+float shade(vec3 ro, vec3 rd){
+  float t = 0.; bool hit = false;
+  for (int i = 0; i < 140; i++){ float h = map(ro + rd * t); if (h < .0006){ hit = true; break; } t += h * .8; if (t > 12.) break; }
+  if (!hit) return .93;
+  vec3 p = ro + rd * t, n = nrm(p), L = normalize(vec3(-.72, .45, -.57));
+  bool onTok = tok(p) < p.y;
+  float alb = onTok ? .66 : .9;
+  if (onTok && u_label == 1 && n.y > .55){ vec3 q = fold(p); alb = mix(alb, .09, texture(u_tex, q.xz / u_scale + .5).r); }
+  if (!onTok && u_ring > 0){ vec3 q = fold(p); float d = solid(q.xz), m = 0.;
+    if (u_ring == 1) m = step(abs(d - .135), .029); else m = max(step(abs(d - .115), .029), step(abs(d - .231), .029));
+    alb = mix(alb, .36, m); }
+  float ao = 1.; for (int i = 1; i <= 4; i++){ float s = .02 * float(i); ao -= (s - map(p + n * s)) * (1.1 / float(i)); }
+  ao = clamp(ao, 0., 1.);
+  float lum = alb * (1.12 * max(dot(n, L), 0.) * shadow(p + n * .003, L) + .36 * (.55 + .45 * n.y) * ao);
+  return pow(clamp(lum, 0., 1.), 1. / 2.2);
+}
+void main(){
+  float acc = 0.;
+  for (int j = 0; j < u_ss; j++) for (int i = 0; i < u_ss; i++){
+    vec2 f = gl_FragCoord.xy - .5 + (vec2(float(i), float(j)) + .5) / float(u_ss);
+    vec2 uv = (f - u_res * .5) / u_ppw; vec3 ro, rd;
+    if (u_view == 0){ rd = normalize(vec3(u_shear.x, -1., u_shear.y)); float H = 1.; ro = vec3(uv.x - u_shear.x * H, H, -uv.y - u_shear.y * H); }
+    else { float e = .2443; rd = vec3(0., -sin(e), -cos(e)); ro = vec3(uv.x, .0, 0.) + vec3(0., cos(e), -sin(e)) * (uv.y + .08) - rd * 5.; }
+    acc += shade(ro, rd);
+  }
+  float v = acc / float(u_ss * u_ss); o = vec4(v, v, v, 1.);
+}`;
+const VS = `#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+
+const out = document.getElementById('out'), results = { errors: [], families: {} };
+const gc = document.createElement('canvas'); gc.width = gc.height = 640;
+const gl = gc.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+let prog, U = {};
+function setup() {
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) results.errors.push(gl.getShaderInfoLog(x)); return x; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) results.errors.push(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  for (const n of ['res', 'ppw', 'view', 'shape', 'type', 'ring', 'ss', 'rep', 'label', 'outline', 't', 'a', 'b', 'c', 'd', 'e', 'f', 'scale', 'ow', 'ls', 'shear', 'tex']) U[n] = gl.getUniformLocation(prog, 'u_' + n);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+}
+const texes = {};
+function labelTex(text, C) {
+  if (texes[text]) return texes[text];
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+  const n = [...text].length, fs = (n <= 1 ? C.label.size1 : n === 2 ? C.label.size2 : C.label.size3) * N;
+  x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.fillStyle = '#fff'; x.textAlign = 'center';
+  x.font = `620 ${fs}px "Instrument Sans", "Folio Accidentals", sans-serif`; x.fillText(text, N / 2, N / 2 + fs * C.label.baseline);
+  const d = x.getImageData(0, 0, N, N).data; let x0 = N, x1 = -1, y0 = N, y1 = -1;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (d[(j * N + i) * 4] > 96) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return (texes[text] = { t, box: { w: (x1 - x0 + 1) / N, h: (y1 - y0 + 1) / N, cx: ((x0 + x1 + 1) / 2 - N / 2) / N, cy: ((y0 + y1 + 1) / 2 - N / 2) / N } });
+}
+// a profile as shader parameters
+function params(key, body, f) {
+  if (key === 'board') return { type: 0, t: body.thickness, a: body.shoulderRadius };
+  if (key === 'inlay') return { type: 1, t: body.thickness, a: body.chamfer };
+  if (key === 'ceramic') return { type: 2, a: body.lipRadius, b: body.crown, c: body.foot.inset, d: body.foot.width, e: body.foot.recess };
+  if (key === 'enamel') return { type: 3, t: body.thickness, a: body.bezelWidth, b: body.dome, e: body.seatHeight, f: f.layers[1].thickness };
+  return { type: 4, t: body.thickness, a: body.shoulderRadius };
+}
+function edgeHeight(key, body) { return key === 'ceramic' ? body.foot.recess + 2 * body.lipRadius : body.thickness; }
+function clearInset(key, body) { return key === 'board' || key === 'control' ? body.shoulderRadius : key === 'inlay' ? body.chamfer : key === 'ceramic' ? body.lipRadius : body.bezelWidth; }
+// the app offsets the wall in CSS px per board unit, so the ratio to height depends on the size drawn
+const shearFor = (C, W) => C.projection.wallShearCssPxPerUnit.map(v => v * C.projection.unitsPerW / W);
+function render(P, o, C) {
+  const w = o.w, h = o.h; gl.viewport(0, 0, w, h);
+  gl.uniform2f(U.res, w, h); gl.uniform1f(U.ppw, o.ppw); gl.uniform1i(U.view, o.view || 0); gl.uniform1i(U.shape, o.shape ?? 2);
+  gl.uniform1i(U.type, P.type); gl.uniform1i(U.ring, o.ring || 0); gl.uniform1i(U.ss, o.ss || 3); gl.uniform1i(U.rep, o.rep ? 1 : 0);
+  gl.uniform1i(U.outline, o.outline ? 1 : 0); gl.uniform1f(U.ow, o.ow || .12); gl.uniform1f(U.scale, o.scale || 1); gl.uniform1f(U.ls, C.stringSpacing);
+  for (const k of 'tabcdef') gl.uniform1f(U[k], P[k] || 0);
+  const sh = o.shear || shearFor(C, 20); gl.uniform2f(U.shear, sh[0], sh[1]);
+  gl.uniform1i(U.label, o.label ? 1 : 0);
+  if (o.label) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, labelTex(o.label, C).t); gl.uniform1i(U.tex, 0); }
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const img = new ImageData(w, h);
+  for (let y = 0; y < h; y++) img.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+  return img;
+}
+// the eight pieces shown for every profile
+function pieces(key, body, f) {
+  const P = params(key, body, f), chip = { type: 4, t: f.chip ? f.chip.thickness : .05, a: .015 };
+  const ring = key === 'enamel' ? { P: { type: 4, t: body.thickness, a: .004 }, ow: body.bezelWidth } : key === 'inlay' ? { P: { type: 1, t: .06, a: .03 }, ow: .12 } : key === 'ceramic' ? { P: { type: 0, t: .08, a: .04 }, ow: .12 } : { P: { type: 4, t: (f.chip ? f.chip.thickness : .05), a: .015 }, ow: .12 };
+  return [
+    { name: 'home', P, shape: 0, label: 'C' }, { name: 'root', P, shape: 1, label: 'G' }, { name: 'tone', P, shape: 2, label: 'E' }, { name: 'colour', P, shape: 3, label: 'B♭' },
+    { name: 'passing', P: chip, shape: 2, label: 'D', scale: .64 }, { name: 'outline', P: ring.P, shape: 2, outline: true, ow: ring.ow },
+    { name: 'next ring', P, shape: 2, label: 'A', ring: 1 }, { name: 'same ring', P, shape: 0, label: 'C', ring: 2 },
+  ];
+}
+const lum = (img, i) => img.data[i * 4];
+function meanDiff(a, b) { let s = 0; for (let i = 0; i < a.width * a.height; i++) s += Math.abs(lum(a, i) - lum(b, i)); return s / (a.width * a.height); }
+function changed(a, b, th = 10) { let n = 0; for (let i = 0; i < a.width * a.height; i++) if (Math.abs(lum(a, i) - lum(b, i)) > th) n++; return n; }
+
+function block(ctx, y0, title, key, body, f, C, sizes, control) {
+  const T = 1.9, list = pieces(key, body, f), P = params(key, body, f);
+  ctx.fillStyle = '#2B2825'; ctx.font = '700 17px "Segoe UI", sans-serif'; ctx.fillText(title, 16, y0 + 22);
+  let y = y0 + 34;
+  const cap = (s, yy) => { ctx.fillStyle = '#5F5B55'; ctx.font = '12px "Segoe UI", sans-serif'; ctx.fillText(s, 16, yy); };
+  // low side view and two neighbours a string apart
+  cap('Low side view of the home square, and two tone circles one string apart (1.1 W)', y + 12); y += 18;
+  ctx.putImageData(render(P, { w: 520, h: 130, ppw: 250, view: 1, shape: 0, ss: 2 }, C), 16, y);
+  ctx.putImageData(render(P, { w: 150, h: 230, ppw: 76, shape: 2, rep: true, ss: 2, label: 'E' }, C), 560, y);
+  ctx.putImageData(render(P, { w: 250, h: 230, ppw: 120, shape: 0, ss: 2, label: 'C' }, C), 726, y); y += 238;
+  cap('Playing view, enlarged, with the phone’s wall offset: home, chord root, tone, colour note, passing chip, outline, next ring, same-pitch ring', y + 12); y += 18;
+  list.forEach((p, i) => ctx.putImageData(render(p.P, { ...p, w: 121, h: 121, ppw: 121 / T, ss: 2 }, C), 16 + i * 121, y)); y += 127;
+  const m = {};
+  for (const s of sizes) {
+    const ppw = s.W * s.dpr, t = Math.round(T * ppw);
+    if (s.show) { cap(s.caption, y + 12); y += 18; }
+    const shear = shearFor(C, s.W), imgs = list.map(p => render(p.P, { ...p, w: t, h: t, ppw, ss: 3, shear }, C));
+    if (s.show) {
+      imgs.forEach((im, i) => ctx.putImageData(im, 16 + i * (t + 4), y)); y += t + 6;
+      if (s.zoom) { cap(`The same pixels, ${s.zoom} times larger`, y + 12); y += 18; const tmp = document.createElement('canvas'); tmp.width = tmp.height = t; const tx = tmp.getContext('2d'); ctx.imageSmoothingEnabled = false;
+        imgs.forEach((im, i) => { tx.putImageData(im, 0, 0); ctx.drawImage(tmp, 16 + i * (t * s.zoom + 4), y, t * s.zoom, t * s.zoom); }); y += t * s.zoom + 6; }
+    }
+    // measurements: the bare tone circle against today's slab, and what the profile changes
+    const bare = render(P, { w: t, h: t, ppw, shape: 2, ss: 3, shear }, C), ctl = render(control, { w: t, h: t, ppw, shape: 2, ss: 3, shear }, C);
+    m[s.id] = { tile: t, vsControl: +meanDiff(bare, ctl).toFixed(2), pixelsChanged: changed(bare, ctl), bare };
+  }
+  return { y: y + 14, m };
+}
+
+async function main() {
+  setup();
+  const D = await (await fetch('families.json')).json(), C = D.common;
+  await document.fonts.load('620 40px "Instrument Sans"'); await document.fonts.load('40px "Folio Accidentals"', '♯♭');
+  if (results.errors.length) return;
+  const sizes = [
+    { id: 'desk', ...D.sizes.desk, show: true, zoom: 2, caption: `Desk, as drawn: ${D.sizes.desk.W} px face at 1 pixel per CSS px` },
+    { id: 'phone', ...D.sizes.phoneWrite, show: true, caption: `Phone in Write, in the phone’s own pixels: ${D.sizes.phoneWrite.W} px face × ${D.sizes.phoneWrite.dpr}` },
+    { id: 'phoneCss', W: D.sizes.phoneWrite.W, dpr: 1, show: false },
+  ];
+  const control = { type: 4, t: C.projection.productionThickness, a: .012 }, cbody = { thickness: C.projection.productionThickness, shoulderRadius: .012 };
+  const todo = [['control', 'Control · a plain slab at today’s thickness (0.121 W)', [{ id: 'a', label: '', body: cbody }], { chip: { thickness: .05 }, layers: [] }]];
+  for (const [key, f] of Object.entries(D.families)) todo.push([key, f.name, [{ id: 'a', label: 'as drawn in the sections', body: f.body }, ...(f.variants || []).map(v => ({ ...v, body: { ...f.body, ...v.body } }))], f]);
+  const bares = {};
+  for (const [key, name, vars, f] of todo) {
+    const cv = document.createElement('canvas'); cv.className = 'sheet'; cv.id = 'sheet-' + key; cv.width = 1000; cv.height = 40 + vars.length * 880;
+    const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.fillStyle = '#FBFAF7'; ctx.fillRect(0, 0, cv.width, cv.height);
+    let y = 8; results.families[key] = { name, variants: {} };
+    for (const v of vars) {
+      const r = block(ctx, y, `${name}${v.label ? ' · ' + v.id.toUpperCase() + ' · ' + v.label : ''}`, key, v.body, f, C, sizes, control);
+      const eh = edgeHeight(key, v.body), ci = clearInset(key, v.body);
+      const glyph = {}; for (const t of ['C', 'C♯', 'D♭', '♭3']) { const b = labelTex(t, C).box; const reach = Math.hypot(Math.abs(b.cx) + b.w / 2, Math.abs(b.cy) + b.h / 2); glyph[t] = { w: +b.w.toFixed(3), h: +b.h.toFixed(3), marginInCircle: +(0.5 - ci - reach).toFixed(3) }; }
+      results.families[key].variants[v.id] = { label: v.label, edgeHeight: +eh.toFixed(3), wallDownPx: +(eh * C.projection.unitsPerW * C.projection.wallShearCssPxPerUnit[1]).toFixed(2), wallRightPx: +(eh * C.projection.unitsPerW * C.projection.wallShearCssPxPerUnit[0]).toFixed(2),
+        gapToNeighbourPhonePx: +((C.stringSpacing - 1) * D.sizes.phoneWrite.W - eh * C.projection.unitsPerW * C.projection.wallShearCssPxPerUnit[1]).toFixed(2), gapToNextRingPhonePx: +((C.ringGeometry.single - C.ringGeometry.stroke / 2) * D.sizes.phoneWrite.W - eh * C.projection.unitsPerW * C.projection.wallShearCssPxPerUnit[1]).toFixed(2),
+        clearInset: ci, glyph, vsControl: Object.fromEntries(Object.entries(r.m).map(([k, x]) => [k, { mean: x.vsControl, pixels: x.pixelsChanged, tile: x.tile }])) };
+      for (const [k, x] of Object.entries(r.m)) (bares[k] ||= {})[key + '.' + v.id] = x.bare;
+      y = r.y;
+    }
+    const fin = document.createElement('canvas'); fin.className = 'sheet'; fin.id = cv.id; fin.width = cv.width; fin.height = y; fin.getContext('2d').drawImage(cv, 0, 0); out.append(fin);
+    fin.dataset.png = fin.toDataURL('image/png');
+  }
+  // one sheet for review: the kept profile of each construction beside the control
+  { const rows = [["control", "Today’s form · a plain slab", cbody, { chip: { thickness: .05 }, layers: [] }]];
+    for (const [key, f] of Object.entries(D.families)) { const v = (f.variants || []).find(x => x.id === (f.stage2 || {}).kept); rows.push([key, f.name + (f.stage2 ? " · profile " + f.stage2.kept.toUpperCase() : ""), { ...f.body, ...(v ? v.body : {}) }, f]); }
+    const T = 1.9, ph = D.sizes.phoneWrite, pt = Math.round(T * ph.W * ph.dpr), cv = document.createElement("canvas"); cv.className = "sheet"; cv.id = "sheet-summary"; cv.width = 1000; cv.height = 96 + rows.length * (150 + pt + 36);
+    const ctx = cv.getContext("2d"); ctx.fillStyle = "#FBFAF7"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = "#2B2825"; ctx.font = '700 21px "Segoe UI", sans-serif'; ctx.fillText("Token forms · one plain finish, raking light", 16, 32);
+    ctx.fillStyle = "#5F5B55"; ctx.font = '13px "Segoe UI", sans-serif'; ctx.fillText("Shape only: no colour, gloss or light yet. Left to right: home, chord root, tone, colour note, passing chip, outline, next ring, same-pitch ring.", 16, 54);
+    ctx.fillText("Top row of each pair is enlarged. Bottom row is the phone’s own pixels for a 20 px marker in Jam’s Write mode.", 16, 72);
+    let y = 92;
+    for (const [key, name, body, f] of rows) { ctx.fillStyle = "#2B2825"; ctx.font = '700 16px "Segoe UI", sans-serif'; ctx.fillText(name, 16, y + 16); y += 24;
+      const list = pieces(key, body, f); list.forEach((p, i) => ctx.putImageData(render(p.P, { ...p, w: 121, h: 121, ppw: 121 / T, ss: 3 }, C), 16 + i * 121, y)); y += 125;
+      list.forEach((p, i) => ctx.putImageData(render(p.P, { ...p, w: pt, h: pt, ppw: ph.W * ph.dpr, ss: 3 }, C), 16 + i * (pt + 4), y)); y += pt + 37; }
+    cv.dataset.png = cv.toDataURL("image/png"); out.prepend(cv); }
+  results.pairs = {};
+  for (const [k, set] of Object.entries(bares)) { const ids = Object.keys(set); results.pairs[k] = {}; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) results.pairs[k][ids[i] + ' ~ ' + ids[j]] = +meanDiff(set[ids[i]], set[ids[j]]).toFixed(2); }
+}
+main().catch(e => results.errors.push(String(e && e.stack || e))).finally(() => { document.getElementById('results').textContent = JSON.stringify(results); document.title = 'done'; });
+</script>

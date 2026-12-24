@@ -1,0 +1,295 @@
+{
+  "$draft": "S-M batch 2 · research/jangle-angular-indie.md",
+  "id": "v2:alt-indie-angular",
+  "subtitle": "A minor, dry and choppy · a ♭II riff, one-chord verses, stop-start holes for your stabs, a dance-punk chorus with the Dorian IV",
+  "tempo": 130,
+  "seed": 1979,
+  "previewSection": 3,
+  "altPreviewSection": 2,
+  "sections": [
+    {
+      "name": "Riff",
+      "bars": 4,
+      "energy": 4,
+      "roman": "i5 bII5 i5 bVII5",
+      "beat": "verse",
+      "parts": {
+        "gtr": "power"
+      }
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 3,
+      "roman": "i5 i5 i5 i5 i5 i5 bII5 bVII5,bII5",
+      "beat": "verse"
+    },
+    {
+      "name": "Stop-start",
+      "bars": 2,
+      "energy": 2,
+      "roman": "i5 bII5",
+      "beat": "stop",
+      "mute": {
+        "gtr": true,
+        "bass": true
+      },
+      "fill": false
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 5,
+      "roman": "bVI bVII i IV bVI bVII i IV",
+      "beat": "chorus",
+      "parts": {
+        "gtr": "power"
+      }
+    },
+    {
+      "name": "Riff again",
+      "bars": 4,
+      "energy": 4,
+      "roman": "i5 bII5 i5 bVII5",
+      "beat": "verse",
+      "parts": {
+        "gtr": "power"
+      }
+    },
+    {
+      "name": "Verse 2",
+      "bars": 8,
+      "energy": 3,
+      "roman": "i5 i5 i5 i5 i5 i5 bII5 bVII5,bII5",
+      "beat": "verse"
+    },
+    {
+      "name": "Stop-start 2",
+      "bars": 2,
+      "energy": 2,
+      "roman": "i5 bII5",
+      "beat": "stop",
+      "mute": {
+        "gtr": true,
+        "bass": true
+      },
+      "fill": false
+    },
+    {
+      "name": "Chorus 2",
+      "bars": 8,
+      "energy": 5,
+      "roman": "bVI bVII i IV bVI bVII i IV",
+      "beat": "chorus",
+      "parts": {
+        "gtr": "power"
+      }
+    },
+    {
+      "name": "Anti-solo",
+      "bars": 8,
+      "energy": 3,
+      "roman": "i5 bII5 i5 bII5 i5 bII5 II5 bIII5",
+      "beat": "toms",
+      "mute": {
+        "gtr": true
+      }
+    },
+    {
+      "name": "Last chorus",
+      "bars": 16,
+      "energy": 5,
+      "roman": "bVI bVII i IV bVI bVII i IV bVI bVII i IV bVI bVII i5 bII5",
+      "beat": "chorus",
+      "parts": {
+        "gtr": "power"
+      }
+    },
+    {
+      "name": "Stab",
+      "bars": 1,
+      "energy": 2,
+      "roman": "i5",
+      "beat": "stab",
+      "mute": {
+        "bass": true
+      },
+      "fill": false,
+      "loopable": false
+    }
+  ],
+  "patterns": {
+    "verse": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "H": {
+          "s": "X.x.X.x.X.x.X.x."
+        },
+        "K": {
+          "s": "x.....x...x....."
+        },
+        "S": {
+          "s": "....x..g....x..g"
+        }
+      }
+    },
+    "stop": {
+      "bars": 2,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X.....X.........................",
+          "len": 32
+        },
+        "K": {
+          "s": "X.....X.........................",
+          "len": 32
+        },
+        "S": {
+          "s": "......X.........................",
+          "len": 32
+        },
+        "H": {
+          "s": "............................x.x.",
+          "len": 32
+        }
+      }
+    },
+    "chorus": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X...............................................................................................................................",
+          "len": 128
+        },
+        "K": {
+          "s": "x...x...x...x...",
+          "len": 16
+        },
+        "S": {
+          "s": "....X.......X...",
+          "len": 16
+        },
+        "H": {
+          "s": "xo..xo..xo..xo..",
+          "len": 16
+        },
+        "O": {
+          "s": "..x...x...x...x.",
+          "len": 16
+        }
+      }
+    },
+    "toms": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.......x......."
+        },
+        "F": {
+          "s": "x.x.x.x.x.x.x.x."
+        },
+        "T": {
+          "s": "..x...x...x...x."
+        },
+        "S": {
+          "s": "....X.......X..."
+        }
+      }
+    },
+    "stab": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "C": {
+          "s": "X..............."
+        },
+        "K": {
+          "s": "X..............."
+        },
+        "S": {
+          "s": "X..............."
+        }
+      }
+    }
+  },
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "tight",
+      "vol": 0.8
+    },
+    "bass": {
+      "on": true,
+      "voice": "pick",
+      "vol": 0.6
+    },
+    "gtr": {
+      "on": true,
+      "voice": "crunch",
+      "part": "funk",
+      "vol": 0.56,
+      "pan": -0.32
+    },
+    "keys": {
+      "on": false,
+      "voice": "o_combo",
+      "part": "comp",
+      "vol": 0.2
+    },
+    "synth": {
+      "on": false,
+      "voice": "p_warm",
+      "part": "pad",
+      "vol": 0.2
+    }
+  },
+  "invitation": {
+    "template": "Over {c4} the verse sits on one chord: play short, muted down-strokes and leave gaps. In the stop-start bars the band drops out, so stab {c12} and {c13} with the kick and let the silence ring. The chorus brings in {c17}, the bright Dorian IV.",
+    "barRefs": [
+      4,
+      12,
+      13,
+      17
+    ]
+  },
+  "mixChain": {
+    "rigId": "edge_breakup_blues",
+    "bassRig": "prog_rick_clang",
+    "reverb": "room",
+    "room": 0.16,
+    "bleed": 0.04,
+    "targetLufs": -14,
+    "truePeakMaxDbTP": -1,
+    "notes": "Dry and tight: a near-clean, slightly broken guitar scratching staccato in the verses, a clanky pick bass locked to the kick, motorik hats in the verse and a dance-punk four-on-the-floor in the chorus. The holes are part of the arrangement."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/jangle-angular-indie.md",
+    "heard": false,
+    "assetNote": "Recorded tight kit, pick bass, crunch guitar through a near-breakup rig. No second interlocking guitar or single-note riff part; the stop-start bars and the anti-solo leave those to the player.",
+    "traits": [
+      {
+        "claim": "dry, short, muted stabs where the gaps matter as much as the notes; whole-band holes and the ‘anti-solo’ (Gang of Four)",
+        "source": "published",
+        "ref": "research/jangle-angular-indie.md §1–2, with sources there"
+      },
+      {
+        "claim": "motorik verse hats that switch to a disco-hat, four-on-the-floor chorus (post-punk revival)",
+        "source": "published",
+        "ref": "research/jangle-angular-indie.md §2, §4"
+      },
+      {
+        "claim": "few chords and much repetition, minor or modal, ♭II and a chromatic climb into a stop",
+        "source": "inferred",
+        "ref": "research/jangle-angular-indie.md §5"
+      }
+    ],
+    "exceptions": {
+      "rest": "The holes are written as their own sections: two stop-start pairs where guitar and bass drop out, an anti-solo with no band guitar, and a last stab."
+    }
+  }
+}

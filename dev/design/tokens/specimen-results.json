@@ -1,0 +1,983 @@
+{
+ "errors": [],
+ "families": {
+  "control": {
+   "name": "Control · a plain slab at today’s thickness (0.121 W)",
+   "variants": {
+    "a": {
+     "label": "",
+     "edgeHeight": 0.121,
+     "wallDownPx": 1.56,
+     "wallRightPx": 1.18,
+     "gapToNeighbourPhonePx": 0.44,
+     "gapToNextRingPhonePx": 0.56,
+     "clearInset": 0.012,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.231
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.181
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.188
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.217
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 0,
+       "pixels": 0,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 0,
+       "pixels": 0,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 0,
+       "pixels": 0,
+       "tile": 38
+      }
+     }
+    }
+   }
+  },
+  "board": {
+   "name": "Die-cut bookbinder's board",
+   "variants": {
+    "a": {
+     "label": "as drawn in the sections",
+     "edgeHeight": 0.1,
+     "wallDownPx": 1.29,
+     "wallRightPx": 0.98,
+     "gapToNeighbourPhonePx": 0.71,
+     "gapToNextRingPhonePx": 0.83,
+     "clearInset": 0.03,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.213
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.163
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.17
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.199
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 1.98,
+       "pixels": 176,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 2.07,
+       "pixels": 575,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 2.01,
+       "pixels": 89,
+       "tile": 38
+      }
+     }
+    },
+    "b": {
+     "label": "thicker, 0.14 W",
+     "edgeHeight": 0.14,
+     "wallDownPx": 1.8,
+     "wallRightPx": 1.37,
+     "gapToNeighbourPhonePx": 0.2,
+     "gapToNextRingPhonePx": 0.32,
+     "clearInset": 0.03,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.213
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.163
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.17
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.199
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 0.97,
+       "pixels": 130,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 0.98,
+       "pixels": 385,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 0.96,
+       "pixels": 53,
+       "tile": 38
+      }
+     }
+    },
+    "c": {
+     "label": "soft shoulder, 0.06 W",
+     "edgeHeight": 0.1,
+     "wallDownPx": 1.29,
+     "wallRightPx": 0.98,
+     "gapToNeighbourPhonePx": 0.71,
+     "gapToNextRingPhonePx": 0.83,
+     "clearInset": 0.06,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.183
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.133
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.14
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.169
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 3.37,
+       "pixels": 288,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 3.4,
+       "pixels": 893,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 3.29,
+       "pixels": 134,
+       "tile": 38
+      }
+     }
+    }
+   }
+  },
+  "inlay": {
+   "name": "Inlaid instrument keys",
+   "variants": {
+    "a": {
+     "label": "as drawn in the sections",
+     "edgeHeight": 0.12,
+     "wallDownPx": 1.54,
+     "wallRightPx": 1.17,
+     "gapToNeighbourPhonePx": 0.46,
+     "gapToNextRingPhonePx": 0.58,
+     "clearInset": 0.06,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.183
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.133
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.14
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.169
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 3.49,
+       "pixels": 316,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 3.46,
+       "pixels": 935,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 3.34,
+       "pixels": 149,
+       "tile": 38
+      }
+     }
+    },
+    "b": {
+     "label": "wide chamfer, 0.09 W",
+     "edgeHeight": 0.12,
+     "wallDownPx": 1.54,
+     "wallRightPx": 1.17,
+     "gapToNeighbourPhonePx": 0.46,
+     "gapToNextRingPhonePx": 0.58,
+     "clearInset": 0.09,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.153
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.103
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.11
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.139
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 5.39,
+       "pixels": 434,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 5.27,
+       "pixels": 1309,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 5.19,
+       "pixels": 209,
+       "tile": 38
+      }
+     }
+    },
+    "c": {
+     "label": "thick, 0.16 W",
+     "edgeHeight": 0.16,
+     "wallDownPx": 2.06,
+     "wallRightPx": 1.56,
+     "gapToNeighbourPhonePx": -0.06,
+     "gapToNextRingPhonePx": 0.06,
+     "clearInset": 0.07,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.173
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.123
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.13
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.159
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 2.7,
+       "pixels": 267,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 2.59,
+       "pixels": 793,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 2.56,
+       "pixels": 126,
+       "tile": 38
+      }
+     }
+    }
+   }
+  },
+  "ceramic": {
+   "name": "Kiln-glazed ceramic",
+   "variants": {
+    "a": {
+     "label": "as drawn in the sections",
+     "edgeHeight": 0.14,
+     "wallDownPx": 1.8,
+     "wallRightPx": 1.36,
+     "gapToNeighbourPhonePx": 0.2,
+     "gapToNextRingPhonePx": 0.32,
+     "clearInset": 0.06,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.183
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.133
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.14
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.169
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 2.96,
+       "pixels": 306,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 3.03,
+       "pixels": 939,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 2.95,
+       "pixels": 143,
+       "tile": 38
+      }
+     }
+    },
+    "b": {
+     "label": "flat top, no crown",
+     "edgeHeight": 0.14,
+     "wallDownPx": 1.8,
+     "wallRightPx": 1.36,
+     "gapToNeighbourPhonePx": 0.2,
+     "gapToNextRingPhonePx": 0.32,
+     "clearInset": 0.06,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.183
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.133
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.14
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.169
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 1.56,
+       "pixels": 165,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 1.66,
+       "pixels": 500,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 1.6,
+       "pixels": 78,
+       "tile": 38
+      }
+     }
+    },
+    "c": {
+     "label": "low: lip 0.045 W, crown 0.03 W",
+     "edgeHeight": 0.11,
+     "wallDownPx": 1.42,
+     "wallRightPx": 1.07,
+     "gapToNeighbourPhonePx": 0.58,
+     "gapToNextRingPhonePx": 0.7,
+     "clearInset": 0.045,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.198
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.148
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.155
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.184
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 3.21,
+       "pixels": 256,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 3.31,
+       "pixels": 817,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 3.23,
+       "pixels": 131,
+       "tile": 38
+      }
+     }
+    },
+    "d": {
+     "label": "capped at today’s height: lip 0.05 W",
+     "edgeHeight": 0.12,
+     "wallDownPx": 1.54,
+     "wallRightPx": 1.17,
+     "gapToNeighbourPhonePx": 0.46,
+     "gapToNextRingPhonePx": 0.58,
+     "clearInset": 0.05,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.193
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.143
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.15
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.179
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 3.15,
+       "pixels": 344,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 3.24,
+       "pixels": 1071,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 3.16,
+       "pixels": 166,
+       "tile": 38
+      }
+     }
+    }
+   }
+  },
+  "enamel": {
+   "name": "Enamel and frosted glass",
+   "variants": {
+    "a": {
+     "label": "as drawn in the sections",
+     "edgeHeight": 0.11,
+     "wallDownPx": 1.42,
+     "wallRightPx": 1.07,
+     "gapToNeighbourPhonePx": 0.58,
+     "gapToNextRingPhonePx": 0.7,
+     "clearInset": 0.07,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.173
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.123
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.13
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.159
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 1.07,
+       "pixels": 52,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 1.05,
+       "pixels": 159,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 0.95,
+       "pixels": 10,
+       "tile": 38
+      }
+     }
+    },
+    "b": {
+     "label": "flat lens, no dome",
+     "edgeHeight": 0.11,
+     "wallDownPx": 1.42,
+     "wallRightPx": 1.07,
+     "gapToNeighbourPhonePx": 0.58,
+     "gapToNextRingPhonePx": 0.7,
+     "clearInset": 0.07,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.173
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.123
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.13
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.159
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 0.84,
+       "pixels": 81,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 0.78,
+       "pixels": 219,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 0.72,
+       "pixels": 22,
+       "tile": 38
+      }
+     }
+    },
+    "c": {
+     "label": "narrow bezel, 0.05 W",
+     "edgeHeight": 0.11,
+     "wallDownPx": 1.42,
+     "wallRightPx": 1.07,
+     "gapToNeighbourPhonePx": 0.58,
+     "gapToNextRingPhonePx": 0.7,
+     "clearInset": 0.05,
+     "glyph": {
+      "C": {
+       "w": 0.348,
+       "h": 0.371,
+       "marginInCircle": 0.193
+      },
+      "C♯": {
+       "w": 0.438,
+       "h": 0.363,
+       "marginInCircle": 0.143
+      },
+      "D♭": {
+       "w": 0.434,
+       "h": 0.355,
+       "marginInCircle": 0.15
+      },
+      "♭3": {
+       "w": 0.371,
+       "h": 0.355,
+       "marginInCircle": 0.179
+      }
+     },
+     "vsControl": {
+      "desk": {
+       "mean": 1.16,
+       "pixels": 54,
+       "tile": 57
+      },
+      "phone": {
+       "mean": 1.15,
+       "pixels": 188,
+       "tile": 100
+      },
+      "phoneCss": {
+       "mean": 1.08,
+       "pixels": 13,
+       "tile": 38
+      }
+     }
+    }
+   }
+  }
+ },
+ "pairs": {
+  "desk": {
+   "control.a ~ board.a": 1.98,
+   "control.a ~ board.b": 0.97,
+   "control.a ~ board.c": 3.37,
+   "control.a ~ inlay.a": 3.49,
+   "control.a ~ inlay.b": 5.39,
+   "control.a ~ inlay.c": 2.7,
+   "control.a ~ ceramic.a": 2.96,
+   "control.a ~ ceramic.b": 1.56,
+   "control.a ~ ceramic.c": 3.21,
+   "control.a ~ ceramic.d": 3.15,
+   "control.a ~ enamel.a": 1.07,
+   "control.a ~ enamel.b": 0.84,
+   "control.a ~ enamel.c": 1.16,
+   "board.a ~ board.b": 2.56,
+   "board.a ~ board.c": 1.46,
+   "board.a ~ inlay.a": 1.77,
+   "board.a ~ inlay.b": 3.56,
+   "board.a ~ inlay.c": 3.11,
+   "board.a ~ ceramic.a": 3.66,
+   "board.a ~ ceramic.b": 2.2,
+   "board.a ~ ceramic.c": 1.81,
+   "board.a ~ ceramic.d": 2.66,
+   "board.a ~ enamel.a": 2.76,
+   "board.a ~ enamel.b": 2.53,
+   "board.a ~ enamel.c": 2.85,
+   "board.b ~ board.c": 3.62,
+   "board.b ~ inlay.a": 3.74,
+   "board.b ~ inlay.b": 5.67,
+   "board.b ~ inlay.c": 2.26,
+   "board.b ~ ceramic.a": 2.7,
+   "board.b ~ ceramic.b": 1.64,
+   "board.b ~ ceramic.c": 3.44,
+   "board.b ~ ceramic.d": 3.36,
+   "board.b ~ enamel.a": 2,
+   "board.b ~ enamel.b": 1.77,
+   "board.b ~ enamel.c": 2.09,
+   "board.c ~ inlay.a": 1.2,
+   "board.c ~ inlay.b": 2.28,
+   "board.c ~ inlay.c": 3.24,
+   "board.c ~ ceramic.a": 3.99,
+   "board.c ~ ceramic.b": 2.81,
+   "board.c ~ ceramic.c": 2.15,
+   "board.c ~ ceramic.d": 2.96,
+   "board.c ~ enamel.a": 4.13,
+   "board.c ~ enamel.b": 3.9,
+   "board.c ~ enamel.c": 4.2,
+   "inlay.a ~ inlay.b": 2.21,
+   "inlay.a ~ inlay.c": 2.34,
+   "inlay.a ~ ceramic.a": 3.52,
+   "inlay.a ~ ceramic.b": 2.54,
+   "inlay.a ~ ceramic.c": 2.11,
+   "inlay.a ~ ceramic.d": 2.71,
+   "inlay.a ~ enamel.a": 4.25,
+   "inlay.a ~ enamel.b": 4.02,
+   "inlay.a ~ enamel.c": 4.3,
+   "inlay.b ~ inlay.c": 3.91,
+   "inlay.b ~ ceramic.a": 5.06,
+   "inlay.b ~ ceramic.b": 4.46,
+   "inlay.b ~ ceramic.c": 3.77,
+   "inlay.b ~ ceramic.d": 4.3,
+   "inlay.b ~ enamel.a": 6,
+   "inlay.b ~ enamel.b": 5.85,
+   "inlay.b ~ enamel.c": 5.97,
+   "inlay.c ~ ceramic.a": 2.05,
+   "inlay.c ~ ceramic.b": 1.6,
+   "inlay.c ~ ceramic.c": 3.06,
+   "inlay.c ~ ceramic.d": 2.67,
+   "inlay.c ~ enamel.a": 3.63,
+   "inlay.c ~ enamel.b": 3.45,
+   "inlay.c ~ enamel.c": 3.64,
+   "ceramic.a ~ ceramic.b": 1.47,
+   "ceramic.a ~ ceramic.c": 1.96,
+   "ceramic.a ~ ceramic.d": 1.15,
+   "ceramic.a ~ enamel.a": 3.08,
+   "ceramic.a ~ enamel.b": 3.72,
+   "ceramic.a ~ enamel.c": 3.05,
+   "ceramic.b ~ ceramic.c": 2.19,
+   "ceramic.b ~ ceramic.d": 1.89,
+   "ceramic.b ~ enamel.a": 2.53,
+   "ceramic.b ~ enamel.b": 2.31,
+   "ceramic.b ~ enamel.c": 2.6,
+   "ceramic.c ~ ceramic.d": 0.92,
+   "ceramic.c ~ enamel.a": 3.11,
+   "ceramic.c ~ enamel.b": 3.74,
+   "ceramic.c ~ enamel.c": 3.07,
+   "ceramic.d ~ enamel.a": 3.04,
+   "ceramic.d ~ enamel.b": 3.68,
+   "ceramic.d ~ enamel.c": 3.01,
+   "enamel.a ~ enamel.b": 0.65,
+   "enamel.a ~ enamel.c": 0.25,
+   "enamel.b ~ enamel.c": 0.88
+  },
+  "phone": {
+   "control.a ~ board.a": 2.07,
+   "control.a ~ board.b": 0.98,
+   "control.a ~ board.c": 3.4,
+   "control.a ~ inlay.a": 3.46,
+   "control.a ~ inlay.b": 5.27,
+   "control.a ~ inlay.c": 2.59,
+   "control.a ~ ceramic.a": 3.03,
+   "control.a ~ ceramic.b": 1.66,
+   "control.a ~ ceramic.c": 3.31,
+   "control.a ~ ceramic.d": 3.24,
+   "control.a ~ enamel.a": 1.05,
+   "control.a ~ enamel.b": 0.78,
+   "control.a ~ enamel.c": 1.15,
+   "board.a ~ board.b": 2.86,
+   "board.a ~ board.c": 1.46,
+   "board.a ~ inlay.a": 1.71,
+   "board.a ~ inlay.b": 3.47,
+   "board.a ~ inlay.c": 3.01,
+   "board.a ~ ceramic.a": 3.85,
+   "board.a ~ ceramic.b": 2.45,
+   "board.a ~ ceramic.c": 1.87,
+   "board.a ~ ceramic.d": 2.74,
+   "board.a ~ enamel.a": 2.77,
+   "board.a ~ enamel.b": 2.5,
+   "board.a ~ enamel.c": 2.87,
+   "board.b ~ board.c": 3.84,
+   "board.b ~ inlay.a": 3.77,
+   "board.b ~ inlay.b": 5.6,
+   "board.b ~ inlay.c": 2.22,
+   "board.b ~ ceramic.a": 2.83,
+   "board.b ~ ceramic.b": 1.79,
+   "board.b ~ ceramic.c": 3.65,
+   "board.b ~ ceramic.d": 3.51,
+   "board.b ~ enamel.a": 1.97,
+   "board.b ~ enamel.b": 1.69,
+   "board.b ~ enamel.c": 2.07,
+   "board.c ~ inlay.a": 1.21,
+   "board.c ~ inlay.b": 2.27,
+   "board.c ~ inlay.c": 3.55,
+   "board.c ~ ceramic.a": 4.39,
+   "board.c ~ ceramic.b": 3.21,
+   "board.c ~ ceramic.c": 2.38,
+   "board.c ~ ceramic.d": 3.25,
+   "board.c ~ enamel.a": 4.13,
+   "board.c ~ enamel.b": 3.86,
+   "board.c ~ enamel.c": 4.21,
+   "inlay.a ~ inlay.b": 2.24,
+   "inlay.a ~ inlay.c": 2.66,
+   "inlay.a ~ ceramic.a": 3.87,
+   "inlay.a ~ ceramic.b": 2.78,
+   "inlay.a ~ ceramic.c": 2.28,
+   "inlay.a ~ ceramic.d": 2.94,
+   "inlay.a ~ enamel.a": 4.19,
+   "inlay.a ~ enamel.b": 3.92,
+   "inlay.a ~ enamel.c": 4.23,
+   "inlay.b ~ inlay.c": 4.15,
+   "inlay.b ~ ceramic.a": 5.19,
+   "inlay.b ~ ceramic.b": 4.54,
+   "inlay.b ~ ceramic.c": 3.87,
+   "inlay.b ~ ceramic.d": 4.4,
+   "inlay.b ~ enamel.a": 5.86,
+   "inlay.b ~ enamel.b": 5.66,
+   "inlay.b ~ enamel.c": 5.82,
+   "inlay.c ~ ceramic.a": 2.26,
+   "inlay.c ~ ceramic.b": 1.72,
+   "inlay.c ~ ceramic.c": 3.17,
+   "inlay.c ~ ceramic.d": 2.81,
+   "inlay.c ~ enamel.a": 3.47,
+   "inlay.c ~ enamel.b": 3.27,
+   "inlay.c ~ enamel.c": 3.49,
+   "ceramic.a ~ ceramic.b": 1.45,
+   "ceramic.a ~ ceramic.c": 2.19,
+   "ceramic.a ~ ceramic.d": 1.34,
+   "ceramic.a ~ enamel.a": 3.1,
+   "ceramic.a ~ enamel.b": 3.71,
+   "ceramic.a ~ enamel.c": 3.07,
+   "ceramic.b ~ ceramic.c": 2.42,
+   "ceramic.b ~ ceramic.d": 2.03,
+   "ceramic.b ~ enamel.a": 2.6,
+   "ceramic.b ~ enamel.b": 2.33,
+   "ceramic.b ~ enamel.c": 2.65,
+   "ceramic.c ~ ceramic.d": 0.98,
+   "ceramic.c ~ enamel.a": 3.14,
+   "ceramic.c ~ enamel.b": 3.76,
+   "ceramic.c ~ enamel.c": 3.12,
+   "ceramic.d ~ enamel.a": 3.08,
+   "ceramic.d ~ enamel.b": 3.7,
+   "ceramic.d ~ enamel.c": 3.05,
+   "enamel.a ~ enamel.b": 0.63,
+   "enamel.a ~ enamel.c": 0.32,
+   "enamel.b ~ enamel.c": 0.93
+  },
+  "phoneCss": {
+   "control.a ~ board.a": 2.01,
+   "control.a ~ board.b": 0.96,
+   "control.a ~ board.c": 3.29,
+   "control.a ~ inlay.a": 3.34,
+   "control.a ~ inlay.b": 5.19,
+   "control.a ~ inlay.c": 2.56,
+   "control.a ~ ceramic.a": 2.95,
+   "control.a ~ ceramic.b": 1.6,
+   "control.a ~ ceramic.c": 3.23,
+   "control.a ~ ceramic.d": 3.16,
+   "control.a ~ enamel.a": 0.95,
+   "control.a ~ enamel.b": 0.72,
+   "control.a ~ enamel.c": 1.08,
+   "board.a ~ board.b": 2.71,
+   "board.a ~ board.c": 1.39,
+   "board.a ~ inlay.a": 1.63,
+   "board.a ~ inlay.b": 3.33,
+   "board.a ~ inlay.c": 2.98,
+   "board.a ~ ceramic.a": 3.67,
+   "board.a ~ ceramic.b": 2.31,
+   "board.a ~ ceramic.c": 1.84,
+   "board.a ~ ceramic.d": 2.67,
+   "board.a ~ enamel.a": 2.65,
+   "board.a ~ enamel.b": 2.41,
+   "board.a ~ enamel.c": 2.76,
+   "board.b ~ board.c": 3.68,
+   "board.b ~ inlay.a": 3.61,
+   "board.b ~ inlay.b": 5.49,
+   "board.b ~ inlay.c": 2.14,
+   "board.b ~ ceramic.a": 2.72,
+   "board.b ~ ceramic.b": 1.69,
+   "board.b ~ ceramic.c": 3.5,
+   "board.b ~ ceramic.d": 3.39,
+   "board.b ~ enamel.a": 1.86,
+   "board.b ~ enamel.b": 1.63,
+   "board.b ~ enamel.c": 1.98,
+   "board.c ~ inlay.a": 1.15,
+   "board.c ~ inlay.b": 2.11,
+   "board.c ~ inlay.c": 3.41,
+   "board.c ~ ceramic.a": 4.13,
+   "board.c ~ ceramic.b": 3.01,
+   "board.c ~ ceramic.c": 2.21,
+   "board.c ~ ceramic.d": 3.03,
+   "board.c ~ enamel.a": 3.91,
+   "board.c ~ enamel.b": 3.68,
+   "board.c ~ enamel.c": 4.02,
+   "inlay.a ~ inlay.b": 2.12,
+   "inlay.a ~ inlay.c": 2.5,
+   "inlay.a ~ ceramic.a": 3.51,
+   "inlay.a ~ ceramic.b": 2.5,
+   "inlay.a ~ ceramic.c": 2.02,
+   "inlay.a ~ ceramic.d": 2.58,
+   "inlay.a ~ enamel.a": 3.96,
+   "inlay.a ~ enamel.b": 3.73,
+   "inlay.a ~ enamel.c": 4.06,
+   "inlay.b ~ inlay.c": 3.98,
+   "inlay.b ~ ceramic.a": 4.78,
+   "inlay.b ~ ceramic.b": 4.27,
+   "inlay.b ~ ceramic.c": 3.48,
+   "inlay.b ~ ceramic.d": 3.97,
+   "inlay.b ~ enamel.a": 5.64,
+   "inlay.b ~ enamel.b": 5.5,
+   "inlay.b ~ enamel.c": 5.66,
+   "inlay.c ~ ceramic.a": 2.02,
+   "inlay.c ~ ceramic.b": 1.6,
+   "inlay.c ~ ceramic.c": 3.05,
+   "inlay.c ~ ceramic.d": 2.64,
+   "inlay.c ~ enamel.a": 3.31,
+   "inlay.c ~ enamel.b": 3.18,
+   "inlay.c ~ enamel.c": 3.4,
+   "ceramic.a ~ ceramic.b": 1.43,
+   "ceramic.a ~ ceramic.c": 2.1,
+   "ceramic.a ~ ceramic.d": 1.29,
+   "ceramic.a ~ enamel.a": 2.95,
+   "ceramic.a ~ enamel.b": 3.56,
+   "ceramic.a ~ enamel.c": 2.96,
+   "ceramic.b ~ ceramic.c": 2.31,
+   "ceramic.b ~ ceramic.d": 1.96,
+   "ceramic.b ~ enamel.a": 2.39,
+   "ceramic.b ~ enamel.b": 2.18,
+   "ceramic.b ~ enamel.c": 2.49,
+   "ceramic.c ~ ceramic.d": 0.94,
+   "ceramic.c ~ enamel.a": 2.99,
+   "ceramic.c ~ enamel.b": 3.61,
+   "ceramic.c ~ enamel.c": 3.01,
+   "ceramic.d ~ enamel.a": 2.92,
+   "ceramic.d ~ enamel.b": 3.54,
+   "ceramic.d ~ enamel.c": 2.94,
+   "enamel.a ~ enamel.b": 0.64,
+   "enamel.a ~ enamel.c": 0.22,
+   "enamel.b ~ enamel.c": 0.76
+  }
+ }
+}

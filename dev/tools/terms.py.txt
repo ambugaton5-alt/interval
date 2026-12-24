@@ -1,0 +1,361 @@
+"""Interval terms v1: the term database (dev/content/terms/*.txt) -> terms.json, with a lint.
+
+    python3 -I dev/tools/terms.py.txt build    # lint, then write terms.json (exit 1 on any error)
+    python3 -I dev/tools/terms.py.txt lint     # lint only; prints the report
+    python3 -I dev/tools/terms.py.txt check    # terms.json matches its sources (exit 1 if not)
+    python3 -I dev/tools/terms.py.txt stats    # counts per topic, word counts, terms with no links
+
+page.py build runs this first (the page carries terms.json's hash). Canon: dev/design/TERMS.md.
+
+Source format: one block per term, blocks separated by a blank line.
+    # topic <id> | <Name>             sets the topic for the blocks after it
+    @ <id> | <Title>
+    aka: alias; alias {guard} {guard}; ...     what the linker matches in text (see below)
+    needs: id; id                     what the term is built on (shown as "Built on")
+    rel: id; id                       related terms (shown as "Related")
+    hear: <spec>                      what "Hear it" plays (see HEAR below)
+    read: <reading id>                the Library reading for "Read" (title comes from content.json)
+    see|practice|jam: <label> | <href> [| ctx=<Letter>[#b]:<scaleId>]
+    s: <text>                         the short explanation (one or two sentences)
+    x: <text>                         optional: one thing to try
+    only: family; family              link the term only where these instruments are in hand
+    skipin: reading; reading          never auto-link in these readings
+    onlyin: reading; reading          auto-link only in these readings (a word other readings use in another sense)
+    noauto                            only reachable from cards, search and the index
+Any field may carry an instrument family in brackets, which replaces it on that instrument:
+    s[bass]: ...   read[ukulele]: u06   x[guitar]: ...      (families: guitar, bass, ukulele, banjo)
+
+Alias guards (single words, lower case unless the alias is {cs}):
+    {cs}             case-sensitive (CAGED, TAB, Dorian, maj7)
+    {lc}             only when written in lower case ("interval", never the app's name, Interval)
+    {!next:a,b}      not when the next word is a or b     {next:a,b}   only when it is
+    {!prev:a,b}      not when the previous word is a or b {prev:a,b}   only when it is
+Plurals are not generated: list every form the text uses.
+
+HEAR: tokens separated by spaces, played in order. A note is C4, F#3, Bb2 (sounding pitch); join notes with + to
+sound them together (a light strum); :n sets a token's length in beats (default 1); "|" is a short breath; "." is a
+rest. Drum tokens: k kick, s snare, h hat, c click, C accented click. "@100" first sets the tempo (default 132).
+On a bass the default hear is played an octave down unless hear[bass] is given.
+"""
+import json, os, re, sys, hashlib
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SRC = os.path.join(ROOT, "dev", "content", "terms")
+OUT = os.path.join(ROOT, "terms.json")
+FAMILIES = ("guitar", "bass", "ukulele", "banjo")
+SCALES = {"major", "dorian", "phrygian", "lydian", "mixolydian", "minor", "locrian", "harmonicMinor", "melodicMinor",
+          "majorPentatonic", "minorPentatonic"}
+FIELDS = {"aka", "needs", "rel", "hear", "read", "see", "practice", "jam", "s", "x", "only", "skipin", "onlyin"}
+GO = ("see", "read", "practice", "jam")
+ACTIONS = {"action:tuner", "action:inst", "action:key"}
+BANNED = [r"\blet['\u2019]s\b", r"\bgreat job\b", r"\bmagic(al)?\b", r"\bjourney\b", r"\bunlock", r"\bdive\b", r"\bsecret\b",
+          r"\bsuperpower", r"game-changer", r"here'?s the thing", r"the real trick", r"it turns out", r"\bpractis",
+          r"\bsimply\b", r"\bjust remember\b", r"\bawesome\b"]
+DRUMS = set("kshcC")
+NOTE = re.compile(r"^([A-G])([#b]?)(-?\d)$")
+
+
+def smart(t):
+    """Straight quotes to curly: apostrophes after a letter or digit, then double and single quote pairs."""
+    t = re.sub(r"(?<=[A-Za-z0-9♯♭])'", "’", t)
+    out, dq = [], True
+    for ch in t:
+        if ch == '"':
+            out.append("“" if dq else "”"); dq = not dq
+        else:
+            out.append(ch)
+    t = "".join(out)
+    t = re.sub(r"'(?=\S)", "‘", t)
+    return t.replace("'", "’")
+
+
+def parse_alias(raw, where, errs):
+    m = re.match(r"^([^{]+?)\s*((?:\{[^}]*\}\s*)*)$", raw.strip())
+    if not m:
+        errs.append(f"{where}: cannot read alias {raw!r}"); return None
+    text, gtxt = m.group(1).strip(), m.group(2)
+    g = {}
+    for gm in re.finditer(r"\{([^}]*)\}", gtxt):
+        body = gm.group(1).strip()
+        if body in ("cs", "lc"):
+            g[body] = 1; continue
+        gm2 = re.match(r"^(!?)(prev|next):(.+)$", body)
+        if not gm2:
+            errs.append(f"{where}: bad guard {{{body}}} on {text!r}"); continue
+        words = [w.strip() for w in gm2.group(3).split(",") if w.strip()]
+        if any(" " in w for w in words):
+            errs.append(f"{where}: guard words must be single words ({text!r})")
+        key = ("n" if gm2.group(1) else "") + ("p" if gm2.group(2) == "prev" else "x")
+        g[key] = [w.lower() for w in words]
+    if not text:
+        errs.append(f"{where}: empty alias"); return None
+    return text, g
+
+
+def parse_hear(spec, where, errs):
+    toks = spec.split()
+    if toks and toks[0].startswith("@"):
+        if not re.match(r"^@\d{2,3}$", toks[0]):
+            errs.append(f"{where}: bad tempo {toks[0]}")
+        toks = toks[1:]
+    for t in toks:
+        if t in ("|", "."):
+            continue
+        body, _, dur = t.partition(":")
+        if dur and not re.match(r"^\d*\.?\d+$", dur):
+            errs.append(f"{where}: bad length in {t!r}")
+        for part in body.split("+"):
+            if part in DRUMS or part == ".":
+                continue
+            if not NOTE.match(part):
+                errs.append(f"{where}: bad note {part!r} in hear")
+
+
+def parse_go(val, where, errs):
+    parts = [p.strip() for p in val.split("|")]
+    if len(parts) < 2 or not parts[0] or not parts[1]:
+        errs.append(f"{where}: link needs 'label | href'"); return None
+    label, href = parts[0], parts[1]
+    if not (href.startswith("#/") or href in ACTIONS):
+        errs.append(f"{where}: href must start with #/ or be one of {sorted(ACTIONS)}: {href}")
+    out = [smart(label), href]
+    for extra in parts[2:]:
+        m = re.match(r"^ctx=([A-G])([#b]?):(\w+)$", extra)
+        if not m or m.group(3) not in SCALES:
+            errs.append(f"{where}: bad ctx {extra!r}"); continue
+        out.append([m.group(1), {"#": 1, "b": -1, "": 0}[m.group(2)], m.group(3)])
+    return out
+
+
+def read_sources():
+    files = sorted(f for f in os.listdir(SRC) if f.endswith(".txt"))
+    terms, topics, errs, order = {}, [], [], []
+    topic = None
+    for f in files:
+        lines = open(os.path.join(SRC, f), encoding="utf-8").read().split("\n")
+        cur = None
+        for i, line in enumerate(lines, 1):
+            where = f"{f}:{i}"
+            s = line.rstrip()
+            if s.startswith("# topic "):
+                m = re.match(r"^# topic (\w[\w-]*) \| (.+)$", s)
+                if not m:
+                    errs.append(f"{where}: bad topic line"); continue
+                topic = m.group(1)
+                topics.append([topic, m.group(2).strip()])
+                cur = None; continue
+            if s.startswith("#") or not s.strip():
+                if not s.strip():
+                    cur = None
+                continue
+            if s.startswith("@ "):
+                m = re.match(r"^@ ([a-z0-9][a-z0-9-]*) \| (.+)$", s)
+                if not m:
+                    errs.append(f"{where}: bad term line {s!r}"); cur = None; continue
+                tid = m.group(1)
+                if tid in terms:
+                    errs.append(f"{where}: duplicate id {tid}")
+                if not topic:
+                    errs.append(f"{where}: term before any topic")
+                cur = terms[tid] = {"id": tid, "title": smart(m.group(2).strip()), "topic": topic, "f": {}, "where": where}
+                order.append(tid)
+                continue
+            if cur is None:
+                errs.append(f"{where}: text outside a term block: {s[:40]!r}"); continue
+            if s.strip() == "noauto":
+                cur["noauto"] = True; continue
+            m = re.match(r"^(\w+)(?:\[([a-z,]+)\])?:\s*(.*)$", s)
+            if not m:
+                errs.append(f"{where}: cannot read {s[:50]!r}"); continue
+            k, fam, v = m.group(1), m.group(2), m.group(3).strip()
+            if k not in FIELDS:
+                errs.append(f"{where}: unknown field {k}"); continue
+            for fm in (fam.split(",") if fam else [None]):
+                if fm and fm not in FAMILIES:
+                    errs.append(f"{where}: unknown family {fm}")
+                if (k, fm) in cur["f"]:
+                    errs.append(f"{where}: {k}{'[' + fm + ']' if fm else ''} given twice in {cur['id']}")
+                cur["f"][(k, fm)] = (v, where)
+    return terms, topics, errs, order
+
+
+def build(content_path=None):
+    terms, topics, errs, order = read_sources()
+    warns = []
+    readings = {}
+    cp = content_path or os.path.join(ROOT, "content.json")
+    if os.path.isfile(cp):
+        readings = {r["id"]: r for r in json.load(open(cp, encoding="utf-8"))["readings"]}
+    else:
+        warns.append("content.json not found: reading ids not checked")
+    ids = set(terms)
+    out_t, alias_rows, seen_alias = {}, [], {}
+    for tid in order:
+        T = terms[tid]
+        F = T["f"]
+        o = {"n": T["title"], "c": T["topic"]}
+
+        def fams(k):
+            return {fm: F[(k, fm)] for (kk, fm) in F if kk == k and fm}
+
+        # short text and try line
+        if ("s", None) not in F:
+            errs.append(f"{T['where']}: {tid} has no s:")
+        for k, key in (("s", "s"), ("x", "x")):
+            if (k, None) in F:
+                o[key] = smart(F[(k, None)][0])
+            fm = fams(k)
+            if fm:
+                o[key.upper()] = {f: smart(v) for f, (v, w) in fm.items()}
+        for key in ("s", "x"):
+            texts = [o.get(key)] + list((o.get(key.upper()) or {}).values())
+            for t in filter(None, texts):
+                n = len(t.split())
+                lim = 52 if key == "s" else 26
+                if n > lim:
+                    warns.append(f"{tid}: {key} is {n} words (aim for {lim} or fewer)")
+                for b in BANNED:
+                    if re.search(b, t, re.I):
+                        errs.append(f"{tid}: banned phrase /{b}/ in {key}")
+                if re.search(r"\b[A-G](#|b(?=[\s,.;:)]|$|\d))", t):
+                    errs.append(f"{tid}: write accidentals as \u266f/\u266d in prose: {t[:60]}")
+        # graph
+        for k, key in (("needs", "b"), ("rel", "r")):
+            if (k, None) in F:
+                lst = [x.strip() for x in F[(k, None)][0].split(";") if x.strip()]
+                for x in lst:
+                    if x not in ids:
+                        errs.append(f"{F[(k, None)][1]}: {tid} {k} unknown term {x!r}")
+                    if x == tid:
+                        errs.append(f"{F[(k, None)][1]}: {tid} lists itself in {k}")
+                o[key] = [x for x in lst if x in ids and x != tid]
+        # hear
+        if ("hear", None) in F:
+            parse_hear(F[("hear", None)][0], F[("hear", None)][1], errs); o["h"] = F[("hear", None)][0]
+        hf = fams("hear")
+        if hf:
+            for f, (v, w) in hf.items():
+                parse_hear(v, w, errs)
+            o["H"] = {f: v for f, (v, w) in hf.items()}
+        # links
+        g, G = {}, {}
+        for k in GO:
+            items = [(None, F[(k, None)])] if (k, None) in F else []
+            items += list(fams(k).items())
+            for fm, (v, w) in items:
+                if k == "read":
+                    if readings and v not in readings:
+                        errs.append(f"{w}: {tid} read: unknown reading {v}")
+                    val = v
+                else:
+                    val = parse_go(v, w, errs)
+                    if val is None:
+                        continue
+                (g if fm is None else G.setdefault(fm, {}))[k] = val
+        if g:
+            o["g"] = g
+        if G:
+            o["G"] = G
+        if ("only", None) in F:
+            only = [x.strip() for x in F[("only", None)][0].split(";") if x.strip()]
+            bad = [x for x in only if x not in FAMILIES]
+            if bad:
+                errs.append(f"{tid}: only: unknown family {bad}")
+            o["o"] = only
+        if ("onlyin", None) in F:
+            oi = [x.strip() for x in F[("onlyin", None)][0].split(";") if x.strip()]
+            for x in oi:
+                if readings and x not in readings:
+                    errs.append(f"{tid}: onlyin unknown reading {x}")
+            o["oi"] = oi
+        if ("skipin", None) in F:
+            sk = [x.strip() for x in F[("skipin", None)][0].split(";") if x.strip()]
+            for x in sk:
+                if readings and x not in readings:
+                    errs.append(f"{tid}: skipin unknown reading {x}")
+            o["k"] = sk
+        if T.get("noauto"):
+            o["na"] = 1
+        if not any(key in o for key in ("g", "G")) and not o.get("r"):
+            warns.append(f"{tid}: no links and no related terms")
+        out_t[tid] = o
+        # aliases
+        if ("aka", None) not in F:
+            warns.append(f"{tid}: no aka (the linker cannot find it in text)")
+        else:
+            v, w = F[("aka", None)]
+            for raw in [x for x in v.split(";") if x.strip()]:
+                p = parse_alias(raw, w, errs)
+                if not p:
+                    continue
+                text, gd = p
+                norm = norm_alias(text, gd.get("cs"))
+                key = (norm, json.dumps({k: v for k, v in gd.items() if k not in ("cs", "lc")}, sort_keys=True))
+                if key in seen_alias and seen_alias[key] != tid:
+                    errs.append(f"{w}: alias {text!r} already belongs to {seen_alias[key]}")
+                seen_alias[key] = tid
+                row = [smart(text).replace("’", "'"), tid]
+                if gd:
+                    row.append(gd)
+                alias_rows.append(row)
+    # unguarded aliases shared across terms
+    plain = {}
+    for row in alias_rows:
+        gd = row[2] if len(row) > 2 else {}
+        if gd and any(k not in ("cs", "lc") for k in gd):
+            continue
+        n = norm_alias(row[0], gd.get("cs"))
+        if n in plain and plain[n] != row[1]:
+            errs.append(f"alias {row[0]!r} is unguarded in both {plain[n]} and {row[1]}")
+        plain[n] = row[1]
+    data = {"v": 1, "topics": topics, "t": out_t, "a": alias_rows}
+    return data, errs, warns
+
+
+def norm_alias(text, cs=False):
+    t = text.replace("’", "'").replace("–", "-").replace("—", "-").replace("-", " ")
+    t = re.sub(r"\s+", " ", t).strip()
+    return t if cs else t.lower()
+
+
+def dumps(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+def stats(data):
+    from collections import Counter
+    t = data["t"]
+    c = Counter(v["c"] for v in t.values())
+    names = dict(data["topics"])
+    for k, n in c.items():
+        print(f"  {names.get(k, k):28s} {n}")
+    words = [len(v["s"].split()) for v in t.values() if "s" in v]
+    print(f"  {len(t)} terms, {len(data['a'])} aliases; short text {min(words)}-{max(words)} words, mean {sum(words)/len(words):.1f}")
+    print(f"  hear: {sum(1 for v in t.values() if 'h' in v or 'H' in v)}; read: {sum(1 for v in t.values() if 'read' in v.get('g', {}))};"
+          f" see: {sum(1 for v in t.values() if 'see' in v.get('g', {}))}; practice: {sum(1 for v in t.values() if 'practice' in v.get('g', {}))};"
+          f" jam: {sum(1 for v in t.values() if 'jam' in v.get('g', {}))}; per-instrument text: {sum(1 for v in t.values() if 'S' in v or 'X' in v)}")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "build"
+    data, errs, warns = build()
+    for w in warns:
+        print("  warn ", w)
+    for e in errs:
+        print("  ERROR", e)
+    if cmd == "stats":
+        stats(data)
+    if errs:
+        print(f"terms: {len(errs)} error(s)"); sys.exit(1)
+    text = dumps(data)
+    if cmd == "build":
+        same = os.path.isfile(OUT) and open(OUT, encoding="utf-8").read() == text
+        if not same:
+            open(OUT, "w", encoding="utf-8").write(text)
+        print(f"terms: {len(data['t'])} terms, {len(data['a'])} aliases -> terms.json {len(text.encode()):,} bytes{' (unchanged)' if same else ''}")
+    elif cmd == "check":
+        same = os.path.isfile(OUT) and open(OUT, encoding="utf-8").read() == text
+        print("terms: terms.json", "matches its sources" if same else "DIFFERS from its sources (run build)")
+        sys.exit(0 if same else 1)
+    elif cmd == "lint":
+        print(f"terms: lint clean ({len(warns)} warnings)")

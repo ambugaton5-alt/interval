@@ -1,0 +1,25 @@
+# Cloudflare serves the repository root as static files; keep everything non-public excluded.
+# Positive allowlist source of truth: dev/tools/publish_manifest.mjs
+dev/
+tools/
+public/
+.github/
+.git/
+.claude/
+.codex-attachments/
+.mcp.json
+.gitignore
+.assetsignore
+README.md
+CLAUDE.md
+AGENTS.md
+Interval.exe
+*.zip
+*.apk
+*.f32
+optix7cache.db
+output/
+tmp/
+UsersLocal*
+inst/circle-nylon-v1.wav
+.*
