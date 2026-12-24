@@ -1,0 +1,22 @@
+@layer overrides {
+  :is(.iv-jam-neck[data-night-finish="ivory"],.udf-board[data-night-finish="ivory"] + *) .mk-sym.is-tone .mk-shape {
+    fill:#ead7bd;
+    stroke:#8e7962;
+    stroke-width:1;
+  }
+  :is(.iv-jam-neck[data-night-finish="bevel"],.udf-board[data-night-finish="bevel"] + *) .mk-sym.is-tone .mk-shape {
+    fill:#201d1a;
+    stroke:#bcab92;
+    stroke-width:1.5;
+  }
+  :is(.iv-jam-neck[data-night-finish="mixed"],.udf-board[data-night-finish="mixed"] + *) .mk-sym.is-tone .mk-shape {
+    fill:#1f1916;
+    stroke:#836e5c;
+    stroke-width:1;
+  }
+  html[data-folio] .iv[data-theme=dark] :is(.iv-jam-neck[data-smoke],.udf-board[data-smoke] + *) .mk-sym.is-scale .mk-shape {
+    fill:#403b35;
+    stroke:#958a79;
+    stroke-width:1;
+  }
+}

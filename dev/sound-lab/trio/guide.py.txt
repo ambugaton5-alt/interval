@@ -1,0 +1,179 @@
+"""Render the Window Seat phone chart from the play-along and its cue sheet."""
+from bisect import bisect_right
+from functools import lru_cache
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import subprocess
+import wave
+
+from PIL import Image, ImageDraw, ImageFont
+
+OUT = Path(__file__).resolve().parents[1] / 'out/07'
+W, H, FPS = 720, 1280, 12
+RATE, BEAT, BAR = 48000, 32000, 128000
+TICK = RATE // FPS
+INK, PAPER, MUTED = '#102B35', '#FFFAE8', '#ADCBCC'
+GOLD, MINT, RULE = '#FFBF69', '#83E0C4', '#385962'
+FONTS = Path(os.getenv('WINDIR', 'C:/Windows')) / 'Fonts'
+
+
+@lru_cache(maxsize=64)
+def font(face, size):
+    return ImageFont.truetype(str(FONTS / (face + '.ttf')), size)
+
+
+def label(draw, x, y, text, size, colour=PAPER, face='calibrib', anchor='lm', width=620):
+    """Keep chord symbols intact, fitting the longest alteration at runtime."""
+    while size > 22 and draw.textlength(text, font=font(face, size)) > width:
+        size -= 2
+    assert draw.textlength(text, font=font(face, size)) <= width, text
+    draw.text((x, y), text, font=font(face, size), fill=colour, anchor=anchor)
+
+
+def base():
+    im = Image.new('RGB', (W, H), INK)
+    d = ImageDraw.Draw(im)
+    label(d, 52, 79, 'INTERVAL   /   SESSIONS 07', 24, MINT, 'consolab')
+    label(d, 50, 152, 'Window Seat', 63, PAPER, 'georgiai', width=440)
+    label(d, 52, 226, 'PIANO TRIO    /    90 BPM    /    4⁄4', 22, MUTED, 'consolab')
+    # Original miniature landscape, seen through a train window.
+    d.rounded_rectangle((510, 58, 668, 240), radius=49, fill='#D37C5B', outline=PAPER, width=3)
+    d.ellipse((566, 90, 634, 158), fill='#FFE7A6')
+    d.polygon([(513, 150), (556, 119), (601, 151), (665, 124), (665, 174), (513, 174)], '#895766')
+    d.polygon([(513, 141), (585, 162), (665, 140), (665, 200), (513, 200)], '#2D6165')
+    d.polygon([(513, 175), (555, 170), (665, 182), (665, 191), (513, 191)], '#72A79C')
+    d.line((575, 175, 605, 175), fill=GOLD, width=3)
+    d.line((592, 182, 620, 182), fill=GOLD, width=2)
+    d.rounded_rectangle((513, 172, 665, 237), radius=44, fill=INK)
+    d.rectangle((513, 171, 665, 189), fill='#72A79C')
+    d.line((571, 176, 604, 176), fill=GOLD, width=3)
+    d.line((589, 183, 617, 183), fill=GOLD, width=2)
+    d.polygon([(513, 180), (545, 188), (578, 198), (665, 184), (665, 202), (515, 202)], INK)
+    d.rounded_rectangle((510, 58, 668, 240), radius=49, outline=PAPER, width=3)
+    for y in [286, 830, 994]:
+        d.line((52, y, 667, y), fill=RULE, width=2)
+    return im
+
+
+def validate(data, wav):
+    if (data['tempo'], data['rate']) != (90, RATE):
+        raise ValueError('Expected the 90 bpm session at 48 kHz')
+    if (wav.getnchannels(), wav.getframerate(), wav.getnframes()) != (2, RATE, data['frames']):
+        raise ValueError('The cue sheet and the stereo play-along have different clocks')
+    tick = BAR
+    for q in data['cues']:
+        if (q['frame'] != tick or q['beats'] not in (2, 4) or q['bar'] != tick // BAR
+                or tick % BAR + q['beats'] * BEAT > BAR or not q['name']):
+            raise ValueError(f'Unexpected chord or position {q}')
+        tick += q['beats'] * BEAT
+        if q['endFrame'] != tick and not (tick == BAR * 33 and q['endFrame'] == data['frames']):
+            raise ValueError(f'Unexpected chord end {q}')
+    if tick != BAR * 33 or tick > data['frames']:
+        raise ValueError('Expected one count-in and 32 complete bars')
+
+
+def direction(bar):
+    if not bar:
+        return 'Count in with the trio.'
+    if bar < 8:
+        return 'Listen for the piano’s tune.'
+    if bar == 8:
+        return 'Get ready to take the melody.'
+    if bar < 16:
+        return 'Play your answer to the piano.'
+    if bar == 16:
+        return 'Keep the melody into the bridge.'
+    if bar < 24:
+        return 'Lead the trio through the changes.'
+    if bar == 24:
+        return 'Take the chords next bar.'
+    if bar < 32:
+        return 'Play chords with bass and drums.'
+    return 'Let the last chord ring.'
+
+
+def page(bg, cues, k, bar, beat, held):
+    im = bg.copy()
+    d = ImageDraw.Draw(im)
+    current = cues[k] if k >= 0 else None
+    nxt = cues[k+1] if k+1 < len(cues) else None
+    section = current['section'] if current else 'Count-in'
+    label(d, 52, 345, section, 43, PAPER, width=380)
+    label(d, 668, 345, f'BAR  {bar:02} / 32' if bar else '4 BEATS',
+          28, MUTED, 'consolab', 'rm')
+    label(d, 360, 442, 'NOW' if bar else 'COUNT', 25, GOLD, 'consolab', 'mm')
+    label(d, 360, 568, current['name'] if bar else str(beat + 1),
+          158, GOLD, 'georgia', 'mm', 614)
+    for j in range(4):
+        x = 52 + j*157
+        active = not held and j == beat
+        label(d, x+72, 732, str(j+1), 44 if active else 35,
+              GOLD if active else MUTED, 'calibrib', 'mm')
+        d.rounded_rectangle((x, 772, x+144, 783), 5, fill=GOLD if active else RULE)
+    label(d, 52, 908, 'NEXT' if nxt else 'END', 26, MINT, 'consolab')
+    label(d, 668, 898, nxt['name'] if nxt else 'Hold', 80, MINT, 'georgia', 'rm', 485)
+    if nxt:
+        when = 'First bar' if not bar else 'Beat 3' if nxt['bar'] == bar else 'Next bar'
+        label(d, 52, 949, when, 27, MUTED, 'calibri')
+    label(d, 360, 1067, direction(bar), 37, PAPER, 'calibri', 'mm', 620)
+    for j in range(32):
+        x = 52 + 19*j + 4*(j//8)
+        tint = MINT if j < bar-1 else GOLD if j == bar-1 else RULE
+        d.rounded_rectangle((x, 1137, x+14, 1165), 3, fill=tint)
+    return im
+
+
+def render(folder):
+    music = folder / '02-Window-Seat-Play-Along.wav'
+    data = json.loads((folder/'guide.json').read_text(encoding='utf8'))
+    with wave.open(str(music), 'rb') as wav:
+        validate(data, wav)
+    cues = data['cues']
+    starts = [c['frame'] for c in cues]
+    ff = os.getenv('FFMPEG', 'ffmpeg')
+    video = folder/'Window-Seat.mp4'
+    cmd = [ff, '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS),
+           '-vcodec', 'png', '-i', 'pipe:0', '-i', str(music),
+           '-map', '0:v:0', '-map', '1:a:0', '-map_metadata', '1',
+           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p',
+           '-g', '96', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', str(video)]
+    bg = base()
+    total = (data['frames'] + TICK - 1) // TICK
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
+        try:
+            for j in range(total):
+                sample = j*TICK
+                bar = min(32, sample//BAR)
+                k = bisect_right(starts, sample)-1
+                beat, progress = divmod(sample % BAR, BEAT)
+                held = sample >= BAR*33
+                if progress == 0:
+                    static = page(bg, cues, k, bar, beat, held)
+                im = static.copy()
+                if not held:
+                    d = ImageDraw.Draw(im)
+                    x = 52 + 157*beat
+                    d.rounded_rectangle((x, 772, x + 144*(progress+TICK)//BEAT, 783),
+                                        5, fill=PAPER)
+                packet = BytesIO()
+                im.save(packet, 'PNG', compress_level=1)
+                proc.stdin.write(packet.getbuffer())
+        finally:
+            proc.stdin.close()
+        if proc.wait():
+            raise RuntimeError('FFmpeg could not encode the chart')
+    # song/wave.mjs writes the full source acknowledgements as ICMT.
+    with music.open('rb') as stream:
+        info = stream.read(65536)
+    pos = info.index(b'ICMT') + 4
+    n = int.from_bytes(info[pos:pos+4], 'little')
+    credits = info[pos+4:pos+4+n].rstrip(b'\0')
+    if not credits or credits not in video.read_bytes():
+        raise ValueError('Missing play-along credits in MP4')
+    print(f'{video}   {video.stat().st_size:,} bytes   {total} frames   {FPS} fps')
+
+
+if __name__ == '__main__':
+    render(OUT)

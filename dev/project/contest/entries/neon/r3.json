@@ -1,0 +1,123 @@
+{
+  "title": "The River at Five Seventeen",
+  "notes": "I wanted a long guitar note to have a place to go. The piano rocks in six, the drummer sometimes counts three across it, and the bass holds the shore. After the first refrain the piano hands four bars to the strings. The second climb leans harder on the B dominant before the band opens up again. Let the last three drum notes carry the opening arpeggio into the closing chord.",
+  "prefs": {
+    "style": "sixeight",
+    "rig": null,
+    "arc": "flat",
+    "room": 0.37,
+    "bleed": 0.04
+  },
+  "song": {
+    "key": {
+      "tonic": "E",
+      "mode": "minor"
+    },
+    "tempo": 54,
+    "meter": "6/8",
+    "seed": 531741,
+    "swing": null,
+    "feel": null,
+    "reverb": "hall",
+    "sections": [
+      {"name":"Before dawn","bars":4,"energy":1,"roman":"iadd9 bVImaj7 bIII bVII/2","mute":{"drums":true,"synth":true},"parts":{"keys":"arp"},"fill":false},
+      {"name":"First verse","bars":8,"energy":2,"roman":"i bVI bIII bVII i7 bVImaj7 bIII bVIIsus4,bVII","mute":{"synth":true},"parts":{"keys":"ballad"},"fill":false,"beat":"sway"},
+      {"name":"Three steps","bars":4,"energy":2,"roman":"iv7 i/b3 bVImaj7 V7sus4,V7","parts":{"keys":"arp"},"fill":false,"beat":"crossing"},
+      {"name":"First refrain","bars":8,"energy":4,"roman":"i bVI bIII bVII i7 bVImaj7 bIII bVIIsus4,bVII","parts":{"keys":"ballad"},"fill":false,"beat":"water"},
+      {"name":"Undertow","bars":4,"energy":2,"roman":"iadd9 bVImaj7 bIII bVII/2","mute":{"keys":true},"fill":false,"beat":"under"},
+      {"name":"Answer","bars":4,"energy":2,"roman":"i bVI bIII bVII/2","mute":{"synth":true},"parts":{"keys":"arp"},"fill":false,"beat":"under"},
+      {"name":"Still","bars":4,"energy":1,"roman":"iv7 i/b3 bVImaj7 bVII","mute":{"drums":true,"bass":true,"synth":true},"parts":{"keys":"block"},"fill":false},
+      {"name":"Three steps up","bars":4,"energy":3,"roman":"iv7 bIII/5 bVImaj7 V7sus4,V7b9","parts":{"keys":"arp"},"fill":false,"beat":"build"},
+      {"name":"Last refrain","bars":8,"energy":5,"roman":"i bVI bIII bVII i7 bVImaj7 bIII bVIIsus4,bVII","parts":{"keys":"ballad"},"fill":false,"beat":"tide"},
+      {"name":"At the bank","bars":4,"energy":2,"roman":"iadd9 bVImaj7 V7sus4,V7 iadd9","mute":{"synth":true},"parts":{"keys":"arp"},"fill":false,"beat":"echo"}
+    ],
+    "band": {
+      "drums": {"on":true,"kit":"virtuosity","vol":0.69,"rev":0.17},
+      "bass": {"on":true,"voice":"finger","vol":0.7,"rev":0.035,"busy":-1},
+      "gtr": {"on":false},
+      "keys": {"on":true,"voice":"piano","part":"arp","vol":0.77,"pan":-0.13,"rev":0.24,"busy":0},
+      "synth": {"on":true,"voice":"strings","part":"pad","vol":0.34,"pan":0.24,"rev":0.25,"busy":-1}
+    },
+    "patterns": {
+      "sway": {
+        "bars": 8, "steps": 12,
+        "lanes": {
+          "K": {"s":"o...........x.......o...x...........o...........x.........o.x...o.......x.......o...x..........."},
+          "X": {"s":"......o...........o...........o...........o...........x...........x...........o...........x....."},
+          "H": {"s":"o.g.g.o.g.g.o.g.o.o...g.o...g.o.g.o.o.g.o.o.....x.o.o.x.o.o.x.o.g.x.o.o.x.o.o.x.o.o.o.o.o.o....."},
+          "M": {"s":"............................................g...............................................o..."},
+          "F": {"s":"..............................................o...............................................o."}
+        }
+      },
+      "crossing": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x...........x...........x...........x..........."},
+          "T": {"s":"....o.......................................o..."},
+          "M": {"s":"........o....................................o.."},
+          "F": {"s":"..........x.............o...o...x.............x."},
+          "H": {"s":"o.o...o.....o...o.o.o..........................."},
+          "X": {"s":"......o...........x.......................o....."},
+          "P": {"s":"..............................x................."}
+        }
+      },
+      "water": {
+        "bars": 8, "steps": 12,
+        "lanes": {
+          "K": {"s":"X.......x...x...o.....o.x.......o.x.x...........X...o...x...x.........x.x...x.......x..........."},
+          "S": {"s":"......x...........x..g........x...........x...........x..........gX...........x...........x....."},
+          "R": {"s":"x.o.o.x.o.o.x.o.o.x.o...x.o...x.o.o.x.o.o.x.....x.o.o.x.o.o.x.o.o.x.o.o.x.o.o.x...o.x.o.o......."},
+          "P": {"s":"......o...........o...........o...........o...........o...........o...........o................."},
+          "M": {"s":"............................................o................................................o.."},
+          "F": {"s":"..............................................x...............................................x."},
+          "T": {"s":"............................................................................................o..."}
+        }
+      },
+      "under": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x...........o...........x.........o.o..........."},
+          "P": {"s":"......x........................................."},
+          "H": {"s":"o...o.......o.g.g.o.g.g.o.g.g.o.g.g.o.g.o.o....."},
+          "X": {"s":"..................o...........o...........o....."},
+          "M": {"s":"............................................o..."},
+          "F": {"s":"..............................................o."}
+        }
+      },
+      "build": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"x...........x.......o...x...o...x...x..........."},
+          "T": {"s":"....o...................o...o...x..............."},
+          "M": {"s":"........o......................................."},
+          "F": {"s":"..........x.o...o...o...o.o.x.o.x.o.x.....x....."},
+          "P": {"s":"......o...........o...........................o."},
+          "S": {"s":"..................o.................x.o.o.X....."}
+        }
+      },
+      "tide": {
+        "bars": 8, "steps": 12,
+        "lanes": {
+          "K": {"s":"X...o...x...x.......o.x.x...x.....o.x...........X.......x...x...o.....x.x.......o...x..........."},
+          "S": {"s":"......X...........x..........gx...........x...........x...........X..g........x...........x....."},
+          "R": {"s":"x.o.o.x.o.o.x.o...x.o.o.x.o.o.x.o.o.x.o.o.x.....x.o.o.x.o.o.x.o.o.x.o.o.x.o.o.x.....x.o........."},
+          "P": {"s":"......o...........o...........o...........o...........o...........o...........o................."},
+          "T": {"s":"............................................o...........................................o......."},
+          "F": {"s":"..............................................x...............................................x."},
+          "M": {"s":"............................................................................................o..."}
+        }
+      },
+      "echo": {
+        "bars": 4, "steps": 12,
+        "lanes": {
+          "K": {"s":"o...........o...........o......................."},
+          "X": {"s":"......o........................................."},
+          "P": {"s":"......o...........o............................."},
+          "M": {"s":"................................g.......o......."},
+          "F": {"s":"..................................o.........x..."},
+          "T": {"s":"....................................o..........."}
+        }
+      }
+    }
+  }
+}

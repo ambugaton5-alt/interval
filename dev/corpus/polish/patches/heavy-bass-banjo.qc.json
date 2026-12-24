@@ -1,0 +1,224 @@
+[
+ {
+  "id": "HV01",
+  "old": "Play the three versions above clean and the full chords win easily. Turn the gain up and it reverses, which is the odd part: the chord with the fewest notes comes out clearest. Distortion adds new tones to everything you feed it, and it makes more of them from the gaps between your notes. A root and a fifth are so closely related that what gets added mostly lands on notes you were already playing. Add a third and the extras start to clash, which is the mush you hear when a full chord goes through a high-gain amp.",
+  "new": "Play the three versions above clean and the full chords win easily. Turn the gain up and it reverses, which is the odd part: the chord with the fewest notes comes out clearest. Distortion adds new tones to everything you feed it, and it makes more of them from the gaps between your notes. A root and a fifth are so closely related that what gets added mostly lands on notes you were already playing. Add a third and the extras start to clash, which is the mush a full chord turns into through a high-gain amp.",
+  "why": "voice: no claim about what the player hears"
+ },
+ {
+  "id": "HV01",
+  "old": "If the higher strings ring by accident, let the underside of the index finger lie lightly across them. It mutes everything the pick might catch, and that matters more with distortion than it ever did without.",
+  "new": "If the thinner strings ring by accident, let the underside of the index finger lie lightly across them. It mutes everything the pick might catch, and that matters more with distortion than it ever did without.",
+  "why": "voice: “thinner”, not “higher”, says which strings"
+ },
+ {
+  "id": "HV01",
+  "old": "The same shape works with its root on string 5. Where is C5, and which three notes do you get?",
+  "new": "The same shape works with its root on string 5, and the band has already sent you there for C5. Where do the other two fingers go, and which three notes do you get?",
+  "why": "QC: question no longer answered by the tool lead"
+ },
+ {
+  "id": "HV05",
+  "old": "In ordinary minor the second note of the scale is two frets above the root. Lower it to one fret and you have the <strong>♭2</strong>. Because it sits a half step over home it never stops leaning back down on it, which is why riffs use it as a stab: chug on the open string, jab fret 1, fall back.",
+  "new": "In ordinary minor the second note of the scale is two frets above the root. Lower it to one fret and you have the <strong>♭2</strong>. Because it sits one fret over home it never stops leaning back down on it, which is why riffs use it as a stab: chug on the open string, jab fret 1, fall back.",
+  "why": "teaching: frets, not “half step”, before the term"
+ },
+ {
+  "id": "HV05",
+  "old": "One fret above home leans on it. One fret below the fifth refuses it.",
+  "new": "One fret above home leans on it. One fret below the fifth sits as far from it as a note can.",
+  "why": "voice: notes don’t refuse; echoes the lesson"
+ },
+ {
+  "id": "HV05",
+  "old": "The ♭2 is B♭, at fret 1 of the A string. The tritone is E♭, at fret 1 of the D string, one fret under the fifth. Same two moves, one string higher.",
+  "new": "The ♭2 is B♭, at fret 1 of the A string. The tritone is E♭, at fret 1 of the D string, one fret under the fifth. Same two moves, each one string thinner.",
+  "why": "voice: says which way “higher” runs"
+ },
+ {
+  "id": "HV07",
+  "old": "Strum the three lowest strings open. Recognise it? D, A, D: a root, its fifth and the root again. The tuning has built a power chord into the open strings, and the same thing is true at every fret. Lay one finger flat across those three strings and you have the power chord named by the note on the sixth string.",
+  "new": "Strum the three thickest strings open. Recognise it? D, A, D: a root, its fifth and the root again. The tuning has built a power chord into the open strings, and the same thing is true at every fret. Lay one finger flat across those three strings and you have the power chord named by the note on the sixth string.",
+  "why": "voice: “thickest” says which end"
+ },
+ {
+  "id": "HV07",
+  "old": "That includes your chords, with one catch. Any chord that used the sixth string needs rethinking, and the full open E chord no longer works as fingered. Most players in drop D stay on the low three strings for riffs and the high four for everything else.",
+  "new": "That includes your chords, with one catch. Any chord that used the sixth string needs rethinking, and the full open E chord no longer works as fingered. Most players in drop D keep the three thickest strings for riffs and play chords on the thinner strings, which never changed.",
+  "why": "QC: “low three” plus “high four” made seven strings"
+ },
+ {
+  "id": "HV08",
+  "old": "<strong>Tremolo picking</strong> is strict alternate picking, down-up-down-up, on a single note, fast and perfectly even. The left hand plays a melody slowly, one note every beat or two. The right hand fills each of those notes with as many strokes as will fit.",
+  "new": "<strong>Tremolo picking</strong> is strict alternate picking, down-up-down-up, on a single note, fast and perfectly even. The left hand plays a melody slowly, one note every beat or two. The right hand fills each of those notes with an exact, counted number of strokes.",
+  "why": "QC: matches “never as fast as possible” below"
+ },
+ {
+  "id": "HV08",
+  "old": "Now a band. The chords are A minor and F minor, two bars each, with a blast beat when the energy is up.",
+  "new": "Now a band. The chords are A minor and F minor, a bar each, back and forth, with a blast beat when the energy is up.",
+  "why": "QC: the blackmediant loop is one bar per chord"
+ },
+ {
+  "id": "bs00",
+  "old": "Those are the guitar’s lowest four strings, one octave down. Anything you learn about guitar’s E, A, D and G strings works here too.",
+  "new": "Those are the same notes as a guitar’s four thickest strings, one octave down, so any note a guitarist finds on those four sits at the same fret on yours.",
+  "why": "QC: notes carry over from guitar, not everything"
+ },
+ {
+  "id": "bs00",
+  "old": "A tuner is quickest, and Interval’s is right here. Pluck a string, let it ring, and turn its peg until the pointer settles in the notch and the tuner says <strong>In tune</strong>. Low notes take a moment to settle, so wait half a second before you read it. On a phone, the 12th-fret harmonic reads more steadily than the open string, and the tuner knows it’s the same string.",
+  "new": "A tuner is quickest, and Interval’s is right here. Pluck a string, let it ring, and turn its peg until the pointer settles in the notch and the tuner says <strong>In tune</strong>. Low notes take a moment to settle, so wait half a second before you read it. On a phone, a harmonic reads more steadily than the open string: rest a finger lightly on the string right over the 12th fret wire, without pressing, and pluck. The tuner knows it’s the same string.",
+  "why": "utility: says how to play the harmonic"
+ },
+ {
+  "id": "bs00",
+  "old": "Pluck with the pad of your index finger, pulling it across the string so it comes to rest against the next string down. That landing stops the finger and keeps the string it lands on quiet.",
+  "new": "Pluck with the pad of your index finger, pulling it across the string so it comes to rest against the next thicker string. That landing stops the finger and keeps the string it lands on quiet.",
+  "why": "voice: “thicker” says which way “down” runs"
+ },
+ {
+  "id": "bs00",
+  "old": "Strings count from 1, the thinnest. Open, they’re E A D G from thick to thin. Fret 5 matches the next string up, every time.",
+  "new": "Strings count from 1, the thinnest. Open, they’re E A D G from thick to thin. Fret 5 matches the next thinner string, every time.",
+  "why": "voice: “next string up” said no direction"
+ },
+ {
+  "id": "bs00",
+  "old": "Fret 5: D up five semitones is G. Play them together and listen for the wobble to stop.",
+  "new": "Fret 5: count five frets up from D and you reach G. Play them together and listen for the wobble to stop.",
+  "why": "teaching: frets, not an untaught “semitones”"
+ },
+ {
+  "id": "bs01",
+  "old": "Play the loop in a new order: <strong>Am, F, C, G</strong>. Same four roots, starting from A.",
+  "new": "Play the loop in a new order: <strong>Am, F, C, G</strong>. Same four roots, starting from A. Does it still sound like the same loop?",
+  "why": "teaching: transfer task asks before the check"
+ },
+ {
+  "id": "bs01",
+  "old": "Same notes, different starting point, and it sounds sadder: starting on Am makes the music feel like it’s in A minor. The bass is where the ear looks for home.",
+  "new": "Same notes, different starting point, and most ears hear it as sadder, because starting on Am puts home on A, in A minor. The bass is where the ear looks for home.",
+  "why": "voice: no claim about what the player heard"
+ },
+ {
+  "id": "bs02",
+  "old": "In standard tuning, E A D G from the lowest string, the strings are all a fourth apart, so that shape works from every root on strings 4, 3 and 2. That is the luck of the bass: learn a shape once and you have the fifth of every chord. The table is in standard tuning too. In Drop D the lowest string is a tone down: a root on it sits two frets higher than the table says, and its fifth is on the same fret, one string up.",
+  "new": "In standard tuning, E A D G from the lowest string, every pair of strings is the same distance apart, the step the first lesson’s tuning check measured, so that shape works from every root on strings 4, 3 and 2. That is the luck of the bass: learn a shape once and you have the fifth of every chord. The table is in standard tuning too. In Drop D the lowest string is two frets down: a root on it sits two frets higher than the table says, and its fifth is on the same fret, one string up.",
+  "why": "teaching: no untaught “fourth” or “tone”"
+ },
+ {
+  "id": "bs03",
+  "old": "Next time you leave most of the beats empty on purpose, and the bass starts to lock with the drummer.",
+  "new": "Next time you leave some of the beats empty on purpose, and the bass starts to lock with the drummer.",
+  "why": "QC: bs04 leaves half the beats empty, not most"
+ },
+ {
+  "id": "bs04",
+  "old": "Let each note ring until just before the next one. The gap before beat 4 is short; the note on 4 can ring a little longer, into the next bar.",
+  "new": "Let each note ring until just before the next one. The first two get a beat and a half each; the note on 4 gets only one beat before the bar comes round again, so it is the shortest.",
+  "why": "QC: the note on 4 is shortest, not longest"
+ },
+ {
+  "id": "bs04",
+  "old": "Play the 3-3-2 using root on 1, fifth on 2-and, root on 4, on E.",
+  "new": "Play the 3-3-2 on E with the fifth in the middle: root on 1, fifth on 2-and, root on 4. Where do you find that fifth?",
+  "why": "teaching: transfer task now asks something"
+ },
+ {
+  "id": "bs05",
+  "old": "<strong>Not sure which note to approach from?</strong> Find the next root first, then go one fret towards the nut, on the same string or the one above.",
+  "new": "<strong>Not sure which note to approach from?</strong> Find the next root first, then go one fret towards the nut on the same string. If the root is an open string, the note below it is on the next thicker string.",
+  "why": "QC: “the one above” ran the wrong way"
+ },
+ {
+  "id": "bs05",
+  "old": "Approach each root from a semitone <em>above</em> instead: into F from F♯, into G from A♭, into C from C♯.",
+  "new": "Approach each root from a semitone <em>above</em> instead: into F from F♯, into G from A♭, into C from C♯. Does the line still lead into each chord, and in the same way?",
+  "why": "teaching: transfer task asks before the check"
+ },
+ {
+  "id": "bs06",
+  "old": "The pattern moves with the chord. On <strong>D</strong>, start from the open D string: D, F♯, A, B, C and back. On <strong>E</strong>, start from the open E string: E, G♯, B, C♯, D and back. The fingering is the same shape each time, just a string over.",
+  "new": "The pattern moves with the chord. On <strong>D</strong>, start from the open D string: D, F♯, A, B, C and back. On <strong>E</strong>, start from the open E string: E, G♯, B, C♯, D and back. The fingering is the same shape each time, moved one string thinner for D and one string thicker for E.",
+  "why": "QC: says which way the shape moves"
+ },
+ {
+  "id": "bs06",
+  "old": "Next time, five notes, one riff, and a bass line that asks a question.",
+  "new": "Next time, five notes, one riff, and a bass line that ends on a question.",
+  "why": "voice: bass lines don’t ask"
+ },
+ {
+  "id": "bs07",
+  "old": "Five notes, a rhythm, and an ending you choose: D asks, E answers.",
+  "new": "Five notes, a rhythm, and an ending you choose: end on D and it hangs, end on E and it lands.",
+  "why": "voice: notes don’t ask or answer"
+ },
+ {
+  "id": "bs07",
+  "old": "Play the riff over an A minor loop instead, ending on A (string 3, open).",
+  "new": "Play the riff over an A minor loop instead, once ending on E and once ending on A (string 3, open). Which ending lands now?",
+  "why": "teaching: transfer task asks before the check"
+ },
+ {
+  "id": "bj00",
+  "old": "Your thumb plays strings 5, 4 and 3. Your index plays mostly string 2. Your middle plays string 1.",
+  "new": "Your thumb plays strings 5, 4 and 3. Your index plays mostly string 2. Your middle plays string 1. Try it now: thumb on the lower G, then index, then middle, one slow note each, until all three come out at the same volume.",
+  "why": "pedagogy: the picking section gets something to play"
+ },
+ {
+  "id": "bj01",
+  "old": "Thumb on string 5, middle finger on string 1. Pluck both at once, as if you were picking something up between them. Hear <strong>The pinch</strong>: G4 and D4 together, the top and bottom of the banjo’s bright end. Then listen to your own. One sound, or two?",
+  "new": "Thumb on string 5, middle finger on string 1. Pluck both at once, as if you were picking something up between them. Hear <strong>The pinch</strong>: G4 and D4 together, the two highest open notes on the banjo. Then listen to your own. One sound, or two?",
+  "why": "QC: names the two notes exactly"
+ },
+ {
+  "id": "bj01",
+  "old": "The thumb notes go down the strings while the pinches stay put. That gives you a bass line and a chord in one pattern, which is why this is a good accompaniment for singing: steady, bright and out of the voice’s way.",
+  "new": "The thumb notes step down in pitch, G then D, while the pinches stay put. That gives you a bass line and a chord in one pattern, which is why this is a good accompaniment for singing: steady, bright and out of the voice’s way.",
+  "why": "QC: “down the strings” runs the wrong way on banjo"
+ },
+ {
+  "id": "bj01",
+  "old": "Keep the same pattern, but put the thumb notes on string 4 for beat 2 and string 3 for beat 4.",
+  "new": "Keep the same pattern, but put the thumb notes on string 4 for beat 2 and string 3 for beat 4. Which way does the thumb’s line move now?",
+  "why": "teaching: transfer task asks before the check"
+ },
+ {
+  "id": "bj02",
+  "old": "It doesn’t, and that is the odd thing about a roll. It has three fingers and the bar has eight notes, so the pattern of fingers drifts against the beats and the accents fall in unexpected places. That gentle push and pull is a big part of why rolls sound the way they do.",
+  "new": "Back to the thumb: does it always land on a number? It doesn’t, and that is the odd thing about a roll. Three fingers don’t divide evenly into eight notes, so the pattern of fingers drifts against the beats and the accents fall in unexpected places. That gentle push and pull is a big part of why rolls sound the way they do.",
+  "why": "QC: the answer names its question, five blocks on"
+ },
+ {
+  "id": "bj02",
+  "old": "Play the roll with the thumb on string 4 instead of string 3 for the first note of each bar.",
+  "new": "Play the roll with the thumb on string 4 instead of string 3 for the first note of each bar. What changes, and what stays the same?",
+  "why": "teaching: transfer task asks before the check"
+ },
+ {
+  "id": "bj03",
+  "old": "Play G, C, G, D using pinch and thumb instead of the roll.",
+  "new": "Play G, C, G, D using pinch and thumb instead of the roll. Which is easier to change chords under?",
+  "why": "teaching: transfer task asks before the check"
+ },
+ {
+  "id": "bj04",
+  "old": "That’s the basic idea behind bluegrass banjo melody: the tune’s notes come where they should, and the roll fills everything in between with open strings, especially the fifth. You don’t have to play it that way yet. Just hear how much more like a banjo it sounds.",
+  "new": "That’s the basic idea behind bluegrass banjo melody: the tune’s notes come where they should, and the roll fills everything in between with open strings, especially the fifth. You don’t have to play it that way yet. Play the two versions back to back and listen for which one sounds more like a banjo.",
+  "why": "voice: a thing to listen for, not a claim"
+ },
+ {
+  "id": "bj05",
+  "old": "Use a hammer-on in <em>Oh! Susanna</em>: the first two notes, G to A, are on string 3.",
+  "new": "Use a hammer-on in <em>Oh! Susanna</em>. Its first two notes, G to A on string 3, are a hammer-on waiting to happen. Where else in the first line does G step up to A on that string?",
+  "why": "teaching: transfer becomes a real search"
+ },
+ {
+  "id": "bj05",
+  "old": "Pick the G, hammer the A. The tune flows better, and it’s the first step towards playing melodies the way bluegrass players do.",
+  "new": "Two more places: “with a” and “my knee”. Pick each G and hammer each A. If the line flows better, that is the first step towards playing melodies the way bluegrass players do.",
+  "why": "QC: check answers the new question, from the figure"
+ }
+]

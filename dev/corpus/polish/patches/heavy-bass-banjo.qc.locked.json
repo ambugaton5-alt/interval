@@ -1,0 +1,135 @@
+[
+ {
+  "id": "HV01",
+  "where": "summary",
+  "old": "A power chord is a root and a fifth. Leaving out the third is what lets it stay clear under distortion, and one shape plays it anywhere on the neck.",
+  "new": "Play the smallest chord there is: two notes, one shape that slides to any fret, and the reason it stays clear when the amp gets loud.",
+  "why": "engagement: says what the player will do"
+ },
+ {
+  "id": "HV01",
+  "where": "lab",
+  "old": "E minor and E major differ by one note, one fret apart. What is left if you play neither of them?",
+  "new": "E minor and E major differ by one note, one fret apart. What is left if you play neither of those two notes?",
+  "why": "QC: “neither of them” read as neither chord"
+ },
+ {
+  "id": "HV01",
+  "where": "lab",
+  "old": "the open third string. That G is the ♭3, the note that makes the chord minor.",
+  "new": "open string 3. That G is the ♭3, the note that makes the chord minor.",
+  "why": "voice: canon name “string 3”"
+ },
+ {
+  "id": "HV01",
+  "where": "lab",
+  "old": "Three chord diagrams on the neck from the nut to fret 4. E minor: all six strings, third string open. E major: the same with the third string at fret 1. E5: only strings 6, 5 and 4, played open, fret 2 and fret 2.",
+  "new": "Three chord diagrams on the neck from the nut to fret 4. E minor: all six strings, string 3 open. E major: the same with string 3 at fret 1. E5: only strings 6, 5 and 4, played open, fret 2 and fret 2.",
+  "why": "voice: canon name “string 3” (alt text)"
+ },
+ {
+  "id": "HV03",
+  "where": "summary",
+  "old": "Punk and thrash rhythm parts are picked with downstrokes only. It is harder than alternate picking and sounds different: every stroke starts on the low string with the same weight.",
+  "new": "Pick every stroke down, the way a great deal of punk and thrash is played: harder work than down-up, and every stroke hits the low string first with the same weight.",
+  "why": "QC: “only” overclaims; block 0 says “most of punk”"
+ },
+ {
+  "id": "HV04",
+  "where": "summary",
+  "old": "One eighth note and two sixteenths, repeated: the rhythm that drives classic heavy metal. The picking hand keeps swinging in sixteenths and simply misses one.",
+  "new": "One eighth note and two sixteenths, repeated: the rhythm that drives classic heavy metal. Keep the picking hand swinging in sixteenths and miss one stroke on purpose.",
+  "why": "voice: no “simply”; says what the hand does"
+ },
+ {
+  "id": "HV04",
+  "where": "tool",
+  "old": "Drill forward & reverse gallops in Clean Picking",
+  "new": "Gallop, then reverse gallop",
+  "why": "voice: a title a player would say"
+ },
+ {
+  "id": "HV04",
+  "where": "tool",
+  "old": "Switch between the forward gallop (1 · & a) and reverse gallop (1 e & ·) with a two-bar reference and two-bar solo click check.",
+  "new": "The gallop (1 · & a), then the reverse gallop (1 e & ·). Each one plays for two bars for you to copy, then gives you two bars on your own against the click.",
+  "why": "voice: plain words for what the drill does"
+ },
+ {
+  "id": "HV05",
+  "where": "lab",
+  "old": "the A string at fret 1, one short of the fifth. Where the fifth agreed with the root, this refuses to.",
+  "new": "the A string at fret 1, one short of the fifth. Where the fifth settled with the root, this one rubs against it.",
+  "why": "voice: notes don’t agree or refuse"
+ },
+ {
+  "id": "HV07",
+  "where": "summary",
+  "old": "Lower the sixth string a whole step and the three lowest strings make a power chord by themselves. One finger laid flat plays any of them, which is why so many heavy riffs move as fast as they do.",
+  "new": "Tune the sixth string down to D and the three thickest strings ring a power chord on their own. Then one finger laid flat plays a power chord at any fret, which is why so many heavy riffs move as fast as they do.",
+  "why": "voice: says which end; “any of them” was unclear"
+ },
+ {
+  "id": "HV08",
+  "where": "summary",
+  "old": "Tremolo picking is fast, even alternate picking on one note, so that a slow melody becomes a continuous sheet of sound. It is small, relaxed and counted in sixteenths.",
+  "new": "Pick one note fast and evenly enough that a slow melody turns into a continuous sheet of sound, and keep it relaxed by counting it in sixteenths.",
+  "why": "engagement: says what the player will do"
+ },
+ {
+  "id": "bs01",
+  "where": "h2",
+  "old": "Four on the floor",
+  "new": "Four notes a bar",
+  "why": "QC: “four on the floor” names a kick-drum pattern"
+ },
+ {
+  "id": "bs02",
+  "where": "summary",
+  "old": "One string up and two frets up from any root is its fifth. Alternate the two and a plain root line starts to move.",
+  "new": "Find the fifth of any chord with one shape, a string thinner and two frets higher, and turn a plain root line into one that bounces.",
+  "why": "voice: “up” has no direction before the lesson"
+ },
+ {
+  "id": "bs04",
+  "where": "summary",
+  "old": "Play on 1, 2-and and 4, the rhythm a lot of kick drums play, and hear three notes a bar groove harder than four.",
+  "new": "Play on 1, 2-and and 4, the rhythm a lot of kick drums play, and find out whether three notes a bar can groove harder than four.",
+  "why": "voice: no claim about what the player hears"
+ },
+ {
+  "id": "bs07",
+  "where": "summary",
+  "old": "E minor pentatonic in open position, a two-bar riff that asks a question, and the one-note change that answers it.",
+  "new": "Five notes in open position, a two-bar riff that ends on a question, and the one-note change that lands it.",
+  "why": "voice: riffs don’t ask; leads with the hands"
+ },
+ {
+  "id": "bs07",
+  "where": "h2",
+  "old": "A riff that asks",
+  "new": "A riff left hanging",
+  "why": "voice: riffs don’t ask"
+ },
+ {
+  "id": "bj04",
+  "where": "figure caption",
+  "old": "The open fifth string, G4, on the off-beats between melody notes. Instantly more banjo.",
+  "new": "The open fifth string, G4, dropped in four times, mostly into gaps in the tune. Instantly more banjo.",
+  "why": "QC: three of the four G4s land on beats"
+ },
+ {
+  "id": "bj04",
+  "where": "tool",
+  "old": "Play the melody or pinch-and-drone accompaniment alongside the band at a steady 92 bpm.",
+  "new": "Play the first line over the band, or keep pinch and thumb going underneath it and hum the tune. Steady at 92 bpm.",
+  "why": "teaching: names moves the path taught, not “drone”"
+ },
+ {
+  "id": "bj04",
+  "where": "summary",
+  "old": "The first line of Stephen Foster’s 1848 song on strings 3, 2 and 1, then the same line with the fifth string ringing between the notes.",
+  "new": "Play your first tune, the first line of Stephen Foster’s 1848 song, on strings 3, 2 and 1, then let the high fifth string ring between its notes.",
+  "why": "engagement: says what the player will do"
+ }
+]

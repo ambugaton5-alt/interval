@@ -1,0 +1,121 @@
+// Try master-bus designs on captured pre-clipper audio. usage: node master_sim.mjs DIR
+// Writes DIR/<id>.<variant>.wav and DIR/sim-report.json (clipper error and limiter gain-reduction stats).
+import fs from 'fs';
+const dir = process.argv[2];
+const SR = 48000;
+
+function readWav(p) { const b = fs.readFileSync(p); const n = (b.length - 44) / 8; const L = new Float32Array(n), R = new Float32Array(n); for (let i = 0; i < n; i++) { L[i] = b.readFloatLE(44 + i * 8); R[i] = b.readFloatLE(48 + i * 8); } return [L, R]; }
+function writeWav(p, L, R) { const n = L.length, b = Buffer.alloc(44 + n * 8); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 8, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(3, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 8, 28); b.writeUInt16LE(8, 32); b.writeUInt16LE(32, 34); b.write('data', 36); b.writeUInt32LE(n * 8, 40); for (let i = 0; i < n; i++) { b.writeFloatLE(L[i], 44 + i * 8); b.writeFloatLE(R[i], 48 + i * 8); } fs.writeFileSync(p, b); }
+
+// the engine's current clipper: knee at 0.5, peaks at 0.8 and folds back above ~1.1
+const satOld = (x) => { const a = x < 0 ? -x : x; if (a < 0.5) return x; const y = 0.5 + (a - 0.5) / (1 + ((a - 0.5) / 0.6) * ((a - 0.5) / 0.6)); return x < 0 ? -y : y; };
+// monotonic tanh knee: untouched below k, approaches c
+const satTanh = (k, c) => (x) => { const a = x < 0 ? -x : x; if (a <= k) return x; const y = k + (c - k) * Math.tanh((a - k) / (c - k)); return x < 0 ? -y : y; };
+
+class Limiter {
+  constructor(ceilDb = -1, tp = false, relMs = 90, laMs = 1.5) {
+    this.ceil = Math.pow(10, ceilDb / 20); this.tp = tp;
+    this.la = Math.round(laMs / 1000 * SR); const size = this.la + 1; this.size = size;
+    this.dl = new Float32Array(size); this.dr = new Float32Array(size); this.di = 0;
+    this.qv = new Float32Array(size + 2); this.qt = new Float64Array(size + 2); this.qh = 0; this.qn = 0; this.n = 0; this.g = 1;
+    this.rel = 1 - Math.exp(-1 / (relMs / 1000 * SR)); this.h = new Float64Array(6); this.gr = [];
+  }
+  process(L, R) {
+    const size = this.size, cap = size + 2, qv = this.qv, qt = this.qt, h = this.h;
+    for (let i = 0; i < L.length; i++) {
+      const l = L[i], r = R[i];
+      let pk = Math.max(Math.abs(l), Math.abs(r));
+      if (this.tp) {
+        // three Catmull-Rom points between the two previous samples of each channel: a cheap true-peak estimate
+        for (let c = 0; c < 2; c++) {
+          const x0 = h[c * 3], x1 = h[c * 3 + 1], x2 = h[c * 3 + 2], x3 = c ? r : l;
+          const a0 = -0.5 * x0 + 1.5 * x1 - 1.5 * x2 + 0.5 * x3, a1 = x0 - 2.5 * x1 + 2 * x2 - 0.5 * x3, a2 = 0.5 * (x2 - x0);
+          let v = ((a0 * 0.25 + a1) * 0.25 + a2) * 0.25 + x1; if (v < 0) v = -v; if (v > pk) pk = v;
+          v = ((a0 * 0.5 + a1) * 0.5 + a2) * 0.5 + x1; if (v < 0) v = -v; if (v > pk) pk = v;
+          v = ((a0 * 0.75 + a1) * 0.75 + a2) * 0.75 + x1; if (v < 0) v = -v; if (v > pk) pk = v;
+          h[c * 3] = x1; h[c * 3 + 1] = x2; h[c * 3 + 2] = x3;
+        }
+      }
+      const req = pk > this.ceil ? this.ceil / pk : 1;
+      const t = this.n++;
+      while (this.qn > 0 && qv[(this.qh + this.qn - 1) % cap] >= req) this.qn--;
+      qv[(this.qh + this.qn) % cap] = req; qt[(this.qh + this.qn) % cap] = t; this.qn++;
+      while (qt[this.qh] <= t - size) { this.qh = (this.qh + 1) % cap; this.qn--; }
+      const m = qv[this.qh];
+      this.dl[this.di] = l; this.dr[this.di] = r;
+      this.g = m < this.g ? m : this.g + (m - this.g) * this.rel;
+      const j = (this.di + 1) % size;
+      L[i] = this.dl[j] * this.g; R[i] = this.dr[j] * this.g; this.di = j;
+      if ((i & 127) === 0) this.gr.push(this.g);
+    }
+  }
+}
+
+
+// Improved: 4x windowed-sinc true-peak detection (12 taps per phase) and a ramped attack (the min-filtered
+// gain requirement is averaged over the look-ahead, so gain glides down instead of stepping).
+class Limiter2 {
+  constructor(ceilDb = -1, relMs = 90, laMs = 1.5) {
+    this.ceil = Math.pow(10, ceilDb / 20);
+    this.la = Math.round(laMs / 1000 * SR); const size = this.la + 1; this.size = size;
+    this.dl = new Float32Array(size); this.dr = new Float32Array(size); this.di = 0;
+    this.qv = new Float32Array(size + 2); this.qt = new Float64Array(size + 2); this.qh = 0; this.qn = 0; this.n = 0; this.g = 1;
+    this.rel = 1 - Math.exp(-1 / (relMs / 1000 * SR)); this.gr = [];
+    this.ma = new Float32Array(this.la).fill(1); this.mi = 0; this.msum = this.la;
+    const N = 12; this.N = N; this.hl = new Float32Array(N); this.hr = new Float32Array(N); this.hi = 0;
+    this.taps = [0.25, 0.5, 0.75].map((f) => { const t = new Float32Array(N); let s = 0; for (let k = 0; k < N; k++) { const x = k - (N / 2 - 1) - f; const sinc = Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x); const w = 0.42 + 0.5 * Math.cos(Math.PI * x / (N / 2)) + 0.08 * Math.cos(2 * Math.PI * x / (N / 2)); t[k] = sinc * Math.max(0, w); s += t[k]; } for (let k = 0; k < N; k++) t[k] /= s; return t; });
+  }
+  process(L, R) {
+    const size = this.size, cap = size + 2, qv = this.qv, qt = this.qt, N = this.N, hl = this.hl, hr = this.hr, taps = this.taps, la = this.la;
+    for (let i = 0; i < L.length; i++) {
+      const l = L[i], r = R[i];
+      hl[this.hi] = l; hr[this.hi] = r; this.hi = (this.hi + 1) % N;
+      let pk = Math.max(Math.abs(l), Math.abs(r));
+      for (let p = 0; p < 3; p++) { const t = taps[p]; let vl = 0, vr = 0; for (let k = 0; k < N; k++) { const j = (this.hi + k) % N; vl += hl[j] * t[k]; vr += hr[j] * t[k]; } if (vl < 0) vl = -vl; if (vr < 0) vr = -vr; if (vl > pk) pk = vl; if (vr > pk) pk = vr; }
+      const req = pk > this.ceil ? this.ceil / pk : 1;
+      const t = this.n++;
+      while (this.qn > 0 && qv[(this.qh + this.qn - 1) % cap] >= req) this.qn--;
+      qv[(this.qh + this.qn) % cap] = req; qt[(this.qh + this.qn) % cap] = t; this.qn++;
+      while (qt[this.qh] <= t - size) { this.qh = (this.qh + 1) % cap; this.qn--; }
+      const m = qv[this.qh];
+      this.msum += m - this.ma[this.mi]; this.ma[this.mi] = m; this.mi = (this.mi + 1) % la;
+      const avg = this.msum / la;
+      this.g = avg < this.g ? avg : this.g + (avg - this.g) * this.rel;
+      this.dl[this.di] = l; this.dr[this.di] = r;
+      const j = (this.di + 1) % size;
+      L[i] = this.dl[j] * this.g; R[i] = this.dr[j] * this.g; this.di = j;
+      if ((i & 127) === 0) this.gr.push(this.g);
+    }
+  }
+}
+
+const VARIANTS = {
+  current: { sat: satOld, lim: () => new Limiter(-1, false) },
+  limOnly: { sat: null, lim: () => new Limiter(-1, true) },
+  knee3: { sat: satTanh(0.708, 1.122), lim: () => new Limiter(-1, true) },      // clip only above −3 dBFS, into +1 dBFS
+  knee1: { sat: satTanh(0.891, 1.259), lim: () => new Limiter(-1, true) },      // clip only above −1 dBFS, into +2 dBFS
+  knee6: { sat: satTanh(0.5, 1.0), lim: () => new Limiter(-1, true) },          // today's knee, made monotonic
+  knee6b: { sat: satTanh(0.5, 1.0), lim: () => new Limiter2(-1) },
+  knee3b: { sat: satTanh(0.708, 1.122), lim: () => new Limiter2(-1) },
+  knee6c: { sat: satTanh(0.5, 1.0), lim: () => new Limiter2(-1.3) },
+};
+
+const report = {};
+for (const fn of fs.readdirSync(dir).filter((f) => f.endsWith('.presat.wav'))) {
+  const id = fn.replace('.presat.wav', '');
+  const [L0, R0] = readWav(`${dir}/${fn}`);
+  report[id] = {};
+  for (const [vn, v] of Object.entries(VARIANTS)) {
+    const L = Float32Array.from(L0), R = Float32Array.from(R0);
+    let err = 0, sig = 0, clipped = 0;
+    if (v.sat) for (let i = 0; i < L.length; i++) { const a = v.sat(L[i]), b = v.sat(R[i]); err += (a - L[i]) ** 2 + (b - R[i]) ** 2; sig += L[i] ** 2 + R[i] ** 2; if (a !== L[i] || b !== R[i]) clipped++; L[i] = a; R[i] = b; }
+    else for (let i = 0; i < L.length; i++) sig += L[i] ** 2 + R[i] ** 2;
+    const lim = v.lim(); lim.process(L, R);
+    const grDb = lim.gr.map((g) => -20 * Math.log10(g));
+    report[id][vn] = { clipErrDb: err ? +(10 * Math.log10(err / sig)).toFixed(1) : null, clippedPct: +(100 * clipped / L.length).toFixed(3),
+      grMax: +Math.max(...grDb).toFixed(1), grOver1Pct: +(100 * grDb.filter((x) => x > 1).length / grDb.length).toFixed(2), grOver3Pct: +(100 * grDb.filter((x) => x > 3).length / grDb.length).toFixed(2) };
+    writeWav(`${dir}/${id}.${vn}.wav`, L, R);
+  }
+}
+fs.writeFileSync(`${dir}/sim-report.json`, JSON.stringify(report, null, 1));
+console.log(JSON.stringify(report.pop || Object.values(report)[0], null, 1));

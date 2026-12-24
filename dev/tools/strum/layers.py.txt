@@ -1,0 +1,33 @@
+"""Is a recorded instrument as loud as its strength says, across its recorded dynamics?
+    python3 -I layers.py <app dir> [inst id ...]
+The engine plays a note at (strength / the layer's v)^1.35 times the recording. That is continuous across layers only
+if each layer's recordings are as loud as its v says: level(layer) - level(next) = 27 log10(v / v next) dB.
+Prints, per instrument, each layer's v, the median level of its recordings (first 0.4 s), and the step in loudness a
+player hears crossing from one layer to the next (0 would be right; negative: playing harder gets quieter)."""
+import json, subprocess, sys, os, glob, collections
+import numpy as np
+app = sys.argv[1]; ids = sys.argv[2:] or [os.path.basename(p)[:-5] for p in sorted(glob.glob(os.path.join(app, 'inst', '*.json')))]
+out = {}
+for iid in ids:
+    m = json.load(open(os.path.join(app, 'inst', iid + '.json')))
+    if m.get('layers', 1) < 2 or 'zones' not in m: continue
+    sr, ch = m['sr'], m.get('channels', 1); pcm = []
+    for p in m['parts']:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(app, 'inst', p['file']), '-f', 's16le', '-ac', '1', '-ar', str(sr), '-'], capture_output=True, check=True).stdout
+        pcm.append(np.frombuffer(raw, np.int16).astype(np.float64) / 32768)
+    lv = collections.defaultdict(dict)
+    for z in m['zones']:
+        if z.get('vlo') is None: continue
+        x = pcm[z.get('part', 0)][z['start']:z['start'] + min(z['len'], int(0.4 * sr))]
+        if len(x) < sr // 20: continue
+        lv[(round(z['v'], 4), round(z['vlo'], 4), round(z['vhi'], 4))][(z.get('str'), z['root'])] = 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
+    L = sorted(lv); row = []
+    for a, b in zip(L, L[1:]):
+        common = sorted(set(lv[a]) & set(lv[b]))
+        if not common: continue
+        d = np.median([lv[b][k] - lv[a][k] for k in common]); want = 27 * np.log10(b[0] / a[0])
+        row.append(dict(at=a[2], measured=round(float(d), 1), written=round(float(want), 1), step=round(float(d - want), 1), notes=len(common)))
+    out[iid] = dict(layers=[dict(v=a[0], level=round(float(np.median(list(lv[a].values()))), 1), n=len(lv[a])) for a in L], steps=row)
+    print('%-14s layers %s' % (iid, '  '.join('v %.2f: %.1f dBFS (%d)' % (q['v'], q['level'], q['n']) for q in out[iid]['layers'])))
+    for r in row: print('      crossing strength %.2f: the harder layer is recorded %+.1f dB against the softer; its v says %+.1f; a player hears a step of %+.1f dB' % (r['at'], r['measured'], r['written'], r['step']))
+json.dump(out, open('/home/claude/out/layers.json', 'w'), indent=1)

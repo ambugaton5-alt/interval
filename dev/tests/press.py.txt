@@ -1,0 +1,95 @@
+"""Press v1: the card under the finger answers on the next frame; a slide carries it; letting go springs it back.
+
+    python3 -I press.py <tests dir> <app dir>
+
+Checks, on the Neck's whole neck (the Map until the fretboard audit, 1 Dec 2026; `#/fretboard/map` redirects there) (phone, light and dark):
+  - the frame after a press lands on a card, the card is dipped (data-press=down, its shape scaled down) and the lit
+    layer is sinking its shadow (IntervalLit.press: down, depth 1) - before or without any sound;
+  - a press that is held still stays a press (no carry);
+  - hold then move along the string: the card under the hand is carried (data-press=carry, lit layer: carry);
+  - letting go: data-press=up at once, gone a moment later, and the lit layer's depth falls to nothing;
+  - a quick move along the neck (a pan) lets the card go at once;
+  - a press never re-measures the lit layer on its own (data-press is not watched).
+"""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+
+PICK = r"""()=>{
+  const sc=document.querySelector('.iv-at-neck .udf-board .udf-scroller'); if(!sc) return null;
+  const r0=sc.getBoundingClientRect();
+  const gs=[...sc.querySelectorAll('g.udf-n[data-id]')].filter(g=>!g.classList.contains('k-ghost')&&!g.classList.contains('is-dim'));
+  for(const g of gs){ const b=g.getBoundingClientRect(); const [s,f]=g.dataset.id.split(':').map(Number);
+    if(b.width>8 && b.left>r0.left+60 && b.right<r0.right-120 && b.top>r0.top && b.bottom<r0.bottom && f>=1)
+      return {id:g.dataset.id, x:b.left+b.width/2, y:b.top+b.height/2, w:b.width}; }
+  return null}"""
+STATE = r"""(id)=>{const g=document.querySelector(`.iv-at-neck .udf-board .udf-scroller g.udf-n[data-id="${id}"]`);
+  const sh=g&&g.querySelector('.udf-n-shape'); const P=(window.IntervalLit||{}).press||null;
+  return {press:g?g.dataset.press||null:null, scale:sh?getComputedStyle(sh).scale:null, sounding:g?g.classList.contains('is-sounding'):null,
+          lit:P?{kind:P.kind, depth:Math.round(P.depth*100)/100, age:Math.round(performance.now()-P.at)}:null}}"""
+# every data-press change on the board, in order (a slow software-GL frame can outlast the 260 ms spring)
+LOG = r"""()=>{window.__dp=[]; if(window.__dpo) window.__dpo.disconnect(); window.__dpo=new MutationObserver(rs=>{for(const r of rs) window.__dp.push((r.target.dataset.id||r.target.getAttribute('class'))+'='+(r.target.dataset.press||'none'))}); window.__dpo.observe(document.querySelector('.iv-at-neck .udf-board'),{subtree:true,attributes:true,attributeFilter:['data-press']})}"""
+NEXT_FRAME = "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))"
+MEASURES = r"""()=>{ if(window.__msr) return; window.__msr={n:0}; const proto=Element.prototype, gb=SVGGraphicsElement.prototype.getBBox;
+  SVGGraphicsElement.prototype.getBBox=function(){ if(this.classList&&this.classList.contains('udf-n-shape')) window.__msr.n++; return gb.apply(this,arguments)} }"""
+
+def check(theme, what, cond, detail=""):
+    print(f"  [{theme}] {'ok  ' if cond else 'FAIL'} {what}" + (f"  {detail}" if detail else ""))
+    if not cond: fails.append(f"{theme}: {what}")
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    for theme in ("light", "dark"):
+        init = "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % json.dumps(theme)
+        ctx = H.phone(b, app, init=init); page = ctx.new_page()
+        errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        page.goto(H.BASE + "index.html#/fretboard/shapes?box=all", wait_until="load"); page.wait_for_timeout(3500)
+        c = page.evaluate(PICK)
+        if not c: check(theme, "found a card on the whole neck", False); ctx.close(); continue
+        # 1 · press: the next frame shows the dip, sound or no sound
+        page.evaluate(MEASURES)
+        page.mouse.move(c["x"], c["y"]); page.mouse.down()
+        page.evaluate(NEXT_FRAME); s1 = page.evaluate(STATE, c["id"])
+        dipped = s1["press"] == "down" and (s1["sounding"] or abs(float(s1["scale"] or 1) - 0.955) < 0.002)
+        check(theme, "the frame after a press, the card is dipped", dipped, json.dumps(s1))
+        check(theme, "the lit layer sinks its shadow (or the note is already heard)", (s1["lit"] or {}).get("kind") == "down" or s1["sounding"], json.dumps(s1["lit"]))
+        page.wait_for_timeout(400); s2 = page.evaluate(STATE, c["id"])
+        check(theme, "held still, it stays a press (no carry)", s2["press"] == "down", json.dumps(s2))
+        page.evaluate(LOG)
+        page.mouse.up(); page.wait_for_timeout(60); s3 = page.evaluate("()=>window.__dp")
+        check(theme, "letting go springs it back (data-press=up)", any(x.startswith(c["id"] + "=up") for x in s3), json.dumps(s3))
+        page.wait_for_timeout(500); s4 = page.evaluate(STATE, c["id"])
+        check(theme, "a moment later the card is at rest", s4["press"] is None, json.dumps(s4))
+        # 2 · hold, then move along the string: a slide carries the card under the hand
+        page.wait_for_timeout(1500)
+        page.mouse.move(c["x"], c["y"]); page.mouse.down(); page.wait_for_timeout(230)
+        for k in range(1, 9):
+            page.mouse.move(c["x"] + k * c["w"] * 0.45, c["y"]); page.wait_for_timeout(30)
+        page.wait_for_timeout(160)
+        carried = page.evaluate(r"""()=>{const els=[...document.querySelectorAll('.iv-at-neck .udf-board .udf-scroller [data-press]')]; return els.map(e=>e.getAttribute('class')+'='+e.dataset.press)}""")
+        lit = page.evaluate("()=>((window.IntervalLit||{}).press)||null")
+        check(theme, "a slide carries the card under the hand", any(x.endswith("=carry") for x in carried), json.dumps(carried))
+        check(theme, "the lit layer lifts the carried card", bool(lit) and lit.get("kind") == "carry" and lit.get("depth", 0) > 0.5, json.dumps(lit))
+        page.mouse.up(); page.wait_for_timeout(600)
+        left = page.evaluate(r"""()=>[...document.querySelectorAll('.iv-at-neck .udf-board .udf-scroller [data-press]')].length""")
+        check(theme, "after the slide nothing is left pressed", left == 0, str(left))
+        # 3 · a quick move along the neck is a pan: the card is let go at once
+        page.wait_for_timeout(800)
+        c2 = page.evaluate(PICK)
+        page.mouse.move(c2["x"], c2["y"]); page.mouse.down(); page.wait_for_timeout(16)
+        page.mouse.move(c2["x"] - 40, c2["y"], steps=4); page.evaluate(NEXT_FRAME)
+        s5 = page.evaluate(STATE, c2["id"])
+        check(theme, "a pan lets the card go at once", s5["press"] in (None, "up"), json.dumps(s5))
+        page.mouse.up(); page.wait_for_timeout(500)
+        # 4 · cost: a press-and-release with no new marker re-measures nothing by itself
+        page.wait_for_timeout(1500)
+        c3 = page.evaluate(PICK); n0 = page.evaluate("()=>window.__msr.n")
+        page.evaluate("(id)=>{const g=document.querySelector(`.iv-at-neck .udf-board .udf-scroller g.udf-n[data-id=\"${id}\"]`); g.dataset.press='down'; g.dataset.press='up'; delete g.dataset.press}", c3["id"])
+        page.evaluate(NEXT_FRAME); page.evaluate(NEXT_FRAME)
+        n1 = page.evaluate("()=>window.__msr.n")
+        check(theme, "data-press alone triggers no re-measure", n1 == n0, f"{n0} -> {n1}")
+        check(theme, "no page errors", not errs, json.dumps(errs))
+        ctx.close()
+    b.close()
+print("PRESS", "PASS" if not fails else "FAIL")

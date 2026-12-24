@@ -1,0 +1,327 @@
+{
+  "chrome": "158.0.8127.109",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "rows": [
+    {
+      "filename": "light-C-cold.png",
+      "x": 237,
+      "y": 232,
+      "label": "C",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 149.3535919189453,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        11,
+        11
+      ],
+      "accidental": null
+    },
+    {
+      "filename": "light-C-warm.png",
+      "x": 237,
+      "y": 232,
+      "label": "C",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 149.39999389648438,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        11,
+        11
+      ],
+      "accidental": null
+    },
+    {
+      "filename": "light-C-attack.png",
+      "x": 237,
+      "y": 232,
+      "label": "C",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 149.39999389648438,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        11,
+        12
+      ],
+      "accidental": null
+    },
+    {
+      "filename": "light-Db-cold.png",
+      "x": 303,
+      "y": 232,
+      "label": "D♭",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 281.57415771484375,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        13,
+        10
+      ],
+      "accidental": [
+        3,
+        8
+      ]
+    },
+    {
+      "filename": "light-Db-warm.png",
+      "x": 303,
+      "y": 232,
+      "label": "D♭",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 281.6000061035156,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        13,
+        10
+      ],
+      "accidental": [
+        3,
+        8
+      ]
+    },
+    {
+      "filename": "light-Cs-cold.png",
+      "x": 303,
+      "y": 232,
+      "label": "C♯",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 281.57415771484375,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        15,
+        10
+      ],
+      "accidental": [
+        4,
+        8
+      ]
+    },
+    {
+      "filename": "light-Cs-warm.png",
+      "x": 303,
+      "y": 232,
+      "label": "C♯",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 281.6000061035156,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        15,
+        10
+      ],
+      "accidental": [
+        4,
+        8
+      ]
+    },
+    {
+      "filename": "dark-C-cold.png",
+      "x": 237,
+      "y": 232,
+      "label": "C",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 149.3535919189453,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        11,
+        11
+      ],
+      "accidental": null
+    },
+    {
+      "filename": "dark-C-warm.png",
+      "x": 237,
+      "y": 232,
+      "label": "C",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 149.39999389648438,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        11,
+        11
+      ],
+      "accidental": null
+    },
+    {
+      "filename": "dark-C-attack.png",
+      "x": 237,
+      "y": 232,
+      "label": "C",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 149.39999389648438,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        11,
+        12
+      ],
+      "accidental": null
+    },
+    {
+      "filename": "dark-Db-cold.png",
+      "x": 303,
+      "y": 232,
+      "label": "D♭",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 281.57415771484375,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        13,
+        9
+      ],
+      "accidental": [
+        3,
+        8
+      ]
+    },
+    {
+      "filename": "dark-Db-warm.png",
+      "x": 303,
+      "y": 232,
+      "label": "D♭",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 281.6000061035156,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        13,
+        9
+      ],
+      "accidental": [
+        3,
+        8
+      ]
+    },
+    {
+      "filename": "dark-Cs-cold.png",
+      "x": 303,
+      "y": 232,
+      "label": "C♯",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 281.57415771484375,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        15,
+        10
+      ],
+      "accidental": [
+        4,
+        8
+      ]
+    },
+    {
+      "filename": "dark-Cs-warm.png",
+      "x": 303,
+      "y": 232,
+      "label": "C♯",
+      "dpr": 1,
+      "face": 27,
+      "backing": 2334,
+      "bake": {
+        "width": 2334,
+        "x": 281.6000061035156,
+        "y": 202,
+        "scale": 2,
+        "fonts": "loaded"
+      },
+      "bounds": [
+        15,
+        10
+      ],
+      "accidental": [
+        4,
+        8
+      ]
+    }
+  ]
+}

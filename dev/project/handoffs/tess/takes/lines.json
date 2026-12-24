@@ -1,0 +1,21 @@
+{
+  "finger": "Listen to these two chords. I'm going to lift one finger.",
+  "finger-move": "This time, I'll move one note down a fret. See if you can catch me.",
+  "ask": "Which string gave me away? Tap one. I'll play just that string, both times.",
+  "third": "That's the third. Drop it one fret, and major becomes minor.",
+  "proof": "Now, leave that string out altogether. Can you still tell which chord I meant?",
+  "five": "Five strings left, and the guitar's lost its opinion.",
+  "match": "I'll play one note. Find its twin on the next thicker string.",
+  "pick": "Pick a fret. Listen for the two notes to melt into one.",
+  "four": "There it is. From G to B, it's only four frets. That's why one finger can miss by a fret when you move a shape across those strings.",
+  "span": "Same pitch. Two different strings. The thicker string starts five frets lower, so you travel five frets farther to catch up.",
+  "anchor": "Hum the last note of each little climb. Keep humming when the chord changes underneath you.",
+  "moved": "Did your note move? Or was that all happening downstairs?",
+  "jobs": "One note, three jobs. It's the third of the first chord, the fifth of the next, and the root of the last one.",
+  "sing": "Your turn. I'll play the chords. You sing the missing note.",
+  "time": "Keep a little downstroke going on your knee. I'll give you four clicks, then leave you a bar on your own.",
+  "time-long": "Same game. This time, you've got two whole bars to yourself.",
+  "return": "Tap where you think the next one will land. Don't wait to hear me.",
+  "time-why": "The click can check your time, but it can't keep it for you. Try saying and, halfway between the beats. Now you've got twice as many places to check.",
+  "intro": "Hi. I'm Tess. Can I borrow your ear for a second?"
+}

@@ -1,0 +1,43 @@
+files 75 {"si":11,"ci":14,"st":168,"ael":333,"rel":40,"raf":100,"caf":11,"win":94} clearTimeout 73 AbortController/signal 1
+window.* distinct names 94
+__ivBrainLoading(2:fretboard/fb-ribbon.js|lenses/engine/lenses.js), IntervalFeel(2:interaction/feel.js|page/blocks/06-fw-doctrine.js), IntervalTouch(2:interaction/gesture.js|page/blocks/20-fw-touch.js), __ivConductor(2:page/band/03-arranger.js|page/band/06-public-api.js), __ivSessionCheck(2:page/module/02-context-audio.js|page/module/04-shell-chrome.js), __makeBandProcessor, __ENGINE_SRC, IntervalRoomDSP, IVRigUI, IntervalTrackBrowser, IntervalCreateFolioLight, IntervalFolioLit, IVCircle, IVFbCalliper, onload, IVFbExport, IVFbRibbon, IntervalFretboardState, IntervalFretboardLayers, AudioContext, IntervalHaptics, IVLENS, __ivWaitMode, IVLX, IntervalBand, IntervalStore, IntervalPitch, IntervalQuality, IntervalStudio, IVBeat, IVDockMeter, IntervalAmp, IntervalIcons, IntervalLit, IntervalLitMeter, IntervalLight, __fwTouch, ivLand, ivHull, ivHullLabel, IntervalTunerOpen, IntervalTunerEmbed, IntervalMarks, ivSearchTokens, ivSyn, ivFindScopes, ivMusicMatcher, ivTopicMatcher, ivFilterKeys, ivFindChords, ivSearchTask, ivFindMatchScope, ivExtraFind, __ivTermsData, ivTermsLoad, ivTermsReady, ivTermsScan, ivTermsFind, ivTermsOpen, IVTermsRoute, IntervalStandHome, __ivFactsData, ivStandLoad, ivStandSlot, IntervalFolio, IntervalRhythm, IntervalAudio, ivFbLensUrl, ivFbHref, ivFbFind, ivPathFor, ivMyPaths, ivFirstLesson, __ivPX, IVPlay, __ivFbLoading, IVPAT, ivFbSnap, IVCircleLoad, IVSRS, ivRenderRemediationRow, IVJam, ivContentText, ivContentTextReady, IVHost, IVChordsLoad, IVCHHook, ivDeskRange, __ivPathsAll, interval, IntervalOffline, IVStand, IVTerms, IVTour
+dispatched custom events 20
+iv:fb-state[d2/l5] iv:listen-readout[d1/l1] ivl-notes[d2/l3] fw-moved[d2/l1] fw-press[d3/l1] ivl-choke[d1/l1] iv-at-escape[d1/l1] iv-practice-result[d2/l0] iv:fb-ready[d1/l1] iv-quality[d1/l5] interval-save-state[d1/l0] resize[d2/l5] fw-air[d1/l0] iv:paint-transport[d1/l1] iv:today[d1/l2] input[d1/l4] change[d1/l1] iv:srs-change[d1/l1] iv-content-text[d1/l0] cancel[d1/l0]
+dispatched-but-unheard (in src): iv-practice-result interval-save-state fw-air iv-content-text cancel
+storage keys distinct 40
+keys touched by >1 file 15
+   interval.srs.v1 fretboard/circle.js | page/module/07-library-stand-practice.js
+   interval.jam.v1 fretboard/fb-ribbon.js | page/module/07-library-stand-practice.js
+   interval.fb.v1 fretboard/fb-state.js | page/module/07-library-stand-practice.js
+   interval.lit interaction/feel.js | page/blocks/19-fw-script.js | page/module/01-core-dom-theory.js | page/module/04-shell-chrome.js
+   interval.lenses.v1 lenses/engine/content.js | page/blocks/00-iv-store.js | page/module/07-library-stand-practice.js
+   interval.start.v1 library/lib2.js | page/module/07-library-stand-practice.js | stand/stand.js | tour/tour.js
+   interval.band.v1 page/band/05-transport-io.js | page/blocks/00-iv-store.js | page/module/08-jam-boot.js
+   interval.quality.samples page/band/05-transport-io.js | page/module/04-shell-chrome.js
+   iv.userRigs.v1 page/blocks/00-iv-store.js | page/blocks/14-fw-amp.js
+   interval.stand.v1 page/blocks/00-iv-store.js | page/blocks/64-iv-stand-hook.js | stand/stand.js
+   interval.context.v1 page/blocks/05-iv-instruments.js | page/blocks/13-iv-dockmeter.js | page/blocks/19-fw-script.js | page/blocks/20-fw-touch.js | page/module/01-core-dom-theory.js
+   interval.prefs.v1 page/blocks/06-fw-doctrine.js | page/blocks/19-fw-script.js | page/blocks/20-fw-touch.js | page/module/01-core-dom-theory.js | terms/terms.js
+   interval.amp page/blocks/14-fw-amp.js | page/module/04-shell-chrome.js
+   interval.library.v1 page/module/02-context-audio.js | page/module/06-fretboard-place.js
+   interval.practice.v3 page/module/07-library-stand-practice.js | stand/stand.js
+ALLKEYS interval.amp interval.backup.v1 interval.band.v1 interval.chords.v1 interval.context.v1 interval.fb.v1 interval.fbnav.v1 interval.feel.v1 interval.folio interval.haptics.backend interval.haptics.strength interval.hint.neckpan2 interval.hints.v1 interval.jam.v1 interval.lenses.v1 interval.library.v1 interval.lit interval.lit.governor interval.neck.warm interval.play.v1 interval.practice.v3 interval.prefs.v1 interval.pulse.v1 interval.quality. interval.quality.samples interval.restore.pending interval.restore.result interval.restore.undo interval.rhythm interval.routes interval.scale.v1 interval.srs.v1 interval.stand.v1 interval.standhome interval.start.v1 interval.tour.v1 interval.trackBrowser.v1 interval.tuner.v1 iv.habits.v1 iv.userRigs.v1
+LEAK TABLE (ael-rel, si-ci, raf-caf)
+  fretboard/circle.js L932 ael 23/rel 0 si 0/ci 0 st 1/ct 0 raf 0/caf 0 ac 0
+  page/module/08-jam-boot.js L5148 ael 25/rel 2 si 0/ci 0 st 10/ct 3 raf 16/caf 1 ac 0
+  library/lib2.js L1011 ael 20/rel 0 si 0/ci 0 st 6/ct 3 raf 8/caf 0 ac 0
+  page/module/03-neck-board.js L2102 ael 21/rel 2 si 0/ci 0 st 2/ct 2 raf 8/caf 1 ac 0
+  page/module/07-library-stand-practice.js L2453 ael 21/rel 2 si 1/ci 2 st 2/ct 3 raf 4/caf 0 ac 0
+  page/blocks/19-fw-script.js L3497 ael 31/rel 13 si 1/ci 1 st 18/ct 2 raf 8/caf 1 ac 0
+  lenses/src/atlas.js L2374 ael 14/rel 0 si 0/ci 0 st 5/ct 1 raf 3/caf 0 ac 0
+  stand/stand.js L913 ael 12/rel 0 si 1/ci 0 st 9/ct 4 raf 0/caf 0 ac 0
+  interaction/gesture.js L598 ael 12/rel 1 si 0/ci 0 st 12/ct 12 raf 5/caf 3 ac 0
+  interaction/haptics.js L350 ael 9/rel 0 si 0/ci 0 st 3/ct 0 raf 0/caf 0 ac 0
+  page/module/04-shell-chrome.js L1749 ael 9/rel 0 si 0/ci 0 st 3/ct 1 raf 5/caf 0 ac 0
+  fretboard/fb-svg-layers.js L942 ael 8/rel 0 si 0/ci 0 st 7/ct 4 raf 1/caf 0 ac 0
+  fretboard/fb-calliper.js L635 ael 7/rel 0 si 0/ci 0 st 2/ct 2 raf 0/caf 0 ac 0
+  page/module/05-udf-studio.js L6105 ael 6/rel 0 si 0/ci 0 st 10/ct 5 raf 9/caf 0 ac 0
+  tuner/sheet.js L665 ael 6/rel 0 si 1/ci 1 st 1/ct 1 raf 3/caf 2 ac 0
+  band/track-browser.js L1331 ael 5/rel 0 si 0/ci 0 st 0/ct 0 raf 0/caf 0 ac 0
+  interaction/feel.js L385 ael 6/rel 1 si 2/ci 2 st 4/ct 1 raf 2/caf 0 ac 0
+  page/band/05-transport-io.js L1262 ael 7/rel 2 si 0/ci 0 st 6/ct 0 raf 0/caf 0 ac 0

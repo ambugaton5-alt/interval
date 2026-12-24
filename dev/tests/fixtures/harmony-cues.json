@@ -1,0 +1,780 @@
+{
+ "about": {
+  "what": "The playable cue for every chord change in the 30 progressions of harmony-truth.json: what the hand keeps, what it moves and where to. Loops include the join from the last chord back to the first; a chord repeated is no change.",
+  "written": "12 December 2026, Fable. Reworded the same day to the voice canon (stay put, climb, sink). The anchors were written by hand before the function was run. The rest were printed by ivChangeCue and then read against the spelled chords. Nobody has played or heard them.",
+  "rules": [
+   "A note in both chords stays put, named as the chord being left spells it.",
+   "Each note that leaves goes to the nearest note that arrives; the pairing with the least total travel wins, then the one with the smallest largest step. Down is “sinks”, up is “climbs”; notes going the same way share one verb.",
+   "A note of the new chord nobody moves to is added. A note of the old chord with nowhere to go is let go without comment unless nothing else happens.",
+   "When nothing stays and every note moves the same distance, the cue says so in one sentence.",
+   "A triad that keeps its root and fifth while its third moves one fret darkens (major to minor) or brightens (minor to major), and the cue says so.",
+   "Never more than a tritone, never a function name, never a number."
+  ],
+  "longest": 60,
+  "limits": "Triads and sevenths in close position only. The sentence names notes, not strings or frets: it does not know the grip in the player’s hand."
+ },
+ "anchors": [
+  {
+   "from": "F",
+   "to": "Fm",
+   "cue": "F and C stay put. A sinks to A♭, and the chord darkens."
+  },
+  {
+   "from": "C",
+   "to": "Am",
+   "cue": "C and E stay put. G climbs to A."
+  },
+  {
+   "from": "C",
+   "to": "G",
+   "cue": "G stays put. C and E sink to B and D."
+  },
+  {
+   "from": "G7",
+   "to": "C",
+   "cue": "G stays put. B climbs to C and F sinks to E."
+  },
+  {
+   "from": "Dm7",
+   "to": "G7",
+   "cue": "D and F stay put. A and C sink to G and B."
+  },
+  {
+   "from": "F",
+   "to": "G",
+   "cue": "Every note climbs a whole step."
+  },
+  {
+   "from": "C",
+   "to": "C7",
+   "cue": "C, E and G stay put. Add B♭."
+  },
+  {
+   "from": "C7",
+   "to": "C",
+   "cue": "C, E and G stay put. Let B♭ go."
+  },
+  {
+   "from": "E7",
+   "to": "Am",
+   "cue": "E stays put. G♯ and B climb to A and C."
+  },
+  {
+   "from": "Am",
+   "to": "A",
+   "cue": "A and E stay put. C climbs to C♯, and the chord brightens."
+  }
+ ],
+ "progressions": [
+  {
+   "id": "authentic-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "C stays put. E and G climb to F and A."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note climbs a whole step."
+    },
+    {
+     "from": "G",
+     "to": "C",
+     "cue": "G stays put. B and D climb to C and E."
+    }
+   ]
+  },
+  {
+   "id": "half-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "Am",
+     "cue": "C and E stay put. G climbs to A."
+    },
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "A and C stay put. E climbs to F."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note climbs a whole step."
+    }
+   ]
+  },
+  {
+   "id": "deceptive-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "C stays put. E and G climb to F and A."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note climbs a whole step."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "G, B and D climb to A, C and E."
+    }
+   ]
+  },
+  {
+   "id": "plagal-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "G stays put. C and E sink to B and D."
+    },
+    {
+     "from": "G",
+     "to": "F",
+     "cue": "Every note sinks a whole step."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "C stays put. F and A sink to E and G."
+    }
+   ]
+  },
+  {
+   "id": "two-five-one",
+   "changes": [
+    {
+     "from": "Dm7",
+     "to": "G7",
+     "cue": "D and F stay put. A and C sink to G and B."
+    },
+    {
+     "from": "G7",
+     "to": "Cmaj7",
+     "cue": "G and B stay put. D and F sink to C and E."
+    }
+   ]
+  },
+  {
+   "id": "fifties-loop",
+   "changes": [
+    {
+     "from": "C",
+     "to": "Am",
+     "cue": "C and E stay put. G climbs to A."
+    },
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "A and C stay put. E climbs to F."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note climbs a whole step."
+    },
+    {
+     "from": "G",
+     "to": "C",
+     "cue": "G stays put. B and D climb to C and E."
+    }
+   ]
+  },
+  {
+   "id": "axis-loop",
+   "changes": [
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "G stays put. C and E sink to B and D."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "G, B and D climb to A, C and E."
+    },
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "A and C stay put. E climbs to F."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "C stays put. F and A sink to E and G."
+    }
+   ]
+  },
+  {
+   "id": "axis-loop-from-vi",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "A and C stay put. E climbs to F."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "C stays put. F and A sink to E and G."
+    },
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "G stays put. C and E sink to B and D."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "G, B and D climb to A, C and E."
+    }
+   ]
+  },
+  {
+   "id": "canon-sequence",
+   "changes": [
+    {
+     "from": "D",
+     "to": "A",
+     "cue": "A stays put. D and F♯ sink to C♯ and E."
+    },
+    {
+     "from": "A",
+     "to": "Bm",
+     "cue": "A, C♯ and E climb to B, D and F♯."
+    },
+    {
+     "from": "Bm",
+     "to": "F#m",
+     "cue": "F♯ stays put. B and D sink to A and C♯."
+    },
+    {
+     "from": "F#m",
+     "to": "G",
+     "cue": "F♯, A and C♯ climb to G, B and D."
+    },
+    {
+     "from": "G",
+     "to": "D",
+     "cue": "D stays put. G and B sink to F♯ and A."
+    },
+    {
+     "from": "D",
+     "to": "G",
+     "cue": "D stays put. F♯ and A climb to G and B."
+    },
+    {
+     "from": "G",
+     "to": "A",
+     "cue": "Every note climbs a whole step."
+    },
+    {
+     "from": "A",
+     "to": "D",
+     "cue": "A stays put. C♯ and E climb to D and F♯."
+    }
+   ]
+  },
+  {
+   "id": "minor-fifths-cycle",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "Dm",
+     "cue": "A stays put. C and E climb to D and F."
+    },
+    {
+     "from": "Dm",
+     "to": "G",
+     "cue": "D stays put. F and A climb to G and B."
+    },
+    {
+     "from": "G",
+     "to": "C",
+     "cue": "G stays put. B and D climb to C and E."
+    },
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "C stays put. E and G climb to F and A."
+    },
+    {
+     "from": "F",
+     "to": "Bdim",
+     "cue": "F stays put. A and C climb to B and D."
+    },
+    {
+     "from": "Bdim",
+     "to": "E7",
+     "cue": "B and D stay put. F sinks to E. Add G♯."
+    },
+    {
+     "from": "E7",
+     "to": "Am",
+     "cue": "E stays put. G♯ and B climb to A and C."
+    }
+   ]
+  },
+  {
+   "id": "dorian-vamp",
+   "changes": [
+    {
+     "from": "Dm7",
+     "to": "G7",
+     "cue": "D and F stay put. A and C sink to G and B."
+    },
+    {
+     "from": "G7",
+     "to": "Dm7",
+     "cue": "D and F stay put. G and B climb to A and C."
+    }
+   ]
+  },
+  {
+   "id": "mixolydian-vamp",
+   "changes": [
+    {
+     "from": "G",
+     "to": "F",
+     "cue": "Every note sinks a whole step."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "C stays put. F and A sink to E and G."
+    },
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "G stays put. C and E sink to B and D."
+    }
+   ]
+  },
+  {
+   "id": "aeolian-loop",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "G",
+     "cue": "A, C and E sink to G, B and D."
+    },
+    {
+     "from": "G",
+     "to": "F",
+     "cue": "Every note sinks a whole step."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note climbs a whole step."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "G, B and D climb to A, C and E."
+    }
+   ]
+  },
+  {
+   "id": "phrygian-vamp",
+   "changes": [
+    {
+     "from": "Em",
+     "to": "F",
+     "cue": "E, G and B climb to F, A and C."
+    },
+    {
+     "from": "F",
+     "to": "Em",
+     "cue": "F, A and C sink to E, G and B."
+    }
+   ]
+  },
+  {
+   "id": "lydian-vamp",
+   "changes": [
+    {
+     "from": "C",
+     "to": "D",
+     "cue": "Every note climbs a whole step."
+    },
+    {
+     "from": "D",
+     "to": "C",
+     "cue": "Every note sinks a whole step."
+    }
+   ]
+  },
+  {
+   "id": "andalusian-loop",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "G",
+     "cue": "A, C and E sink to G, B and D."
+    },
+    {
+     "from": "G",
+     "to": "F",
+     "cue": "Every note sinks a whole step."
+    },
+    {
+     "from": "F",
+     "to": "E",
+     "cue": "Every note sinks a half step."
+    },
+    {
+     "from": "E",
+     "to": "Am",
+     "cue": "E stays put. G♯ and B climb to A and C."
+    }
+   ]
+  },
+  {
+   "id": "minor-plagal",
+   "changes": [
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "C stays put. E and G climb to F and A."
+    },
+    {
+     "from": "F",
+     "to": "Fm",
+     "cue": "F and C stay put. A sinks to A♭, and the chord darkens."
+    },
+    {
+     "from": "Fm",
+     "to": "C",
+     "cue": "C stays put. F and A♭ sink to E and G."
+    }
+   ]
+  },
+  {
+   "id": "flat-seven-phrase",
+   "changes": [
+    {
+     "from": "C",
+     "to": "Bb",
+     "cue": "Every note sinks a whole step."
+    },
+    {
+     "from": "Bb",
+     "to": "F",
+     "cue": "F stays put. B♭ and D sink to A and C."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "C stays put. F and A sink to E and G."
+    }
+   ]
+  },
+  {
+   "id": "flat-six-flat-seven",
+   "changes": [
+    {
+     "from": "C",
+     "to": "Ab",
+     "cue": "C stays put. E sinks to E♭ and G climbs to A♭."
+    },
+    {
+     "from": "Ab",
+     "to": "Bb",
+     "cue": "Every note climbs a whole step."
+    },
+    {
+     "from": "Bb",
+     "to": "C",
+     "cue": "Every note climbs a whole step."
+    }
+   ]
+  },
+  {
+   "id": "deceptive-to-flat-six",
+   "changes": [
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "C stays put. E and G climb to F and A."
+    },
+    {
+     "from": "F",
+     "to": "G7",
+     "cue": "F stays put. A and C sink to G and B. Add D."
+    },
+    {
+     "from": "G7",
+     "to": "Ab",
+     "cue": "G, B and D climb to A♭, C and E♭."
+    }
+   ]
+  },
+  {
+   "id": "neapolitan",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "Dm",
+     "cue": "A stays put. C and E climb to D and F."
+    },
+    {
+     "from": "Dm",
+     "to": "Bb",
+     "cue": "D and F stay put. A climbs to B♭."
+    },
+    {
+     "from": "Bb",
+     "to": "E7",
+     "cue": "D stays put. B♭ climbs to B and F sinks to E. Add G♯."
+    },
+    {
+     "from": "E7",
+     "to": "Am",
+     "cue": "E stays put. G♯ and B climb to A and C."
+    }
+   ]
+  },
+  {
+   "id": "five-of-four",
+   "changes": [
+    {
+     "from": "C",
+     "to": "C7",
+     "cue": "C, E and G stay put. Add B♭."
+    },
+    {
+     "from": "C7",
+     "to": "F",
+     "cue": "C stays put. E climbs to F and B♭ sinks to A."
+    },
+    {
+     "from": "F",
+     "to": "G",
+     "cue": "Every note climbs a whole step."
+    },
+    {
+     "from": "G",
+     "to": "C",
+     "cue": "G stays put. B and D climb to C and E."
+    }
+   ]
+  },
+  {
+   "id": "five-of-five",
+   "changes": [
+    {
+     "from": "C",
+     "to": "D7",
+     "cue": "C stays put. E and G sink to D and F♯. Add A."
+    },
+    {
+     "from": "D7",
+     "to": "G7",
+     "cue": "D stays put. F♯, A and C sink to F, G and B."
+    },
+    {
+     "from": "G7",
+     "to": "C",
+     "cue": "G stays put. B climbs to C and F sinks to E."
+    }
+   ]
+  },
+  {
+   "id": "five-of-six",
+   "changes": [
+    {
+     "from": "C",
+     "to": "E7",
+     "cue": "E stays put. C sinks to B and G climbs to G♯. Add D."
+    },
+    {
+     "from": "E7",
+     "to": "Am",
+     "cue": "E stays put. G♯ and B climb to A and C."
+    },
+    {
+     "from": "Am",
+     "to": "Dm",
+     "cue": "A stays put. C and E climb to D and F."
+    },
+    {
+     "from": "Dm",
+     "to": "G7",
+     "cue": "D and F stay put. A sinks to G. Add B."
+    },
+    {
+     "from": "G7",
+     "to": "C",
+     "cue": "G stays put. B climbs to C and F sinks to E."
+    }
+   ]
+  },
+  {
+   "id": "turnaround-loop",
+   "changes": [
+    {
+     "from": "C",
+     "to": "A7",
+     "cue": "E and G stay put. C climbs to C♯. Add A."
+    },
+    {
+     "from": "A7",
+     "to": "Dm7",
+     "cue": "A stays put. C♯, E and G sink to C, D and F."
+    },
+    {
+     "from": "Dm7",
+     "to": "G7",
+     "cue": "D and F stay put. A and C sink to G and B."
+    },
+    {
+     "from": "G7",
+     "to": "C",
+     "cue": "G stays put. B climbs to C and F sinks to E."
+    }
+   ]
+  },
+  {
+   "id": "tritone-sub",
+   "changes": [
+    {
+     "from": "Dm7",
+     "to": "Db7",
+     "cue": "F stays put. D, A and C sink to D♭, A♭ and C♭."
+    },
+    {
+     "from": "Db7",
+     "to": "Cmaj7",
+     "cue": "C♭ stays put. D♭, F and A♭ sink to C, E and G."
+    }
+   ]
+  },
+  {
+   "id": "dominant-chain-b-flat",
+   "changes": [
+    {
+     "from": "Bb",
+     "to": "D7",
+     "cue": "D stays put. B♭ sinks to A and F climbs to F♯. Add C."
+    },
+    {
+     "from": "D7",
+     "to": "Gm",
+     "cue": "D stays put. F♯ and A climb to G and B♭."
+    },
+    {
+     "from": "Gm",
+     "to": "C7",
+     "cue": "G and B♭ stay put. D sinks to C. Add E."
+    },
+    {
+     "from": "C7",
+     "to": "F7",
+     "cue": "C stays put. E, G and B♭ sink to E♭, F and A."
+    },
+    {
+     "from": "F7",
+     "to": "Bb",
+     "cue": "F stays put. A climbs to B♭ and E♭ sinks to D."
+    }
+   ]
+  },
+  {
+   "id": "four-one-loop",
+   "changes": [
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "C stays put. F and A sink to E and G."
+    },
+    {
+     "from": "C",
+     "to": "F",
+     "cue": "C stays put. E and G climb to F and A."
+    }
+   ]
+  },
+  {
+   "id": "twelve-bar-blues",
+   "changes": [
+    {
+     "from": "A7",
+     "to": "D7",
+     "cue": "A stays put. C♯, E and G sink to C, D and F♯."
+    },
+    {
+     "from": "D7",
+     "to": "A7",
+     "cue": "A stays put. D, F♯ and C climb to E, G and C♯."
+    },
+    {
+     "from": "A7",
+     "to": "D7",
+     "cue": "A stays put. C♯, E and G sink to C, D and F♯."
+    },
+    {
+     "from": "D7",
+     "to": "A7",
+     "cue": "A stays put. D, F♯ and C climb to E, G and C♯."
+    },
+    {
+     "from": "A7",
+     "to": "E7",
+     "cue": "E stays put. A, C♯ and G climb to B, D and G♯."
+    },
+    {
+     "from": "E7",
+     "to": "D7",
+     "cue": "D stays put. E, G♯ and B climb to F♯, A and C."
+    },
+    {
+     "from": "D7",
+     "to": "A7",
+     "cue": "A stays put. D, F♯ and C climb to E, G and C♯."
+    },
+    {
+     "from": "A7",
+     "to": "E7",
+     "cue": "E stays put. A, C♯ and G climb to B, D and G♯."
+    },
+    {
+     "from": "E7",
+     "to": "A7",
+     "cue": "E stays put. G♯, B and D sink to G, A and C♯."
+    }
+   ]
+  },
+  {
+   "id": "relative-minor-loop",
+   "changes": [
+    {
+     "from": "Am",
+     "to": "F",
+     "cue": "A and C stay put. E climbs to F."
+    },
+    {
+     "from": "F",
+     "to": "C",
+     "cue": "C stays put. F and A sink to E and G."
+    },
+    {
+     "from": "C",
+     "to": "G",
+     "cue": "G stays put. C and E sink to B and D."
+    },
+    {
+     "from": "G",
+     "to": "Am",
+     "cue": "G, B and D climb to A, C and E."
+    }
+   ]
+  }
+ ]
+}

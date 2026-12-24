@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142422">
+<title>Interval · Guitar Room</title>
+<style>
+:root{color-scheme:dark;--paper:#fff3db;--sea:#9de3cb;--gold:#f8be77;--sub:#bec9c2;--rule:#40514d;--mono:Consolas,monospace}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0,#25403b,transparent 70%),#0c1413;color:var(--paper);font:15px/1.5 system-ui,sans-serif}
+main{max-width:890px;margin:auto;background:#192422;--pad:clamp(14px,4vw,32px)}
+header,section,footer{padding:18px var(--pad)}
+header{background:linear-gradient(110deg,#142422,#21453d);position:relative;isolation:isolate;overflow:hidden}
+header svg{position:absolute;right:0;top:0;width:54%;height:100%;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 52%)}
+.brand{font:bold 20px Georgia,serif;letter-spacing:-.04em}
+.brand span,h2,.num{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--sea)}
+.brand span{margin-left:12px;padding-left:14px;border-left:1px solid #66887b}
+h1{font:italic 400 clamp(41px,7vw,62px)/1 Georgia,serif;letter-spacing:-.055em;margin:8px 0 0 -.04em}
+section,footer{border-top:1px solid var(--rule)}
+button,input,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;min-width:0;padding:7px 10px;border:1px solid #54635f;border-radius:5px;background:linear-gradient(#34423f,#283431);box-shadow:inset 0 1px #ffffff0d,0 2px 3px #0003;font-size:14px;line-height:1.28;font-weight:600;overflow-wrap:anywhere}
+button[aria-pressed=true]{color:var(--sea);border-color:#80cab3;background:#20433b}
+button:hover:enabled{border-color:var(--paper)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
+.num{color:var(--sub);font-family:var(--mono)}
+#detail,#hint,details{font-size:14px;color:var(--sub);margin-top:9px;overflow-wrap:anywhere}
+#detail{min-height:1.5em}
+.console{background:#111c1a;padding-block:16px}
+.row,.gain{display:flex;gap:12px;align-items:center}
+.gain{margin-left:auto;font-size:14px}
+#level{width:clamp(80px,16vw,165px);accent-color:var(--sea);margin:0;height:44px}
+output,#position{font:14px var(--mono);white-space:nowrap;color:var(--sea)}
+output{min-width:4ch;text-align:right}
+#play{background:linear-gradient(#bff8de,#85d9bf);color:#102721;min-width:112px;font-size:16px;border-color:#bcffe8}
+#play:before{content:"";border-left:11px solid;border-block:7px solid transparent}
+#play.busy:before{width:12px;height:12px;background:currentColor;border:0;border-radius:1px}
+#loop svg{width:18px;height:18px}
+#position{margin-left:6px}
+.wave{position:relative;margin-top:12px;background:repeating-linear-gradient(to right,#2e403b 0 1px,transparent 1px 5%),linear-gradient(#0e1614,#13211e);border-block:1px solid #304840}
+canvas{width:100%;height:82px;display:block}
+#seek{position:absolute;inset:0;margin:0;width:100%;height:100%;appearance:none;background:transparent;cursor:ew-resize}
+#seek::-webkit-slider-thumb{appearance:none;width:3px;height:82px;background:var(--paper);box-shadow:0 0 5px #101817}
+#seek::-moz-range-thumb{width:3px;height:82px;background:var(--paper);border:none}
+#paths button{min-height:58px}
+#paths button:before{content:"";width:8px;height:8px;border-radius:50%;background:#101815;box-shadow:0 1px #485952}
+#paths [aria-pressed=true]{color:var(--gold);border-color:#d79b55;background:#423322}
+#paths [aria-pressed=true]:before{background:var(--gold);box-shadow:0 0 8px #ffa34999}
+#status{color:var(--gold)}
+footer{padding-block:0}
+details{margin:0;font-size:13px}
+summary{color:var(--paper);font-weight:600;padding:15px 0}
+details p{padding-bottom:12px;white-space:pre-line}
+@media(min-width:720px){
+  main{width:96%;margin:clamp(12px,4vh,42px) auto;border:1px solid #465853;border-radius:9px;overflow:hidden;box-shadow:0 15px 64px #0006}
+}
+@media(max-width:700px){
+  .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row{flex-wrap:wrap;gap:6px}
+  #play{min-width:83px;font-size:14px}
+  #loop{padding-inline:8px;gap:5px}
+  #position{margin-left:auto;font-size:12px}
+  .gain{width:100%;margin-bottom:-9px}
+  #level{flex:1}
+  #paths button{min-height:46px}
+  section{padding-block:13px}
+}
+@media(max-width:379px){
+  #loop svg{display:none}
+  button{gap:6px;padding-inline:6px;font-size:13px}
+  header svg{opacity:.5}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg viewBox="0 0 440 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <circle cx="280" cy="78" r="102" fill="#112320" stroke="#819b83" stroke-width="3"/>
+    <circle cx="280" cy="78" r="88" fill="#0f1a18" stroke="#425f55" stroke-width="12"/>
+    <g id="rings" fill="none" stroke="#efbd78"/>
+    <path d="M0 33H440M0 46H440M0 59H440M0 72H440M0 85H440M0 98H440" stroke="#faeac6" stroke-width="1.5" opacity=".85" transform="rotate(-8 280 78)"/>
+  </svg>
+  <div class="brand">Interval <span>Listening room</span></div>
+  <h1>Guitar Room</h1>
+</header>
+<section aria-labelledby="takes">
+  <h2 id="takes">Performance</h2>
+  <div class="choices" id="clips"></div>
+  <p id="detail" aria-live="polite"></p>
+</section>
+<section class="console" aria-label="Playback">
+  <div class="row">
+    <button id="play" disabled>Play</button>
+    <button id="loop" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M20 11V9a3 3 0 0 0-3-3H4m0 0 4 4M4 6l4-4M4 13v2a3 3 0 0 0 3 3h13m0 0-4-4m4 4-4 4"/></svg>Loop</button>
+    <span role="timer" id="position"></span>
+    <label class="gain">Master <input id="level" type="range" value="78" min="0" max="100"><output for="level">78%</output></label>
+  </div>
+  <div class="wave"><canvas width="1600" height="164" aria-hidden="true"></canvas><input type="range" id="seek" aria-label="Song position" min="0" value="0" step="any"></div>
+  <p id="status" role="alert"></p>
+</section>
+<section aria-labelledby="signal">
+  <h2 id="signal">Signal</h2>
+  <div class="choices" id="paths"></div>
+  <p id="hint">Switch while the guitarist plays. The waveform follows the direct recording.</p>
+</section>
+<footer><details><summary>Listening notes &amp; credits</summary>
+  <p>Direct is the guitar pickup. Amp mic is the microphone at the recorded amp. Open drive and High gain process the direct signal from the same take.</p>
+  <p>Loop a performance and listen for how the attack, the spaces between notes and the last chord change. Drag anywhere on the waveform to return to a detail.</p>
+  <p id="credits"></p>
+</details></footer>
+</main>
+<script type="application/json" id="data">BANK_JSON</script>
+<script>
+const by=id=>document.getElementById(id);
+const {clips,credits}=JSON.parse(by('data').textContent);
+by('data').remove();
+by('credits').textContent=credits;
+for(let r=31;r<80;r+=4){
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  for(const [k,v] of Object.entries({cx:280,cy:78,r,opacity:.35+(r-30)/90}))c.setAttribute(k,v);
+  by('rings').append(c);
+}
+const play=by('play'),level=by('level'),seek=by('seek'),loop=by('loop');
+const canvas=document.querySelector('canvas'),ink=canvas.getContext('2d');
+const rate=48000,paths=['Direct','Amp mic','Open drive','High gain'];
+let ctx,output,current,buffer,peaks,index=0,path=0,cue=0,repeat=false,loading=false,request=0,raf=0,scrub=false;
+function choices(kind,labels,choose){
+  labels.forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.id=kind+(i+1);
+    b.textContent=label;
+    if(kind==='clip'){
+      const n=document.createElement('span');
+      n.className='num';
+      n.textContent='0'+(i+1);
+      b.prepend(n);
+    }
+    b.onclick=()=>choose(i);
+    by(kind+'s').append(b);
+  });
+}
+function select(kind,i){
+  [...by(kind+'s').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+function load(i){
+  const c=clips[i],length=Math.round(rate*c.seconds);
+  // A single playhead drives all four channels, including during seeks and loops.
+  const next=new AudioBuffer({numberOfChannels:4,length,sampleRate:rate});
+  c.tracks.forEach(({pcm,scale},j)=>{
+    const bytes=atob(pcm),x=next.getChannelData(j);
+    if(bytes.length!==2*length)throw Error('The four recordings need matching lengths.');
+    for(let k=0;k<length;k++){
+      const int16=(bytes.charCodeAt(k*2)|bytes.charCodeAt(k*2+1)<<8)<<16>>16;
+      x[k]=int16*scale*Math.min(1,k/96,(length-1-k)/144);
+    }
+  });
+  buffer=next;
+  index=i;
+  cue=0;
+  scrub=false;
+  select('clip',i);
+  by('detail').textContent=c.detail;
+  seek.max=buffer.duration;
+  const x=buffer.getChannelData(0);
+  peaks=new Float32Array(400);
+  for(let j=0;j<x.length;j++){
+    const bin=Math.floor(j*peaks.length/x.length);
+    peaks[bin]=Math.max(peaks[bin],Math.abs(x[j]));
+  }
+  const max=Math.max(1e-6,...peaks);
+  peaks=peaks.map(p=>Math.max(1,78*Math.sqrt(p/max)));
+  draw(0);
+}
+function time(s){
+  const t=Math.floor(s*10);
+  return Math.floor(t/600)+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+t%10;
+}
+function draw(t){
+  const fraction=t/buffer.duration;
+  seek.value=t;
+  const text=time(t)+' / '+time(buffer.duration);
+  by('position').textContent=text;
+  seek.setAttribute('aria-valuetext',text);
+  ink.clearRect(0,0,1600,164);
+  peaks.forEach((p,i)=>{
+    ink.fillStyle=i/peaks.length<fraction?'#ffc177':'#89ac9e';
+    ink.fillRect(4*i,82-p,3,p*2);
+  });
+}
+function position(){
+  if(!current)return cue;
+  const t=current.from+Math.max(0,ctx.currentTime-current.at);
+  return repeat?t%buffer.duration:Math.min(t,buffer.duration);
+}
+function tick(){
+  if(!current)return;
+  if(!scrub)draw(position());
+  raf=requestAnimationFrame(tick);
+}
+function label(){
+  play.textContent=loading?'Cancel':current?'Stop':'Play';
+  play.classList.toggle('busy',loading||!!current);
+}
+function slide(param,to,now){
+  param.cancelAndHoldAtTime(now);
+  param.linearRampToValueAtTime(to,now+.012);
+}
+function retire(){
+  cancelAnimationFrame(raf);
+  if(!current)return;
+  const {source,gate}=current,t=ctx.currentTime;
+  current=null;
+  slide(gate.gain,0,t);
+  source.stop(t+.014);
+}
+function start(){
+  retire();
+  const source=ctx.createBufferSource(),split=ctx.createChannelSplitter(4),gate=ctx.createGain();
+  source.buffer=buffer;
+  source.loop=repeat;
+  source.connect(split);
+  const gains=paths.map((_,i)=>{
+    const g=ctx.createGain();
+    g.gain.value=Number(i===path);
+    split.connect(g,i);
+    g.connect(gate);
+    return g;
+  });
+  gate.connect(output);
+  const at=ctx.currentTime+.008,from=cue>=buffer.duration?0:cue;
+  gate.gain.setValueAtTime(0,at);
+  gate.gain.linearRampToValueAtTime(1,at+.005);
+  current={source,gains,gate,from,at};
+  source.onended=()=>{
+    source.disconnect();
+    split.disconnect();
+    gains.forEach(g=>g.disconnect());
+    gate.disconnect();
+    if(current?.source!==source)return;
+    cancelAnimationFrame(raf);
+    current=null;
+    cue=0;
+    if(!scrub)draw(buffer.duration);
+    label();
+  };
+  source.start(at,from);
+  label();
+  tick();
+}
+function stop(){
+  request++;
+  loading=false;
+  scrub=false;
+  retire();
+  draw(cue);
+  label();
+}
+function fail(e){
+  stop();
+  by('status').textContent=e.message||'Playback failed. Press Play to retry.';
+}
+play.onclick=async()=>{
+  if(current||loading)return stop();
+  const token=++request;
+  loading=true;
+  label();
+  by('status').textContent='';
+  try{
+    if(!ctx){
+      ctx=new AudioContext({sampleRate:rate});
+      output=ctx.createGain();
+      output.gain.value=level.value/100;
+      output.connect(ctx.destination);
+    }
+    await ctx.resume();
+    if(token!==request)return;
+    loading=false;
+    start();
+  }catch(e){if(token===request)fail(e)}
+};
+level.oninput=()=>{
+  level.nextElementSibling.value=level.value+'%';
+  if(output)slide(output.gain,level.value/100,ctx.currentTime);
+};
+loop.onclick=()=>{
+  const t=position();
+  repeat=!repeat;
+  loop.setAttribute('aria-pressed',repeat);
+  if(current){
+    current.from=t;
+    current.at=ctx.currentTime;
+    current.source.loop=repeat;
+  }
+};
+seek.oninput=()=>{
+  scrub=true;
+  draw(+seek.value);
+};
+seek.onchange=()=>{
+  cue=+seek.value;
+  scrub=false;
+  if(current)start();
+};
+choices('clip',clips.map(c=>c.name),i=>{
+  try{
+    load(i);
+    if(current)start();
+  }catch(e){fail(e)}
+});
+choices('path',paths,i=>{
+  select('path',path=i);
+  if(!current)return;
+  const t=ctx.currentTime;
+  current.gains.forEach((g,j)=>slide(g.gain,Number(j===i),t));
+});
+select('path',0);
+load(0);
+play.disabled=false;
+window.addEventListener('pagehide',()=>{
+  stop();
+  if(ctx)ctx.close();
+  output=ctx=null;
+});
+</script>
+</body>
+</html>

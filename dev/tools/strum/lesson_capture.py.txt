@@ -1,0 +1,46 @@
+"""Play a lesson's example in the app and write down what it sends the engine, as events for e1_hand.py.
+    python3 -I lesson_capture.py <app dir> <reading id> <example id> <variant index> <out.json>"""
+import json, socket, subprocess, sys, time
+from playwright.sync_api import sync_playwright
+app, reading, example, variant, out = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+INIT = "try{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.lit.governor','off');}catch(e){}"
+READY = """async () => { const B = window.IntervalBand; B.unlock(); let ok = false; for (let i = 0; i < 150 && !ok; i++) { ok = B.note(52, 0, { vel: 0.2 }); await new Promise((r) => setTimeout(r, 100)); }
+  await new Promise((r) => setTimeout(r, 2500)); window.__got = []; const post = B.transport.post.bind(B.transport);
+  B.transport.post = (m) => { if (m && m.type === 'events') for (const e of m.list) window.__got.push({ ...e }); return post(m); }; return { ok, sr: B.transport.sr }; }"""
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+        ctx = b.new_context(viewport={'width': 1280, 'height': 900}); ctx.add_init_script(INIT); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+        pg.goto('http://127.0.0.1:%d/index.html#/library/%s' % (port, reading), wait_until='load'); pg.wait_for_timeout(3500)
+        r = pg.evaluate(READY)
+        play = pg.locator('[data-k="fig-play-%s"]' % example).first; play.scroll_into_view_if_needed(); pg.wait_for_timeout(400)
+        # choose the variant: a select, or a row of keys
+        sel = pg.locator('[data-k="fig-sel-%s"]' % example)
+        if sel.count(): sel.first.select_option(str(variant))
+        else:
+            fig = play.locator('xpath=ancestor::*[contains(@class,"iv-fig")][1]'); keys = fig.locator('[role="radio"], [role="tab"]')
+            if keys.count() > variant: keys.nth(variant).click()
+        pg.wait_for_timeout(500); pg.evaluate("window.__got = []")
+        pg.locator('[data-k="fig-play-%s"]' % example).first.click()
+        last, still = -1, 0
+        for _ in range(400):
+            pg.wait_for_timeout(250); n = pg.evaluate("window.__got.length"); lab = pg.locator('[data-k="fig-play-%s"]' % example).first.inner_text()
+            still = still + 1 if n == last else 0; last = n
+            if n and still >= 16 and 'Play' in lab: break
+        got = pg.evaluate("window.__got"); b.close()
+finally: srv.terminate()
+sr = r['sr']; g = [e for e in got if e.get('inst') in ('gtr', 'gtr2')]
+if not g: print('nothing captured', errs); sys.exit(1)
+f0 = min(e['f'] for e in g); ev = []
+for e in g:
+    q = dict(t=0.05 + (e['f'] - f0) / sr, inst='gtr', k=e['k'], s=e.get('s', 0))
+    if e['k'] == 'pluck': q.update(n=e['n'], v=e['v'], mute=e.get('mute', 0)); 
+    if e.get('lv') is not None: q['lv'] = e['lv']
+    if e['k'] == 'damp': q['fast'] = bool(e.get('fast'))
+    ev.append(q)
+ev.sort(key=lambda e: (e['t'], 0 if e['k'] == 'damp' else 1))
+json.dump(dict(events=ev, length=max(e['t'] for e in ev) + 2.5), open(out, 'w'))
+pl = [e for e in ev if e['k'] == 'pluck']
+print('%d plucks, %d stops, %.1f s; strings used %s; with a touch named %d; errors %s' % (len(pl), len(ev) - len(pl), max(e['t'] for e in ev), sorted(set(e['s'] for e in pl)), sum('lv' in e for e in pl), errs or 'none'))
