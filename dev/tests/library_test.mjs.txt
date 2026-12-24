@@ -1,0 +1,194 @@
+// Library QA: loads a band script in Node and checks every progression, groove and preset.
+// usage: node test_library.mjs BAND_JS [OLD_BAND_JS]
+import fs from 'fs';
+
+function load(path) {
+  const src = fs.readFileSync(path, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;') // the page is minified;
+  const g = globalThis;
+  g.window = g; g.localStorage = { getItem: () => null, setItem() {} };
+  g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+  g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} });
+  delete g.IntervalBand; delete g.__MODS;
+  (0, eval)(src);
+  return { mods: g.__MODS, IB: g.IntervalBand };
+}
+
+const [newPath, oldPath] = process.argv.slice(2);
+let oldIds = [], oldRhythmIds = [];
+if (oldPath) {
+  const o = load(oldPath);
+  oldIds = o.mods.progressions.PROGRESSIONS_LIB.map((p) => p.id);
+  oldRhythmIds = o.mods.rhythms.RHYTHMS.map((r) => r.id);
+}
+const { mods, IB } = load(newPath);
+const { PROGRESSIONS_LIB, GENRES, progById, searchProgressions, ALIASES } = mods.progressions;
+const { RHYTHMS, RHYTHM_GENRES } = mods.rhythms;
+const { STYLES, METERS, VEL } = mods.styles;
+const T = mods.theory;
+const { arrange } = mods.arranger;
+const { TEMPLATES, section, normalizeSong } = mods.songs;
+
+let fails = 0, warns = 0;
+const fail = (m) => { fails++; console.log('FAIL', m); };
+const warn = (m) => { warns++; console.log('warn', m); };
+
+// ───────── progressions ─────────
+const SCALE_IDS = new Set(Object.keys(T.SCALES || {}));
+const ids = new Set();
+const names = new Map();
+const shapes = new Map();
+for (const p of PROGRESSIONS_LIB) {
+  if (ids.has(p.id)) fail(`duplicate id ${p.id}`); ids.add(p.id);
+  if (!STYLES[p.style]) fail(`${p.id}: unknown style ${p.style}`);
+  if (p.meter && !METERS[p.meter]) fail(`${p.id}: unknown meter ${p.meter}`);
+  if (p.scale && SCALE_IDS.size && !SCALE_IDS.has(p.scale)) fail(`${p.id}: unknown scale ${p.scale}`);
+  for (const g of p.genres) if (!GENRES.includes(g)) fail(`${p.id}: genre ${g} not in GENRES`);
+  if (!['common', 'interesting', 'exotic'].includes(p.rarity)) fail(`${p.id}: rarity ${p.rarity}`);
+  if (!(p.tempo >= 40 && p.tempo <= 240)) fail(`${p.id}: tempo ${p.tempo}`);
+  if (/gypsy/i.test(p.mood + p.why)) fail(`${p.id}: slur in text`);
+  if (names.has(p.name)) fail(`${p.id}: same display name as ${names.get(p.name)} (${p.name})`); names.set(p.name, p.id);
+  const key = p.roman + '|' + (p.meter || '');
+  if (shapes.has(key)) warn(`${p.id}: same chords and metre as ${shapes.get(key)} (kept as a genre variant?)`); else shapes.set(key, p.id);
+  // chord names in three keys
+  for (const tonic of [{ letter: 0, acc: 0 }, { letter: 3, acc: 1 }, { letter: 6, acc: -1 }]) {
+    const toks = p.roman.trim().split(/\s+/).flatMap((b) => b.split(','));
+    const nm = IB.changeNames(toks, tonic, p.mode);
+    for (let i = 0; i < nm.length; i++) if (!nm[i] || /undefined|NaN|\?/.test(nm[i])) fail(`${p.id}: bad chord name for ${toks[i]} in ${JSON.stringify(tonic)}: ${nm[i]}`);
+  }
+  if (!p.why || p.why.length < 40) warn(`${p.id}: thin description`);
+}
+for (const [a, t] of Object.entries(ALIASES)) {
+  if (ids.has(a)) fail(`alias ${a} shadows a real id`);
+  if (!ids.has(t)) fail(`alias ${a} → missing ${t}`);
+}
+for (const id of oldIds) if (!progById(id)) fail(`old id ${id} no longer resolves`);
+const shelf = PROGRESSIONS_LIB.slice(0, 12).map((p) => p.id);
+console.log(`progressions: ${PROGRESSIONS_LIB.length} (old ${oldIds.length}), aliases ${Object.keys(ALIASES).length}, shelf ${shelf.join(' ')}`);
+const byR = {}; for (const p of PROGRESSIONS_LIB) byR[p.rarity] = (byR[p.rarity] || 0) + 1;
+const byG = {}; for (const p of PROGRESSIONS_LIB) for (const g of p.genres) byG[g] = (byG[g] || 0) + 1;
+console.log('  rarity', JSON.stringify(byR)); console.log('  genres', JSON.stringify(byG));
+for (const q of ['autumn leaves', 'greensleeves', 'marabi', 'so what', 'blues', 'dorian']) console.log(`  search "${q}": ${searchProgressions({ q }).length}`);
+
+// ───────── grooves ─────────
+const STEPS = { '4/4': 16, '3/4': 12, '2/4': 8, '6/4': 24, '6/8': 12, '12/8': 12, '5/4': 20, '7/4': 28, '5/8': 10, '7/8': 14, '8/8': 16, '9/8': 18, '10/8': 20, '11/8': 22, '13/8': 26, '15/8': 30 };
+const LANES = new Set('KSXLHOPRBCTMFQYZ'.split(''));
+const rid = new Set();
+for (const r of RHYTHMS) {
+  if (rid.has(r.id)) fail(`duplicate groove ${r.id}`); rid.add(r.id);
+  if (!RHYTHM_GENRES.includes(r.genre)) fail(`${r.id}: genre ${r.genre}`);
+  const bars = r.bars || 1;
+  if (!(bars >= 1 && bars <= 4 && Number.isInteger(bars))) fail(`${r.id}: bars ${r.bars}`);
+  const n = STEPS[r.meter] * bars; if (!STEPS[r.meter]) { fail(`${r.id}: meter ${r.meter}`); continue; }
+  // drum machine v2: a groove's counting must add up to its metre's beats
+  if (r.groups) { const m = METERS[r.meter]; if (!m || r.groups.reduce((a, b) => a + b, 0) !== m.beats) fail(`${r.id}: groups ${r.groups} do not add up to ${r.meter}`); }
+  for (const [lane, v] of Object.entries(r.lanes)) {
+    if (!LANES.has(lane)) fail(`${r.id}: lane ${lane}`);
+    const s = typeof v === 'string' ? v : v.s;
+    const len = typeof v === 'string' ? n : v.len;
+    if (typeof v === 'string' && s.length !== n) fail(`${r.id}.${lane}: ${s.length} steps, metre needs ${n}`);
+    if (typeof v !== 'string' && s.length !== len) fail(`${r.id}.${lane}: cell ${s.length} != len ${len}`);
+    for (const c of s) if (c !== '.' && !VEL[c]) fail(`${r.id}.${lane}: velocity symbol '${c}' is not in VEL`);
+  }
+  for (const [k, x] of Object.entries(r.ext || {})) {
+    const [lane, st] = k.split(':'); const v = r.lanes[lane]; const s = typeof v === 'string' ? v : v && v.s;
+    if (!s || s[+st] === undefined || s[+st] === '.') fail(`${r.id}: ext ${k} points at an empty step`);
+  }
+  if (r.swing != null && !(r.swing >= 0 && r.swing <= 1)) fail(`${r.id}: swing ${r.swing}`);
+  if (r.swingUnit && ![8, 16].includes(r.swingUnit)) fail(`${r.id}: swingUnit ${r.swingUnit}`);
+}
+for (const id of oldRhythmIds) if (!rid.has(id)) fail(`old groove id ${id} missing`);
+console.log(`grooves: ${RHYTHMS.length} (old ${oldRhythmIds.length})`);
+
+// every groove through the arranger, the way the Jam page applies it, on a sixteenth style and on its own style
+function grooveSong(r, styleId) {
+  const meter = r.meter;
+  const s = normalizeSong({ ...mods.songs.song('t', 'C', 'major', styleId, meter, [section('A', 'I IV V I', 4, 3)], {}) });
+  const grid = IB.gridFor(styleId, meter).steps;
+  const a = { name: r.name, meter, from: r.id, bars: r.bars || 1, steps: STEPS[meter], lanes: Object.fromEntries(Object.entries(r.lanes).map(([c, d]) => [c, typeof d == 'string' ? { s: d } : { ...d }])), ext: structuredClone(r.ext || {}) };
+  s.patterns = { g: IB.fitBeat(a, grid) }; s.patterns.g.from = r.id;
+  for (const sec of s.sections) sec.beat = 'g';
+  s.swing = r.swing ?? null; s.seed = 7; s.feel = 'tight';
+  if (r.groups) s.groups = r.groups;
+  return s;
+}
+function offbeatRatio(ev, tempo, lanes, unit) {
+  const span = (60 / tempo) / (unit === 16 ? 2 : 1); const fr = [];
+  for (const e of ev) if (e.inst === 'drums' && lanes.includes(e.p)) { const f = (e.t / span) % 1; if (f > 0.3 && f < 0.8) fr.push(f); }
+  if (!fr.length) return null; fr.sort((a, b) => a - b); return fr[Math.floor(fr.length / 2)];
+}
+const swingReport = [];
+for (const r of RHYTHMS) {
+  for (const st of ['pop', r.meter === '12/8' ? 'slowblues' : 'pop']) {
+    let s, out;
+    try { s = grooveSong(r, st); out = arrange(s); } catch (e) { fail(`${r.id} on ${st}: ${e.message}`); continue; }
+    const ev = out.events || out;
+    const drums = ev.filter((e) => e.inst === 'drums');
+    if (!drums.length) fail(`${r.id} on ${st}: no drum events`);
+    if (ev.some((e) => !(isFinite(e.t)) || (e.v != null && !(e.v >= 0 && e.v <= 1)))) fail(`${r.id} on ${st}: bad event time/velocity`);
+    const lanesHeard = new Set(drums.map((e) => e.p));
+    for (const lane of Object.keys(r.lanes)) if (!lanesHeard.has(lane)) warn(`${r.id} on ${st}: lane ${lane} never sounds`);
+    if (st === 'pop' && r.swing) {
+      const tl = Object.keys(r.lanes).filter((l) => 'HRYZOPBT'.includes(l));
+      const ratio = offbeatRatio(ev, s.tempo, tl.length ? tl : Object.keys(r.lanes), r.swingUnit || 8);
+      swingReport.push(`${r.id}/${r.swingUnit || 8}:${ratio == null ? '–' : (ratio * 100).toFixed(1) + '%'}`);
+    }
+  }
+}
+console.log('  swung off-beats on a sixteenth-grid style (median position of the off-beat in the beat):');
+console.log('  ' + swingReport.join('  '));
+
+// ───────── style patterns: every drum symbol must be a velocity ─────────
+{
+  const { METER_GROOVES, DRUM_FILLS, BUILD_FILLS, SOFT_FILLS } = mods.styles;
+  const scan = (label, lanes) => { for (const [lane, str] of Object.entries(lanes || {})) for (const c of String(str)) if (c !== '.' && !VEL[c]) fail(`${label}.${lane}: drum symbol '${c}' is not a velocity (silently dropped)`); };
+  for (const [id, st] of Object.entries(STYLES)) for (const lvl of ['low', 'mid', 'high']) { scan(`style ${id} ${lvl}`, st.drums && st.drums[lvl]); if (st.drumsB) scan(`style ${id} B ${lvl}`, st.drumsB[lvl]); }
+  for (const [m, g] of Object.entries(METER_GROOVES || {})) for (const lvl of ['low', 'mid', 'high']) scan(`metre ${m} ${lvl}`, g.drums && g.drums[lvl]);
+  for (const [nm, bank] of Object.entries({ DRUM_FILLS, BUILD_FILLS, SOFT_FILLS })) for (const [steps, fills] of Object.entries(bank || {})) (fills || []).forEach((f, i) => scan(`${nm}[${steps}][${i}]`, f));
+}
+
+// ───────── presets ─────────
+for (const t of TEMPLATES) {
+  let s, out;
+  try { s = t.make(); out = arrange(s); } catch (e) { fail(`preset ${t.id}: ${e.message}`); continue; }
+  const ev = out.events || out;
+  if (!ev.length) fail(`preset ${t.id}: no events`);
+  if (ev.some((e) => !isFinite(e.t))) fail(`preset ${t.id}: NaN time`);
+  if (!STYLES[s.style]) fail(`preset ${t.id}: style ${s.style}`);
+  for (const sec of s.sections) for (const cell of sec.chords) for (const c of cell) if (c && !T.chordName(c, s.key)) fail(`preset ${t.id}: unnamed chord`);
+}
+console.log(`presets: ${TEMPLATES.length}`);
+
+// ───────── sounds (synth engine v1): every sound a style, a preset or a menu names exists, and the synth catalogue is the engine's ─────────
+// pass the synth engine's source as SYNTH_JS (env: dev/src/synth/ivsynth.js) to compare the catalogue with its presets
+{
+  const st = mods.styles, sg = mods.songs;
+  const known = { drums: st.KITS, bass: st.BASS_VOICES, gtr: st.GTR_VOICES, keys: st.KEYS_VOICES, synth: st.SYNTH_VOICES };
+  for (const id of Object.keys(STYLES)) {
+    const b = sg.defaultBand(id);
+    for (const k of Object.keys(known)) { const v = k === 'drums' ? b[k].kit : b[k].voice; if (!known[k][v]) fail(`style ${id}: ${k} plays ${v}, which no menu offers`); }
+    if (!st.SYNTH_PARTS[b.synth.part]) fail(`style ${id}: synth part ${b.synth.part}`);
+  }
+  for (const t of TEMPLATES) { const b = t.make().band; for (const k of Object.keys(known)) { const v = k === 'drums' ? b[k].kit : b[k].voice; if (!known[k][v]) fail(`preset ${t.id}: ${k} plays ${v}`); } }
+  for (const [k, groups] of Object.entries(st.VOICE_GROUPS)) for (const [, ids] of groups) for (const id of ids) if (!known[k][id]) fail(`menu ${k}: ${id} is grouped but has no name`);
+  // the synth player plays every style's own part, in every metre the style has, without stray events
+  for (const id of Object.keys(STYLES)) for (const part of Object.keys(st.SYNTH_PARTS).filter((p) => p !== 'none')) {
+    const s = normalizeSong(mods.songs.song('t', 'A', 'minor', id, STYLES[id].meters[0], [section('A', 'i bVI bIII bVII', 4, 3), section('B', 'iv V i i', 4, 5)], {}));
+    Object.assign(s.band.synth, { on: true, part });
+    const ev = arrange(s).events.filter((e) => e.inst === 'synth');
+    if (!ev.length) fail(`style ${id}: synth part ${part} plays nothing`);
+    if (ev.some((e) => !isFinite(e.t) || (e.k === 'on' && !(e.n >= 24 && e.n <= 108)))) fail(`style ${id}: synth part ${part} has a stray note`);
+  }
+  if (process.env.SYNTH_JS) {
+    const src = fs.readFileSync(process.env.SYNTH_JS, 'utf8');
+    const a = src.indexOf('/* IVSYNTH:BEGIN */'), z = src.indexOf('/* IVSYNTH:END */');
+    globalThis.sampleRate = 48000;
+    const S = new Function(src.slice(a, z) + '\nreturn IVSynth;')();
+    for (const [id, [name, role]] of Object.entries(st.SYNTHS)) if (!S.PRESETS[id] || S.PRESETS[id].name !== name || S.PRESETS[id].role !== role) fail(`synth catalogue: ${id} differs from the engine (run dev/tools/synth_catalogue.mjs.txt)`);
+    for (const id of Object.keys(S.PRESETS)) if (!st.SYNTHS[id]) fail(`synth catalogue: the engine's ${id} is missing`);
+    for (const id of Object.keys(st.MACHINES)) if (!S.DKITS[id]) fail(`drum machine ${id} is not in the engine`);
+    console.log(`synth catalogue: ${Object.keys(S.PRESETS).length} presets, ${Object.keys(S.DKITS).length} machines, as the engine has them`);
+  }
+  console.log(`sounds: every style, preset and menu names a real sound; ${Object.keys(st.SYNTH_PARTS).length - 1} synth parts in ${Object.keys(STYLES).length} styles`);
+}
+console.log(`\n${fails} failures, ${warns} warnings`);
+process.exit(fails ? 1 : 0);

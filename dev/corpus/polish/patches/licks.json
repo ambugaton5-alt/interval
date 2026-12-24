@@ -1,0 +1,68 @@
+[
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "Play the four notes picking every one, then again with the hammer-on and pull-off. Answer in whichever feel suits the moment.",
+    "new": "Play the four notes picking every one, then again with the hammer-on and pull-off. Answer picked to push back, or smooth to agree with it.",
+    "why": "says what each answer does"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "A dotted eighth and a sixteenth make a long-short limp that sits between straight eighths and swing. It is a common way to make two notes sound like a riff.",
+    "new": "A dotted eighth and a sixteenth make a long-short limp that sits between straight eighths and swing. Reach for it when two notes have to pass for a riff.",
+    "why": "when to reach for it"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "Bending the 9th up to the major 3rd over the I chord comes from B.B. King’s corner of the neck, the cluster of notes around the root on the second string. It makes a minor-pentatonic box sound sweeter.",
+    "new": "Bending the 9th up to the major 3rd over the I chord comes from B.B. King’s corner of the neck, the cluster of notes around the root on the second string. It answers a minor-pentatonic phrase with something sweeter.",
+    "why": "says what it answers"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "A sweep plays one note per string in a single, continuous pick stroke, the way you would strum a chord very slowly, lifting each finger as soon as its note has sounded so the notes stay separate.",
+    "new": "A sweep is a chord strummed very slowly: one note per string in a single, continuous pick stroke. Each finger lifts as soon as its note has sounded, so what comes out is a line and never a chord.",
+    "why": "picture first, breath-length sentences"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "Falling pairs of notes with the first one stressed are sighs, a Baroque figure for grief or longing. The stress on the first note of each pair is what makes it a sigh.",
+    "new": "Falling pairs of notes with the first one stressed are sighs, a Baroque figure for grief or longing. Play both notes of a pair evenly and it is only a scale going down.",
+    "why": "repeat becomes the odd thing"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "Over a minor chord, add the 6th to the minor pentatonic and use it once per phrase.",
+    "new": "Over a minor chord, add the 6th to the minor pentatonic: once a phrase, so it stays a colour.",
+    "why": "instruction gets its reason"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "Ending on the ♭7 over the I chord leaves the phrase unresolved: it is a chord tone of the dominant seventh, but it sits a step below the root.",
+    "new": "Ending on the ♭7 over the I chord leaves the phrase unresolved: it is a chord tone of the dominant seventh, but it leans up at the root from a step below.",
+    "why": "note leans, not just sits"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "Moving an idea a beat or half a beat later changes which notes land on the beat, so the same notes feel different. Rhythmic displacement is a favourite device in jazz and in progressive rock.",
+    "new": "Moving an idea a beat or half a beat later changes which notes land on the beat, so the same notes lean a different way. Rhythmic displacement is a favourite device in jazz and in progressive rock.",
+    "why": "no claim about feeling"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "The ♭5 is the note that turns the minor pentatonic into the blues scale. It works as a passing note between the 4th and the 5th, and almost never as a place to stop.",
+    "new": "The ♭5 turns the minor pentatonic into the blues scale. It passes between the 4th and the 5th and is almost never a place to stop, so this answer touches it and heads home.",
+    "why": "names it as an answer"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "Albert King was known for wide, slow bends, and he made them upside down: he played a right-handed guitar flipped over, left-handed, so he pulled the strings toward the floor. This lick bends the ♭3 up to the 4th, a tension note, and resolves it straight away.",
+    "new": "Albert King was known for wide, slow bends, and he made them upside down: he played a right-handed guitar flipped over, left-handed, so he pulled the strings toward the floor. Here the ♭3 bends up to the 4th, a tension note, and the line settles straight back onto the root: an answer.",
+    "why": "names it as an answer"
+  },
+  {
+    "file": "dev/src/partner/lickbook.md",
+    "old": "Fast descending runs are a staple of country fills, and the ♭3 to 3rd move in the middle keeps this one from sounding like a scale.",
+    "new": "Country players fill gaps with fast runs down, and the ♭3 to 3rd move in the middle keeps this one from sounding like a scale.",
+    "why": "players and gaps, not staple"
+  }
+]

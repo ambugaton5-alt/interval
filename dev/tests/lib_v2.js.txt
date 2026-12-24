@@ -1,0 +1,238 @@
+/**
+ * Interval · Conv 11 Jam Preset Library Rebuild (L0/L1/L2/L3) Verification Suite.
+ * Validates L0 inventory, L1 coverage map, L2 Pilot Six Schema v2 tracks (12-key transposition,
+ * tempo boundaries, bar arithmetic, deterministic replay, old-save preservation, alias resolution,
+ * rig/voice validity, drumless bluegrass, 3+2 math rock 5/8, outrun vs dreamwave contrast),
+ * and L3 lazy Track Browser storage/control hygiene.
+ *
+ * Usage: node dev/tests/lib_v2.js.txt
+ */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const crypto = require('crypto');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+let pass = 0, fail = 0;
+
+function check(name, cond, detail) {
+  if (cond) {
+    pass++;
+    console.log('  PASS ', name);
+  } else {
+    fail++;
+    console.error('  FAIL ', name, detail ? '— ' + JSON.stringify(detail).slice(0, 300) : '');
+  }
+}
+
+function loadBandVM() {
+  const src = fs.readFileSync(path.join(ROOT, 'dev', 'src', 'page', 'blocks', '09-iv-band.js'), 'utf8');
+  const sandbox = {
+    window: {}, self: {}, globalThis: {},
+    location: { hash: '' },
+    URL: { createObjectURL: () => 'blob:mock' },
+    Blob: class {},
+    addEventListener: () => {}, removeEventListener: () => {},
+    document: { addEventListener: () => {}, createElement: () => ({ style: {} }) },
+    performance: { now: () => 0 },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    setTimeout: () => 0, clearTimeout: () => {},
+    console, Math, Date, Object, Array, Map, Set, Number, String, Boolean, RegExp, JSON, Promise, Error,
+    Float32Array, Int16Array, Uint8Array,
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(src.replace('window.IntervalBand = {', 'window.__BAND_MODS = __mods; window.IntervalBand = {'), sandbox);
+  const cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'dev', 'src', 'band', 'progressions.json'), 'utf8'));
+  sandbox.__BAND_MODS.progressions.hydrateCatalogue(cat);
+  const v2 = JSON.parse(fs.readFileSync(path.join(ROOT, 'tracks-v2.json'), 'utf8'));
+  sandbox.IntervalBand.hydrateTracksV2(v2);
+  return { mods: sandbox.__BAND_MODS, ib: sandbox.IntervalBand, v2 };
+}
+
+console.log('Running Conv 11 Jam Preset Library (L0/L1/L2/L3) verification...');
+
+// 1. L0 Inventory & L1 Coverage Map
+const invPath = path.join(ROOT, 'dev', 'content', 'library', 'inventory.json');
+const covPath = path.join(ROOT, 'dev', 'content', 'library', 'coverage.md');
+check('L0 inventory.json exists and parses cleanly', fs.existsSync(invPath));
+const inv = JSON.parse(fs.readFileSync(invPath, 'utf8'));
+check('L0 inventory enumerates 61 templates, 169 progressions, 53 styles, 209 rhythms',
+  inv.templates.length === 61 && inv.progressions.length === 169 && inv.styles.length >= 53 && inv.rhythms.length === 209,
+  inv.summary);
+check('L0 inventory assigns valid disposition & reason to every template and progression',
+  inv.templates.every((t) => ['keep', 'rewrite', 'merge', 'retire'].includes(t.disposition) && t.reason.length > 8) &&
+  inv.progressions.every((p) => ['keep', 'rewrite', 'merge', 'retire'].includes(p.disposition) && p.reason.length > 8));
+check('L0 diagnostics verify all 6 brief starting cases (math58, bluegrass, synthwave, symphprog, altrock, oddMetreDiscovery)',
+  ['math58', 'bluegrass', 'synthwave', 'symphprog', 'altrock', 'oddMetreDiscovery'].every((k) => inv.diagnostics[k] && inv.diagnostics[k].verified));
+
+const cov = fs.readFileSync(covPath, 'utf8');
+const priorityFamilies = ['Math Rock', 'Post-Rock', 'Post-Metal', 'Bluegrass', 'Alternative Rock', 'Shoegaze', 'Synthwave', 'Whalecore', 'British Prog'];
+check('L1 coverage.md covers all 9 priority families + regional traditions + epistemic tags ([published]/[inferred]/[heard])',
+  priorityFamilies.every((f) => cov.includes(f)) &&
+  ['Highlife', 'Ethio-Jazz', 'Choro', 'Desert Blues', 'Dub'].every((r) => cov.includes(r)) &&
+  cov.includes('[published]') && cov.includes('[inferred]') && cov.includes('[heard]'));
+
+// 2. Load live band runtime + rigs + Schema v2 tracks
+const { mods, ib, v2 } = loadBandVM();
+const rigs = JSON.parse(fs.readFileSync(path.join(ROOT, 'rig', 'rigs.json'), 'utf8')).rigs;
+const srcV2 = JSON.parse(fs.readFileSync(path.join(ROOT, 'dev', 'src', 'band', 'tracks-v2.json'), 'utf8'));
+check('Built lazy tracks-v2.json matches dev/src/band/tracks-v2.json', JSON.stringify(v2) === JSON.stringify(srcV2));
+check('Full Schema v2 library present (>=60 curated tracks incl. all 7 Pilot anchors + 5 new regional traditions)',
+  v2.tracks.length >= 60 &&
+  ['v2:four-chords-g', 'v2:bluegrass-break', 'v2:math-rock-58', 'v2:heavy-riff-pocket', 'v2:post-rock-build', 'v2:synthwave-outrun', 'v2:synthwave-dreamwave',
+   'v2:regional-dub', 'v2:regional-highlife', 'v2:regional-ethio-jazz', 'v2:regional-desert-blues', 'v2:regional-choro']
+    .every((id) => v2.tracks.some((t) => t.id === id)));
+
+const REQUIRED_FIELDS = ['id', 'aliases', 'title', 'family', 'tags', 'metre', 'grouping', 'tempo', 'tempoRange', 'keyPolicy', 'sections', 'parts', 'playerRole', 'invitation', 'mixChain', 'rigId', 'provenance', 'version'];
+check('Every Schema v2 track satisfies all required schema fields, valid rigId, style, kit, and voices',
+  v2.tracks.every((t) => {
+    const hasFields = REQUIRED_FIELDS.every((f) => t[f] !== undefined && t[f] !== null);
+    const rigOk = !!rigs[t.rigId];
+    const styleOk = !!ib.STYLES[t.style];
+    const kitOk = !t.parts.drums || !!ib.KITS[t.parts.drums.kit];
+    const bassOk = !t.parts.bass || !!ib.BASS_VOICES[t.parts.bass.voice];
+    const gtrOk = !t.parts.gtr || (!!ib.GTR_VOICES[t.parts.gtr.voice] && !!ib.GTR_PARTS[t.parts.gtr.part]);
+    const keysOk = !t.parts.keys || (!!ib.KEYS_VOICES[t.parts.keys.voice] && !!ib.KEYS_PARTS[t.parts.keys.part]);
+    const synthOk = !t.parts.synth || (!!ib.SYNTH_VOICES[t.parts.synth.voice] && !!ib.SYNTH_PARTS[t.parts.synth.part]);
+    return hasFields && t.version === 2 && rigOk && styleOk && kitOk && bassOk && gtrOk && keysOk && synthOk;
+  }));
+
+// 3. Bar math & pilot-specific musical invariants
+check('Every section in every Pilot track has exact bar arithmetic matching its Roman chord tokens',
+  v2.tracks.every((t) => t.sections.every((sc) => {
+    const toks = sc.roman.trim().split(/\s+/);
+    const parsed = mods.songs.rn(sc.roman);
+    return toks.length === sc.bars && parsed.length === sc.bars && parsed.every((bar) => bar.length > 0 && bar.every(Boolean));
+  })));
+
+const bg = v2.tracks.find((t) => t.id === 'v2:bluegrass-break');
+const mr = v2.tracks.find((t) => t.id === 'v2:math-rock-58');
+const pr = v2.tracks.find((t) => t.id === 'v2:post-rock-build');
+const swOut = v2.tracks.find((t) => t.id === 'v2:synthwave-outrun');
+const swDrm = v2.tracks.find((t) => t.id === 'v2:synthwave-dreamwave');
+const hv = v2.tracks.find((t) => t.id === 'v2:heavy-riff-pocket');
+const fc = v2.tracks.find((t) => t.id === 'v2:four-chords-g');
+
+check('Pilot #1 Four Chords in G: quickStart=true, G major Em-C-G-D (vi-IV-I-V) at 92 bpm',
+  fc.quickStart === true && fc.key.tonic === 'G' && fc.tempo === 92 && fc.sections[0].roman.startsWith('vi IV I V'));
+
+check('Pilot #2 Drumless Bluegrass Break: drums.on=false, upright bass + acoustic guitar, zero faked banjo/mandolin synth',
+  bg.parts.drums.on === false && bg.parts.bass.voice === 'upright' && bg.parts.gtr.voice === 'acoustic' && bg.parts.keys.on === false && bg.parts.synth.on === false);
+
+check('Pilot #3 Math Rock 5/8: metre=5/8, grouping=[3,2], dedicated math58 style accents steps 0 (beat 1) & 6 (beat 4)',
+  mr.metre === '5/8' && mr.grouping.join('+') === '3+2' &&
+  ib.STYLES.math58.meters.includes('5/8') &&
+  ib.STYLES.math58.drums.mid.H[0] === 'X' && ib.STYLES.math58.drums.mid.H[6] === 'X' &&
+  ib.STYLES.math58.drums.mid.S[6] === 'x' && ib.STYLES.math58.drums.mid.K[0] === 'x');
+
+check('Pilot #4 Heavy Riff Metal: djent_8string calibrated rig, kick-locked heavy chug + Bass Pocket mute role',
+  hv.rigId === 'djent_8string' && hv.parts.gtr.voice === 'heavy' && hv.parts.gtr.part === 'chug' &&
+  hv.playerRole.options.some((o) => o.mutePart === 'bass'));
+
+check('Pilot #5 Post-Rock 32-Bar Build: >= 32 bars across rising energy 1->2->4->5 + clean return, swell Band Arc',
+  pr.sections.reduce((a, s) => a + s.bars, 0) >= 32 && pr.arc === 'swell' &&
+  pr.sections[0].energy === 1 && pr.sections[3].energy === 5 && pr.sections[4].energy === 1);
+
+check('Pilot #6 Synthwave Outrun vs Dreamwave: distinct bass subdivision, drum snare placement, tempo & pads on shared e80s kit',
+  swOut.parts.drums.kit === 'e80s' && swDrm.parts.drums.kit === 'e80s' &&
+  swOut.tempo > swDrm.tempo &&
+  ib.STYLES.synthwave.bass.mid !== ib.STYLES.dreamwave.bass.mid &&
+  ib.STYLES.synthwave.drums.mid.S !== ib.STYLES.dreamwave.drums.mid.S &&
+  swOut.parts.keys.voice !== swDrm.parts.keys.voice);
+
+// 4. 12-key transposition, tempo bounds & deterministic replay via real arranger!
+const ALL_12 = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+let transOk = true, transErr = null;
+for (const tr of v2.tracks) {
+  for (const tonic of ALL_12) {
+    const song = ib.buildTrackV2Song(tr, { keepKey: true, tonic, scale: tr.key.mode });
+    const invTxt = ib.formatInvitation(tr, tonic, tr.key.mode);
+    if (!invTxt || /\{[cr]\d+\}/.test(invTxt) || song.key.tonic !== tonic) {
+      transOk = false; transErr = { id: tr.id, tonic, invTxt }; break;
+    }
+  }
+}
+check(`All ${v2.tracks.length} Schema v2 tracks transpose cleanly across all 12 keys with live pitch-accurate invitations`, transOk, transErr);
+
+let tempoAndDetOk = true, tdErr = null;
+for (const tr of v2.tracks) {
+  for (const bpm of [tr.tempoRange[0], tr.tempo, tr.tempoRange[1]]) {
+    const s1 = ib.buildTrackV2Song(tr, { tempo: bpm });
+    s1.seed = 424242;
+    const s2 = ib.buildTrackV2Song(tr, { tempo: bpm });
+    s2.seed = 424242;
+    const a1 = mods.arranger.arrange(s1);
+    const a2 = mods.arranger.arrange(s2);
+    const finite = a1.events.length > 0 && a1.events.every((e) => Number.isFinite(e.t) && (e.k === 'off' ? true : (e.v === undefined || Number.isFinite(e.v))));
+    const h1 = crypto.createHash('sha256').update(JSON.stringify(a1.events)).digest('hex');
+    const h2 = crypto.createHash('sha256').update(JSON.stringify(a2.events)).digest('hex');
+    if (!finite || h1 !== h2) { tempoAndDetOk = false; tdErr = { id: tr.id, bpm, finite, eq: h1 === h2 }; break; }
+  }
+}
+check(`All ${v2.tracks.length} Schema v2 tracks arrange deterministically across [min, default, max] tempo bounds with finite events`, tempoAndDetOk, tdErr);
+
+// Verify Drumless Bluegrass emits ZERO drum events!
+const bgSong = ib.buildTrackV2Song(bg);
+bgSong.seed = 12345;
+const bgArr = mods.arranger.arrange(bgSong);
+const bgDrumEvents = bgArr.events.filter((e) => e.inst === 'drums');
+const bgBassEvents = bgArr.events.filter((e) => e.inst === 'bass');
+const bgGtrEvents = bgArr.events.filter((e) => e.inst === 'gtr');
+check('Drumless Bluegrass Break schedules 0 drum events while scheduling active upright bass & acoustic guitar',
+  bgDrumEvents.length === 0 && bgBassEvents.length > 40 && bgGtrEvents.length > 40,
+  { drums: bgDrumEvents.length, bass: bgBassEvents.length, gtr: bgGtrEvents.length });
+
+// 5. Old-save backward compatibility & alias resolution
+const oldSaveV1 = {
+  v: 1,
+  title: 'My Old Math Jam',
+  key: { tonic: 'A', mode: 'major' },
+  tempo: 140,
+  meter: '5/8',
+  style: 'indie',
+  preset: 'tpl:math58',
+  edited: true,
+  sections: [mods.songs.section('A', 'Imaj7 IVmaj7 vi7 V', 4, 3)],
+  band: mods.songs.defaultBand('indie'),
+};
+const roundTrip = mods.songs.normalizeSong(JSON.parse(JSON.stringify(oldSaveV1)));
+check('Old v1 saved song round-trips with v=1, original style="indie", and chords untouched (zero silent mutation)',
+  roundTrip.v === 1 && roundTrip.style === 'indie' && roundTrip.meter === '5/8' && roundTrip.sections[0].bars === 4 && roundTrip.edited === true);
+
+const aliasCases = [
+  ['tpl:math58', 'v2', 'v2:math-rock-58'],
+  ['tpl:synthwave', 'v2', 'v2:synthwave-outrun'],
+  ['tpl:djent', 'v2', 'v2:heavy-riff-pocket'],
+  ['bluegrass', 'v2', 'v2:bluegrass-break'],
+  ['quick-start', 'v2', 'v2:four-chords-g'],
+  ['dreamwave', 'v2', 'v2:synthwave-dreamwave'],
+  ['post-rock', 'v2', 'v2:post-rock-build'],
+  ['tpl:folk', 'v2', 'v2:indie-folk'],
+  ['lib:axis', 'prog', 'axis'],
+  ['prog:iiVI', 'prog', 'iiVI'],
+];
+check('Alias resolver upgrades ALL 61 legacy templates to Schema v2 + resolves progressions',
+  aliasCases.every(([q, kind, id]) => {
+    const r = ib.resolveTrack(q);
+    return r && r.kind === kind && (r.track?.id === id || r.template?.id === id || r.prog?.id === id);
+  }) && ib.TEMPLATES.every((tpl) => {
+    const r = ib.resolveTrack('tpl:' + tpl.id);
+    return r && r.kind === 'v2' && !!r.track;
+  }));
+
+// 6. L3 Lazy Browser Hygiene & Zero First-Load Leaks
+const tbSrc = fs.readFileSync(path.join(ROOT, 'dev', 'src', 'band', 'track-browser.js'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+check('track-browser.js has zero raw localStorage calls (IntervalStore only) and zero native <select>/checkboxes',
+  !/\blocalStorage\b/.test(tbSrc) &&
+  !/createElement\(['"]select['"]\)|<select\b|type:\s*['"]checkbox['"]|type=["']checkbox["']/.test(tbSrc) &&
+  tbSrc.includes('window.IntervalStore'));
+check('tracks-v2.json and track-browser.js are strictly lazy-loaded (not inlined in index.html, cache-busted by hash)',
+  !html.includes('"interval.tracks.v2"') &&
+  !html.includes('ivtb-quick-head') &&
+  /track-browser\.js\?v=[0-9a-f]{10}/.test(html) &&
+  /tracks-v2\.json\?v=[0-9a-f]{10}/.test(html));
+
+console.log(`\n${pass}/${pass + fail} LIB_V2 CHECKS ${fail === 0 ? 'PASSED' : 'FAILED'}`);
+process.exit(fail === 0 ? 0 : 1);

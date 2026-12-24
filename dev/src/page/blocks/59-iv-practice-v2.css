@@ -1,0 +1,171 @@
+/* Tools use the same paper, pigment, note dies and light as the neck. */
+.iv .iv-practice.iv-tools:not([hidden]) {
+  display:grid; align-items:start; grid-template-columns:minmax(0,1.7fr) minmax(255px,1fr);
+  gap:clamp(24px,5vw,72px); max-width:1280px; margin-inline:auto;
+}
+.iv-tools .iv-cmp, .iv-tools .iv-tool-list { min-width:0; }
+.iv-tools .iv-cmp header, .iv-tools .iv-tool-heading {
+  display:flex; align-items:center; justify-content:space-between; min-height:48px;
+  border-bottom:1px solid var(--iv-ink); margin:0 0 16px; padding-bottom:8px;
+}
+.iv-tools .iv-cmp header h1, .iv-tools h2.iv-h { margin:0; font:550 var(--iv-t-h1)/1.12 var(--iv-title,var(--iv-serif)); }
+.iv-tools .iv-tool-list h2.iv-h { font-size:var(--iv-t-h2); }
+.iv-tools .iv-cmp-pick { display:grid; grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr); align-items:center; gap:8px; }
+.iv-tools .iv-cmp-side { display:grid; grid-template-columns:.72fr 1fr; gap:6px; min-width:0; }
+.iv .iv-tools .iv-cmp-pick .iv-mpop { min-width:0; width:100%; }
+.iv .iv-tools .iv-cmp-pick .iv-mbtn { width:100%; justify-content:center; min-height:44px; }
+.iv-tools .iv-cmp-pick > button {
+  font-size:23px; color:var(--iv-ink); background:none; min-height:44px; border:none; cursor:pointer;
+}
+.iv-tools .iv-cmp-sounds {
+  display:grid; grid-template-columns:3fr 4fr 3fr; align-items:center; justify-items:center;
+  margin:12px 0 8px; text-align:center;
+}
+.iv-tools .iv-cmp-sounds [data-side] { min-width:0; width:100%; }
+.iv-tools .iv-cmp-grip { min-height:100px; display:grid; justify-items:center; align-content:center; color:var(--iv-ink-2); }
+.iv .iv-cmp-grip .fw-chart { margin:0 auto 6px; padding:6px; width:min(100%,152px); cursor:pointer; }
+.iv .iv-cmp-grip .fw-chart-svg { display:block; width:100%; max-width:146px; max-height:142px; }
+.iv .iv-cmp-grip .fw-chart:focus-visible { outline:2px solid var(--iv-accent); outline-offset:2px; }
+.iv-tools .iv-cmp-sounds .iv-btn { padding-inline:10px; min-height:44px; }
+.iv-tools .iv-cmp-sounds [data-side] .iv-btn { font:600 var(--iv-t-h2)/1.1 var(--iv-title,var(--iv-serif)); }
+.iv-tools .iv-cmp-sounds small { display:block; font:500 var(--iv-t-s)/1.5 var(--iv-sans); color:var(--iv-ink-2); }
+.iv-tools .iv-cmp-sounds .is-playing .iv-btn { color:var(--iv-accent); text-decoration:underline; text-underline-offset:4px; }
+.iv-tools .iv-cmp-diagram { position:relative; isolation:isolate; }
+.iv .iv-diagram-sheet.udf-board, .iv .iv-diagram-sheet .udf-scroller, .iv .iv-diagram-sheet svg.udf-neck {
+  width:100%; height:var(--iv-diag-h,202px); min-width:0; display:block; margin:0; border:none;
+  padding:0; overflow:hidden; box-shadow:none; border-radius:0; pointer-events:none;
+}
+.iv .iv-diagram-sheet .udf-l-links line,
+.iv .iv-diagram-sheet .udf-l-links circle,
+.iv .iv-diagram-sheet .udf-l-links polygon,
+.iv .iv-diagram-sheet .udf-l-links path { fill:none; stroke:var(--udf-ink-2,var(--iv-ink-2)); stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round; }
+.iv .iv-diagram-sheet .udf-l-links .is-heavy { stroke:var(--udf-ink,var(--iv-ink)); stroke-width:2.1; }
+.iv .iv-diagram-sheet .udf-l-links .is-sub { stroke:var(--udf-ink-3,var(--iv-ink-3)); stroke-opacity:.55; stroke-width:1; }
+.iv .iv-diagram-sheet .udf-l-links .is-dash { stroke:var(--udf-ink-3,var(--iv-ink-3)); stroke-dasharray:3 3; stroke-width:1.05; }
+.iv .iv-diagram-sheet .udf-l-links .is-move { stroke:var(--mark-colour,var(--iv-accent)); stroke-width:2.3; }
+.iv .iv-diagram-sheet .udf-l-links .is-ink-sweep { stroke:var(--mark-colour,var(--iv-accent)); stroke-width:2.0; stroke-opacity:.72; }
+.iv .iv-diagram-sheet .udf-l-links .is-accent-w { fill:none; stroke:var(--udf-ink,var(--iv-ink)); stroke-width:1.45; }
+.iv .iv-diagram-sheet .udf-l-links .is-cradle { stroke:var(--mark-home,var(--iv-ink)); stroke-width:1.6; }
+.iv .iv-diagram-sheet .udf-l-annos text { fill:var(--udf-ink-3,var(--iv-ink-3)); font-family:var(--fw-num,var(--iv-sans)); font-variant-numeric:tabular-nums; }
+.iv .iv-diagram-sheet .udf-l-annos text.is-now { fill:var(--udf-ink,var(--iv-ink)); font-weight:700; }
+.iv .iv-diagram-sheet .udf-l-notes g.udf-n.is-dim-rest > .udf-n-shape { fill:none; stroke:var(--udf-ink-3,var(--iv-ink-3)); stroke-width:1.4; stroke-dasharray:2.4 2.2; }
+.iv-tools .iv-cmp-voices {
+  position:absolute; inset:8px 0; z-index:1; display:grid; grid-template-rows:repeat(3,1fr);
+}
+.iv-tools .iv-cmp-diagram.is-4 { --iv-diag-h:220px; }
+.iv-tools .iv-cmp-diagram.is-4 .iv-cmp-voices { grid-template-rows:repeat(4,1fr); }
+.iv-tools .iv-cmp-voices button {
+  min-width:0; background:none; color:var(--iv-ink-2); border:none; display:flex;
+  align-items:center; justify-content:center; gap:6px; cursor:pointer;
+  font:500 var(--iv-t-s)/1.15 var(--iv-sans);
+}
+.iv-tools .iv-cmp-voices button.is-move { color:var(--iv-accent); font-weight:650; }
+.iv-tools .iv-cmp-voices .iv-ico { width:14px; height:14px; }
+.iv-tools .iv-cmp-summary {
+  text-align:center; text-wrap:balance; margin:14px 0; color:var(--iv-ink);
+  font:540 var(--iv-t-h2)/1.35 var(--iv-title,var(--iv-serif));
+}
+.iv-tools .iv-cmp-links { display:flex; flex-wrap:wrap; justify-content:center; column-gap:20px; }
+.iv-tools .iv-cmp-links a { display:inline-flex; align-items:center; min-height:44px; }
+.iv-tools .iv-tool-jump { display:none; }
+.iv-tools .iv-tool-quick {
+  display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:6px; margin-bottom:8px;
+}
+.iv-tools .iv-tool-quick button {
+  display:grid; justify-items:center; align-content:center; gap:4px; min-height:68px;
+  border:1px solid var(--iv-rule); background:var(--iv-surface); color:var(--iv-ink);
+  padding:6px 2px; border-radius:10px; cursor:pointer; font:600 var(--iv-t-m)/1.25 var(--iv-sans);
+}
+.iv-tools .iv-tool-list a {
+  display:grid; width:100%; grid-template-columns:25px minmax(0,1fr) auto; gap:12px; align-items:center;
+  min-height:54px; padding:11px 0; border:0; border-bottom:1px solid var(--iv-rule);
+  color:var(--iv-ink); font:inherit; text-decoration:none; cursor:pointer; text-align:left; background:none;
+}
+.iv-tools .iv-tool-list strong, .iv-tools .iv-tool-list small { display:block; line-height:1.35; }
+.iv-tools .iv-tool-list strong { font:600 var(--iv-t-m)/1.3 var(--iv-sans); }
+.iv-tools .iv-tool-list small { color:var(--iv-ink-2); font-size:var(--iv-t-s); }
+.iv-tools .iv-tool-place { color:var(--iv-ink-2); font:500 var(--iv-t-s)/1.3 var(--iv-sans); }
+.iv-tools .iv-tool-place span { font-size:19px; vertical-align:-1px; }
+.iv-tools .iv-tool-list .iv-ico { color:var(--iv-accent); }
+.iv-tools :is(a,button,select):focus-visible { outline:2px solid var(--iv-accent); outline-offset:1px; }
+@media (hover:hover) {
+  .iv-tools .iv-tool-list :is(a,button):hover, .iv-tools .iv-cmp-pick button:hover { color:var(--iv-accent); }
+  .iv-tools .iv-cmp-voices button:hover { text-decoration:underline; text-underline-offset:4px; }
+}
+@media (max-width:860px), (orientation:landscape) and (max-height:520px) {
+  .iv .iv-practice.iv-tools:not([hidden]) { grid-template-columns:minmax(0,1fr); max-width:650px; }
+  .iv-tools .iv-tool-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; }
+  .iv-tools .iv-tool-heading, .iv-tools .iv-tool-quick { grid-column:1/-1; }
+  .iv-tools .iv-tool-heading, .iv-tools .iv-cmp header { gap:6px; flex-wrap:wrap; margin-bottom:8px; padding-bottom:4px; }
+  .iv-tools .iv-cmp header h1 { margin-inline-end:auto; }
+  .iv-tools .iv-tool-jump {
+    display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+    border-radius:9px; padding:6px 10px; cursor:pointer; color:var(--iv-ink); border:1px solid var(--iv-rule);
+    background:var(--iv-surface); gap:4px; font:600 var(--iv-t-m)/1.2 var(--iv-sans);
+  }
+  .iv-tools .iv-tool-jump .iv-ico { width:16px; height:16px; transform:rotate(90deg); color:var(--iv-ink); }
+  .iv-tools .iv-tool-heading .iv-ico { transform:rotate(-90deg); }
+  .iv-tools .iv-tool-list a { gap:7px; padding:7px 0; }
+  .iv-tools .iv-tool-list { scroll-margin-top:8px; }
+}
+@media (min-width:600px) and (orientation:landscape) and (max-height:520px) {
+  .iv .iv-practice.iv-tools:not([hidden]) { grid-template-columns:minmax(0,1fr); max-width:920px; padding-top:4px; }
+  .iv-tools .iv-cmp {
+    display:grid; grid-template-columns:minmax(215px,1fr) minmax(310px,1.35fr);
+    gap:4px 12px; align-items:center;
+  }
+  .iv-tools .iv-cmp > [data-k=pr-back] { grid-column:1/-1; justify-self:start; }
+  .iv-tools .iv-cmp header { grid-column:1; min-height:36px; margin:0; padding:0; }
+  .iv-tools .iv-cmp header h1 { font-size:var(--iv-t-h2); }
+  .iv-tools .iv-cmp header h1 span { display:none; }
+  .iv-tools .iv-cmp-pick { grid-column:1; gap:3px; }
+  .iv .iv-tools .iv-cmp-pick .iv-mbtn { flex-wrap:wrap; gap:2px; padding:4px 2px; font-size:var(--iv-t-s); }
+  .iv .iv-tools .iv-cmp-pick .iv-mbtn-l { width:100%; font-size:12px; text-align:center; }
+  .iv-tools .iv-cmp-sounds { grid-column:2; grid-row:1/span 3; margin:0; }
+  .iv-tools .iv-cmp:has(> [data-k=pr-back]) .iv-cmp-sounds { grid-row:2/span 3; }
+  .iv-tools .iv-cmp-grip { min-height:0; }
+  .iv .iv-cmp-grip .fw-chart-svg { max-height:clamp(80px,28vh,126px); }
+  .iv-tools .iv-cmp-sounds .iv-btn { padding-inline:6px; font-size:var(--iv-t-s); }
+  .iv-tools .iv-cmp-summary { grid-column:1; margin:0; font-size:var(--iv-t-l); }
+  .iv-tools .iv-cmp-diagram { grid-column:1/-1; grid-row:4; }
+  .iv-tools .iv-cmp:has(> [data-k=pr-back]) .iv-cmp-diagram { grid-row:5; }
+  .iv-tools .iv-cmp-links { grid-column:1/-1; }
+}
+@media (max-width:540px) {
+  .iv .iv-cmp-grip .fw-chart { padding:2px; }
+  .iv-tools .iv-tool-list { display:block; }
+  /* Share spare height between seven shortcuts after the bars and quick controls. */
+  .iv-tools .iv-tool-list a { min-height:clamp(44px,calc((100vh - 296px)/7),76px); padding-block:3px; }
+  .iv-tools .iv-cmp header h1 { font-size:var(--iv-t-h2); }
+  .iv-tools .iv-cmp-sounds .iv-btn { padding-inline:6px; gap:4px; font-size:var(--iv-t-s); white-space:nowrap; }
+  .iv-tools .iv-cmp-sounds [data-side] .iv-btn { font-size:var(--iv-t-l); }
+  .iv-tools .iv-cmp-pick { gap:4px; }
+  .iv-tools .iv-cmp-side { grid-template-columns:1fr; gap:4px; }
+  .iv .iv-tools .iv-cmp-pick .iv-mbtn { padding:4px 2px; gap:3px; flex-wrap:wrap; font-size:var(--iv-t-s); }
+  .iv .iv-tools .iv-cmp-pick .iv-mbtn-l { display:block; width:100%; font-size:12px; text-align:center; }
+  .iv-tools .iv-cmp-voices button { font-size:13px; }
+}
+@media (max-width:374px) {
+  .iv-tools .iv-cmp header h1 span { display:none; }
+}
+@media (max-height:610px) and (max-width:540px) {
+  .iv-tools .iv-tool-list { scroll-margin-top:3px; }
+  .iv-tools .iv-tool-list a { min-height:44px; padding:2px 0; }
+  .iv-tools .iv-tool-quick { margin-bottom:3px; }
+  .iv-tools .iv-tool-quick button { display:flex; align-items:center; justify-content:center; min-height:44px; }
+}
+@media (max-width:359px) {
+  .iv-tools .iv-tool-quick button { font-size:var(--iv-t-s); }
+  .iv-tools .iv-cmp-voices .iv-ico { display:none; }
+  .iv-tools .iv-cmp-voices button { font-size:12px; }
+}
+:root[data-short] .iv .iv-practice.iv-tools:not([hidden]) { padding-top:6px; padding-bottom:24px; }
+:root[data-short] .iv-practice.iv-tools .iv-cmp header,
+:root[data-short] .iv-practice.iv-tools .iv-tool-heading { min-height:40px; margin-bottom:10px; padding-bottom:6px; }
+:root[data-short] .iv-practice.iv-tools .iv-cmp-sounds { margin:6px 0 4px; }
+:root[data-short] .iv-practice.iv-tools .iv-cmp-grip { min-height:82px; }
+:root[data-short] .iv-practice.iv-tools .iv-cmp-grip .fw-chart { margin-bottom:2px; padding:4px; }
+:root[data-short] .iv-practice.iv-tools .iv-cmp-grip .fw-chart-svg { max-height:106px; }
+:root[data-short] .iv-practice.iv-tools .iv-cmp-diagram.is-4 { --iv-diag-h:220px; }
+:root[data-short] .iv-practice.iv-tools .iv-cmp-summary { margin:8px 0 6px; }
+:root[data-short] .iv-practice.iv-tools .iv-tool-list a { min-height:46px; padding:7px 0; }

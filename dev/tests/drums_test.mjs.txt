@@ -1,0 +1,246 @@
+// Behaviour tests for the drum machine v2 in Jam's Build sheet (phone viewport, touch).
+// usage: node drums_test.mjs http://localhost:PORT/index.html#/jam/drums
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+
+const url = process.argv[2] || 'http://localhost:8812/index.html#/jam/drums';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const ctx = await browser.newContext({ viewport: { width: 400, height: 870 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const page = await ctx.newPage();
+const cdp = await ctx.newCDPSession(page);
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e).slice(0, 400)));
+page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_TUNNEL|kit audio|kit map/.test(m.text())) errors.push(m.text().slice(0, 300)); });
+let pass = 0, fail = 0;
+const ok = (c, msg) => { if (c) { pass++; console.log('  ✓', msg); } else { fail++; console.log('  ✗', msg); } };
+const ev = (f, a) => page.evaluate(f, a);
+const sel = (k, c) => `.ivdr-cell[data-l="${k}"][data-c="${c}"]`;
+const v = (k, c) => ev((s) => document.querySelector(s)?.dataset.v, sel(k, c));
+const B = () => ev(() => { const I = window.IntervalBand; return { id: I.prefs.beatId, beat: I.prefs.beatId && I.prefs.beats[I.prefs.beatId] }; });
+async function centre(s) { const el = page.locator(s).first(); await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }
+async function tap(s, wait = 160) { const p = await centre(s); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(wait); }
+async function hold(s, ms = 600) {
+  const p = await centre(s);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y }] });
+  await page.waitForTimeout(ms);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(200);
+}
+async function drag(s1, s2, steps = 8) {
+  const a = await centre(s1), b = await centre(s2);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y }] });
+  for (let i = 1; i <= steps; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + ((b.x - a.x) * i) / steps, y: a.y }] }); await page.waitForTimeout(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(200);
+}
+const click = (k) => ev((k) => document.querySelector(`[data-k="${k}"]`)?.click(), k);
+
+await page.goto(url, { waitUntil: 'load' });
+await page.waitForTimeout(2500);
+ok(await ev(() => !!document.querySelector('.ivdr .ivdr-staff')), 'drum machine v2 mounts in the Drums tab');
+ok(await ev(() => !document.querySelector('.ivr, canvas.ivr-canvas, .ivdr-pads, .ivdr-key, .ivdr-lamp, .ivj-libdet')), 'no v1 keys, pads, glow lamps or folded library');
+const lanes0 = await ev(() => [...new Set([...document.querySelectorAll('.ivdr-lane')].map((l) => l.dataset.l))]);
+ok(lanes0[lanes0.length - 1] === 'K' && ['C', 'R', 'B', 'O', 'H'].includes(lanes0[0]), `staff order: cymbals on top, kick at the bottom (${lanes0.join(' ')})`);
+const sys = await ev(() => [...document.querySelectorAll('.ivdr-sys')].map((s) => s.style.getPropertyValue('--n')));
+ok(sys.join() === '8,8', `phone: 4/4 wraps into two systems of two beats (${sys})`);
+const cw = await ev(() => parseFloat(document.querySelector('.ivdr-staff').style.getPropertyValue('--cw')));
+ok(cw >= 34, `steps stay finger-sized (${cw}px)`);
+ok(await ev(() => { const d = document.querySelector('dialog[open] .iv-sheet-in'); return d.scrollWidth <= d.clientWidth + 1; }), 'nothing overflows the sheet sideways');
+
+// tap writes, tap lifts
+const empty = await ev(() => +[...document.querySelectorAll('.ivdr-cell[data-l="S"]')].find((b) => b.dataset.v === '0').dataset.c);
+await tap(sel('S', empty));
+ok((await v('S', empty)) === '3', `tap writes a normal snare on step ${empty}`);
+ok(!!(await B()).id, 'editing the style groove forks it into your own beat');
+await tap(sel('S', empty));
+ok((await v('S', empty)) === '0', 'tap again lifts it');
+// accent strength: writes accents, restrikes a normal hit, lifts an accent
+await tap(sel('S', empty));
+await click('ivdr-write:4');
+await page.waitForTimeout(80);
+await tap(sel('S', empty));
+ok((await v('S', empty)) === '4', 'with Accent chosen, tapping a normal hit restrikes it as an accent');
+await tap(sel('S', empty));
+ok((await v('S', empty)) === '0', 'tapping an accent with Accent chosen lifts it');
+const e2 = await ev(() => +[...document.querySelectorAll('.ivdr-cell[data-l="K"]')].find((b) => b.dataset.v === '0').dataset.c);
+await tap(sel('K', e2));
+ok((await v('K', e2)) === '4', 'Accent writes accents');
+ok(await ev((s) => { const m = document.querySelector(s + ' svg.ivdr-g'); return m && m.getBoundingClientRect().width > 0 && !!m.querySelector('ellipse'); }, sel('K', e2)), 'a kick is printed as a drum notehead');
+ok(await ev(() => { const m = document.querySelector('.ivdr-cell[data-l="H"]:not([data-v="0"]) svg.ivdr-g'); return !!m && !m.querySelector('ellipse') && /M-3.4-3.4/.test(m.innerHTML); }), 'a hat is printed as an x notehead');
+ok(await ev(() => { const g = [...document.querySelectorAll('.ivdr-cell:not([data-v="0"]) svg.ivdr-g')].map((m) => m.getBoundingClientRect().width); return g.length > 2 && Math.max(...g) - Math.min(...g) < 0.5; }), 'every notehead is the same size (size never carries data)');
+await click('ivdr-write:3');
+
+// drag along a line paints
+await ev(() => { const I = window.IntervalBand; });
+const before = await ev(() => [...document.querySelectorAll('.ivdr-cell[data-l="S"]')].filter((b) => b.dataset.v !== '0').length);
+await drag(sel('S', 0), sel('S', 3));
+const after = await ev(() => [...document.querySelectorAll('.ivdr-cell[data-l="S"]')].filter((b) => b.dataset.v !== '0').length);
+ok(after - before >= 3, `dragging across four snare steps paints them (${before} → ${after})`);
+// hold for the step's details
+await hold(sel('S', 9));
+ok(await ev(() => !!document.querySelector('.ivdr-pop:not([hidden]) .ivdr-steppop')), 'holding a step opens its details');
+ok((await v('S', 9)) === '3', 'holding an empty step writes it first');
+ok(await ev(() => { const p = document.querySelector('.ivdr-pop'), c = document.querySelector('.ivdr-cell[data-l="S"][data-c="9"]'); return p.getBoundingClientRect().top >= c.getBoundingClientRect().bottom - 1; }), 'the details open under the step, without moving the staff');
+const rel = () => ev(() => document.querySelector('.ivdr-addrow').getBoundingClientRect().top - document.querySelector('.ivdr-card').getBoundingClientRect().top);
+const y0 = await rel();
+await click('ivdr-vel:1');
+await page.waitForTimeout(100);
+ok((await v('S', 9)) === '1', 'How hard → Ghost');
+await click('ivdr-reps:3');
+await page.waitForTimeout(100);
+ok(await ev((s) => document.querySelector(s).dataset.r === '3' && document.querySelectorAll(s + ' svg.ivdr-g').length === 1 && document.querySelectorAll(s + ' svg.ivdr-g > g > path.a').length === 2, sel('S', 9)), 'Roll ×3 prints one head with two tremolo slashes');
+await click('ivdr-chance:50');
+await page.waitForTimeout(100);
+ok(await ev((s) => (document.querySelector(s + ' .ivdr-tag') || {}).textContent === '50%', sel('S', 9)), 'Chance 50% is written under the head');
+ok(Math.abs((await rel()) - y0) < 1, 'no layout shift while editing a step');
+// a tap outside closes, and writes nothing
+const vx = await v('K', 1);
+await tap(sel('K', 1));
+ok(await ev(() => document.querySelector('.ivdr-pop').hidden), 'a tap outside closes the details');
+ok((await v('K', 1)) === vx, 'and writes nothing');
+
+// Inspect mode
+await click('ivdr-inspect');
+await page.waitForTimeout(80);
+await tap(sel('H', 1));
+ok(await ev(() => !!document.querySelector('.ivdr-pop:not([hidden]) .ivdr-steppop')), 'Inspect: a tap opens the step');
+ok((await v('H', 1)) === '0', 'Inspect: a tap writes nothing');
+await click('ivdr-inspect');
+await page.waitForTimeout(80);
+ok(await ev(() => document.querySelector('.ivdr-pop').hidden), 'turning Inspect off closes it');
+
+// a sound's menu
+await tap('.ivdr-lab[data-l="H"]', 300);
+ok(await ev(() => !!document.querySelector('[data-k="ivdr-len-dn"]')), 'tapping a sound’s name opens its menu');
+await click('ivdr-mute');
+await page.waitForTimeout(100);
+ok(await ev(() => document.querySelector('.ivdr-lab[data-l="H"]').classList.contains('is-muted') && window.IntervalBand.prefs.beats[window.IntervalBand.prefs.beatId].lanes.H.mute === true), 'Mute');
+await click('ivdr-mute');
+for (let i = 0; i < 12; i++) await click('ivdr-sp-dn');
+for (let i = 0; i < 5; i++) await click('ivdr-sp-up');
+await page.waitForTimeout(100);
+const hs = await ev(() => window.IntervalBand.prefs.beats[window.IntervalBand.prefs.beatId].lanes.H.s);
+ok(hs.replace(/\./g, '').length === 5 && hs[0] !== '.', `Spread hits evenly writes 5 in 16 (${hs})`);
+for (let i = 0; i < 4; i++) await click('ivdr-len-dn');
+await page.waitForTimeout(100);
+ok(await ev(() => document.querySelectorAll('.ivdr-cell[data-l="H"].is-echo').length === 4), 'a 12-step hat shows its last 4 steps as faded repeats');
+await click('ivdr-len-all');
+await click('ivdr-done');
+await page.waitForTimeout(100);
+
+// add a sound, add and remove a bar
+await click('ivdr-add');
+await page.waitForTimeout(150);
+await click('ivdr-add-R');
+await page.waitForTimeout(200);
+ok(await ev(() => !!document.querySelector('.ivdr-lab[data-l="R"]') && [...new Set([...document.querySelectorAll('.ivdr-lane')].map((l) => l.dataset.l))].indexOf('R') < [...new Set([...document.querySelectorAll('.ivdr-lane')].map((l) => l.dataset.l))].indexOf('S')), 'Add a sound: the ride joins above the snare');
+await click('ivdr-addbar');
+await page.waitForTimeout(250);
+ok(await ev(() => document.querySelectorAll('.ivdr-thumb').length === 2 && window.IntervalBand.prefs.beats[window.IntervalBand.prefs.beatId].bars === 2), '+ Bar makes a two-bar beat');
+ok(await ev(() => document.querySelector('.ivdr-thumb.is-on')?.dataset.k === 'ivdr-bar-2'), 'and shows the new bar');
+await click('ivdr-bar-1');
+await page.waitForTimeout(100);
+await click('ivdr-beat');
+await page.waitForTimeout(150);
+await click('ivdr-delbar');
+await page.waitForTimeout(200);
+ok(await ev(() => document.querySelectorAll('.ivdr-thumb').length === 1), 'Remove bar from the beat menu');
+
+// time: 7/8 wraps at its groups, and back
+await click('ivdr-time');
+await page.waitForTimeout(150);
+await click('ivdr-meter-7-8');
+await page.waitForTimeout(500);
+const s78 = await ev(() => [...document.querySelectorAll('.ivdr-sys')].map((s) => s.style.getPropertyValue('--n')));
+ok(s78.join() === '4,4,6' || s78.join() === '8,6', `7/8 counted 2+2+3 wraps short, short, long (${s78})`);
+await ev(() => { if (document.querySelector('.ivdr-pop').hidden) document.querySelector('[data-k="ivdr-time"]').click(); });
+await page.waitForTimeout(120);
+await click('ivdr-grp-322');
+await page.waitForTimeout(400);
+ok(await ev(() => { const I = window.IntervalBand; return String(I.songs[I.songId].groups) === '3,2,2'; }), 'Count it as 3+2+2 sets the track’s grouping');
+await ev(() => { if (document.querySelector('.ivdr-pop').hidden) document.querySelector('[data-k="ivdr-time"]').click(); });
+await page.waitForTimeout(120);
+await click('ivdr-meter-4-4');
+await page.waitForTimeout(500);
+ok(await ev(() => document.querySelectorAll('.ivdr-cell[data-l="K"]').length === 16), 'back to 4/4');
+await ev(() => { if (!document.querySelector('.ivdr-pop').hidden) document.querySelector('[data-k="ivdr-done"]').click(); });
+
+// kit
+await click('ivdr-kit');
+await page.waitForTimeout(150);
+ok(await ev(() => document.querySelectorAll('.ivdr-kit').length >= 6), 'the kit menu offers every kit');
+await click('ivdr-kit-jazz');
+await page.waitForTimeout(250);
+ok(await ev(() => window.IntervalBand.prefs.players.drums.kit === 'jazz'), 'choosing the brush kit sets the band’s kit');
+ok(await ev(() => /Brush/.test(document.querySelector('[data-k="ivdr-kit"]').textContent)), 'and the card says so');
+await ev(() => document.querySelector('[data-k="ivdr-done"]')?.click());
+
+// undo
+const n0 = await ev(() => JSON.stringify(window.IntervalBand.prefs.beats[window.IntervalBand.prefs.beatId].lanes.K.s));
+const e3 = await ev(() => +[...document.querySelectorAll('.ivdr-cell[data-l="K"]')].find((b) => b.dataset.v === '0').dataset.c);
+await tap(sel('K', e3));
+await click('ivdr-undo');
+await page.waitForTimeout(150);
+ok((await ev(() => JSON.stringify(window.IntervalBand.prefs.beats[window.IntervalBand.prefs.beatId].lanes.K.s))) === n0, 'Undo takes the last hit back');
+
+// the library
+await click('ivr-lib-open');
+await page.waitForTimeout(300);
+const rows = await ev(() => document.querySelectorAll('.ivdr-li').length);
+const total = await ev(() => window.IntervalBand.RHYTHMS.length);
+ok(total >= 190, `the library holds ${total} grooves`);
+ok(await ev(() => !!document.querySelector('.ivdr.is-lib') && getComputedStyle(document.querySelector('.ivdr-staff')).display === 'none'), 'the library takes the staff’s place');
+await ev(() => document.querySelector('[data-k="ivr-lib-g-all"]').click());
+await ev(() => { const i = document.querySelector('[data-k="ivdr-find"]'); i.value = 'gallop'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+await page.waitForTimeout(150);
+const found = await ev(() => [...document.querySelectorAll('.ivdr-li')].map((r) => r.dataset.k));
+ok(found.length >= 3 && found.every((k) => /gallop/.test(k)), `search finds the gallops (${found.join(' ')})`);
+await click('ivr-lib-revgallop');
+await page.waitForTimeout(800);
+ok(await ev(() => { const I = window.IntervalBand; return I.prefs.beatId === 'lib-revgallop' && I.songs[I.songId].beatId === 'lib-revgallop'; }), 'tapping a groove makes it the track’s beat');
+for (let i = 0; i < 30 && !(await ev(() => window.IntervalBand.playing)); i++) await page.waitForTimeout(200);
+ok(await ev(() => window.IntervalBand.playing), 'and starts the band, so you hear it');
+ok(await ev(() => document.querySelector('[data-k="ivr-lib-revgallop"]').classList.contains('is-on')), 'the chosen groove is marked');
+await ev(() => { const i = document.querySelector('[data-k="ivdr-find"]'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
+await click('ivr-lib-movingsnare');
+await page.waitForTimeout(500);
+ok(await ev(() => window.IntervalBand.prefs.beats['lib-movingsnare'].bars === 4), 'a four-bar phrase loads as four bars');
+await click('ivr-lib-buchimish');
+await page.waitForTimeout(500);
+ok(await ev(() => { const I = window.IntervalBand, s = I.songs[I.songId]; return s.meter === '15/8' && String(s.groups) === '2,2,2,2,3,2,2'; }), 'an odd-time groove brings its metre and its counting');
+await click('ivr-lib-movingsnare');
+await page.waitForTimeout(400);
+await click('ivdr-libdone');
+await page.waitForTimeout(300);
+ok(await ev(() => document.querySelectorAll('.ivdr-thumb').length === 4 && document.querySelectorAll('.ivdr-cell[data-l="K"]').length === 16), 'back on the staff: four bars, one shown');
+
+// playing: the now column and the lamps
+// a contact shadow (measured before the band plays, while no lamp is lit): the paper on the side away from the room's light (lower right) is darker by a cutout's edge
+const sh = await ev(() => { const s = document.querySelector('.ivdr-staff'), u = s.parentElement.querySelector(':scope > .ivl-under'); if (!u) return [0, 0]; const R = u.getBoundingClientRect(), k = u.width / R.width, x = u.getContext('2d'); const g = s.querySelector('.ivdr-cell[data-l="K"] svg.ivdr-g') || s.querySelector('svg.ivdr-g'); const r = g.getBoundingClientRect(); const cx = r.left + r.width / 2 - R.left, cy = r.top + r.height / 2 - R.top; const L = (dx, dy) => { const d = x.getImageData(Math.round((cx + dx) * k), Math.round((cy + dy) * k), 1, 1).data; return 0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2]; }; const o = [4, 4.5, 5, 5.5, 6, 6.5, 7]; return [Math.min(...o.map((v) => L(v, v))), Math.min(...o.map((v) => L(-v, -v)))]; });
+if (!(await ev(() => window.IntervalBand.playing))) await click('ivdr-play');
+let playing = false;
+for (let i = 0; i < 60; i++) { if (await ev(() => window.IntervalBand.position() && !window.IntervalBand.position().counting)) { playing = true; break; } await page.waitForTimeout(200); }
+ok(playing, 'Play starts the band');
+await page.waitForTimeout(1200);
+ok(await ev(() => !!document.querySelector('.ivdr-now.is-on')), 'the step being played carries the amber column');
+const litStaff = await ev(() => document.querySelector('.ivdr-staff').classList.contains('ivl-lit'));
+if (litStaff) {
+  // on lit paper: the staff is printed into the paper, the HTML ink rests, and the lit layer's lamps light the hits
+  ok(await ev(() => { const s = document.querySelector('.ivdr-staff'); const t = s.querySelector('.ivdr-labt'); return s.classList.contains('fw-printed') && !!t && getComputedStyle(t).visibility === 'hidden' && !!s._ivPrint; }), 'lit paper: names, lines and counts are printed into the paper and their HTML rests');
+  ok(sh[0] < sh[1] - 6, `lit paper: each cutout casts a contact shadow away from the light (${sh.map(Math.round)})`);
+  ok(await ev(() => { const s = document.querySelector('.ivdr-staff'), gs = [...s.querySelectorAll('svg.ivdr-g')]; const d = s._ivPrint.describe(s.getBoundingClientRect()); return gs.length > 0 && gs.every((g) => getComputedStyle(g).visibility !== 'hidden') && d.cuts.length === gs.length && d.heads.every((h) => h.r > 0) && typeof d.cuts[0].paint === 'function'; }), 'lit paper: every symbol is a paper cutout (its face shows, its shape is a card for the light)');
+  ok(await ev(() => !document.getAnimations().some((a) => a.effect?.target?.classList?.contains('ivdr-lt'))), 'lit paper: no CSS lamps');
+  await ev(() => window.IntervalLitMeter.clear());
+  await page.waitForTimeout(900);
+  const f1 = await ev(() => (window.IntervalLitMeter.stats() || { frames: 0 }).frames);
+  ok(f1 > 2, `lit paper: the lamps light the heard hits (${f1} lit frames in 0.9 s)`);
+  ok(await ev(() => { const s = document.querySelector('.ivdr-staff'), u = s.parentElement.querySelector(':scope > .ivl-under'); if (!u) return false; const a = s.getBoundingClientRect(), b = u.getBoundingClientRect(); return Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 && Math.abs(a.width - b.width) < 1.5; }), 'lit paper: the sheet lies exactly under the staff');
+} else ok(await ev(() => document.getAnimations().some((a) => a.effect?.target?.classList?.contains('ivdr-lt'))), 'light pools under the heads as their hits are heard');
+ok(await ev(() => !!document.querySelector('.ivdr-thumb.is-play')), 'the playing bar is capped in amber');
+await click('ivdr-play');
+await page.waitForTimeout(400);
+ok(await ev(() => !window.IntervalBand.playing && !document.querySelector('.ivdr-now.is-on')), 'Stop stops it, and the column goes');
+
+ok(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+console.log(`\n${pass} passed, ${fail} failed`);
+await browser.close();
+process.exit(fail ? 1 : 0);

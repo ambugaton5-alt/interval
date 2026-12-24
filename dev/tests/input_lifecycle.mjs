@@ -1,0 +1,38 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+
+test('MIDI grants, unplugged ports and replacement devices cannot resume stopped input',async()=>{
+  const window={}, navigator={};
+  runInNewContext(readFileSync('listen-worklet.js','utf8'),{window,document:{},navigator,performance});
+  const L=window.IntervalListen, notes=[];
+  L.subscribe(ev=>{if(ev.type==='noteOn') notes.push(ev.midi)});
+  const first={id:'port'}, other={id:'port'};
+  const access={inputs:new Map([[first.id,first]])};
+  let grant;
+  navigator.requestMIDIAccess=()=>new Promise(r=>{grant=r});
+  const starting=L.startMidi();
+  L.stop();
+  grant(access);
+  assert.equal(await starting,false);
+  assert.equal(first.onmidimessage,undefined);
+  navigator.requestMIDIAccess=async()=>access;
+  assert.ok(await L.startMidi());
+  const stale=first.onmidimessage;
+  stale({data:[144,60,120]});
+  access.inputs.set(other.id,other);
+  access.onstatechange();
+  assert.equal(first.onmidimessage,null);
+  stale({data:[144,70,120]});
+  const live=other.onmidimessage;
+  live({data:[144,62,120]});
+  access.inputs.clear();
+  access.onstatechange();
+  assert.equal(other.onmidimessage,null);
+  assert.equal(access.onstatechange,null);
+  assert.equal(L.getState().status,'disconnected');
+  assert.equal(L.getState().lastNote,null);
+  live({data:[144,65,120]});
+  assert.deepEqual(notes,[60,62]);
+});

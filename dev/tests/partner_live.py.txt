@@ -1,0 +1,33 @@
+"""Call and answer, live: start the partner and record what the lick card says on each of your turns."""
+import sys, json, importlib.util, time
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app, persona, secs = sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else 'blues'), int(sys.argv[4]) if len(sys.argv) > 4 else 30
+shot = sys.argv[5] if len(sys.argv) > 5 else None
+errs = []; log = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = H.phone(b, app, log=log); page = ctx.new_page()
+    page.on("pageerror", lambda e: errs.append(("pageerror", str(e)[:300])))
+    page.on("console", lambda m: m.type in ("error", "warning") and not any(x in m.text for x in ("Failed to load resource", "GL Driver", "GPU stall")) and errs.append((m.type, m.text[:300])))
+    page.goto(H.BASE + "index.html#/practice", wait_until="load"); page.wait_for_timeout(2500)
+    page.evaluate("""()=>{const a=[...document.querySelectorAll('a,button')].find(x=>/call and answer/i.test(x.textContent)); a&&a.click()}"""); page.wait_for_timeout(2500)
+    page.evaluate(f"""()=>{{const b=document.querySelector('[data-k="pa-per:{persona}"]'); b&&b.click()}}"""); page.wait_for_timeout(800)
+    page.evaluate("""()=>{const b=document.querySelector('[data-k="pa-go"]'); b&&b.click()}""")
+    seen = []; last = None; t0 = time.time()
+    while time.time() - t0 < secs:
+        r = page.evaluate("""()=>{const k=document.querySelector('.pa-lick-k'), s=document.querySelector('.pa-said'), n=document.querySelector('.pa-lick-n'), st=document.querySelector('.px-status');
+          return {k:k&&!k.hidden?k.textContent:'', s:s?s.textContent:'', n:n&&!n.hidden?n.textContent:'', st:st?st.textContent:''}}""")
+        key = (r['k'], r['s'], r['n'])
+        if key != last and (r['s'] or r['k']):
+            seen.append(r); last = key
+            print(f"[{time.time()-t0:5.1f}s] {r['k']!r}\n        {r['s']}\n        {r['n']}")
+        page.wait_for_timeout(250)
+    print('status:', page.evaluate("(document.querySelector('.px-status')||{}).textContent"))
+    if shot:
+        el = page.query_selector('.pa-stage'); page.evaluate("document.querySelector('.pa-saidbox') && document.querySelector('.pa-saidbox').scrollIntoView({block:'center'})"); page.wait_for_timeout(300)
+        page.screenshot(path=shot)
+    b.close()
+miss = sorted(set(r for k, r in log if k == 'local' and not __import__('os').path.isfile(app + '/' + r)))
+print('missing files requested:', miss[:20])
+for e in errs: print("  !", e)

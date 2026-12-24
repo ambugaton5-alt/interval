@@ -1,0 +1,181 @@
+"""Black paper bake (night): sprites and tooth for Interval's night theme, by exact visibility integration.
+
+Why a second baker: the v2 night sprites were marched in coarse steps toward 36 sun directions, and the low night lamp
+turned each direction into its own shadow outline, so a lifted sheet threw a stack of stepped copies (visible on every
+key, tab and sheet at night). Here every sprite is one sheet (or one cut) on a flat desk, so visibility can be solved
+exactly instead of marched:
+
+  for each azimuth phi in the light's footprint, an exact 2D sphere trace against the sheet's rounded-rect SDF gives
+  the distance d(p, phi) to the sheet's edge along the ray; the sheet (height z) hides every elevation below
+  atan(z / d). The window is a disc light (cone half-angle c around L): its light at that azimuth spans a chord of
+  elevations, and the hidden share of the chord is integrated in closed form. The sky (a uniform dome) is integrated
+  the same way: the share of a cosine-weighted azimuth slice below elevation e is sin^2(e).
+
+So the penumbra is smooth by construction, at any length, with no stepping and no noise. Black stock passes almost no
+light (trans 0.02), and the cut faces of black-through paper are a little lighter than its face: a cut wall that
+faces the lamp catches a hairline of light (lower-right walls of a hole; the raised sheet's own upper-left edge is
+drawn in CSS by --cp-edge).
+
+The tooth is velvet black stock: soft formation, a few fine fibres that catch the lamp as faint lighter strands, and a
+little micro-grain, with very little relief (black paper is smooth; at night the old tile read as embossed leather).
+
+python3 -I bake_night.py <out_dir>      (about a minute)
+"""
+import sys, os, json
+import numpy as np
+from PIL import Image
+
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+S = 2
+rng = np.random.default_rng(29)
+
+# the night lamp: low, upper left (the lit neck's night key direction), a small disc; a dim sky
+L = np.array([-0.55, -0.68, 0.30]); L /= np.linalg.norm(L)
+ELEV = np.arcsin(L[2]); AZ = np.arctan2(L[1], L[0]); CONE = np.radians(10)
+SUN, SKY, TRANS = 1.5, 0.16, 0.02
+
+
+def sd_rrect(X, Y, cx, cy, hw, hh, r):
+    qx, qy = np.abs(X - cx) - (hw - r), np.abs(Y - cy) - (hh - r)
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+
+def trace(X, Y, sdf, phi, inside, dmax):
+    """Distance along azimuth phi from each point to the boundary of the region (outside -> to the sheet; inside -> out of the cut)."""
+    ux, uy = np.cos(phi), np.sin(phi)
+    t = np.zeros_like(X); done = np.zeros(X.shape, bool); hit = np.full(X.shape, np.inf)
+    for _ in range(90):
+        d = sdf(X + ux * t, Y + uy * t)
+        if inside: d = -d
+        newhit = (d < 1e-3) & ~done
+        hit[newhit] = t[newhit]; done |= newhit
+        done |= t > dmax
+        if done.all(): break
+        t = np.where(done, t, t + np.maximum(d, 1e-3))
+    return hit
+
+
+def window_vis(X, Y, sdf, z, inside):
+    """Share of the window's light that reaches each point (1 = unshadowed)."""
+    # azimuth samples across the disc light's azimuthal half-width (scaled by 1/cos(elevation)), weighted by the chord
+    n = 48
+    half_az = CONE / np.cos(ELEV)
+    u = (np.arange(n) + 0.5) / n * 2 - 1                       # -1..1 across the disc
+    w = np.sqrt(np.clip(1 - u * u, 0, 1)); w /= w.sum()
+    vis = np.zeros_like(X)
+    for ui, wi in zip(u, w):
+        phi = AZ + ui * half_az
+        chord = CONE * np.sqrt(max(0.0, 1 - ui * ui))          # elevation half-span at this azimuth
+        lo, hi = ELEV - chord, ELEV + chord
+        d = trace(X, Y, sdf, phi, inside, z / np.tan(max(lo, np.radians(1.0))) + 2)
+        crit = np.arctan2(z, d)                                  # every elevation below this is hidden
+        frac_hidden = np.clip((crit - lo) / max(hi - lo, 1e-6), 0, 1)
+        vis += wi * (1 - frac_hidden * (1 - TRANS))
+    return vis
+
+
+def sky_vis(X, Y, sdf, z, inside):
+    n = 72
+    out = np.zeros_like(X)
+    for i in range(n):
+        phi = (i + 0.5) / n * 2 * np.pi
+        d = trace(X, Y, sdf, phi, inside, z / np.tan(np.radians(3)) + 2)
+        e = np.arctan2(z, d)
+        out += 1 - np.sin(e) ** 2 * (1 - TRANS)
+    return out / n
+
+
+def irradiance(X, Y, sdf, z, inside):
+    return SUN * L[2] * window_vis(X, Y, sdf, z, inside) + SKY * sky_vis(X, Y, sdf, z, inside)
+
+
+def bake_outset(name, r, z, margin, core=24):
+    w = h = 2 * r + core
+    W = H = w + 2 * margin
+    X, Y = np.meshgrid((np.arange(W * S) + 0.5) / S, (np.arange(H * S) + 0.5) / S)
+    sdf = lambda x, y: sd_rrect(x, y, W / 2, H / 2, w / 2, h / 2, r)
+    d0 = sdf(X, Y)
+    cov = np.clip(0.5 - d0 * S, 0, 1)
+    E = irradiance(X, Y, sdf, z, False)
+    E0 = SUN * L[2] + SKY
+    m = np.clip(E / E0, 0, 1)
+    alpha = (1 - m) * (1 - cov)
+    img = np.zeros((H * S, W * S, 4), np.uint8)
+    img[..., 0:3] = np.array([3, 3, 2], np.uint8)
+    img[..., 3] = np.clip(alpha * 255 + rng.random(alpha.shape), 0, 255).astype(np.uint8)   # dithered: no 8-bit steps in long, soft shadows
+    Image.fromarray(img, "RGBA").save(os.path.join(OUT, f"bp-{name}-night.png"), optimize=True)
+    return dict(file=f"bp-{name}-night.png", slice=margin + r + 2, outset=margin, size=W)
+
+
+def bake_inset(name, r, depth, ring, core=40):
+    w = h = 2 * max(r, ring) + core
+    X, Y = np.meshgrid((np.arange(w * S) + 0.5) / S, (np.arange(h * S) + 0.5) / S)
+    sdf = lambda x, y: sd_rrect(x, y, w / 2, h / 2, w / 2, h / 2, r)
+    d0 = sdf(X, Y)
+    cov = np.clip(0.5 - d0 * S, 0, 1)
+    E = irradiance(X, Y, sdf, depth, True)
+    E0 = SUN * L[2] + SKY
+    m = np.clip(E / E0, 0, 1)
+    alpha = (1 - m) * cov
+    # the cut wall that faces the lamp (lower right of a hole) catches a hairline of light: black-through stock's cut
+    # fibres are a touch lighter than its face. The wall is seen only as the last css px inside the cut.
+    gx = np.cos(AZ); gy = np.sin(AZ)
+    nx = np.gradient(d0, axis=1); ny = np.gradient(d0, axis=0); nn = np.hypot(nx, ny) + 1e-9
+    facing = np.clip(-(nx * gx + ny * gy) / nn, 0, 1)            # outward normal of the region pointing at the lamp
+    band = np.clip(1 - np.abs(d0 + 0.55) / 0.55, 0, 1) * cov       # one css px just inside the edge
+    face = band * facing ** 1.5
+    img = np.zeros((h * S, w * S, 4), np.uint8)
+    lit = face > 0.04
+    rgb = np.where(lit[..., None], np.array([236, 230, 220]), np.array([3, 3, 2]))
+    a = np.where(lit, face * 0.26, alpha)
+    img[..., 0:3] = rgb.astype(np.uint8)
+    img[..., 3] = np.clip(a * 255 + rng.random(a.shape), 0, 255).astype(np.uint8)
+    Image.fromarray(img, "RGBA").save(os.path.join(OUT, f"bp-{name}-night.png"), optimize=True)
+    return dict(file=f"bp-{name}-night.png", slice=max(r, ring) + 1, size=w)
+
+
+def tooth(size=480):
+    N = size * 2
+    def wrapblur(a, k):
+        for _ in range(3):
+            c = np.cumsum(np.pad(a, ((0, 0), (k, k)), mode="wrap"), 1); a = (c[:, 2 * k:] - c[:, :-2 * k]) / (2 * k)
+            c = np.cumsum(np.pad(a, ((k, k), (0, 0)), mode="wrap"), 0); a = (c[2 * k:] - c[:-2 * k]) / (2 * k)
+        return a
+    def noise(k):
+        n = wrapblur(rng.standard_normal((N, N)).astype(np.float32), k)
+        return n / (n.std() + 1e-6)
+    formation = noise(56) * 0.55 + noise(18) * 0.45
+    grain = noise(1)
+    # fine fibres: long, thin, gently bent; most are dark-on-dark (invisible), a few catch the lamp
+    fib = np.zeros((N, N), np.float32)
+    nf = N * N // 180
+    x0 = rng.random(nf) * N; y0 = rng.random(nf) * N; ang = rng.random(nf) * np.pi; ln = 8 + rng.random(nf) * 24
+    amp = rng.random(nf) ** 3
+    for t in np.linspace(0, 1, 28):
+        bend = 0.35 * np.sin(t * np.pi)
+        xs = (x0 + np.cos(ang + bend) * ln * t).astype(int) % N
+        ys = (y0 + np.sin(ang + bend) * ln * t).astype(int) % N
+        np.add.at(fib, (ys, xs), amp)
+    fib = wrapblur(fib, 1); fib /= fib.std() + 1e-6
+    relief = 0.5 * grain + 0.5 * formation
+    gy, gx = np.gradient(relief)
+    shade = 0.010 * (-(gx * L[0] + gy * L[1]) / max(L[2], 0.3))
+    var = 0.011 * formation + 0.003 * grain + 0.0065 * np.clip(fib, 0, None) + shade
+    v = 0.5 + var * 2.2
+    img = Image.fromarray((np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8), "L").resize((size, size), Image.LANCZOS)
+    a = np.asarray(img, float); a = 128 + (a - a.mean()) * (6.0 / max(a.std(), 1e-6))
+    Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), "L").save(os.path.join(OUT, "bp-tooth-night.png"), optimize=True)
+
+
+if __name__ == "__main__":
+    man = {}
+    man["key"] = bake_outset("key", 10, 2.2, 14)
+    man["key-lift"] = bake_outset("key-lift", 10, 6.5, 26)
+    man["card"] = bake_outset("card", 12, 2.2, 14)
+    man["tab"] = bake_outset("tab", 12, 5.0, 22)
+    man["sheet"] = bake_outset("sheet", 18, 16.0, 44)
+    man["well"] = bake_inset("well", 10, 1.0, 10)
+    man["window"] = bake_inset("window", 12, 2.6, 16)
+    tooth()
+    json.dump(man, open(os.path.join(OUT, "manifest-night.json"), "w"), indent=1)
+    print(json.dumps(man))

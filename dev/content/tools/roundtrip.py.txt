@@ -1,0 +1,12 @@
+"""Compare a built reading with the live one, block by block (text only). Usage: roundtrip.py built.json composed.json id..."""
+import json, sys, re, html
+B = json.load(open(sys.argv[1]))['readings']; C = json.load(open(sys.argv[2]))['readings']
+B = B if isinstance(B, dict) else {r['id']: r for r in B}; C = C if isinstance(C, dict) else {r['id']: r for r in C}
+def txt(b):
+    s = json.dumps({k: v for k, v in b.items() if k in ('html', 'text', 'items', 'head', 'rows', 'caption', 'example', 'title')}, ensure_ascii=False)
+    s = html.unescape(re.sub(r'<[^>]+>', '', s)); s = s.replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"').replace('\\"', '"')
+    return re.sub(r'\s+', ' ', s)
+for rid in sys.argv[3:]:
+    a, b = B[rid]['blocks'], C[rid]['blocks']
+    bad = [(i, x.get('t'), txt(x)[:120], txt(y)[:120]) for i, (x, y) in enumerate(zip(a, b)) if txt(x) != txt(y) or x.get('t') != y.get('t')]
+    print(rid, len(a), len(b), 'OK' if not bad and len(a) == len(b) else bad[:3])

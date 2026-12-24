@@ -1,0 +1,248 @@
+[
+ {
+  "id": "E01",
+  "old": "Hear <strong>C4 to E4 · major third</strong>, then <strong>C4 to E♭4 · minor third</strong>. One note moved by one fret, and the pair went from bright to noticeably darker. Small changes of distance, large changes of character: most of this article is about that.",
+  "new": "Hear <strong>C4 to E4 · major third</strong>. Before you press the second one, guess how far a note has to move to darken the pair. Then hear <strong>C4 to E♭4 · minor third</strong>: one fret. Small changes of distance, large changes of character, and most of this page is about that.",
+  "why": "question before the answer"
+ },
+ {
+  "id": "E01",
+  "old": "<strong>Transposition</strong> moves music up or down while keeping every distance the same.",
+  "new": "<strong>Transposition</strong> moves music up or down while keeping every distance the same. In the figure, see whether your ear knows the second version before your head does.",
+  "why": "dare before the figure"
+ },
+ {
+  "id": "E01",
+  "old": "The same goes for <strong>consonance</strong> and <strong>dissonance</strong>. They describe how settled or tense a combination feels in a style. Neither one means right or wrong. The tritone you heard earlier is exactly the tension a lot of music goes looking for.",
+  "new": "The same goes for <strong>consonance</strong> and <strong>dissonance</strong>. They describe how settled or tense a combination feels in a style. Neither one means right or wrong. The tritone in the landmarks figure is exactly the tension a lot of music goes looking for.",
+  "why": "no claim about hearing"
+ },
+ {
+  "id": "E02",
+  "old": "Hear <strong>C major · framed melody</strong>, then <strong>A natural minor · same melody</strong>. Not one note of the scale is different. What changed is where the music keeps returning, and that changes what every note means.",
+  "new": "Hear <strong>C major · framed melody</strong>, then <strong>A natural minor · same melody</strong>, and listen for the note each one keeps coming back to. Not one note of the scale is different. What changed is where the music keeps returning, and that changes what every note means.",
+  "why": "something to listen for"
+ },
+ {
+  "id": "E02",
+  "old": "Don’t confuse the tonic of a key with the root of whatever chord is playing. A G chord in C major has G as its root, but C is still home, and you can feel the G chord leaning towards it.",
+  "new": "Don’t confuse the tonic of a key with the root of whatever chord is playing. A G chord in C major has G as its root, but C is still home, and the G chord leans towards it, which is why a song in C that stops on G sounds unfinished.",
+  "why": "reason, not a felt claim"
+ },
+ {
+  "id": "E02",
+  "old": "These two words name two different relationships, and mixing them up is one of the most common mistakes in theory.",
+  "new": "Two words, two relationships, and theory has done its best to make them sound alike.",
+  "why": "dry line replaces statistic"
+ },
+ {
+  "id": "LX-MODES",
+  "old": "Below, the same eight notes, D up to D, play twice: once with a C humming underneath, once with a D. The frets are identical. Only the drone changes.",
+  "new": "Below, the same eight notes, D up to D, play twice: once with a C humming underneath, once with a D. The frets are identical and only the drone changes. Guess, before you press Play, whether it will sound like the same scale twice.",
+  "why": "prediction before the lab"
+ },
+ {
+  "id": "LX-MODES",
+  "old": "Play the scales, then tap single notes on the neck while the drone holds. You’ll find the one moved note does nearly all the work. The others are shared with a scale you already know.",
+  "new": "Play the scales, then tap single notes on the neck while the drone holds. Listen for how much of the work the one moved note does. The others are shared with a scale you already know.",
+  "why": "listening task, not prediction"
+ },
+ {
+  "id": "E31",
+  "old": "caption: Four minor-key progressions. The first two use the major V; the last two never leave the natural scale.",
+  "new": "Of the four progressions in the table, the first two use the major V and the last two never leave the natural scale.",
+  "why": "stray caption label removed"
+ },
+ {
+  "id": "E31",
+  "old": "Hear <strong>Am to Dm · the dark sixth</strong>, then <strong>Am to D · the bright sixth</strong>. Dm holds F, the sixth note of A natural minor. D major holds F♯ in its place.",
+  "new": "Hear <strong>Am to Dm · the dark sixth</strong>, then <strong>Am to D · the bright sixth</strong>, and listen for the one note that differs between the two second chords. Dm holds F, the sixth note of A natural minor. D major holds F♯ in its place.",
+  "why": "something to listen for"
+ },
+ {
+  "id": "HX-SCALES",
+  "old": "Each of those scales differs from natural minor by a fret or two, so the clearest way to learn them is side by side in open position, over a low E, where you can see and hear the single note that moves.",
+  "new": "Each of those scales differs from natural minor by a fret or two, so the clearest way to learn them is side by side in open position, over a low E, where you can see and hear the single note that moves. Step through them and name the moved note before the table does.",
+  "why": "question before the table"
+ },
+ {
+  "id": "E03",
+  "old": "Three strings, two pitch classes, no third. Without B or B♭ it’s neither major nor minor, which is exactly why it fits under both, and why distorted guitars love it: thirds can turn muddy under heavy distortion, fifths stay clean. Strictly speaking a two-note sound is a <strong>dyad</strong>, not a triad. “Power chord” is guitarists’ usage, and it isn’t going anywhere.",
+  "new": "Three strings, two pitch classes, no third. Without B or B♭ it’s neither major nor minor, which is exactly why it fits under both, and why it suits distortion: thirds can turn muddy under heavy distortion, fifths stay clean. Strictly speaking a two-note sound is a <strong>dyad</strong>, not a triad. “Power chord” is guitarists’ usage, and it isn’t going anywhere.",
+  "why": "guitars do not love"
+ },
+ {
+  "id": "E03",
+  "old": "Nobody plays every note of a C13 on a guitar. The symbol describes the harmony; an arrangement chooses which notes to sound, and who sounds them. If a bassist covers the root, the guitar can play the third, seventh and one extension. An unaltered fifth is usually the first thing to go. An altered fifth, or the third, is usually doing more to identify the chord, so check before dropping those.",
+  "new": "Nobody plays every note of a C13 on a guitar. Spelled out in full it has seven notes, and the guitar has six strings. The symbol describes the harmony; an arrangement chooses which notes to sound, and who sounds them. If a bassist covers the root, the guitar can play the third, seventh and one extension. An unaltered fifth is usually the first thing to go. An altered fifth, or the third, is usually doing more to identify the chord, so check before dropping those.",
+  "why": "the reason, and it is odd"
+ },
+ {
+  "id": "E04",
+  "old": "Both bars contain six equal eighth notes on open E. Hear <strong>3/4 · three pairs</strong>, counted <strong>1 &amp; · 2 &amp; · 3 &amp;</strong>, then <strong>6/8 · two threes</strong>, counted <strong>1 la li · 2 la li</strong>. The notes don’t change. The grouping does, and you can hear where the weight falls.",
+  "new": "Both bars contain six equal eighth notes on open E. Hear <strong>3/4 · three pairs</strong>, counted <strong>1 &amp; · 2 &amp; · 3 &amp;</strong>, then <strong>6/8 · two threes</strong>, counted <strong>1 la li · 2 la li</strong>. The notes don’t change. The grouping does. Count how many times the weight lands in each bar before you read on.",
+  "why": "question the next line answers"
+ },
+ {
+  "id": "E04",
+  "old": "Hear <strong>Tied across 3 · three attacks</strong>, then <strong>Struck again on 3 · four attacks</strong>. Same pitch, same tempo, same bar length. The only difference is whether beat 3 gets a fresh attack, and it’s a big difference. That brings us to syncopation.",
+  "new": "Hear <strong>Tied across 3 · three attacks</strong>, then <strong>Struck again on 3 · four attacks</strong>. Same pitch, same tempo, same bar length. The only difference is whether beat 3 gets a fresh attack, and it’s a big difference. It has a name, too, and that is the next section.",
+  "why": "removes “us”"
+ },
+ {
+  "id": "LX-ODDMETER",
+  "old": "Clap along with the dark cells only. That’s the pulse you actually feel, and it isn’t even: some beats are two pulses long, some three. Count the groups (“1 2, 1 2, 1 2 3”) rather than the bar, and you’ll stay in time without effort.",
+  "new": "Clap along with the dark cells only. That’s the beat the bar is carried on, and it isn’t even: some beats are two pulses long, some three. Count the groups (“1 2, 1 2, 1 2 3”) rather than the bar, because nobody loses count at three.",
+  "why": "reason replaces a promise"
+ },
+ {
+  "id": "LX-POLY",
+  "old": "Three against two is everywhere once you listen for it: in classical hemiolas, in a great deal of West and Central African and Afro-Cuban music (where cross-rhythm is foundational rather than decorative), and whenever a triplet figure rides over straight eighth notes. Polymetre is the engine behind many prog and metal riffs: a guitar figure of odd length looping over a drummer’s steady 4/4, cycling in and out of phase until it lands. Meshuggah are the band most often cited for it.",
+  "new": "Three against two is everywhere once you listen for it: in classical hemiolas, in a great deal of West and Central African and Afro-Cuban music (where cross-rhythm is the foundation, not a decoration), and whenever a triplet figure rides over straight eighth notes. Polymetre is the engine behind many prog and metal riffs: a guitar figure of odd length looping over a drummer’s steady 4/4, cycling in and out of phase until it lands. Meshuggah are the band most often cited for it.",
+  "why": "plainer words"
+ },
+ {
+  "id": "LX-POLY",
+  "old": "The terms are used loosely, even by good musicians, and some traditions organise layered time in ways neither word captures well. Treat them as a useful distinction for practice rather than a strict taxonomy.",
+  "new": "The terms are used loosely, even by good musicians, and some traditions organise layered time in ways neither word captures well. Treat the pair as a distinction to practice with, not a filing system.",
+  "why": "textbook phrase out"
+ },
+ {
+  "id": "E05",
+  "old": "The fretboard is organised by two rules. Along a string, every fret is a semitone. Across the strings, the tuning sets the starting notes. Almost everything that looks complicated about the neck, repeated notes, movable shapes, the odd bend at the B string, falls out of those two rules.",
+  "new": "The neck is organised by two rules. Along a string, every fret is a semitone. Across the strings, the tuning sets the starting notes. Almost everything that looks complicated about the neck, repeated notes, movable shapes, the odd bend at the B string, falls out of those two rules.",
+  "why": "canon word: the neck"
+ },
+ {
+  "id": "E05",
+  "old": "Two notes at exactly the same pitch make a <strong>unison</strong>. Two with the same name twelve semitones apart make an <strong>octave</strong>. Both are landmarks, and they’re easy to confuse on a fretboard.",
+  "new": "Two notes at exactly the same pitch make a <strong>unison</strong>. Two with the same name twelve semitones apart make an <strong>octave</strong>. Both are landmarks, and they’re easy to confuse on the neck.",
+  "why": "canon word: the neck"
+ },
+ {
+  "id": "LX-BSTRING",
+  "old": "A major 3rd, root on fret 5, on every pair of neighbouring strings. Step through them, or let it walk up the neck.",
+  "new": "A major 3rd, root on fret 5, on every pair of neighbouring strings. Step through them, or let it walk up the neck, and catch the one pair where the shape changes.",
+  "why": "something to watch for"
+ },
+ {
+  "id": "LX-BSTRING",
+  "old": "Notice that every pair sounds the same interval. The B string doesn’t change the music, only the geometry. And the shift is always the same size: exactly one fret, because 4 is exactly one less than 5.",
+  "new": "Every pair sounds the same interval. The B string doesn’t change the music, only the geometry. And the shift is always the same size: exactly one fret, because 4 is exactly one less than 5.",
+  "why": "drops “Notice that”"
+ },
+ {
+  "id": "LX-SHAPES",
+  "old": "Before memorizing five or seven isolated patterns, see where all of them come from: <strong>one single 1D step pattern folded onto strings tuned in fourths</strong>, plus one known wrinkle where the G and B strings sit a major third apart.",
+  "new": "Both systems come from the same place: <strong>one line of steps, folded onto strings tuned in fourths</strong>, with one known wrinkle where the G and B strings sit a major third apart. Fold it yourself below before you memorize five or seven separate patterns.",
+  "why": "plain words, house spelling"
+ },
+ {
+  "id": "E26",
+  "old": "Every tuning keeps the first rule of the fretboard, one fret per semitone. What changes is where each string starts, and so every shape that crosses a retuned string.",
+  "new": "Every tuning keeps the first rule of the neck, one fret per semitone. What changes is where each string starts, and so every shape that crosses a retuned string.",
+  "why": "canon word: the neck"
+ },
+ {
+  "id": "E26",
+  "old": "Interval has all three built in. Switch it to a tuning and the Fretboard, the Chord book and Jam’s neck redraw for it. <a href=\"#/library/E35\">One neck, several instruments</a> shows how close one of them, open G, is to a banjo.",
+  "new": "Interval has the three on this page built in: drop D, DADGAD and open G. Switch to one and the Fretboard, the Chord book and Jam’s neck redraw for it. <a href=\"#/library/E35\">One neck, several instruments</a> shows how close one of them, open G, is to a banjo.",
+  "why": "names the three"
+ },
+ {
+  "id": "HX-TUNINGS",
+  "old": "When every string moves together, nothing changes under your fingers. An E minor shape is still that shape; it just sounds as D minor in D standard. Players often go on calling chords by their standard-tuning names, which is worth knowing before you read a tab.",
+  "new": "When every string moves together, nothing changes under your fingers. An E minor shape is still that shape; it just sounds as D minor in D standard. Players often go on calling chords by their standard-tuning names, so a tab may say E minor and mean the shape, not the sound. Worth knowing before you read one.",
+  "why": "says what goes wrong"
+ },
+ {
+  "id": "LX-LENSES",
+  "old": "<strong>Short answer:</strong> you do not escape a scale box by abandoning it. Keep your hand in one comfortable four-fret span and read three different layers inside those exact frets: <strong>where pitches repeat</strong>, <strong>which notes belong to the neighbouring box too</strong>, and <strong>which notes belong to the chord sounding right now</strong>.",
+  "new": "You don’t get out of a scale box by leaving it. Keep your hand in one comfortable four-fret span and ask three questions of those same frets: <strong>where does this pitch repeat</strong>, <strong>which notes belong to the neighbouring box too</strong>, and <strong>which notes belong to the chord sounding right now</strong>.",
+  "why": "label out, answer first"
+ },
+ {
+  "id": "LX-LENSES",
+  "old": "A piano has one key for <code>E3</code>. A guitar in standard tuning has three places for that exact pitch: string 4 fret 2, string 5 fret 7, and string 6 fret 12. Same frequency, three string gauges, and three different hand neighbourhoods. Tap any note on the neck below to see its exact unisons (double rings) and octaves (dashed rings):",
+  "new": "A piano has one key for <code>E3</code>. A guitar in standard tuning has three places for it: string 4 fret 2, string 5 fret 7, and string 6 fret 12. Same pitch each time, on a thicker string each time, so the tone rounds off as the hand moves up the neck. Tap any note on the neck below to see its exact unisons (double rings) and octaves (dashed rings).",
+  "why": "says what the choice changes"
+ },
+ {
+  "id": "LX-LENSES",
+  "old": "When a solo sounds aimless, the hand is treating all seven scale notes as equal. Inside every scale box sits a three-note triad (<code>1–3–5</code>), two extra pentatonic notes, and two sensitive half-step colour notes. Step through the three stages below without moving your hand from frets 7–10:",
+  "new": "When a solo sounds aimless, the hand is usually treating all seven scale notes as equals, and they aren’t. Inside every scale box sits a three-note triad (<code>1–3–5</code>), two more notes that complete the pentatonic, and two colour notes. In major, each colour note sits a half step from a chord tone, which is why it leans. Step through the three stages below without moving your hand from frets 7–10.",
+  "why": "adds the reason"
+ },
+ {
+  "id": "LX-LENSES",
+  "old": "When the harmony changes from <code>C</code> to <code>Am</code>, you still do not have to jump up or down the neck: two of the three chord tones stay on the exact same frets while one voice moves a whole step.",
+  "new": "When the harmony changes from <code>C</code> to <code>Am</code>, you still don’t have to jump up or down the neck: two of the three chord tones stay on exactly the same frets while one voice moves a whole step.",
+  "why": "spoken contraction"
+ },
+ {
+  "id": "LX-LENSES",
+  "old": "Every fretboard in Interval — Neck, Boxes, Chords, Harmony, Intervals, Jam, and Practice — uses the same four geometric shapes so your eye reads function before reading text:",
+  "new": "Every neck in Interval (Neck, Boxes, Chords, Harmony, Intervals, Jam and Practice) uses the same four marks, so your eye reads a note’s job before it reads a word:",
+  "why": "em dashes and jargon out"
+ },
+ {
+  "id": "E06",
+  "old": "Either hand can damp strings. Releasing pressure on a fretted note stops it, as long as the finger stays touching the string. But open strings don’t care what your fretting hand lifts, which is why “lift your fingers” doesn’t stop an open chord. A light touch from the picking hand does.",
+  "new": "Either hand can damp strings. Releasing pressure on a fretted note stops it, as long as the finger stays touching the string. But an open string was never under a finger to begin with, which is why “lift your fingers” doesn’t stop an open chord. A light touch from the picking hand does.",
+  "why": "reason; strings do not care"
+ },
+ {
+  "id": "E07",
+  "old": "<strong>Short answer:</strong> the circle of fifths arranges all twelve pitch classes so neighbours sit a <strong>perfect fifth</strong> apart instead of a semitone apart. That single ordering does three jobs at once: it counts sharps and flats one note at a time, groups the six main chords of any key into one contiguous arc, and traces the falling-fifths gravity behind progressions like <code>ii–V–I</code>.",
+  "new": "The circle of fifths puts the twelve notes in a ring so that neighbours sit a <strong>perfect fifth</strong> apart, not a semitone. That one reordering does three jobs: it counts sharps and flats one note at a time, it gathers the chords of a key into one small arc, and it shows the falling fifths behind progressions like <code>ii–V–I</code>.",
+  "why": "label out, plainer answer"
+ },
+ {
+  "id": "E07",
+  "old": "Put C at twelve o’clock. Step <strong>clockwise</strong> and each key rises by a perfect fifth: <code>C → G → D → A → E → B → F♯</code>. Step <strong>anticlockwise</strong> and each key falls by a fifth (or rises by a fourth): <code>C → F → B♭ → E♭ → A♭ → D♭ → G♭</code>. Hear that pull directly on the live wheel from <strong>Fretboard › Harmony</strong> before counting any accidentals:",
+  "new": "Put C at twelve o’clock. Step <strong>clockwise</strong> and each key rises by a perfect fifth: <code>C → G → D → A → E → B → F♯</code>. Step <strong>anticlockwise</strong> and each key falls by a fifth (or rises by a fourth): <code>C → F → B♭ → E♭ → A♭ → D♭ → G♭</code>. Hear it on the live wheel below, the same one as in <strong>Fretboard › Harmony</strong>, before you count a single accidental. One thing to listen for: which direction sounds like arriving?",
+  "why": "question before the wheel"
+ },
+ {
+  "id": "E07",
+  "old": "C major uses the seven natural notes <code>C–D–E–F–G–A–B</code>. Start on G with those same notes and the top step (<code>F → G</code>) is a whole tone instead of a leading-tone semitone. Raising <strong>one note</strong> — <code>F → F♯</code> — restores the major-scale step pattern while keeping the other six notes untouched.",
+  "new": "C major uses the seven natural notes <code>C–D–E–F–G–A–B</code>. Start on G with those same notes and the last step up to home (<code>F → G</code>) is a whole tone, where a major scale has a semitone. Raise <strong>one note</strong>, <code>F → F♯</code>, and the major pattern is back, with the other six notes untouched. That is the whole price of one step round the wheel.",
+  "why": "em dashes out, says the point"
+ },
+ {
+  "id": "E07",
+  "old": "Keep stepping clockwise and sharps accumulate in fifths: <strong>F♯, C♯, G♯, D♯, A♯, E♯, B♯</strong>. Step anticlockwise from C and flats accumulate in the exact reverse order: <strong>B♭, E♭, A♭, D♭, G♭, C♭, F♭</strong>.",
+  "new": "Keep stepping clockwise and the sharps arrive a fifth apart: <strong>F♯, C♯, G♯, D♯, A♯, E♯, B♯</strong>. Step anticlockwise from C and the flats arrive in exactly the reverse order: <strong>B♭, E♭, A♭, D♭, G♭, C♭, F♭</strong>. Read one list backwards and you have the letters of the other.",
+  "why": "points at the odd thing"
+ },
+ {
+  "id": "E07",
+  "old": "At the bottom of the wheel, three spokes carry two enharmonic names each: <strong>B / C♭</strong>, <strong>F♯ / G♭</strong>, and <strong>C♯ / D♭</strong>. Twelve fifths span 84 semitones (exact seven octaves in twelve-tone equal temperament), closing the line of fifths into a circle.",
+  "new": "At the bottom of the wheel, three spokes carry two names each: <strong>B / C♭</strong>, <strong>F♯ / G♭</strong> and <strong>C♯ / D♭</strong>. That is where the sharp keys and the flat keys meet. Twelve fifths add up to 84 semitones, which in equal temperament is exactly seven octaves, so the line of fifths comes back to its starting note and closes into a circle.",
+  "why": "reason carried through"
+ },
+ {
+  "id": "E07",
+  "old": "The middle ring pairs every major key with its <strong>relative minor</strong> on the same spoke (<code>C major ↔ A minor</code>, <code>G major ↔ E minor</code>): identical seven notes, different home. A <strong>parallel minor</strong> keeps the same home note and shifts three spokes anticlockwise (<code>C major → C minor</code>, borrowing E♭ major’s three flats: <code>E♭, A♭, B♭</code>).",
+  "new": "The middle ring pairs every major key with its <strong>relative minor</strong> on the same spoke (<code>C major ↔ A minor</code>, <code>G major ↔ E minor</code>): the same seven notes, a different home. A <strong>parallel minor</strong> keeps the home note and sits three spokes anticlockwise (<code>C major → C minor</code>, which takes E♭ major’s three flats: <code>E♭, A♭, B♭</code>).",
+  "why": "plainer verbs"
+ },
+ {
+  "id": "E07",
+  "old": "Beginners sometimes confuse a spoke (\"D major the key\") with a chord. Look through the seven-note keyhole around any major tonic: its anticlockwise neighbour is <strong>IV</strong>, its clockwise neighbour is <strong>V</strong>, the three relative minors on the middle ring are <strong>ii, vi, iii</strong>, and the inner ring holds <strong>vii°</strong>. All seven diatonic chords sit together in one compact window:",
+  "new": "A spoke names a key, and it also names a chord. Look through the keyhole around any major key’s home spoke: its anticlockwise neighbour is <strong>IV</strong>, its clockwise neighbour is <strong>V</strong>, the three relative minors on the middle ring are <strong>ii, vi, iii</strong>, and the inner ring holds <strong>vii°</strong>. All seven chords of the key sit together in one small window:",
+  "why": "not aimed at beginners"
+ },
+ {
+  "id": "E07",
+  "old": "Walk anticlockwise through that keyhole — <code>Dm → G7 → C</code> (<code>ii → V7 → I</code>) — and every root falls by a fifth while the guide tones step smoothly by semitone (<code>F → E</code> and <code>B → C</code>). Press Play along below and switch between C and G to hear how the Roman numerals hold steady while every chord name shifts one spoke clockwise:",
+  "new": "Walk anticlockwise through that keyhole, <code>Dm → G7 → C</code> (<code>ii → V7 → I</code>), and every root falls by a fifth while two inner notes close in by a semitone each (<code>F → E</code> and <code>B → C</code>). Press Play along below, then switch between C and G. The numerals hold steady while every chord name moves one spoke clockwise.",
+  "why": "em dashes out, shorter sentences"
+ },
+ {
+  "id": "E07",
+  "old": "When a song in C major plays <strong>D7 → G</strong>, it borrows one note from one spoke clockwise (<code>F♯</code>) so D becomes a temporary dominant (<code>V7/V</code>) pointing at G. Minor keys do the same thing at cadences, raising their seventh degree (for example <code>D → D♯</code> in E minor so <code>Bm</code> becomes <code>B7 → Em</code>):",
+  "new": "When a song in C major plays <strong>D7 → G</strong>, it borrows one note from one spoke clockwise (<code>F♯</code>), and that turns D into a temporary dominant (<code>V7/V</code>) pointing at G. Minor keys do the same thing at cadences: they raise their seventh degree, <code>D → D♯</code> in E minor, so that <code>Bm</code> becomes <code>B7 → Em</code>. The wheel below plays both fifth chords into home.",
+  "why": "reason for the wheel"
+ }
+]

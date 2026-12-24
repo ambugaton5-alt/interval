@@ -1,0 +1,92 @@
+{
+  "finger": {
+    "text": "Listen to these two chords. I'm going to lift one finger.",
+    "A": "A-finger-4227587505.mp3",
+    "B": "B-finger-bff6983734.mp3"
+  },
+  "finger-move": {
+    "text": "This time, I'll move one note down a fret. See if you can catch me.",
+    "A": "A-finger-move-2f08d91937.mp3",
+    "B": "B-finger-move-123b954f8e.mp3"
+  },
+  "ask": {
+    "text": "Which string gave me away? Tap one. I'll play just that string, both times.",
+    "A": "A-ask-dee101bf0f.mp3",
+    "B": "B-ask-5f3d92a24c.mp3"
+  },
+  "third": {
+    "text": "That's the third. Drop it one fret, and major becomes minor.",
+    "A": "A-third-3dc80bd90c.mp3",
+    "B": "B-third-fbd57a343b.mp3"
+  },
+  "proof": {
+    "text": "Now, leave that string out altogether. Can you still tell which chord I meant?",
+    "A": "A-proof-2bce95a83d.mp3",
+    "B": "B-proof-ead7f0e639.mp3"
+  },
+  "five": {
+    "text": "Five strings left, and the guitar's lost its opinion.",
+    "A": "A-five-c069487682.mp3",
+    "B": "B-five-55637d8160.mp3"
+  },
+  "match": {
+    "text": "I'll play one note. Find its twin on the next thicker string.",
+    "A": "A-match-efc5619f29.mp3",
+    "B": "B-match-3f5ff84c10.mp3"
+  },
+  "pick": {
+    "text": "Pick a fret. Listen for the two notes to melt into one.",
+    "A": "A-pick-6ced551718.mp3",
+    "B": "B-pick-2395e3d300.mp3"
+  },
+  "four": {
+    "text": "There it is. From G to B, it's only four frets. That's why one finger can miss by a fret when you move a shape across those strings.",
+    "A": "A-four-78244d14de.mp3",
+    "B": "B-four-a65aaf02f9.mp3"
+  },
+  "span": {
+    "text": "Same pitch. Two different strings. The thicker string starts five frets lower, so you travel five frets farther to catch up.",
+    "A": "A-span-307b8c0130.mp3",
+    "B": "B-span-c19a685905.mp3"
+  },
+  "anchor": {
+    "text": "Hum the last note of each little climb. Keep humming when the chord changes underneath you.",
+    "A": "A-anchor-97fe0902b5.mp3",
+    "B": "B-anchor-59471d190a.mp3"
+  },
+  "moved": {
+    "text": "Did your note move? Or was that all happening downstairs?",
+    "A": "A-moved-d6b065012f.mp3",
+    "B": "B-moved-5d982fa5dd.mp3"
+  },
+  "jobs": {
+    "text": "One note, three jobs. It's the third of the first chord, the fifth of the next, and the root of the last one.",
+    "A": "A-jobs-337d9511ae.mp3",
+    "B": "B-jobs-69f9f891ec.mp3"
+  },
+  "sing": {
+    "text": "Your turn. I'll play the chords. You sing the missing note.",
+    "A": "A-sing-af97b86712.mp3",
+    "B": "B-sing-91731901c1.mp3"
+  },
+  "time": {
+    "text": "Keep a little downstroke going on your knee. I'll give you four clicks, then leave you a bar on your own.",
+    "A": "A-time-6d5897659c.mp3",
+    "B": "B-time-a4eb27a645.mp3"
+  },
+  "time-long": {
+    "text": "Same game. This time, you've got two whole bars to yourself.",
+    "A": "A-time-long-47f5b06b0b.mp3",
+    "B": "B-time-long-983f8fa3ba.mp3"
+  },
+  "return": {
+    "text": "Tap where you think the next one will land. Don't wait to hear me.",
+    "A": "A-return-8411a0586c.mp3",
+    "B": "B-return-09d967e288.mp3"
+  },
+  "time-why": {
+    "text": "The click can check your time, but it can't keep it for you. Try saying and, halfway between the beats. Now you've got twice as many places to check.",
+    "A": "A-time-why-89ddfdbdec.mp3",
+    "B": "B-time-why-8438e6867d.mp3"
+  }
+}
