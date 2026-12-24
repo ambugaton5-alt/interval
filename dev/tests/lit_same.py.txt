@@ -1,0 +1,49 @@
+"""Lit same (folio v1, 5 Dec 2026): the lit layer of two builds, pixel for pixel, with the Folio switch off.
+
+    python3 -I lit_same.py <tests dir> <build a> <build b>      (THEMES=light,dark  ROUTES=#/fretboard,#/jam,...)
+
+For the Fretboard, Jam and the Chords neck, by day and by night: the paper at rest, two cards sounding 40 and 260 ms
+in, and 320 and 900 ms after their release, each on a frozen clock and after `IntervalLit.rebuild()`, so nothing
+depends on when a frame happened to run (without those two steps a build differs from itself). The under, over and
+glass canvases over the stretch on screen are hashed in the page; every hash must match. Run it against the previous
+build whenever the lit layer changes and the change is meant to be invisible. It takes the place of
+`lit_fidelity_hash.py`, which no longer runs on `main` (its taps look for a card the Neck no longer draws)."""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+FREEZE = """(() => { const real = performance.now.bind(performance); let fz = null; performance.now = () => (fz === null ? real() : fz); window.__freeze = (t) => { fz = t; }; window.__real = real; })();"""
+GRAB = """async ()=>{ const out={}; const board=[...document.querySelectorAll('.udf-board')].find(b=>b.getBoundingClientRect().width>200&&b.getBoundingClientRect().top<innerHeight); if(!board) return null;
+  for (const cls of ['ivl-under','ivl-over','ivl-glass']) { const c=board.querySelector('canvas.'+cls); if(!c){out[cls]=null;continue}
+    const sc=board.querySelector('.udf-scroller'), a=c.getBoundingClientRect(), b=sc.getBoundingClientRect(), k=c.width/a.width;
+    const x0=Math.max(0,Math.floor((Math.max(a.left,b.left,0)-a.left)*k)), x1=Math.min(c.width,Math.floor((Math.min(a.right,b.right,innerWidth)-a.left)*k));
+    const d=c.getContext('2d').getImageData(x0,0,x1-x0,c.height).data; const h=await crypto.subtle.digest('SHA-256', d); let lit=0; for(let i=3;i<d.length;i+=4) lit+=d[i]>0;
+    out[cls]=[x1-x0, c.height, lit, [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16)].join(':'); } return out; }"""
+def shots(app, theme, route):
+    res = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=H.CHROME)
+        ctx = H.phone(b, app, init=FREEZE + "try{localStorage.setItem('interval.prefs.v1', JSON.stringify({theme:%s}))}catch(e){}" % json.dumps(theme)); page = ctx.new_page()
+        page.goto(H.BASE + "index.html" + route, wait_until="load"); page.wait_for_timeout(5000)
+        T0 = page.evaluate("window.__real()"); page.evaluate(f"window.__freeze({T0})"); page.wait_for_timeout(300); page.evaluate('window.IntervalLit&&window.IntervalLit.rebuild&&window.IntervalLit.rebuild()'); page.wait_for_timeout(900)
+        res.append(('rest', page.evaluate(GRAB)))
+        ids = page.evaluate("()=>[...document.querySelectorAll('.udf-board .udf-n[data-id]')].filter(g=>{const r=g.getBoundingClientRect(); return r.left>80&&r.right<innerWidth-20}).slice(3,5).map(g=>g.dataset.id)")
+        page.evaluate("(ids)=>{for(const id of ids){const g=document.querySelector('.udf-board .udf-n[data-id=\"'+id+'\"]'); g&&g.classList.add('is-sounding')}}", ids)
+        page.wait_for_timeout(500)
+        for dt in (40, 260):
+            page.evaluate(f"window.__freeze({T0}+{dt})"); page.evaluate('window.IntervalLit&&window.IntervalLit.rebuild&&window.IntervalLit.rebuild()'); page.wait_for_timeout(900); res.append((f'lit +{dt}', page.evaluate(GRAB)))
+        page.evaluate("(ids)=>{for(const id of ids){const g=document.querySelector('.udf-board .udf-n[data-id=\"'+id+'\"]'); g&&g.classList.remove('is-sounding')}}", ids)
+        page.wait_for_timeout(500)
+        for dt in (320, 900):
+            page.evaluate(f"window.__freeze({T0}+{dt})"); page.evaluate('window.IntervalLit&&window.IntervalLit.rebuild&&window.IntervalLit.rebuild()'); page.wait_for_timeout(900); res.append((f'released at +{dt}', page.evaluate(GRAB)))
+        b.close()
+    return res
+bad = 0
+import os
+for theme in os.environ.get('THEMES','light,dark').split(','):
+    for route in os.environ.get('ROUTES','#/fretboard,#/jam,#/fretboard/chords').split(','):
+        a = shots(sys.argv[2], theme, route); b = shots(sys.argv[3], theme, route)
+        for (la, xa), (lb, xb) in zip(a, b):
+            same = xa == xb and xa is not None
+            bad += 0 if same else 1
+            print(('same ' if same else 'DIFF ') + f"{theme} {route} {la}: " + (json.dumps(xa) if same else json.dumps(xa) + ' vs ' + json.dumps(xb))[:230])
+print('LIT_SAME', 'PASS' if not bad else f'FAIL ({bad})')

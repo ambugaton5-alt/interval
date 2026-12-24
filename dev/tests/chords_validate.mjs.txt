@@ -1,0 +1,71 @@
+// Checks every grip the chord library can show, on every instrument and tuning Interval knows.
+// node dev/tests/chords_validate.mjs <app dir> [--verbose]   (chords v1, 29 Nov 2026)
+// Runs the app's own instruments registry (from index.html) and chords.js, then checks every grip.
+import { createRequire } from 'module';
+import fs from 'fs';
+import path from 'path';
+const require = createRequire(import.meta.url);
+globalThis.window = globalThis;
+const APP = process.argv[2] || '.';
+const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
+const a = html.indexOf('<script id="iv-instruments">'), b = html.indexOf('</script>', a);
+new Function(html.slice(a + '<script id="iv-instruments">'.length, b))();
+const CH = require(path.resolve(APP, 'chords.js'));
+const R = globalThis.IntervalInstruments;
+const V = process.argv.includes('--verbose');
+const mod = (a, n) => ((a % n) + n) % n;
+let bad = 0, total = 0;
+const fail = (msg) => { bad++; if (bad < 60) console.log('FAIL', msg); };
+const stats = {};
+for (const ins of R.INSTRUMENTS) for (const tid of ins.tunings) {
+  const I = CH.inst(R.current({ instrument: ins.id, tuning: tid }));
+  let n = 0, empty = [], fams = {};
+  for (let pc = 0; pc < 12; pc++) for (const q of CH.QUALS) {
+    const c = CH.make(CH.rootFor(pc, q), q);
+    const v = CH.voicings(c, I);
+    if (!v || !v.count) { empty.push(c.ascii); continue; }
+    const keys = new Set();
+    for (const f of v.fams) for (const r of f.rows) for (const g of r.grips) {
+      n++; total++;
+      fams[f.id] = (fams[f.id] || 0) + 1;
+      const where = `${tid} ${c.ascii} ${f.id} ${g.k}`;
+      if (keys.has(g.k)) fail('duplicate ' + where); keys.add(g.k);
+      const snd = g.midis.filter((m) => m !== null);
+      const pcs = new Set(snd.map((m) => mod(m, 12)));
+      for (const p of pcs) if (!c.pcs.has(p)) fail('foreign note ' + where);
+      if (!pcs.has(c.root.pc)) fail('no root ' + where);
+      // the frets agree with the tuning
+      g.frets.forEach((fr, s) => {
+        if (fr === null) return;
+        const want = fr === 0 ? I.open[s] : I.midi[s] + fr;
+        if (want !== g.midis[s]) fail('pitch mismatch ' + where);
+        if (fr > 0 && fr < I.starts[s]) fail('below a short string ' + where);
+        if (fr > I.frets) fail('off the neck ' + where);
+      });
+      // reach and fingers: one finger per fret (a barre or mini-barre may hold one fret on several strings)
+      if (g.span > 4) fail('span ' + where);
+      const byF = {};
+      g.frets.forEach((fr, s) => { if (fr === null || fr === 0) return; const fg = g.fingers[s]; if (fg === 'T') return; if (!(fg >= 1 && fg <= 4)) fail(`finger ${fg} ${where}`); (byF[fg] = byF[fg] || new Set()).add(fr); });
+      for (const [fg, set] of Object.entries(byF)) if (set.size > 1) fail(`finger ${fg} on two frets ${where}`);
+      // a lower finger never sits on a higher fret than a higher finger on the same hand position (no crossed fingers)
+      const pairs = g.frets.map((fr, s) => [fr, g.fingers[s]]).filter(([fr, fg]) => fr > 0 && typeof fg === 'number');
+      for (const [a, fa] of pairs) for (const [b, fb] of pairs) if (fa < fb && a > b) fail(`crossed fingers ${where} ${g.fingers.join('')}`);
+      if (g.barre) for (let s = g.barre.from; s <= g.barre.to; s++) if (g.frets[s] === 0) fail('open under barre ' + where);
+      if (!g.label && f.id !== 'open') fail('no label ' + where);
+    }
+  }
+  stats[`${ins.id}/${tid}`] = { grips: n, empty: empty.length, fams };
+  if (empty.length && V) console.log(`${tid}: no grips for ${empty.join(' ')}`);
+}
+console.log(JSON.stringify(stats, null, 0).replace(/},"/g, '},\n"'));
+// every curated grip shows up on its home tuning
+for (const [ins, tid, list] of [['guitar', 'standard', 'C D E F G A Am Dm Em C7 D7 E7 G7 A7 B7 Cmaj7 Fmaj7 Am7 Dm7 Em7 Asus4 Dsus4 Cadd9 D/F# G/B C/G']]) {
+  const I = CH.inst(R.current({ instrument: ins, tuning: tid }));
+  for (const s of list.split(' ')) { const v = CH.voicings(s, I); const op = v && v.fams.find((f) => f.id === 'open'); if (!op) fail(`no open family for ${s}`); }
+}
+const uk = CH.inst(R.current({ instrument: 'ukulele', tuning: 'ukuleleHighG' }));
+for (const s of 'C G Am F D Em A Dm G7 C7 E7 A7 Bb Bm'.split(' ')) { const v = CH.voicings(s, uk); if (!v.fams.find((f) => f.id === 'open')) fail('uke open ' + s); }
+const bj = CH.inst(R.current({ instrument: 'banjo', tuning: 'banjoOpenG' }));
+for (const s of 'G C D7 D Em Am F G7'.split(' ')) { const v = CH.voicings(s, bj); if (!v.fams.find((f) => f.id === 'open')) fail('banjo open ' + s); }
+console.log(bad ? `${bad} problems in ${total} grips` : `ALL ${total} GRIPS PASS`);
+process.exit(bad ? 1 : 0);

@@ -1,0 +1,49 @@
+"""Long-session leak check: cycle routes and start/stop players, force GC, record heap, DOM counters, contexts."""
+import sys, json
+from playwright.sync_api import sync_playwright
+port=sys.argv[1]; cycles=int(sys.argv[2]) if len(sys.argv)>2 else 6
+INIT = r"""
+try{localStorage.setItem('interval.tour.v1','done')}catch(e){}
+window.__cnt={ac:0,gl:0,err:0};
+const AC=window.AudioContext; window.AudioContext=function(...a){window.__cnt.ac++; return new AC(...a)}; window.AudioContext.prototype=AC.prototype;
+const gc0=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(t,...a){const c=gc0.call(this,t,...a); if(c&&/webgl/.test(t)&&!this.__g){this.__g=1; window.__cnt.gl++;} return c};
+window.addEventListener('error',()=>window.__cnt.err++); window.addEventListener('unhandledrejection',()=>window.__cnt.err++);
+"""
+def click_play(pg):
+    return pg.evaluate("""()=>{const b=[...document.querySelectorAll('button')].find(x=>/^\\s*(Play|Stop|Pause)\\s*$/i.test(x.textContent)||/^(Play|Stop|Pause)$/.test(x.getAttribute('aria-label')||'')); b&&b.click(); return b?b.textContent.trim()||b.getAttribute('aria-label'):null}""")
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required","--js-flags=--expose-gc"])
+    ctx=b.new_context(viewport={"width":390,"height":844},device_scale_factor=3,is_mobile=True,has_touch=True)
+    ctx.add_init_script(INIT)
+    pg=ctx.new_page(); cdp=ctx.new_cdp_session(pg)
+    errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.on("console", lambda m: errs.append('console.'+m.type+': '+m.text[:160]) if m.type=='error' else None)
+    pg.goto(f"http://127.0.0.1:{port}/index.html#/library"); pg.wait_for_timeout(3000)
+    def snap(tag):
+        cdp.send("HeapProfiler.collectGarbage"); pg.wait_for_timeout(300); cdp.send("HeapProfiler.collectGarbage")
+        d=cdp.send("Memory.getDOMCounters")
+        r=pg.evaluate("()=>({heap:+(performance.memory.usedJSHeapSize/1e6).toFixed(1), cnt:window.__cnt, canv:document.querySelectorAll('canvas').length, anims:document.getAnimations().length, surf: window.IntervalLit&&window.IntervalLit.surfaces!=null? window.IntervalLit.surfaces : null})")
+        print(f"{tag:>10}: heap {r['heap']:>6} MB  nodes {d['nodes']:>6} docs {d['documents']} listeners {d['jsEventListeners']:>5}  canvases {r['canv']:>3} anims {r['anims']}  {json.dumps(r['cnt'])}", flush=True)
+    snap('start')
+    routes=['/fretboard','/jam','/practice/play.answer','/library','/practice','/fretboard']
+    for c in range(cycles):
+        for r in routes:
+            pg.evaluate(f"location.hash='#{r}'"); pg.wait_for_timeout(1500)
+            if r=='/jam':
+                click_play(pg); pg.wait_for_timeout(2500); click_play(pg); pg.wait_for_timeout(300)
+            if r=='/practice/play.answer':
+                pg.evaluate("""()=>{const g=document.querySelector('[data-k="pa-go"]'); g&&g.click()}"""); pg.wait_for_timeout(2500)
+                pg.evaluate("""()=>{const g=document.querySelector('[data-k="pa-go"]'); g&&g.click()}"""); pg.wait_for_timeout(300)
+        snap(f'cycle {c+1}')
+    # rapid adversarial: hammer play/stop
+    pg.evaluate("location.hash='#/jam'"); pg.wait_for_timeout(2000)
+    for i in range(30): click_play(pg); pg.wait_for_timeout(40)
+    pg.wait_for_timeout(1500)
+    pg.evaluate("location.hash='#/practice/call-answer'"); pg.wait_for_timeout(2000)
+    for i in range(30): pg.evaluate("""()=>{const g=document.querySelector('[data-k="pa-go"]'); g&&g.click()}"""); pg.wait_for_timeout(40)
+    pg.wait_for_timeout(1500)
+    pg.evaluate("""()=>{const g=document.querySelector('[data-k="pa-go"]'); return g&&g.textContent.trim()}""")
+    snap('hammered')
+    st=pg.evaluate("()=>({band: window.IntervalBand&&window.IntervalBand.transport? {state: window.IntervalBand.transport.ctx&&window.IntervalBand.transport.ctx.state, playing: !!window.IntervalBand.transport.playing}:null, go: (document.querySelector('[data-k=\"pa-go\"]')||{}).textContent})")
+    print("state after hammer:", st)
+    print("errors:", len(errs)); [print("  ", e) for e in errs[:12]]
+    b.close()

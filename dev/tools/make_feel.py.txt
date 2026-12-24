@@ -1,0 +1,316 @@
+"""Feel templates v2 from the Groove MIDI Dataset (rhythm slice 1, 5 Dec 2026): feel.json, one real drummer per style.
+
+    python3 -I dev/tools/make_feel.py.txt <groove folder (the unzipped groove-v1.0.0-midionly)> <app dir> [report.json]
+
+The Groove MIDI Dataset (Gillick, Roberts, Engel, Eck, Bamman 2019; Google Magenta, CC BY 4.0): 1,150 MIDI files by ten
+drummers on a Roland TD-11, recorded to a click, each with its style and tempo (info.csv). Through the relay: release
+`gmd` of ambugaton5-alt/interval-samples, `groove-v1.0.0-midionly.zip`, SHA-256
+651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e.
+
+What it measures (plan "Interval Rhythm Engine, Slice 1", build step 2):
+  a. Offsets are taken from each file's own kick on the beat, not from the click: the median offset of the kicks that
+     sit on a beat is that file's zero. Where a file has fewer than 8 such kicks, every hit on a beat sets it.
+     A take in another rhythm is left out, not averaged in: a straight take filed under jazz, blues or New Orleans,
+     and a shuffled take filed under a straight style. Shuffled: more of its cymbals' off-beat hits sit between 0.58
+     and 0.8 of the beat than on the & (0.45 to 0.55), with fewer than half as many on the e (a sixteenth grid has both);
+     a take with fewer than 16 cymbals off the beat cannot be told, and is kept.
+  b. Straight styles are binned in sixteenths (1 e & a). Jazz, blues and New Orleans are binned in triplets
+     (1 trip let), and their offsets are measured from where the band's swing curve puts each triplet position at the
+     file's tempo (trip at half the swung eighth's share, let at its share): the curve is the band's starting point,
+     the template only what this drummer does beyond it, so the two are never counted twice.
+  c. Per drummer, per style, per family (kick, snare, cymbal, tom), per position: the median offset in ms (as
+     measured, not scaled to a tempo) and the loudness of that position against the drummer's own average for that
+     family in that style.
+  d. A cell with fewer than 40 hits is written as null: no offset, not a guess.
+  e. One entry per drummer and style that passes, named by its source files.
+Then (build step 3) each style takes one drummer: of the drummers with at least a quarter of the style's leading
+drummer's beats, the one with the most beats whose cymbal lateness sits within 6 ms of the median of all the style's
+drummers (if none does, the nearest); Loose is the most laid-back drummer of the same set, and is the Natural drummer
+himself when no one there sits further back. Cymbal lateness is the mean offset of the e, &
+and a (sixteenth styles) or of the let (triplet styles: the trip is comping, and holds sixteenths in some takes). The choice is one line per style in
+`pick`, and can be changed there.
+
+Also measured (build step 1): the ride's long-to-short swing ratio of every swung recording, and the straight line in
+log ratio against tempo that fits them. The band's curve (`swingCurve`) and the score's (`swingRatio`) take its rounded
+values; `groove_test` checks them.
+
+Every CC BY source keeps its attribution in Settings > Credits in the same commit (dev/README.md).
+"""
+import csv, json, math, os, struct, sys
+from collections import defaultdict
+
+ROOT, APP = sys.argv[1], sys.argv[2]
+REPORT = sys.argv[3] if len(sys.argv) > 3 else None
+MEASURED = '2026-12-05'
+# GMD's Roland TD-11 mapping; the hi-hat pedal (44) is a foot, not a hand on a cymbal, and is left out
+FAM = {36: 'kick', 35: 'kick', 38: 'snare', 40: 'snare', 37: 'snare', 39: 'snare',
+       42: 'cymbal', 46: 'cymbal', 22: 'cymbal', 26: 'cymbal', 49: 'cymbal', 51: 'cymbal', 52: 'cymbal', 53: 'cymbal',
+       55: 'cymbal', 57: 'cymbal', 59: 'cymbal', 48: 'tom', 50: 'tom', 45: 'tom', 47: 'tom', 43: 'tom', 58: 'tom'}
+FAMS = ('kick', 'snare', 'cymbal', 'tom')
+RIDE = {51, 59}
+TRIPLET = {'jazz', 'blues', 'neworleans'}
+MIN_CELL = 40          # hits a cell needs
+MIN_REF = 8            # kicks on the beat a file needs to be its own zero
+NEAR = 6.0             # ms from the style's median that still counts as its middle (about the smallest displacement of one
+                       # note listeners notice in a steady sequence at these rates: Friberg & Sundberg 1995)
+TOL = {4: 0.3, 3: 0.3}  # how far from its grid position a hit may sit (in that grid's steps) and still be that position
+SWING = {'at': [100, 290], 'ratio': [2.7, 1.5], 'lo': 1.0, 'hi': 3.0}  # the plan's rounded fit; groove_test checks it
+# Owner's ear (rhythm slice 3, step 1; the blind A/B of 5 Dec, research/feel-ab-answers.md): the timing a style plays
+# when a song has never set its own. 'natural' where he picked Natural over Tight; every other dataset style 'tight',
+# heard and called sloppy (funk, hiphop, latin) or not yet heard. A band style that shares a drummer takes his verdict.
+EAR = {'rock': 'natural', 'soul': 'natural', 'afrobeat': 'natural', 'blues': 'natural', 'reggae': 'natural'}
+# slice 3, step 4: how much of the drummer's measured loudness shape the hat and ride take, in percent (0, 50 or 100).
+# 100 everywhere until the loudness A/B says otherwise (slice 1 played 100%, and that is what he heard).
+LOUD = {}
+# slice 3, step 5: the sloppy three's candidates for his ear, one line each: the next drummer in the style's middle
+# (of the same candidates as Natural, Natural himself left out, the one nearest the style's median lateness) and a tighter cap for snare and kick
+TRIAL = ('funk', 'hiphop', 'latin')
+CAP_TIGHT = [0.05, 0.1]   # a twentieth of a step for kick, snare and toms; cymbals at a tenth, as now
+# slice 3's blind A/B (research/feel-ab3-answers.md), applied at Owner's word on 6 Dec ("integrate all the confirmed
+# branches", rhythm-slice-3 chosen by name) although its controls were answered with a side: Funk keeps its drummer
+# with kick and snare held tighter, and its Loose goes (Natural won); Bossa's next drummer becomes Latin's Natural
+# (he also picked Loose, the same drummer, over Natural). Boom Bap stays as it is. Loudness stays 100 (Ska's 0 has no
+# drummer to apply to). ADR-083.
+AB3 = {'funk': {'cap': CAP_TIGHT, 'loose': 'natural'}, 'latin': {'natural': 'next'}}
+
+
+def curve(bpm):
+    """The band's ride swing ratio at a tempo: the log ratio falls linearly through SWING, held between lo and hi."""
+    (b0, b1), (r0, r1) = SWING['at'], SWING['ratio']
+    lr = math.log(r0) + (math.log(r1) - math.log(r0)) * (bpm - b0) / (b1 - b0)
+    return max(SWING['lo'], min(SWING['hi'], math.exp(lr)))
+
+
+def read_midi(path):
+    """(ppq, [(tick, note, velocity)]) for every note-on, all tracks merged. Standard MIDI, no dependencies."""
+    b = open(path, 'rb').read()
+    if b[:4] != b'MThd':
+        raise ValueError('not a MIDI file')
+    _, ntrk, ppq = struct.unpack('>HHH', b[8:14])
+    i, out = 14, []
+    for _ in range(ntrk):
+        if b[i:i + 4] != b'MTrk':
+            break
+        ln = struct.unpack('>I', b[i + 4:i + 8])[0]
+        j, end, tick, run = i + 8, i + 8 + ln, 0, 0
+        while j < end:
+            d = 0
+            while True:
+                c = b[j]; j += 1; d = (d << 7) | (c & 0x7f)
+                if not c & 0x80:
+                    break
+            tick += d
+            st = b[j]
+            if st & 0x80:
+                j += 1; run = st
+            else:
+                st = run
+            if st == 0xff:
+                j += 1; L = 0
+                while True:
+                    c = b[j]; j += 1; L = (L << 7) | (c & 0x7f)
+                    if not c & 0x80:
+                        break
+                j += L
+            elif st in (0xf0, 0xf7):
+                L = 0
+                while True:
+                    c = b[j]; j += 1; L = (L << 7) | (c & 0x7f)
+                    if not c & 0x80:
+                        break
+                j += L
+            else:
+                hi = st & 0xf0
+                n = 1 if hi in (0xc0, 0xd0) else 2
+                data = b[j:j + n]; j += n
+                if hi == 0x90 and data[1] > 0:
+                    out.append((tick, data[0], data[1]))
+        i = end
+    return ppq, sorted(out)
+
+
+def median(xs):
+    s = sorted(xs); n = len(s)
+    return None if not n else (s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2)
+
+
+def swing_of(beats):
+    """The ride's long-to-short ratio in one recording: the median over every beat whose ride plays the beat, its
+    swung eighth and the next beat (positions in beats, from the click)."""
+    ride = sorted(beats)
+    on = {}
+    for b in ride:
+        k = round(b)
+        if abs(b - k) <= 0.12:
+            on.setdefault(k, b)
+    rs = []
+    for b in ride:
+        k = math.floor(b)
+        f = b - k
+        if 0.45 <= f <= 0.9 and k in on and k + 1 in on:
+            long_, short = b - on[k], on[k + 1] - b
+            if long_ > 0 and short > 0:
+                rs.append(long_ / short)
+    return (median(rs), len(rs)) if len(rs) >= 16 else (None, len(rs))
+
+
+rows = list(csv.DictReader(open(os.path.join(ROOT, 'info.csv'))))
+cells = defaultdict(lambda: {f: [[[], []] for _ in range(4)] for f in FAMS})   # (style, drummer) -> fam -> pos -> [ms], [vel]
+beats = defaultdict(int); minutes = defaultdict(float); src = defaultdict(lambda: defaultdict(list)); fallback = []; other = []
+swung = []
+for r in rows:
+    if r.get('beat_type') != 'beat' or r.get('time_signature') != '4-4':
+        continue
+    style, drummer, bpm = r['style'].split('/')[0], r['drummer'], float(r['bpm'])
+    ppq, notes = read_midi(os.path.join(ROOT, r['midi_filename']))
+    pos_b = [(tick / ppq, note, vel) for tick, note, vel in notes]
+    if style in TRIPLET:
+        ratio, pairs = swing_of([b for b, n, _ in pos_b if n in RIDE])
+        if ratio:
+            swung.append({'file': r['midi_filename'], 'style': style, 'drummer': drummer, 'bpm': bpm, 'ratio': round(ratio, 3), 'pairs': pairs})
+    # the take's own eighths: does its cymbals' off-beat eighth sit on the &, or later with no sixteenth before it?
+    fr = [b - math.floor(b) for b, n, _ in pos_b if FAM.get(n) == 'cymbal']
+    A = sum(0.45 <= f <= 0.55 for f in fr); B = [f for f in fr if 0.58 <= f <= 0.8]; E = sum(0.2 <= f <= 0.3 for f in fr)
+    shuffled = len(B) >= 16 and len(B) > A and E < 0.5 * len(B)
+    straight = A + len(B) >= 16 and not shuffled   # neither: too few cymbals off the beat to tell, and kept
+    if (style in TRIPLET and straight) or (style not in TRIPLET and shuffled):
+        m8 = median(B) if B else 0.5
+        other.append({'file': r['midi_filename'], 'style': style, 'drummer': drummer, 'ratio': round(m8 / (1 - m8), 2), 'and': A, 'late': len(B), 'e': E})
+        continue
+    on = [b - round(b) for b, n, _ in pos_b if FAM.get(n) == 'kick' and abs(b - round(b)) <= 0.0625]
+    if len(on) < MIN_REF:
+        on = [b - round(b) for b, n, _ in pos_b if FAM.get(n) and abs(b - round(b)) <= 0.0625]
+        fallback.append(r['midi_filename'])
+    if not on:
+        continue
+    ref = median(on)
+    key = (style, drummer)
+    beats[key] += 1; minutes[key] += float(r['duration']) / 60
+    sess, fid = r['id'].rsplit('/', 1)
+    src[key][sess].append(int(fid))
+    bins = 3 if style in TRIPLET else 4
+    m = curve(bpm) / (1 + curve(bpm))
+    refs = [0.0, m / 2, m] if bins == 3 else [0.0, 0.25, 0.5, 0.75]
+    beat_ms = 60000.0 / bpm
+    for b, note, vel in pos_b:
+        fam = FAM.get(note)
+        if not fam:
+            continue
+        b -= ref
+        q = b * bins; k = round(q)
+        if abs(q - k) > TOL[bins]:
+            continue
+        whole = math.floor(k / bins); p = k - whole * bins
+        ms = (b - whole - refs[p]) * beat_ms
+        c = cells[key][fam][p]
+        c[0].append(ms); c[1].append(vel)
+
+entries, by_style = {}, defaultdict(list)
+for (style, drummer), fams in sorted(cells.items()):
+    bins = 3 if style in TRIPLET else 4
+    e = {'style': style, 'drummer': drummer, 'bins': bins, 'beats': beats[(style, drummer)], 'min': round(minutes[(style, drummer)], 1)}
+    ok = False
+    for fam in FAMS:
+        P = fams[fam][:bins]
+        allv = [v for p in P for v in p[1]]
+        if len(allv) < MIN_CELL:
+            continue
+        mean = sum(allv) / len(allv)
+        ms = [round(median(p[0]), 1) if len(p[0]) >= MIN_CELL else None for p in P]
+        vel = [round(sum(p[1]) / len(p[1]) / mean, 3) if len(p[1]) >= MIN_CELL else None for p in P]
+        if all(x is None for x in ms):
+            continue
+        e[fam] = {'ms': ms, 'vel': vel, 'n': [len(p[0]) for p in P]}
+        ok = True
+    # the drummer's own kick on the beat is zero: each take was zeroed on its own kicks, and the pooled median of those
+    # kicks can still sit a few ms off; shift the entry so it is exactly zero and everything else is measured from it
+    k0 = e.get('kick', {}).get('ms', [None])[0]
+    if k0:
+        for fam in FAMS:
+            if fam in e:
+                e[fam]['ms'] = [None if x is None else round(x - k0, 1) for x in e[fam]['ms']]
+    cym = e.get('cymbal')
+    offs = [x for x in (cym['ms'][2:] if bins == 3 else cym['ms'][1:]) if x is not None] if cym else []
+    if not ok or not offs:
+        continue  # no cymbal habit off the beat to place this drummer: not a template
+    e['late'] = round(sum(offs) / len(offs), 1)
+    e['src'] = {s: sorted(ids) for s, ids in sorted(src[(style, drummer)].items())}
+    entries[f'{style}/{drummer}'] = e
+    by_style[style].append(e)
+
+pick, trial = {}, {}
+for style, es in sorted(by_style.items()):
+    lead = max(e['beats'] for e in es)
+    cand = [e for e in es if e['beats'] * 4 >= lead]
+    mid = median([e['late'] for e in es])
+    near = [e for e in cand if abs(e['late'] - mid) <= NEAR] or [min(cand, key=lambda e: abs(e['late'] - mid))]
+    nat = max(near, key=lambda e: (e['beats'], e['min'], -abs(e['late'] - mid)))
+    loose = max(cand, key=lambda e: (e['late'], e['beats']))
+    pick[style] = {'natural': nat['drummer'], 'loose': loose['drummer'], 'median': round(mid, 1), 'ear': EAR.get(style, 'tight'), 'loud': LOUD.get(style, 100)}
+    if style in TRIAL:
+        rest = [e for e in cand if e is not nat]
+        if rest:
+            alt = min(rest, key=lambda e: (abs(e['late'] - mid), -e['beats']))
+            trial[style] = {'next': alt['drummer'], 'cap': CAP_TIGHT}
+    for k, v in AB3.get(style, {}).items():
+        pick[style][k] = v if k == 'cap' else trial[style]['next'] if v == 'next' else pick[style][v]
+
+# the swing curve's own evidence: a least-squares line in log ratio against tempo, each recording weighted by its pairs
+fit = None
+if len(swung) >= 3:
+    W = sum(s['pairs'] for s in swung)
+    mx = sum(s['pairs'] * s['bpm'] for s in swung) / W
+    my = sum(s['pairs'] * math.log(s['ratio']) for s in swung) / W
+    sxx = sum(s['pairs'] * (s['bpm'] - mx) ** 2 for s in swung)
+    sxy = sum(s['pairs'] * (s['bpm'] - mx) * (math.log(s['ratio']) - my) for s in swung)
+    slope = sxy / sxx
+    at = lambda bpm: math.exp(my + slope * (bpm - mx))
+    fit = {'recordings': len(swung), 'at100': round(at(100), 2), 'at200': round(at(200), 2), 'at290': round(at(290), 2)}
+
+out = {
+    'v': 2,
+    'source': 'Groove MIDI Dataset v1.0.0 (Gillick, Roberts, Engel, Eck, Bamman 2019; Google Magenta), beats in 4/4',
+    'license': 'CC-BY-4.0',
+    'attribution': 'Drum feel measured from the Groove MIDI Dataset by Google Magenta, CC BY 4.0.',
+    'measured': MEASURED,
+    'swing': SWING,
+    'pick': pick,
+    'trial': trial,
+    'd': entries,
+}
+# the comping section (make_comp.py.txt) is kept as it is
+old = os.path.join(APP, 'feel.json')
+if os.path.exists(old):
+    prev = json.load(open(old))
+    if 'comp' in prev: out['comp'] = prev['comp']
+# one line per style's pick and per drummer, so a choice is one line to change and a diff reads
+lines = ['{']
+for k in ('v', 'source', 'license', 'attribution', 'measured', 'swing'):
+    lines.append(f'{json.dumps(k)}:{json.dumps(out[k], separators=(",", ":"))},')
+lines.append('"pick":{')
+lines.append(',\n'.join(f'{json.dumps(s)}:{json.dumps(p, separators=(",", ":"))}' for s, p in pick.items()))
+lines.append('},')
+lines.append('"trial":{')
+lines.append(',\n'.join(f'{json.dumps(s)}:{json.dumps(p, separators=(",", ":"))}' for s, p in trial.items()))
+lines.append('},')
+lines.append('"d":{')
+lines.append(',\n'.join(f'{json.dumps(k)}:{json.dumps(e, separators=(",", ":"))}' for k, e in entries.items()))
+if 'comp' not in out:
+    lines.append('}}')
+else:
+    C = out['comp']; c = lambda x: json.dumps(x, separators=(',', ':'))
+    lines += ['},', '"comp":{' + f'"source":{json.dumps(C["source"])},"license":"CC-BY-4.0",', '"pick":{' + ','.join(f'{json.dumps(k)}:{c(v)}' for k, v in C['pick'].items()) + '},']
+    lines += ['"d":{', ',\n'.join(f'{json.dumps(k)}:{c(v)}' for k, v in C['d'].items()), '}}}']
+text = '\n'.join(lines) + '\n'
+assert json.loads(text) == out
+open(os.path.join(APP, 'feel.json'), 'w').write(text)
+print(f'feel.json: {len(text)} bytes, {len(entries)} drummer-style entries, {len(pick)} styles')
+for s, p in pick.items():
+    es = sorted(by_style[s], key=lambda e: -e['beats'])
+    print(f'  {s:11s} {p["ear"]:7s} natural {p["natural"]:9s} loose {p["loose"]:9s}' + (f' next {trial[s]["next"]:9s}' if s in trial else '') + f' median {p["median"]:6.1f} ms | ' + ', '.join(f'{e["drummer"]}({e["beats"]}) {e["late"]:+.1f}' for e in es))
+if fit:
+    print(f'swing: {fit["recordings"]} swung recordings, fit {fit["at100"]}:1 at 100, {fit["at200"]}:1 at 200, {fit["at290"]}:1 at 290; coded {SWING}')
+print(f'{len(fallback)} files set their zero from every on-beat hit (too few kicks on the beat); {len(other)} takes in another rhythm left out')
+for o in other: print(f"  left out: {o['style']:10s} {o['drummer']:9s} {o['ratio']:4.2f}:1 &{o['and']} late{o['late']} e{o['e']}  {o['file'].split('/')[-1]}")
+if REPORT:
+    json.dump({'swung': swung, 'fit': fit, 'fallback': fallback, 'other': other, 'entries': entries, 'pick': pick}, open(REPORT, 'w'), indent=1)

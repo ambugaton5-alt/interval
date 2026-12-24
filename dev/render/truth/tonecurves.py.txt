@@ -1,0 +1,53 @@
+"""R1: the display transforms on trial, in numpy, matching their GLSL in dev/src/folio/folio-lit.js (TONE) line for line.
+
+  today    the shaders' curve: linear to a per-channel shoulder at 0.86, then 1/2.2 (UNDER, GLASS)
+  agx      AgX, minimal fit (Benjamin Wrensch, MIT; the curve Blender has shown by default since 4.0): log encoding
+           from -12.47 to +4.03 stops round 0.18, a sigmoid fitted to Troy Sobotka's, an inset and outset matrix, so
+           very bright colour rolls toward white the way film does and keeps its hue
+  neutral  Khronos PBR Neutral (Apache 2.0, the Khronos 3D Commerce reference): leaves colour exactly as it is up to 0.76
+           and compresses only what is above, desaturating it a little
+
+Each takes linear light (the shaders' `rad`) and returns display values (0..1, gamma 2.2 encoded, as the canvases are).
+EXPO[curve] is the exposure that keeps open paper by day where today's curve puts it (solved in tone_sheet.py.txt)."""
+import numpy as np
+
+_AGX = np.array([0.842479062253094, 0.0423282422610123, 0.0423756549057051,
+                 0.0784335999999992, 0.878468636469772, 0.0784336,
+                 0.0792237451477643, 0.0791661274605434, 0.879142973793104]).reshape(3, 3).T   # GLSL mat3 is by columns
+_AGX_INV = np.array([1.19687900512017, -0.0528968517574562, -0.0529716355144438,
+                     -0.0980208811401368, 1.15190312990417, -0.0980434501171241,
+                     -0.0990297440797205, -0.0989611768448433, 1.15107367264116]).reshape(3, 3).T
+
+
+def today(x):
+    x = np.maximum(np.asarray(x, np.float64), 0); kn = 0.86
+    y = np.where(x > kn, kn + (1 - kn) * (1 - np.exp(-(x - kn) / (1 - kn))), x)
+    return np.clip(y, 0, 1) ** (1 / 2.2)
+
+
+def agx(x):
+    x = np.maximum(np.asarray(x, np.float64), 1e-10)
+    v = x @ _AGX.T
+    lo, hi = -12.47393, 4.026069
+    v = (np.clip(np.log2(np.maximum(v, 1e-10)), lo, hi) - lo) / (hi - lo)
+    v2 = v * v; v4 = v2 * v2
+    v = 15.5 * v4 * v2 - 40.14 * v4 * v + 31.96 * v4 - 6.868 * v2 * v + 0.4298 * v2 + 0.1191 * v - 0.00232
+    return np.clip(v @ _AGX_INV.T, 0, 1)            # display encoded already (the fit targets a 2.2 display)
+
+
+def pbr_neutral(x):
+    c = np.maximum(np.asarray(x, np.float64), 0).copy()
+    start, des = 0.8 - 0.04, 0.15
+    m = c.min(-1, keepdims=True)
+    c = c - np.where(m < 0.08, m - 6.25 * m * m, 0.04)
+    peak = c.max(-1, keepdims=True)
+    d = 1 - start
+    newp = 1 - d * d / (peak + d - start)
+    hi = peak >= start
+    cc = c * np.where(hi, newp / np.maximum(peak, 1e-9), 1)
+    g = 1 - 1 / (des * (peak - newp) + 1)
+    cc = np.where(hi, cc * (1 - g) + newp * g, cc)
+    return np.clip(cc, 0, 1) ** (1 / 2.2)
+
+
+CURVES = {"today": today, "agx": agx, "neutral": pbr_neutral}

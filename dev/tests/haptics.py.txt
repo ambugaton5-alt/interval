@@ -1,0 +1,194 @@
+"""Haptics v2: every pulse and every iPhone switch toggle, per interaction, on a phone viewport.
+
+Android (vibrate): a neck note does not buzz; a pan into the nut is one edge; a slide gives detents at least 40 ms
+apart; a choice ticks once on its click, never twice and never when already chosen; a press that turns into a scroll
+is silent; a request with no hand on the glass is dropped; a slider drag thins its train and ends on an edge; Light
+keeps taps and drops trains.
+iPhone (tap backend forced with ?haptics=tap): haptic controls carry a label; layout is unchanged; a tap on a choice
+toggles its switch exactly once and fires the control's handler exactly once; a tap on what is already chosen leaves
+the switch alone; script requests outside a tap are dropped; no overlay inside the neck or an SVG; every route
+boots without errors."""
+import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location("harness", sys.argv[1] + "/harness.py"); H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+from playwright.sync_api import sync_playwright
+app = sys.argv[2]; fails = []
+def check(ok, msg):
+    print(("  ok   " if ok else "  FAIL ") + msg)
+    if not ok: fails.append(msg)
+def touch(cdp, typ, pts): cdp.send("Input.dispatchTouchEvent", {"type": typ, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(pts)]})
+def drag(page, cdp, start, dx, dy, steps=12, dt=16, hold=0, settle=700):
+    touch(cdp, "touchStart", [start])
+    if hold: page.wait_for_timeout(hold)
+    for i in range(1, steps + 1):
+        page.wait_for_timeout(dt); touch(cdp, "touchMove", [(start[0] + dx * i / steps, start[1] + dy * i / steps)])
+    touch(cdp, "touchEnd", []); page.wait_for_timeout(settle)
+def tap(page, cdp, x, y, settle=400):
+    touch(cdp, "touchStart", [(x, y)]); page.wait_for_timeout(40); touch(cdp, "touchEnd", []); page.wait_for_timeout(settle)
+VIB = """window.__sw = 0; addEventListener('click', (e) => { if (e.target && e.target.matches && e.target.matches('.ivh-tap > input')) window.__sw++; }, true);
+window.__vib = []; window.__nn = 0; addEventListener('ivl-notes', () => window.__nn++);
+try { Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value: function (p) { window.__vib.push({ t: performance.now(), p: JSON.stringify(p) }); return true; } }); } catch (e) {}"""
+vib = lambda page: page.evaluate("window.__vib.map(v => v.p)")
+nvib = lambda page: page.evaluate("window.__vib.length")
+center = lambda page, sel: page.evaluate("(s)=>{const e=document.querySelector(s); if(!e) return null; e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}", sel)
+# neck first v5 keeps a hidden board ahead of the Neck's own (the old Map address lands on #/fretboard/shapes): take the
+# board that is on screen, not the first in the document
+SC = "[...document.querySelectorAll('.udf-board .udf-scroller')].find((s) => s.getBoundingClientRect().width > 0)"
+REST = """async () => { const sc = [...document.querySelectorAll('.udf-board .udf-scroller')].find((s) => s.getBoundingClientRect().width > 0); let last = -1, same = 0;
+  for (let i = 0; i < 200 && same < 6; i++) { await new Promise(r => setTimeout(r, 60)); const v = sc.scrollLeft; same = v === last ? same + 1 : 0; last = v; } }"""
+RECTS = """()=>[...document.querySelectorAll('button, [role=radio]')].filter(e=>e.getBoundingClientRect().width>0).slice(0,400).map(e=>{const r=e.getBoundingClientRect(); return [e.getAttribute('data-k')||e.className, Math.round(r.x*2)/2, Math.round(r.y*2)/2, Math.round(r.width*2)/2, Math.round(r.height*2)/2]})"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=H.CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+
+    # ---------------------------------------------------------------- layout: the same boxes with and without the iPhone labels
+    def boxes(q):
+        c = H.phone(b, app, VIB); pg = c.new_page()
+        pg.goto(H.BASE + "index.html" + q + "#/fretboard/shapes?box=all", wait_until="load"); pg.wait_for_timeout(4000)
+        out = {}
+        for r in ["#/fretboard", "#/fretboard/chords", "#/library", "#/practice"]:
+            pg.evaluate(f"location.hash={json.dumps(r)}"); pg.wait_for_timeout(2200); pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(400)
+            out[r] = pg.evaluate(RECTS)
+        n = pg.evaluate("document.querySelectorAll('.ivh-tap').length")
+        c.close(); return out, n
+    plain, _ = boxes(""); tapped, nl = boxes("?haptics=tap")
+    for r in plain:
+        a = {json.dumps(x) for x in plain[r]}; bb = {json.dumps(x) for x in tapped[r]}
+        check(a == bb, f"{r}: layout unchanged by the labels ({len(a)} boxes, {len(a ^ bb)} differ; e.g. {sorted(a ^ bb)[:2]})")
+    print("  labels on the last page:", nl)
+
+    # ---------------------------------------------------------------- Android: the vibration backend
+    print("Android (vibrate)")
+    ctx = H.phone(b, app, VIB); page = ctx.new_page(); cdp = ctx.new_cdp_session(page)
+    errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.goto(H.BASE + "index.html#/fretboard/shapes?box=all", wait_until="load"); page.wait_for_timeout(3500)
+    check(page.evaluate("IntervalHaptics.backend()") == "vibrate", "backend is vibrate on Chrome")
+    sc = page.evaluate("()=>{const s=%s; s.scrollIntoView({block:'center'}); const r=s.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}}" % SC)
+    page.wait_for_timeout(400)
+    sc = page.evaluate("()=>{const s=%s; const r=s.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}}" % SC)
+    cx, cy = sc["x"] + sc["w"] * 0.6, sc["y"] + sc["h"] * 0.45
+    # 1. a note on the neck sounds and does not buzz
+    n0, v0 = page.evaluate("window.__nn"), nvib(page)
+    tap(page, cdp, cx, cy, 500)
+    check(page.evaluate("window.__nn") > n0, "a tap on the neck sounded a note")
+    check(nvib(page) == v0, f"a note does not buzz (pulses {vib(page)[v0:]})")
+    # 2. a pan into the nut: one edge per arrival, nothing on the way back out
+    page.evaluate(REST); page.evaluate(SC + ".scrollLeft = 0"); page.evaluate(REST); page.wait_for_timeout(300)
+    v0 = nvib(page); drag(page, cdp, (cx - 80, cy), 160, 0, steps=8, dt=16)
+    got = vib(page)[v0:]
+    check(got.count("28") == 1, f"pushing into the nut gives one edge (pulses {got})")
+    v0 = nvib(page); drag(page, cdp, (cx + 60, cy), -120, 0, steps=6, dt=16, settle=1200)
+    check(vib(page)[v0:].count("28") == 0, f"panning away from the nut is silent (pulses {vib(page)[v0:]})")
+    # 3. hold, then slide: a detent per fret, spaced (wait for the neck to rest: a touch on a coasting neck catches it)
+    page.evaluate(REST); page.evaluate(SC + ".scrollLeft = 0"); page.evaluate(REST); page.wait_for_timeout(300)
+    v0 = nvib(page); t0 = page.evaluate("performance.now()")
+    drag(page, cdp, (sc["x"] + sc["w"] * 0.3, cy), sc["w"] * 0.4, 0, steps=16, dt=50, hold=420)
+    sl = page.evaluate("(t0)=>window.__vib.filter(v=>v.t>t0)", t0)
+    det = [v for v in sl if v["p"] in ("7", "10", "11", "14")]
+    gaps = [round(det[i]["t"] - det[i - 1]["t"]) for i in range(1, len(det))]
+    check(len(det) >= 2, f"a slide gives detents ({len(det)}: {[v['p'] for v in sl]})")
+    check(all(g >= 39 for g in gaps), f"detents at least 40 ms apart (gaps {gaps})")
+    # 4. Settings › Haptics: a choice ticks once, on its click; already chosen is silent
+    page.evaluate("document.querySelector('[data-k=settings]').click()"); page.wait_for_timeout(900)
+    page.evaluate("()=>{window.__clicks={}; document.addEventListener('click', e=>{const b=e.target.closest&&e.target.closest('[data-k^=\"set-haptics:\"]'); if(b){const k=b.getAttribute('data-k'); window.__clicks[k]=(window.__clicks[k]||0)+1}})}")
+    xy = center(page, '[data-k="set-haptics:light"]'); page.wait_for_timeout(300)
+    check(xy is not None, "Settings has Haptics: Light")
+    if xy:
+        v0 = nvib(page); tap(page, cdp, *xy)
+        got = vib(page)[v0:]
+        check(got == ["18"], f"choosing Light ticks once (pulses {got})")
+        check(page.evaluate("document.documentElement.dataset.haptics") == "light", "Light is set")
+        xy = center(page, '[data-k="set-haptics:light"]'); v0 = nvib(page); tap(page, cdp, *xy)
+        check(vib(page)[v0:] == [], f"tapping Light again is silent (pulses {vib(page)[v0:]})")
+        # Light: the settings sheet's volume slider drags without ticks, a tap still ticks
+        rng = page.evaluate("()=>{const r=document.querySelector('[data-k=set-vol]'); if(!r) return null; r.scrollIntoView({block:'center'}); const b=r.getBoundingClientRect(); return [b.x, b.y+b.height/2, b.width]}")
+        if rng:
+            page.wait_for_timeout(300); rng = page.evaluate("()=>{const b=document.querySelector('[data-k=set-vol]').getBoundingClientRect(); return [b.x, b.y+b.height/2, b.width]}")
+            v0 = nvib(page); drag(page, cdp, (rng[0] + rng[2] * 0.3, rng[1]), rng[2] * 0.3, 0, steps=10, dt=60)
+            got = vib(page)[v0:]
+            check(not [g for g in got if g in ("7", "10", "11", "14")], f"Light: a slider drag has no detents (pulses {got})")
+        xy = center(page, '[data-k="set-haptics:on"]'); v0 = nvib(page); tap(page, cdp, *xy)
+        check(vib(page)[v0:] == ["18"], f"back to On ticks once (pulses {vib(page)[v0:]})")
+        print("  clicks per control:", page.evaluate("window.__clicks"))
+        # Strength: Firm is felt on the tap that chooses it (18 ms x 1.6), then Normal again
+        xy = center(page, '[data-k="set-hstrength:firm"]'); v0 = nvib(page)
+        if xy:
+            tap(page, cdp, *xy)
+            check(vib(page)[v0:][-1:] == ["29"], f"choosing Firm is felt firm at once (pulses {vib(page)[v0:]})")
+            xy = center(page, '[data-k="set-hstrength:normal"]'); tap(page, cdp, *xy)
+            check(page.evaluate("IntervalHaptics.strength()") == "normal", "back to Normal strength")
+        else:
+            check(False, "Settings has Haptics › Strength on Android")
+        # On: the volume slider gives a thinned train
+        if rng:
+            rng = page.evaluate("()=>{const r=document.querySelector('[data-k=set-vol]'); r.scrollIntoView({block:'center'}); const b=r.getBoundingClientRect(); return [b.x, b.y+b.height/2, b.width]}")
+            page.wait_for_timeout(300)
+            t0 = page.evaluate("performance.now()")
+            drag(page, cdp, (rng[0] + rng[2] * 0.5, rng[1]), rng[2] * 0.6, 0, steps=24, dt=20)
+            sl = page.evaluate("(t0)=>window.__vib.filter(v=>v.t>t0)", t0)
+            det = [v for v in sl if v["p"] in ("7", "10", "11", "14")]
+            gaps = [round(det[i]["t"] - det[i - 1]["t"]) for i in range(1, len(det))]
+            check(len(det) >= 2 and all(g >= 39 for g in gaps), f"a slider drag ticks, thinned to >= 40 ms ({len(det)} detents, gaps {gaps})")
+            check(sl and sl[-1]["p"] == "28", f"dragging past the end ends on an edge (pulses {[v['p'] for v in sl]})")
+        page.keyboard.press("Escape"); page.wait_for_timeout(500)
+    # 5. no hand, no haptic (a timer, a loop, a result arriving later)
+    page.wait_for_timeout(700)
+    v0 = nvib(page)
+    out = page.evaluate("()=>new Promise(r=>setTimeout(()=>{IntervalFeel.haptic('snap'); r(IntervalHaptics.log().slice(-1)[0].outcome)}, 600))")
+    check(out == "no hand" and nvib(page) == v0, f"a request with no hand on the glass is dropped ({out})")
+    # 6. a press on a choice that turns into a scroll is silent
+    page.evaluate("location.hash='#/library'"); page.wait_for_timeout(2000)
+    chip = page.evaluate("()=>{const e=[...document.querySelectorAll('.iv-chip, .iv-seg [role=radio]')].find(e=>{const r=e.getBoundingClientRect(); return r.width>0&&r.top>200&&r.bottom<innerHeight-200}); if(!e) return null; const r=e.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}")
+    if chip:
+        v0 = nvib(page); drag(page, cdp, tuple(chip), 0, -160, steps=8, dt=16)
+        check(vib(page)[v0:] == [], f"a press that becomes a scroll is silent (pulses {vib(page)[v0:]})")
+    else:
+        print("  (no chip on screen to test press-then-scroll)")
+    check(not errs, f"no page errors {errs[:3]}")
+    ctx.close()
+
+    # ---------------------------------------------------------------- iPhone: the tap backend, forced
+    print("iPhone (tap, forced)")
+    ctx = H.phone(b, app, VIB); page = ctx.new_page(); cdp = ctx.new_cdp_session(page)
+    errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    page.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and errs.append(m.text[:200]))
+    page.goto(H.BASE + "index.html?haptics=tap#/fretboard/shapes?box=all", wait_until="load"); page.wait_for_timeout(3500)
+    check(page.evaluate("IntervalHaptics.backend()") == "tap", "backend is tap")
+    st = page.evaluate("()=>({labels: document.querySelectorAll('.ivh-tap').length, inNeck: document.querySelectorAll('.udf-scroller .ivh-tap, svg .ivh-tap').length})")
+    check(st["labels"] > 0 and st["inNeck"] == 0, f"haptic controls carry a label, none in the neck or an SVG ({st})")
+    # a tap on a choice: one switch toggle, one handler click
+    page.evaluate("document.querySelector('[data-k=settings]').click()"); page.wait_for_timeout(900)
+    page.evaluate("()=>{window.__clicks={}; document.addEventListener('click', e=>{const b=e.target.closest&&e.target.closest('[data-k^=\"set-haptics:\"]'); if(b){const k=b.getAttribute('data-k'); window.__clicks[k]=(window.__clicks[k]||0)+1}})}")
+    xy = center(page, '[data-k="set-haptics:light"]'); page.wait_for_timeout(300)
+    TOG = "()=>[...document.querySelectorAll('.ivh-tap > input')].filter(i=>i.checked).length"
+    if xy:
+        t0 = page.evaluate(TOG); n0 = len(page.evaluate("IntervalHaptics.log()"))
+        tap(page, cdp, *xy)
+        log = page.evaluate("IntervalHaptics.log()")[n0:]
+        check(page.evaluate("document.documentElement.dataset.haptics") == "light", "the tap chose Light")
+        check(page.evaluate("window.__clicks['set-haptics:light']") == 1, f"the control's handler ran once ({page.evaluate('window.__clicks')})")
+        check(page.evaluate("window.__sw") == 1, f"its switch got exactly one click ({page.evaluate('window.__sw')})")
+        check([x["outcome"] for x in log].count("tap") == 1, f"one tick for the tap ({[(x['kind'], x['outcome']) for x in log]})")
+        check(page.evaluate("[...document.querySelectorAll('.ivh-tap > input')].every(i=>i.disabled)"), "every switch is disabled again after the tap")
+        xy = center(page, '[data-k="set-haptics:light"]'); s1 = page.evaluate("window.__sw"); tap(page, cdp, *xy)
+        check(page.evaluate("window.__sw") == s1, "a tap on what is already chosen leaves its switch alone")
+        xy = center(page, '[data-k="set-haptics:on"]'); s1 = page.evaluate("window.__sw"); tap(page, cdp, *xy)
+        check(page.evaluate("window.__sw") == s1 + 1, "a tap that changes the choice clicks its switch")
+        check(page.evaluate("document.documentElement.dataset.haptics") == "on", "back to On")
+        page.keyboard.press("Escape"); page.wait_for_timeout(500)
+    # the Feel bench: a tap on Snap ticks once and runs its handler once
+    page.evaluate("IntervalFeel.diagnostics.open()"); page.wait_for_timeout(600)
+    page.evaluate("()=>{window.__bench=0; document.querySelector('[data-k=fx-hap-snap]').addEventListener('click', ()=>window.__bench++)}")
+    xy = center(page, '[data-k="fx-hap-snap"]'); page.wait_for_timeout(300)
+    t0 = page.evaluate(TOG); tap(page, cdp, *xy)
+    check(page.evaluate("window.__bench") == 1 and page.evaluate(TOG) == t0 + 1, f"bench Snap: handler {page.evaluate('window.__bench')}x, switch toggles {page.evaluate(TOG) - t0}")
+    print("  bench log:", page.evaluate("document.querySelector('.fx-log[aria-label=\"Recent haptic requests\"]').textContent.split('\\n').slice(0,3)"))
+    out = page.evaluate("()=>{IntervalFeel.haptic('snap'); return IntervalHaptics.log().slice(-1)[0].outcome}")
+    check(out in ("no tap", "no hand"), f"a request outside a tap is dropped ({out})")
+    page.keyboard.press("Escape"); page.wait_for_timeout(400)
+    # every route boots with the labels in place
+    for r in ["#/fretboard/chords", "#/fretboard/modes", "#/library", "#/library/E07", "#/practice", "#/jam"]:
+        page.evaluate(f"location.hash={json.dumps(r)}"); page.wait_for_timeout(1500)
+    print("  labels after the routes:", page.evaluate("document.querySelectorAll('.ivh-tap').length"))
+    check(not errs, f"no page errors in tap mode {errs[:3]}")
+    b.close()
+print("HAPTICS", "PASS" if not fails else "FAIL " + "; ".join(fails))
