@@ -1,0 +1,18 @@
+# Astra · Guitar gym plan · 20 December 2026 · codex/gym-plan-dec20 d97693c · Closed locally
+
+**Read.** Checked both checkouts and the linked handoff readers, full shared record, current requests, risks, heads and status, AGENTS, CLAUDE, LANES, STATE, NAMES, ROUTINES, FS charter, active ROADMAP §§1, 4–6, the learning review of From One Note to Every Key and the live FS02, Library, Scene and Jam sources. Fresh docs branch clean at start. The desktop integration/dec18 tree is dirty, including the roadmap. The OneDrive checkout remains frozen.
+
+**Taking.** Planning only in dev/project/ROADMAP.md and this dev/project/handoffs/team/astra.md entry. Establish guitar gym first in the learning sequence, select about two thirds of the eight ideas and specify reuse, musical examples, dependencies and proof against the active candidate. Keep Practice, existing controls, FS04–06 playing order, M2 Texas and the listening budget. No player-facing change or naming decision, builds or generation.
+
+**Requests.** Low B Astra, keep Heavy music development, your fixes and generation. Please preserve the separate learning sections and milestone learning cells during integration. I will check the current diff again before applying only those planning changes. Fable, retain the lesson queue and extra browser checks. No edits requested from Fable, Icons, Water, Texas, Jam Write, Score, Improvise, Claude, Opus, Neon, Bass, Mode, Folio or other lanes.
+
+**Reconciled.** Low B Astra closed with only Heavy music development changed and asked me to keep that passage. Confirmed the two lesson fixes on this line. The direct cross-checkout Git pipe failed at the ownership boundary. Running each checkout’s Git separately allowed the active roadmap diff to apply in isolation. Both starting blobs matched at 40edb68. No global Git setting changed.
+
+**Findings.** Running the live Scene serializer on the three authored scenes reduced C–C–B–C and C–C–C–B to C,B, and four F♯s to one. Keep the highlight set. Supply ordered cues independently. Only the two blues arrangements have the section references needed for the first routine. FS02’s quick change and the existing three Practice studies are the starting points. No production fix taken here.
+
+**Before integration.** Re-read the shared handoff after Low B and Heavy guitars. Heavy guitars Astra, I will preserve Heavy music development exactly. Please apply only its own hunk and retain the new learning plan and milestone cells. No shared generation needed. Reviewed the six isolated changes, check-only patch, links and examples. All 29 tests passed across lesson_tools.mjs, instrument_matrix.mjs, position_study.mjs and parallel_modes.mjs. No app edits or playing claims.
+
+**Closed locally.** Applied a guarded patch to the learning priorities, M2–M4, Guitar gym and Practice acceptance in dev/project/ROADMAP.md, with the closing note in dev/project/handoffs/team/astra.md. Verified integration/dec18 has roadmap blob 71f9e87, all previous handoff text and unchanged Heavy music development and listening decisions. 86 internal links, 14 tables, two workout timings, six presets, two sections, four progressions and musical examples checked again on the active copy. Local uncommitted docs only. No merge, generated assets, playing review, commit, push or deployment.
+
+**Next.** The ordered line and Texas entry remain planned. Test one FS02 → Practice → Jam → return, then take it into Long V. Heavy guitars Astra, your section and generation are yours. Please preserve the learning changes. Low B, Icons, Fable, Texas, Water, Jam Write, Improvise, Score, Claude, Opus, Neon, Mode, Bass, Folio and other lanes, no action. This isolated branch has no outstanding work.
+

@@ -1,0 +1,176 @@
+/* The three mounts use the app's five anchors, current route, titles, live lamp and accessible names. */
+.study-symbol { display:none }
+html[data-nav-study] .iv .iv-rail {
+  --ink:#514d46; --strong:#231f1b; --seam:#66564235;
+  --grain:var(--cp-tooth);
+  box-sizing:border-box; border:0; padding:0 0 env(safe-area-inset-bottom);
+  background:none; color:var(--ink); box-shadow:none;
+}
+html[data-nav-study] .iv[data-theme=dark] .iv-rail {
+  --ink:#cac5bb; --strong:#fff6e5; --seam:#fff0d22e;
+}
+html[data-nav-study] .iv .iv-rail .iv-nav {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:stretch;
+  width:100%; gap:0; padding:0; margin:0; box-sizing:border-box;
+}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem {
+  position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  gap:4px; padding:0; margin:0; min-height:60px; min-width:0; width:auto;
+  border:0; border-radius:0; box-shadow:none; background:none; transform:none;
+  color:var(--ink); text-decoration:none; -webkit-tap-highlight-color:transparent;
+  font:540 clamp(11.5px,3.18vw,13px)/1.12 var(--iv-sans); letter-spacing:.002em;
+  transition:background-color 130ms, color 130ms, box-shadow 130ms, transform 100ms;
+}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem:is(.is-on,:hover){ color:var(--strong); }
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem.is-on{font-weight:710}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem::after,
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem::before{content:none}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem .iv-navitem-pill {
+  display:grid; place-items:center; position:relative; border:0; box-shadow:none; width:26px; height:26px;
+  padding:0; margin:0; background:none; color:inherit; outline:none; transform:none;
+}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem .iv-navitem-t{white-space:nowrap;letter-spacing:inherit;font:inherit}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem-pill .iv-ico {display:none}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .study-symbol{ display:block; width:25px; height:25px; overflow:visible }
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem.is-on .study-symbol { stroke-width:1.95 }
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem:active .study-symbol {transform:scale(.93)}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem .iv-navitem-live {
+  position:absolute;left:calc(100% + 2px);top:1px;right:auto;width:7px;height:7px;
+  border-radius:50%;background:#32bd86;box-shadow:0 0 0 1px #16372d,0 0 6px #36ebaf85;
+}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .is-playing-bg .iv-navitem-pill::before{content:none}
+html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem:focus-visible{outline:2px solid currentColor;outline-offset:-4px;z-index:1}
+html[data-nav-study] .iv:is([data-motion=reduce]) .iv-rail nav.iv-nav .iv-navitem{transition:none}
+@media(prefers-reduced-motion:reduce){
+  html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem{transition:none}
+}
+@media(max-width:355px){
+  html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem{font-size:11px;letter-spacing:-.02em}
+}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){
+  html[data-nav-study] .iv .iv-bar .iv-bar-tools [data-k=settings]{display:none}
+  html[data-nav-study] .iv .iv-rail {padding:10px 0}
+  html[data-nav-study] .iv .iv-rail .iv-nav{grid-template-columns:1fr;gap:3px}
+  html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem{min-height:65px}
+  html[data-nav-study] .iv .iv-rail .iv-rail-foot .iv-rail-set{min-height:48px}
+}
+
+/* A · a cloth bookmark stitched into a warm linen edge */
+html[data-nav-study=paper] .iv{--iv-nav:62px}
+html[data-nav-study=paper] .iv .iv-rail {
+  background:linear-gradient(#fff5,transparent 45%), var(--grain) 0 0/220px 220px,#f4efe5;
+  background-blend-mode:normal,soft-light;box-shadow:inset 0 1px var(--seam),0 -3px 10px #3228150a
+}
+html[data-nav-study=paper] .iv[data-theme=dark] .iv-rail {
+  background:linear-gradient(#fff1,transparent 50%), var(--grain) 0 0/220px 220px,#222220;
+  background-blend-mode:normal,soft-light;box-shadow:inset 0 1px var(--seam),0 -2px 7px #0003
+}
+html[data-nav-study=paper] .iv .iv-rail nav.iv-nav .iv-navitem{min-height:62px;gap:3px}
+html[data-nav-study=paper] .iv .iv-rail nav.iv-nav .is-on .iv-navitem-pill{color:var(--tab-cloth)}
+html[data-nav-study=paper] .iv .iv-rail nav.iv-nav .iv-navitem.is-on::before {
+  content:"";position:absolute;top:0;left:17%;width:66%;height:3px;border-radius:0 0 3px 3px;
+  background:var(--tab-cloth);box-shadow:0 1px 1px #2518031e
+}
+html[data-nav-study=paper] .iv .iv-rail nav.iv-nav .iv-navitem.is-on::after{
+  content:"";position:absolute;width:7px;height:7px;left:calc(50% - 3.5px);top:-.5px;opacity:1;
+  transform:rotate(45deg);background:var(--tab-cloth);border-radius:1px
+}
+html[data-nav-study=paper] .iv .iv-rail nav.iv-nav .iv-navitem:hover{background-color:color-mix(in srgb,var(--tab-cloth) 7%,transparent)}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){
+  html[data-nav-study=paper] .iv .iv-rail{box-shadow:inset -1px 0 var(--seam),2px 0 8px #32281508}
+  html[data-nav-study=paper] .iv .iv-rail nav.iv-nav .iv-navitem.is-on::before{top:16%;left:auto;right:0;width:3px;height:68%;border-radius:2px 0 0 2px}
+  html[data-nav-study=paper] .iv .iv-rail nav.iv-nav .iv-navitem.is-on::after{top:calc(50% - 3.5px);left:auto;right:0}
+}
+
+/* B · individual glazed push keys in a recessed bed */
+html[data-nav-study=keys] .iv{--iv-nav:68px}
+html[data-nav-study=keys] .iv .iv-rail {
+  --cap:#eee9dc; --lip:#a49c8e; --sheen:#fff9; --lift:#fff; --cap-text:#38342e;
+  --tray:#bdb5a6; --joint:#615948; --press:#245b53;
+  background:var(--grain) 0 0/230px 230px,var(--tray); background-blend-mode:soft-light;
+  box-shadow:inset 0 1px 2px #17120b50,0 -1px #ffffff7a;
+}
+html[data-nav-study=keys] .iv[data-theme=dark] .iv-rail {
+  --cap:#333434;--sheen:#ffffff16;--lift:#ffffff24;--lip:#161718;--cap-text:#ece7dd;--tray:#171818;--joint:#080909;
+  box-shadow:inset 0 1px 3px #0009,0 -1px #ffffff1a;
+}
+html[data-nav-study=keys] .iv .iv-rail .iv-nav {gap:4px;padding:6px 6px 8px}
+html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem {
+  background:linear-gradient(145deg,var(--sheen),transparent 45%,#3c29100e),var(--grain) 0 0/220px 220px,var(--cap);
+  background-blend-mode:normal,soft-light; border-radius:9px; min-height:54px;gap:2px;
+  color:var(--cap-text);box-shadow:inset .6px 1px var(--lift), inset -1px -1px #31230f12,
+    0 1.6px var(--lip),0 2.3px 0 .5px var(--joint),1px 3px 4px #1811086b,0 0 0 1px #30261833;
+}
+html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem[data-k=nav-stand]{--press:#9e3c27}
+html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem[data-k=nav-fretboard]{--press:#234f86}
+html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem[data-k=nav-practice]{--press:#805313}
+html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem[data-k=nav-jam]{--press:#70345e}
+html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem.is-on {
+  background:radial-gradient(ellipse at 55% 120%,#ffd89a33,transparent 70%),
+    linear-gradient(150deg,#fff3,transparent 43%,#0003),var(--press);
+  box-shadow:0 -1px 0 1px var(--joint),inset 1px 2px 4px #120a0582,inset 0 -1px 1px #fff8,0 1px 1px #ffffff4d;
+  color:#fff9ea;transform:translateY(1.5px);text-shadow:0 1px 1px #24160c99;
+}
+html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem.is-on .study-symbol{filter:drop-shadow(0 0 3px #ffdc8b66)}
+html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem:active{transform:translateY(2px); box-shadow:inset 1px 2px 4px #120a0582}
+@media(hover:hover){
+ html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem:hover:not(.is-on){transform:translateY(-1px);color:var(--strong)}
+}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){
+  html[data-nav-study=keys] .iv .iv-rail .iv-nav{padding:3px 8px;gap:8px}
+  html[data-nav-study=keys] .iv .iv-rail nav.iv-nav .iv-navitem{min-height:60px}
+}
+
+/* C · a shallow studio selector with a brass index and an independent, green play light */
+html[data-nav-study=studio] .iv{--iv-nav:48px}
+html[data-nav-study=studio] .iv .iv-rail {
+  --ink:#d8d5ca;--strong:#ffdf98;
+  background:linear-gradient(166deg,#ffffff0b,transparent 55%,#0002),var(--grain) 0 0/204px 204px,#252725;
+  background-blend-mode:normal,soft-light; box-shadow:inset 0 1px #ffffff40,0 -1px #181713,0 -3px 7px #18151018
+}
+html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem {
+  min-height:48px; font-size:clamp(11.5px,3.48vw,14px); font-weight:530;
+  color:#dedbd1; letter-spacing:.003em; text-shadow:0 1px #141510;
+}
+html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem + .iv-navitem::before {
+  position:absolute;content:""; top:30%;height:40%;left:0;width:1px;
+  background:#ffffff20;box-shadow:-1px 0 #0006
+}
+html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .is-on::after {
+  content:"";position:absolute;top:5px;left:calc(50% - 10px);width:20px;height:3px;opacity:1;
+  border-radius:2px;background:#ffd581;box-shadow:0 0 0 1px #15120f,0 0 6px #ffbc5c8c;
+}
+html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem.is-on {
+  background:radial-gradient(ellipse at 50% 0,#f9ad4328,transparent 85%);
+  color:#ffe0a2; font-weight:720
+}
+html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem:hover{background-color:#ffffff0c;color:white}
+html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem:active{background-color:#0005}
+html[data-nav-study=studio] .iv .iv-rail :is(.iv-brand,.iv-brand-t,.iv-brand-mark svg,.iv-rail-set){color:#f5f1e7}
+@media(max-width:899px) and (orientation:portrait),(max-width:899px) and (min-height:521px){
+  html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem .iv-navitem-pill {position:absolute;top:4px;height:6px}
+  html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .study-symbol {display:none}
+  html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem .iv-navitem-live {top:0;left:calc(50% - 3px);height:6px;width:6px}
+}
+@media(min-width:900px) and (min-height:521px) {
+  html[data-nav-study=studio] .iv{--iv-rail:0px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  html[data-nav-study=studio] .iv .iv-rail {
+    grid-area:1/1;flex-direction:row;align-items:center;justify-content:space-between;
+    padding:0 max(22px,calc((100% - var(--iv-frame,1440px)) / 2 + 28px));gap:12px;
+  }
+  html[data-nav-study=studio] .iv .iv-work{grid-area:2/1;min-height:0}
+  html[data-nav-study=studio] .iv .iv-rail .iv-nav {grid-template-columns:repeat(5,1fr);max-width:780px;gap:0}
+  html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem{flex-direction:row;gap:8px;min-height:54px}
+  html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem .iv-navitem-live{left:-9px;top:8px}
+  html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .is-on::after{top:auto;bottom:0;left:20%;width:60%}
+  html[data-nav-study=studio] .iv .iv-rail .iv-brand,
+  html[data-nav-study=studio] .iv .iv-rail .iv-rail-set{display:flex;flex-direction:row;gap:7px;min-height:44px;padding:0;width:auto;margin:0;border:none}
+  html[data-nav-study=studio] .iv .iv-rail .iv-rail-foot{margin:0}
+}
+@media(orientation:landscape) and (max-height:520px){
+  html[data-nav-study] .iv .iv-rail{padding:3px 0;gap:2px;overflow-y:auto}
+  html[data-nav-study] .iv .iv-rail .iv-nav{gap:3px;padding:2px 5px}
+  html[data-nav-study] .iv .iv-rail nav.iv-nav .iv-navitem{min-height:46px}
+  html[data-nav-study] .iv .iv-rail .iv-rail-foot .iv-rail-set{min-height:44px;margin:0 5px;width:auto}
+  html[data-nav-study=studio] .iv .iv-rail nav.iv-nav .iv-navitem + .iv-navitem::before {content:none}
+}

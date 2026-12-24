@@ -1,0 +1,266 @@
+{
+  "$draft": "S-M batch 1 · research/synthwave.md",
+  "id": "v2:synthwave-outrun",
+  "subtitle": "A minor, straight 16ths · octave pulse bass, Dorian verse, harmonic-minor pre-chorus, a last chorus that shifts up a tone",
+  "tempo": 108,
+  "seed": 1986,
+  "arc": "verse-chorus",
+  "previewSection": 3,
+  "altPreviewSection": 1,
+  "sections": [
+    {
+      "name": "Night drive intro",
+      "bars": 8,
+      "energy": 2,
+      "roman": "i bVI/1 bVII/1 i i bVI/1 bVII/1 i",
+      "beat": "intro",
+      "mute": {
+        "bass": true
+      }
+    },
+    {
+      "name": "Verse",
+      "bars": 16,
+      "energy": 3,
+      "roman": "i bVII IV i i bVII IV i i bVI/1 bVII/1 i i bVII IV i",
+      "beat": "verse",
+      "parts": {
+        "keys": "pad"
+      }
+    },
+    {
+      "name": "Pre-chorus",
+      "bars": 8,
+      "energy": 4,
+      "roman": "iv v bVI V iv v bVI V",
+      "beat": "pre",
+      "parts": {
+        "keys": "pad"
+      },
+      "fill": false
+    },
+    {
+      "name": "Chorus",
+      "bars": 16,
+      "energy": 5,
+      "roman": "i bIII bVII IV i v bVI IV i bIII bVII IV i v bVI V",
+      "beat": "chorus",
+      "parts": {
+        "keys": "comp"
+      }
+    },
+    {
+      "name": "Breakdown",
+      "bars": 8,
+      "energy": 2,
+      "roman": "bVI bVI bVII bVII i i i i",
+      "beat": "breakdown",
+      "parts": {
+        "keys": "pad"
+      }
+    },
+    {
+      "name": "Pre-chorus, rising",
+      "bars": 8,
+      "energy": 4,
+      "roman": "iv v bVI V iv v bVI VI",
+      "beat": "pre",
+      "parts": {
+        "keys": "pad"
+      },
+      "fill": false
+    },
+    {
+      "name": "Last chorus, up a tone",
+      "bars": 16,
+      "energy": 5,
+      "roman": "ii IV I V ii vi bVII V ii IV I V ii vi bVII V",
+      "beat": "chorus",
+      "parts": {
+        "keys": "comp"
+      }
+    },
+    {
+      "name": "Outro",
+      "bars": 8,
+      "energy": 1,
+      "roman": "ii ii I I bVII bVII ii ii",
+      "mute": {
+        "drums": true,
+        "bass": true
+      },
+      "parts": {
+        "keys": "pad"
+      },
+      "loopable": false
+    }
+  ],
+  "patterns": {
+    "intro": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "................................................................x...x...x...x...x...x...x...x...x...x...x...x...x...x...x...x..."
+        },
+        "H": {
+          "s": "................................................................x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o."
+        }
+      }
+    },
+    "verse": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.....x...x....."
+        },
+        "S": {
+          "s": "....X.......X..."
+        },
+        "H": {
+          "s": "x.o.x.o.x.o.x.o."
+        }
+      }
+    },
+    "pre": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x...x...x...x...",
+          "len": 16
+        },
+        "S": {
+          "s": "....X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X.......X...o.o.x.x.xxxxXXXX"
+        },
+        "H": {
+          "s": "x.x.x.x.x.x.x.x.",
+          "len": 16
+        }
+      }
+    },
+    "chorus": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x...x...x...x...",
+          "len": 16
+        },
+        "S": {
+          "s": "....X.......X...",
+          "len": 16
+        },
+        "L": {
+          "s": "....x.......x...",
+          "len": 16
+        },
+        "H": {
+          "s": "XxoxXxoxXxoxXxox",
+          "len": 16
+        },
+        "C": {
+          "s": "X...............................................................................................................................",
+          "len": 128
+        }
+      }
+    },
+    "breakdown": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x..............."
+        },
+        "L": {
+          "s": "............x..."
+        },
+        "H": {
+          "s": "..x...x...x...x."
+        },
+        "Y": {
+          "s": "oxoxoxoxoxoxoxox"
+        }
+      }
+    }
+  },
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "e80s",
+      "vol": 0.8
+    },
+    "bass": {
+      "on": true,
+      "voice": "b_outrun",
+      "vol": 0.6
+    },
+    "gtr": {
+      "on": false,
+      "voice": "clean",
+      "part": "none",
+      "vol": 0
+    },
+    "keys": {
+      "on": true,
+      "voice": "k_poly",
+      "part": "pad",
+      "vol": 0.38,
+      "pan": 0.22
+    },
+    "synth": {
+      "on": true,
+      "voice": "a_pulse",
+      "part": "arp",
+      "vol": 0.36,
+      "pan": -0.22
+    }
+  },
+  "invitation": {
+    "template": "Bend up to the root of {c0} and hold it: the bass has the 16ths covered. In the verse, the F♯ over {c10} is the bright Dorian note to aim for. The last chorus moves up a tone to {c64}, so move your lead up two frets.",
+    "barRefs": [
+      0,
+      10,
+      64
+    ]
+  },
+  "mixChain": {
+    "rigId": "liquid_lead",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "plate",
+    "room": 0.22,
+    "bleed": 0,
+    "targetLufs": -14,
+    "truePeakMaxDbTP": -1,
+    "notes": "Dry and punchy: gated 80s snare, octave pulse bass, poly chords that stab in the chorus, the pulse arp kept under the player’s lead."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/synthwave.md",
+    "heard": false,
+    "assetNote": "80s drum machine, outrun pulse bass, poly synth, pulse arp. No saxophone, sidechain pumping or brass stabs.",
+    "traits": [
+      {
+        "claim": "straight-16th outrun drive: octave pulse bass from the disco and Blue Monday tradition, gated snare, rock beat in the verse and four on the floor with claps in the chorus",
+        "source": "published",
+        "ref": "MusicRadar, 10 steps to perfect ’80s pop; Mode Audio, Synthwave production essentials; Wikipedia, Gated reverb"
+      },
+      {
+        "claim": "fresh minor-key colour instead of i–♭VI–♭III–♭VII: the Dorian major IV, the harmonic-minor V, pedal-point loops",
+        "source": "published",
+        "ref": "eMastered, synthwave chord progressions; research/synthwave.md §5"
+      },
+      {
+        "claim": "one truck-driver key change up a tone for the last chorus, set up by the new key’s V",
+        "source": "published",
+        "ref": "Griffiths, Elevating form and elevating modulation, Popular Music; TV Tropes, Truck Driver’s Gear Change"
+      },
+      {
+        "claim": "Juno-style arpeggios and poly stabs; Jan Hammer and Harold Faltermeyer as the 1980s models",
+        "source": "published",
+        "ref": "Roland, Juno-60 specifications; Muzines, Miami Nice Guy; Red Bull Music Academy, Faltermeyer"
+      }
+    ]
+  }
+}

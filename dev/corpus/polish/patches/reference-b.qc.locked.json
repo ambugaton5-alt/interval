@@ -1,0 +1,149 @@
+[
+ {
+  "id": "E08",
+  "where": "summary",
+  "old": "Where chords go, when they change, and what gives an arrival its weight: Roman numerals, tonic–predominant–dominant, cadences, secondary dominants and borrowed chords.",
+  "new": "Hear what a chord is doing: home, leaving home or pointing back. Read any progression in numerals, tell four endings apart by ear, and borrow a chord from the minor key.",
+  "why": "engagement: says what the player will be able to do"
+ },
+ {
+  "id": "E09",
+  "where": "h2",
+  "old": "From the line to the fretboard",
+  "new": "From the line to the neck",
+  "why": "voice: canon says “the neck”"
+ },
+ {
+  "id": "E10",
+  "where": "figure caption",
+  "old": "The written route: E4 on the open first string.",
+  "new": "The written route: E4 on string 1, open.",
+  "why": "voice: canon name for string 1"
+ },
+ {
+  "id": "E12",
+  "where": "figure caption",
+  "old": "Same phrase, but the last note is E4 on the open first string.",
+  "new": "Same phrase, but the last note is E4 on string 1, open.",
+  "why": "voice: canon name for string 1"
+ },
+ {
+  "id": "E17",
+  "where": "tool",
+  "old": "A backing track that won’t wait for you. Let it count you in, play the compact part, and say each landmark as it arrives: bar 5, bar 9, bar 13.",
+  "new": "The band won’t wait for you. Let it count you in, play the compact part, and say each landmark as it arrives: bar 5, bar 9, bar 13.",
+  "why": "voice: Interval’s own band is “the band”"
+ },
+ {
+  "id": "E17",
+  "where": "table",
+  "old": "What you’ll hear",
+  "new": "What sounds there",
+  "why": "voice: no claim about what the player hears"
+ },
+ {
+  "id": "E18",
+  "where": "table",
+  "old": "a chart, a TAB, a fretboard picture",
+  "new": "a chart, a TAB, a picture of the neck",
+  "why": "voice: canon says “the neck”"
+ },
+ {
+  "id": "E18",
+  "where": "tool",
+  "old": "Progressive chart disappearance: Fade & Carry",
+  "new": "Fade & Carry: the chart disappears as you play",
+  "why": "voice: plain label instead of a textbook one"
+ },
+ {
+  "id": "E18",
+  "where": "tool",
+  "old": "Play two passes through a four-bar progression as the chord symbols disappear after Bar 1 — forcing active recall rather than chart reading.",
+  "new": "Play a four-bar progression twice while the chord symbols disappear after bar 1, so you recall the chords instead of reading them.",
+  "why": "voice: no em dash; reason in plain words"
+ },
+ {
+  "id": "E18",
+  "where": "tool",
+  "old": "Cross out of your home fingering to a target degree in the neighbour and return by a different route.",
+  "new": "Cross from your home fingering to a target degree in the neighbouring position, then come back by a different route.",
+  "why": "QC: “the neighbour” named nothing"
+ },
+ {
+  "id": "E21",
+  "where": "summary",
+  "old": "The notes are the same as the chord’s. What changes is the order, and how long each one keeps ringing into the next.",
+  "new": "Play a chord one note at a time, decide what keeps ringing, and follow a chord change by moving only the note that has to.",
+  "why": "engagement: says what the player will be able to do"
+ },
+ {
+  "id": "E22",
+  "where": "figure caption",
+  "old": "Let the low E ring while the high string moves E4–F♯4–G4–E4.",
+  "new": "Let the low E ring while string 1 moves E4–F♯4–G4–E4.",
+  "why": "voice: “high string” without saying which"
+ },
+ {
+  "id": "E22",
+  "where": "figure caption",
+  "old": "After four count-in clicks, play high E at frets 0–2–3–0, one beat each.",
+  "new": "After four count-in clicks, play string 1 at frets 0–2–3–0, one beat each.",
+  "why": "voice: canon name for string 1"
+ },
+ {
+  "id": "E29",
+  "where": "figure caption",
+  "old": "F for Dm7, B for G7, E for C. Each bar starts on the note that tells you which chord it is.",
+  "new": "F for Dm7, B for G7, E for C. Each bar starts on the note that names its chord.",
+  "why": "voice: notes don’t tell; matches block 2"
+ },
+ {
+  "id": "E32",
+  "where": "h2",
+  "old": "On the fretboard",
+  "new": "On the neck",
+  "why": "voice: canon says “the neck”"
+ },
+ {
+  "id": "E33",
+  "where": "table",
+  "old": "F♯ major could also be written G♭ major, with six flats. On the fretboard they are the same key.",
+  "new": "F♯ major could also be written G♭ major, with six flats. On the neck they are the same key.",
+  "why": "voice: canon says “the neck”"
+ },
+ {
+  "id": "LX-ONENOTE",
+  "where": "lab",
+  "old": "The top string will ring the same open E under seven chords. Before you play: will it sound equally “right” every time?",
+  "new": "String 1 will ring the same open E under seven chords. Before you play: will it sound equally “right” every time?",
+  "why": "voice: “top string” without saying which end"
+ },
+ {
+  "id": "LX-ONENOTE",
+  "where": "lab",
+  "old": "the E as the <strong>♯11</strong>: a tritone above the root. It itches, and it’s happy to move a step up to F or down to D.",
+  "new": "the E as the <strong>♯11</strong>: a tritone above the root. It itches, and it leans a step up to F or down to D.",
+  "why": "voice: notes lean, they are not happy"
+ },
+ {
+  "id": "LX-ONENOTE",
+  "where": "lab",
+  "old": "the E as the <strong>6</strong>: a sweet, open colour. The 6 adds brightness without asking to move.",
+  "new": "the E as the <strong>6</strong>: a sweet, open colour. The 6 adds brightness without pulling anywhere.",
+  "why": "voice: notes don’t ask"
+ },
+ {
+  "id": "LX-ONENOTE",
+  "where": "table",
+  "old": "tense; wants to move by a step",
+  "new": "tense; leans a step away",
+  "why": "voice: notes don’t want"
+ },
+ {
+  "id": "HX-RIFF",
+  "where": "lab",
+  "old": "the rhythm alone, on the open E string. Two bars, with gaps: it should already sound like something.",
+  "new": "the rhythm alone, on the open low E string. Two bars, with gaps: it should already sound like something.",
+  "why": "voice: say which E string"
+ }
+]

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · One fret each</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#242320;background:#f8f6f0;font:17px/1.5 system-ui,sans-serif;--rule:#cdcac0;--soft:#655f55}
+body{margin:auto;max-width:1000px;padding:0 5% 40px}
+header,footer,.row,nav,.switch,.bars{display:flex;align-items:center;justify-content:space-between;gap:.3rem}
+header{border-bottom:1px solid var(--rule);padding:.65em 0}
+strong{font-size:22px;letter-spacing:-.055em}
+strong:before{content:'◆';font-size:15px;color:#ce472e;margin-right:.38em;text-shadow:6px -6px #3157a1}
+a{color:inherit;text-underline-offset:5px;font-size:14px;padding:12px 5px}
+section{padding:clamp(22px,5vw,48px) 0;border-bottom:1px solid var(--rule);display:grid;gap:18px;align-items:start}
+small,footer{color:var(--soft);font:bold 12px/1.4 system-ui,sans-serif;letter-spacing:.06em}
+h1,h2{font:normal clamp(34px,6vw,48px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:.22em 0 .35em}
+h3{font:normal 28px/1.16 Georgia,serif;margin:20px 0 10px}
+p{margin:.8em 0 0}p:first-of-type{margin-top:0}
+.board{position:relative;overflow:hidden;border-radius:12px;background:#e8e5de}
+img{width:100%;display:block}
+i{position:absolute;transform:translate(-50%,-50%);border:2px solid #191815;border-radius:100%;box-shadow:0 0 0 2px #fff9e8,inset 0 0 0 2px #fff9e8;aspect-ratio:1}
+.switch{background:#eae7df;padding:4px;border-radius:12px;margin-bottom:9px}
+button{font:600 15px system-ui,sans-serif;border:0;color:inherit;cursor:pointer;min-height:46px;flex:1;background:transparent;border-radius:9px;padding:.55em .35em;touch-action:manipulation}
+button[aria-pressed=true]{background:#fffefa;box-shadow:0 1px 4px #17140d24}
+button:active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible{outline:3px solid #72552a}
+.row{margin-top:10px;gap:.55em}
+.play{color:#fff;background:#282722;flex:none;min-width:98px}
+.play:before{content:'▶';margin-right:7px;font-size:12px}
+.play.on:before{content:'■'}
+.cue{flex:1;font-size:15px;line-height:1.35}
+.bars{margin:12px 0 8px;gap:0}
+.bars span{flex:1;text-align:center;font-weight:600;border-left:1px solid var(--rule);padding:6px 0}
+.bars span:last-child{border-right:1px solid var(--rule)}
+.bars b{display:block;font-size:13px;font-weight:500;min-height:20px}
+.bars .active{background:#242320;color:white}
+.band{width:100%}
+.rule{padding:14px 0 0;margin-top:20px;border-top:1px solid var(--rule)}
+footer{padding-top:12px;letter-spacing:0}
+@media(min-width:790px){section{grid-template-columns:1fr 1fr;gap:18px 44px}article{grid-area:1/2/3/3}section>div{grid-column:1}}
+@media(max-width:360px){button,.cue{font-size:14px}.play{min-width:84px}body{padding:0 4% 28px}}
+</style>
+<header id="top"><strong>interval</strong><nav><a href="#bass">Endings</a><a href="#practice">Practice</a></nav></header>
+<main>
+<noscript>Open this file in your browser with JavaScript enabled to play the examples.</noscript>
+<section id="voices">
+<div><small>01 &nbsp; HARMONY &nbsp; / &nbsp; GUITAR</small>
+<h1>One fret each</h1>
+<p>Press <b>Play</b>. Watch two notes meet at fret 5. Try each on its own, then listen together again.</p></div>
+<article>
+<div class="switch" role="group" aria-label="Voice"><button data-id="both">Together</button><button data-id="lower">B → C</button><button data-id="upper">F → E</button></div>
+<div class="board"><img alt=""></div>
+<div class="row"><button class="play">Play</button><span class="cue" aria-live="polite"></span></div>
+</article>
+<div>
+<p>In standard tuning, put your index finger on string 3 at fret 4 and your ring finger on string 2 at fret 6. Pluck both. Now bring them to fret 5.</p>
+<p>That little squeeze gives you the pull of <b>G7 into C</b>. You didn’t even need to play a G.</p>
+<p>B and F are the third and seventh of G7. The six half steps between them make a <b>tritone</b>. Each finger moves one fret inward. Now you have C and E, a major third apart. The open G and B strings are a major third apart too. Fretting both at 5 keeps that distance.</p></div>
+</section>
+<section id="bass">
+<div><small>02 &nbsp; TWO ENDINGS</small>
+<h2>Change the bass</h2>
+<p>Play both endings. Follow the lowest note the second time. Your two fingers make exactly the same trip.</p></div>
+<article>
+<div class="switch" role="group" aria-label="Ending"><button data-id="home">G7 → C</button><button data-id="away">G7 → Am</button></div>
+<div class="board"><img alt=""></div>
+<div class="row"><button class="play">Play</button><span class="cue" aria-live="polite"></span></div>
+</article>
+<div><p>C and E belong to both chords. Over a low C, they’re the root and third of C major. Over A, they become the third and fifth of A minor.</p>
+<p>Try humming the same E through both endings. When G7 leads you to expect C and you get Am instead, that’s a <b>deceptive resolution</b>. The melody can come to rest while the bass keeps the story going.</p></div>
+</section>
+<section id="practice">
+<div><small>03 &nbsp; PRACTICE &nbsp; / &nbsp; 3 MIN</small>
+<h2>Land on the third</h2>
+<p>Take just the upper voice. Sing the second note before you play it. Try landing on it as the band changes chord.</p></div>
+<article>
+<div class="switch" role="group" aria-label="Key"><button data-id="c">In C</button><button data-id="d">In D</button></div>
+<div class="board"><img alt=""></div>
+<div class="row"><button class="play">Play</button><span class="cue" aria-live="polite"></span></div>
+<div class="rule"><small>64 BPM &nbsp; / &nbsp; FOUR CLICKS IN</small>
+<div class="bars"></div><button class="play band">Play along</button></div>
+</article>
+<div><p>Let the first bar go by. In the second bar, count “one, two, three”. Play the first note on <b>four</b>, then land on the next <b>one</b>. Let it ring. You have a whole extra bar to breathe.</p>
+<h3>Three minutes with the band</h3>
+<p>Four passes take a minute in a continuous loop. Here you can replay a single pass with a count-in.</p>
+<p><b>1 · Time.</b> In C, play only E as C arrives. Add F on beat four of G7. If you lose the beat, go back to just E.</p>
+<p><b>2 · Phrasing.</b> Play F twice, on beats three and four. Next time play it once on the “and” after three. Keep E exactly where it was.</p>
+<p><b>3 · Memory.</b> Look away. Sing a pass and play a pass. Then move the phrase up two frets and choose <b>In D</b> to check it. F♯ now has the job E had in C. Tomorrow, see if you can start in D without the diagram.</p></div>
+</section>
+</main>
+<footer>Interval &nbsp;·&nbsp; Offline lesson preview<a href="#top">Top ↑</a></footer>
+<script>
+const {clips,boards}=/*MEDIA*/{};
+const lines={
+ both:['B rises to C. F falls to E. Both arrive at fret 5.',[[216,177],[384,111]],[[301,177],[301,111]]],
+ lower:['String 3 · B to C, frets 4 to 5.',[[216,177]],[[301,177]]],
+ upper:['String 2 · F to E, frets 6 to 5.',[[384,111]],[[301,111]]],
+ home:['The bass goes from G to C under the two voices.',[[242,376],[345,177],[542,111]],[[242,310],[445,177],[445,111]]],
+ away:['The bass goes from G to A. C and E stay the same.',[[242,376],[345,177],[542,111]],[[445,376],[445,177],[445,111]]],
+ c:['String 2 · F to E, frets 6 to 5.',[[254,111]],[[174,111]],['Dm7','G7','C','C'],'F','E'],
+ d:['String 2 · G to F♯, frets 8 to 7.',[[407,111]],[[331,111]],['Em7','A7','D','D'],'G','F♯']
+};
+let stop=()=>{};
+const player=new Audio();
+for(const article of document.querySelectorAll('article')){
+ const all=s=>Array.from(article.querySelectorAll(s)), find=s=>article.querySelector(s);
+ const options=all('[data-id]'),board=find('.board'),image=find('img'),bars=find('.bars');
+ let id;
+ function select(option){
+   stop();
+   id=option.dataset.id;
+   for(const o of options)o.setAttribute('aria-pressed',String(o===option));
+   image.src=boards[id];
+   image.alt=lines[id][0];
+   find('.cue').textContent=lines[id][0];
+   if(bars){
+     const [,,,names,from,to]=lines[id];
+     bars.innerHTML=names.map((name,i)=>'<span>'+name+'<b>'+(i===1?from+' on 4':i===2?to+' on 1':'')+'</b></span>').join('');
+   }
+ }
+ options.forEach(o=>o.onclick=()=>select(o));
+ select(options[0]);
+ function mark(phase){
+    all('i').forEach(r=>r.remove());
+    if(!phase)return;
+    for(const [x,y] of lines[id][phase]){
+      const r=document.createElement('i');
+      const width=id==='home'||id==='away'?723:543;
+      r.style.cssText='width:'+5700/width+'%;left:'+100*x/width+'%;top:'+100*y/453+'%';
+      board.append(r);
+    }
+ }
+ for(const btn of all('.play')){
+   btn.onclick=()=>{
+     const active=btn.classList.contains('on');
+     stop();
+     if(active)return;
+     const band=btn.classList.contains('band');
+     const src=band?(id==='c'?'band-0':'band-1'):id;
+     const original=btn.textContent;
+     let frame,previous=-1;
+     const finish=()=>{
+       player.pause();
+       cancelAnimationFrame(frame);
+       btn.classList.remove('on');
+       btn.textContent=original;
+       mark(0);
+       all('.active').forEach(s=>s.classList.remove('active'));
+       stop=()=>{};
+     };
+     stop=finish;
+     function tick(){
+       const t=player.currentTime-.06;
+       let phase=t<0?0:t<(bars?60/64:120/72)?1:2;
+       if(band){
+         const beat=Math.floor(t*64/60)-4;
+         const bar=Math.floor(beat/4);
+         all('.bars span').forEach((s,i)=>s.classList.toggle('active',bar===i));
+         const label=beat<0?'Count '+Math.max(1,beat+5):'Beat '+(beat%4+1);
+         if(btn.textContent!=='Stop · '+label)btn.textContent='Stop · '+label;
+         phase=beat===7?1:beat===8||beat===9?2:0;
+       }
+       if(phase!==previous)mark(phase);
+       previous=phase;
+       frame=requestAnimationFrame(tick);
+     }
+     player.onended=finish;
+     player.src=clips[src];
+     btn.classList.add('on');
+     btn.textContent='Stop';
+     player.play().catch(e=>{
+       if(stop!==finish)return;
+       finish();
+       find('.cue').textContent='Open this file in a browser to hear the audio.';
+     });
+     tick();
+   };
+ }
+}
+window.addEventListener('pagehide',()=>stop());
+</script>
+</html>

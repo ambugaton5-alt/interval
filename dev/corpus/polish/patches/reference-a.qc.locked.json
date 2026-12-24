@@ -1,0 +1,240 @@
+[
+ {
+  "id": "E07",
+  "where": "summary",
+  "old": "Read the twelve-key wheel as a working musician’s compass: why one step clockwise changes a single note, why a key’s six main chords cluster under one keyhole, and how V → I pulls home.",
+  "new": "Read the twelve-key wheel the way a working musician does: why one step clockwise changes a single note, why all seven chords of a key sit under one keyhole, and how V → I pulls home.",
+  "why": "QC: seven chords, as the page and its heading say"
+ },
+ {
+  "id": "E07",
+  "where": "tool",
+  "old": "Fifths Compass · Neighbours and the V → I pull",
+  "new": "Neighbours and the V → I pull",
+  "why": "voice: “Fifths Compass” is named nowhere else"
+ },
+ {
+  "id": "E07",
+  "where": "tool",
+  "old": "Press Hear V → I arrival. The chord one step clockwise (D) resolves straight home to G — that anticlockwise step is the harmonic spine of the wheel.",
+  "new": "Press Hear V → I arrival. The chord one step clockwise (D) falls straight home to G, and that anticlockwise step is the one the whole wheel is built around.",
+  "why": "voice: no em dash, no textbook “harmonic spine”"
+ },
+ {
+  "id": "E07",
+  "where": "h2",
+  "old": "Key signatures & enharmonic twins",
+  "new": "Key signatures, and keys with two names",
+  "why": "voice: no ampersand; plain words for enharmonic"
+ },
+ {
+  "id": "E07",
+  "where": "h2",
+  "old": "Falling fifths & secondary dominants",
+  "new": "Falling fifths and borrowed dominants",
+  "why": "voice: no ampersand; the section’s own word, borrows"
+ },
+ {
+  "id": "E07",
+  "where": "tool",
+  "old": "Compare v→i vs. V→i",
+  "new": "Compare v → i with V → i",
+  "why": "voice: no “vs.”, arrows spaced as elsewhere"
+ },
+ {
+  "id": "LX-LENSES",
+  "where": "h2",
+  "old": "1. Same pitch, new string: unisons inside reach",
+  "new": "Same pitch, new string",
+  "why": "voice: no numbered headings, as on every other page"
+ },
+ {
+  "id": "LX-LENSES",
+  "where": "h2",
+  "old": "2. Neighbouring shapes share doorways, not walls",
+  "new": "Neighbouring boxes share doorways",
+  "why": "voice: no numbered headings; “box” as the page says"
+ },
+ {
+  "id": "LX-LENSES",
+  "where": "h2",
+  "old": "3. The chord skeleton inside the scale",
+  "new": "The chord inside the scale",
+  "why": "voice: no numbered headings"
+ },
+ {
+  "id": "LX-LENSES",
+  "where": "h2",
+  "old": "4. One grammar of marks across every neck",
+  "new": "One set of marks on every neck",
+  "why": "voice: plain words, no numbering"
+ },
+ {
+  "id": "LX-LENSES",
+  "where": "h2",
+  "old": "5. Try it elsewhere",
+  "new": "Try it elsewhere",
+  "why": "voice: matches every other page"
+ },
+ {
+  "id": "LX-LENSES",
+  "where": "lens",
+  "old": "Frets 2–5 (home) meet frets 5–8 (neighbour). Every note on fret 5 belongs to both shapes — step through one of those shared notes and you are already inside the next position.",
+  "new": "Frets 2–5 (home) meet frets 5–8 (neighbour). Every note on fret 5 belongs to both shapes, so step through one of those shared notes and you are already inside the next position.",
+  "why": "voice: no em dash"
+ },
+ {
+  "id": "LX-LENSES",
+  "where": "lens",
+  "old": "Tap any note in G major (frets 2–5). Its exact unison twins and octaves light up across the board so you can compare timbre and reach.",
+  "new": "Tap any note in G major (frets 2–5). Its exact unison twins light up; switch on Octaves too for its octaves. Compare the sound and the reach.",
+  "why": "QC: octaves only show with Octaves too on"
+ },
+ {
+  "id": "LX-LENSES",
+  "where": "tool",
+  "old": "Practice spotting common tones and landing cleanly on each new chord inside a single fretboard area.",
+  "new": "Spot the notes two chords share, and land cleanly on each new chord without leaving one patch of the neck.",
+  "why": "voice: “the neck”, plain words for common tones"
+ },
+ {
+  "id": "LX-LENSES",
+  "where": "table",
+  "old": "Canonical fretboard markers across Interval.",
+  "new": "The marks every neck in Interval uses.",
+  "why": "voice: “neck”, no textbook “canonical”"
+ },
+ {
+  "id": "LX-CAGED",
+  "where": "tool",
+  "old": "Grow a CAGED grip into pentatonic and full scale",
+  "new": "Find the door between two shapes",
+  "why": "QC: level 4 of Shape Connections is the join drill"
+ },
+ {
+  "id": "LX-CAGED",
+  "where": "tool",
+  "old": "Start from one chord shape, then layer chord tones, pentatonic neighbours, and the remaining two scale degrees.",
+  "new": "Two neighbouring shapes, and one note they share. Tap it: that is the door from one shape to the next.",
+  "why": "QC: describes the level the card actually opens"
+ },
+ {
+  "id": "HX-DRUMS",
+  "where": "tool",
+  "old": "The band is on the D-beat. Play eighth-note power chords and listen to the kick landing between your strokes on the second half of the bar.",
+  "new": "The band is on the D-beat. Play eighth-note power chords and listen for the kick landing with your strokes on the “&” of 2 and the “&” of 3, between the snares.",
+  "why": "QC: kick hits eighth positions, so with the strokes"
+ },
+ {
+  "id": "HX-SCALES",
+  "where": "lab",
+  "old": "Easily. The second note of the scale drops to a half step above home, and the whole line turns from sad to threatening.",
+  "new": "Listen for the second note: it drops to a half step above home, and the line turns from sad to threatening right there.",
+  "why": "voice: a thing to listen for, not a verdict"
+ },
+ {
+  "id": "HX-SCALES",
+  "where": "tool",
+  "old": "Em and F, two bars each. Play the Phrygian line from the figure over it, then try natural minor’s fret 2 on the low string over the F chord and hear it clash.",
+  "new": "Em and F, two bars each. Play the Phrygian line from the lab over it, then try natural minor’s fret 2 on string 6 over the F chord and listen for the clash.",
+  "why": "QC: it is a lab, not a figure; voice: string 6"
+ },
+ {
+  "id": "HX-TWIN",
+  "where": "lab",
+  "old": "the harmony held exactly four frets above. D♯ and C♯ are not in E minor, and you can hear the key crack.",
+  "new": "the harmony held exactly four frets above. D♯ and C♯ are not in E minor; listen for the key cracking.",
+  "why": "voice: a thing to listen for, not a claim"
+ },
+ {
+  "id": "LX-MODES",
+  "where": "lab",
+  "old": "They won’t. Over C, the line sounds like C major that started and stopped in an odd place: it ends hanging, wanting to drop to C. Over D, the same notes settle. That settled, slightly wistful minor is D Dorian.",
+  "new": "Over C, the line sounds like C major that started and stopped in an odd place: it ends hanging, leaning down toward C. Over D, the same notes settle. That settled, slightly wistful minor is D Dorian.",
+  "why": "voice: notes lean, they do not want"
+ },
+ {
+  "id": "LX-MODES",
+  "where": "lab",
+  "old": "the G♯. A plain 4 wants to sink to the 3; raised, it hovers. It turns up often in film music for exactly that floating quality.",
+  "new": "the G♯. A plain 4 leans down onto the 3; raised, it hovers. It turns up often in film music for exactly that floating quality.",
+  "why": "voice: notes lean, they do not want"
+ },
+ {
+  "id": "LX-HOME",
+  "where": "lab",
+  "old": "Press <strong>Drone</strong>, then tap the C♯ on string 2, fret 2. Does it feel finished?",
+  "new": "Press <strong>Drone</strong>, then tap the C♯ on string 2, fret 2. Could a song end there?",
+  "why": "voice: an ear question, not a feeling"
+ },
+ {
+  "id": "LX-HOME",
+  "where": "lab",
+  "old": "It doesn’t. C♯ is the 7, a semitone under home, and it leans so hard on D that stopping there feels like a held breath. Now tap the D next to it. That release is one of the strongest pulls in tonal music.",
+  "new": "Probably not. C♯ is the 7, a semitone under home, and it leans so hard on D that stopping there is like holding a breath. Now tap the D next to it. That release is one of the strongest pulls in tonal music.",
+  "why": "voice: no verdict on what the player felt"
+ },
+ {
+  "id": "LX-SHAPES",
+  "where": "figure caption",
+  "old": "A major, E shape, frets 4 to 7. The red squares are A; the dots are C♯ and E. Together they're a barre chord you probably already play at the fifth fret.",
+  "new": "A major, E shape, frets 4 to 7. The red squares are A; the dots are C♯ and E. Together they’re a barre chord you may already play at fret 5.",
+  "why": "voice: curly apostrophe; “fret 5”"
+ },
+ {
+  "id": "LX-SHAPES",
+  "where": "lab",
+  "old": "Concept lab · Continuous Scale",
+  "new": "Try it",
+  "why": "voice: same kicker as every other lab"
+ },
+ {
+  "id": "E30",
+  "where": "table",
+  "old": "Common string sets, named by the first string.",
+  "new": "Common string sets, named by the thinnest string.",
+  "why": "voice: says which end, as the patched paragraph does"
+ },
+ {
+  "id": "E04",
+  "where": "figure caption",
+  "old": "One bar of 4/4 at 60 BPM on the open first string. Only beat 3 differs.",
+  "new": "One bar of 4/4 at 60 BPM on open string 1. Only beat 3 differs.",
+  "why": "voice: string 1, not “first string”"
+ },
+ {
+  "id": "E03",
+  "where": "h2",
+  "old": "Chord, voicing, fingering",
+  "new": "Chord, voicing, grip",
+  "why": "voice: canon word, matches the patched list"
+ },
+ {
+  "id": "E26",
+  "where": "figure caption",
+  "old": "Low string tuned down to D. One finger across strings 6, 5 and 4 makes D5, F5 and G5.",
+  "new": "String 6 tuned down to D. Open, strings 6, 5 and 4 are D5; one finger across them makes F5 and G5.",
+  "why": "QC: D5 is open, no finger; voice: string 6"
+ },
+ {
+  "id": "HX-TUNINGS",
+  "where": "tool",
+  "old": "Retune cleanly with the built-in Tuner",
+  "new": "Tune down here",
+  "why": "voice: plain, Tess not a feature list"
+ },
+ {
+  "id": "HX-TUNINGS",
+  "where": "tool",
+  "old": "Select Drop D or switch tuning in the Key Chip to recalibrate every target string.",
+  "new": "Pick Drop D on the tuner, or change the tuning from the key chip, and every string’s target note follows.",
+  "why": "voice: plain words; “key chip” as on every page"
+ },
+ {
+  "id": "E28",
+  "where": "tool",
+  "old": "Diagnose two-hand coordination in Clean Picking",
+  "new": "Get both hands to land together",
+  "why": "voice: says what the player gets, not “diagnose”"
+ }
+]

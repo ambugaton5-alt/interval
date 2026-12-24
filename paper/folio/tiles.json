@@ -1,0 +1,20 @@
+{
+ "bristol-day.webp": {
+  "file": "bristol-day.webp",
+  "css": 240,
+  "std": 5.0,
+  "bytes": 31656
+ },
+ "cloth-day.webp": {
+  "file": "cloth-day.webp",
+  "css": 96,
+  "std": 20.0,
+  "bytes": 16354
+ },
+ "cloth-night.webp": {
+  "file": "cloth-night.webp",
+  "css": 96,
+  "std": 15.0,
+  "bytes": 13930
+ }
+}

@@ -1,0 +1,170 @@
+[
+ {
+  "id": "E08",
+  "old": "In a great deal of tonal music, chords fall into three broad roles.",
+  "new": "In a great deal of tonal music, chords fall into three broad roles. A guess before the table: in C, F, G, C, which chord sounds most like it is about to go home?",
+  "why": "engagement: question before the table answers it"
+ },
+ {
+  "id": "E08",
+  "old": "Why does the dominant pull so hard? Hear the leading tone and the 4 lean toward home over a drone in <a href=\"#/library/LX-HOME\">What makes home feel like home</a>.",
+  "new": "Why does the dominant pull so hard? G contains B, the <strong>leading tone</strong>, a semitone below home, and the dominant seventh adds F, the 4, which leans down to E. Hear both lean toward home over a drone in <a href=\"#/library/LX-HOME\">What makes home feel like home</a>.",
+  "why": "QC: leading tone was used before it was defined"
+ },
+ {
+  "id": "E08",
+  "old": "D7 isn’t always V7/V, of course. In G major it’s plain V7. In a blues in D it’s the home chord. Function is always about context.",
+  "new": "D7 isn’t always V7/V. In G major it’s plain V7. In a blues in D it’s the home chord. Function is always about context.",
+  "why": "voice: cut the minimiser “of course”"
+ },
+ {
+  "id": "E08",
+  "old": "Hear <strong>F/C → C, no borrowing</strong>, then <strong>F/C → Fm/C → C</strong>. C4 stays at the bottom throughout. The top line falls A4–A♭4–G4, one semitone at a time. One borrowed note, and the arrival home sounds completely different.",
+  "new": "Hear <strong>F/C → C, no borrowing</strong>, then <strong>F/C → Fm/C → C</strong>, and listen for the one new note. C4 stays at the bottom throughout. The top line falls A4–A♭4–G4, one semitone at a time. One borrowed note, and the arrival home sounds completely different.",
+  "why": "engagement: a thing to listen for before the answer"
+ },
+ {
+  "id": "E08",
+  "old": "Each number lasts one bar unless the chart says otherwise, and two numbers underlined together share a bar. So the four-chord loop is written 1 5 6- 4, and a twelve-bar blues fits on three short lines.",
+  "new": "Each number lasts one bar unless the chart says otherwise, and two numbers underlined together share a bar. So the four-chord loop, I–V–vi–IV, is written 1 5 6- 4, and a twelve-bar blues fits on three short lines.",
+  "why": "QC: “the four-chord loop” undefined on this page"
+ },
+ {
+  "id": "E34",
+  "old": "Every pattern here moves its bass by step or by a fourth or fifth. Those are the two strongest ways a bass line can move, and a pattern built from them is easy to hear, easy to remember and hard to wear out.",
+  "new": "Nearly every move in these patterns takes the bass a step, or a fourth or fifth. Those are the two strongest ways a bass line can move, and a pattern built from them is easy to hear, easy to remember and hard to wear out.",
+  "why": "QC: C→A and A→F are thirds"
+ },
+ {
+  "id": "E09",
+  "old": "In the example, C4 is all three for the first three chords. But you could play E4 on string 2 at fret 5, or on the open first string. Same pitch, different contact. Holding a common tone while others move connects chords differently from restriking everything. Both are choices.",
+  "new": "In the example, C4 is all three for the first three chords. But you could play E4 on string 2 at fret 5, or on the thinnest string, open. Same pitch, different contact. Holding a common tone while others move connects chords differently from restriking everything. Both are choices.",
+  "why": "voice: canon name for string 1"
+ },
+ {
+  "id": "E09",
+  "old": "Common tones make a difference you can hear and a difference you can measure. Both versions below play I–vi–IV–V–I in C on the top three strings with a bass note underneath. The first insists on root position every time; the second takes whichever voicing is nearest. Play each through, then compare the hand-travel count.",
+  "new": "Common tones make a difference you can hear and a difference you can measure. Both versions below play I–vi–IV–V–I in C on the three thinnest strings with a bass note underneath. The first insists on root position every time; the second takes whichever voicing is nearest. Play each through, then compare the hand-travel count.",
+  "why": "voice: “top strings” without saying which end"
+ },
+ {
+  "id": "E09",
+  "old": "Hear <strong>Oblique · C4–F4</strong> and <strong>Contrary · B3–F4</strong>: the voices sound like two separate lines. Then <strong>Parallel · D4–F♯4</strong>: the two notes move as a block. Parallel motion makes a single thickened line; contrary motion makes two independent ones.",
+  "new": "Hear <strong>Oblique · C4–F4</strong> and <strong>Contrary · B3–F4</strong>: the voices sound like two separate lines. Then <strong>Parallel · D4–F♯4</strong>: the two notes move as a block. Similar sits between them: same direction, a gap that changes. Parallel motion makes a single thickened line; contrary motion makes two independent ones.",
+  "why": "utility: the fourth variation gets something to hear"
+ },
+ {
+  "id": "E09",
+  "old": "Hear <strong>Thirds and sevenths only</strong>. At each change one note moves a semitone and the other holds: C5 falls to B4, then F4 falls to E4. Two notes, three changes, and it already sounds like a progression. Then <strong>With roots D, G, C underneath</strong> adds the bass, and the chords become unmistakable.",
+  "new": "Hear <strong>Thirds and sevenths only</strong>. At each change one note moves a semitone and the other holds: C5 falls to B4, then F4 falls to E4. Two notes, three chords, and it already sounds like a progression. Then <strong>With roots D, G, C underneath</strong> adds the bass, and the chords become unmistakable.",
+  "why": "QC: three chords make two changes"
+ },
+ {
+  "id": "E10",
+  "old": "This four-bar melody is in 4/4 at 72 BPM, standard tuning, no capo.",
+  "new": "This four-bar melody is in 4/4 at 72 BPM, standard tuning, no capo. One question before you hear it: if the same notes moved to other strings, which columns of the table would change?",
+  "why": "engagement: question before block 9 answers it"
+ },
+ {
+  "id": "E10",
+  "old": "This is the part that trips up guitarists talking to pianists. Guitar music is written <strong>one octave above</strong> what it sounds, to keep most of the instrument’s range on the staff instead of buried in ledger lines below it. The open first string sounds E4 but is written as E5, in the top space. Middle C, string 2 fret 1, is written in the third space.",
+  "new": "This is the part that trips up guitarists talking to pianists. Guitar music is written <strong>one octave above</strong> what it sounds, to keep most of the instrument’s range on the staff instead of buried in ledger lines below it. The thinnest string, played open, sounds E4 but is written as E5, in the top space. Middle C, string 2 fret 1, is written in the third space.",
+  "why": "voice: canon name for string 1"
+ },
+ {
+  "id": "E10",
+  "old": "Notation is a set of instructions, not a recording. <strong>p</strong> means quiet and <strong>f</strong> loud; a staccato dot asks for shorter notes; a hairpin asks for a gradual change. None of them gives exact amounts. The style, the tempo and the other players fill in the rest.",
+  "new": "A recording fixes every amount; a page can’t. <strong>p</strong> means quiet and <strong>f</strong> loud; a staccato dot asks for shorter notes; a hairpin asks for a gradual change. None of them gives an amount: not how quiet, how short or how gradual. The style, the tempo and the other players fill in the rest.",
+  "why": "utility: drops the repeated opening, names what is missing"
+ },
+ {
+  "id": "E12",
+  "old": "Notice the pattern: the long notes, on beat 3 of each bar, are all chord tones. The short notes in between can wander. That’s one of the most reliable habits in melody writing: land on chord tones when it counts, and travel freely between them.",
+  "new": "Notice the pattern: the long notes, on beat 3 of the first three bars, are all chord tones. The short notes in between can wander. That’s one of the most reliable habits in melody writing: land on chord tones when it counts, and travel freely between them.",
+  "why": "QC: bar 4’s long note falls on beat 1"
+ },
+ {
+  "id": "E12",
+  "old": "The same pitches can sit in different places on the neck: E4 is the open first string, or string 2 at fret 5. Choosing between them changes the tone, what can ring on, and how hard the line is to play. It doesn’t change the melody. Moving the whole line up an octave would.",
+  "new": "The same pitches can sit in different places on the neck: E4 is the thinnest string played open, or string 2 at fret 5. Choosing between them changes the tone, what can ring on, and how hard the line is to play. It doesn’t change the melody. Moving the whole line up an octave would.",
+  "why": "voice: canon name for string 1"
+ },
+ {
+  "id": "E29",
+  "old": "Hear <strong>Thirds and sevenths · the shells</strong>. Each chord is only a root and its two guide tones, on strings 4 and 3. From Dm7 to G7, F stays where it is and C falls a fret to B. From G7 to Cmaj7, B stays and F falls a fret to E. Two chord changes, and each is a single finger moving one fret.",
+  "new": "Hear <strong>Thirds and sevenths · the shells</strong>. Each chord is only a root and its two guide tones, on strings 4 and 3. From Dm7 to G7, F stays where it is and C falls a fret to B. From G7 to Cmaj7, B stays and F falls a fret to E. Two chord changes, and at each one only one guide tone moves, by a single fret.",
+  "why": "QC: the root moves too; only guide tones step"
+ },
+ {
+  "id": "HX-STYLES",
+  "old": "<strong>Harmony</strong> is the dial people expect to matter most, and it matters least. Nearly all of these live in minor with the same two borrowed notes. What changes is whether the chords are full or stripped to power chords, and how quickly they move.",
+  "new": "<strong>Harmony</strong> is the dial people expect to matter most, and it matters least. Nearly all of these live in minor and lean on the same few dark notes in the Harmony column. What changes is whether the chords are full or stripped to power chords, and how quickly they move.",
+  "why": "QC: “two borrowed notes” were never named"
+ },
+ {
+  "id": "HX-RIFF",
+  "old": "Put that rhythm on a single low note, palm muted. On a guitar in standard tuning that is usually the open E or A string, because an open string leaves the fretting hand free. This is the <strong>pedal</strong>, and the riff will spend most of its time on it.",
+  "new": "Put that rhythm on a single low note, palm muted. On a guitar in standard tuning that is usually the open low E or A string, because an open string leaves the fretting hand free. This is the <strong>pedal</strong>, and the riff will spend most of its time on it.",
+  "why": "voice: say which E string"
+ },
+ {
+  "id": "E14",
+  "old": "Register also changes colour. E4 on the open first string and E4 at fret 5 of string 2 are the same pitch with different tone: thinner and brighter on one, rounder on the other. And on guitar, your choice of string decides what else can ring, as <a href=\"#/library/B09\">Find the same note on another string</a> showed.",
+  "new": "Register also changes colour. E4 on the thinnest string, open, and E4 at fret 5 of string 2 are the same pitch with different tone: thinner and brighter on one, rounder on the other. And on guitar, your choice of string decides what else can ring, as <a href=\"#/library/B09\">Find the same note on another string</a> showed.",
+  "why": "voice: canon name for string 1"
+ },
+ {
+  "id": "E15",
+  "old": "This pattern scales up to every style from country boom-chick to fingerpicked folk. Change the bass note on beat 3 and you’ve got a walking line too.",
+  "new": "This pattern scales up to every style from country boom-chick to fingerpicked folk. Change the bass note on beat 3 and the low notes start to make a bass line of their own.",
+  "why": "QC: two bass notes a bar isn’t walking"
+ },
+ {
+  "id": "E16",
+  "old": "Keep the attacks fixed and move the accent from 1 to 2 &amp;, and the feel shifts without a single note moving.",
+  "new": "Try it over the Em groove above: keep the attacks fixed and move the accent from 1 to 2 &amp;, and the feel shifts without a single note moving.",
+  "why": "utility: points the idea at the band above"
+ },
+ {
+  "id": "E20",
+  "old": "Hear <strong>Held C under E–F</strong>. C4 on string 3, fret 5 holds for the whole bar. On top, E4 (string 2, fret 5) rises to F4 (fret 6).",
+  "new": "Hear <strong>Held C under E–F</strong>. C4 on string 3, fret 5 holds for the whole bar. On top, E4 (string 2, fret 5) rises to F4 (fret 6). Which pair sounds more settled, the first or the second?",
+  "why": "engagement: question before block 5 answers it"
+ },
+ {
+  "id": "E20",
+  "old": "C to E is a <strong>major third</strong>: four semitones, sweet and settled. C to F is a <strong>perfect fourth</strong>: five semitones, a little more open, a little less resolved. One fret on the top string, and the pair changes character underneath an unchanging note. That’s <strong>oblique motion</strong>, one voice holding while the other moves, and it’s one of the easiest and most effective things two strings can do.",
+  "new": "C to E is a <strong>major third</strong>: four semitones, sweet and settled. C to F is a <strong>perfect fourth</strong>: five semitones, a little more open, a little less resolved. One fret on the upper string, and the pair changes character underneath an unchanging note. That’s <strong>oblique motion</strong>, one voice holding while the other moves, and it’s one of the easiest and most effective things two strings can do.",
+  "why": "voice: “top string” means string 2 here"
+ },
+ {
+  "id": "E21",
+  "old": "Hear <strong>All together</strong>, <strong>One note at a time</strong> and <strong>Let the strings ring</strong>. Same three pitches every time.",
+  "new": "Hear <strong>All together</strong>, <strong>One note at a time</strong> and <strong>Let the strings ring</strong>. Same three pitches every time. Before you read on, guess which notes are still ringing on the third beat of each.",
+  "why": "engagement: question before the list answers it"
+ },
+ {
+  "id": "E23",
+  "old": "Hear <strong>Restart E–G–F♯ every bar</strong>, then <strong>Keep the three-note cycle running</strong>. Listen to beat 1 of the second bar.",
+  "new": "Hear <strong>Restart E–G–F♯ every bar</strong>, then <strong>Keep the three-note cycle running</strong>. Listen to beat 1 of the second bar: which note lands there in each?",
+  "why": "engagement: a real question before the table"
+ },
+ {
+  "id": "E24",
+  "old": "Hear <strong>Melody alone</strong> first. Notice the D where bars 2 and 3 meet: it’s played twice. The first D finishes the F bar’s descent; the second starts the G7 bar. Same note, two jobs, which is a theme you’ll recognise by now.",
+  "new": "Hear <strong>Melody alone</strong> first. Notice the D where bars 2 and 3 meet: it’s played twice. The first D finishes the F bar’s descent; the second starts the G7 bar. Same note, two jobs: an idea this shelf keeps coming back to.",
+  "why": "voice: no claim about what the reader recognises"
+ },
+ {
+  "id": "E32",
+  "old": "<a href=\"#/library/E03\">Chords and chord symbols</a> explains how to read a symbol, and <a href=\"#/practice/build?level=1&amp;target=triad\">Build a triad</a> drills the first four rows.",
+  "new": "<a href=\"#/library/E03\">Chords and chord symbols</a> explains how to read a symbol, and <a href=\"#/practice/build?level=1&amp;target=triad\">Formula Builder</a> drills the first four rows.",
+  "why": "QC: link text names the drill it opens"
+ },
+ {
+  "id": "E33",
+  "old": "C, G, D, A and E all work in open position. For the others, a capo lets you keep open shapes.",
+  "new": "C, G, D, A and E all work in open position. For the others, a capo lets you keep the open shapes and leaves the transposing to a clamp.",
+  "why": "entertainment: the lookup page’s one smile"
+ }
+]

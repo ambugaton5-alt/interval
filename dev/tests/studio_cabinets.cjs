@@ -1,0 +1,206 @@
+const { chromium } = require('playwright');
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const {once}=require('node:events');
+const path=require('node:path');
+const fs=require('node:fs');
+const {createHash}=require('node:crypto');
+const artPath=name=>{
+  const file='rig/amp-'+name+'.webp';
+  const hash=createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,10);
+  return path.basename(file)+'?v='+hash;
+};
+const output=process.env.IV_STUDIO_SHOTS;
+const key=k=>'[data-k="'+k+'"]';
+(async()=>{
+ const server=spawn(process.execPath,['dev/tools/serve.mjs','0'],{windowsHide:true});
+ let browser;
+ try {
+  const base=(await once(server.stdout,'data'))[0].toString().match(/http:\/\/127.0.0.1:\d+\//)[0];
+  browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
+  const errors=[];
+  const ctx=await browser.newContext({viewport:{width:1600,height:960},permissions:[],serviceWorkers:'block'});
+  const p=await ctx.newPage();
+  p.setDefaultTimeout(14000);
+  const art=[], portraits=[];
+  p.on('request',r=>{if(r.url().includes('/rig/amp-')) art.push(r.url().split('/').at(-1));});
+  p.on('pageerror',e=>{errors.push(e.message);console.log('page error',e.message.slice(0,210));});
+  await p.addInitScript(()=>{localStorage.setItem('interval.tour.v1','done');localStorage.setItem('interval.prefs.v1',JSON.stringify({theme:'dark',motion:'reduce'}));});
+  const click=async k=>p.locator(key(k)).first().click();
+  const shot=async n=>{
+    await p.mouse.move(0,0);
+    await p.evaluate(async()=>{await document.fonts.ready;await document.querySelector('.iv-amp-art img')?.decode();});
+    await p.waitForTimeout(230);
+    if(output) await p.screenshot({path:path.join(output,n+'.png'),animations:'disabled'});
+  };
+  await p.goto(base+'#/jam',{waitUntil:'domcontentloaded'});
+  await p.waitForFunction(()=>window.IVJam?.snapshot()?.song);
+  await click('jam-mode:studio');
+  await p.waitForSelector(key('studio-rig'));
+  await shot('Mix');
+  assert.equal(art.length,0);
+  await click('studio-rig');
+  await p.waitForSelector('.iv-amp.loaded');
+  await shot('Before');
+  assert.deepEqual([...new Set(art)].sort(),['alder','picker'].map(artPath));
+  assert.equal(await p.evaluate(()=>IntervalBand.prefs.players.gtr.voice),'acoustic');
+  assert(await p.locator(key('studio-assign')).isVisible());
+  const id=['clean_studio_funk','british_crunch','modern_high_gain'];
+  for(const [i,v] of ['clean','crunch','heavy'].entries()){
+    await click('studio-'+v);
+    await p.waitForSelector('.iv-amp.loaded[data-head="'+v+'"]');
+    await shot(['Alder-PC','Regent-PC','Strata-PC'][i]);
+    if(output) portraits.push(await p.locator('.iv-amp-art').screenshot({animations:'disabled'}));
+    assert.deepEqual(await p.evaluate(()=>[IntervalBand.prefs.rig,IntervalBand.prefs.players.gtr.voice,IntervalBand.getRigState().voice]),[id[i],v,v]);
+  }
+  assert.deepEqual([...new Set(art)].sort(),['alder','picker','regent','strata'].map(artPath));
+  assert.equal(await p.locator(key('amp-list-master')).isVisible(),false);
+  assert.equal(await p.locator('.iv-amp-knob').count(),6);
+  assert.equal(await p.locator('.iv-chain button').count(),9);
+  await click('studio-stage-comp');
+  const current=()=>p.evaluate(()=>IntervalBand.getRigState());
+  assert.equal((await current()).pre.comp.on,false);
+  await click('studio-power');
+  assert.equal((await current()).pre.comp.on,true);
+  assert.equal((await current()).pre.comp.mix,.5);
+  await p.locator(key('studio-stage-comp')).click({button:'right'});
+  assert.equal((await current()).pre.comp.on,false);
+  assert.equal((await current()).pre.comp.mix,.5);
+  await click('studio-stage-delay');
+  await click('studio-power');
+  await click('sel-stage-post.delay.subdiv');
+  await click('sel-stage-post.delay.subdiv:2');
+  await p.locator(key('dial-post.delay.feedback')).press('Home');
+  assert.equal((await current()).post.delay.feedback,0);
+  assert.equal((await current()).post.delay.subdiv,'2');
+  await shot('Delay');
+  await click('studio-stage-eq');
+  const eq=p.locator(key('stage-post.eq9.1')+':visible');
+  await eq.press('End');
+  assert.equal((await current()).post.eq9[1],6);
+  await shot('Equalizer');
+  await click('studio-stage-amp');
+  assert.equal(await p.locator(key('amp-bass')).getAttribute('aria-valuenow'),'6');
+  await p.locator(key('amp-bass')).dblclick();
+  assert.equal((await current()).post.eq9[1],await p.evaluate(()=>IntervalAmp.getRigDefaults().post.eq9[1]));
+  await click('studio-next');
+  assert.notEqual(await p.evaluate(()=>IntervalBand.prefs.rig),id[2]);
+  await click('studio-prev');
+  assert.equal(await p.evaluate(()=>IntervalBand.prefs.rig),id[2]);
+  await click('sel-studio-preset');
+  await click('sel-studio-preset:'+id[1]);
+  await p.waitForSelector('.iv-amp.loaded[data-head=crunch]');
+  await click('studio-heavy');
+  await p.waitForSelector('.iv-amp.loaded[data-head=heavy]');
+  await click('studio-controls');
+  await shot('Controls');
+  const mid=p.locator(key('amp-list-middle'));
+  const previous = await p.evaluate(()=>IntervalBand.getRigState().post.eq9[4]);
+  await mid.press('ArrowRight');
+  const target=Number(await mid.inputValue());
+  assert(target>previous);
+  assert.equal(await p.evaluate(()=>IntervalBand.getRigState().post.eq9[4]),target);
+  assert.equal(Number(await p.locator(key('amp-middle')).getAttribute('aria-valuenow')),target);
+  await click('studio-controls');
+  const knob=p.locator(key('amp-gain'));
+  await knob.scrollIntoViewIfNeeded();
+  const r=await knob.boundingBox();
+  const gain0=await p.evaluate(()=>IntervalBand.getRigState().namIn);
+  await p.mouse.move(r.x+r.width/2,r.y+r.height/2);
+  await p.mouse.down();await p.mouse.move(r.x+r.width/2,r.y+r.height/2+29,{steps:8});await p.mouse.up();
+  const gain=await p.evaluate(()=>IntervalBand.getRigState().namIn);
+  assert(gain<gain0);
+  assert.equal(Number(await knob.getAttribute('aria-valuenow')),gain);
+  await click('studio-mix');
+  assert(await p.locator('.ivst-band').isVisible());
+  await click('studio-rig');
+  assert.equal(await p.evaluate(()=>IntervalBand.getRigState().namIn),gain);
+  await click('rig-reset');
+  assert.equal(await p.evaluate(()=>IntervalBand.getRigState().namIn),gain0);
+  await click('studio-clean');
+  await click('jam-play');
+  await p.waitForFunction(()=>window.IntervalBand.playing && IntervalAmp.status().state==='on',null,{timeout:22000});
+  const playing=await p.evaluate(()=>{
+    const b=IntervalBand;
+    window.originalTransport=b.transport;
+    return [b.songId,b.transport.ctx.currentTime,b.prefs.players.gtr.on,b.prefs.players.gtr.vol];
+  });
+  await click('jam-mode:play');
+  await click('jam-mode:write');
+  await click('jam-mode:studio');
+  await click('studio-rig');
+  await click('studio-crunch');
+  await p.waitForFunction(()=>IntervalAmp.status().rig==='british_crunch'&&IntervalAmp.status().state==='on',null,{timeout:15000});
+  const treble=await p.evaluate(()=>IntervalBand.getRigState().post.eq9[6]);
+  await p.locator(key('amp-treble')).press('ArrowUp');
+  assert(await p.evaluate(()=>IntervalBand.getRigState().post.eq9[6])>treble);
+  const live=await p.evaluate(()=>{
+    const b=IntervalBand;
+    return [b.songId,b.transport.ctx.currentTime,b.prefs.players.gtr.on,b.prefs.players.gtr.vol,b.transport===window.originalTransport,b.playing,IntervalAmp.status().model];
+  });
+  assert.deepEqual([live[0],...live.slice(2)],[playing[0],...playing.slice(2),true,true,'riffsmith-distorted.json']);
+  assert(live[1]>playing[1]);
+  assert.equal(await p.locator(key('jam-play')+':visible').count(),1);
+  await click('jam-play');
+  await p.waitForFunction(()=>!IntervalBand.playing);
+  console.log('Live clock continued',playing[1],live[1],live.slice(4));
+  await p.setViewportSize({width:390,height:844});
+  await p.locator(key('amp-list-master')).waitFor();
+  await shot('Pocket');
+  await click('studio-stage-reverb');
+  await p.locator(key('stage-post.reverb.mix')+':visible').press('End');
+  assert.equal((await current()).post.reverb.mix,.6);
+  await click('studio-stage-amp');
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.setViewportSize({width:1366,height:768});
+  await shot('Laptop');
+  await p.setViewportSize({width:3440,height:1440});
+  await shot('Ultrawide');
+  await p.setViewportSize({width:1600,height:960});
+  await p.evaluate(()=>history.replaceState(null,'','#/jam/studio/rig'));
+  await p.reload({waitUntil:'domcontentloaded'});
+  await p.waitForSelector(key('studio-rig'));
+  await p.waitForSelector('.iv-amp.loaded');
+  await p.route('**/rig/amp-strata.webp*',r=>r.abort());
+  await click('studio-heavy');
+  await p.waitForSelector('.iv-amp.no-art');
+  assert(await mid.isVisible());
+  await click('jam-mode:play');
+  assert(await p.locator(key('jam-play')).isVisible());
+  await click('jam-mode:write');
+  await click('jam-tray:band');
+  await p.locator(key('rig-save')).waitFor();
+  await click('studio-open');
+  assert(await p.locator(key('studio-rig')).isVisible());
+  assert.deepEqual(errors,[]);
+  if(output){
+    // Stack the three live faces, including the current knob indicators, for phone review.
+    const gallery=await ctx.newPage();
+    await gallery.setContent('<style>body{margin:0;background:#100f0e;display:grid;gap:6px;width:min-content}</style>'+
+      portraits.map(png=>'<img src="data:image/png;base64,'+png.toString('base64')+'">').join(''));
+    await gallery.locator('body').screenshot({path:path.join(output,'Cabinets.png')});
+  }
+  await ctx.close();
+
+  // Installing the app does not prefetch the plates. A viewed head is available offline.
+  const offline=await browser.newContext({serviceWorkers:'allow'});
+  const tab=await offline.newPage();
+  await tab.goto(base+'?sw=1#/jam',{waitUntil:'load'});
+  await tab.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  const asset='rig/'+artPath('regent');
+  assert.equal(await tab.evaluate(async()=> {
+    for(const key of await caches.keys()) {
+      const files=await (await caches.open(key)).keys();
+      if(files.some(r=>r.url.includes('/rig/amp-'))) return true;
+    }
+    return false;
+  }),false);
+  assert(await tab.evaluate(async file=>(await fetch(file)).ok,asset));
+  await tab.waitForFunction(async file=>!!(await caches.match(file)),asset);
+  await offline.setOffline(true);
+  assert(await tab.evaluate(async file=>(await fetch(file)).ok,asset));
+  await offline.close();
+  console.log('Passed Studio, all four asset hashes, fallback, legacy route and offline cache.');
+ }finally{await browser?.close();server.kill();}
+})().catch(e=>{console.error(e);process.exitCode=1});
+

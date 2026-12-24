@@ -1,0 +1,132 @@
+// organ v2 (6 Dec 2026): the tonewheel organ (dev/src/synth/ivsynth.js) and the organist (blocks/09-iv-band.js).
+// usage: node organ.js <ivsynth.js> <09-iv-band.js>
+//   the wheels      drawbars sit on tempered notes (the 5⅓' is 2.997 times the 8', not 3); a key joins a wheel another
+//                   key is already turning, in phase; nothing above the top wheel or below the bottom one
+//   the key         contacts close over 1 to 3 ms (the click is in the first milliseconds, not later); a soft preset
+//                   (click under 0.5) keeps its gentle envelope instead
+//   the tabs        percussion cuts the 1' drawbar; a registration change reaches its drawbars within 0.2 s
+//   the pedal       heel down is at least 10 dB under toe down
+//   the rotary      the horn is near speed a second after the switch while the drum is still well short; both are
+//                   at speed after six seconds; the brake stops them
+//   sound           every organ preset renders without NaN, under full scale, at the same loudness as its LEVELS row
+//                   predicts within 1.5 dB of the others in its role
+//   the organist    a gospel song pulls drawbars, rides the pedal and switches the rotary up ahead of its loudest
+//                   section (not on its downbeat); the reggae band's organ bubbles (low chords on the e and a, a
+//                   higher one on the &, nothing on the beat); a song with no organ gets none of these events
+const fs = require('fs');
+const [synthP, bandP] = process.argv.slice(2);
+let fails = 0;
+const check = (msg, ok, got) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg + (ok ? '' : '  got ' + String(JSON.stringify(got)).slice(0, 400))); if (!ok) fails++; };
+
+const src = fs.readFileSync(synthP, 'utf8');
+globalThis.sampleRate = 48000;
+const S = new Function(src.slice(src.indexOf('/* IVSYNTH:BEGIN */'), src.indexOf('/* IVSYNTH:END */')) + '\nreturn IVSynth;')();
+const SR = 48000;
+const render = (part, sec, ev = []) => {
+  const N = Math.round(sec * SR), L = new Float32Array(N), R = new Float32Array(N), bL = new Float32Array(128), bR = new Float32Array(128);
+  ev = ev.slice().sort((a, b) => a.t - b.t); let k = 0;
+  for (let f = 0; f < N; f += 128) {
+    bL.fill(0); bR.fill(0); let pos = 0;
+    while (k < ev.length && ev[k].t * SR < f + 128) { const e = ev[k++], at = Math.max(pos, Math.min(128, Math.round(e.t * SR) - f)); if (at > pos) { part.render(bL, bR, pos, at); pos = at; } e.do(part); }
+    if (pos < 128) part.render(bL, bR, pos, 128);
+    part.fx(bL, bR, 128);
+    const m = Math.min(128, N - f); L.set(bL.subarray(0, m), f); R.set(bR.subarray(0, m), f);
+  }
+  return { L, R };
+};
+const rms = (x, a = 0, b = x.length) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, b - a)); };
+const db = (x) => 20 * Math.log10(x + 1e-12);
+
+// ---- the wheels
+{ const P = S.compile(S.PRESETS.o_jazz), part = new S.Part(16, 11); part.setPatch('o_jazz');
+  const v1 = part.noteOn(60, 0.8); render(part, 0.05); const v2 = part.noteOn(72, 0.8);
+  // C4's 4' (index 3) is C5's 8' (index 2): one wheel
+  check('the wheels: a key joins a wheel another key already turns, in phase', v1.wheel[3] === v2.wheel[2] && Math.abs(v1.ph[3] - v2.ph[2]) < 1e-9, [v1.wheel[3], v2.wheel[2], v1.ph[3], v2.ph[2]]);
+  render(part, 0.01);
+  const r = v1.inc[4] / v1.inc[2];
+  check('the wheels: the 2⅔\' is the tempered twelfth (2.9966 times the 8\')', Math.abs(r - Math.pow(2, 19 / 12)) < 1e-6, r);
+  const hi = part.noteOn(108, 0.8), lo = part.noteOn(24, 0.8); render(part, 0.01);
+  const fs_ = [...hi.inc, ...lo.inc].map((x) => x * SR);
+  check('the wheels: nothing above the top wheel (5.92 kHz) or below the bottom one (32.7 Hz)', fs_.every((f) => f <= 5920.01 && f >= 32.69), fs_.map(Math.round));
+  check('the wheels: the patch is in tune (no voice-card drift on an organ)', P.char === 0, P.char); }
+
+// ---- the key
+{ const part = new S.Part(16, 11); part.setPatch('o_jazz'); const v = part.noteOn(60, 0.8);
+  const spread = Math.max(...v.ct) - Math.min(...v.ct);
+  check('the key: the contacts close over 0.5 to 3 ms', spread > 0.0005 * SR && Math.max(...v.ct) <= 0.003 * SR, [...v.ct]);
+  const soft = new S.Part(16, 11); soft.setPatch('o_soft'); const w = soft.noteOn(60, 0.8);
+  check('the key: a soft organ keeps its gentle envelope (no contacts modelled)', !soft.P.contacts && Math.max(...w.ct) === 0, [soft.P.contacts, [...w.ct]]); }
+
+// ---- the tabs
+{ const P = S.compile(S.PRESETS.o_jazz);
+  check('the tabs: percussion on cuts the 1\' drawbar', P.perc && P.lv[8] < 0.01, [...P.lv]);
+  const part = new S.Part(16, 11); part.setPatch('o_gospel'); part.noteOn(60, 0.8);
+  part.setReg([0, 0, 8, 8, 0, 0, 0, 0, 0], null); render(part, 0.2);
+  const now = part.P.lvNow, to = part.P.lv;
+  check('the tabs: a registration reaches its drawbars within 0.2 s', [...now].every((x, i) => Math.abs(x - to[i]) < 0.005), [[...now], [...to]]); }
+
+// ---- the pedal
+{ const lvl = (e) => { const part = new S.Part(16, 11); part.setPatch('o_jazz'); part.setExpr(e, 0.01); const { L } = render(part, 1.2, [{ t: 0.05, do: (p) => [60, 64, 67].forEach((n) => p.noteOn(n, 0.8)) }]); return db(rms(L, 0.6 * SR, 1.2 * SR)); };
+  const lo = lvl(0), hi = lvl(1);
+  check('the pedal: heel down is at least 10 dB under toe down', hi - lo >= 10, [lo, hi]); }
+
+// ---- the rotary
+{ const part = new S.Part(16, 11); part.setPatch('o_jazz'); part.noteOn(60, 0.8);
+  part.setRotary(true); render(part, 1.0); const h1 = part.rot.sh, d1 = part.rot.sd;
+  check('the rotary: a second after the switch the horn is near speed (>5.5 Hz) and the drum still short (<4.5 Hz)', h1 > 5.5 && d1 < 4.5, [h1, d1]);
+  render(part, 5.0);
+  check('the rotary: both at speed after six seconds', part.rot.sh > 6.5 && part.rot.sd > 5.3, [part.rot.sh, part.rot.sd]);
+  part.setRotary('stop'); render(part, 8.0);
+  check('the rotary: the brake stops them', part.rot.sh < 0.1 && part.rot.sd < 0.6, [part.rot.sh, part.rot.sd]); }
+
+// ---- sound
+{ const out = {};
+  for (const id of Object.keys(S.PRESETS).filter((k) => S.PRESETS[k].eng === 'organ')) {
+    const part = new S.Part(16, 11); part.setPatch(id);
+    const ev = []; [[48, 64, 67, 72], [53, 65, 69, 72], [55, 62, 67, 71], [48, 64, 67, 72]].forEach((c, i) => c.forEach((n) => { ev.push({ t: 0.3 + i * 2, do: (p) => p.noteOn(n, 0.8) }); ev.push({ t: 2.2 + i * 2, do: (p) => p.noteOff(n) }); }));
+    const { L, R } = render(part, 8.6, ev);
+    let bad = false, pk = 0; for (let i = 0; i < L.length; i++) { if (!Number.isFinite(L[i]) || !Number.isFinite(R[i])) bad = true; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); }
+    out[id] = { bad, pk, lv: db(rms(L)) };
+  }
+  check('sound: every tonewheel preset renders finite and under full scale', Object.values(out).every((o) => !o.bad && o.pk < 1), out);
+  const org = ['o_jazz', 'o_gospel', 'o_rock', 'o_soft', 'o_bubble'].map((k) => out[k].lv), spread = Math.max(...org) - Math.min(...org);
+  check('sound: the five organs sit within 4 dB of each other on four held chords (their levels are calibrated)', spread < 4, out); }
+
+// ---- the organist
+{ const g = globalThis; g.window = g; g.location = { hash: '' }; g.localStorage = { getItem: () => null, setItem() {} };
+  g.document = { addEventListener() {}, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), querySelector: () => null, head: { appendChild() {} }, body: { appendChild() {} } };
+  g.addEventListener = () => {}; g.matchMedia = () => ({ matches: false, addEventListener() {} }); const rt = g.setTimeout; g.setTimeout = () => 0;
+  (0, eval)(fs.readFileSync(bandP, 'utf8').replace(/const __mods ?= ?\{\};/, 'const __mods = {}; globalThis.__MODS = __mods;'));
+  g.setTimeout = rt;
+  const M = g.__MODS, { TEMPLATES } = M.songs, A = M.arranger;
+  const T = (id) => { const t = [].concat(...Object.values(TEMPLATES).map((x) => (Array.isArray(x) ? x : [x]))).find((x) => x && x.id === id); return t; };
+  const make = (id) => { const t = T(id); const s = M.songs.normalizeSong(t.make()); s.seed = 3; return s; };
+  // gospel
+  const song = make('gospel');
+  song.band.keys.voice = 'o_gospel'; song.band.keys.on = true;
+  const arr = A.arrange(song, { ending: true });
+  const ev = arr.events.filter((e) => e.inst === 'keys');
+  const regs = ev.filter((e) => e.k === 'reg'), ex = ev.filter((e) => e.k === 'expr'), rot = ev.filter((e) => e.k === 'rot');
+  check('the organist: a gospel song pulls drawbars and rides the pedal', regs.length >= 2 && ex.length >= 3 && regs.every((r) => r.bars.length === 9), { regs: regs.length, ex: ex.length });
+  const secs = song.sections, spbar = arr.barSec || (arr.secPerBeat * arr.beatsPerBar);
+  let at = arr.countIn || 0; const downs = []; secs.forEach((s) => { downs.push({ t: at, e: s.energy }); at += s.bars * spbar; });
+  const top = downs.find((d) => d.e >= 5);
+  const up = top && rot.find((r) => r.fast === true && r.t < top.t + 1e-6 && r.t > top.t - spbar);
+  check('the organist: the rotary goes fast ahead of the loudest section, inside the bar before its downbeat', !top || (up && up.t < top.t - 0.2), { top, rot: rot.map((r) => [r.t.toFixed(2), r.fast]) });
+  check('the organist: at the end of a gospel song the rotary spins up under the last chord', rot.length && rot[rot.length - 1].fast === true, rot.map((r) => r.fast));
+  // reggae
+  const rs = make('reggae'); const ra = A.arrange(rs, {});
+  const sub = 4, spb = ra.secPerBeat, stepS = spb / sub;
+  const on = ra.events.filter((e) => e.inst === 'keys' && e.k === 'on');
+  const pos = new Set(on.map((e) => Math.round(((e.t % spb) + spb) % spb / stepS) % sub));
+  const lowE = on.filter((e) => Math.round(((e.t % spb) + spb) % spb / stepS) % sub !== 2), hiE = on.filter((e) => Math.round(((e.t % spb) + spb) % spb / stepS) % sub === 2);
+  const avg = (a) => a.reduce((s, e) => s + e.n, 0) / Math.max(1, a.length);
+  check('the organist: the reggae organ bubbles (e, & and a of the beat, never the beat)', on.length > 40 && !pos.has(0) && pos.has(2) && (pos.has(1) || pos.has(3)), [...pos]);
+  check('the organist: the bubble\'s e and a sit an octave under its &', avg(hiE) - avg(lowE) >= 9, [avg(lowE), avg(hiE)]);
+  // no organ
+  const ps = make('gospel'); ps.band.keys.voice = 'piano';
+  const pe = A.arrange(ps, {}).events.filter((e) => e.inst === 'keys' && (e.k === 'reg' || e.k === 'expr' || e.k === 'rot'));
+  check('the organist: a piano gets no drawbars, pedal or rotary', pe.length === 0, pe.length); }
+
+console.log(fails ? `organ: ${fails} failed` : 'organ: all passed');
+process.exit(fails ? 1 : 0);

@@ -1,0 +1,482 @@
+[
+ {
+  "id": "HLS-TAB",
+  "old": "<strong>TAB</strong> tells you which string to play and which fret to press. It’s quick to learn and quick to read. What it usually doesn’t tell you is <em>when</em>, and that’s the part worth learning properly.",
+  "new": "<strong>TAB</strong> tells you which string to play and which fret to press. It’s quick to learn and quick to read. What it usually leaves out is <em>when</em>, which is an odd thing for written music to forget, and it’s the part worth learning properly.",
+  "why": "point at the odd thing"
+ },
+ {
+  "id": "HLS-TAB",
+  "old": "A number on a line is a fret. <strong>0</strong> means the open string. Read left to right.",
+  "new": "A number on a line is a fret. <strong>0</strong> means the open string. Read left to right, the order the notes arrive in.",
+  "why": "reason for left to right"
+ },
+ {
+  "id": "HLS-TAB",
+  "old": "Beethoven’s tune, in C major, standard tuning, no capo.",
+  "new": "Beethoven’s tune, in C major, standard tuning, no capo. One fret number turns up on two different lines below. Before you play, guess: the same note both times, or two different ones?",
+  "why": "ask before telling"
+ },
+ {
+  "id": "HLS-TAB",
+  "old": "Bar 1: pick the thin E open twice, then fret 1, then fret 3. Bar 2: back down 3, 1, 0, then fret 3 on the B string. Notice: fret 3 on the top line is G; fret 3 on the B string is D. Same number, different string, different note. TAB is an address, not a pitch.",
+  "new": "Bar 1: pick the thin E open twice, then fret 1, then fret 3. Bar 2: back down 3, 1, 0, then fret 3 on the B string. So, the guess: fret 3 on the top line is G, and fret 3 on the B string is D. Same number, different string, different note. TAB is an address, not a pitch.",
+  "why": "answers the guess"
+ },
+ {
+  "id": "HLS-TAB",
+  "old": "Hear <strong>First four bars</strong> and follow along.",
+  "new": "Hear <strong>First four bars</strong> and follow the numbers with a finger, so your eye learns the left-to-right pace before your hand has to keep it.",
+  "why": "reason for following along"
+ },
+ {
+  "id": "HLS-TAB",
+  "old": "This is TAB’s big limitation. Plain TAB often has no rhythm at all, just spacing that may or may not mean anything. So when you learn from TAB:",
+  "new": "This is TAB’s big gap. Plain TAB often has no rhythm at all, only spacing that may mean something or may be the typist’s mood. So when you learn from TAB:",
+  "why": "one smile, at notation"
+ },
+ {
+  "id": "HLS-TAB",
+  "old": "Listen to the recording first, and use TAB to find <em>where</em>.",
+  "new": "Listen to the recording first, so your ear has the rhythm, then use TAB to find <em>where</em>.",
+  "why": "instruction gets its reason"
+ },
+ {
+  "id": "HLS-READING",
+  "old": "Sheet music looks like code until you notice that you already know three of the notes. Pick the open G, B and high E strings one at a time. That’s where we start.",
+  "new": "Sheet music looks like code until you notice that you already know three of the notes. Pick the open G, B and high E strings one at a time. Those three are the way in.",
+  "why": "no we"
+ },
+ {
+  "id": "HLS-READING",
+  "old": "Hear <strong>Open G, B, E one at a time</strong> and point at each one as it plays.",
+  "new": "Hear <strong>Open G, B, E one at a time</strong> and point at each one on the staff as it plays, so eye and ear learn the three together.",
+  "why": "reason for pointing"
+ },
+ {
+  "id": "HLS-READING",
+  "old": "One more thing. Guitar music is written <strong>an octave higher</strong> than it sounds, so most of the instrument fits on the staff. You’ll never notice playing alone. It matters only when you share parts with a piano or singer. <a href=\"#/library/E10\">Reading music</a> explains why.",
+  "new": "One odd thing. Guitar music is written <strong>an octave higher</strong> than it sounds, so that most of the instrument fits on the staff. Playing alone, nothing gives it away. It matters only when you share parts with a piano or a singer. <a href=\"#/library/E10\">Reading music</a> explains why.",
+  "why": "odd thing, no heard-claim"
+ },
+ {
+  "id": "HLS-READING",
+  "old": "The first bar of our reading tune is <strong>G, B, D, E</strong>: second line, middle line, fourth line, top space. D is the one new note: count up from B (middle line) to the next line, and that’s D, at string 2, fret 3.",
+  "new": "The first bar of the reading tune is <strong>G, B, D, E</strong>: second line, middle line, fourth line, top space. Three of those you already own. Which one is the stranger? D: count up from B (middle line) to the next line, and that’s D, at string 2, fret 3.",
+  "why": "no our; a real question"
+ },
+ {
+  "id": "HLS-READING",
+  "old": "Reading speed comes from many short, fresh attempts, not from one long session on the same page.",
+  "new": "Reading speed comes from many short, fresh attempts, not from one long session on the same page, because by the tenth pass you are remembering the tune, not reading it.",
+  "why": "reason for short attempts"
+ },
+ {
+  "id": "HLS-LISTEN",
+  "old": "We’ll use the traditional round <em>Frère Jacques</em>, in C.",
+  "new": "The tune is the traditional round <em>Frère Jacques</em>, in C. It repeats itself shamelessly, which is about to be useful.",
+  "why": "no we; smile and thread"
+ },
+ {
+  "id": "HLS-LISTEN",
+  "old": "Hear <strong>Melody on its own</strong> and listen to just the first four notes. They start and end on the same pitch: a handy anchor.",
+  "new": "Hear <strong>Melody on its own</strong> and listen to just the first four notes. Do they end where they started? They do: the same pitch at both ends, which makes a handy anchor.",
+  "why": "ask before telling"
+ },
+ {
+  "id": "HLS-LISTEN",
+  "old": "If you don’t know which string to try, play any note and ask one question: is the melody’s note higher or lower? Then move in that direction. You’ll be within a few frets in seconds.",
+  "new": "If you don’t know which string to try, play any note and ask one question: is the melody’s note higher or lower? Then move in that direction. Asked a few times over, that one question closes in on any note.",
+  "why": "no promise about speed"
+ },
+ {
+  "id": "HLS-LISTEN",
+  "old": "On a song you want to learn, choose one part you can hear clearly. Not the whole arrangement: one part. Find its first note using step 1, its shape using step 2, and look for repeats. Write down what you’ve found, with question marks for anything you’re unsure of. Tomorrow, try to play it before you listen again.",
+  "new": "On a song you want to learn, choose one part you can hear clearly. Not the whole arrangement: one part. Find its first note using step 1, its shape using step 2, and look for repeats. Write down what you’ve found, with question marks for anything you’re unsure of. Tomorrow, try to play it before you listen again, because that shows what your ear kept overnight.",
+  "why": "reason for waiting a day"
+ },
+ {
+  "id": "HLS-CHORDS",
+  "old": "We’ll use <em>Frère Jacques</em>, the traditional round, in C. Two chords: <strong>C</strong> and <strong>G7</strong>.",
+  "new": "The tune is <em>Frère Jacques</em>, the traditional round, in C. Two chords carry all of it: <strong>C</strong> and <strong>G7</strong>.",
+  "why": "no we"
+ },
+ {
+  "id": "HLS-CHORDS",
+  "old": "A dot means “keep the chord you’ve got”. Notice the <strong>harmonic rhythm</strong> speeding up: one chord per bar at the start, two per bar in bars 5–6, three in bars 7–8. That’s the music building towards its ending, and the chart shows it before you’ve played a note.",
+  "new": "A dot means “keep the chord you’ve got”. Now count the chords in each bar as you read down: one per bar at the start, two per bar in bars 5–6, three in bars 7–8. How fast the chords change is the <strong>harmonic rhythm</strong>, and here it quickens as the music builds towards its ending. The chart shows that before you’ve played a note.",
+  "why": "count first, term second"
+ },
+ {
+  "id": "HLS-CHORDS",
+  "old": "Hear <strong>Melody on its own</strong>. Then <strong>Melody over C and G7 bass notes</strong>: one low note per chord, C3 or G2, exactly where the chart puts them. Even that thin accompaniment makes the harmony clear. Notice how G7 always arrives where the melody leans hardest: the quick G–A–G–F run, and the low G in the bell bars.",
+  "new": "Hear <strong>Melody on its own</strong>. Then <strong>Melody over C and G7 bass notes</strong>: one low note per chord, C3 or G2, exactly where the chart puts them. Even that thin accompaniment makes the harmony clear. Listen for where G7 arrives. It is always where the melody leans hardest: the quick G–A–G–F run, and the low G in the bell bars.",
+  "why": "a thing to listen for"
+ },
+ {
+  "id": "HLS-CHORDS",
+  "old": "The shapes are <strong>C · x32010</strong> and <strong>G7 · 320001</strong> (strings 6 to 1; x means don’t play that string). Strum once per chord change to start: one strum on each beat that has a chord in the table, and let it ring.",
+  "new": "The shapes are <strong>C · x32010</strong> and <strong>G7 · 320001</strong> (strings 6 to 1; x means don’t play that string). Strum once per chord change to start: one strum on each beat that has a chord in the table, and let it ring, so the only thing your hands have to get right is the moment of the change.",
+  "why": "reason for one strum"
+ },
+ {
+  "id": "HLS-CHORDS",
+  "old": "Make the G7 shape and pick only the two thinnest strings: B (open, B3) and F (string 1, fret 1, F4). Now C: C (string 2, fret 1) and E (string 1, open).",
+  "new": "Make the G7 shape and pick only the two thinnest strings: B (open, B3) and F (string 1, fret 1, F4). Now C: C (string 2, fret 1) and E (string 1, open). Which way did each note move, and how far?",
+  "why": "question before the answer"
+ },
+ {
+  "id": "HLS-PRACTICE",
+  "old": "We’ll use <em>Amazing Grace</em>, the traditional tune <em>New Britain</em>, in G major, in 3/4.",
+  "new": "The song is <em>Amazing Grace</em>, the traditional tune <em>New Britain</em>, in G major, in 3/4.",
+  "why": "no we"
+ },
+ {
+  "id": "HLS-PRACTICE",
+  "old": "Hear <strong>One verse</strong>. The first two lines begin with the same six notes, then go to different places. The second line ends on a high D that’s held for five full beats before the next line starts.",
+  "new": "Hear <strong>One verse</strong> and listen for the place where the least happens. The first two lines begin with the same six notes, then go to different places. The second line ends on a high D that’s held for five full beats before the next line starts.",
+  "why": "a thing to listen for"
+ },
+ {
+  "id": "HLS-PRACTICE",
+  "old": "Holding a note for five beats is where most people go wrong. Not because it’s hard to play, but because nothing happens, and the count slips. The next entrance arrives early.",
+  "new": "That still place is where most people go wrong, which is lopsided: the trouble sits in the bars with the fewest notes. Holding a note for five beats isn’t hard to play. It’s hard to wait through, because nothing happens, the count slips, and the next entrance arrives early.",
+  "why": "odd thing, said plainly"
+ },
+ {
+  "id": "HLS-PRACTICE",
+  "old": "Play from bar 5 to bar 10: a few bars before the join and a few after.",
+  "new": "Play from bar 5 to bar 10: a few bars before the join and a few after, so you reach the join already moving, the way the song does.",
+  "why": "reason for the run-up"
+ },
+ {
+  "id": "HLS-RIFF",
+  "old": "A good riff is a small idea with a clear identity, one you can repeat and vary without losing it. You build that identity by changing one thing at a time and keeping what works.",
+  "new": "A good riff is a small idea you’d know anywhere: repeat it, bend it, and it is still itself. You get there by changing one thing at a time and keeping what works.",
+  "why": "less textbook, same claim"
+ },
+ {
+  "id": "HLS-RIFF",
+  "old": "Hear <strong>On the beats · 1, 2, 3, 4</strong>. Every note lands on a number. It’s fine, if a bit polite. Now hear <strong>Between the beats · 1, 2&amp;, 3&amp;, 4&amp;</strong>. The first E still lands on 1, but the rest arrive on the “ands”, between the beats. Same notes, same order. Suddenly it has a groove.",
+  "new": "Hear <strong>On the beats · 1, 2, 3, 4</strong>. Every note lands on a number. It’s fine, if a bit polite. Now hear <strong>Between the beats · 1, 2&amp;, 3&amp;, 4&amp;</strong>. The first E still lands on 1, but the rest arrive on the “ands”, between the beats. Same notes, same order. Which one sounds like a riff? All that moved was three notes, half a beat each, and now it has a groove.",
+  "why": "ask, then say what moved"
+ },
+ {
+  "id": "HLS-RIFF",
+  "old": "Tap both rhythms on one muted string before you add pitches. If the rhythm alone sounds like something, you’re halfway there.",
+  "new": "Tap both rhythms on one muted string before you add pitches, because a riff’s rhythm has to stand up without its notes. If the rhythm alone sounds like something, you’re halfway there.",
+  "why": "reason for tapping first"
+ },
+ {
+  "id": "HLS-RIFF",
+  "old": "Hear <strong>Same riff over E minor</strong>, then <strong>Same riff over C major</strong>. The riff hasn’t changed a note.",
+  "new": "Hear <strong>Same riff over E minor</strong>, then <strong>Same riff over C major</strong>. The riff hasn’t changed a note. Does it sound like the same riff?",
+  "why": "question the next block answers"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "old": "Put on the official recording of <strong>Everlong</strong> (Dave Grohl / Foo Fighters, 1997) and listen to the opening guitar figure. The energy sounds like a rush of bright, yearning chords — yet your upper fingers barely move at all. The harmonic story happens because <strong>stationary upper notes change their job every time the bass note moves underneath them</strong>.",
+  "new": "Put on the official recording of <strong>Everlong</strong> (Dave Grohl / Foo Fighters, 1997) and listen to the opening guitar figure. It sounds like a rush of bright, yearning chords. Here is the odd part: the upper fingers barely move at all. The chords change because <strong>stationary upper notes change their job every time the bass note moves underneath them</strong>.",
+  "why": "odd thing; no em dash"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "old": "<strong>Teaching reduction notice:</strong> This study uses an original analytical reduction (isolated voicings, a controlled single-variable comparison, rhythmic pulse analysis, and an open variation prompt) for private study — never a full tablature, score, or lyric transcription.",
+  "new": "<strong>Teaching reduction notice:</strong> This study uses an original analytical reduction (isolated voicings, a controlled single-variable comparison, rhythmic pulse analysis, and an open variation prompt) for private study. It is never a full tablature, score, or lyric transcription.",
+  "why": "no em dash"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "old": "Drop D tuning (<code>D2–A2–D3–G3–B3–E4</code>) lowers string 6 by one whole tone so one finger can bar low fifths on strings 6 and 5 while your upper fingers stay parked around frets 6 and 7. Tune your 6th string down right here if a guitar is in your hands, then find the two held upper pitches: <strong>A3</strong> (string 4, fret 7) and <strong>C♯4</strong> (string 3, fret 6).",
+  "new": "Drop D tuning (<code>D2–A2–D3–G3–B3–E4</code>) lowers string 6 by one whole tone, so that one finger can bar low fifths on strings 6 and 5 while your upper fingers stay parked around frets 6 and 7. If a guitar is in your hands, tune string 6 down right here, then find the two notes that never leave: <strong>A3</strong> (string 4, fret 7) and <strong>C♯4</strong> (string 3, fret 6).",
+  "why": "canon string naming; reason"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "old": "On paper, <code>Dmaj7</code>, <code>Bm9</code>, and <code>G(♯11)</code> look like advanced jazz symbols. On the fretboard, they are one two-finger ceiling over three bass floors:",
+  "new": "On paper, <code>Dmaj7</code>, <code>Bm9</code> and <code>G(♯11)</code> look like something from a jazz exam. On the neck, they are one two-finger ceiling over three bass floors:",
+  "why": "the neck; one smile"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "old": "To prove how much weight that one colour voice carries, hold everything else identical (same Drop D bass, same A3 fifth, matched loudness and duration) and swap <strong>only C♯4 → D4</strong>.",
+  "new": "How much weight does that one colour note carry? Guess, then test it: hold everything else identical (same Drop D bass, same A3 fifth, matched loudness and duration) and swap <strong>only C♯4 → D4</strong>, one semitone.",
+  "why": "guess before the test"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "old": "Dave Grohl approached the rhythm guitar like a drum kit: low Drop D strings act like kick hits while accented upper-dyad strokes act like snare ghosts inside an unbroken sixteenth-note down-up motion. Compare a flat sixteenth stream against accented <code>3 + 3 + 3 + 3 + 4</code> waves below:",
+  "new": "Dave Grohl approached the rhythm guitar like a drum kit: low Drop D strings act like kick hits while accented upper-dyad strokes act like snare ghosts inside an unbroken sixteenth-note down-up motion. Compare a flat sixteenth stream with the accented <code>3 + 3 + 3 + 3 + 4</code> waves below, and listen for where the accents stop agreeing with the beat:",
+  "why": "a thing to listen for"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "old": "How do you make a chorus explode after a dense verse without muddying the mix? Before the chorus hits, the guitar switches to a two-note <strong>octave grip</strong> on strings 5 and 3 (muting strings 6, 4, 2, and 1 with the side of the index finger), climbing up the D major scale one grip at a time before landing on wide one-finger Drop D power chords (<code>B5 → G5 → D5 → A5</code>).",
+  "new": "The verse is dense. So how does the chorus get bigger without turning to mud? By getting thinner first. Before the chorus hits, the guitar switches to a two-note <strong>octave grip</strong> on strings 5 and 3 (the side of the index finger mutes strings 6, 4, 2, and 1, so only the octave sounds), climbing the D major scale one grip at a time before landing on wide one-finger Drop D power chords (<code>B5 → G5 → D5 → A5</code>).",
+  "why": "real question; reason for muting"
+ },
+ {
+  "id": "BTS-EVERLONG",
+  "old": "Now build your own arrangement over the D major frame. Keep <code>A3 + C♯4</code> pinned while walking the low D string through a new bass order (<code>D → G → B → A</code>), silence the band guitar to carry the sixteen-note pulse yourself, or pin the study to your Stand.",
+  "new": "Now make it yours over the D major frame. Keep <code>A3 + C♯4</code> pinned while you walk the low D string through a new bass order (<code>D → G → B → A</code>), and listen for the job the two held notes take on each time. Or silence the band guitar and carry the sixteenth-note pulse yourself. Pin the study to your Stand if you mean to come back to it.",
+  "why": "close with a listening task"
+ },
+ {
+  "id": "BTS-MIAB",
+  "old": "Listen to the opening guitar arpeggio of <strong>Message in a Bottle</strong> (Sting &amp; Andy Summers / The Police, 1979). What gives it that wide, glassy ring is one harmonic building block: <strong>two perfect fifths stacked one on top of the other</strong> (root → fifth → ninth, an <code>add9</code> shell with no third). On guitar, those exact three pitches live on more than one string set — and choosing your route changes both hand span and string timbre.",
+  "new": "Listen to the opening guitar arpeggio of <strong>Message in a Bottle</strong> (Sting &amp; Andy Summers / The Police, 1979). That wide, glassy ring comes from one building block: <strong>two perfect fifths stacked one on top of the other</strong> (root → fifth → ninth, an <code>add9</code> shell with no third). Here is the lucky part for a guitarist: those exact three pitches live on more than one string set, and the route you choose changes both the hand span and the tone of the strings.",
+  "why": "lucky thing; no em dash"
+ },
+ {
+  "id": "BTS-MIAB",
+  "old": "<strong>Teaching reduction notice:</strong> This study presents an original analytical reduction of the stacked-fifths <code>1–5–9</code> cell, a controlled multi-route comparison of identical MIDI pitches, an articulation gate study, and a creative variation prompt — never a full tab, score, or lyric copy.",
+  "new": "<strong>Teaching reduction notice:</strong> This study presents an original analytical reduction of the stacked-fifths <code>1–5–9</code> cell, a controlled multi-route comparison of identical MIDI pitches, an articulation gate study, and a creative variation prompt. It is never a full tab, score, or lyric copy.",
+  "why": "no em dash"
+ },
+ {
+  "id": "BTS-MIAB",
+  "old": "A normal triad stacks thirds (<code>1 – 3 – 5</code> or <code>1 – ♭3 – 5</code>), declaring major or minor right away. Take <code>C♯</code>, jump up a perfect fifth (+7 semitones) to <code>G♯</code>, and jump up a second perfect fifth (+7 semitones more) to <code>D♯</code>. Together they span fourteen semitones — a major ninth — without a single third:",
+  "new": "A normal triad stacks thirds (<code>1 – 3 – 5</code> or <code>1 – ♭3 – 5</code>), which settles major or minor right away. Now stack something wider. Take <code>C♯</code>, jump up a perfect fifth (+7 semitones) to <code>G♯</code>, and jump up a second perfect fifth (+7 semitones more) to <code>D♯</code>. Together they span fourteen semitones, a major ninth, without a single third:",
+  "why": "chords do not declare"
+ },
+ {
+  "id": "BTS-MIAB",
+  "old": "Every route below sounds the <strong>exact same three MIDI pitches</strong>: <strong>C♯3 (49) → G♯3 (56) → D♯4 (63)</strong>. Switch between routes and watch the cross-string voice arrows show how the G–B major-third seam trades a 5-fret stretch for a compact 3-fret string skip.",
+  "new": "Every route below sounds the <strong>exact same three MIDI pitches</strong>: <strong>C♯3 (49) → G♯3 (56) → D♯4 (63)</strong>. Guess which route is kindest to the hand before you switch. Then watch the arrows: across the G–B seam, where the two strings sit a major third apart, a 5-fret stretch turns into a compact 3-fret string skip.",
+  "why": "guess first; reason for seam"
+ },
+ {
+  "id": "BTS-MIAB",
+  "old": "Pitches are only half the signature. Compare the exact same <code>4–6–8</code> cell when all three strings are held down so they ring across one another versus when each fretting finger releases right after picking to create a clipped New Wave gate:",
+  "new": "Pitches are only half the signature. The other half is how long each one lasts. Compare the exact same <code>4–6–8</code> cell two ways: with all three strings held down so they ring across one another, and with each fretting finger releasing right after the pick, for a clipped New Wave gate. Which of the two leaves more room for a drummer?",
+  "why": "question the checkpoint answers"
+ },
+ {
+  "id": "BTS-MIAB",
+  "old": "Slide that exact frozen <code>1–5–9</code> shape across four roots — <code>C♯ → A → B → F♯</code> — and look at the twelve pitches it generates against the seven notes of <strong>C♯ natural minor</strong> (<code>C♯ – D♯ – E – F♯ – G♯ – A – B</code>):",
+  "new": "Slide that exact frozen <code>1–5–9</code> shape across four roots, <code>C♯ → A → B → F♯</code>, and check the twelve pitches it produces against the seven notes of <strong>C♯ natural minor</strong> (<code>C♯ – D♯ – E – F♯ – G♯ – A – B</code>). How many fall outside the scale?",
+  "why": "no em dash; a question"
+ },
+ {
+  "id": "BTS-MIAB",
+  "old": "Because major and minor triads differ <strong>only in their third</strong>, and a <code>1–5–9</code> shell omits the third completely. And in C♯ natural minor, <code>i</code> (C♯m), <code>iv</code> (F♯m), <code>♭VI</code> (A), and <code>♭VII</code> (B) all naturally have a <strong>perfect fifth</strong> (+7) and a <strong>major ninth</strong> (+2) inside the scale!",
+  "new": "Because major and minor triads differ <strong>only in their third</strong>, and a <code>1–5–9</code> shell omits the third completely. And in C♯ natural minor, <code>i</code> (C♯m), <code>iv</code> (F♯m), <code>♭VI</code> (A), and <code>♭VII</code> (B) all naturally have a <strong>perfect fifth</strong> (+7) and a <strong>major ninth</strong> (+2) inside the scale.",
+  "why": "no exclamation on plain fact"
+ },
+ {
+  "id": "BTS-MIAB",
+  "old": "Withholding thirds for the entire verse sets up a classic arrangement payoff: when the chorus arrives on <code>A – D – E</code> and <code>F♯m – D</code> / <code>C♯m</code>, full strummed chords finally deliver the warm major and minor thirds the ear has been waiting for.",
+  "new": "A verse with no thirds in it sets up a classic arrangement payoff. When the chorus arrives on <code>A – D – E</code> and <code>F♯m – D</code> / <code>C♯m</code>, full strummed chords finally supply the warm major and minor thirds the verse held back. The whole payoff is made by leaving something out.",
+  "why": "fan line from stated facts"
+ },
+ {
+  "id": "BTS-MIAB",
+  "old": "Test your favourite route (<code>4–6–8</code> stretch, <code>4–6–4</code> G–B shortcut, or <code>9–11–13</code> upper neck) over the band below, silence the guitar to carry the arpeggio yourself, or save your variation to the Stand.",
+  "new": "Take your favourite route (<code>4–6–8</code> stretch, <code>4–6–4</code> G–B shortcut, or <code>9–11–13</code> upper neck) over the band below. Then silence the guitar and carry the arpeggio yourself, and pin the variation to your Stand if it earns its place.",
+  "why": "Pin; clearer close"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "We’ll open up the chords, follow those moving notes, and use them to make choices on the guitar. By the end, you’ll have a way to hear the progression, a nearby route through its chords, and material for a melody or variation of your own.",
+  "new": "Open up the chords, follow those moving notes, and use them to make choices on the guitar. By the end you’ll have a way to hear the progression, a nearby route through its chords, and material for a melody or variation of your own. First, press Play below. Two of the four chords don’t belong to the key. See if your ear can pick them out before the study names them.",
+  "why": "no we; first sound has a question"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "<strong>Teaching reduction notice:</strong> The four-chord cycle <code>G – B – C – Cm</code> is an analytical reduction that isolates the song’s harmonic core for study, leaving room for the recording’s expressive embellishments. All interactive passages, picking exercises, and creative variations below are original Interval study arrangements — never a full tablature, score, or lyric transcription.",
+  "new": "<strong>Teaching reduction notice:</strong> The four-chord cycle <code>G – B – C – Cm</code> is an analytical reduction that isolates the song’s harmonic core for study, leaving room for the recording’s expressive embellishments. All interactive passages, picking exercises, and creative variations below are original Interval study arrangements. They are never a full tablature, score, or lyric transcription.",
+  "why": "no em dash"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Start with a familiar six-string <code>G</code> barre chord: <code>3–5–5–4–3–3</code> from low E to high E. Strummed bottom to top, those six strings produce <code>G2 – D3 – G3 – B3 – D4 – G4</code>. Open the chord up and those six pitches gather into just three labelled ingredient families:",
+  "new": "Start with a familiar six-string <code>G</code> barre chord: <code>3–5–5–4–3–3</code> from low E to high E. Strummed bottom to top, those six strings produce <code>G2 – D3 – G3 – B3 – D4 – G4</code>. Open the chord up and those six pitches sort into only three families. The guitar is repeating itself:",
+  "why": "her words: guitar repeats itself"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "The chord’s identity comes from those three relationships — root, third, and fifth. The <strong>voicing</strong> determines how you arrange them across the strings. Compare the full barre, the compact <code>5–4–3</code> triad, and open <code>G</code> side by side in the Chord Book:",
+  "new": "The chord’s identity comes from those three relationships: root, third and fifth. The <strong>voicing</strong> is how you arrange them across the strings. Compare the full barre, the compact <code>5–4–3</code> triad, and open <code>G</code> side by side in the Chord book:",
+  "why": "no em dash; Chord book"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Keep <code>G</code> as our tonal reference. The G major scale supplies seven notes: <code>G – A – B – C – D – E – F♯</code>. If we build triads on <code>G</code>, <code>B</code>, and <code>C</code> by taking alternate notes strictly from that collection, here is what G major naturally gives us:",
+  "new": "Keep <code>G</code> as home. The G major scale supplies seven notes: <code>G – A – B – C – D – E – F♯</code>. Build triads on <code>G</code>, <code>B</code>, and <code>C</code> by taking alternate notes strictly from that collection, and here is what G major gives you:",
+  "why": "no we, our, us"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Undo and restore those two alterations yourself. Use the two independent switches below — <code>Bm / B</code> for the second chord and <code>C / Cm</code> for the fourth chord — to audition all four combinations with matched timing, register, voicing, and bass support. Notice how each alteration contributes on its own, then how they feel working together, in whatever words make sense to your ear:",
+  "new": "Undo and restore those two alterations yourself. The two switches below work independently, <code>Bm / B</code> for the second chord and <code>C / Cm</code> for the fourth, so you can audition all four combinations with matched timing, register, voicing, and bass support. Listen for what each alteration adds on its own, then for the two together, and describe it in whatever words make sense to your ear:",
+  "why": "no em dash; listen for"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Now isolate each single-note change up close. First compare Bar 2’s <code>B major</code> against diatonic <code>B minor</code>:",
+  "new": "Now take each single-note change up close. First compare bar 2’s <code>B major</code> with the diatonic <code>B minor</code>. Only one note differs. Which way does it move?",
+  "why": "a ten-second question"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Next, give <code>C → Cm</code> room to be heard. Freeze <code>C major</code>: keep <code>C</code> and <code>G</code> sounding where they are while <code>E</code> snaps discretely one fret lower to <code>E♭</code> (a clean chord-tone change, not a pitch bend). Above <code>C</code>, <code>E</code> is a major third and <code>E♭</code> is a minor third; <code>C</code> and <code>G</code> stayed where they were. Changing that one chord tone changed the chord’s quality:",
+  "new": "Next, give <code>C → Cm</code> room to be heard. Freeze <code>C major</code>: keep <code>C</code> and <code>G</code> sounding where they are while <code>E</code> steps one fret lower to <code>E♭</code> (a clean change of chord tone, not a bend). Above <code>C</code>, <code>E</code> is a major third and <code>E♭</code> is a minor third. Two notes stayed put, one sank a fret, and the chord changed its quality:",
+  "why": "canon verbs: stay, sink"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "This is the lesson’s central reveal. The bass roots travel long distances across the neck — <code>G2 → B2 → C3 → C3 → G2</code> — while the three upper voices on the <code>D</code>, <code>G</code>, and <code>B</code> strings barely move a finger’s width:",
+  "new": "This is the lopsided thing at the centre of the study. The bass roots travel long distances across the neck, <code>G2 → B2 → C3 → C3 → G2</code>, while the three upper voices on the <code>D</code>, <code>G</code>, and <code>B</code> strings barely move a finger’s width:",
+  "why": "point at the lopsided thing"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Keep our compact <code>C/G</code> chord active: <code>G3 – C4 – E4</code>. Those exact three pitches — in the exact same octaves — live in two different places on the neck: frets <code>5–5–5</code> on the <code>D/G/B</code> strings, and frets <code>10–10–9</code> on the <code>A/D/G</code> strings. Lowering <code>E4</code> to <code>E♭4</code> turns <code>5–5–5</code> into <code>5–5–4</code> and <code>10–10–9</code> into <code>10–10–8</code>:",
+  "new": "Keep the compact <code>C/G</code> chord active: <code>G3 – C4 – E4</code>. Those exact three pitches, in the exact same octaves, live in two different places on the neck: frets <code>5–5–5</code> on the <code>D/G/B</code> strings, and frets <code>10–10–9</code> on the <code>A/D/G</code> strings. Lowering <code>E4</code> to <code>E♭4</code> turns <code>5–5–5</code> into <code>5–5–4</code> and <code>10–10–9</code> into <code>10–10–8</code>:",
+  "why": "no our; no em dash"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Expand those two compact cores into their full <strong>CAGED</strong> chord families and CAGED immediately answers a practical question — <em>Where else can I make this sound?</em>",
+  "new": "Expand those two compact cores into their full <strong>CAGED</strong> chord families, and CAGED answers a practical question: <em>Where else can I make this sound?</em>",
+  "why": "no em dash"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Now <strong>turn the chord into time</strong>. Sound the compact chord together first, then distribute those exact same notes through a simple original picking pattern (<code>D string → G string → B string → G string</code>):",
+  "new": "Now <strong>turn the chord into time</strong>. Sound the compact chord together first, then spread those exact same notes through a simple original picking pattern (<code>D string → G string → B string → G string</code>):",
+  "why": "plainer verb"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "An <strong>arpeggio</strong> unfolds the chord through time. Its notes still belong to the chord you were just inspecting. Practice the finger transitions across all four chords right here:",
+  "new": "That was an <strong>arpeggio</strong>: a chord unfolded through time. Its notes still belong to the chord you were just inspecting. Now practice the finger moves across all four chords right here, and look for what stays:",
+  "why": "term names what was just done"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "A chord can arrive as one attack or unfold as an arpeggio. Notes can ring across one another or leave gaps. The guitar can add an accent, lean into the groove, or leave room for another part. The pitches give us one part of the musical identity — listen now to what the performance contributes.",
+  "new": "A chord can arrive as one attack or unfold as an arpeggio. Notes can ring across one another or leave gaps. The guitar can add an accent, lean into the groove, or leave room for another part. The pitches are only one part of the musical identity. Listen now for what the performance adds.",
+  "why": "no us; no em dash"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Now try a revealing rock-arrangement experiment: <strong>remove the thirds</strong>. Strip all four chords down to root-and-fifth power chords (<code>G5 – B5 – C5 – C5</code>). Because both <code>E</code> and <code>E♭</code> have been removed, the <code>C</code>-to-<code>Cm</code> distinction disappears completely from that guitar part! Then add our small upper line (<code>D – D♯ – E – E♭ – D</code>) back on top:",
+  "new": "Now a rock-arrangement experiment: <strong>remove the thirds</strong>. Strip all four chords down to root-and-fifth power chords (<code>G5 – B5 – C5 – C5</code>). Before you press Play, predict what happens to the last two bars. With both <code>E</code> and <code>E♭</code> gone, the <code>C</code>-to-<code>Cm</code> change vanishes from that guitar part. The progression has quietly lost a chord. Then put the small upper line (<code>D – D♯ – E – E♭ – D</code>) back on top:",
+  "why": "predict first; dry line"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Place two fingers on adjacent B-string frets: <code>D</code> (fret 3) and <code>D♯</code> (fret 4). Switch the accompaniment underneath between <code>G major</code> and <code>B major</code> while keeping two distinct references in sight — <strong>Home: G</strong> and <strong>Current chord</strong> — so scale degree and chord interval never quietly blur into one another:",
+  "new": "Place two fingers on adjacent B-string frets: <code>D</code> (fret 3) and <code>D♯</code> (fret 4). Switch the accompaniment underneath between <code>G major</code> and <code>B major</code> while keeping two distinct references in sight, <strong>Home: G</strong> and <strong>Current chord</strong>, so that scale degree and chord interval never blur into one another:",
+  "why": "no em dash"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Now that your ear and hands know what the notes are doing, deeper music-theory names become useful descriptions of sounds you have already heard and manipulated — rather than labels to memorise in the abstract.",
+  "new": "The names come last on purpose. Now that your hands and ears have done the work, the theory terms describe sounds you have already made and moved, and stop being labels to memorise in the abstract. Theory, being theory, has several names for these four chords.",
+  "why": "why names come last; smile"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "<strong>1. Borrowed minor <code>iv</code> (parallel mode mixture).</strong> Keep <code>G</code> fixed as home on the real Mode Rule below and compare <strong>G major (Ionian)</strong> with <strong>parallel G minor (Aeolian)</strong>. Notice that parallel <code>G minor</code> shares the same tonic <code>G</code> (distinct from relative <code>E minor</code>, which shares G major’s notes). Parallel G minor differs at three degrees — <code>B/B♭</code>, <code>E/E♭</code>, and <code>F♯/F</code> — making <code>C – E♭ – G</code> (<code>Cm = iv</code>) available to borrow for a single bar before returning home to <code>G major</code>:",
+  "new": "<strong>1. Borrowed minor <code>iv</code> (parallel mode mixture).</strong> Keep <code>G</code> fixed as home on the real Mode Rule below and compare <strong>G major (Ionian)</strong> with <strong>parallel G minor (Aeolian)</strong>. Notice that parallel <code>G minor</code> shares the same tonic <code>G</code> (distinct from relative <code>E minor</code>, which shares G major’s notes). Parallel G minor differs at three degrees, <code>B/B♭</code>, <code>E/E♭</code> and <code>F♯/F</code>, which makes <code>C – E♭ – G</code> (<code>Cm = iv</code>) available to borrow for a single bar before returning home to <code>G major</code>:",
+  "why": "no em dash"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "<strong>4. Scale-collection experiments over held chords.</strong> What full seven-note collections fit when one chord is held? Replacing <code>D</code> with <code>D♯</code> inside the G-major collection gives <code>G A B C D♯ E F♯</code> — the pitches of <strong>E harmonic minor</strong>, which heard from <code>B</code> is <strong>B Phrygian dominant</strong> (<code>B C D♯ E F♯ G A</code>). Replacing <code>E</code> with <code>E♭</code> while retaining G major’s other pitches gives <strong>G harmonic major</strong> (<code>G A B C D E♭ F♯</code>), which contains <code>Cm</code>. And viewing plain G major from <code>C</code> gives <strong>C Lydian</strong> intervals locally without making <code>C</code> the song’s tonal centre. Audition all three colours below:",
+  "new": "<strong>4. Scale-collection experiments over held chords.</strong> What full seven-note collections fit when one chord is held? Replacing <code>D</code> with <code>D♯</code> inside the G-major collection gives <code>G A B C D♯ E F♯</code>, the pitches of <strong>E harmonic minor</strong>, which heard from <code>B</code> is <strong>B Phrygian dominant</strong> (<code>B C D♯ E F♯ G A</code>). Replacing <code>E</code> with <code>E♭</code> while retaining G major’s other pitches gives <strong>G harmonic major</strong> (<code>G A B C D E♭ F♯</code>), which contains <code>Cm</code>. And viewing plain G major from <code>C</code> gives <strong>C Lydian</strong> intervals locally without making <code>C</code> the song’s tonal centre. Audition all three colours below:",
+  "why": "no em dash"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "You’ve opened a voicing, chosen a band sound, and shaped the beginning of a phrase — and any moment you marked <em>Keep this for my study</em> sits safely on your Stand without altering this reference lesson or your unrelated saved Jams. Now turn the discovery into music of your own across three directions:",
+  "new": "You’ve opened a voicing, chosen a band sound, and shaped the beginning of a phrase. Any moment you marked <em>Keep this for my study</em> sits safely on your Stand without altering this reference lesson or your unrelated saved Jams. Now turn the discovery into music of your own, in any of three directions:",
+  "why": "no em dash"
+ },
+ {
+  "id": "BTS-CREEP",
+  "old": "Before finishing, make <strong>transposition</strong> one final revelation. Move our compact <code>D/G/B</code> grips up two frets from <strong>G major</strong> into <strong>A major</strong>:<ul><li>First, <code>G – C – Cm – G</code> maps to <code>A – D – Dm – A</code>, where lowering <code>D major</code>’s third moves <code>F♯ → F♮</code>.</li><li>For the full progression, <code>G – B – C – Cm</code> becomes <code>A – C♯ – D – Dm</code> at frets <code>7–6–5 → 6–6–6 → 7–7–7 → 7–7–6</code>.</li><li>Look at the B-string upper line now: <code>E – E♯ – F♯ – F – E</code> (frets <code>5 – 6 – 7 – 6 – 5</code>). <strong><code>E♯</code> and <code>F</code> share fret 6 all over again!</strong> Every pitch, chord symbol, degree, route, and enharmonic relationship updates together — and even on a 4-string <strong>ukulele</strong> (<code>G C E A</code>), C-string frets <code>2 → 3 → 4 → 3</code> carry the exact same thread.</li></ul>",
+  "new": "Before finishing, try one last move: <strong>transposition</strong>. Shift the compact <code>D/G/B</code> grips up two frets from <strong>G major</strong> into <strong>A major</strong>:<ul><li>First, <code>G – C – Cm – G</code> maps to <code>A – D – Dm – A</code>, where lowering <code>D major</code>’s third moves <code>F♯ → F♮</code>.</li><li>For the full progression, <code>G – B – C – Cm</code> becomes <code>A – C♯ – D – Dm</code> at frets <code>7–6–5 → 6–6–6 → 7–7–7 → 7–7–6</code>.</li><li>Look at the B-string upper line now: <code>E – E♯ – F♯ – F – E</code> (frets <code>5 – 6 – 7 – 6 – 5</code>). <strong><code>E♯</code> and <code>F</code> share fret 6 all over again!</strong> Every pitch, chord symbol, degree, route, and enharmonic relationship updates together. Even on a 4-string <strong>ukulele</strong> (<code>G C E A</code>), C-string frets <code>2 → 3 → 4 → 3</code> carry the exact same thread.</li></ul>",
+  "why": "no our; no em dash"
+ },
+ {
+  "id": "ML10",
+  "old": "Now play <strong>5, 9, 7, 5</strong>: A–C♯–B–A, same rhythm. Hear <strong>Original · G4–B4–A4–G4</strong> and <strong>Up two frets · A4–C♯5–B4–A4</strong>. Every pitch changed. You’ll still hear them as the same riff, because the distances inside it didn’t change:",
+  "new": "Now play <strong>5, 9, 7, 5</strong>: A–C♯–B–A, same rhythm. Hear <strong>Original · G4–B4–A4–G4</strong> and <strong>Up two frets · A4–C♯5–B4–A4</strong>. Every pitch changed. Is it a different riff? Not to most ears, because the distances inside it didn’t change:",
+  "why": "ask; no heard-claim"
+ },
+ {
+  "id": "ML10",
+  "old": "Go back to <strong>3, 7, 5, 3</strong>. Lower just the second note: <strong>3, 6, 5, 3</strong>. Hear <strong>Change only B4 to B♭4</strong>.",
+  "new": "Go back to <strong>3, 7, 5, 3</strong>. Lower just the second note: <strong>3, 6, 5, 3</strong>. Hear <strong>Change only B4 to B♭4</strong>. One note, one fret. How different can it be?",
+  "why": "guess before pressing"
+ },
+ {
+  "id": "ML10",
+  "old": "Three notes are exactly the same. The shape, up then down, is the same. And yet the riff now sounds noticeably different, darker and more uncertain. The first leap shrank from four semitones to three.",
+  "new": "Three notes are exactly the same. The shape, up then down, is the same. And yet most ears get a different riff, darker and less sure of itself. All that happened is that the first leap shrank from four semitones to three.",
+  "why": "no heard-claim"
+ },
+ {
+  "id": "MINI16",
+  "old": "Hear <strong>Melody alone</strong>, then <strong>Compact guitar alone</strong>. The melody and the accompaniment are separate parts, meant for two players, or for one player and a recording.",
+  "new": "Hear <strong>Melody alone</strong>, then <strong>Compact guitar alone</strong>, and notice what each does in its last bar. The melody and the accompaniment are separate parts, meant for two players, or for one player and a recording.",
+  "why": "a thing to listen for"
+ },
+ {
+  "id": "MINI16",
+  "old": "Everything sits on the top two strings, so the rest of the guitar is free to stay quiet.",
+  "new": "Everything sits on the two thinnest strings, so the rest of the guitar is free to stay quiet.",
+  "why": "canon: thinnest, not top"
+ },
+ {
+  "id": "E01.registered-third.1",
+  "old": "Yes. An interval is a distance between two pitches, not a shape on the fretboard. In standard tuning, all three of these routes play exactly the same rising major third, C4 to E4.",
+  "new": "Yes. An interval is a distance between two pitches, not a shape on the neck. In standard tuning, all three of these routes play exactly the same rising major third, C4 to E4.",
+  "why": "the neck"
+ },
+ {
+  "id": "E03.seventh.1",
+  "old": "Hear <strong>A, then A7 · one finger lifts</strong>. Lifting one finger uncovers the open G string. Then <strong>E7 to A · the pull home</strong> shows what the added note is for: it makes the chord want to move.",
+  "new": "Hear <strong>A, then A7 · one finger lifts</strong>. Lifting one finger uncovers the open G string. Then <strong>E7 to A · the pull home</strong> shows what the added note is for: it makes the chord lean towards the next one.",
+  "why": "chords lean, do not want"
+ },
+ {
+  "id": "E29.target.1",
+  "old": "The new chord’s third. It says whether the chord is major or minor, which neither the root nor the fifth can do, so a line that lands on it sounds as if it knows where it is.",
+  "new": "The new chord’s third. It settles whether the chord is major or minor, which neither the root nor the fifth can do, so a line that lands on it sounds as if it knows where it is.",
+  "why": "notes do not say"
+ },
+ {
+  "id": "E03.shell.1",
+  "old": "The fifth is the one that goes. It is the same note in major, minor and dominant chords, so it doesn’t help a listener tell them apart. The third says major or minor, and the seventh says which kind of seventh chord.",
+  "new": "The fifth is the one that goes. It is the same note in major, minor and dominant chords, so it doesn’t help a listener tell them apart. The third decides major or minor, and the seventh decides which kind of seventh chord.",
+  "why": "notes do not say"
+ },
+ {
+  "id": "E03.shell.1",
+  "old": "Root, third and seventh. The fifth is left out because it tells the ear nothing.",
+  "new": "Root, third and seventh. The fifth is left out because it gives the ear nothing to go on.",
+  "why": "fifth does not tell"
+ },
+ {
+  "id": "E03.shell.1",
+  "old": "Shells are what jazz and funk guitarists play behind a band. The bass already has the root, so a small chord in the middle says everything needed and leaves room for everyone else.",
+  "new": "Shells are what jazz and funk guitarists play behind a band. The bass already has the root, so a small chord in the middle gives everything needed and leaves room for everyone else.",
+  "why": "chords do not say"
+ },
+ {
+  "id": "E12.scale-sound.1",
+  "old": "Usually for three reasons at once: every note is the same length, nothing repeats, and nothing lands anywhere. The notes are right. They just aren’t saying anything yet.",
+  "new": "Usually for three reasons at once: every note is the same length, nothing repeats, and nothing lands anywhere. The notes are right. They just don’t add up to a sentence yet.",
+  "why": "notes do not talk"
+ },
+ {
+  "id": "LX-PENTA.boxes.1",
+  "old": "Learn two boxes and the way between them first. Add the rest when the music asks for more neck.",
+  "new": "Learn two boxes and the way between them first. Add the rest when the music needs more neck.",
+  "why": "music does not ask"
+ }
+]

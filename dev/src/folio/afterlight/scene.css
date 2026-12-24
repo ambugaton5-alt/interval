@@ -1,0 +1,29 @@
+/* Leave the labels, hit area, focus outline and function stripe alone.
+   The lip and the moving key share the sheet's projected key direction. */
+@layer overrides {
+  .iv .fw-panhint {
+    position:static; transform:none; margin:4px auto; box-shadow:none;
+    color:var(--iv-ink); background:transparent; max-width:100%;
+  }
+  .iv .udf-board[data-porcelain] .fo-lit > .m-lab,
+  .iv .udf-board[data-porcelain] .ivl-veil {visibility:hidden}
+  .iv .udf-board[data-porcelain] .udf-gutter {isolation:isolate;overflow:hidden}
+  .iv .iv-jam:has([data-room]) .iv-jam-rail {
+    box-shadow:inset 0 1px 1px rgb(30 18 8 / .15), 0 1px rgb(255 248 225 / .28);
+  }
+  .iv .iv-jam:has([data-room]) .iv-jam-rail .iv-jam-bar button {
+    background-image:linear-gradient(var(--room-angle),rgb(255 251 241 / .11),transparent 57%,rgb(45 25 12 / .045));
+    box-shadow:inset 0 1px rgb(255 246 221 / .32),inset 0 -1px rgb(47 30 12 / .19),
+      var(--cast-x) var(--cast-y) 2.8px rgb(24 13 3 / .21);
+  }
+  .iv .iv-jam:has([data-room]) .iv-jam-bar:is(.is-sel,.is-edit,.is-now) button,
+  .iv .iv-jam:has([data-room]) .iv-jam-bar button:active {
+    transform:none;
+    box-shadow:inset var(--cast-x) var(--cast-y) 2px rgb(24 13 3 / .17),0 .5px rgb(255 248 229 / .36);
+  }
+  .iv .iv-jam:has([data-room]) .iv-jam-rail .iv-jam-bar.is-sel button {
+    box-shadow:inset 0 0 0 1.5px var(--iv-ink),
+      inset var(--cast-x) var(--cast-y) 2px rgb(24 13 3 / .17),0 .5px rgb(255 248 229 / .36);
+  }
+  .iv .iv-jam:has([data-room]) .iv-jam-rail .iv-jam-bar button::after {background:none;box-shadow:none}
+}

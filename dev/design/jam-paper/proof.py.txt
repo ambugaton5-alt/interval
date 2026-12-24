@@ -1,0 +1,55 @@
+"""Turn the visual checks into a linked, phone-sized comparison. See README."""
+import json
+import sys
+from pathlib import Path
+from reportlab import rl_config
+rl_config.useA85=False
+from reportlab.pdfgen.canvas import Canvas
+from pypdf import PdfReader
+
+source=Path(sys.argv[1])
+shots=json.loads((source/"shots.json").read_text("utf8"))
+out=Path(__file__).resolve().parent/"output/pdf/Jam.pdf"
+out.parent.mkdir(exist_ok=True,parents=True)
+book=Canvas(str(out),pageCompression=1,invariant=1)
+book.setTitle("Interval   /   Jam on one sheet")
+book.setAuthor("Interval")
+book.setSubject("Select Lapis or Jade, day or night, and one of four chords. Silent visual study.")
+rank=[4,1,2,3]
+shots.sort(key=lambda x:(x["width"],rank.index(x["bar"]),x["room"],x["key"]=="jade"))
+links=[]
+def move(d,**changes):
+    test={**d,**changes}
+    return "-".join(str(test[k]) for k in ("key","room","bar","width"))
+
+for d in shots:
+    w,h=d["width"],d["height"]
+    book.setPageSize((w,h))
+    name=d["name"]
+    book.bookmarkPage(name)
+    title=" · ".join(["Phone" if w==390 else "Desktop",d["key"].title(),d["room"].title(),["C","G","Am","F"][d["bar"]-1]])
+    book.addOutlineEntry(title,name)
+    book.drawImage(str(source/(name+".jpg")),0,0,w,h)
+    target={}
+    target["palette"]=move(d,key="jade" if d["key"]=="lapis" else "lapis")
+    target["room"]=move(d,room="night" if d["room"]=="day" else "day")
+    if w==390:
+        target["prev"]=move(d,bar=(d["bar"]-2)%4+1)
+        target["next"]=target["play"]=move(d,bar=d["bar"]%4+1)
+    for i in range(1,5):
+        target[str(i)]=move(d,bar=i,width=390)
+    # Wordmark switches between phone and the four-chord desktop reference.
+    d["targets"]["format"]=[15,7,114,46] if w==390 else [70,16,112,48]
+    target["format"]=move(d,width=1366 if w==390 else 390,bar=4)
+    for el,link in target.items():
+        x,y,a,b=d["targets"][el]
+        book.linkRect("",link,(x,h-y-b,x+a,h-y),thickness=0,relative=0)
+        links.append(link)
+    book.showPage()
+book.save()
+doc=PdfReader(out)
+assert len(doc.pages)==20
+actual=[doc.get_page_number(r.get_object()["/Dest"][0].get_object()) for p in doc.pages for r in p["/Annots"]]
+assert [shots[n]["name"] for n in actual]==links
+print(len(actual),"verified destinations",out.stat().st_size,"bytes")
+print("Plates",[s["name"] for s in shots[:4]+shots[16:]])

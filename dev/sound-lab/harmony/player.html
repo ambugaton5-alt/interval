@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval · One note, three ways</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2e9;color:#192f30;font:16px/1.5 'Segoe UI',Arial,sans-serif}
+main{width:min(900px,90%);margin:auto;padding:4vh 0}
+header,.row,footer,.transport,.label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #bdbab2;padding-bottom:14px}
+header strong{font:600 27px Georgia,serif;letter-spacing:-1.4px}
+svg{vertical-align:middle;width:31px;stroke:#ac3c1a;stroke-width:2.6;margin-right:6px}
+.label,header small,footer small{font:600 11px/1.45 'Segoe UI',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+h1{font:normal clamp(40px,6.5vw,68px)/1 Georgia,serif;letter-spacing:-.05em;margin:34px 0 16px}
+i{color:#a23616}
+p{max-width:68ch;margin:0 0 22px;color:#455a57}
+button,input{font:inherit;cursor:pointer;accent-color:#ac3c1a}
+button{border:1px solid #a8afaa;background:none;color:inherit;border-radius:7px;padding:10px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid #dc783d;outline-offset:3px}
+button:hover{border-color:#a23616}
+button:disabled{opacity:.5;cursor:wait}
+.versions{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.versions button{text-align:left;padding:16px 18px;line-height:1.4}
+.versions b{font:normal clamp(20px,2.65vw,27px) Georgia;display:block;letter-spacing:-.035em;margin-bottom:6px}
+button[aria-pressed=true]{border-color:#99341c;color:#97361b;background:#f8e5d5}
+.versions span,footer,summary{font-size:14px}
+section{background:#122f32;color:#fff9ed;border-radius:14px;margin:20px 0 12px;padding:23px 28px}
+.label{color:#f8a070}
+#time{font-variant-numeric:tabular-nums;color:#d4e1db}
+#hint{color:#314947;margin:10px 0 0;min-height:48px}
+.wave{position:relative;margin:10px 0 16px}
+canvas{display:block;width:100%;height:92px}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.wave:focus-within{outline:2px solid #ff9b69;outline-offset:2px}
+.transport{justify-content:flex-start;flex-wrap:wrap}
+.transport button{border-color:#71908d;font-size:15px}
+.transport button:hover{border-color:white}
+#play{background:#f2ae82;border-color:transparent;color:#122f32;font-weight:600;min-width:94px}
+#loop{margin-left:auto}
+#loop[aria-pressed=true]{background:#c9e2cc;color:#142b2e}
+footer{margin:21px 0 8px;flex-wrap:wrap}
+footer small{color:#53645f}
+footer button{font-size:14px}
+a{color:#8a341e}
+@media(max-width:650px){
+main{padding:18px 0}header small{max-width:125px;text-align:right}
+h1{margin-top:20px}p{font-size:15px;margin-bottom:16px}
+.versions{grid-template-columns:1fr;gap:6px}
+.versions button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px}
+.versions b{margin:0}.versions span{text-align:right;font-size:13px}
+section{padding:17px;margin-top:13px}#hint{font-size:14px;min-height:61px}
+.label{font-size:10px}#time{font-size:13px;white-space:nowrap}
+canvas{height:64px}.transport{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#loop,#play,.transport button{padding:10px 6px;width:100%;font-size:14px}footer{margin-top:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 23V9m6 18V5m6 15v-8m6 15V5m6 18V9"/></svg>Interval</strong><small>Sessions &nbsp; / &nbsp; 14</small></header>
+<h1>One note, <i>three ways</i></h1>
+<p>At 12 seconds the guitar settles on D. Switch between these three mixes while it rings. The guitar and drums stay in time as the piano and bass change beneath them.</p>
+<div class="versions" role="group" aria-label="Connected guitar take">
+<button data-mix="0"><b>Left Open</b><span>Guitar and drums</span></button>
+<button data-mix="1"><b>Close to Home</b><span>Bass &nbsp; D → F → D</span></button>
+<button data-mix="2"><b>The Turn</b><span>Bass &nbsp; D → B♭ → A</span></button>
+</div>
+<section aria-label="Playback">
+<div class="row"><span id="name" class="label"></span><span id="time"></span></div>
+<div class="wave"><canvas></canvas><input type="range" id="seek" min="0" step=".01" aria-label="Playback position in seconds"></div>
+<div class="transport">
+<button id="play" disabled>Loading</button><button id="build">The build</button>
+<button id="note">Held note</button><button id="loop" aria-pressed="false">Loop ending</button>
+</div>
+</section>
+<p id="hint" role="status"></p>
+<footer>
+<button data-mix="3">Original guitar take · Reprise</button>
+<a id="save" download>Save this MP3</a>
+<small>Studio mix &nbsp; / &nbsp; 320 kbps</small>
+</footer>
+</main>
+<script>
+const data=[/* AUDIO */];
+const $=id=>document.getElementById(id);
+const names=['Left Open','Close to Home','The Turn','Room to Breathe - Reprise'];
+const hints=['The piano and bass wait until the guitar lets go. Listen for the space before the piano answers.',
+  'The bass moves to F and back. The piano holds A across both changes.',
+  'Listen for the low B♭, then A. One piano note stays put while the other falls from F to E.',
+  'The original guitar part has a shorter last D. Listen for the drummer building underneath it and the piano entering early.'];
+const buttons=[...document.querySelectorAll('[data-mix]')];
+const canvas=document.querySelector('canvas'),pen=canvas.getContext('2d');
+const ctx=new AudioContext({sampleRate:48000});
+const loops=[];
+let buffers=[],mix=2,voices=[],pos=0,start=0,loop=false,serial=0;
+const active=()=>voices.length>0;
+const length=()=>buffers[mix].duration;
+const from=()=>mix===3?10.4:11.1,to=()=>mix===3?17.7:19.2;
+const format=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
+function position(){
+  if(!active())return pos;
+  const t=Math.max(0,ctx.currentTime-start);
+  return loop&&t>=to()?from()+(t-from())%(to()-from()):Math.min(length(),t);
+}
+function halt(){
+  serial++;
+  pos=position();
+  for(const {src,gain} of voices){
+    gain.cancelScheduledValues(ctx.currentTime);
+    gain.setTargetAtTime(0,ctx.currentTime,.005);
+    src.stop(ctx.currentTime+.035);
+  }
+  voices=[];
+  $('play').textContent='Play';
+}
+// Fade only the two cut points of the excerpt. The full prints and
+// downloads keep the original transients.
+function excerpt(b){
+  const rate=b.sampleRate,first=Math.round(rate*from()),last=Math.round(rate*to());
+  const clip=ctx.createBuffer(b.numberOfChannels,last-first,rate);
+  const edge=Math.round(.014*rate);
+  for(let c=0;c<b.numberOfChannels;c++){
+    const x=clip.getChannelData(c);
+    x.set(b.getChannelData(c).subarray(first,last));
+    for(let j=0;j<edge;j++){
+      const g=.5-.5*Math.cos(j*Math.PI/edge);
+      x[j]*=g;x[x.length-1-j]*=g;
+    }
+  }
+  return clip;
+}
+async function playAt(t){
+  halt();
+  const tick=serial;
+  pos=loop&&(t<from()||t>=to())?from():t>=length()?0:t;
+  await ctx.resume();
+  if(tick!==serial)return;
+  const now=ctx.currentTime+.02;
+  start=now-pos;
+  for(const [i,b] of buffers.entries()){
+    if((i===3)!==(mix===3))continue;
+    const src=ctx.createBufferSource(),bus=ctx.createGain(),gain=bus.gain;
+    src.buffer=loop?(loops[i]??=excerpt(b)):b;src.loop=loop;
+    gain.value=0;gain.setTargetAtTime(i===mix?1:0,now,.005);
+    src.connect(bus).connect(ctx.destination);
+    src.onended=()=>{bus.disconnect();src.disconnect();};
+    src.start(now,loop?pos-from():pos);
+    voices.push({src,gain,i});
+  }
+  $('play').textContent='Pause';
+}
+function select(i){
+  const reset=(mix===3)!==(i===3),playing=active();
+  if(reset){halt();pos=0;}
+  mix=i;
+  buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mix==i));
+  $('hint').textContent=hints[i];
+  $('name').textContent=names[i];
+  $('save').href='data:audio/mpeg;base64,'+data[i];
+  $('save').download=names[i]+'.mp3';
+  $('seek').max=length();
+  if(reset&&playing)playAt(0);
+  else for(const v of voices)v.gain.setTargetAtTime(v.i===i?1:0,ctx.currentTime,.012);
+  paint();
+}
+function paint(){
+  if(!buffers.length)return;
+  const t=position(),end=length();
+  $('time').textContent=format(t)+' / '+format(end);
+  $('seek').value=t;
+  const w=Math.round(canvas.clientWidth*2),h=canvas.clientHeight*2;
+  if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;}
+  pen.clearRect(0,0,w,h);
+  const x=buffers[mix].getChannelData(0);
+  pen.fillStyle='#2c484a';
+  if(loop)pen.fillRect(w*from()/end,0,w*(to()-from())/end,h);
+  for(let i=0;i<w;i+=7){
+    const first=Math.floor(i*x.length/w),last=Math.min(x.length,Math.ceil((i+7)*x.length/w));
+    let peak=0;
+    for(let j=first;j<last;j+=13)peak=Math.max(peak,Math.abs(x[j]));
+    const high=Math.max(3,Math.min(h,h*1.25*peak**.74));
+    pen.fillStyle=i<=w*t/end?'#ffab76':'#87b7b0';
+    pen.fillRect(i,(h-high)/2,4,high);
+  }
+  pen.fillStyle='#fff8e1';pen.fillRect(w*t/end,0,2,h);
+}
+function refresh(){
+  if(active()&&!loop&&position()>=length()){halt();pos=0;paint();}
+  if(active())paint();
+  requestAnimationFrame(refresh);
+}
+async function init(){
+  buffers=await Promise.all(data.map(x=>ctx.decodeAudioData(Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer)));
+  for(const b of buttons)b.onclick=()=>select(Number(b.dataset.mix));
+  $('play').onclick=()=>{if(active())halt();else playAt(pos);};
+  function repeat(on){loop=on;$('loop').setAttribute('aria-pressed',on);}
+  $('build').onclick=()=>{repeat(false);playAt(5.1);};
+  $('note').onclick=()=>playAt(from());
+  $('loop').onclick=()=>{const t=position();repeat(!loop);if(active()||loop)playAt(t);else paint();};
+  $('seek').oninput=()=>{
+    const t=Number($('seek').value);
+    if(t<from()||t>=to())repeat(false);
+    if(active())playAt(t);else{pos=t;paint();}
+  };
+  $('play').disabled=false;$('play').textContent='Play';
+  select(mix);refresh();
+  window.addEventListener('resize',paint);
+  window.addEventListener('pagehide',halt);
+}
+init().catch(()=>{$('hint').textContent='Could not decode these mixes. Open the MP3 files beside this player.';});
+</script>
+</body>
+</html>

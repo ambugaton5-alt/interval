@@ -1,0 +1,212 @@
+{
+  "$draft": "S-M batch 1 · research/synthwave.md",
+  "id": "v2:synthwave-dreamwave",
+  "subtitle": "F Lydian, half time · Fmaj7 to G/F, a round held bass, a borrowed minor iv and a slow ♭VI–♭VII lift",
+  "tempo": 92,
+  "seed": 1984,
+  "arc": "swell",
+  "previewSection": 3,
+  "altPreviewSection": 1,
+  "sections": [
+    {
+      "name": "Horizon",
+      "bars": 8,
+      "energy": 1,
+      "roman": "Imaj7 II/1 Imaj7 II/1 Imaj7 II/1 Imaj7 II/1",
+      "mute": {
+        "drums": true,
+        "bass": true
+      }
+    },
+    {
+      "name": "Drift verse",
+      "bars": 16,
+      "energy": 2,
+      "roman": "IVmaj7 V/4 iii7 vi7 IVmaj7 V/4 iii7 vi7 Imaj7 II/1 Imaj7 II/1 IVmaj7 V/4 iii7 vi7",
+      "beat": "verse"
+    },
+    {
+      "name": "Lift",
+      "bars": 4,
+      "energy": 3,
+      "roman": "IVmaj7 iv6 Iadd9 Iadd9",
+      "beat": "verse"
+    },
+    {
+      "name": "Sunset chorus",
+      "bars": 16,
+      "energy": 4,
+      "roman": "Iadd9 iii7 IVmaj7 bVIImaj7 Iadd9 iii7 IVmaj7 bVIImaj7 Iadd9 iii7 IVmaj7 bVIImaj7 IVmaj7 iv6 Iadd9 Iadd9",
+      "beat": "chorus"
+    },
+    {
+      "name": "Afterimage",
+      "bars": 8,
+      "energy": 2,
+      "roman": "bVImaj7 bVIImaj7 Imaj7 Imaj7 bVImaj7 bVIImaj7 Imaj7 Vsus4",
+      "beat": "breakdown",
+      "mute": {
+        "bass": true
+      }
+    },
+    {
+      "name": "Last chorus",
+      "bars": 16,
+      "energy": 5,
+      "roman": "Iadd9 iii7 IVmaj7 bVIImaj7 Iadd9 iii7 IVmaj7 bVIImaj7 IVmaj7 iv6 Iadd9 vi7 IVmaj7 iv6 Iadd9 Iadd9",
+      "beat": "chorus"
+    },
+    {
+      "name": "Fade",
+      "bars": 8,
+      "energy": 1,
+      "roman": "Imaj7 II/1 Imaj7 II/1 Imaj7 II/1 Imaj7 Imaj7",
+      "mute": {
+        "drums": true,
+        "bass": true
+      },
+      "loopable": false
+    }
+  ],
+  "patterns": {
+    "verse": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.........x....."
+        },
+        "S": {
+          "s": "........X......."
+        },
+        "H": {
+          "s": "x...o...x...o..."
+        },
+        "Y": {
+          "s": ".o.o.o.o.o.o.o.o"
+        }
+      }
+    },
+    "chorus": {
+      "bars": 8,
+      "steps": 16,
+      "lanes": {
+        "K": {
+          "s": "x.....x...x.....",
+          "len": 16
+        },
+        "S": {
+          "s": "........X.......",
+          "len": 16
+        },
+        "L": {
+          "s": "........x.......",
+          "len": 16
+        },
+        "H": {
+          "s": "x.o.x.o.x.o.x.o.",
+          "len": 16
+        },
+        "O": {
+          "s": "..............o.",
+          "len": 16
+        },
+        "C": {
+          "s": "x...............................................................................................................................",
+          "len": 128
+        }
+      }
+    },
+    "breakdown": {
+      "bars": 1,
+      "steps": 16,
+      "lanes": {
+        "H": {
+          "s": "o...o...o...o..."
+        },
+        "Y": {
+          "s": ".o.o.o.o.o.o.o.o"
+        }
+      }
+    }
+  },
+  "parts": {
+    "drums": {
+      "on": true,
+      "kit": "e80s",
+      "vol": 0.64
+    },
+    "bass": {
+      "on": true,
+      "voice": "b_round",
+      "vol": 0.58
+    },
+    "gtr": {
+      "on": false,
+      "voice": "clean",
+      "part": "none",
+      "vol": 0
+    },
+    "keys": {
+      "on": true,
+      "voice": "p_glass",
+      "part": "pad",
+      "vol": 0.5,
+      "pan": 0.24
+    },
+    "synth": {
+      "on": true,
+      "voice": "a_glass",
+      "part": "arp",
+      "vol": 0.32,
+      "pan": -0.24
+    }
+  },
+  "invitation": {
+    "template": "Over {c0} and {c1} the bass stays on F while the chord moves to G: bend to B, the bright ♯4, and let it hang. Late in the chorus, {c40} turns into {c41} for one bar, a borrowed minor that is a good place to land softly.",
+    "barRefs": [
+      0,
+      1,
+      40,
+      41
+    ]
+  },
+  "mixChain": {
+    "rigId": "shoegaze_wash",
+    "bassRig": "vintage_tube_bass",
+    "reverb": "hall",
+    "room": 0.36,
+    "bleed": 0,
+    "targetLufs": -16,
+    "truePeakMaxDbTP": -1,
+    "notes": "Wet, wide and slow: half-time snare on 3 with a longer tail, shaker instead of busy hats, a round bass on 1, glass pad and an eighth-note glass arp kept under the lead."
+  },
+  "provenance": {
+    "status": "rewritten-s-m",
+    "writer": "Claude (Opus lane), 13 Dec 2026, from dev/project/library/research/synthwave.md",
+    "heard": false,
+    "assetNote": "80s drum machine, round mono bass, glass pad, glass arp. No saxophone or CS-80-style swells.",
+    "traits": [
+      {
+        "claim": "dreamwave is slower and softer than outrun, with more pads and top end; half time, round held bass and sparse fills keep the space",
+        "source": "published",
+        "ref": "Wikipedia, Synthwave; Producer Hive, synthwave subgenres"
+      },
+      {
+        "claim": "Lydian colour (maj7, add9, the raised 4th) for floating brightness; II over a tonic bass",
+        "source": "published",
+        "ref": "Splice and LANDR on the Lydian mode; II/I reading inferred, research/synthwave.md §5"
+      },
+      {
+        "claim": "the borrowed minor iv and ♭VI–♭VII–I lift for nostalgia, without a key change",
+        "source": "inferred",
+        "ref": "research/synthwave.md §5"
+      },
+      {
+        "claim": "subtle production: dry elements against one shimmering pad, little pumping",
+        "source": "published",
+        "ref": "Native Instruments blog, The Midnight (Tim McEwan)"
+      }
+    ]
+  }
+}

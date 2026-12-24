@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Fretboard review · 16 December</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6f0;color:#201f1b;font:17px/1.52 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:clamp(14px,4vw,44px)}
+header{border-top:5px solid #25221f;padding:16px 0}
+small,.tag{font:700 .81rem/1.45 system-ui,sans-serif;letter-spacing:.065em;text-transform:uppercase;color:#60584c}
+h1,h2,h3,p{margin:0 0 .75em}
+h1,h2{font:normal clamp(2.2rem,6vw,3.6rem)/1.06 Georgia,serif;letter-spacing:-.035em;margin-top:.36em}
+h2{font-size:clamp(1.7rem,4vw,2.45rem);margin-bottom:.45em}
+h3{font-size:1.05rem;margin:1.2em 0 .25em}
+p,li{max-width:73ch}a{color:#234d8b;text-underline-offset:.16em}a:hover{color:#a32c1d}
+nav{display:flex;gap:.3em 1em;flex-wrap:wrap;font-size:15px}
+nav a{padding:.4em 0}
+section{border-top:1px solid #afa99f;margin:1.5rem 0;padding-top:1rem}
+button{color:inherit;background:transparent;border:1px solid #918d82;font:600 1rem system-ui,sans-serif;min-height:44px;padding:.45em .65em;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:#22201b;color:white;border-color:#22201b}
+:focus-visible{outline:3px solid #1a599c;outline-offset:3px}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin:.8em 0}
+.sheet{background:#fffdf7;border:1px solid #d2cbbd;padding:clamp(10px,2.6vw,24px);border-radius:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5em}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:0}body{font-size:16px}}
+figure{margin:0}figcaption,.note{font-size:.91rem;color:#514b44;line-height:1.48}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:clamp(.84rem,2vw,1rem);margin:0 0 1em}
+th,td{padding:.55em .2em;border-bottom:1px solid #d8d2c7;text-align:left}
+tr:last-child td,tr:last-child th{border-bottom:0}
+#grip th,#grip td{text-align:center;width:16%}
+#grip td{font-weight:bold;font-size:1.15em}#grip tr:nth-child(2) td{font:normal .98em system-ui}
+#grip tr>*:nth-child(4){background:#e3f1e8;color:#15583e}
+#grip tr>*:nth-child(5){background:#e4ebf8;color:#254c89}
+output{display:block;min-height:5.5em}#answer{color:#145338}
+summary{cursor:pointer;font-weight:650;padding:.65em 0}
+details{border-top:1px solid #dad4ca}
+details p{font-size:.955em}
+ul,ol{padding-left:1.3em}li{margin-bottom:.6em}
+code{font-size:.92em;overflow-wrap:anywhere}
+img{width:100%;border-radius:6px;height:auto}
+.red{color:#ab321d}.blue{color:#264e94}
+@media print{button,nav{display:none}section,.sheet{break-inside:avoid}}
+</style>
+<main>
+<header><small>Interval &nbsp; / &nbsp; 16 December 2026 &nbsp; / &nbsp; Preview 8</small>
+<h1>One fret changes the chord</h1>
+<p>Keep C in place. Follow A down through A♭ to G. Those two jobs expose where the fretboard helps, where it gives conflicting directions and where it still needs a player’s ear.</p>
+<nav><a href="#play">Try the change</a><a href="#findings">App audit</a><a href="#time">Timing</a><a href="#evidence">Research</a><a href="#test">Player test</a></nav></header>
+<section id="play"><div class="tag">01 &nbsp; / &nbsp; Standard guitar · C major</div>
+<h2>What moves and what stays?</h2>
+<div class="sheet grid"><div>
+<div class="controls" aria-label="Chord" role="group"><button aria-pressed="true">F</button><button aria-pressed="false">Fm</button><button aria-pressed="false">C</button></div>
+<table id="grip" aria-label="Strings from six to one, frets, then sounding notes"><thead><tr><th scope="col">6</th><th scope="col">5</th><th scope="col">4</th><th scope="col">3</th><th scope="col">2</th><th scope="col">1</th></tr></thead>
+<tbody><tr></tr><tr></tr></tbody></table>
+<p class="note">Read down from string number to fret to note. × means silent. 0 means open.</p></div>
+<div><h3 id="chord"></h3><output id="voice"></output>
+<button id="try">Hide string 3</button></div></div>
+<p class="note">Silent study built for this review. The four-string F and Fm are the practice grips. The open C is a worked resolution. Jam can choose another voicing. <a href="../../../design/one-print/home-ink/index.html">Compare the actual ink options</a>.</p>
+<script>
+const data=[
+ ['IV · F major','××3211',['–','–','F','A','C','F'],'A is the major third of F and degree 6 in C major.'],
+ ['iv · F minor','××3111',['–','–','F','A♭','C','F'],'A♭ is the minor third of F and lowered degree 6 in C major.'],
+ ['I · C major','×32010',['–','C','E','G','C','E'],'G is the fifth of C and degree 5 in C major.']
+];
+const buttons=[...document.querySelectorAll('.controls button')],toggle=document.querySelector('#try');
+let index=0,hidden=false;
+function render(){
+ const [title,frets,notes,line]=data[index];
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(index===k)));
+ document.querySelector('#chord').textContent=title;
+ const rows=document.querySelectorAll('#grip tbody tr');
+ [[...frets],notes].forEach((r,k)=>rows[k].replaceChildren(...r.map((x,j)=>{
+   const td=document.createElement('td');
+   td.textContent=hidden&&j===3?'?':x;
+   return td;
+ })));
+ document.querySelector('#voice').textContent=(hidden?'Sing the note on string 3, then find its fret.':line)+' '+(index===2?'C4 on string 2 is now chord root and home. C3 on string 5 enters here.':'C4 on string 2 is the fifth of the chord and home in the key.');
+ toggle.textContent=hidden?'Reveal string 3':'Hide string 3';
+}
+buttons.forEach((b,k)=>b.onclick=()=>{index=k;render()});
+toggle.onclick=()=>{hidden=!hidden;render()};render();
+</script></section>
+<section id="findings"><div class="tag">02 &nbsp; / &nbsp; App audit</div>
+<h2>The neck had two answers for home</h2>
+<p>The C major map showed <b class="blue">blue squares</b> while the caption said C was red. The same mismatch appeared on the E major three-notes-per-string map, the Reset tooltip and a navigation description. All four now agree. The tooltip in Boxes describes the stacked layout it restores.</p>
+<figure><a href="four.png"><img src="four.png" width="1366" height="768" alt="F chord tones in C major. Blue C squares, red F diamonds and circular A notes repeat across 22 frets."></a><figcaption>Actual app · 1366 × 768. A chord filter shows many possible positions. A playable grip chooses one per sounding string. The red diamond is F, even when C is home.</figcaption></figure>
+<h3>Five live cases</h3>
+<ul>
+<li><a href="scale.png">320 · C major</a> and <a href="map.png">390 · E major</a>. Home on the neck and small map matched in daylight and night respectively. Keyboard Home on the E map announced the open low E as home.</li>
+<li><a href="four.png">1366 · F in C</a>. The list and keyboard descriptions distinguish C as home and F as root. <a href="five.png">3440 · G in C</a>. Only G, B and D belong to this chord. No extra home note was inserted.</li>
+<li><a href="one.png">390 · C in C</a>. The map kept its blue square. The position list and keyboard description now say “chord root and home” as a trial. Jam’s red diamond still carries the provisional Corner. An explicit role description helps explain what the two visualizations have in common.</li>
+</ul>
+<p class="note">Chrome with WebGL disabled and reduced motion for these cases. No document overflow. The app scales 3440 × 1440 to 1720 × 720. These captures show layout. They cannot establish glance readability while playing.</p>
+<h3>What worked across the app</h3>
+<p><b>Compare → Practice → Jam.</b> Compare and Practice used F3 A3 C4 F4, then F3 A♭3 C4 F4. The isolated line played MIDI 57, 56, 55. The 76 bpm study runs C–Am–F–Fm, so the resolution arrives at the loop boundary. Guide off and four-bar Trade kept the preview clock. The 92 bpm Clear Morning variation changed the last chord on the next pass. Keeping a copy preserved the source. Restoring the copy and previewing its score passed.</p>
+<p><b>Motion and export.</b> The phone check cleared all seven three-notes-per-string patterns at 320, including first and last positions. The separate Common tones example in F uses six strings. Hold five and Strum both passed the event, release and change cancellation checks at 360 and 1366. A stationary dot permits a hold. Only a sustained audio event proves that the app performs one. Share and Print followed the displayed neck after switching tools. MIDI and WAV preserved the route back to Practice.</p>
+<h3>Priorities for the next build</h3>
+<ol>
+<li><b>Opening attack.</b> Trace the GPU work before the first chord. Keep the four reflections and quiet strings fixed during the comparison. Do not increase material detail until the stall is repeatably smaller and hardware sound is checked.</li>
+<li><b>Recall.</b> The guided line remains visible on Repeat. All three notes had unobstructed centre taps after scrolling into view, measuring at least 66 × 52 CSS pixels at 320 and 82 × 52 at 390. Muting the guide in Jam changes the audio. It does not test recall of hidden frets. Try “Hide string 3” above. If useful, test it on Repeat with a single Reveal action that leaves tempo and position alone.</li>
+<li><b>Legibility.</b> Compare the C square and Corner in grayscale, at performance speed, under the spotlight and in exported diagrams. Measure letters and boundaries against the local paper. Current checks do not settle contrast during motion, handedness, every tuning or every export.</li>
+<li><b>Camera.</b> Run a dense phrase across the nut and 12th fret. Interrupt Follow with a drag, change zoom, rotate and resume. Verify the named string and fret remain visible and manual control lasts until the player resumes tracking. Use a real phone as well as the wide screen.</li>
+</ol>
+</section>
+<section id="time"><div class="tag">03 &nbsp; / &nbsp; Performance</div>
+<h2>First Play and chord changes still stall</h2>
+<p>High graphics · Standard audio · Night · 3440 × 1440 · RTX 4080 · Chrome 158 · muted. Each 8.25 s C–F–G–C run starts with the samples loaded and the paper settled. Cold means the first Play in the session. Times below are milliseconds.</p>
+<table><thead><tr><th>Run</th><th>p95</th><th>Worst</th><th>Over 16.7</th><th>Queue</th></tr></thead>
+<tbody><tr><td>Before</td><td>16.1</td><td>61.1</td><td>8/524</td><td>113.7</td></tr>
+<tr><td>Repeat</td><td>16.1</td><td>32.1</td><td>5/525</td><td>34.5</td></tr>
+<tr><td>Preview 8</td><td>16.1</td><td class="red"><strong>62.2</strong></td><td>5/526</td><td>122.3</td></tr>
+<tr><td>Repeat</td><td>16.1</td><td>31.7</td><td>6/525</td><td>33.8</td></tr></tbody></table>
+<p>All four runs matched 309 attack events to 309 visual contacts. The engine reported zero underruns. On Preview 8 the first visual submission trailed the scheduled attack by 47.8 ms cold and 23.15 ms warm. Queue measures the time from Play to scheduling. Neither number measures speaker latency.</p>
+<p>Both cold maxima straddled the opening attack. A separate 2.5 s diagnostic on the earlier build reproduced a 63 ms gap. It recorded two 56.7 ms GPU main-thread tasks, one involving raster flush, alongside Dawn worker activity. The first lit ink frame used 10.8 ms on the renderer thread. Nested durations overlap. This localizes the investigation without proving a particular shader caused the stall.</p>
+<h3>Every change crossed the frame budget</h3>
+<p>All 12 transitions across the four runs had at least one frame gap over 16.7 ms. The table shows the worst gap in a window from 100 ms before each bar to 250 ms after. On Preview 8, the first late callback at each transition arrived about 43–55 ms into the bar. The warm run’s combined change-window p95 was <b>30.6 ms</b>.</p>
+<table><thead><tr><th>Preview 8</th><th>C → F</th><th>F → G</th><th>G → C</th></tr></thead>
+<tbody><tr><td>First</td><td>32.1</td><td>31.2</td><td>32.1</td></tr><tr><td>Repeat</td><td>30.6</td><td>31.3</td><td>31.7</td></tr></tbody></table>
+<p><a href="frames.json">Run summaries</a> · <a href="changes.json">Per-chord measurements</a>. These are intervals between callbacks. A late interval alone cannot identify an audible glitch or count dropped display frames.</p>
+<p><b>Next experiment.</b> Alternate ten fresh starts per condition with the same score, viewport, light and amp. Compare current startup with prewarming only the first lit draw during existing idle time. Separately trace chord changes with geometry updates and ink printing timed against the GPU. Count initial-load cost, first visual delay, frame tails, missed events, reported underruns and memory over a longer set. Verify sound with hardware loopback before adopting it. Two pairs cannot establish a regression or a win.</p></section>
+<section id="evidence"><div class="tag">04 &nbsp; / &nbsp; Evidence and limits</div>
+<h2>Which diagram helps which task?</h2>
+<p>Use a grip for a playable chord, a map for alternatives and a short line for a changing voice. Those are design recommendations drawn from the evidence below. No study here compares Interval’s Corner, Line and Plain markers. This is a targeted review of studies, notation references and current product documentation.</p>
+<details open><summary>Reading a grip and finding the next chord</summary>
+<p><a href="https://www.crumplab.com/publications/Crump/files/4686/Crump%20et%20al.%20-%202012%20-%20Keeping%20an%20Eye%20on%20Guitar%20Skill%20Visual%20Representat.pdf">Crump and colleagues</a> tested 30 experienced right-handed guitarists on five open chords. Familiar orientations were faster to name and play. Preserve familiar geometry and make the nut and string order obvious. Test beginners and left-handed players separately.</p>
+<p><a href="https://visvar.github.io/pub/skreinig2023guitarhero.html">Skreinig and colleagues</a> compared five guidance conditions in 20 mostly novice adults. Highlighted frets beat virtual hands for time, with no reliable error difference. <a href="https://mschmitz.org/publications/marky2021lets.pdf">Marky and colleagues</a> found a speed advantage for LEDs over charts on the second chord among 24 novices. Error comparisons were less decisive. Score speed and wrong-string errors separately. Neither result justifies adding a moving hand.</p>
+<p>A <a href="https://www.mdpi.com/2076-3417/9/21/4527">64-person beginner study</a> reported confusion about repeated colours and barre fingering. Use a continuous span only when one finger actually holds multiple strings. Role colour alone cannot tell the player which finger to use.</p></details>
+<details open><summary>Learning beyond the first guided attempt</summary>
+<p>In <a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2014.00471/full">Keebler and colleagues’ scale experiments</a>, early differences between LED and diagram guidance converged during training in the larger novice experiment. The two-week study involved only six people. Compare guided, unaided and next-day performance.</p>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9671877/">Luciani and colleagues</a> studied practice conditions with 56 guitarists and 59 pianists. Sound during playing benefited pitch accuracy. <a href="https://www.mcgill.ca/spl/files/spl/meyer03.pdf">Meyer and Palmer’s piano studies</a> suggest testing transfer with familiar movement and rhythm. Keep the first transfer at the practice tempo before asking for a different song or key.</p>
+<p><a href="https://www.eecs.qmul.ac.uk/~andrewm/jack_am2016.pdf">Jack, Stockman and McPherson</a> studied 11 musicians on digital percussion. Jittered 10 ms and fixed 20 ms conditions received lower ratings than nominal zero delay. This motivates testing variability separately from average latency. It supplies no guitar-specific frame or sound limit.</p></details>
+<details open><summary>Notation, pitch and instrument identity</summary>
+<p><a href="https://www.fender.com/articles/chords/how-to-read-a-chord-chart">Fender</a> describes low E on the left in a conventional upright guitar diagram and finger numbers 1–4. <a href="https://handbook.musescore.org/idiomatic-notation/guitar/fretboard-diagrams">MuseScore</a> documents muted, open and blank strings, different start frets and partial barres. Keep fingers, fret numbers and harmonic degrees explicitly labelled. A map can offer multiple stops on one string. A single grip cannot sound them simultaneously.</p>
+<p><a href="https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/frame-note/">MusicXML</a> separates string, fret, fingering and barre. <a href="https://www.steinberg.help/r/dorico-pro/6.2/en/dorico/topics/notation_reference/notation_reference_chord_diagrams/notation_reference_chord_diagrams_c.html">Dorico</a> distinguishes chord symbol, voicing and tuning. Carry all three through save, playback and export. <a href="https://lilypond.org/doc/v2.23/Documentation/internals/fret_002ddiagram_002dinterface">LilyPond</a> treats handedness and orientation separately. Mirroring should preserve pitch and keep text upright.</p>
+<p><a href="https://www.studybass.com/lessons/reading-music/how-to-read-bass-tab/">StudyBass</a> illustrates the horizontal bass convention. <a href="https://www.fender.com/articles/setup/how-to-tune-a-ukulele">Fender’s high-G tuning</a> puts the fourth string above the third in pitch. Check actual sounding pitches before naming the bass. Include capo, re-entrant ukulele and the short banjo string in future parity runs.</p>
+<p><a href="https://openmusictheory.github.io/modalMixture.html">Open Music Theory</a> explains borrowing from the parallel mode. In C major the lowered sixth is A♭. In Fm it is the minor third. Both descriptions matter. <a href="https://www.fender.com/articles/chords/how-to-play-an-f-minor-guitar-chord">Fender’s four-string Fm</a> matches the middle grip above. All three grips were checked with Interval’s voicing tool.</p></details>
+<details open><summary>Tools worth comparing in the same passage</summary>
+<p><a href="https://www.soundslice.com/help/en/player/advanced/21/visual-fretboard/">Soundslice</a> previews positions in the current measure and synchronizes sounding notes using tablature. Keep previews quiet and make attacks distinct. A matching pitch elsewhere on the neck should never light as another played string.</p>
+<p><a href="https://tonecreek.com/tools/guitar/chord-progression-improviser">Tonecreek</a> separates chord tones, targets and voice leading. <a href="https://www.fretonomy.com/free-tools/">Fretonomy</a> offers restricted ranges and separate note and interval tasks. Preserve the chosen register and switch the explanation in place. Avoid crowding pitch, chord role and key degree onto the same dot.</p>
+<p><a href="https://www.solotrainer.app/">Solo</a> waits for a played answer. <a href="https://tonedear.com/ear-training/functional-solfege-scale-degrees">ToneDear</a> establishes the key by ear. <a href="https://www.irealpro.com/">iReal Pro</a> offers adjustable accompaniment and repeats. Try one deliberate recall attempt in Practice. In Jam the clock should keep going through a mistake or a rest. Product documentation establishes available patterns, without comparative learning data.</p></details>
+<details open><summary>Accessibility checks for playing states</summary>
+<p>Keep meaning available <a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">without colour</a>. Use <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">3:1 against adjacent colours for essential graphics</a> and <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">4.5:1 for ordinary text</a> where applicable. Include textured, dimmed and sounding states. A computed fill match alone cannot establish conformance.</p>
+<p>Check <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">24 × 24 CSS pixel pointer targets or qualifying spacing and exceptions</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html">keyboard access</a> and <a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html">unobscured focus</a>. Test the controls around the <a href="https://www.w3.org/WAI/WCAG22/Understanding/reflow.html">two-dimensional neck</a> at large text sizes. Following <a href="https://www.w3.org/WAI/tutorials/images/complex/">WAI’s complex image guidance</a> and <a href="https://handbook.musescore.org/en_gb/navigation/accessibility">MuseScore’s chord navigation</a>, keep a summary and inspectable positions. Announce a chosen note once, never each frame.</p></details>
+</section>
+<section id="test"><div class="tag">05 &nbsp; / &nbsp; Proposed listening test</div>
+<h2>Can the player do it again?</h2>
+<p>Recruit newer and experienced players, including left-handed and screen reader users. Rotate the order of Corner, Plain and Line across players. Keep the voicing, tempo, light and layout fixed within each comparison. Use the same player on phone and ultrawide in alternating order.</p>
+<ol><li>At 76 bpm, play F → Fm → C. Ask which finger moves and what stays. Count wrong strings, wrong frets, broken holds and late entrances separately. Ask what C means over each chord.</li>
+<li>Hide the line, switch off the guide and repeat on the next pass. Record the first attempt before revealing the answer. Repeat the next day. Report paired differences, direction, errors and player comments by experience level.</li>
+<li>Try C → Cm → G in G major. Listen for E → E♭ → D. Change only the key first. Then transfer to the Clear Morning ending at 92. Keep Corner provisional if faster responses trade off against recall, missed entries or legibility.</li></ol>
+<p class="note">No participant or listening results are claimed. <a href="README.md">Build record and check commands</a> · <a href="check.cjs">Live audit script</a></p>
+</section></main></html>

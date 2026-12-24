@@ -1,0 +1,13 @@
+<!-- VectorDrawable version of the Interval icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp"
+    android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#1C1A18" android:pathData="M108,0 H404 Q512,0 512,108 V404 Q512,512 404,512 H108 Q0,512 0,404 V108 Q0,0 108,0Z"/>
+    <path android:strokeColor="#29EAE9E5" android:strokeWidth="4" android:pathData="M112,28 H400 Q484,28 484,112 V400 Q484,484 400,484 H112 Q28,484 28,400 V112 Q28,28 112,28Z"/>
+    <path android:strokeColor="#59EAE9E5" android:strokeWidth="10" android:strokeLineCap="round"
+        android:pathData="M96,156 H416 M96,222 H416 M96,288 H416 M96,354 H416"/>
+    <path android:strokeColor="#38EAE9E5" android:strokeWidth="6" android:pathData="M176,128 V384 M256,128 V384 M336,128 V384"/>
+    <path android:fillColor="#C43B21" android:pathData="M162,128 H190 Q204,128 204,142 V170 Q204,184 190,184 H162 Q148,184 148,170 V142 Q148,128 162,128Z"/>
+    <path android:fillColor="#D19E36" android:pathData="M230,222a26,26 0,1 0,52 0a26,26 0,1 0,-52 0"/>
+    <path android:fillColor="#23509C" android:pathData="M310,288a26,26 0,1 0,52 0a26,26 0,1 0,-52 0"/>
+    <path android:fillColor="#EAE9E5" android:pathData="M152,354a24,24 0,1 0,48 0a24,24 0,1 0,-48 0"/>
+</vector>

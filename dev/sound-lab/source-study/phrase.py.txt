@@ -1,0 +1,89 @@
+"""Read only the fixed P3 take 02 type-1 file. Check the note annotations
+against its direct pickup. Never treat the MIDI as a list of pick strokes."""
+import hashlib
+import io
+import json
+import numpy as np
+import zipfile
+from pathlib import Path
+p=Path('dev/sound-lab/out/06/source-study')
+source=p/'P3_music.zip'
+assert hashlib.sha256(source.read_bytes()).hexdigest()=='033489e22600751fb5a1633e7d856b901c6782e0486fa02135e830780d9dbfe2'
+z=zipfile.ZipFile(source)
+def read(f,n):
+    b=f.read(n)
+    assert len(b)==n
+    return int.from_bytes(b,'big')
+def var(f):
+    value=0
+    for i in range(4):
+        a=read(f,1)
+        value=value*128+(a&127)
+        if a<128:
+            return value
+    raise ValueError()
+def load(tag):
+    f=io.BytesIO(z.read('P3_music/midi/midi_'+tag+'.mid'))
+    assert f.read(4)==b'MThd' and read(f,4)==6 and read(f,2)==1
+    count=read(f,2)
+    scale=read(f,2)
+    out=[]
+    step=None
+    for t in range(count):
+        assert f.read(4)==b'MTrk'
+        q=io.BytesIO(f.read(read(f,4)))
+        clock=0
+        held={}
+        while q.tell()<q.getbuffer().nbytes:
+            clock+=var(q)
+            a=read(q,1)
+            if a==255:
+                kind=read(q,1)
+                data=q.read(var(q))
+                if kind==3:
+                    string=data.decode('ascii')
+                if kind==81:
+                    assert step is None and clock==0
+                    step=int.from_bytes(data,'big')/1e6/scale
+                continue
+            a=a&240
+            assert a in (128,144),a
+            note=read(q,1)
+            vel=read(q,1)
+            if a==144 and vel>0:
+                held[note]=(clock,vel)
+            else:
+                start,v=held.pop(note)
+                out.append((round(start*step*48000),round(clock*step*48000),string,note,v))
+        assert not held
+    return sorted(out)
+
+notes=load('02')
+z.close()
+assert len(notes)==224
+sr=48000
+x=np.fromfile(p/'02-directinput.f32',dtype='<f4')
+rows=[]
+for start,end,string,n,v in notes:
+    if start>=10.6*sr:
+        break
+    assert string in ('A','G')
+    # Inspect the fundamental in the overlapping signal. Approximate
+    # tuning from settled notes only, never use this to infer pick force.
+    cents=None
+    ratio=None
+    if end-start>.12*sr:
+        data=x[start+480:end]
+        spectrum=abs(np.fft.rfft(data*np.hanning(len(data)),65536))
+        target=440*2**((n-69)/12)*65536/sr
+        low=round(target)-10
+        i=low+np.argmax(spectrum[low:low+21])
+        ratio=round(float(20*np.log10(spectrum[i]/max(spectrum))),2)
+        cents=round(float(1200*np.log2(i/target)),2)
+        assert ratio>-15 and abs(cents)<45
+    rows.append(dict(start=start,end=end,string=string,n=n,v=v,cents=cents,relative=ratio))
+offsets={s:float(np.median([r['cents'] for r in rows if r['string']==s and r['cents'] is not None])) for s in ('A','G')}
+print('MIDI events, stable fundamentals, median cents by string',len(rows),
+      sum(r['cents'] is not None for r in rows),offsets)
+print('Short events',[r for r in rows if r['cents'] is None])
+(p/'phrase.json').write_text(json.dumps(dict(offsets=offsets,rows=rows),indent=2))

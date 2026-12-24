@@ -1,0 +1,98 @@
+"""Printable melody chart from the bank the listener actually hears."""
+import json
+from pathlib import Path
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.colors import HexColor
+from pypdf import PdfReader
+
+root = Path(__file__).resolve().parents[1] / 'out' / '05'
+bank = json.loads((root / 'bank.json').read_text(encoding='utf-8'))
+output = root / 'Interval-Halfway-Home-Tab.pdf'
+ink, clay, sage, paper = '#203F33', '#9C4226', '#47745E', '#FCF8EC'
+for key, name in [('Book','georgia'), ('Text','calibri'), ('Bold','calibrib')]:
+    pdfmetrics.registerFont(TTFont(key, str(Path('C:/Windows/Fonts') / (name+'.ttf'))))
+
+pdf = Canvas(str(output), pagesize=(612,792), invariant=1)
+pdf.setTitle('Halfway Home | Melody tab')
+pdf.setAuthor('Interval')
+def rect(x, y, w, h, colour):
+    pdf.setFillColor(HexColor(colour))
+    pdf.rect(x, 792-y-h, w, h, fill=1, stroke=0)
+def line(x, y, u, v, colour, width=.5):
+    pdf.setStrokeColor(HexColor(colour))
+    pdf.setLineWidth(width)
+    pdf.line(x, 792-y, u, 792-v)
+def text(x,y,words,size=11,font='Text',colour=ink,align='left'):
+    pdf.setFont(font,size)
+    pdf.setFillColor(HexColor(colour))
+    {'left':pdf.drawString, 'right':pdf.drawRightString, 'mid':pdf.drawCentredString}[align](x,792-y,str(words))
+tips = [
+    ('Find the leap','Count “one e and a”. Play E on “and”, G on “a”, then reach up to D on the “and” of two.'),
+    ('Leave space for the bass','Listen to the bass in 13, 15 and 17. Answer it in the next bar. In 21, play the stacked notes together.'),
+    ('Let one note fall','Let A in bar 29 fall to A-flat in 30, then G in 31. Shift from the first string to the second for A-flat.')
+]
+def staff(first,top):
+    y0=top+29
+    section=bank['bars'][first]['section']
+    for j, label in enumerate('eBGDAE'):
+        y=y0+j*9.1
+        text(39,y+2.8,label,9,'Bold',sage,'mid')
+        line(51,y,577,y,'#9FAFA3',.52)
+    for col in range(2):
+        b=first+col
+        x=51+col*263
+        notes=bank['tab'][0][b]
+        spec=bank['bars'][b]
+        name=spec['name'].replace('Bb','B-flat ')
+        text(x+1,top+10,str(b+1).zfill(2),10,'Bold',clay)
+        text(x+23,top+10,name,14,'Book')
+        if col==0 and (first%12==0 or bank['bars'][b-1]['section']!=section):
+            text(x+251,top+9,section.upper(),9.5,'Bold',sage,'right')
+        for j in range(4):
+            bx=x+9+63.5*j
+            line(bx,y0-4,bx,y0+49,'#D6DED5',.45)
+            text(bx,y0+60,j+1,8.8,'Text',sage,'mid')
+        if not notes:
+            rect(x+70,y0+10,125,21,'#FFFFFF')
+            text(x+132,y0+24,'Rest for four beats',11,'Text',sage,'mid')
+        for n in notes:
+            px=x+9+n['at']*63.5
+            py=y0+(5-n['str'])*9.1
+            end=px+n['duration']*63.5
+            assert px<x+263 and end<x+269
+            line(px,py,end-1.7,py,'#BA6341',1.65)
+        for n in notes:
+            px=x+9+n['at']*63.5
+            py=y0+(5-n['str'])*9.1
+            w=13.4 if n['fr']>9 else 8.9
+            rect(px-w/2,py-4.4,w,8.8,'#FFFFFF')
+            text(px,py+3.55,n['fr'],11.1,'Bold',ink,'mid')
+    for x in [51,314,577]:
+        line(x,y0,x,y0+45.5,sage,1)
+    if first==34: line(574,y0,574,y0+45.5,ink,1.4)
+
+for page,(heading,tip) in enumerate(tips):
+    start=page*12
+    rect(0,0,612,76,ink)
+    text(34,24,'INTERVAL     /     SESSIONS  05',10,'Bold','#F5CD97')
+    text(33,58,'Halfway Home',28,'Book',paper)
+    text(578,26,'NYLON GUITAR   /   MELODY',10,'Bold',paper,'right')
+    text(578,54,'Standard tuning     ·     4/4     ·     76 bpm',12,'Text',paper,'right')
+    rect(33,88,546,46,paper)
+    text(45,105,heading,12,'Bold',clay)
+    text(45,122,tip,11)
+    assert pdfmetrics.stringWidth(tip,'Text',11)<520
+    for row in range(6):
+        staff(start+row*2,151+row*98)
+    line(33,744,579,744,'#B6C5B8')
+    text(34,761,'High E at the top. Numbers show frets. The rust line shows how long to hold each note.',10)
+    text(34,776,'Use the F to Fm setting in the player. The small numbers below each bar mark the beats.',10)
+    text(577,768,str(page+1)+'  /  3',11,'Bold',sage,'right')
+    pdf.showPage()
+pdf.save()
+reader=PdfReader(output)
+assert len(reader.pages)==3
+assert all('Halfway Home' in p.extract_text() for p in reader.pages)
+print(output,output.stat().st_size)

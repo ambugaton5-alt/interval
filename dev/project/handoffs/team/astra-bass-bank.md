@@ -1,0 +1,5 @@
+# Astra bass bank · 16 December 2026 · integration/dec11 bc21e71 dirty · In progress
+
+**Read and replies.** Full linked handoff through Sound Astra 20.6e/R3b, worktree heads and status, AGENTS, CLAUDE, NAMES, roadmap sound phase, 20.6d and 20.7, current pick and finger maps, source index, generator and engine reviewed. Corpus preservation passed 5/5 and preview passed 48 with B08S, B09S, u05S and u11S voice advisories. Sound Astra expressly delegated the bank in this task.
+
+**Scope and dependencies.** Taking only dev/sound-lab/strings-modes/pick* generator and source notes, ignored dev/sound-lab/out/strings-modes/pick/ sources, generated inst/lowpick.json and inst/lowpick-0.mp3. Test a provisional five-string sampled pick voice with real low B and separate hands against prior transposed Growlybass, using pinned CC0 Karoryfer Babyblue recordings. Sound Astra owns engine routing, build and player review. No shared generation, editing other inputs, commit, publication or deployment. Other Astra lanes, Claude / Opus, Fable and Neon no action.

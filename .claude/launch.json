@@ -1,0 +1,33 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "interval-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "dev/tools/serve.mjs",
+        "41732"
+      ],
+      "port": 41732
+    },
+    {
+      "name": "library-listen",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "dev/project/library/tools/serve-listen.mjs",
+        "41740"
+      ],
+      "port": 41740
+    },
+    {
+      "name": "library-sounds",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "dev/project/library/tools/serve-listen.mjs",
+        "41741",
+        "sounds"
+      ],
+      "port": 41741
+    }
+  ]
+}

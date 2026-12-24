@@ -1,0 +1,52 @@
+"""Proof for kit-bytes v1. In two builds: every kit message the engine receives (first play, after the engine is
+rebuilt on its fallback path, after a kit change), hashed before it is sent; the page heap after GC; and a WAV export's
+bytes. Usage: kit_bytes.py <portA> <portB>"""
+import sys, json, hashlib, zipfile, io
+from playwright.sync_api import sync_playwright
+HOOK = r"""() => {
+  window.__kits = [];
+  const fnv = (u8) => { let h = 2166136261 >>> 0; for (let i = 0; i < u8.length; i += 7) { h ^= u8[i]; h = Math.imul(h, 16777619) >>> 0; } return (h >>> 0).toString(16) + ':' + u8.length; };
+  const wrap = (port) => { if (!port || port.__w) return; port.__w = 1; const pm = port.postMessage.bind(port);
+    port.postMessage = (m, tr) => { if (m && m.type === 'kit') window.__kits.push([window.__phase, m.id, fnv(new Uint8Array(m.pcm.buffer, m.pcm.byteOffset, m.pcm.byteLength)), JSON.stringify(m.zones).length, m.rev, m.sref, m.sr]); return pm(m, tr); }; };
+  const wp = Worker.prototype.postMessage; Worker.prototype.postMessage = function (m, tr) { try { if (m && m.zones) for (const z of m.zones) if (z && z.type === 'kit') window.__kits.push(['export', z.id, fnv(new Uint8Array(z.pcm.buffer, z.pcm.byteOffset, z.pcm.byteLength)), JSON.stringify(z.zones).length, z.rev, z.sref, z.sr]); } catch (e) {} return wp.call(this, m, tr); };
+  const T = window.IntervalBand.transport; const at = T.attach.bind(T); T.attach = (node) => { wrap(node.port); return at(node); }; if (T.node) wrap(T.node.port);
+}"""
+PLAY = """()=>{const b=[...document.querySelectorAll('button')].find(x=>/^\\s*(Play|Stop|Pause)\\s*$/i.test(x.textContent)||/^(Play|Stop|Pause)$/.test(x.getAttribute('aria-label')||'')); b&&b.click()}"""
+out = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    for port in sys.argv[1:3]:
+        ctx = b.new_context(viewport={"width":390,"height":844}, device_scale_factor=3, is_mobile=True, has_touch=True, accept_downloads=True)
+        ctx.add_init_script("try{localStorage.setItem('interval.tour.v1','done')}catch(e){} window.__phase='load';")
+        pg = ctx.new_page(); cdp = ctx.new_cdp_session(pg); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        pg.goto(f"http://127.0.0.1:{port}/index.html#/jam"); pg.wait_for_timeout(3000)
+        pg.evaluate(HOOK)
+        pg.evaluate("window.__phase='play'"); pg.evaluate(PLAY); pg.wait_for_timeout(7000); pg.evaluate(PLAY); pg.wait_for_timeout(800)
+        cdp.send("HeapProfiler.collectGarbage"); heap = pg.evaluate("Math.round(performance.memory.usedJSHeapSize/1e6)")
+        pg.evaluate("window.__phase='rebuild'; window.IntervalBand.transport.toFallback('test')"); pg.wait_for_timeout(5000)
+        pg.evaluate("window.__phase='kit change'; window.IntervalBand.setPlayer('drums', {kit: 'jazz'}); window.IntervalBand.refreshVoice()"); pg.wait_for_timeout(6000)
+        pg.evaluate("window.__phase='kit change 2'; window.IntervalBand.setPlayer('drums', {kit: 'vintage'}); window.IntervalBand.refreshVoice()"); pg.wait_for_timeout(6000)
+        state = pg.evaluate("JSON.stringify(window.IntervalBand.kitState)")
+        # WAV export of a short loop with the recorded kit
+        pg.evaluate("window.IntervalBand.setPlayer('drums', {kit: 'drs'})")
+        sid = pg.evaluate("window.IntervalBand.newSong('loop', {bars: ['I','V','vi','IV'], tempo: 120, one: true})")
+        with pg.expect_download(timeout=240000) as dl:
+            pg.evaluate("(id) => { const s = window.IntervalBand.prefs.songs[id]; window.IntervalBand.exportWav(s, {tempo: 120}); }", sid)
+        data = open(dl.value.path(), 'rb').read(); kits = pg.evaluate("window.__kits")
+        try:
+            z = zipfile.ZipFile(io.BytesIO(data)); wav = [z.read(n) for n in z.namelist() if n.endswith('.wav')][0]
+        except zipfile.BadZipFile:
+            wav = data
+        out.append({"port": port, "kits": kits, "heap": heap, "state": state, "wav": hashlib.sha256(wav).hexdigest()[:16], "wavBytes": len(wav), "errs": errs})
+        ctx.close()
+    b.close()
+for o in out:
+    print(f"== {o['port']}: heap after GC {o['heap']} MB | kitState {o['state']} | WAV {o['wavBytes']} bytes sha {o['wav']} | errors {o['errs']}")
+    for k in o['kits']: print("   ", k)
+A, B = out
+key = lambda o: sorted(map(tuple, ([k[0]] + k[1:] for k in o['kits'])))
+same_msgs = sorted(tuple(k[1:]) for k in A['kits'] if k[0] != 'rebuild') == sorted(tuple(k[1:]) for k in B['kits'] if k[0] != 'rebuild')
+print("kit messages (play + kit changes) identical:", same_msgs)
+print("rebuild sends:", [k[1] for k in A['kits'] if k[0] == 'rebuild'], "vs", [k[1] for k in B['kits'] if k[0] == 'rebuild'], "same content:", sorted(tuple(k[1:]) for k in A['kits'] if k[0]=='rebuild') == sorted(tuple(k[1:]) for k in B['kits'] if k[0]=='rebuild'))
+print("WAV bytes identical:", A['wav'] == B['wav'], "(the export is not deterministic run to run, so the kit input to it is compared above, phase export)")
