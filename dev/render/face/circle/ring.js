@@ -12,7 +12,7 @@ export const MODES = ['lydian', 'major', 'mixolydian', 'dorian', 'minor', 'phryg
 // home: where home is on the line. slot: how many of the seven come before it.
 export const seven = ({ home, slot }) => Array.from({ length: 7 }, (_, i) => home - slot + i), parent = ({ home, slot }) => home - slot + 1, signs = parent;
 // Written with the fewest signs. Six sharps and not six flats, as the rest of the app has it.
-export const tidy = k => { let home = k.home; while (home - k.slot + 1 > 6) home -= 12; while (home - k.slot + 1 < -5) home += 12; return { home, slot: k.slot }; };
+export const tidy = k => { let home = k.home; const most = k.slot > 2 ? 5 : 6; while (home - k.slot + 1 > most) home -= 12; while (home - k.slot + 1 < most - 11) home += 12; return { home, slot: k.slot }; };
 // how: 'key' carries everything, 'home' moves home among the same seven notes, 'notes' slides the seven under a home that stays. d: 1 is clockwise. Null where there is no such place.
 export function move(k, how, d) {
   const to = how === 'key' ? { home: k.home + d, slot: k.slot } : how === 'home' ? { home: k.home + d, slot: k.slot + d } : { home: k.home, slot: k.slot - d }; if (to.slot < 0 || to.slot > 6) return null;
@@ -22,7 +22,7 @@ export function move(k, how, d) {
 // All twelve places as they are written round this key: the seven, the two that would come in next, and the other three by their usual names.
 const usual = p => mod(p + 5) - 5; export function round(k) { const a = k.home - k.slot, out = []; for (let i = 0; i < 7; i++) out.push({ p: a + i, in: true }); out.push({ p: a + 7, in: false }, { p: a - 1, in: false }); for (const i of [8, 9, 10]) out.push({ p: usual(a + i), in: false }); return out.map(q => ({ ...q, at: seat(q.p), pc: pcOf(q.p), name: name(q.p), home: q.p === k.home })).sort((x, y) => x.at - y.at); }
 // The names on the rings of chords: the key's own seven as the key writes them, and everything else as a player would say it.
-export const rings = k => { const own = new Map(seven(k).map(p => [seat(p), p])); return Array.from({ length: 12 }, (_, at) => ({ at, major: name(own.get(at) ?? usual(at)), minor: name(own.get(mod(at + 3)) ?? usual(at) + 3) })); };
+export const rings = k => { const own = new Map(seven(k).map(p => [seat(p), p])), F = family(k), in_ = (ring, at) => F.some(c => c.ring === ring && c.at === at); return Array.from({ length: 12 }, (_, at) => ({ at, major: name(in_(0, at) ? own.get(at) : usual(at)), minor: name(in_(1, at) ? own.get(mod(at + 3)) : usual(at) + 3) })); };
 // The seven in order from home up, with how many frets each stands above it and what it is called there.
 const PLAIN = [0, 2, 4, 5, 7, 9, 11]; export function ladder(k) { return seven(k).map(p => ({ p, up: mod(pcOf(p) - pcOf(k.home)), name: name(p) })).sort((x, y) => x.up - y.up).map((q, i) => { const a = q.up - PLAIN[i]; return { ...q, label: (a > 0 ? '♯' : '♭').repeat(Math.abs(a)) + (i + 1) }; }); }
 export const signature = k => { const n = parent(k); return { n: Math.abs(n), kind: n > 0 ? 'sharp' : 'flat', names: n > 0 ? Array.from({ length: n }, (_, i) => name(6 + i)) : Array.from({ length: -n }, (_, i) => name(-2 - i)) }; };
