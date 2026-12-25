@@ -2,7 +2,7 @@
 // clock and what was heard, and answers with notes for the stage. Nothing in
 // here knows whether a speaker or a file is on the other end.
 import { T, homeName, parseKey } from './theory.mjs'; import { nextMode } from './modes.mjs';
-import { Song } from './song.mjs'; import { fluent } from './ensemble.mjs';
+import { Song, resumed } from './song.mjs'; import { fluent } from './ensemble.mjs';
 import { Session, STEP } from './session.mjs';
 import { unwarp } from './feel.mjs';
 const SR = 48000, LEAD = .12, PREP = .03;
@@ -12,7 +12,7 @@ export function nextKey(key, D) { const step = { fourths: 5, up: 1, tones: 2, do
 
 export class Transport {
   constructor({ drummers = null, post = () => {}, tell = () => {}, horizon = .15 } = {}) { Object.assign(this, { drummers, post, tell, horizon, mode: 'off', full: true, instrument: 'lead', on: false, leg: null, next: null, n: 0, latency: 0, heardAny: 0, range: null, seen: 0, countIn: false, drill: null, gaps: null, watch: false, rounds: 0 }); }
-  load(doc) { this.song = doc instanceof Song ? doc : new Song(doc, { drummers: this.drummers }); return this; }
+  load(doc) { this.song = doc instanceof Song ? doc : new Song(resumed(doc, this.song?.doc), { drummers: this.drummers }); return this; }
 
   /** Where the ears are, in written time, for a frame of audio. */
   tick(leg, frame) { return ((frame - leg.zero) / SR - LEAD) * leg.bpm / 60 * T; }

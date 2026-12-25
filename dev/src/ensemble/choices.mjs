@@ -1,9 +1,12 @@
 // Changes to how the band plays that Owner has not judged by ear yet. Each one can be put back by itself, and the old way is note for note what it was.
 // A song says so with `taste`: 'old', 'new', or { tell: true, riffs: false }. Left out, it goes by `now` below, or by what the page asked for (?band=old, ?band=new).
 // When Owner has chosen: set `now` to the winner, write the date and his words in `heard`, and take the loser out of the engine.
+// `now` can also be a list of styles, when one kind of music went one way and another went the other.
+/** Everything with a distorted riff in it. */
+export const HEAVY = ['gallop', 'metal', 'powermetal', 'thrash', 'lowriff', 'stoner', 'doom', 'prog', 'melodicprog', 'jazzmetal', 'rock', 'grunge', 'punk'];
 export const CHOICES = {
-  people: { now: true, heard: null, what: 'where the band has learned a kind of music from people, it plays the way they do: rhythms that people worked out together, and riffs, basses and chords of its own over yours. It needs the band’s book on this computer (dev/ensemble/written/learn.mjs)', was: 'every part was put together by rule' },
-  beats: { now: false, heard: null, what: 'metal and prog riffs have rhythms of the band’s own, worked out against a real drummer', was: 'their rhythms are ones that musicians wrote, with notes of the band’s own' },
+  people: { now: HEAVY, heard: '25 Dec 2026, blind, three rounds. A musician’s arrangement: “definitely sound right”. Live, over his own chords: in prog he chose this over the old band, in an easy groove (city pop) he chose the old band. Rock, jazz, soul and bossa haven’t been put side by side yet.', what: 'where the band has learned a kind of music from people, it plays the way they do: rhythms that people worked out together, and riffs, basses and chords over yours. It needs the band’s book on this computer (dev/ensemble/written/learn.mjs)', was: 'every part was put together by rule' },
+  beats: { now: ['prog', 'melodicprog'], heard: '25 Dec 2026, blind. Metal: he would rather practice over the musician’s rhythm. Prog in seven: this one “sounds more like prog” than the old band.', what: 'riffs have rhythms of the band’s own, worked out against a real drummer', was: 'their rhythms are ones that musicians wrote, with notes of the band’s own' },
   guests: { now: false, heard: null, what: 'an easy groove is a band put together from several records: one drummer, somebody else’s bassist, a third record’s chords, chosen because they fit', was: 'everybody comes from one record' },
   rest: { now: true, heard: null, what: 'a loop is only offered if its chords don’t fall into another home', was: '886 of 20,139 loops had a cadence into some other key' },
   riffs: { now: false, heard: '25 Dec 2026, blind. D Phrygian metal: he would rather practice over the old one. E Dorian in 7/8: “both bad”.', what: 'heavy and prog riffs are written as a call with two answers, with the kick and the bass written alongside, and every section is a treatment of the one idea', was: 'one short figure repeated and slid to the next chord, with a drum pattern beside it' },
@@ -17,12 +20,14 @@ export const CHOICES = {
   tell: { now: false, heard: '25 Dec 2026, blind. D Dorian funk: the old one made it plainer that it isn’t D minor. Holding the note cost the keys their stabs.', what: 'the note that makes the mode is on top of a chord and held, and the players see to it together', was: 'it could sit in the middle of a chord a fifth of a beat long' },
 };
 export const NAMES = Object.keys(CHOICES);
-const flat = v => Object.fromEntries(NAMES.map(k => [k, v && !(CHOICES[k].heard && !CHOICES[k].now)])); // new is everything that hasn't been heard and turned down
- let asked = null, word = null;
+const flat = v => Object.fromEntries(NAMES.map(k => [k, v && (Array.isArray(CHOICES[k].now) ? CHOICES[k].now : !(CHOICES[k].heard && !CHOICES[k].now))])); // new is everything that hasn't been heard and turned down
+let asked = null, word = null;
 const read = t => t == null ? null : t === 'old' ? flat(false) : t === 'new' ? flat(true) : typeof t === 'object' ? t : (() => { throw Error(`I don’t know the taste “${t}”. It is old, new, or a list of ${NAMES.join(', ')}.`); })();
 /** What the page asked for, for every song that doesn’t say. */
 export const ask = t => { asked = read(t); word = t; };
 /** The song on its way to the players, saying what the page asked for. The players may be in another program, which can't see the address bar. */
 export const wear = doc => word == null || doc.taste != null ? doc : { ...doc, taste: word };
 /** Everything a song goes by, with nothing left open. */
-export function tasteOf(t = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); return Object.fromEntries(NAMES.map(k => [k, !!(own?.[k] ?? asked?.[k] ?? CHOICES[k].now)])); }
+export function tasteOf(t = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); return Object.fromEntries(NAMES.map(k => { const v = own?.[k] ?? asked?.[k] ?? CHOICES[k].now; return [k, Array.isArray(v) ? v : !!v]; })); }
+/** Does a choice hold for this style? */
+export const holds = (v, style) => Array.isArray(v) ? v.includes(style) : !!v;

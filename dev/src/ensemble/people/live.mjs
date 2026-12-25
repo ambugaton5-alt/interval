@@ -11,29 +11,38 @@ const changesOf = (tl, sec) => tl.changes.filter(c => c.t < sec.end - 1 && c.end
 /** Who this song is learned from, or null when the band should play it the way it did: a kind of music nobody has taught it, or a player who was told exactly what to do. */
 export function casting({ chart, style, secs, tl, seed = 1, controls = {}, tune = true, locks = {}, fixed = [], handed = [], melody = null, point = null, ease = 0, given = null, bpm = chart.bpm, own = 1, mix = false }) {
   if (!book || !TEACHERS[style.id] || style.exact || chart.m.comp || ease || melody || point || given || fixed.length || handed.length || Object.keys(locks).length) return null;
-  const S = secs.map(s => ({ role: s.role, bars: s.n, changes: changesOf(tl, s) })), plain = (controls.variation ?? .5) <= .05, id = JSON.stringify([style.id, chart.key.pc, chart.key.mode, bpm, chart.m.len, seed, tune, plain, own > 1, mix, S.map(s => [s.role, s.bars, s.changes.map(c => c[0])])]); if (casts.has(id)) return hold(casts, id, casts.get(id), 24);
-  const C = cast({ book, style: style.id, key: { pc: chart.key.pc, mode: chart.key.mode }, bpm, meter: chart.m.len / T, sections: S, seed, tune, plain, own, mix }); return hold(casts, id, C && C.cost <= FAR ? { ...C, id, r: C.late / (1 - C.late), chairs: chairs(C), loads: loads(C, { bpm }) } : null, 24);
+  const S = secs.map(s => ({ role: s.role, bars: s.n, changes: changesOf(tl, s) })), plain = (controls.variation ?? .5) <= .05, id = JSON.stringify([style.id, chart.key.pc, chart.key.mode, bpm, chart.m.len, chart.m.groups, seed, tune, plain, own > 1, mix, S.map(s => [s.role, s.bars, s.changes.map(c => c[0])])]); if (casts.has(id)) return hold(casts, id, casts.get(id), 24);
+  const C = cast({ book, style: style.id, key: { pc: chart.key.pc, mode: chart.key.mode }, bpm, meter: chart.m.len / T, groups: chart.m.groups?.map(g => g / T), sections: S, seed, tune, plain, own, mix }); return hold(casts, id, C && C.cost <= FAR ? { ...C, id, seed, r: C.late / (1 - C.late), chairs: chairs(C), loads: loads(C, { bpm }) } : null, 24);
 }
 
 /** A heavy riff is on both sides all through the song: where a section has one guitar for it, that guitar is played twice. A note the right side has to itself stays there. */
 function twice(C, by) { const L = by.gtr, R = by.gtrR || []; if (!C.loud || !C.chairs.gtrR || !L?.length || R.length > L.length * .3) return by; const has = new Set(R.map(n => n.t)); by.gtrR = [...L.filter(n => !has.has(n.t)).map(n => ({ ...n, take: 2 })), ...R].sort((a, b) => a.t - b.t); return by; }
 /** Every chord under a section, as one word: the same word means the same notes can be played again. */
 const wordOf = (to) => to.list.map(x => [x.t, x.end, x.low, x.g ? x.g.root + ':' + x.g.iv + ':' + x.g.rel : 0].join()).join('|');
+/** A section, a small step at a time, or the one that was worked out before. @param o  { C, key, to: its ground, role, n, again, was, had, own, stay, tune, bpm } */
+function* worked({ C, key, to, role, n, again, was = null, had, own, stay, tune, bpm }) {
+  const id = JSON.stringify([C.id, key.pc, key.mode, role, n, wordOf(to), again, own, stay, tune]) + (was ? JSON.stringify([...(was.riff || was.bass || [])].map(x => x[1].m)) : ''); let r = kept.get(id); if (r) hold(kept, id, r, 90);
+  else { const g = playing({ book, key: { pc: key.pc, mode: key.mode }, bpm, seed: C.seed, own, strict: stay, low: 40 + tune }, C, { role, bars: n, to, again, was }, had); let x = g.next(); while (!x.done) { yield; x = g.next(); } r = hold(kept, id, x.value, 90); } had[role] ||= { theme: r.theme, n }; return r;
+}
 /**
  * Plays the whole song, two bars at a time. It yields before every step, like the band it stands in for, and works out a section in small pieces when the section comes up.
  * @param o { score, C: the casting, secs, tl, key, seed, stay, cast: who was sent home, keep: the performance before an edit, settle: rests, one bass note at a time, one hand per guitar }
  */
-export function* performing({ score, C, secs, tl, key, seed, stay, cast: here, keep = null, settle, own = 0 }) {
-  const { tracks, ledger } = score, st = score.styleObj, tune = st.tune || 0, had = {}, times = {}, grid = st.grid, swings = st.grid === 3; score.people = { piece: C.piece, scenes: Object.fromEntries(Object.entries(C.by).map(([r, s]) => [r, s.id])) };
+export function* performing({ score, C, secs, tl, key, stay, cast: here, keep = null, settle, own = 0 }) {
+  const { tracks, ledger } = score, st = score.styleObj, tune = st.tune || 0, had = {}, had0 = {}, times = {}, grid = st.grid, swings = st.grid === 3; score.people = { piece: C.piece, scenes: Object.fromEntries(Object.entries(C.by).map(([r, s]) => [r, s.id])) };
   for (const sec of secs) {
     const units = []; for (let i = 0; i < sec.n; i += 2) units.push(tl.bars.slice(sec.from + i, sec.from + Math.min(sec.n, i + 2))); const push = (L, w, a, z) => { if (here && here[w.replace('gtrR', 'gtr').replace('gtr3', 'gtr2')] === false) return; (tracks[w] ||= []).push(...L.filter(n => n.t >= a && n.t < z).map(n => ({ ...n, sec: sec.i, by: 'people' }))); };
     if (sec.role === 'end') { yield { score, sec, bars: units[0], u: 0 }; for (const [w, L] of Object.entries(ending(sec, tl, C, st))) push(L, w, sec.at, sec.end); settle(sec, sec.at, sec.end); continue; }
-    const again = times[sec.role] = (times[sec.role] ?? -1) + 1, to = ahead(tl, key, sec.at / T, (sec.end - sec.at) / T, T), was = keep?.score.themes?.[sec.i], id = JSON.stringify([C.id, sec.role, sec.n, wordOf(to), again, own, stay, tune]) + (was ? JSON.stringify([...(was.riff || was.bass || [])].map(x => x[1].m)) : ''); let by = null;
+    const again = times[sec.role] = (times[sec.role] ?? -1) + 1, to = ahead(tl, key, sec.at / T, (sec.end - sec.at) / T, T), how = { C, role: sec.role, n: sec.n, again, own, stay, tune, bpm: score.bpm }; let by = null;
     for (const [u, bars] of units.entries()) {
       yield { score, sec, bars, u }; const a = bars[0].at, z = bars.at(-1).at + bars.at(-1).len;
       // After an edit, bars that don't touch the changed chord are the performance you already know.
       if (keep && keep.score.tl.bars[bars.at(-1).i] && bars.every(b => !keep.near.has(b.ci) && keep.score.tl.bars[b.i].ci === b.ci && keep.score.tl.bars[b.i].at === b.at)) { for (const [w, L] of Object.entries(keep.score.tracks)) (tracks[w] ||= []).push(...L.filter(n => n.t >= a && n.t < z).map(n => ({ ...n }))); ledger.push(...keep.score.ledger.filter(l => l.kind === 'bars' && l.bar === bars[0].i)); continue; }
-      if (!by) { let r = kept.get(id); if (r) hold(kept, id, r, 90); else { const g = playing({ book, key: { pc: key.pc, mode: key.mode }, bpm: score.bpm, seed, own, strict: stay, low: 40 + tune }, C, { role: sec.role, bars: sec.n, to, again, was }, had); let x = g.next(); while (!x.done) { yield { score, sec, bars, u }; x = g.next(); } r = hold(kept, id, x.value, 90); } had[sec.role] ||= { theme: r.theme, n: sec.n }; (score.themes ||= {})[sec.i] = r.theme; by = twice(C, toTracks(r.notes, { at: sec.at, end: sec.end, grid, swing: swings, late: C.late, low: -tune, leads: r.lead ? [r.lead] : [] })); score.rub = Math.max(score.rub || 0, r.rub || 0); ledger.push({ kind: 'people', sec: sec.i, role: sec.role, bar: bars[0].i, piece: C.piece, scene: r.scene, take: r.take }); }
+      if (!by) {
+        const run = function* (g) { let x = g.next(); while (!x.done) { yield { score, sec, bars, u }; x = g.next(); } return x.value; }; let was = keep?.score.themes?.[sec.i];
+        // In another key or another scale it is still the same riff: first the way it went where they were chosen, then that, moved.
+        const F = was ? null : C.first, s0 = F?.secs[sec.i]; if (own && s0?.role === sec.role && s0.n === sec.n && s0.end - s0.at === sec.end - sec.at) { const to0 = ahead(F.tl, F.key, s0.at / T, (s0.end - s0.at) / T, T), r0 = yield* run(worked({ ...how, key: F.key, to: to0, had: had0 })); if (F.key.pc !== key.pc || F.key.mode !== key.mode || wordOf(to0) !== wordOf(to)) was = r0.theme; }
+        const r = yield* run(worked({ ...how, key, to, was, had })); (score.themes ||= {})[sec.i] = r.theme; by = twice(C, toTracks(r.notes, { at: sec.at, end: sec.end, grid, swing: swings, late: C.late, low: -tune, leads: r.lead ? [r.lead] : [], bpm: score.bpm })); score.rub = Math.max(score.rub || 0, r.rub || 0); ledger.push({ kind: 'people', sec: sec.i, role: sec.role, bar: bars[0].i, piece: C.piece, scene: r.scene, take: r.take }); }
       for (const [w, L] of Object.entries(by)) push(L, w, a, z); settle(sec, a, z); ledger.push({ kind: 'bars', sec: sec.i, bar: bars[0].i, extra: [], talk: [], cost: 0, rounds: 0 });
     }
   }
