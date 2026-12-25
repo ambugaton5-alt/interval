@@ -103,6 +103,11 @@ async function words(p) {
   assert.equal((await identity(p))[0], 'ruler');
   assert.match(await p.locator('#idea .atlas > .read').innerText(), /raised 6th/i);
   await p.keyboard.press('Escape');
+  for (const [name, term] of [['hertz','frequency'], ['A440','frequency'], ['octaves','octave']]) {
+    await p.evaluate(name => stage.goTo('#/terms/' + name), name);
+    assert.equal(await p.evaluate(() => stage.ex.o.term), term, 'alternate word address');
+    await p.keyboard.press('Escape');
+  }
   await p.evaluate(() => stage.goTo('#/library/terms/frequency'));
   assert.equal((await identity(p))[0], 'word:frequency');
   assert.match(await p.locator('#idea .atlas > .read').innerText(), /440 Hz/);

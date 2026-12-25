@@ -41,6 +41,63 @@ export function ideas(P) {
   const head = (id, name) => el('p.what', {}, icon(id), el('span', {}, name), el('button.done', { 'data-k': 'idone', title: 'Esc', on: P.close }, 'Close'));
   const homes = me => me.homes ? el('div.homes', { role: 'group', 'aria-label': 'Home note' }, ['C', 'G', 'D', 'A', 'E', 'B', 'Fs', 'Db', 'Ab', 'Eb', 'Bb', 'F'].map(t => el('button', { 'data-k': 'ih' + t, 'aria-pressed': String(P.state().tonic === t), on: () => { me.homes = false; hush(); me.fresh?.(); P.change({ tonic: t }); } }, show(parse(t))))) : null;
   const homeKey = (me, t = P.state().tonic) => el('button.home_', { 'data-k': 'ihome', title: 'Another home note', 'aria-expanded': String(!!me.homes), on: () => { me.homes = !me.homes; P.redraw(); } }, show(parse(t)));
+  // The pages supply the actions. Keep their actual buttons, so a change of
+  // wording cannot lose the callback, pressed state or keyboard focus.
+  function moves(body) {
+    const button = (...ids) => ids.map(id => body.querySelector('[data-k="' + id + '"]')).find(Boolean);
+    const hear = button('iplay', 'iHearthechord') || body.querySelector('.atlas.bare .sound-word');
+    const guess = button('iguess', 'ciask', 'iAskagain', 'iAskmeagain');
+    const show = button('iShowme', 'dshow');
+    const home = button('ihome', 'dchord'), ring = body.querySelector('.homes');
+    const song = button('cisong', 'iover', 'impsong', 'ionsong');
+    const neck = button('itake', 'citake', 'word-neck');
+    const keys = el('div.keys'), links = el('div.more_');
+    const emptied = new Set();
+    function move(node, parent, id, label) {
+      if (!node) return;
+      const original = node.textContent.trim();
+      const from = node.parentElement;
+      if (node.classList.contains('home_')) node.replaceWith(original);
+      if (from !== body && !from.classList.contains('atlas')) emptied.add(from);
+      node.dataset.move = id;
+      node.className = parent === links ? 'link' : id === 'hear' ? 'pkey dark' : 'pkey';
+      if (original !== label) node.title = original;
+      if (id === 'hear') {
+        node.setAttribute('aria-keyshortcuts', 'Space');
+        node.title = original + ' · Space';
+      }
+      if (id === 'key') {
+        node.setAttribute('aria-keyshortcuts', 'K');
+        node.title = original + ' · K';
+      }
+      const glyph = node.querySelector('i svg')?.parentElement;
+      node.replaceChildren(el('span', {}, label));
+      if (glyph) node.prepend(glyph);
+      parent.append(node);
+    }
+    move(hear, keys, 'hear', hear?.textContent.trim() === 'Stop' ? 'Stop' : 'Hear it');
+    move(guess, keys, 'guess', 'Guess first');
+    move(show, keys, 'show', 'Show me');
+    move(home, links, 'key', home?.dataset.k === 'dchord' && home.textContent === 'Song chords' ? 'Key and song' : 'Key');
+    // A rhythm can return to the single chord with the same move.
+    if (song?.dataset.k === 'ionsong') {
+      const one = button('ionone'), on = song.getAttribute('aria-pressed') === 'true';
+      song.parentElement.remove();
+      move(on ? one : song, links, 'song', on ? 'Back to C' : 'Try it on my song');
+    } else move(song, links, 'song', 'Try it on my song');
+    move(neck, links, 'neck', 'On the neck');
+    if (!keys.childElementCount && !links.childElementCount) return;
+    for (const group of emptied) if (!group.textContent.trim() && !group.querySelector('button,input')) group.remove();
+    const strip = el('div.moves', { role: 'group', 'aria-label': 'Actions' },
+      keys.childElementCount ? keys : null, links.childElementCount ? links : null, ring);
+    const heading = body.querySelector(':scope > .inkey') || body.querySelector(':scope > h1') ||
+      body.querySelector('.resume') || body.querySelector('.what');
+    const question = body.querySelector(':scope > p.read');
+    if (heading && question && !question.querySelector('button,input')) heading.after(question, strip);
+    else if (heading) heading.after(strip);
+    else body.prepend(strip);
+  }
+
   // The picture's letters and lines, in window pixels. Text is set in the page's own faces.
   const txt = (x, y, t, cls = '', more = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}" ${more}>${esc(t)}</text>`, line = (x0, y0, x1, y1, cls = '') => `<path class="${cls}" d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}"/>`;
   const tip = (x, y, a, r, cls) => `<path class="${cls}" d="M${(x - r * Math.cos(a - .5)).toFixed(1)} ${(y - r * Math.sin(a - .5)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(x - r * Math.cos(a + .5)).toFixed(1)} ${(y - r * Math.sin(a + .5)).toFixed(1)}"/>`;
@@ -184,5 +241,5 @@ export function ideas(P) {
     return me;
   }
   const make = (id, o = {}) => { const g = fresh_(id, o); if (g) { g.o = o; open_ = g; } return g; }, fresh_ = (id, o) => id.startsWith('word:') ? wordPage(id, o) : MAKE[id]?.(o) ?? (pictures[id] ? picture({ ...o, id }) : o.block || o.doc || o.song || id === 'r:ear' ? rhythm({ ...o, id }) : id.startsWith('r:') ? rhythm({ ...o, term: id.slice(2) }) : null);
-  return { icon, thumb: x => x.id === 'map' ? mapThumb : x.id === 'places' ? placesThumb : farThumb[x.id] ?? (x.steps ? strands(x.steps) : thumb(x.id)), make, adopt: piece => { open_ = piece; }, hush, get playing() { return !!run || !!open_?.busy; }, again: () => { P.playing(); }, due: (now = Date.now()) => ALL.filter(x => P.store.ideas?.[x.id]?.due <= now), later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
+  return { moves, icon, thumb: x => x.id === 'map' ? mapThumb : x.id === 'places' ? placesThumb : farThumb[x.id] ?? (x.steps ? strands(x.steps) : thumb(x.id)), make, adopt: piece => { open_ = piece; }, hush, get playing() { return !!run || !!open_?.busy; }, again: () => { P.playing(); }, due: (now = Date.now()) => ALL.filter(x => P.store.ideas?.[x.id]?.due <= now), later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
 }

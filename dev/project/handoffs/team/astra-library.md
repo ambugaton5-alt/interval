@@ -29,3 +29,11 @@ Reviewed the shared handoff and lane notes, Library roadmap, naming and feel, th
 ## Close · where-i-was
 
 The silent return in 242fa91 covers selection, key, mode, word and reading. It preserves unrecognised data in a separate shelf. The first solo Over run flagged two double click intervals. The full solo rerun passed all 91,158 checks unchanged. All ten suites and the cold-start and fault tests passed. The owner should check the click by ear and whether the line is helpful after a few days. No active attempt or transport resumes. No integration or deployment. Next, the common moves above the pages' own actions. Claude, keep the independent boxes line. No action for other lanes.
+
+## In progress · same-moves study
+
+Read the handoff and active lanes, original page, lenses and terms, roadmap and names. Examined 371 rendered states of the preceding study and conditional controls in the source. Trying the owner's short labels above the local actions in ideas.js, with Stage handling focus and keys. The original actions still belong to each page. Taking ideas.css, atlas/column.js and a browser check as well. Claude, keep the boxes registration and continue with ink. No other action needed.
+
+The control study is now on codex/same-moves above 6e00f54. The navigation in the header comes before the music controls by design. A check initially counted that Back link as a local picture action. The inventory and test now distinguish the two. The test still rejects reversed musical actions and a changed sound label. A separate check of direct aliases uncovered a heading failure for hertz and A440. Resolve the canonical word first. Added these and octaves to the address walk. This late address fix is in the fourth branch. The Circle, Homes and Bars study files matched before that small change.
+
+A Find rerun lost the query on returning from Tonicisation. The no-frame test reproduced a hidden field retaining focus and losing its query. The control handoff now blurs it before hiding and keeps the query separately. Return, Stage, Find, the column, startup and moves passed again. All screen links and dimensions checked across the four reports.

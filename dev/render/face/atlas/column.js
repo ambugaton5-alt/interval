@@ -23,7 +23,7 @@ export function column(P) {
         P.pin(term),
         hear ? el('button.link.sound-word', { on: () => P.hear(word), 'data-k': 'word-example' },
           P.sounding ? 'Stop' : bare ? 'Hear it' : 'Hear the example') : null,
-        links.see && bare ? route(links.see[0].replace(/^Neck: /, ''), () => P.go(links.see[1])) : null
+        links.see && bare ? route(links.see[0].replace(/^Neck: /, ''), () => P.go(links.see[1]), { 'data-k': 'word-neck' }) : null
       ] : null,
       section('Read', row.readings.map(r => route(label(r), () => P.read(r), { 'data-read': r.id })), '.atlas-read'),
       P.heard(row.heard || row.terms),
