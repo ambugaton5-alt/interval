@@ -10,7 +10,7 @@ const errors = [];
 async function load(browser, before) {
   const page = await browser.newPage({ viewport: { width: 1720, height: 900 } });
   page.on('pageerror', e => errors.push(e.message));
-  if (before) for (const file of ['find.js', 'stage.js']) {
+  if (before) for (const file of ['find.js', 'stage.js', 'ideas.js']) {
     const body = execFileSync('git', ['show', base + ':dev/render/face/' + file], { cwd: __dirname, encoding: 'utf8' });
     await page.route('**/face/' + file, route => route.fulfill({ contentType: 'text/javascript', body }));
   }
@@ -37,7 +37,7 @@ picture('C to Am', 'C to Am', 'C → Am', 'c→am', 'C -> Am', ' C   to   Am? ')
 picture('Am to C', 'Am to C', 'Am→C');
 expect('Lesson', 'Chord progressions and harmonic function', 'why does V pull home', 'Why V pulls home?', 'why V resolves', 'Why does V7 resolve to I?');
 picture('One chord to the next', 'voice leading', 'voice-leading', 'voice leads', 'shared note', 'common tones', 'what is voice leading?');
-picture('Five boxes', 'pentatonic', 'pentatonic scales', 'CAGED', 'caged', 'CAGED system', 'caged shapes', 'five boxes', 'pentatonic box', 'box shapes', 'box 1', 'scale shape'); picture('Out of the box', 'position', 'out of the box');
+picture('Five boxes', 'pentatonic', 'pentatonic scales', 'CAGED', 'caged', 'CAGED system', 'caged shapes', 'five boxes', 'pentatonic box', 'box shapes', 'box 1', 'scale shape'); picture('Out of the box', 'position', 'hand position', 'out of the box');
 picture('One sound, several places', 'unisons', 'octave', 'same pitch', 'pitch class');
 picture('Why the shape bends', 'B string shift', 'G–B shift', 'B-string kink');
 expect('Tool', 'Mode ruler', 'dorian', 'Dorian minor', 'lydian', 'modes', 'mixolydian mode', 'Phrygian', 'locrian', 'mode ruler', 'slide rule', 'scale ruler');
@@ -194,6 +194,7 @@ async function check(browser) {
     assert.equal(await page.locator('#panel .first > span:first-child').innerText(), wants.get(q)[0], q);
     await box.press('Enter');
     await page.waitForFunction(id => stage.ex?.id === id, id);
+    if (q === 'dorian') assert.equal(await page.evaluate(() => stage.state.scale), 'dorian');
     if (heading) assert.equal(await page.locator('#idea h1').innerText(), heading);
     await page.keyboard.press('Escape');
     assert.equal(await box.inputValue(), q, 'Find lost ' + q);
@@ -203,9 +204,9 @@ async function check(browser) {
     await box.fill(q);
     if (id === 'B05C') await page.locator('#panel .list button').filter({ hasText: 'Play C and G' }).click();
     else await box.press('Enter');
-    await page.locator('#panel article').getByText(text, { exact: false }).first().waitFor();
-    assert.equal(await page.evaluate(() => stage.ui.panel?.r?.id), id);
-    if (id === 'E08') assert.ok(await page.locator('#panel .body').evaluate(el => el.scrollTop > 0));
+    await page.locator('#idea article').getByText(text, { exact: false }).first().waitFor();
+    assert.equal(await page.locator('#idea h1').innerText(), id === 'E08' ? 'Chord progressions and harmonic function' : 'Play C and G');
+    if (id === 'E08') assert.ok(await page.locator('#idea .leaf').evaluate(el => el.scrollTop > 0));
     await page.keyboard.press('Escape');
     assert.equal(await box.inputValue(), q);
   }

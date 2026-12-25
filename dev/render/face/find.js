@@ -46,7 +46,7 @@ const home = {
   'diminished-seventh': 'moves', 'line-cliche': 'moves', tonicisation: 'secondary',
   cadence: 'cadences', resolution: 'cadences', 'parallel-key': 'minors',
   'relative-key': 'minors', 'strumming-pattern': 'r:old-faithful',
-  pentatonic: 'boxes', 'scale-shape': 'boxes', caged: 'boxes', position: 'doors', 'target-note': 'target'
+  pentatonic: 'boxes', 'scale-shape': 'boxes', caged: 'boxes', position: 'doors', 'hand-position': 'doors', 'target-note': 'target'
 };
 export function preferredPicture(term, options) {
   return options.find(x => x.id === (home[term] || 'r:' + term)) || options[0];
@@ -89,7 +89,7 @@ export function pictures(t, hit, entries, glossary) {
       if (!score && q.length >= 3 && x.terms.some(id => [...namesOf(id, glossary)].some(n => n.startsWith(q))))
         score = 70;
     }
-    if (score) out.push({ x, score, tool });
+    if (score) out.push({ x, score, tool, term });
   }
   return out;
 }

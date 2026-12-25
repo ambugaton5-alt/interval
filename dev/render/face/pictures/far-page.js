@@ -109,6 +109,7 @@ export function pages(P,K) {
       },
       stop,end:stop,play(){if(run)stop();else start()},
       words() {
+        me.selection = { seen };
         const p=picture(), two=id==='counterpoint'||id==='metric'
         return [K.head('picture',entry.subject),el('h1',{},name),
           el('p.inkey',{},'In ',K.homeKey(me)),K.homes(me),

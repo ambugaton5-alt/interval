@@ -73,6 +73,7 @@ export function more(P, K) {
       touch(s, f, asking) { if (asking) return true; const q = now().find(n => n.s === s && n.f === f); if (q) me.pick(pic().pieces.find(z => z.id === q.id)); return true; },
       play() { const p = pic(); perform(p.pieces.map(q => ({ s: q.s, f: q.f, t: q.t + (p.slices[q.slice].length > 1 ? p.slices[q.slice].findIndex(z => z === q) * .012 : 0), d: q.d + .1, v: { ink: .46, tone: .74, home: .68, change: .86, aim: .84 }[q.role] })), p.slices.map((l, i) => ({ t: l[0].t, do: () => { const was = now().map(q => keyOf(q.s, q.f)).join(); step = i; if (now().map(q => keyOf(q.s, q.f)).join() !== was) P.redraw(); } })), () => { step = -1; P.redraw(); }); },
       words() {
+        me.selection = { seen };
         const p = pic(); return [head('picture', it.subject), el('h1', {}, it.name), el('p.inkey', {}, 'In ', homeKey(me)), homes(me),
           !seen ? [el('p.read.ask', {}, p.question + (it.right ? ' Press it.' : '')), el('p.told', { role: 'status' }, told), el('div.keys', {}, key('Show me', () => reveal(false)), playKey('Hear it', me.play))]
             : [el('p.read.ask', {}, p.answer), p.sentences.map(t => el('p.read.next', {}, t)), el('div.keys', {}, playKey('Hear it', me.play), key('Ask me again', () => { hush(); me.fresh(); P.redraw(); }, {}, '.plain'))],

@@ -386,6 +386,7 @@ export function doors(P, K) {
       return menu;
     }
     function words() {
+      me.selection = { count };
       const top = [
         K.head('picture', 'Out of the box'),
         el('h1', {}, start.chord?.name ?? start.symbol),
