@@ -48,6 +48,30 @@ async function ear() {
     assert.equal(hit(1, 0, release ? 1 : 2), key(there), 'the next note ignored the hand');
   }
   console.log('Held C stays on B1 through a change of view, a press and a bend. The next C takes D10.');
+
+  // The very same E can be played on three strings or used to tune the lowest one.
+  const e = listen.makeSense({ inst }), octave = inst.midi[0] + 12;
+  const read = t => e.hear({ note: octave, cents: 0, hits: 1, clear: 1, level: .2, t });
+  const checkPlay = h => {
+    assert.equal(h.string, null);
+    assert.equal(h.midi, octave);
+    assert.equal(h.on.length, 1);
+    assert.deepEqual(sorted([...h.on, ...h.on[0].others]), sorted(places(inst, octave)));
+  };
+  checkPlay(read(0));
+  e.aim('tune');
+  const attack = read(.5);
+  assert.equal(attack.said, '', 'the tuner spoke on the attack');
+  assert.equal(attack.tuned, false);
+  const held = read(1);
+  assert.equal(held.string.harmonic, true);
+  assert.equal(held.midi, inst.midi[0]);
+  assert.equal(held.tuned, true);
+  assert.deepEqual(held.on, [{ key: 0, s: 0, f: 0 }]);
+  assert.deepEqual(held.others, []);
+  e.aim('play');
+  checkPlay(read(1.1));
+  console.log('E3 on one listener: playable places, quiet attack, low E harmonic, playable places again.');
 }
 // This checks the ink sent to the board, including the path through stage.js.
 function picture({ on, ink, inst, caption, spoken }, note) {
@@ -64,7 +88,7 @@ function picture({ on, ink, inst, caption, spoken }, note) {
   assert.equal(spoken, caption);
 }
 async function page() {
-  const { chromium } = require(process.env.PW || 'playwright'), browser = await chromium.launch({ args: ['--mute-audio'] });
+  const { chromium } = require(process.env.PW || 'playwright'), browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--mute-audio'] });
   const out = process.argv[2], errors = [];
   try {
     for (const [width, height] of [[1720, 900], [3440, 1440]]) for (const day of [true, false]) {
