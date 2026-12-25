@@ -27,7 +27,6 @@ Gold is the side of the box in front that lies nearer the nut, violet the one fa
 - The notes a scale adds are printed, not raised, so the pentatonic still shows through it. The one that was just slid is raised, and green.
 - Nothing about the missing box is given away: not in the words, not by the light, not on the neck.
 - It is not *Out of the box*. That one starts from a chord and leaves a box one string at a time. This one is about what the boxes share.
-
 - A word opens its own part of the page: *blues scale* the note in the narrow gap, *seams* the sides, a pentatonic its own kind. The page is home to the lessons on pentatonics, CAGED and scale shapes.
 
 ## Not settled
