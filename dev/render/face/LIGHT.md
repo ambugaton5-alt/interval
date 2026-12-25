@@ -66,11 +66,11 @@ It is one lamp with a size, a height, a place and a shade: a frosted disc 40 mm 
 - **Shadows** come from the clay itself. `shape.wgsl` holds the solids that the light of the room is traced against; the lamp looks at its disc past the very same ones. First as one cone, which settles most of the picture at once, and only in the edge of a shadow spot by spot. So a shadow is sharp at the foot and soft further out, leans away from the lamp, and walks when the lamp moves.
 - **Clay** gets its colour through the glaze, twice, more where the glaze is seen aslant and less over the shoulder where it ran thin. The disc is mirrored in the glaze as a small bright mark that crosses the shoulder, beside the window's. Near its foot, the side in the light throws a little of its colour on the paper.
 - **Paper and ink** are raked: the light comes from one side, so the fibres and the ridge at the edge of a stroke show.
-- **The room** goes down as a room and an eye do, in two movements. A scrim is drawn over the window, and the eye closes a little on the brighter place. The eye is quick and the room is slow, and both come back more slowly than they went. By day {{DL}} of the room's light is left and by night {{NL}}.
+- **The room** goes down as a room and an eye do, in two movements. A scrim is drawn over the window, and the eye closes a little on the brighter place. The eye is quick and the room is slow, and both come back more slowly than they went. By day 58 in a hundred parts of the room's light are left, and by night 46.
 
 The light on a spot is worked out in one step, because the light of a disc on a level spot is known exactly. Only what is hidden is looked for. The two are multiplied, as Heitz, Hill and McGuire showed they may be ([2018](https://research.nvidia.com/publication/2018-05_Combining-Analytic-Direct)). There is no chance in it, so no grain, nothing to clean and nothing to wait for: it is the same picture while it moves and when it rests.
 
-`truth()` in `face.js` traces the same lamp by brute force, and `tools/lamp.cjs` holds the lamp of every frame against it. {{TRUTH}}
+`truth()` in `face.js` traces the same lamp by brute force, and `tools/lamp.cjs` holds the lamp of every frame against it. On paper, in the edge of the pool and in shadows the middle difference is under half a per cent of the light on lit paper, which is no more than the truth's own noise at 128 paths. On clay it is 8 to 9 per cent of the clay's own light, and one point in ten is off by more than a third, mostly along the shoulder and round the letter. Measured on green and orange by night and by day, and by night on ivory. Blue and the step colours of Degrees were not checked.
 
 **What it leaves out.** Light that goes from one lit piece to the next, by way of the clay. The bounce from paper to clay is a fitted number, not a traced one. The lamp does not light the ember inside a piece. In the tightest corners between two pieces the lamp is a little too dark.
 
@@ -80,8 +80,8 @@ The **plain neck** (`flat.js`) has the same pool with the same edge, strength an
 
 `lantern()` in `spot.js`. All in milliseconds, on the sound clock.
 
-- **Near, it glides**, along the path an arm takes, which starts and ends without a jerk. {{NEAR}}. It is always begun from where the lamp is and how fast it is going, so it can be turned at any moment.
-- **Far, it goes in the dark**: dimmed, moved, opened again. {{FAR}}. Nothing between the two places is lit.
+- **Near, it glides**, along the path an arm takes, which starts and ends without a jerk, in 210 to 440. It is always begun from where the lamp is and how fast it is going, so it can be turned at any moment.
+- **Far, it goes in the dark**: dimmed, moved, opened again, in 420 at most. Nothing between the two places is lit.
 - **It arrives first**, about 90 ms before the thing it is about leaves the speaker.
 - **It does not chase.** If everything that is meant now lies in the light already, and the light is not much too wide for it, it stays where it is.
 - **At rest it is still.** Exactly still, and the page stops drawing.
@@ -99,9 +99,27 @@ The small lamp at the top right. *Auto* or *Off* is kept. With Off every page sa
 
 Everything outside the pool, against the paper it lies on, through the page's own film (`film.js`), checked by `tools/point.cjs`. The limit: letters and numbers keep 4.5 to 1. A coloured sign keeps 3 to 1, or loses no more than a sixth where it never had 3.
 
-{{CONTRAST}}
+| | By day, in full light | outside the pool | By night, in full light | outside the pool |
+| --- | --- | --- | --- | --- |
+| Letters and numbers | 9.6 | 6.6 | 8.6 | 4.9 |
+| Home, blue | 6.0 | 4.9 | 6.9 | 4.1 |
+| Root, orange | 3.8 | 3.4 | 5.6 | 3.4 |
+| Changed, green | 3.0 | 2.9 | 8.0 | 4.6 |
+| First of a pair, gold | 2.6 | 2.5 | 8.3 | 4.8 |
+| Second of a pair, violet | 4.2 | 3.8 | 6.1 | 3.6 |
 
 Frets are fainter than this by design, in full light too (1.8 to 1).
+
+**Letters on clay** are measured in the finished picture (`tools/clay.cjs`), on a small window, where they are about 20 pixels high. The limit is the one for large type, 3 to 1, or a loss of no more than a sixth where a glaze never had 3.
+
+| | By night, in the room's own light | outside the pool | By day, in the room's own light | outside the pool |
+| --- | --- | --- | --- | --- |
+| Ivory | 5.5 | 4.6 | 6.7 | 6.1 |
+| Orange | 3.0 | 2.6 | 3.1 | 2.8 |
+| Blue | 3.0 | 2.7 | 2.7 | 2.5 |
+| Green | 3.0 | 2.6 | 3.2 | 2.9 |
+
+To hold that, clay outside the pool keeps more of the room than the paper does (`KEEP` in show.wgsl). That is a choice about the picture, not about the light. Taken down as far as the paper, the same letters fell to between 2.0 and 2.2 by night.
 
 ## What it costs
 

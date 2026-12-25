@@ -34,6 +34,9 @@ fn mirror(mm: vec2f, n: vec3f, rough: f32, sees: f32) -> vec3f {
 @group(1) @binding(13) var deskB: texture_2d<f32>;
 // What is left of the room's own light while the lamp is up: a scrim drawn over the window, as a theatre takes its house lights down. Over the line `open` nothing is drawn: a picture laid above the neck keeps its light. The lamps inside the pieces are not touched, so a note that sounds out of the pool still glows.
 fn left(px: vec2f) -> vec3f { if (d.view.y + px.y / d.ppm < d.open) { return vec3f(1.); } return d.study.yzw; }
+// Clay outside the pool keeps more of the room than the paper does. A real room would not do that. It is a choice about the picture, as when a printer holds back part of a photograph: the letters on the clay are dark, and taken down as far as the paper they fell to 2.3 to 1 (tools/clay.cjs). Under the lamp nothing is held back.
+override KEEP: f32 = .60;
+fn kept(px: vec2f, clay: f32, seen: f32) -> vec3f { return mix(left(px), vec3f(1.), KEEP * clay * (1. - min(seen, 1.))); }
 // The disc of the lamp, mirrored in ink, as mirror() has the window.
 fn mirrorDesk(mm: vec2f, n: vec3f, rough: f32) -> vec3f {
   let o = vec3f(mm, 0.); let v = normalize(i.eye.xyz - o); let to = d.desk.at.xyz - o; let far2 = dot(to, to); let l = to / sqrt(far2); let omega = 3.14159265 * d.desk.at.w * d.desk.at.w * l.z / far2;
@@ -41,11 +44,11 @@ fn mirrorDesk(mm: vec2f, n: vec3f, rough: f32) -> vec3f {
   return d.desk.light.rgb * omega * nl * ggxD(max(dot(n, h), 0.), w) * (a * a) / (w * w) * schlick(dot(v, h), f0) / (4. * nv * mix(1., nl, .5) + 1e-3) * GLOSS;
 }
 @fragment fn fsRoom(@builtin(position) p: vec4f) -> @location(0) vec4f {
-  let q = vec2i(p.xy); let S = goes(turnR, p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, S); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, S); var lamp = vec4f(0.); if (d.study.x > 0.) { lamp = mix(textureLoad(deskA, q, 0), textureLoad(deskB, q, 0), S) * d.study.x; } if (clay > .995) { return vec4f(light * left(p.xy) + lamp.rgb, 1.); }
+  let q = vec2i(p.xy); let S = goes(turnR, p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, S); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, S); var lamp = vec4f(0.); if (d.study.x > 0.) { lamp = mix(textureLoad(deskA, q, 0), textureLoad(deskB, q, 0), S) * d.study.x; } if (clay > .995) { return vec4f(light * kept(p.xy, 1., lamp.a) + lamp.rgb, 1.); }
   let dir = mix(textureLoad(dirA, q, 0), textureLoad(dirB, q, 0), S); let s = textureLoad(sheet0, q, 0); let b = textureLoad(sheet1, q, 0); let lean = clamp(1. + dot(b.xy, dir.xy), .25, 2.2); let mm = d.view + p.xy / d.ppm; let n = normalize(vec3f(b.xy, 1.));
-  var o = left(p.xy) * (light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * mirror(mm, n, b.z, dir.z / max(1. - clay, .05))) + (1. - clay) * textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5);
+  var o = kept(p.xy, clay, lamp.a) * (light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * mirror(mm, n, b.z, dir.z / max(1. - clay, .05))) + (1. - clay) * textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5);
   // The lamp hangs low and to one side, so it rakes the paper: every fibre and every ridge of ink has a bright flank and a dark one, and they turn as the lamp moves.
-  if (lamp.a > 0. || clay > 0.) { let to = d.desk.at.xy - mm; let rake = clamp(1. + dot(b.xy, to) / d.desk.at.z, .15, 2.6); o += lamp.rgb * mix(s.rgb * rake, vec3f(1.), clay) + mirrorDesk(mm, n, b.z) * lamp.a; }
+  if (lamp.a > 0. || clay > 0.) { let to = d.desk.at.xy - mm; let rake = clamp(1. + dot(b.xy, to) / d.desk.at.z, .15, 2.6); o += lamp.rgb * mix(s.rgb * rake, vec3f(1.), clay) + mirrorDesk(mm, n, b.z) * lamp.a * (1. - clay); }
   return vec4f(o, 1.);
 }
 
