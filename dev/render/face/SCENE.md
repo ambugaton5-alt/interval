@@ -122,7 +122,7 @@ A view may also return its own `key` of marks, each with an optional `hue` or `r
     { t: 'text', s, f, text: '', tone: 'ink' }
   ],
   loose: [], drawn: [],                            // clay, and ink, anywhere on the sheet, in millimetres. INK.md, "Ink anywhere on the sheet"
-  warp: true,                                      // the line where shapes move over. false: only the number that switches it on. 2: the picture is about nothing else. Left out it counts as true. INK.md, "The warp line"
+  warp: undefined,                                 // the line where shapes move over is there. false: only the number that switches it on. 2: the picture is about nothing else. With loose pieces it is left out unless this says true. INK.md, "The warp line"
   front: 0,                                        // when several pictures are laid together (layers.js): the layer in front
   key: [{ role, solid, words: 'chord root', hue }], // only what is on show
   plays: [{ id: 'strum', name: 'Hear the chord', bpm, steps: [{ t, s, f, d, v }], follow: [{ t, set }] }],   // seconds from the start. follow, optional: changes to make while it plays, so the neck keeps up with a progression

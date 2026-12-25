@@ -169,6 +169,7 @@ Files no session claims:
 2. Give each idea a `drawn(g)`. [INK.md](../../../render/face/INK.md) has every kind of item and an example. Keep the SVG for what is pressed, empty.
 3. To let several views be on at once: `together([scene, ...], front)` from `layers.js`. `ink.html` is a small working example.
 4. Add `'warp'` to `DESK` in `stage.js`, line 20, so that a neck with the line switched off stays that way after a reload, and after a lesson has borrowed the neck. Everything else about the line works as it is: a press on its number calls `stage.change`.
+5. The idea pages have no warp line yet, because *Why the shape bends* asks where it is. `warp: true` on a scene of an idea prints it: right for that page once the answer is out, and for the others whenever you like.
 
 ## 8 · What I could not see
 

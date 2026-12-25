@@ -45,7 +45,9 @@ Strings stand a fourth apart nearly everywhere, so a shape can cross from one to
 | An arrow on the line | Under every shape in front that crosses: from the fret where a hand would expect the note to the fret where it is. The outline of a block shows it as a step |
 | The same arrow while you play | Inked as a tune goes over the line, either way, and taken up .8 s later |
 
-The switch is also in Show and in Settings, and on `ink.html`. A scene says `warp: false` to leave the line out, and `warp: 2` when the picture is about nothing else: then the line is stronger, the distance between each two strings stands beside their names, and here and there a fret is drawn stepping over by as much as shapes do.
+The switch is also in Show and in Settings, and on `ink.html`. A scene says `warp: false` when the line has been switched off, and `warp: 2` when the picture is about nothing else: then the line is stronger, the distance between each two strings stands beside their names, and here and there a fret is drawn stepping over by as much as shapes do.
+
+Under the picture of an idea (`scene.loose`) there is no line and no number unless the scene says `warp: true`: *Why the shape bends* asks where it is, and must not have the answer printed below the question.
 
 Octaves are broken too, but those are bows from note to note, in short dashes and in the ink of their note. This is straight, in long dashes, brown, and runs the whole neck.
 
@@ -54,7 +56,7 @@ Octaves are broken too, but those are bows from note to note, in short dashes an
 Owner sits about three feet from a screen 3440 pixels wide. That sets three rules.
 
 - **No word is too small.** A capital is at least 18 pixels high: on a 34-inch screen about 16 minutes of arc from there, the least that reads at a glance. `seen()` in `signs.js` raises any word on the neck that would be smaller. What is drawn at a place of its own (`scene.drawn`) keeps the size it was given.
-- **Everything stands out from the paper.** As WCAG counts contrast (1 is none at all): letters in front at least 4.5, letters further back at least 4, lines in front 3.5 and behind 2.4. `tools/press.cjs` reads this from the print itself, by day and by night, with eight views at once.
+- **Everything stands out from the paper.** As WCAG counts contrast (1 is none at all): letters in front at least 4.5 (the root's orange 4.3), letters further back at least 4, lines in front 3.5 and behind 2.4. `tools/press.cjs` reads this from the print itself, by day and by night, with eight views at once.
 - **By day what steps back steps back less.** On pale paper a thin film is washed out sooner than on black, so by day a strength `a` counts as 1 − (1 − a)^1.8, and for a pale ink such as gold 1 − (1 − a)^2.9. Coloured letters get a fuller film than lines, a line is .03 mm broader, and a light ink such as the yellow or pink of Steps in color is deepened until it can be read (`tone()` in `board.js`).
 
 ## Everything at once
