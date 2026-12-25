@@ -48,7 +48,7 @@ export async function play(form, h = {}) {
 let loading = Promise.resolve(); const load = d => { const p = loading.catch(() => {}).then(() => B.load(d)); loading = p; return p; };
 /** Bring in the players for a track that is open, so that Play answers at once. */
 export async function warm(form) { if (!await open() || state !== 'ready') return; const d = dressed(form), k = key(d); if (k === loaded) return; loaded = ''; try { await load(d); if (state === 'ready') loaded = k; } catch { /* Play will say what is wrong */ } }
-export function stop() { turn++; gen++; running = waiting = called = false; if (!B) return tell(); coming = null; if (pending) { pending = null; loaded = ''; } if (state !== 'ready') { state = 'ready'; B.stop().catch(() => {}); struck = []; tell(); } }
+export function stop() { turn++; gen++; if (running) loaded = ''; running = waiting = called = false; if (!B) return tell(); coming = null; if (pending) { pending = null; loaded = ''; } if (state !== 'ready') { state = 'ready'; B.stop().catch(() => {}); struck = []; tell(); } }
 export function edit(form) { doc = form; want = dressed(form); run(); }
 export function tempo(v) { how.tempo = v; if (!doc) return; if (doc.page) doc = over.tempo(doc, v); if (state === 'playing' || state === 'loading') { want = dressed(doc); run(); } }
 export const volume = v => { loud = v; if (B?.out) B.out.gain.setTargetAtTime(v, B.ctx.currentTime, .02); };
@@ -56,8 +56,8 @@ export const volume = v => { loud = v; if (B?.out) B.out.gain.setTargetAtTime(v,
 export function round(r) { rounds = r; coming = null; if (B && doc?.page) B.ask('practise', r ? over.orders(r, doc.bpm) : { drill: null, gaps: null }).catch(() => {}); }
 const send = (data, type, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 /** The track as notes, or as a finished recording. The recording is made by the program on the PC that has the full amps, so a page without it says so. */
-export async function save(form, kind) {
-  if (globalThis.STAGE_HOSTED) throw new Error('This copy lives on a web page that isn’t allowed to save files. The one on your PC is.'); if (!await open()) throw new Error('The band is not here.'); const d = dressed(form), name = (form.page ? over.name(form) : form.title || 'song').toLowerCase().replace(/♭/g, ' flat').replace(/♯/g, ' sharp').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); if (key(d) !== loaded) { if (state === 'playing') throw new Error('Wait for the change to come in, or press Stop.'); await load(d); loaded = key(d); }
+export async function save(form, kind, bpm) {
+  if (globalThis.STAGE_HOSTED) throw new Error('This copy lives on a web page that isn’t allowed to save files. The one on your PC is.'); if (!await open()) throw new Error('The band is not here.'); if (bpm) how = { ...how, tempo: bpm }; const d = dressed(form), name = (form.page ? over.name(form) : form.title || 'song').toLowerCase().replace(/♭/g, ' flat').replace(/♯/g, ' sharp').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); if (key(d) !== loaded) { if (state === 'playing') throw new Error('Wait for the change to come in, or press Stop.'); await load(d); loaded = key(d); }
   if (kind === 'midi') return send(await (B.studio ? B.midi() : B.ask('midi')), 'audio/midi', name + '.mid');
   const j = JSON.parse(await B.save()); Object.assign(j.saved, { loop: false, ending: true }); const r = await fetch(`/dev/ensemble/render?what=track&sounds=${B.studio ? 'studio' : 'app'}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(j) }).catch(() => null); if (!r || r.status === 404 || r.status === 405) throw new Error('Sound files are made on the PC, where the page has its own program beside it.'); if (!r.ok) throw new Error(await r.text()); send(await r.arrayBuffer(), 'audio/wav', name + '.wav');
 }
@@ -81,7 +81,7 @@ export function moment() { const p = spot(); if (!p || p.t < p.s.start) return n
 
 // ---- What lights the neck ----  With a soloist it is their notes, so that you can see what you are answering. Without one it is the guitarist's.
 const RING = 1.15, CHOKED = .13;
-function reach(n, inst) { const at = s => s >= 0 && s < inst.n && n.m - inst.midi[s] >= (inst.starts?.[s] || 0) && n.m - inst.midi[s] <= inst.frets ? { s, f: n.m - inst.midi[s] } : null, want = n.s + inst.n - 6; let b = at(want); for (let d = 1; !b && d < inst.n; d++) b = at(want - d) ?? at(want + d); return b; }
+function reach(n, inst) { const at = s => s >= 0 && s < inst.n && n.m - inst.midi[s] >= Math.max(inst.capo || 0, inst.starts?.[s] || 0) && n.m - inst.midi[s] <= inst.frets ? { s, f: n.m - inst.midi[s] } : null, want = n.s + inst.n - 6; let b = at(want); for (let d = 1; !b && d < inst.n; d++) b = at(want - d) ?? at(want + d); return b; }
 export function strings(inst) {
   if (!playing() || B.off == null || !/guitar/.test(inst.family || inst.id)) return []; const now = sound.heard() * SR - B.off, who = doc && docOf(doc).soloist ? 'lead' : 'gtr', by = new Map(); for (const n of struck) { if (n.ch !== who || n.k !== 'on' || n.f > now) continue; const p = reach(n, inst); if (!p) continue; const was = by.get(p.s); if (!was || was.n.f <= n.f) by.set(p.s, { n, f: p.f }); }
   const out = []; for (const [s, { n, f }] of by) { const t = (now - n.f) / SR, len = n.d / SR, tau = n.art === 'dead' || n.art === 'palm' ? CHOKED : RING, a = Math.min(1, (n.v ?? .7) * 1.15) * Math.exp(-t / tau) * (t > len ? Math.exp(-(t - len) / .05) : 1); if (a > .004) out.push({ id: n, s, f, a, t, at: n.f / SR, bend: 0 }); } return out;

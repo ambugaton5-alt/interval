@@ -31,8 +31,8 @@ h1{grid-area:title;font-size:1.72em;line-height:1.2;white-space:nowrap;overflow:
 #hear{grid-area:hear;align-self:start;display:flex;gap:calc(var(--u)*1.6);padding-top:.35em}#hear button{white-space:nowrap}#hear svg{width:.66em;height:.66em;fill:currentColor;margin-right:.5em}#hear button+button{color:var(--quiet)}#hear button:hover{color:var(--ink)}
 
 /* Three controls, always in the same three places. */
-#dial{position:fixed;left:var(--edge);z-index:2;display:flex;align-items:flex-end;gap:calc(var(--u)*2.2);height:calc(var(--u)*2.7)}
-.slot{display:grid;min-width:0}.slot .n{font-size:.76em;line-height:1.3;color:var(--quiet)}.slot .v{display:flex;align-items:center;font-size:1.1em;font-weight:550;line-height:1.45;white-space:nowrap;border-bottom:2px solid transparent}.slot .v:hover .arrow{opacity:1}.slot .v[aria-expanded=true]{border-color:currentColor}.slot .v>span{overflow:hidden;text-overflow:ellipsis}
+#dial{container:dial/inline-size;position:fixed;left:var(--edge);z-index:2;display:flex;align-items:flex-end;gap:calc(var(--u)*2.2);height:calc(var(--u)*2.7)}
+.slot{display:grid;min-width:0;flex:none}.slot .n{font-size:.76em;line-height:1.3;color:var(--quiet)}.slot .v{display:flex;align-items:center;font-size:1.1em;font-weight:550;line-height:1.45;white-space:nowrap;border-bottom:2px solid transparent}.slot .v:hover .arrow{opacity:1}.slot .v[aria-expanded=true]{border-color:currentColor}.slot .v>span{overflow:hidden;text-overflow:ellipsis}
 .slot.show{width:calc(var(--u)*14.5)}.slot.where{width:calc(var(--u)*19)}.slot.label{width:calc(var(--u)*9)}.slot .row{display:flex;align-items:center}.slot .row .v{margin-left:.35em}.step{width:1.9em;height:1.6em;display:grid;place-items:center;color:var(--quiet)}.step:hover{color:var(--ink)}.step:first-child{margin-left:-.6em}.step .arrow{margin:0;width:.8em;height:.8em}
 
 /* Under the neck: the chords, or whatever was asked for. */
@@ -93,7 +93,7 @@ details.check{margin:.3em 0 .9em}details summary{cursor:pointer;color:var(--ink)
 /* What a chord changes, written under it, and the key to the marks at the end of the row of controls. */
 .barr .turn{margin-left:.9em;color:var(--ink)}.barr .turn.under{display:block;margin:0}.turn b_{font-weight:650;color:var(--fresh)}
 .legend{margin-left:auto;align-self:end;display:flex;gap:calc(var(--u)*1.3);font-size:.82em;color:var(--quiet);line-height:1.9;white-space:nowrap}.legend span{display:inline-flex;align-items:center}.legend svg{width:1.05em;height:1.05em;margin-right:.45em;stroke:#0004;stroke-width:.3}
-@media(max-width:1099px){.legend{display:none}}
+@media(max-width:1099px){.legend{display:none}}@container dial (max-width:80em){.legend{display:none}}
 
 /* The tools. Each is one picture, in the colours of the neck. */
 .wheel{display:block;width:100%;max-width:calc(var(--u)*27);margin:0 auto}.wheel text{fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-family:FaceSans,FaceAcc;pointer-events:none}.wheel g[data-c]{cursor:pointer;outline:0}.wheel g[data-c]>path{fill:transparent;stroke:var(--faint);stroke-width:.7;transition:fill .12s}.wheel g.near>path{fill:var(--faint)}.wheel g.home>text,.wheel g.on>text{fill:#1c1814;font-weight:650}.wheel .job{fill:var(--quiet)}.wheel g.home .job,.wheel g.on .job{fill:#1c1814}.wheel g[data-c]:hover>path{stroke:var(--ink);stroke-width:1.1}.wheel g[data-c]:focus-visible>path{stroke:var(--ink);stroke-width:1.6}.wheel g.to>path{stroke:var(--ink);stroke-width:.9;stroke-dasharray:3 2.2}

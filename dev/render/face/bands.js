@@ -8,7 +8,7 @@ export const on = f => { const a = app.on(() => now === app && f()), b = ours.on
 export const build = app.build, yours = app.yours, shelf = app.shelf, raw = () => now.raw(), score = s => now.score(s);
 let how = {}; export const play = (form, h) => { how = h; return use(form).play(form, h); }, stop = () => now.stop(), tempo = v => { how = { ...how, tempo: v }; now.tempo(v); };
 /** A change that hands the song to the other band goes on from the same bar. */
-export const edit = form => { const was = now, at = was.playing() && was.where(); use(form); if (now === was) return now.edit(form); if (at) play(form, { ...how, section: at.section || 0, bar: at.bar || 0, seg: 0, countIn: false }); };
+export const edit = form => { const was = now, at = was.playing() && was.where(), due = was.busy(); use(form); if (now === was) return now.edit(form); if (!at && due) return play(form, how); if (at) play(form, { ...how, section: at.section || 0, bar: at.bar || 0, seg: 0, countIn: false }); };
 export const volume = v => { app.volume(v); ours.volume(v); }, where = a => now.where(a), next = () => now.next(), beats = w => now.beats(w), strings = i => now.strings(i), levels = (a, i) => now.levels(a, i);
 // Exercises, loops from lessons and the drum under a finger are the app's own, whichever band has the song.
-export const loop = app.loop, styles = app.styles, players = app.players, tap = app.tap, grid = () => now === app ? app.grid() : null, save = (s, kind) => (mine(s) ? ours : app).save(s, kind);
+export const loop = app.loop, styles = app.styles, players = app.players, tap = app.tap, grid = () => now === app ? app.grid() : null, save = (s, kind, bpm) => (mine(s) ? ours : app).save(s, kind, bpm);

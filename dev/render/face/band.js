@@ -35,7 +35,7 @@ function hand(s) { if (s.style && B.STYLES[s.style]) B.applyStyle(s.style); B.se
 const spec = () => ({ song, tempo: how.tempo || song.tempo, from: how.section || 0, loop: !!how.only, loopSong: !how.only, countIn: !!how.countIn, source: 'stage', ...(how.bar || how.seg ? { jump: { bar: how.bar || 0, half: how.seg || 0 } } : {}) });
 let turn = 0;
 export async function play(s, h = {}) {
-  const mine = ++turn; if (!await open()) return false; if (mine !== turn) return false; if (B.playing) B.stop(); song = s; how = h; hand(s); state = 'loading'; tell(); let ok = false; try { ok = await B.playSong(spec()); } catch (e) { why = e.message; console.info('The band could not play: ' + e.message); } if (mine !== turn) return false; state = ok ? 'playing' : 'ready'; tell(); return ok;
+  const mine = ++turn; if (!await open()) return false; if (mine !== turn) return false; if (B.playing) B.stop(); song = s; how = h; hand(s); state = 'loading'; tell(); const bpm = how.tempo; let ok = false; try { ok = await B.playSong(spec()); } catch (e) { why = e.message; console.info('The band could not play: ' + e.message); } if (mine !== turn) return false; state = ok ? 'playing' : 'ready'; tell(); if (ok && (song !== s || how.tempo !== bpm)) edit(song); return ok;      // what was changed while the players were coming in
 }
 export function stop() { turn++; if (!B) return; if (state !== 'ready') { state = 'ready'; B.stop(); tell(); } }
 // A change to the song that is playing. It goes on from the same place, and is heard when its bar comes round.
@@ -55,7 +55,7 @@ export function where(ahead = 0) {
 // The band's own ruler, for anything that must land on its beat: how many beats have been sent since it began, on the sound card's clock, however often the song has come round.
 export function grid() { const T = B?.transport, c = sound.context(), a = T?.arr; if (state !== 'playing' || !a || !c || !B.playing) return null; const total = Math.round(a.length / a.secPerBeat); return { now: c.currentTime, beat: T.cycle * total + (c.currentTime - T.startFrame / T.sr) / a.secPerBeat, spb: a.secPerBeat, total, count: T.cycle === 0 && T.countIn?.length ? T.offsetSec / a.secPerBeat : 0 }; }
 // The song as a sound file and as notes for other programs, through the app's own export.
-export const save = (s, kind) => { hand(s); const spec = { song: s, tempo: s.tempo, source: 'stage' }; return kind === 'midi' ? B.exportMidi(s, spec) : B.exportWav(s, spec); };
+export const save = (s, kind, bpm) => { hand(s); const spec = { song: s, tempo: bpm || s.tempo, source: 'stage' }; return kind === 'midi' ? B.exportMidi(s, spec) : B.exportWav(s, spec); };
 // The chord after this one, and how many seconds until it is heard.
 export function next() { const p = now(); if (!p?.arr?.marks.length || p.inCountIn) return null; const M = p.arr.marks, m = M.find(x => x.t > p.sec + 1e-4), w = m ?? M[0]; return { section: w.si, bar: w.bi, seg: w.seg, in: m ? m.t - p.sec : Math.max(0, p.arr.length - p.sec) }; }
 // The beats between now and so many seconds from now, on the sound card's clock, for a click that keeps the band's time.
@@ -64,7 +64,7 @@ export function beats(within) { const p = now(), T = B?.transport, c = sound.con
 // ---- What the band's guitarist is playing ----  Only this lights the neck: a note glows because it was struck, and as long as it rings.
 // The guitarist reports a string and a pitch. A pitch that string cannot reach on this neck, as when a low riff is read on a guitar in standard tuning, goes to the nearest string that can.
 const RING = 1.15, CHOKED = .13;
-function place(e, inst) { const at = s => s >= 0 && s < inst.n && e.n - inst.midi[s] >= (inst.starts?.[s] || 0) && e.n - inst.midi[s] <= inst.frets ? { s, f: e.n - inst.midi[s] } : null, want = e.s + inst.n - 6; let b = at(want); for (let d = 1; !b && d < inst.n; d++) b = at(want - d) ?? at(want + d); return b; }
+function place(e, inst) { const at = s => s >= 0 && s < inst.n && e.n - inst.midi[s] >= Math.max(inst.capo || 0, inst.starts?.[s] || 0) && e.n - inst.midi[s] <= inst.frets ? { s, f: e.n - inst.midi[s] } : null, want = e.s + inst.n - 6; let b = at(want); for (let d = 1; !b && d < inst.n; d++) b = at(want - d) ?? at(want + d); return b; }
 function struck(arr, inst) {
   if (arr === lastArr?.arr && inst.midi.join() === lastArr.tuned) return plucks; lastArr = { arr, tuned: inst.midi.join() }; plucks = Array.from({ length: inst.n }, () => []); if (!/guitar/.test(inst.family || inst.id)) return plucks;
   for (const e of arr.events) if (e.inst === 'gtr' && e.s != null) { if (e.k === 'pluck') { const p = place(e, inst); if (p) plucks[p.s].push({ t: e.t, f: p.f, v: e.v ?? .7, tau: (e.mute || 0) > .28 ? CHOKED : RING }); } else if (e.k === 'damp') { const l = plucks[e.s + inst.n - 6]; if (l?.length) l.push({ t: e.t, off: true }); } } for (const l of plucks) l.sort((a, b) => a.t - b.t); return plucks;

@@ -1,10 +1,10 @@
 // The engine. Takes a scene (SCENE.md) and shows it: a little tracing every frame, then one cheap pass that adds the room and the sounding pieces together.
 import { layout, outline, plate, glyph, words, stamp, glazes, EMBER, keyOf, GAP, marksOf, FIRST_MARK, tone } from './board.js';
-import { pens } from './pen.js';
+import { pens } from './pen.js'; import { lantern, REST } from './spot.js';
 import { person, pack, clouds, PIECE } from './kiln.js';
 const q = new URLSearchParams(location.search), canvas = document.getElementById('neck'), el = id => document.getElementById(id), GLOW = 60, LIFT = 24, RAISE = .7;
 const again = async (u, as, n = 4) => { for (let i = 1; ; i++) try { const r = await fetch(u); if (!r.ok) throw Object.assign(new Error(r.status + ' ' + u), { final: true }); return await r[as](); } catch (e) { if (e.final || i === n) throw e; await new Promise(r => setTimeout(r, 250 * i)); } };      // a busy PC now and then drops a file halfway
-const quiet = matchMedia('(prefers-reduced-motion: reduce)'), code = await Promise.all(['trace', 'resolve', 'show', 'sheet'].map(f => again(new URL(f + '.wgsl', import.meta.url), 'text'))); code[2] += code.pop();
+const beam = lantern(), quiet = matchMedia('(prefers-reduced-motion: reduce)'), code = await Promise.all(['trace', 'resolve', 'show', 'sheet'].map(f => again(new URL(f + '.wgsl', import.meta.url), 'text'))); code[2] += code.pop();
 for (const [n, f] of [['FaceSans', 'folio-instrument-normal-2ee17598a9.woff2'], ['FaceAcc', 'folio-accidentals-normal-edc803650d.woff2']]) document.fonts.add(await new FontFace(n, await again('fonts/' + f, 'arrayBuffer'), n === 'FaceSans' ? { weight: '400 700' } : {}).load());
 const ad = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
 if (!ad) { document.body.dataset.error = 'This needs WebGPU, which this browser has turned off.'; throw new Error('no WebGPU'); }
@@ -49,7 +49,7 @@ function cellOf(w, mine = []) {
   Q.writeTexture({ texture: glyphT, origin: [0, 0, at] }, exact ? glyph(w, CELL) : new Float16Array(glyph(w, CELL)), { bytesPerRow: CELL * (exact ? 4 : 2), rowsPerImage: CELL }, [CELL, CELL, 1]); cells.set(id, at); return at;
 }
 const glazeB = [false, true].map(n => { const d = new Float32Array(192); d.set(glazes(n)); const b = dev.createBuffer({ size: 768, usage: B.UNIFORM | B.COPY_DST }); Q.writeBuffer(b, 0, d); return b; });
-const RING = 2048, ub = dev.createBuffer({ size: RING * 256, usage: B.UNIFORM | B.COPY_DST }), ud = new ArrayBuffer(RING * 256), db = dev.createBuffer({ size: 96, usage: B.UNIFORM | B.COPY_DST }); let slot = 0;
+const RING = 2048, ub = dev.createBuffer({ size: RING * 256, usage: B.UNIFORM | B.COPY_DST }), ud = new ArrayBuffer(RING * 256), db = dev.createBuffer({ size: 128, usage: B.UNIFORM | B.COPY_DST }); let slot = 0;
 const ib = dev.createBuffer({ size: 1 << 16, usage: B.VERTEX | B.COPY_DST }), nil = tex(HF, 1, 1, RW), inkB = dev.createBuffer({ size: 768, usage: B.UNIFORM | B.COPY_DST }), strB = dev.createBuffer({ size: 32 * 64, usage: B.STORAGE | B.COPY_DST }), consts = new Map();
 const constant = (w, h, step, fade) => { const k = [w, h, step, fade].join(); if (!consts.has(k)) { const b = dev.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }); Q.writeBuffer(b, 0, new Uint32Array([w, h, step])); Q.writeBuffer(b, 12, new Float32Array([fade])); consts.set(k, { buffer: b }); } return consts.get(k); };
 const qs = dev.features.has('timestamp-query') ? dev.createQuerySet({ type: 'timestamp', count: 4 }) : null, qres = dev.createBuffer({ size: 32, usage: B.QUERY_RESOLVE | B.COPY_SRC }), clocks = [];
@@ -78,7 +78,7 @@ function frame_(b, c) {
 }
 // ---- A board: the pieces, the sheet, and the light traced for them so far ----
 function board(st, scene, c = null) {
-  const b = layout(scene, st), night = st.night, { ppm, view, mid } = frame_(b, c), key = JSON.stringify([night, st.hand, st.top, scene.strings, scene.frets, scene.notes, scene.ink, ppm.toFixed(3), view.map(v => v.toFixed(2))]); if (boards.has(key)) { const o = boards.get(key); o.used = ++tick; return o; }
+  const b = layout(scene, st), night = st.night, { ppm, view, mid } = frame_(b, c), key = JSON.stringify([night, st.hand, st.top, scene.strings, scene.frets, scene.notes, scene.loose, scene.ink, ppm.toFixed(3), view.map(v => v.toFixed(2))]); if (boards.has(key)) { const o = boards.get(key); o.used = ++tick; return o; }
   const spare = [...boards.values()].filter(o => o !== cur && o !== prev && o !== next_ && o !== cur?.from && !ahead.includes(o)).sort((p, q) => p.used - q.used); while (boards.size >= KEEP && spare.length) { const o = spare.shift(); boards.delete(o.key); o.free(); }
   const inView = t => t.p[0] > view[0] - 12 && t.p[0] < view[0] + W / ppm + 12; b.pieces = b.pieces.filter(inView); b.printed = b.printed.filter(t => t.p[0] > view[0] + 1 && t.p[0] < view[0] + W / ppm - 1);      // half a printed ring at the edge says the neck goes on, a sliver of one looks like a misprint
   b.all = [...b.pieces, ...b.printed];
@@ -109,7 +109,7 @@ function board(st, scene, c = null) {
   b.free = () => { b.gone = true; b.from = old = null; for (const o of boards.values()) if (o.from === b) { o.from = null; if (o.a || !o.shown) for (const t of [...o.tiles, ...o.chunks]) t.old = 0; } b.keep?.destroy(); b.dark(); for (const t of [cover, clear, wash, which, penB, nt, st_, mt, cb, b.room, b.alb, b.dir, ...(b.a?.t || [])]) t.destroy(); pb.destroy(); }; boards.set(key, b);
   // Where every mark lies and when in its stroke, drawn once.
   { const rows = [...list_.flatMap((m, i) => m.prims.map(r => [r, i + FIRST_MARK]))], data = new Float32Array(Math.max(1, rows.length) * 10); rows.forEach(([r, id], i) => data.set([r[1], r[2], r[3], r[4], r[5], r[6], r[7], 0, r[0], id], i * 10));
-    const vb = dev.createBuffer({ size: data.byteLength, usage: B.VERTEX | B.COPY_DST }), ub1 = dev.createBuffer({ size: 96, usage: B.UNIFORM | B.COPY_DST }), e = dev.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: which.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 0] }] }); Q.writeBuffer(vb, 0, data); Q.writeBuffer(ub1, 0, new Float32Array([W, H, ...view, ppm]));
+    const vb = dev.createBuffer({ size: data.byteLength, usage: B.VERTEX | B.COPY_DST }), ub1 = dev.createBuffer({ size: 128, usage: B.UNIFORM | B.COPY_DST }), e = dev.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: which.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 0] }] }); Q.writeBuffer(vb, 0, data); Q.writeBuffer(ub1, 0, new Float32Array([W, H, ...view, ppm]));
     p.setPipeline(P.mark); p.setBindGroup(0, bind(P.mark.getBindGroupLayout(0), [{ buffer: ub1 }])); p.setVertexBuffer(0, vb); if (rows.length) p.draw(4, rows.length); p.end(); Q.submit([e.finish()]); Q.onSubmittedWorkDone().then(() => { vb.destroy(); ub1.destroy(); }); }
   mask = list = null; return b;
 }
@@ -180,7 +180,7 @@ function sheetData(old) {
 function show(enc, ck) {
   // A lamp the last picture had too goes on burning while its piece changes hands. One it did not have is there at once, with the whole of its attack.
   const S = state.swap, turn = p => S >= 1 || !landing ? 1 : ease((S - landing.at(...p)) / landing.soft), lamp = (b, k) => { const i = b.byKey.get(k); return i != null && i < b.pieces.length && b.glows[i].have > 0; }, pair = prev && S < 1 ? [[prev, 1 - S], [cur, S]] : [[cur, 1]], A = pair[0][0], list = [], draws = [], ex = pair.reduce((s, [b, w]) => s + look(b).expose * w, 0) * state.iris;
-  Q.writeBuffer(db, 0, new Float32Array([W, H, ...cur.view, cur.ppm, S, ex, cur.night ? 1 : 0, cur.G, cur.F, ...cur.pmin, ...cur.ps, state.glare, grip.z, grip.x, grip.y, landing?.soft || 1, 0, ...bare(cur)])); const Z = prev && !prev.gone ? prev : null; Q.writeBuffer(inkB, 0, sheetData(Z)); const s0 = V.s0.createView(), s1 = V.s1.createView(), s2 = V.s2.createView();
+  Q.writeBuffer(db, 0, new Float32Array([W, H, ...cur.view, cur.ppm, S, ex, cur.night ? 1 : 0, cur.G, cur.F, ...cur.pmin, ...cur.ps, state.glare, grip.z, grip.x, grip.y, landing?.soft || 1, beam.open, ...bare(cur), beam.now.x, beam.now.y, beam.now.w, beam.now.h, beam.now.k, cur.night ? REST.night : REST.day, REST.gain, REST.soft])); const Z = prev && !prev.gone ? prev : null; Q.writeBuffer(inkB, 0, sheetData(Z)); const s0 = V.s0.createView(), s1 = V.s1.createView(), s2 = V.s2.createView();
   const put = (k, g, rows) => { if (rows.length) { draws.push([k, g, list.length / 4, rows.length]); list.push(...rows.flat()); } };
   for (const [b, w] of pair) {
     const two = pair.length > 1, old_ = two && b === prev, part = (p, k) => old_ ? 1 - turn(p) : two && lamp(prev, k) ? turn(p) : 1, inked_ = (p, k) => old_ ? lamp(cur, k) ? 0 : 1 - turn(p) : two ? turn(p) : 1, l1 = k => P[k].getBindGroupLayout(1); if (b.G === cur.G) {
@@ -226,6 +226,7 @@ function frame(t) {
   if (cur) {
     for (const b of new Set([cur, prev])) b?.h.forEach((h, i) => { const k = b.pieces[i].key, to = b !== cur || !b.lifts[i].have ? 0 : k === held ? -PUSH : k === hover && live[hover] < .02 ? 1 : 0; if (h !== to) { const n = quiet.matches ? to : h + (to - h) * (1 - Math.exp(-dt / (to > 0 ? 38 : 13))); b.h[i] = Math.abs(n - to) < .004 ? to : n; moving = true; } });
     if (prev) { state.swap = Math.min(1, state.swap + dt / (rush ? 45 : landing?.span || 170)); if (state.swap >= 1 && !ink.leaving(prev, clock())) prev = null; moving = true; }
+    if (beam.step(dt, quiet.matches)) moving = true;
     if (ink.step(clock())) moving = true; for (const o of laid.values()) if (o.gone != null || clock() - o.born < 1.6) moving = true; if ([...laid.values()].some(o => o.gone != null && clock() - o.gone > .3)) overlay(); if (tooth < 1 && paperT !== reliefT) { tooth = Math.min(1, tooth + dt / 300); moving = true; }
   }
   // The eye closes a little when several lamps light up at once, quickly, and opens again slowly.
@@ -262,6 +263,7 @@ export const face = {
   strings: f => { ink.hear(f); wake(); }, ink, get paper() { return tooth; },
   // A finger comes down on a place, moves along to another, or lifts. The paper and the piece answer at once, whatever the sound is doing.
   press: (s, f) => { if (s == null || !cur) { held = -1; ink.press(null); return wake(); } held = keyOf(s, f); const on = cur.find(s, f); ink.press(cur.at(s, f), !!on?.solid); wake(); },
+  spot: (area, open) => { if (beam.aim(area, open)) wake(); },
   hover: k => { if (k !== hover) { hover = k; wake(); } }, force: m => { state.forced = m; wake(); }, listen: f => { source = f; wake(); }, shown: f => { heard.add(f); return () => heard.delete(f); },
   // Boards to trace in the time left over. Making one costs a moment, so only one is made at a time, and only while nothing is sounding.
   ahead: list => { clearTimeout(face.wait); ahead = []; const go = () => { if (ended || !list.length || !cur || ahead.length >= 4) return; if (next_ || cur.shown < 24 || live.filter(v => v > .02).length > 1) return void (face.wait = setTimeout(go, 250)); const [s, c] = list.shift(); ahead.push(board(s, c, cam)); wake(); face.wait = setTimeout(go, 120); }; if (!q.has('only')) face.wait = setTimeout(go, 400); },

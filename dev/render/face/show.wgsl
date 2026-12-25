@@ -1,5 +1,5 @@
 // Every frame: the room, plus each sounding piece's own light times how loud it is, through one film.
-struct D { size: vec2f, view: vec2f, ppm: f32, swap: f32, exposure: f32, night: f32, tile: vec2f, pmin: vec2f, psize: vec2f, glare: f32, zoom: f32, pan: vec2f, soft: f32, edge: vec4f };
+struct D { size: vec2f, view: vec2f, ppm: f32, swap: f32, exposure: f32, night: f32, tile: vec2f, pmin: vec2f, psize: vec2f, glare: f32, zoom: f32, pan: vec2f, soft: f32, open: f32, edge: vec4f, spot: vec4f, beam: vec4f };
 @group(0) @binding(0) var<uniform> d: D;
 @group(0) @binding(1) var lin: sampler;
 @vertex fn vsFull(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1u) * 4. - 1., f32(i >> 1u) * 4. - 1., 0., 1.); }
@@ -29,10 +29,13 @@ fn mirror(mm: vec2f, n: vec3f, rough: f32, sees: f32) -> vec3f {
   let r = reflect(-v, n); let t = vec3f(dot(r.xy, vec2f(-.652, -.758)), dot(r.xy, vec2f(.758, -.652)), r.z); let s = textureSampleLevel(envT, tri, vec2f(i.eye.w + atan2(t.y, t.x) / 6.2831853, acos(clamp(t.z, -1., 1.)) / 3.14159265), mix(3., 6., saturate(rough * 2.))).rgb;
   return sun + s * ENVK * schlick(nv, f0) * mix(.2, 1., smoothstep(.05, .5, length(r.xy)));
 }
+// The study light. The room is shaded everywhere but in one soft box, and there it is a little stronger and warmer. Over the line `open` there is no shade at all: a picture laid above the neck keeps its light. The lamps inside the pieces are not touched, so a note that sounds in the shade still glows.
+fn study(px: vec2f) -> vec3f { if (d.beam.x < .001 || d.view.y + px.y / d.ppm < d.open) { return vec3f(1.); } let r = min(14., min(d.spot.z, d.spot.w)); let q = abs(d.view + px / d.ppm - d.spot.xy) - d.spot.zw + r; let o = length(max(q, vec2f(0.))) + min(max(q.x, q.y), 0.) - r; let t = 1. - smoothstep(-.35 * d.beam.w, d.beam.w, o);
+  return mix(vec3f(1.), mix(vec3f(d.beam.y) * vec3f(.97, .99, 1.04), d.beam.z * vec3f(1.02, 1., .955), t), d.beam.x); }
 @fragment fn fsRoom(@builtin(position) p: vec4f) -> @location(0) vec4f {
-  let q = vec2i(p.xy); let S = goes(turnR, p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, S); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, S); if (clay > .995) { return vec4f(light, 1.); }
+  let q = vec2i(p.xy); let S = goes(turnR, p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, S); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, S); if (clay > .995) { return vec4f(light * study(p.xy), 1.); }
   let dir = mix(textureLoad(dirA, q, 0), textureLoad(dirB, q, 0), S); let s = textureLoad(sheet0, q, 0); let b = textureLoad(sheet1, q, 0); let lean = clamp(1. + dot(b.xy, dir.xy), .25, 2.2); let mm = d.view + p.xy / d.ppm;
-  return vec4f(light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * (mirror(mm, normalize(vec3f(b.xy, 1.)), b.z, dir.z / max(1. - clay, .05)) + textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5)), 1.);
+  return vec4f(study(p.xy) * (light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * (mirror(mm, normalize(vec3f(b.xy, 1.)), b.z, dir.z / max(1. - clay, .05)) + textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5))), 1.);
 }
 
 struct Q { @builtin(position) p: vec4f, @location(0) @interpolate(flat) org: vec2f, @location(1) @interpolate(flat) w: f32, @location(2) @interpolate(flat) layer: u32, @location(3) @interpolate(flat) ember: f32 };
@@ -59,7 +62,7 @@ override HOLD: f32 = 9.; override GIVE: f32 = .22;      // 9: the face and what 
   let light = textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb; var on = vec3f(1.); if (clay < .995) { on = mix(lampOn(q.p.xy, (q.org + .5 * d.tile.x - q.p.xy) / d.ppm), vec3f(1.), smoothstep(.35, .95, clay)); }      // a sliver of clay in a pixel must not turn the light on dark paper into light on white
   return vec4f(light * on * w * pow(vec3f(max(q.w, .01)), q.ember * vec3f(-.090, .055, .42)), 0.);
 }
-@fragment fn fsLift(q: Q) -> @location(0) vec4f { let at = vec2i(q.p.xy); let was = textureLoad(roomT, at, 0).rgb; return vec4f(max((textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb - was) * q.w, -.35 * was - step(0., q.w) * 9.) * mix(textureLoad(sheetA, at, 0).rgb, vec3f(1.), textureLoad(clayL, at, 0).w), q.w); }      // the last number tells the film how far this piece is lifted; a piece that is pressed runs the same way backwards, a little
+@fragment fn fsLift(q: Q) -> @location(0) vec4f { let at = vec2i(q.p.xy); let was = textureLoad(roomT, at, 0).rgb; return vec4f(max((textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb - was) * q.w, -.35 * was - step(0., q.w) * 9.) * mix(textureLoad(sheetA, at, 0).rgb, vec3f(1.), textureLoad(clayL, at, 0).w) * study(q.p.xy), q.w); }      // the last number tells the film how far this piece is lifted; a piece that is pressed runs the same way backwards, a little
 
 override STOCKN: f32 = .8;
 // A printed note has no piece to light, so its lamp lies under the sheet: brightest in the middle, soft past the ring. By day the paper lets it through and the ink stands dark against it. By night the paper is nearly black and the pale ink glows.

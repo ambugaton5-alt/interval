@@ -39,10 +39,10 @@ export function glazes(night) {
 }      // ?sk1=.8,.2,.1 tries another slip, wa the lamp, gl the depth of the glass, lo the light on the paper, rm how much of the lamp reaches the rim, he the heart of the lamp: 0 ivory, 1 root, 2 home, 3 colour, 4 to 9 the Degree colours
 const GLAZE = { tone: 0, root: 1, home: 2, colour: 3 }, SHAPE = { root: 2, home: 1, colour: 3, other: 3 };
 
-// ---- Layout ----
+// ---- Layout ----  scene.loose holds pieces that lie on the paper away from the strings, each with its own place p in millimetres: an idea's picture over the neck. They are lit, glow and answer like any other.
 export function layout(scene, state) {
   const { wire, across, centre, fretAt } = frets(scene.frets.spacing), n = scene.strings.length, left = state.hand === 'left', row = s => state.top === 'thick' ? s : n - 1 - s, X = x => left ? -x : x, at = (s, f) => [X(centre(f)), row(s) * GAP], fr = scene.frets, open = fr.from === 0;
-  const all = scene.notes.map(t => { const quiet = !t.solid && (t.role === 'rest' || t.role === 'passing'); return { ...t, key: keyOf(t.s, t.f), p: at(t.s, t.f), shape: SHAPE[t.role] ?? 0, glaze: t.role === 'degree' ? 2 + (t.hue || 2) : GLAZE[t.role] ?? 0, quiet }; });
+  const all = [...scene.notes, ...(scene.loose || [])].map(t => { const quiet = !t.solid && (t.role === 'rest' || t.role === 'passing'); return { ...t, key: keyOf(t.s, t.f), p: t.p ?? at(t.s, t.f), shape: SHAPE[t.role] ?? 0, glaze: t.role === 'degree' ? 2 + (t.hue || 2) : GLAZE[t.role] ?? 0, quiet }; });
   const pieces = all.filter(t => t.solid), printed = all.filter(t => !t.solid), a = open ? -(all.some(t => t.f === 0 && t.solid) ? 13 : 12.2) - 7.8 : wire(fr.from - 1) - 1.2, z = wire(fr.to) + 2.6, ends = [X(a), X(z)].sort((p, q) => p - q);
   const arcs = scene.ink.filter(i => i.t === 'arc').map(i => ({ ...i, ...bow(at(...i.a), at(...i.b), all, i, (n - 1) * GAP + 5.6), ka: keyOf(...i.a), kb: keyOf(...i.b) }));
   const text = scene.ink.filter(i => i.t === 'text').map(i => [(i.p || at(i.s, i.f))[1], (i.size || 3) * .55 + 1]), top = Math.min(-9.5, ...text.map(([y, r]) => y - r)), low = Math.max((n - 1) * GAP + 12.5, ...text.map(([y, r]) => y + r));

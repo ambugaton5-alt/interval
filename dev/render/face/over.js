@@ -52,7 +52,7 @@ export const again = doc => ({ ...doc, seed: (doc.seed + 101) % 9973, hook: null
 const keep = q => Object.fromEntries(Object.entries(q || {}).filter(([, v]) => v)), song = doc => { const { page, ...d } = doc; void page; return new Song(d); }, back = (s, doc, more) => ({ ...doc, ...JSON.parse(JSON.stringify(s.doc)), page: { ...doc.page, ...more } });
 /** The same chords by number, around another home or in another scale. */
 export function rekey(doc, tonic, scale) {
-  let d = doc; const want = keyName(tonic, scale), to = parseKey(want); if (to.pc !== parseKey(d.key).pc) d = back(song(d).setKey(`${want.split(' ')[0]} ${parseKey(d.key).mode}`), d, {}); if (scale !== doc.page.scale && to.mode !== parseKey(d.key).mode) { const s = song(d).nextScale(to.mode); d = back(s, d, { ...tellOf(s.doc), mode: to.mode, road: null }); } return { ...d, page: { ...d.page, scale } };
+  let d = doc; const want = keyName(tonic, scale), to = parseKey(want); if (to.pc !== parseKey(d.key).pc) d = back(song(d).setKey(`${want.split(' ')[0]} ${parseKey(d.key).mode}`), d, {}); if (d !== doc) d = { ...d, page: { ...d.page, ...tellOf(d) } }; if (scale !== doc.page.scale && to.mode !== parseKey(d.key).mode) { const s = song(d).nextScale(to.mode); d = back(s, d, { ...tellOf(s.doc), mode: to.mode, road: null }); } return { ...d, page: { ...d.page, scale } };
 }
 /** After the band has moved by itself: the few things it changes, and which of this page's scales it is in now. */
 export const moved = doc => Object.fromEntries(['key', 'text', 'bpm', 'pace', 'hook', 'edits', 'fixed', 'handed', 'melody'].map(k => [k, doc[k] ?? null]));
@@ -75,7 +75,7 @@ export const keyWords = (tonic, scale) => `${pretty(plain(tonic))} ${SCALE[scale
 const Q = [['maj7', 'maj7'], ['m7b5', 'm7b5'], ['m7', 'm7'], ['m9', 'm9'], ['m6', 'm6'], ['maj9', 'maj9'], ['dim7', 'dim7'], ['dim', 'dim'], ['aug', 'aug'], ['sus2', 'sus2'], ['7sus4', '7sus4'], ['sus4', 'sus4'], ['add9', 'add9'], ['m', 'min'], ['5', '5'], ['6', '6'], ['7', '7'], ['9', '9'], ['', 'maj']];
 export const bars = doc => { const c = chart(doc); return [c.bars.map(b => b.chords.map(x => { const m = /^[A-G][#b♯♭]?(.*?)(?:\/.*)?$/.exec(plain(x.sym)), k = Q.find(q => q[0] === m[1]); return { root: ((readChord(x.sym).root - c.key.pc) % 12 + 12) % 12, q: k ? k[1] : m[1], ...(x.sym.includes('/') ? { bass: 1 } : {}) }; }))]; };
 /** Some bars of a track on their own, to go round and round. */
-export const some = (doc, a, b) => { const s = song(doc), n = chart(doc).bars.length; [a, b] = [Math.min(a, b), Math.max(a, b)]; for (let i = n - 1; i >= 0; i--) if (i < a || i > b) s.removeBar(i); return back(s, doc, { road: null }); };
+export const some = (doc, a, b) => { const s = song(doc), n = chart(doc).bars.length; [a, b] = [Math.min(a, b), Math.max(a, b)]; for (let i = n - 1; i >= 0; i--) if (i < a || i > b) s.removeBar(i); return back(s, doc, { why: '', used: '', road: null }); };
 /** What can be done to one bar of a track: another after it, two chords in it, one again, gone. */
 export const bar = (doc, what, n) => { const s = song(doc); s[{ add: 'addBar', split: 'splitBar', join: 'joinBar', drop: 'removeBar' }[what]](n); return back(s, doc, { why: '', used: '', road: null }); };
 export const swap = (doc, bar, slot, symbol) => { const s = song(doc).setChord(bar, slot, symbol); return back(s, doc, { why: '', used: '', road: null }); };
