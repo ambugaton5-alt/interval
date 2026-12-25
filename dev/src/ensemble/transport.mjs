@@ -2,7 +2,7 @@
 // clock and what was heard, and answers with notes for the stage. Nothing in
 // here knows whether a speaker or a file is on the other end.
 import { T, homeName, parseKey } from './theory.mjs'; import { nextMode } from './modes.mjs';
-import { Song, resumed } from './song.mjs'; import { fluent } from './ensemble.mjs';
+import { Song, resumed } from './song.mjs'; import { fluent, rehearse } from './ensemble.mjs';
 import { Session, STEP } from './session.mjs';
 import { unwarp } from './feel.mjs';
 const SR = 48000, LEAD = .12, PREP = .03;
@@ -41,6 +41,15 @@ export class Transport {
     if (!s.made?.solo) { if (w?.doc !== s.doc || !w.join) this.take2 = { doc: s.doc, join: true, gen: s.steps() }; job = this.take2; } else if (L.loop) { const pass = L.pass + 1; if (w?.doc !== s.doc || w.join || w.pass !== pass && !(this.next && w.pass === L.pass)) this.take2 = { doc: s.doc, pass, gen: s.another(pass) }; job = this.take2; }
     if (!job || job.score || job.over) return; const t = performance.now(); while (performance.now() - t < 3) { const r = job.gen.next(); if (!r.done) continue; if (job.join) { job.over = true; if (s.made?.solo) this.adopt('soloist'); } else job.score = r.value; return; }
   }
+  /**
+   * Somebody who thinks ahead. While the band plays one section the next is worked out, a few milliseconds at a time, and near the end of a loop the one that opens the next time round.
+   * People from the book remember what they have worked out, so when the band gets there it only has to be played. The old band writes as it goes.
+   */
+  foresee(L) {
+    const s = this.song; if (this.frozen || s.doc.pair || s.doc.soloist && this.mode === 'off' || !s.players()) return; const { tl, sections } = L.ses.score, now = this.tick(L, this.seen), here = tl.barAt(Math.max(0, now)).sec.i, R = this.range, first = R ? tl.bars[R[0]].sec.i : 0, last = R ? tl.bars[Math.min(tl.bars.length, R[1]) - 1].sec.i : sections.length - 1, scout = pass => this.ahead = { doc: s.doc, pass, gen: rehearse(s.later(pass)), at: 0 };
+    let A = this.ahead; if (A?.doc !== s.doc || A.pass < L.pass) A = scout(L.pass); if (A.pass === L.pass && L.loop && here >= last - 1 && (!A.gen || A.at > last) && now > L.start + (L.end - L.start) / 2) A = scout(L.pass + 1);
+    const far = A.pass === L.pass ? Math.min(last, here + 1) : first, t = performance.now(); while (A.gen && A.at <= far && performance.now() - t < 3) { const r = A.gen.next(null); if (r.done) A.gen = null; else A.at = r.value.sec.i; }
+  }
   /** Think about the longer tunes for a few milliseconds. True once they are ready and nobody has heard them yet. */
   dream(ms = 8) {
     const s = this.song; if (!s || !fluent || s.doc.pair || !s.doc.tune) return false; if (this.dreamt?.doc !== s.doc) { if (!s.made) return false; this.dreamt = { doc: s.doc, gen: s.dream() }; } const D = this.dreamt; if (D.ready) return true; if (D.over) return false; const t = performance.now();
@@ -48,7 +57,7 @@ export class Transport {
   }
   /** Called with the audio clock, many times a second. */
   advance(frame) {
-    if (!this.on) return; this.seen = frame; if (this.drill && !this.next) this.practise(this.leg, frame); const L = this.leg, N = this.next; this.run(L, frame); this.ponder(L);
+    if (!this.on) return; this.seen = frame; if (this.drill && !this.next) this.practise(this.leg, frame); const L = this.leg, N = this.next; this.run(L, frame); this.ponder(L); this.foresee(L);
     if (N) { this.run(N, frame); if (frame >= N.from) this.take(N, frame); }
     else if (L.loop && this.tick(L, frame) > L.end - this.lookahead(L)) { const s = this.range ? L.ses.score.tl.bars[this.range[0]].at : 0; this.queue({ start: s, pass: L.pass + 1, at: L.end, why: 'loop' }); }
     else if (!L.loop && this.tick(L, frame) > L.end + T * 60 / 60 * 1.2 * L.bpm / 60) { this.on = false; this.leg = null; this.tell({ k: 'ended', frame }); }

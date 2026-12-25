@@ -39,7 +39,7 @@ const rounds = new WeakMap(), hard = f => f === 'heavy';
  */
 export function* nextTime(C, turn, role) {
   const X = turn && !C.plain ? rounds.get(C.by) : null, w = X?.want.find(x => x.role === role); if (!w) return C; const kin = w.like != null ? X.want[w.like] : w; if (kin.main && !X.suited.teach.talks) return C;
-  const fit = (s, w) => { const id = w.role + '|' + s.id; if (id in X.fits) return X.fits[id]; let q = X.ready(s, w); if (q) { const out = new Set(seats(q, { loud: C.loud, leads: 0 }).filter(c => { const h = C.chairs[c.chair]; return !h || c.chair.startsWith('gtr') && hard(h.fam) !== hard(c.fam); }).map(c => c.i)); if (out.size) q = { ...q, parts: q.parts.filter((p, i) => !out.has(i)) }; const has = f => q.parts.some(f); if (!has(p => p.role === 'drums') || !has(p => p.role === 'bass') || !has(p => !['drums', 'bass', 'voice', 'solo', 'line'].includes(p.role))) q = null; } return X.fits[id] = q; };
+  const fit = (s, w) => { const id = w.role + '|' + s.id; if (id in X.fits) return X.fits[id]; let q = X.ready(s, w); if (q) { for (let k = 0; k < 6; k++) { const out = new Set(seats(q, { loud: C.loud, leads: 0 }).filter(c => { const h = C.chairs[c.chair]; return !h || c.chair.startsWith('gtr') && hard(h.fam) !== hard(c.fam); }).map(c => c.i)); if (!out.size) break; q = { ...q, parts: q.parts.filter((p, i) => !out.has(i)) }; } /* whoever is left may move over, so it is asked again */ const has = f => q.parts.some(f); if (!has(p => p.role === 'drums') || !has(p => p.role === 'bass') || !has(p => !['drums', 'bass', 'voice', 'solo', 'line'].includes(p.role))) q = null; } return X.fits[id] = q; };
   let L = X.found[kin.role]; if (!L) { L = [null]; let best = null; for (const { s, v } of yield* spares(X.all, { w: kin, opts: X.suited, main: X.main, used: X.used, seed: X.seed })) { best ??= v; if (L.length > (kin.main ? 5 : 3) || v > best + 1.2) break; yield; if (!fit(s, kin)) continue; X.used.add(stretchOf(s)); L.push(s); } X.found[kin.role] = L; }
   const s = L[turn % L.length], q = s && fit(s, w); return q ? { ...C, by: { ...C.by, [kin.role]: fit(s, kin), [role]: q }, more: { ...C.more, [role]: X.takes(s, w, q) }, root: C.by, fresh: true } : C;
 }
@@ -49,6 +49,8 @@ export const baseOf = (C, role, again) => { const L = again ? C.more?.[role] || 
 export function leavesBy(C, base, heard, said = {}) {
   const X = heard && !C.plain ? rounds.get(C.root || C.by) : null; if (!X || heard % 3 === 0) return null; const L = X.outs[base.id] ||= waysOut(base, { scenes: X.all, from: X.suited.teach.from, bpm: X.suited.bpm, seed: X.seed, feel: s => [gridOf(s), swings(s), sixteenths(s)] }); if (!L.length) return null; const from = (heard - 1 - Math.floor(heard / 3)) % L.length, x = [...L.slice(from), ...L.slice(0, from)].reduce((a, b) => (said[b.id] || 0) < (said[a.id] || 0) ? b : a); said[x.id] = (said[x.id] || 0) + 1; return x;
 }
+/** The same bars with the drummer coming in or leaving another way. Nobody else plays anything different, so nothing else has to be worked out again. */
+export function drummed(notes, base, n, { out = null, land = false }) { let x = stretch(base, n); if (out) x = leaving(x, out); if (land) x = landing(x); const d = x.parts.filter(p => p.role === 'drums').sort((a, b) => b.n.length - a.n.length)[0]; return [...notes.filter(q => q[0] !== 'drums'), ...d.n.map(([t, l, m, v]) => ['drums', t / 96, l / 96, m, v / 100])]; }
 /** The chairs that are filled anywhere in the song, and what most of their parts were written for. */
 export function chairs(C, { leads = 0 } = {}) {
   const out = {}; for (const [role, s] of Object.entries(C.by)) for (const x of seats(s, { loud: C.loud, leads: PART[role]?.tune && leads ? 1 : 0 })) { const c = out[x.chair] ||= { fams: {}, progs: {} }; c.fams[x.fam] = (c.fams[x.fam] || 0) + 1; c.progs[x.prog] = (c.progs[x.prog] || 0) + 1; } if (C.tune) { (out.gtr2 ||= { fams: {}, progs: {} }).fams.heavy = 99; if (C.loud) (out.gtr3 ||= { fams: {}, progs: {} }).fams.heavy = 99; }
@@ -56,13 +58,12 @@ export function chairs(C, { leads = 0 } = {}) {
 }
 /**
  * The notes of one section, a small step at a time.
- * @param s { role, bars, to: the ground, again: how many times this kind of section has been, was: what was played here before a chord was changed, out: how the drummer leaves it, land: a cymbal on the one }   @param had  what earlier sections played, by role
+ * @param s { role, bars, to: the ground, again: how many times this kind of section has been, was: what was played here before a chord was changed }   @param had  what earlier sections played, by role
  */
 export function* playing(o, C, s, had = {}) {
   const what = PART[s.role] || {}, n = s.bars, own = o.own ?? 1, kin = what.like || s.role, seed = (o.seed || 1) * 131 + 7 + (s.again && !what.main && !what.like && !C.plain ? s.again * 1009 : 0); let base = baseOf(C, s.role, s.again); const tuned = !!(what.tune && C.tune), T = tuned ? { ...C.tune.s, parts: [C.tune.p] } : null, laid = T && stretch(T, n), tune = laid ? { L: laid.parts[0].n.map(([t, d, m, v]) => [t / 96, d / 96, m, v / 100]), from: under(laid, true) } : null, old = had[what.like] || (s.again ? had[s.role] : null);
   // Rhythms of the band's own. A section whose music comes back has the rhythm it had.
   if (own > 1 && o.book.times) { const src = stretch(C.by[kin] || C.by[C.main], n), g = gridOf(src), made = yield* rowsFor(src, { times: o.book.times, forms: o.book.forms, turns: new Set(s.to.list.map(c => Math.round(c.t * g))), bpm: o.bpm, seed: seed + [...kin].reduce((a, c) => a + c.charCodeAt(0), 0), loud: C.loud, feels: C.feels || (C.loud ? [['M', 1]] : null), grows: !!TEACHERS[C.style]?.grows }); base = dressed(stretch(base, n), made, s.to, rng(seed, 'dress')); }
-  if (s.out) base = leaving(stretch(base, n), s.out); if (s.land) base = landing(stretch(base, n));
   const r = yield* takes(base, { to: s.to, n, key: o.key, tastes: o.book.tastes, judges: o.book.judges, seed, own: Math.min(1, own), strict: o.strict ?? true, tune, leads: tuned ? 0 : what.tune && o.leads ? 1 : 0, loud: C.loud, low: o.low ?? 40, point: o.point, want: o.want ?? 1, like: s.was || (old && old.n === n ? old.theme : null), tries: o.tries ?? 1 }, s.was ? 1 : o.takes ?? 3);
   if (tuned && r.tune && what.tune === 2 && C.loud) for (const x of under3(r.tune, s.to)) r.notes.push(['gtr3', ...x]); had[s.role] ||= { theme: r.theme, n }; return { ...r, scene: base.id };
 }
