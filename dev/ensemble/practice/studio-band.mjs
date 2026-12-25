@@ -1,5 +1,5 @@
 // The same band as the app's, played with the studio library on this PC. The page talks to it in the same words.
-import { Band } from '../../src/ensemble/live/client.mjs'; import { SR } from '../../src/ensemble/dsp/bank.mjs';
+import { Band } from '../../src/ensemble/live/client.mjs'; import { SR } from '../../src/ensemble/dsp/bank.mjs'; import { wear } from '../../src/ensemble/choices.mjs';
 const here = p => new URL(p, import.meta.url).href;
 export class StudioBand extends Band {
   /** Is the library on this computer, and is the program that plays it running? */
@@ -13,7 +13,7 @@ export class StudioBand extends Band {
   }
   ask(k, o = {}) { const id = ++this.n; return new Promise((ok, no) => { this.wait.set(id, { ok, no }); this.brain.postMessage({ k, id, ...o }); }); }
   quiet(s) { const q = s.silent || []; for (const ch of this.hello.names) this.node.port.postMessage({ k: 'mute', ch, on: q.includes(ch) || ch === 'gtr3' && q.includes('gtr2') }); const f = s.doc.fader || {}; for (const ch of this.hello.names) this.node.port.postMessage({ k: 'gain', ch, db: f[ch === 'gtrR' ? 'gtr' : ch === 'gtr3' ? 'gtr2' : ch] || 0 }); }
-  async load(doc) { await this.start(); const s = await this.ask('load', { doc }); this.quiet(s); this.song = s; this.emit('song', s); return s; }
+  async load(doc) { await this.start(); const s = await this.ask('load', { doc: wear(doc) }); this.quiet(s); this.song = s; this.emit('song', s); return s; }
   async open(text) { await this.start(); const s = await this.ask('open', { text }); this.quiet(s); this.song = s; this.emit('song', s); return s; }
   async begin(o) { await this.line; if (this.ctx.state !== 'running') await this.ctx.resume(); this.segs = []; await this.ask('play', o); this.playing = true; this.emit('state'); }
   async stop() { await this.ask('stop'); this.playing = false; this.emit('state'); }

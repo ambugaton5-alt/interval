@@ -3,12 +3,15 @@
 // When Owner has chosen: set `now` to the winner, write the date and his words in `heard`, and take the loser out of the engine.
 export const CHOICES = {
   rest: { now: true, heard: null, what: 'a loop is only offered if its chords don’t fall into another home', was: '886 of 20,139 loops had a cadence into some other key' },
+  riffs: { now: true, heard: null, what: 'heavy and prog riffs are written as a call with two answers, with the kick and the bass written alongside, and every section is a treatment of the one idea', was: 'one short figure repeated and slid to the next chord, with a drum pattern beside it' },
   tell: { now: true, heard: null, what: 'the note that makes the mode is on top of a chord and held, and the players see to it together', was: 'it could sit in the middle of a chord a fifth of a beat long' },
 };
 export const NAMES = Object.keys(CHOICES);
-const flat = v => Object.fromEntries(NAMES.map(k => [k, v])); let asked = null;
+const flat = v => Object.fromEntries(NAMES.map(k => [k, v])); let asked = null, word = null;
 const read = t => t == null ? null : t === 'old' ? flat(false) : t === 'new' ? flat(true) : typeof t === 'object' ? t : (() => { throw Error(`I don’t know the taste “${t}”. It is old, new, or a list of ${NAMES.join(', ')}.`); })();
 /** What the page asked for, for every song that doesn’t say. */
-export const ask = t => { asked = read(t); };
+export const ask = t => { asked = read(t); word = t; };
+/** The song on its way to the players, saying what the page asked for. The players may be in another program, which can't see the address bar. */
+export const wear = doc => word == null || doc.taste != null ? doc : { ...doc, taste: word };
 /** Everything a song goes by, with nothing left open. */
 export function tasteOf(t = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); return Object.fromEntries(NAMES.map(k => [k, !!(own?.[k] ?? asked?.[k] ?? CHOICES[k].now)])); }

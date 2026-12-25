@@ -34,7 +34,7 @@ export function strokes(cell, grid, bars, hold = '-') {
 
 // ─── Drums ──────────────────────────────────────────────────────────────────
 export function drumPart(part, ctx) {
-  const out = [], { bars, style, e } = ctx;
+  const out = [], { bars, style, e } = ctx; if (part.cell === 'riff') return (ctx.riff?.kit || []).filter(h => bars.some(b => h.t >= b.at && h.t < b.at + b.len)).map(h => ({ ...h }));
   if (part.human) {
     const H = part.human, odd = bars.filter(b => b.m.comp || b.len !== 4 * T); if (odd.length) out.push(...drumPart({ cell: style.drums.cells[0].cell }, { ...ctx, bars: odd })); bars.forEach((b, i) => { if (b.m.comp || b.len !== 4 * T) return; const src = H.bars[(part.map ? part.map[i % part.map.length] : i) % H.bars.length]; for (const [s, lane, v, off] of src) out.push({ t: b.at + s * 140, lane, v: v * (.72 + .3 * e), off: off * .5, d: T * 4, human: 1 }); });
     if (out.length) return out;
@@ -94,6 +94,7 @@ export function bassPart(part, ctx) {
   const { bars, at, next, style, r } = ctx, [lo, hi] = ctx.range || style.bass.range; let last = ctx.last ?? null; const out = [];
   if (part.cell === 'walk' || part.cell === 'two') return walk(part, ctx, lo, hi, last);
   if (part.cell === 'group') { for (const b of bars) b.m.groups.forEach((g, i) => { const t = b.at + g, end = b.at + (b.m.groups[i + 1] ?? b.len), C = at(t); if (C.c.nc) return; const m = near(low(C.c), last ?? lo + 8, lo, hi), f = C.c.fifth ? near(tone(C.c, C.c.fifth).pc, m, lo, hi) : m; out.push({ t, d: Math.min(end - t, C.end - t) * .9, m: i % 2 && (b.n ?? b.i) % 2 ? f : m, v: i ? .74 : .9, tok: 'R', first: C.t0 === t }); if (end - t > T && ctx.e > .4) out.push({ t: end - T / 2, d: T * .42, m, v: .62, tok: 'R' }); last = m; }); return out; }
+  if (part.cell === 'riff' && ctx.riff?.bass) return ctx.riff.bass.filter(h => bars.some(b => h.t >= b.at && h.t < b.at + b.len)).map(h => ({ ...h }));
   if (part.cell === 'riff') { for (const h of ctx.riff || []) if (h.k !== 'x5' && bars.some(b => h.t >= b.at && h.t < b.at + b.len)) out.push({ t: h.t, d: h.d, m: h.m - 12 < lo ? h.m : h.m - 12, v: h.k === 'X' ? .84 : .66, art: h.k === 'X' ? null : 'short', tok: h.k }); return out; }
   for (const b of bars) {
     const { seg, unit } = slots(part.cell.replace(/\^/g, ''), style.grid, b, b.n ?? b.i), heavy = new Set(); { let raw = strip(part.cell), k = 0; const src = seg.length, all = strip(part.cell.replace(/\^/g, '')).length; for (const ch of raw) { if (ch === '^') { heavy.add(k); continue; } k++; } const off = all > src ? ((b.n ?? b.i) % Math.round(all / src)) * src : 0; if (off) for (const h of [...heavy]) { heavy.delete(h); if (h >= off) heavy.add(h - off); } }
