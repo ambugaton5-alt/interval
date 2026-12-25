@@ -5,9 +5,17 @@ struct Study { view: vec2f, ppm: f32, rays: f32, pmin: vec2f, psize: vec2f, mid:
 @group(1) @binding(1) var<storage, read> solids: array<Whole>;
 @group(1) @binding(2) var nearS: texture_2d<u32>;
 @group(1) @binding(3) var firstS: texture_2d<f32>;
+@group(1) @binding(4) var<uniform> glazeS: array<Glaze, 12>;
+@group(1) @binding(5) var cloudS: texture_2d<f32>;
+@group(1) @binding(6) var glyphS: texture_2d_array<f32>;
+@group(1) @binding(7) var linS: sampler;
+@group(1) @binding(8) var repS: sampler;
+fn cloud(q: vec2f, k: Coat) -> vec4f { let v = textureSampleLevel(cloudS, repS, q / 12. + k.at.xy, 0.); return vec4f(clamp((v.xy - .5) * 6., vec2f(-2.), vec2f(2.)), v.z, (v.w - .5) * 6.); }
+fn glyph(q: vec2f, label: u32) -> f32 { return textureSampleLevel(glyphS, linS, q / 8. + .5, label, 0.).x; }
 fn bodyOf(id: i32) -> Piece { return solids[id].body; }
 fn liftOf(id: i32) -> f32 { return select(0., st.lift, f32(id) == st.lifted); }
-fn nearest(p: vec2f) -> i32 { let c = clamp(vec2i(floor(p - st.pmin)), vec2i(0), vec2i(st.psize) - 1); return i32(textureLoad(nearS, c, 0).x); }
+fn nearTwo(p: vec2f) -> vec2i { let c = clamp(vec2i(floor(p - st.pmin)), vec2i(0), vec2i(st.psize) - 1); let v = textureLoad(nearS, c, 0).x; return vec2i(i32(v & 0xffffu), i32(v >> 16u)); }
+fn nearest(p: vec2f) -> i32 { return nearTwo(p).x; }
 fn bit(i: i32, n: i32) -> vec2f { let a = 2.3999632 * f32(i) + .5; return st.desk.at.xy + st.desk.at.w * sqrt((f32(i) + .5) / f32(n)) * vec2f(cos(a), sin(a)); }      // evenly strewn spots on the disc
 // The share of a round disc on the inner side of a straight edge that lies s from its middle.
 fn slice(s: f32, r: f32) -> f32 { let t = clamp(s / r, -1., 1.); return (acos(t) - t * sqrt(1. - t * t)) / PI; }
@@ -21,20 +29,34 @@ fn clear_(o: vec3f, n: vec3f, rays: i32) -> f32 {
   if (met < 0.) { return 1.; } let skip = max(0., met - .02) / far;
   var all = 1e-6; var got = 0.; for (var i = 0; i < rays; i++) { let e = bit(i, rays); if (!passes(st.desk, o, e)) { continue; } let x = vec3f(e, st.desk.at.z) - o; let l = length(x); let c = max(dot(n, x / l), 0.); if (c <= 0.) { continue; } all += c; if (shoot(o + x * skip, x / l, l).id < 0) { got += c; } } return got / all;
 }
-fn onPaper(p: vec2f) -> vec2f {      // the light, and how much of the lamp is seen
-  let o = vec3f(p, .004); let s = through(o); if (s <= 0.) { return vec2f(0.); } let q = st.desk.at.xy - p; let far = 6.4 + (length(q) + st.desk.at.w) / st.desk.at.z * ROOF; var w = 1.; if (distance(p, bodyOf(nearest(p)).p) < far) { w = clear_(o, vec3f(0., 0., 1.), i32(st.rays)); }
-  return vec2f(falls(o) * w, w) * s;
+// The clay's own colour. Light goes in through the coloured glass, wanders in the pale clay and comes out again, so it is coloured twice: more where it is seen aslant and less over the shoulder, where the glass ran thin. The four numbers were fitted to the traced truth (tools/lamp.cjs says how well they do).
+fn dims(c: f32) -> f32 { return .043 + .957 * pow(1. - c, 5.); }
+fn body(skin: vec3f, glass: f32, seenAt: f32, in_: f32) -> vec3f { let tau = min(-log(max(skin, vec3f(.004))) / .95, vec3f(7.)) * glass; let down = sqrt(1. - (1. - seenAt * seenAt) / (ETA * ETA)); return vec3f(.664, .522, .528) * (1. - dims(seenAt)) * (1. - dims(in_)) / .908 * exp(-tau * (.3 + 2.2 / down)) * mix(.80, 1., smoothstep(.45, .85, seenAt)); }
+// The side of a piece that the lamp shines on throws a little of its colour on the paper at its foot: as much as a wall 2.85 mm high and one piece wide fills of the sky there.
+fn thrown(p: vec2f, id: i32) -> vec3f {
+  let k = bodyOf(id); let v = p - k.p; let l = max(length(v), 1e-3); let d = outline(own(p, k), k.shape); if (d > 9.) { return vec3f(0.); } let u_ = v / l; let foot = vec3f(k.p + u_ * 3.9, 1.4 + liftOf(id)); let x = st.desk.at.xyz - foot; let r2 = dot(x, x); let to = x / sqrt(r2); let c = max(dot(u_, to.xy), 0.); if (c <= 0.) { return vec3f(0.); }
+  let e = max(d, .05); let sky = .5 * (1. - e / sqrt(e * e + TOP * TOP)) * .6366 * atan2(4., e); return PI * st.desk.at.w * st.desk.at.w * to.z / r2 * c * through(foot) * body(glazeS[k.glaze].skin.rgb, SHELL, .62, c) * sky;
+}
+fn onPaper(p: vec2f) -> vec4f {      // the light, by colour as the lamp sends it, and how much of the lamp is seen
+  let o = vec3f(p, .004); let two = nearTwo(p); let s = through(o); let q = st.desk.at.xy - p; let far = 6.4 + (length(q) + st.desk.at.w) / st.desk.at.z * ROOF; var w = 1.; let near_ = distance(p, bodyOf(two.x).p); if (s > 0. && near_ < far) { w = clear_(o, vec3f(0., 0., 1.), i32(st.rays)); }
+  var e = vec3f(falls(o) * w * s); if (near_ < 13.) { e += thrown(p, two.x) + select(vec3f(0.), thrown(p, two.y), two.y != two.x); } return vec4f(e, w * s);
 }
 struct Seen { c: vec3f, on: f32 };
-fn onClay(xy: vec2f, skin: vec3f) -> Seen {
+fn onClay(xy: vec2f, cell: f32) -> Seen {
   let eye = vec3f(st.mid + vec2f(0., 130.), 2000.); let d = normalize(vec3f(xy, 0.) - eye); let g = -eye.z / d.z; let h = shoot(eye, d, g); if (h.id < 0) { return Seen(vec3f(0.), 0.); }
-  let o = eye + d * h.t; let k = bodyOf(h.id); let n = normalAt(o, k, liftOf(h.id)); let q = o + n * .012; let s = through(q); if (s <= 0.) { return Seen(vec3f(0.), 1.); }
-  let x = st.desk.at.xyz - q; let r2 = dot(x, x); let l = x / sqrt(r2); let c = max(dot(n, l), 0.); let w = clear_(q, n, i32(st.rays)); let e = PI * st.desk.at.w * st.desk.at.w * l.z / r2 * c * w * s;
-  return Seen(st.desk.light.rgb * e * skin / PI, 1.);
+  let o = eye + d * h.t; let k = bodyOf(h.id); let coat = solids[h.id].coat; let up = liftOf(h.id); let n = normalAt(o, k, up); let q = o + n * .012; let s = through(q); if (s <= 0.) { return Seen(vec3f(0.), 1.); }
+  let x = st.desk.at.xyz - q; let r2 = dot(x, x); let far = sqrt(r2); let l = x / far; let c = dot(n, l); let small = PI * st.desk.at.w * st.desk.at.w * l.z / r2; let soft_ = st.desk.at.w / far;
+  // The edge between the lit side and the dark one is as soft as the lamp is large.
+  let lit = select(max(c, 0.), (c + soft_) * (c + soft_) / (4. * soft_), abs(c) < soft_); let w = select(0., clear_(q, n, i32(st.rays)), lit > 0.);
+  let at = own(o.xy, k); let edge = outline(at, k.shape) + k.size; let z = o.z - up; let top = z > 1.6; let ink = select(9., glyph(at, k.label), top); let letter = smoothstep(.06, -.06, ink); let skin = glazeS[k.glaze].skin.rgb;
+  var e = st.desk.light.rgb * small * lit * w * s / PI * body(skin, shell(edge, z, coat, cloud(at, coat).y), max(dot(n, -d), .05), max(c, .05)) * mix(1., .02, letter);
+  // The lamp itself, mirrored in the glaze: a small round light that slides over the shoulder as the lamp moves.
+  let m = settled(n, at, top, coat, k.label); let r = reflect(d, m); if (r.z > .05) { let hit = q.xy + r.xy * (st.desk.at.z - q.z) / r.z - st.desk.at.xy; let bend = mix(.10, .85, smoothstep(.002, .10, 1. - n.z)); let blur = (st.desk.at.z / r.z) * (2. * bend * cell + mix(.018, .036, letter)); let R2 = st.desk.at.w * st.desk.at.w; let wide = R2 + blur * blur; e += st.desk.light.rgb * dims(max(dot(m, -d), 0.)) * R2 / wide * exp(-pow(dot(hit, hit) / wide, mix(1., 4., R2 / wide))) * s * w; }
+  return Seen(e, 1.);
 }
 @fragment fn fsStudy(@builtin(position) p: vec4f) -> @location(0) vec4f { if (any(p.xy > d.size)) { discard; }
-  let first = textureLoad(firstS, vec2i(p.xy), 0); let c = first.w; let mm = st.view + p.xy / st.ppm; var out_ = vec3f(0.); var seen = 0.;
-  if (c < .998) { let e = onPaper(mm); out_ = st.desk.light.rgb * st.stock.rgb / PI * e.x * (1. - c); seen = e.y * (1. - c); }
-  if (c > .002) { let skin = max(first.rgb * first.rgb - (1. - c) * st.stock.rgb, vec3f(0.)) / c; let m = i32(st.stock.w); var a = vec3f(0.); var on = 1e-4; for (var i = 0; i < m; i++) { let j = vec2f(fract(.5 + f32(i) * .7548777), fract(.5 + f32(i) * .5698403)) - .5; let r = onClay(mm + j * 1.4 / st.ppm, skin); a += r.c; on += r.on; } out_ += a / on * c; }
+  let c = textureLoad(firstS, vec2i(p.xy), 0).w; let mm = st.view + p.xy / st.ppm; var out_ = vec3f(0.); var seen = 0.;
+  if (c < .998) { let e = onPaper(mm); out_ = st.desk.light.rgb * st.stock.rgb / PI * e.rgb * (1. - c); seen = e.w * (1. - c); }
+  if (c > .002) { let m = i32(st.stock.w); var a = vec3f(0.); var on = 1e-4; for (var i = 0; i < m; i++) { let j = vec2f(fract(.5 + f32(i) * .7548777), fract(.5 + f32(i) * .5698403)) - .5; let r = onClay(mm + j * 1.5 / st.ppm, .5 / st.ppm / sqrt(f32(m))); a += r.c; on += r.on; } out_ += a / on * c; }
   return vec4f(out_, seen);
 }

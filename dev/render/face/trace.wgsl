@@ -6,11 +6,10 @@ struct U { org: vec2u, dst: vec2u, view: vec2f, ppm: f32, lampK: f32, mid: vec2f
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var<storage, read> pieces: array<Whole>;
 @group(0) @binding(2) var inkT: texture_2d<f32>;            // how much ink lies where. Only light on its second bounce asks: what the eye sees of the sheet is printed afterwards, every frame, in show.wgsl
-struct Glaze { skin: vec4f, warm: vec4f, low: vec4f, heart: vec4f };         // slip colour and 1 for a pale letter; the lamp inside and how strongly the glass over the slip is tinted; the light thrown along the paper and how much of the lamp still reaches the rim
 @group(0) @binding(13) var<uniform> glazes: array<Glaze, 12>;
 @group(0) @binding(3) var cloudT: texture_2d<f32>;          // one repeating 12 mm square of cloudiness for slip and glaze, see clouds() in kiln.js
 @group(0) @binding(4) var glyphT: texture_2d_array<f32>;    // distance to the letter's edge, inside < 0
-@group(0) @binding(5) var nearT: texture_2d<u32>;           // nearest piece, one cell per mm
+@group(0) @binding(5) var nearT: texture_2d<u32>;           // the nearest piece and, in the upper half, the next nearest, one cell per mm
 @group(0) @binding(8) var maskT: texture_2d<u32>;            // 1 where a pixel can see clay
 @group(0) @binding(9) var<storage, read> clayPx: array<u32>;  // those pixels, piece by piece
 @group(0) @binding(10) var envT: texture_2d<f32>;           // the room, by day or by night, without its window
@@ -39,7 +38,7 @@ fn noise(p: vec2f, s: u32) -> f32 { let c = vec2i(floor(p)); var f = p - floor(p
 // ---- Shapes ----
 fn liftOf(id: i32) -> f32 { return select(0., u.lift, id == u.lifted); }
 fn glyph(q: vec2f, label: u32) -> f32 { return textureSampleLevel(glyphT, lin, q / GLYPH + .5, label, 0.).x; }
-fn nearest(p: vec2f) -> i32 { let c = clamp(vec2i(floor(p - u.pmin)), vec2i(0), vec2i(u.psize) - 1); return i32(textureLoad(nearT, c, 0).x); }
+fn nearest(p: vec2f) -> i32 { let c = clamp(vec2i(floor(p - u.pmin)), vec2i(0), vec2i(u.psize) - 1); return i32(textureLoad(nearT, c, 0).x & 0xffffu); }
 fn bodyOf(id: i32) -> Piece { return pieces[id].body; }
 
 // ---- Light ----
@@ -136,20 +135,15 @@ fn lureDir(a: Lure) -> vec3f { if (rnd() * (a.p + a.foot) < a.foot) { let s = mi
 fn pig(seenC: vec3f, ss: f32) -> vec3f { let r = clamp(seenC / (.384 + .6 * seenC), vec3f(.004), vec3f(.985)); return min(ss * .1875 * (1. - r) * (1. - r) / r, vec3f(9.5 * ss / 7.)); }
 // glazes[].low is a narrow slot of light under each piece's overhang. It shines along the paper to the neighbours, in the piece's own colour, and the overhang hides it from above. It tilts up a little, towards the pieces rather than the paper.
 struct Med { ss: f32, sa: vec3f };
-override MILK: f32 = 7.; override TOAST: f32 = 1.; override THIN: f32 = .36; override POOLK: f32 = .90; override RUN: f32 = .14; override MOTT: f32 = .20; override IRON: f32 = .10;      // how cloudy the slip is, and how much iron shows in the clouds
+override MILK: f32 = 7.; override TOAST: f32 = 1.; override POOLK: f32 = .90; override RUN: f32 = .14; override MOTT: f32 = .20; override IRON: f32 = .10;      // how cloudy the slip is, and how much iron shows in the clouds
 fn cloud(q: vec2f, k: Coat) -> vec4f { let v = textureSampleLevel(cloudT, rep, q / 12. + k.at.xy, 0.); return vec4f(clamp((v.xy - .5) * 6., vec2f(-2.), vec2f(2.)), v.z, (v.w - .5) * 6.); }
 override BARE: f32 = 0.; override PLATE: f32 = .15; override LOW: f32 = .45; override REEVE: f32 = -.9; override BREAK: f32 = .45; override POOL: f32 = .28;
-// The one line round the top where glaze runs thin and the body shows.
-fn crest(d: f32, z: f32) -> f32 { let e = (d + .62) / THIN; return exp(-e * e) * smoothstep(TOP - 1.05, TOP - .50, z); }
 fn thickness(d: f32, z: f32, k: Coat, run: f32) -> f32 {      // the coloured slip thins towards the rim, breaks over the shoulder where the paler clay shows through, gathers below it, and is wiped off the foot
   let over = crest(d, z); let g = (z - 1.25) / .42; return SLIP * mix(.30, .62, smoothstep(.1, 1.5, -d)) * mix(BARE, 1., smoothstep(.45, 1.15, z)) * (1. - BREAK * k.breaks * over + .25 * exp(-g * g)) * (1. + POOL * .5 * run); }
 // Over the slip lies tinted glass, warm.w strong. It is deeper on the face and in the hollow above the foot, and thin over the shoulder, so the colour deepens and breaks as a real glaze does.
 fn coatAt(d: f32, z: f32, k: Coat, run: f32) -> f32 { let over = crest(d, z); let p = (z - 1.05) / .50; return COAT * k.coat * (1. - .62 * k.breaks * over + POOLK * k.pool * exp(-p * p) * step(d, .6)) * (1. + RUN * run); }
 fn glass(g: Glaze) -> vec3f { let m = max(g.skin.r, max(g.skin.g, g.skin.b)); return min(-log(g.skin.rgb / m) * g.warm.w, vec3f(6.)); }
 // SHELL: the glaze of the first render. White clay under clear coloured glass, as thick as real glazes are: deep on the face and the walls, thinner over the shoulder where it ran off while it was hot (OFF), a little thicker in the hollow above the foot. Seen aslant the way through it is longer, so the colour deepens towards the rim by itself. DEEP says how strong the colour of the glass is.
-override SHELL: f32 = .34; override DEEP: f32 = 1.; override CLAYS: f32 = 12.; override OFF: f32 = .38; override SETTLE: f32 = .22;
-fn shell(d: f32, z: f32, s: Coat, run: f32) -> f32 { let g = (z - .75) / .45; return SHELL * (1. - OFF * s.breaks * crest(d, z) + SETTLE * s.pool * exp(-g * g) * step(d, .6)) * (1. + .05 * run); }
-fn tinted(g: Glaze) -> vec3f { return min(-log(max(g.skin.rgb, vec3f(.004))) * DEEP / .95, vec3f(7.)); }
 const FLOOR = TOP - .12 - LENS * 6.;      // the lowest the middle of the face can be
 fn inside(o: vec3f, k: Piece, depth: f32, lift: f32, sa: vec3f) -> Med {
   var core = Med(SS, vec3f(.004, .007, .014) * SS / 7.); if (SHELL > 0.) { core = Med(CLAYS, vec3f(.0016, .0032, .0070)); } if ((u.mode & FURNACE) != 0u) { return Med(7., vec3f(0)); } if (depth > .95) { return core; } let q = own(o.xy, k); let z = o.z - lift;
@@ -205,13 +199,6 @@ fn footlight(p: vec3f, d: vec3f, z: f32) -> vec3f {
   let c3 = max(vec3f(.03), glazes[k.glaze].low.rgb); let deep = exp(log(c3) * TINT * t); let g = exp(-b * b / (STEM * STEM)) * (1. - smoothstep(1.2, 2.6, up));
   return c3 * (HAZE + CAUST * g * deep) * (1. - fres(c, ETA)) * REACH * FOOT * select(FOOTD, 1., u.night == 1u) * u.power * (1. - smoothstep(.60, .90, z));
 }
-// The letter lies under the glaze, which sank a little along its edge as it cooled: a slope a hair wide that catches the window on one side.
-override DIP: f32 = .045; override FINE: f32 = 1.;
-fn settled(n: vec3f, q: vec2f, top: bool, own_: Coat) -> vec3f {
-  let c = cloud(q, own_); var s = vec2f(0.); if (FINE > 0.) { let h = .06; s = FINE * .0022 * (vec2f(cloud(q + vec2f(h, 0.), own_).w, cloud(q + vec2f(0., h), own_).w) - c.w) / h; }
-  if (top && DIP > 0.) { let x = (glyph(q, k.label) + .10) / .20; if (x > 0. && x < 1.) { let h = .035; let g = vec2f(glyph(q + vec2f(h, 0.), k.label) - glyph(q - vec2f(h, 0.), k.label), glyph(q + vec2f(0., h), k.label) - glyph(q - vec2f(0., h), k.label)) / (2. * h); s += DIP * 6. * x * (1. - x) / .20 * g; } }
-  return normalize(n - vec3f(s, 0.));
-}
 var<private> slant: vec4f; var<private> aim: vec2f; var<private> before: f32;      // for the path in hand: what it adds to dirT, the slope towards where it went from the sheet, and its light until then
 fn lum(c: vec3f) -> f32 { return dot(c, vec3f(.2126, .7152, .0722)); }
 fn surface() -> bool {
@@ -226,7 +213,7 @@ fn surface() -> bool {
     let l = into(f, x); let r = sheetF(m, v, l); let pdf = (1. - a.p - a.foot) * r.pdf + lurePdf(a, x); if (pdf <= 0. || l.z <= 0. || x.z <= 0.) { return false; } T *= r.f * l.z / pdf; last = pdf; counted = !nee; if (bounce == 0) { aim = x.xy / max(x.z, .2); } Dir = x; O = q; return onward();
   }
   k = pieces[h.id].body; lift = liftOf(h.id); if (h.id == u.lit && bounce > 0) { if (FOOT > 0. && p.z - lift < .90) { E += T * footlight(p, d, p.z - lift); } if (WALL > 0.) { E += T * wallight(p, d, p.z - lift); } } var n = normalAt(p, k, lift); let q0 = own(p.xy, k);
-  if (bounce == 0) { first = vec4f(select(glazes[k.glaze].skin.rgb, vec3f(select(.02, .85, glazes[k.glaze].skin.w > .5)), glyph(q0, k.label) < 0. && p.z > lift + 1.6), 1.); if (!white()) { n = settled(n, q0, p.z > lift + 1.6, pieces[h.id].coat); } }
+  if (bounce == 0) { first = vec4f(select(glazes[k.glaze].skin.rgb, vec3f(select(.02, .85, glazes[k.glaze].skin.w > .5)), glyph(q0, k.label) < 0. && p.z > lift + 1.6), 1.); if (!white()) { n = settled(n, q0, p.z > lift + 1.6, pieces[h.id].coat, k.label); } }
   if (dot(n, -d) < .001) { n = normalize(n - d * (.002 + dot(n, d))); } let f = frame(n); let v = into(f, -d); let rough = select(.18, select(.014, .03, p.z > lift + 1.6 && glyph(q0, k.label) < 0.), bounce == 0); let w = vndf(v, rough, rnd2()); let fr = fres(dot(v, w), ETA); let pr = select(fr, max(fr, .3), bounce == 0);
   if (rnd() < pr) {
     T /= pr; let q = p + n * .004; gloss = true; if (nee) { let s = toLamp(q); let l = into(f, s.d); if (s.pdf > 0. && l.z > 0.) { let hh = normalize(v + l); let D = ggx(hh, rough); E += T * fres(dot(v, hh), ETA) * D / (1. + lam(v, rough) + lam(l, rough)) / (4. * v.z) * s.e / (s.pdf + D / (1. + lam(v, rough)) / (4. * v.z)); } }

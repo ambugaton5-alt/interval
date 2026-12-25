@@ -30,3 +30,19 @@ fn shoot(o: vec3f, d: vec3f, tmax: f32) -> Hit {
     if (r > 7.) { t += (r - 6.2) / h; continue; } let k = bodyOf(id); let s = sdf(p, k, liftOf(id)) * .76; if (s < .0008) { return Hit(t, id); } t += max(s, .0006); }
   return Hit(tmax, -1);
 }
+
+// ---- The glaze ----  Its colours, how thick it lies, and the small unevenness of its surface. Whoever uses this file also says what glyph(q, label) and cloud(q, coat) are.
+struct Glaze { skin: vec4f, warm: vec4f, low: vec4f, heart: vec4f };         // slip colour and 1 for a pale letter; the lamp inside and how strongly the glass over the slip is tinted; the light thrown along the paper and how much of the lamp still reaches the rim
+override THIN: f32 = .36;
+// The one line round the top where glaze runs thin and the body shows.
+fn crest(d: f32, z: f32) -> f32 { let e = (d + .62) / THIN; return exp(-e * e) * smoothstep(TOP - 1.05, TOP - .50, z); }
+override SHELL: f32 = .34; override DEEP: f32 = 1.; override CLAYS: f32 = 12.; override OFF: f32 = .38; override SETTLE: f32 = .22;
+fn shell(d: f32, z: f32, s: Coat, run: f32) -> f32 { let g = (z - .75) / .45; return SHELL * (1. - OFF * s.breaks * crest(d, z) + SETTLE * s.pool * exp(-g * g) * step(d, .6)) * (1. + .05 * run); }
+fn tinted(g: Glaze) -> vec3f { return min(-log(max(g.skin.rgb, vec3f(.004))) * DEEP / .95, vec3f(7.)); }
+// The letter lies under the glaze, which sank a little along its edge as it cooled: a slope a hair wide that catches the window on one side.
+override DIP: f32 = .045; override FINE: f32 = 1.;
+fn settled(n: vec3f, q: vec2f, top: bool, own_: Coat, label: u32) -> vec3f {
+  let c = cloud(q, own_); var s = vec2f(0.); if (FINE > 0.) { let h = .06; s = FINE * .0022 * (vec2f(cloud(q + vec2f(h, 0.), own_).w, cloud(q + vec2f(0., h), own_).w) - c.w) / h; }
+  if (top && DIP > 0.) { let x = (glyph(q, label) + .10) / .20; if (x > 0. && x < 1.) { let h = .035; let g = vec2f(glyph(q + vec2f(h, 0.), label) - glyph(q - vec2f(h, 0.), label), glyph(q + vec2f(0., h), label) - glyph(q - vec2f(0., h), label)) / (2. * h); s += DIP * 6. * x * (1. - x) / .20 * g; } }
+  return normalize(n - vec3f(s, 0.));
+}
