@@ -30,10 +30,10 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 **Yours.** The report, one table: lesson, sentence, there or not, new sentence.
 **Done when.** All 139 lessons are in it. Change no lesson.
 
-### easy-grips
-**Why.** Play cards came with an easy and a full fingering for each chord, as in `G:320003/210003`. The new page shows only chord names.
-**Do.** Write `grips(card)`, a pure function from a card's `grips` to `[{ chord, frets, easy }]`, with frets from the thickest string. Check that every fingering holds only notes of its chord and can be reached by a hand.
-**Yours.** `dev/render/face/grips.js`, `dev/render/face/tools/grips.cjs`, the report.
+### lesson-grips
+**Why.** Some play cards came with a fingering for each chord, as in `G:320003/210003`: frets from the thickest string, then fingers. The new page shows only chord names.
+**Do.** Write `grips(text)`, a pure function from a card's `grips` to `[{ chord, frets, fingers }]`. Check that every fingering holds only notes of its chord and can be reached by one hand.
+**Yours.** `dev/render/face/grips.js`, `dev/render/face/tools/grips.test.mjs`, the report.
 **Done when.** Every card reads, and each doubtful fingering is listed.
 
 ### measure-neck
