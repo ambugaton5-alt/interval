@@ -16,6 +16,7 @@ function lay(root, iv, scale) {
 }
 /** The ground of a scene, read from its chords and its key. `steady`: only the notes the music stands on, for riffs. */
 export function under(scene, steady = false) {
+  if (scene.ground) return scene.ground; // it was made for these chords
   const L = steady ? scene.anchor : scene.chords, len = scene.m * scene.n, S = MODES[scene.key[1]].map(o => mod(o + scene.key[0])), G = L.map(([t, r, k]) => ({ t, g: lay(r, KIND[k] || KIND[''], S) }));
   return over(G.map((x, i) => ({ t: x.t, end: G[i + 1]?.t ?? len, g: x.g })), len);
 }

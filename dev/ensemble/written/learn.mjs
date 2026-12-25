@@ -3,7 +3,7 @@
 //   node dev/ensemble/written/learn.mjs                                   reads them, learns, and writes the band's book
 //   node dev/ensemble/written/learn.mjs --exam                            learns from nine pieces in ten and is asked about the tenth. Writes nothing
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
-import { pieces } from './corpus.mjs'; import { readBand } from './read.mjs'; import { scenesOf } from './lessons.mjs'; import { train } from './train.mjs'; import { pairs, teach, couples, rank } from './listen.mjs'; import { Taste } from '../../src/ensemble/people/taste.mjs'; import { pack } from '../../src/ensemble/people/book.mjs'; import { BOOK } from './home.mjs';
+import { pieces } from './corpus.mjs'; import { readBand } from './read.mjs'; import { scenesOf } from './lessons.mjs'; import { train, fit } from './train.mjs'; import { pairs, teach, couples, rank } from './listen.mjs'; import { choices } from './timing.mjs'; import { layouts } from '../../src/ensemble/people/invent.mjs'; import { MOVES } from '../../src/ensemble/people/time.mjs'; import { Taste } from '../../src/ensemble/people/taste.mjs'; import { pack } from '../../src/ensemble/people/book.mjs'; import { BOOK } from './home.mjs';
 export const PLAYERS = ['riff', 'bass', 'line', 'tune'];
 const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** Short scenes from every score that is here. */
@@ -12,7 +12,8 @@ export function learn(S, { exam = false, say = () => {} } = {}) {
   const tenth = exam ? f => hash(f) % 10 === 0 : null, fifth = exam ? f => hash(f) % 5 === 0 : null, tastes = {}, judges = {};
   for (const w of PLAYERS) { tastes[w] = train(S, w, { epochs: 4, h: 24, hold: tenth, say: exam ? say : () => {} }); say(`${w}: ${tastes[w].notes} choices learned`); }
   for (const w of PLAYERS) { const m = teach(pairs(S, w, new Taste(tastes[w]), { most: 1500 }), { hold: fifth }); if (exam) say(`${w}: a judge tells its phrases from people’s ${(m.auc * 100).toFixed(0)} times in 100, where 50 is a guess`); delete m.auc; delete m.fit; judges[w] = m; }
-  const match = rank(couples(S, { most: 40000, bad: 4 }), { hold: fifth }); if (exam) for (const [k, [a, n]] of Object.entries(match.right).sort((p, q) => q[1][1] - p[1][1]).slice(0, 12)) say(`${k} the real partner is picked over a stranger ${(a * 100).toFixed(0)} times in 100 (${n} tries)`); delete match.right; return { scenes: S, tastes, judges, match };
+  const match = rank(couples(S, { most: 40000, bad: 4 }), { hold: fifth }); if (exam) for (const [k, [a, n]] of Object.entries(match.right).sort((p, q) => q[1][1] - p[1][1]).slice(0, 12)) say(`${k} the real partner is picked over a stranger ${(a * 100).toFixed(0)} times in 100 (${n} tries)`); delete match.right;
+  const times = {}; for (const v of Object.keys(MOVES)) { times[v] = fit(choices(S, v), { role: v, h: 12, epochs: 2, hold: tenth, say: exam ? say : () => {} }); say(`${v}: ${times[v].notes} places learned`); } return { scenes: S, tastes, judges, match, times, forms: layouts(S) };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const exam = process.argv.includes('--exam'), t = Date.now(), S = scenes(console.log); if (!S.length) { console.log('There are no scores here yet. Fetch them with: node dev/ensemble/sounds/fetch.mjs --only data-bands,data-written'); process.exit(1); }
