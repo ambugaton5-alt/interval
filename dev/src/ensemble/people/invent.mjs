@@ -6,14 +6,16 @@ const U = 96, GUITAR = ['heavy', 'clean', 'acoustic'], r12 = t => Math.round(t *
 /** One player's row, bar by bar: a bar that repeats in the form repeats here, and a bar that was nearly the same changes in its second half. */
 export function* rowingFor(v, model, x, form, r, heat) {
   const { per, n } = x, row = [], first = {}, moves = MOVES[v]; for (let b = 0; b < n; b++) {
-    const [k, dash] = form[b % form.length], src = first[k], from = src == null ? 0 : dash ? Math.floor(per / 2) : per, seen = Object.values(first).map(j => row.slice(j * per, j * per + per).join('')); for (let i = 0; i < from; i++) row[b * per + i] = row[src * per + i];
-    for (let go = 0; go < 5; go++) { row.length = b * per + from; for (let i = b * per + from; i < (b + 1) * per; i++) {
+    const [k, dash] = form[b % form.length], src = first[k], from = src == null ? 0 : dash ? Math.floor(per / 2) : per, seen = Object.values(first).map(j => row.slice(j * per, j * per + per).join('')), fresh = () => { const z = row.slice(b * per, b * per + per); return x.grows ? !seen.some(q => { let k = 0; for (let i = 0; i < per; i++) if ((q[i] === '.') !== (z[i] === '.')) k++; return k < 2; }) : !seen.includes(z.join('')); }; for (let i = 0; i < from; i++) row[b * per + i] = row[src * per + i];
+    for (let go = 0; go < (x.grows ? 12 : 5); go++) { row.length = b * per + from; for (let i = b * per + from; i < (b + 1) * per; i++) {
         const S = Array(moves.length).fill(0); for (const [feel, w] of x.feels) { const F = placed({ ...x, row, v, i, feel }); for (let j = 0; j < moves.length; j++) S[j] += w * model.score(answer(F, moves[j])); }
         if (v !== 'comp' && x.turns.has(i)) for (let j = 0; j < moves.length; j++) if (moves[j] === '.' || x.stand && !'roR'.includes(moves[j])) S[j] = -99; // a new chord is struck when it arrives, by the riff and by the bass, and it is said by its root unless the riff is one that never stands there. That is what makes it audible
         const mx = Math.max(...S), P = S.map(s => Math.exp((s - mx) / heat)), z = P.reduce((a, b) => a + b, 0); let u = r() * z, j = 0; for (; j < P.length - 1; j++) { if (P[j] / z < .012) continue; if ((u -= P[j]) <= 0) break; } if (P[j] / z < .012) j = S.indexOf(mx); row[i] = moves[j]; }
-      if (from === per || !seen.includes(row.slice(b * per, b * per + per).join(''))) break; } if (first[k] == null) first[k] = b; yield; }
+      if (from === per || fresh()) break; } if (first[k] == null) first[k] = b; yield; }
   return row.join('');
 }
+/** How much happens in a plan of eight bars: an answer to the first bar, a third idea, and an ending that wasn't there halfway. */
+const goesOn = f => { const k = f.map(q => q.join()); return (new Set(k.slice(0, 4)).size > 1 ? 1 : .35) * (new Set(k).size > 2 ? 1.6 : 1) * (k[7] !== k[3] ? 2.6 : .5); };
 /** How long strikes last for this player, by what kind of strike it is and how far away the next one is. */
 function lengths(row, hold) { const T = new Map(), on = strikes(row), kind = c => 'RME'.includes(c) ? 'X' : 'x'; on.forEach((i, k) => { const gap = Math.min(8, (on[k + 1] ?? row.length) - i); for (const id of [kind(row[i]) + gap, 'any' + gap, 'any']) (T.get(id) || T.set(id, []).get(id)).push(hold[i]); }); return (c, gap, u) => { const g = Math.min(8, gap), L = T.get(kind(c) + g) || T.get('any' + g) || T.get('any'); return L ? L[Math.floor(u * L.length)] : .8; }; }
 /** Different lengths, strikes where you don't expect them, and notes that go somewhere: what there is to listen to in a row. */
@@ -23,16 +25,16 @@ function grip(p) { const C = new Map(); for (const q of together(p.n.map(([t, d,
 
 /**
  * New rows for a scene. It has to be as long as the section already (band.mjs, stretch).
- * @param o { times: what was learned about time, forms: how people lay out eight bars, turns: the places where your chords change, bpm, seed, loud: a riff leads and the bass goes with it, feels: [[kind of music, weight], …], heat, tries: how many to choose from }
+ * @param o { times: what was learned about time, forms: how people lay out eight bars, turns: the places where your chords change, bpm, seed, loud: a riff leads and the bass goes with it, feels: [[kind of music, weight], …], heat, tries: how many to choose from, grows: the riff has an answer, the last bar isn't the fourth one again, and everybody shares the plan }
  */
-export function* rowsFor(scene, { times, forms = null, turns, bpm, seed = 1, loud = false, feels = null, heat = .9, tries = 10 }) {
+export function* rowsFor(scene, { times, forms = null, turns, bpm, seed = 1, loud = false, feels = null, heat = .9, tries = 10, grows = false }) {
   const x = gridded(scene), { g, per, m, n } = x, F = feels || [[feelOf(scene.genre), 1]], rows = Object.fromEntries(['K', 'S', 'H'].filter(v => x.rows[v]).map(v => [v, x.rows[v]])), order = (loud ? ['riff', 'bass', 'comp'] : ['bass', 'riff', 'comp']).filter(v => x.rows[v] && times[v]);
   const overlap = (a, b) => { const A = strikes(a), B = new Set(strikes(b)); return A.length ? A.filter(i => B.has(i)).length / A.length : 0; }, goes = x.rows.riff && x.rows.bass && (overlap(x.rows.bass, x.rows.riff) > .6 || loud);
   const rooted = R => { const L = strikes(R); return L.length ? L.filter(i => 'rRo'.includes(R[i])).length / L.length : 0; };
-  for (const v of order) {
+  let shared = null; for (const v of order) {
     const roots = v === 'bass' && rows.riff ? strikes(rows.riff).filter(i => 'rR'.includes(rows.riff[i])).length / strikes(rows.riff).length : 0; if (v === 'bass' && rows.riff && goes && roots > .3 && strikes(rows.riff).length / (m * n) > .9) { rows.bass = rows.riff.toLowerCase(); continue; } // the bass goes with the riff, unless the riff only lands now and then or leaves the root to somebody else
-    const full = strikes(x.rows[v]).length / (m * n), much = level(full), all = [], base = v === 'comp' ? 0 : rooted(x.rows[v]), stand = v === 'bass' || v === 'riff' && base > .3; let form = formOf(x.rows[v], per), L = forms?.[v]; if (L && n === 8 && new Set(form.map(f => f.join())).size === 1) { let u = rng(seed, 'form', v)() * L.reduce((a, f) => a + f[1], 0); for (const f of L) if ((u -= f[1]) <= 0) { form = f[0]; break; } } // eight bars the same are a loop: this one goes somewhere, the way other people's do
-    for (let k = 0; k < tries; k++) { const row = yield* rowingFor(v, times[v], { rows, g, per, n, turns, bpm, much, feels: F, stand, given: Object.keys(rows) }, form, rng(seed, 'time', v, k), heat); const d = strikes(row).length / (m * n); all.push({ row, s: lively(row, g) - .9 * Math.max(0, Math.abs(Math.log2((d + .05) / (full + .05))) - .25) - (row[0] === '.' ? .25 : 0) - (stand ? Math.max(0, base - rooted(row) - .1) * 1.5 : 0) }); } // as busy as they were, mostly there when the bar starts, and standing on the root about as much
+    const full = strikes(x.rows[v]).length / (m * n), much = level(full), all = [], base = v === 'comp' ? 0 : rooted(x.rows[v]), stand = v === 'bass' || v === 'riff' && base > .3; let form = shared || formOf(x.rows[v], per), L = shared ? null : forms?.[v]; if (L && n === 8 && (grows || new Set(form.map(f => f.join())).size === 1)) { const W = L.map(f => f[1] * (grows ? goesOn(f[0]) : 1)); let u = rng(seed, 'form', v)() * W.reduce((a, w) => a + w, 0); for (const [i, f] of L.entries()) if ((u -= W[i]) <= 0) { form = f[0]; break; } } if (grows && v === 'riff') shared = form; // eight bars the same are a loop: this one goes somewhere, the way other people's do
+    for (let k = 0; k < tries; k++) { const row = yield* rowingFor(v, times[v], { rows, g, per, n, turns, bpm, much, feels: F, stand, given: Object.keys(rows), grows }, form, rng(seed, 'time', v, k), heat); const d = strikes(row).length / (m * n); all.push({ row, s: lively(row, g) * (grows ? 1.7 : 1) - .9 * Math.max(0, Math.abs(Math.log2((d + .05) / (full + .05))) - .25) - (row[0] === '.' ? .25 : 0) - (stand ? Math.max(0, base - rooted(row) - .1) * 1.5 : 0) }); } // as busy as they were, mostly there when the bar starts, and standing on the root about as much
     all.sort((a, b) => b.s - a.s); rows[v] = all[Math.floor(rng(seed, 'keep', v)() ** 2 * Math.ceil(all.length / 2))].row; yield; // one of the livelier ones, not always the liveliest
   }
   return { rows: Object.fromEntries(order.map(v => [v, rows[v]])), g, per, n };

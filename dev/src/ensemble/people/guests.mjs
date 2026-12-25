@@ -23,3 +23,11 @@ export function invited(by, o) {
     const x = { ...s, id: [s.id, ...who].join('+'), parts }; kept.set(key, x); out[role] = x; }
   return out;
 }
+const PLUCKED = ['clean', 'acoustic', 'keys', 'mallet'];
+/** A quiet section needs somebody who moves: a broken chord, on a guitar or a piano, from a record where one goes with drums and a bass like these. */
+export function figureFor(scene, { scenes, teach, bpm, chart, match, seed = 1, salt = '', turned = s => s }) {
+  const with0 = scene.parts.filter(p => p.role === 'drums' || isBass(p)), memo = new Map(), L = []; for (const q of scenes) {
+    const w = teach.from[q.genre]; if (w == null || w < .3 || !q.parts.some(p => p.role === 'arp' && PLUCKED.includes(p.fam))) continue; const s = turned(q); if (!s) continue; const far = near(s, scene, { bpm, chart }); if (far == null || far > 1.5) continue;
+    for (const p of s.parts) { if (p.role !== 'arp' || !PLUCKED.includes(p.fam)) continue; const per = new Set(p.n.map(n => Math.round(n[0] / 8))).size / s.n; if (per < s.m * .9 || per > s.m * 4.2) continue; L.push({ p: { ...p, of: p.of || s }, id: q.id, v: fitsWith(p, with0, s.m, s.n, match, memo) * .8 - far + (['clean', 'acoustic'].includes(p.fam) ? .5 : 0) - Math.abs(per / s.m - 2.4) * .25 }); } }
+  if (!L.length) return scene; const x = choose(L, rng(seed, 'figure', salt)); return { ...scene, id: scene.id + '+' + x.id, parts: [...scene.parts, x.p] };
+}

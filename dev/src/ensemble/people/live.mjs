@@ -12,7 +12,7 @@ const changesOf = (tl, sec) => tl.changes.filter(c => c.t < sec.end - 1 && c.end
 export function casting({ chart, style, secs, tl, seed = 1, controls = {}, tune = true, locks = {}, fixed = [], handed = [], melody = null, ease = 0, given = null, bpm = chart.bpm, own = 1, mix = false }) {
   if (!book || !TEACHERS[style.id] || style.exact || chart.m.comp || ease || melody || given || fixed.length || handed.length || Object.keys(locks).length) return null;
   const S = secs.map(s => ({ role: s.role, bars: s.n, changes: changesOf(tl, s) })), plain = (controls.variation ?? .5) <= .05, id = JSON.stringify([style.id, chart.key.pc, chart.key.mode, bpm, chart.m.len, chart.m.groups, seed, tune, plain, own > 1, mix, S.map(s => [s.role, s.bars, s.changes.map(c => c[0])])]); if (casts.has(id)) return hold(casts, id, casts.get(id), 24);
-  const C = cast({ book, style: style.id, key: { pc: chart.key.pc, mode: chart.key.mode }, bpm, meter: chart.m.len / T, groups: chart.m.groups?.map(g => g / T), sections: S, seed, tune, plain, own, mix }); return hold(casts, id, C && C.cost <= FAR ? { ...C, id, seed, r: C.late / (1 - C.late), chairs: chairs(C), loads: loads(C, { bpm }) } : null, 24);
+  const C = cast({ book, style: style.id, key: { pc: chart.key.pc, mode: chart.key.mode }, bpm, meter: chart.m.len / T, groups: chart.m.groups?.map(g => g / T), sections: S, seed, tune, plain, own, mix }); return hold(casts, id, C && C.cost <= FAR + (TEACHERS[style.id].grows ? 1 : 0) ? { ...C, id, seed, r: C.late / (1 - C.late), chairs: chairs(C), loads: loads(C, { bpm }) } : null, 24);
 }
 
 /** A heavy riff is on both sides all through the song: where a section has one guitar for it, that guitar is played twice. A note the right side has to itself stays there. */
