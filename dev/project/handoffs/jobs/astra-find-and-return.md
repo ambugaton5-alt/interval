@@ -20,6 +20,27 @@ The [old return code](../../../src/page/module/04a-library-return.js) remembered
 - [Return](../../../render/face/tools/return.cjs) checked the filtered shelves and Find through a picture, tool, chord and borrowed key. Pictures, Lessons and Words returned at 2,189, 2,560 and 3,688 pixels on this run. Resetting scroll and losing the filter were caught separately.
 - Start serve.mjs in dev/render/face. Use Node 24 and Playwright in disposable profiles. The old test loaded 85aa612's Find with today's Stage. The comparison now loads both files from the same 97a2038 tree, which already understands chord runs in either direction. Keep that commit available locally.
 
+A cold Homes run reached its exercise after the catalogue arrived but before its player was ready. Stage now waits for that opening request to settle before publishing the catalogue. Both requests still start in parallel. Homes subsequently passed, including the sound check. A separate regression check covers the Songs field with “D Dorian funk”. Search refreshes while the catalogue, lesson list and vocabulary arrive.
+
+On the untouched starting commit and the new copy alike, Linux Chromium with whole-pixel font hinting measured “bright” as 47 pixels at 1720 × 900. This puts 0.11 pixels of its box inside the guard area for a neighbouring B♭. The default run reported 239 guard violations during the press sweep. With fractional glyph advances the width is 46.632 pixels and the margin is positive. The full run below uses that browser setting. This remains a platform-dependent clearance risk. No Circle drawing, test or tolerance was changed.
+
+## Regression runs
+
+Node 24, fresh Playwright contexts and Chromium headless shell. Circle uses fractional advances with `--font-render-hinting=none`. Over ran on its own. The checks measure the page, musical state and recorded levels. They cannot judge feel, timbre or the appearance of the traced light on a physical display.
+
+| Check | Result |
+| --- | --- |
+| stage | checks 712 failed 0 |
+| ideas | checks 1056 failed 0 |
+| playing | 3004 checked, 0 wrong |
+| over | All 91158 right |
+| circle | checks 7399 failed 0 |
+| cards | 7335 checked, 0 wrong |
+| homes | checks 11380 failed 0 |
+| bars | checks 1663 failed 0 |
+| addresses | checks 789 failed 0 |
+| safe | 3385 checked, 0 wrong |
+
 ## Screens
 
 | View | Before | After |

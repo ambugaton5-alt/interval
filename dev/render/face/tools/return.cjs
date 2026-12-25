@@ -55,6 +55,10 @@ const address = 'http://127.0.0.1:' + (process.env.PORT || 41760) + '/stage.html
         await check('find', 'tuner', '.first');
         await check('find', 'Fm', '.first');
         await check('find', 'D Dorian', '.first');
+        // Songs has its own field, sharing the results but not Find's return stack.
+        await p.evaluate(() => stage.open({ id: 'songs' }));
+        await p.locator('#panel input.find').fill('D Dorian funk');
+        await p.locator('#panel .first').first().waitFor({ timeout: 3000 });
       }
       assert.deepEqual(errors, []);
       await p.close();
