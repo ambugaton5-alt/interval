@@ -36,6 +36,7 @@ article{padding:16px 0;border-bottom:1px solid var(--line)}article b{color:var(-
 </style>
 <main>
 <header><strong><svg width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden="true"><path d="M2 7v11M7 2v21M12 10v9M17 4v17M22 9v7" stroke="#106353" stroke-width="3"/></svg>Interval</strong>Listening room</header>
+<p id="pilot" hidden><strong>Pilot only.</strong> These pairs cannot settle player versus rig. Exclude these votes from decisions.</p>
 <section id="test">
 <p id="position" class="flag"></p>
 <h1>Which guitar would you keep?</h1>
@@ -61,9 +62,11 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const takes=all('#takes button'),votes=all('#votes button'),answers=[];
 let ctx,buffers,nodes=[],at=0,anchor=0,playing=false,side=0,pair=0,pick=-1,loop=false,busy=false,played=new Set();
 if(!payload){
-  $('#test').innerHTML='<h1>Listening room</h1><p>Run <code>node compare.mjs AC</code> in the extracted kit, then open <code>Listen-AC.html</code>.</p>';
+  $('#test').innerHTML='<h1>Listening room</h1><p>See REAPER.md in the extracted kit. The original pairs are for checking the workflow only.</p>';
 } else {
 const list=payload;
+const pilotOnly=list.some(p=>p.pilotOnly);
+$('#pilot').hidden=!pilotOnly;
 for(const x of list) if(crypto.getRandomValues(new Uint8Array(1))[0]&1){x.clips.reverse();x.names.reverse()}
 function time(t){return '0:'+String(Math.floor(t)).padStart(2,'0')}
 function progress(){
@@ -132,7 +135,7 @@ document.onkeydown=e=>{
 $('#next').onclick=()=>{
   if(pick<0||busy)return;
   stop();const p=list[pair];
-  answers.push({part:p.part,choice:votes[pick].textContent,takes:p.names,levels:p.clips.map(c=>c.LUFS)});
+  answers.push({...(pilotOnly?{pilotOnly:true}:{}),part:p.part,choice:votes[pick].textContent,takes:p.names,levels:p.clips.map(c=>c.LUFS)});
   pair++;
   if(pair===list.length){
     $('#test').hidden=true;$('#report').hidden=false;
@@ -148,7 +151,7 @@ $('#next').onclick=()=>{
   }
 };
 $('#save').onclick=()=>{
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(answers,null,2)],{type:'application/json'}));a.download='Interval-choices.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(answers,null,2)],{type:'application/json'}));a.download=pilotOnly?'Interval-pilot-only.json':'Interval-choices.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
 function tick(){
   if(playing&&!loop&&progress()>=buffers[0].duration){stop();at=0}

@@ -33,7 +33,13 @@ function clip(ch,offset,n) {
   if(ch[0].length<offset+n || n>=40*SR) throw Error('Wrong clip duration');
   return ch.map(x=>x.slice(offset,offset+n).map((v,i)=>v*Math.min(1,i/240,(n-i-1)/2400)));
 }
-function page(rows){
+// The default reference changes the instrument as well as the player.
+// Mark comparisons using it, without revealing the order to the listener.
+function suppliedElectric(folder) {
+  const file=path.join(folder,'results.json');
+  return fs.existsSync(file) && JSON.parse(fs.readFileSync(file)).electric===true;
+}
+function page(rows,pilotOnly=false){
   const pairs=rows.map(({part,names,tracks})=>{
     // These two pickup banks share exactly the same muted intro. Exclude it
     // before loudness matching, or the common sound can bias the gain.
@@ -43,7 +49,7 @@ function page(rows){
     }
     const clips=match(tracks);
     console.log(part,clips.map(({LUFS,dBTP})=>({LUFS,dBTP})));
-    return {part,names,clips,duration:tracks[0][0].length/SR};
+    return {part,names,clips,...(pilotOnly?{pilotOnly:true}:{}),duration:tracks[0][0].length/SR};
   });
   const data=JSON.stringify(pairs).replaceAll('<','\\u003c');
   fs.writeFileSync('Listen-'+mode+'.html',read('listen.html').replace('null/*SESSION*/',()=>data));
@@ -61,9 +67,10 @@ function run(){
       return ch;
     });
     const n=Math.min(...stems.map(x=>x[0].length));
+    const pilot=files.some(f=>path.basename(f).toLowerCase()==='eight-phrases.wav' && !suppliedElectric(path.dirname(f)));
     page(stems.slice(1).map((stem,i)=>({part:'Eight bars',
       names:[files[0],files[i+1]].map(f=>path.basename(f)),
-      tracks:[stems[0],stem].map(ch=>clip(ch,0,n))})));
+      tracks:[stems[0],stem].map(ch=>clip(ch,0,n))})),pilot);
     return;
   }
   if(mode==='touch'){
@@ -85,9 +92,11 @@ function run(){
     if(print.length!==2 || Math.abs(print[0].length-6*SLOT)>48) throw Error('Render stereo from 0 to 90 s at 48 kHz, no tail.');
     if(print.some(x=>peak(x)>=.99999)) throw Error('Peak at full scale. Reduce plugin output trim and reprint.');
   }
+  const electric=suppliedElectric(dir);
+  const pilot=!electric && codes.some(code=>code==='A'||code==='B');
   page(pieces.map((part,i)=>{
     const duration=part==='metal'?13*SR:LENGTH;
-    const source=JSON.parse(fs.readFileSync('results.json')).electric?'Your electric DI':part==='metal'?'Edited mutes + recorded phrase':'Recorded phrase';
+    const source=electric?'Your electric DI':part==='metal'?'Edited SG mutes + acoustic pickup':'Acoustic pickup';
     const names={A:source+' · Interval',C:'Interval player · Interval',B:source+' · '+label,D:'Interval player · '+label,
       Strat:'Strat neck · Interval',Ibanez:'Ibanez bridge · Interval',S:'Strat neck · '+label,I:'Ibanez bridge · '+label};
     const tracks=codes.map(code=>{
@@ -106,6 +115,6 @@ function run(){
       return output;
     });
     return {part,names:codes.map(k=>names[k]),tracks};
-  }));
+  }),pilot);
 }
 run();

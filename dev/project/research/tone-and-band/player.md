@@ -2,6 +2,8 @@
 
 [Decision](../tone-and-band.md) · [Source and timing](method.md) · [Neural trials and request draft](neural.md) · [Local comparison command](REAPER.md#optional-eight-bar-comparison)
 
+**Evidence limit.** These eight bars support the sample-selection counts and MIDI checks below. The [A/C pilot](method.md) cannot rank the four routes by ear or justify buying a library. Repeat the comparison with continuous electric playing before deciding.
+
 **Opinion.** Use **musician-written sections with live, string-aware playback**. Find a matching recorded gesture where the hand matters most. If the next bar can change, keep the playable notes underneath ready to take over. Spend on a metal library only after repeats and mutes lose with the existing rigs held constant. [Owner’s choice on flexibility](../../DECISIONS.md#L54) matters even when a recorded stroke wins.
 
 ## What actually ran
@@ -31,4 +33,4 @@
 
 **Source check.** The [session horizon](../../../src/ensemble/session.mjs#L18-L21) defaults to 150 ms. The [transport](../../../src/ensemble/transport.mjs#L57) adds 350 ms at a transition. A prepared boundary has roughly half a second. A fresh response and a monitored instrument have different deadlines. **My gate for live use** is a warmed PC rehearsal with rapid key, tempo and loop changes. Log worst preparation time and missed starts. Keep a resident fallback if any boundary misses. Never delay the player’s monitor while generating an accompaniment.
 
-**How I would decide.** First use [the local player comparison](REAPER.md#optional-eight-bar-comparison) with the deeper take as common reference. With all four present that is exactly three pairs. In REAPER use the same amp, identical source trims by passage [as measured here](method.md#signal-path), matched output and identical start/end. Leave room and stereo width out for this pass. Repeat the winning change inside a band on unfamiliar chords, then with a second performance on the other side. A route that only wins on its own training phrase or changes the requested bend does not earn the live role.
+**How I would decide.** After the [electric retest](method.md#electric-retest), use [the local player comparison](REAPER.md#optional-eight-bar-comparison) with the deeper take as common reference. With all four present that is exactly three pairs. In REAPER use the same amp, identical source trims by passage [as measured here](method.md#signal-path), matched output and identical start/end. Leave room and stereo width out for this pass. Repeat the winning change inside a band on unfamiliar chords, then with a second performance on the other side. A route that only wins on its own training phrase or changes the requested bend does not earn the live role.

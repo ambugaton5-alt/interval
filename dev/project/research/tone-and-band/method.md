@@ -2,14 +2,28 @@
 
 [Decision](../tone-and-band.md) · [PC instructions](REAPER.md) · [Eight bars](player.md)
 
-**Scope.** This is a first comparison with Interval’s local recordings. A and C were rendered here. The two plugin columns require the PC. I have no listening result. The player is confounded with pickup, instrument, encoding, articulation and level calibration. An uninterrupted electric DI on the same chart is the next control.
+**Pilot only. Part 1 remains open.** A and C were rendered with the [substitute sources below](#what-is-on-the-page). Instrument, pickup, encoding and articulation differ. The edited mutes also remove the continuous picking motion under test. Exclude these pairs and their votes from player, rig and purchase decisions. A plugin print of these same inputs would carry the problem forward. The files remain useful for checking routing, loudness matching and the blind interface. No plugin render or listening verdict is recorded here.
 
 | Source | Interval | One activated Archetype per part |
 |---|---|---|
 | Recorded source, including the edited opening | A • rendered | B • same A input WAV, PC |
 | Stage playing the annotations | C • rendered | D • same C input WAV, PC |
 
-**Opinion, how to interpret a choice.** A over C implicates the dry source. B over A implicates the chain on that source. B over D repeats the source test on another rig. D over C says that rig can help the current player. If B wins and D still fails, I would work on the player first. If both plugin versions win, I would work on the chain first. A bad D rules out that particular combination. “Neither” rejects both, while “can’t tell” gives no reason to change. A preference that changes with the amp is an interaction. Keep the results by part, without pooling them into a single winner.
+## Electric retest
+
+**Inputs needed.** Supply the original WAVs individually or in one ZIP from the [TONE3000 input catalogue](https://github.com/tone-3000/nam-wasm/tree/main/library/inputs). I checked the filenames only. Verify the performance before using each file.
+
+| Candidate | What to verify |
+|---|---|
+| `Fast Thrash - Guitar.wav` | A continuous dry electric riff with tight repeated palm mutes |
+| `Mayer - Guitar.wav` | A dry phrase with enough change in pick strength to test the edge of breakup |
+| `Hammer Lead - Guitar.wav` | A clear bend with a traceable pitch curve. If absent, use another supplied electric take with a confirmed bend |
+
+1. Select a continuous excerpt per part. Check for processing and clipping. Transcribe the actual notes, onsets, releases, dynamics, string choices, mutes, bends and vibrato. Flag uncertain fingering. Keep the audio and chart private.
+2. Rebuild C against each excerpt and check alignment. [The existing `--electric` option](render.mjs#L30-L43) only substitutes A on the old eight-bar chart. New material needs its own event map and clip boundaries. A private performance of [the existing chart](REAPER.md#optional-pc-run-with-the-real-studio-banks) is another option.
+3. Match input levels using the [same calibration rule](#signal-path). Render A and C through the same strip per part. For B and D reuse those exact dry files through one unchanged plugin instance per part. Rebuild the [REAPER kit](REAPER.md) and blind page in a new directory. Match output loudness, randomise sides and keep only new votes. Do not pool them with the pilot.
+
+**Interpretation for the retest.** A over C and B over D both favour the recorded source. That narrows the problem to the dry side, which can still include pickup and sample differences. B over A and D over C favour the tested plugin chain. If preferences reverse across rigs, investigate the combination. A bad D rules out that particular combination. “Neither” rejects both, while “can’t tell” gives no reason to change. Keep results by part.
 
 ## What is on the page
 
@@ -24,7 +38,7 @@
 
 **Measured.** The pickup file is [a six-string sum](../../../tools/make_gs.py.txt#L34-L41) of a steel-string acoustic. I used its [installed annotations](../../../../inst/gsd-rock.json) rather than guessing a part by ear. Two notes beginning at 11.825 and 13.9563 rose from approximately MIDI 65.96 and 65.98 to 66.83 and 66.91. Recheck on the [48 kHz aligned cache](decode.mjs) by taking a 40 ms Hann window every 20 ms from each annotated onset, zero padding to 131,072, taking the strongest FFT bin between 350 and 400 Hz, then computing `69 + 12 log2(Hz / 440)`. I approximated both curves by hand for C. That measures pitch movement, without proving how the player produced it.
 
-**Source limitation.** I could inspect the [TONE3000 input catalogue](https://github.com/tone-3000/nam-wasm/tree/main/library/inputs). I can work with supplied recordings and the existing local library. I could not fetch external music to assemble this test. No matching electric files were supplied here. The relevant candidate names are `Fast Thrash - Guitar.wav`, `Mayer - Guitar.wav` and `Hammer Lead - Guitar.wav`. Their names establish neither the notes nor a bend. If using personal copies, first transcribe and verify their own onsets, strings, stops, dynamics and bend curves, then rebuild C against each. The [aligned take option](REAPER.md#optional-pc-run-with-the-real-studio-banks) avoids a new transcription.
+**Source limitation.** No matching electric files were supplied for this pilot. The timings, curves, event counts and levels on this page describe the pilot only. Recheck them on every replacement take.
 
 ## Signal path
 

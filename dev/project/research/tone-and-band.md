@@ -2,7 +2,9 @@
 
 25 December 2026 · [one-neck bf04732](https://github.com/ambugaton5-alt/interval/tree/bf047322ce61ec763258622d9883b3d959056b01) · [band-brain c9504a3, read only][brain] · Research and private listening only
 
-**Listen before reading the findings.** Open the private `Interval-Listen.html` offline, play both sides of each pair and save the result after the reveal. There are three choices to make. No one has rated these clips yet.
+**Part 1 is inconclusive. Exclude the pilot from decisions.** I substituted [edited electric mutes and steel-string acoustic pickup phrases](tone-and-band/method.md#what-is-on-the-page) for the continuous electric performances. A and C change the instrument and pickup along with the player. Matching notes and loudness cannot remove those differences. Use the files only to check the workflow. Set aside any pilot votes. Defer buying Odin III, replacing the guitar player or redesigning the rig until the [electric retest](tone-and-band/method.md#electric-retest).
+
+**What still stands.** The [rig documentation](#the-four-rigs), [touch measurements](#how-much-of-the-hand-survives), [code checks and published mix notes](tone-and-band/band.md) and [MIDI reader test](tone-and-band/neural.md) stand on separate evidence. They identify things to test. The proposed settings, player route and arrangement choices still need listening tests.
 
 ## My call
 
@@ -18,11 +20,11 @@
 
 ### The first three jobs
 
-1. **Separate player and rig.** Use [the three pairs](tone-and-band/method.md) now, then [one REAPER print](tone-and-band/REAPER.md) to hear the two missing cases. The recorded side here mixes edited electric mutes and continuous steel-string pickup phrases. Require a continuous **electric** take on the same notes before making a purchase or a firm attribution.
+1. **Redo the three comparisons.** Verify a continuous dry electric performance for each part. Rebuild C from each take’s notes, timing and articulations. Render fresh A/C pairs through identical Interval strips. Use those same dry inputs for [B/D in REAPER](tone-and-band/REAPER.md). Keep the new votes separate from the pilot.
 2. **Keep one section intact.** After the [pending owner auditions][brain], hold the section and mix still and compare fitted versus rewritten heavy parts. Keep stroke direction, the pickup and the guitarist’s actual stops. Try independent left and right performances only where the section opens out. [Genre tests and five mixes](tone-and-band/band.md#what-i-would-change-first).
 3. **Isolate the strip.** In blues bypass only the guitar channel EQ and rematch loudness. If that fails, compare one mic position, then gain, then a short room, changing one thing per pass. Use [the touch test](#how-much-of-the-hand-survives) to choose contrasts. Do not use it to pick a winner.
 
-**What would prove me wrong.** If the plugin wins consistently on both the played and sequenced sources, prioritise the chain. If the two sources tie on a clean rig as well as a driven one, downgrade the player hypothesis. If the guitar still grates with channel EQ out, drop that hypothesis. If a rewritten section beats the faithful version in a new key and with the player joining in, keep the rewrite. My practical benchmark is which accompaniment Owner returns to for another chorus with the solo part removed, against a favourite backing track at the same key, tempo and level. A tie gives no reason to replace what already works.
+**What would prove me wrong.** In the electric retest, if the plugin wins consistently on both the played and sequenced sources, prioritise the chain. If the two sources tie on a clean rig as well as a driven one, downgrade the player hypothesis. If the guitar still grates with channel EQ out, drop that hypothesis. If a rewritten section beats the faithful version in a new key and with the player joining in, keep the rewrite. My practical benchmark is which accompaniment Owner returns to for another chorus with the solo part removed, against a favourite backing track at the same key, tempo and level. A tie gives no reason to replace what already works.
 
 ---
 
@@ -86,7 +88,7 @@
 | [Odin III](https://solemntones.com/products/odin-iii) | US$169 list. Vendor says no demo or refund | Eight-string VST3 with raw DI and routable takes. Defer until low mutes or repeats fail with a working rig |
 | [Fu checkpoints and Stable Audio Open access](tone-and-band/neural.md#pc-trial-outside-interval) | No model fee for qualifying personal use under the linked terms | Accept gated codec terms personally. Try two bars on the 4080 before allocating time to eight |
 | [GOAT request and GuitarFlow](tone-and-band/neural.md#guitarflow) | No listed fee. Access and checkpoint permission unknown | Zenodo 15690894 was blocked. Request the paired DI, tab and aligned MIDI archive plus checkpoint, matching configuration and licence. The public metadata gave no reliable archive filename. Draft linked above |
-| [A continuous electric take](tone-and-band/REAPER.md#optional-pc-run-with-the-real-studio-banks) and the blind votes | No new purchase | The most valuable control. Use a private take on the supplied chart or supply the [named DI files](tone-and-band/method.md#what-is-on-the-page) for a fresh alignment |
+| [Three original electric WAVs](tone-and-band/method.md#electric-retest) or [a new take on the existing chart](tone-and-band/REAPER.md#optional-pc-run-with-the-real-studio-banks) | No new purchase | Supply the dry recordings and vote on the rebuilt blind pairs. No pilot vote is needed |
 
 **Prior work used.** [Guitar library](../library/sound-research/guitar.md) · [gain research](../../sound-lab/gain/RESEARCH.md) · [own amps](../../sound-lab/own-amps/README.md) · [approved sounds](../../ensemble/RESOURCES-sounds.md) · [models](../../ensemble/RESOURCES-models.md) · [band-brain][brain]. The new work tests these particular routes. Nothing was merged or deployed.
 

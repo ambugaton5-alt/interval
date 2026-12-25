@@ -8,7 +8,7 @@
 
 **Measured by [Fu, Yeh & Yang, Table 1](https://arxiv.org/pdf/2610.36786#page=4).** Overall preference among 32 listeners over 18 excerpts (six each) averaged 3.04/5 with recording-derived velocity, 2.54 for single-stage, 2.62 for DDSP and 3.91 for real. **No listening score for MIDI-only inference.** With predicted velocity, envelope correlation fell from .88 to .63 and mean pitch error was 25.66 cents.
 
-**Source check.** The training material is [acoustic GuitarSet](../../../tools/make_gs.py.txt#L8-L12). Our [Rock1-90-C# players 00 and 05](score.mjs) are [solo takes](../../../tools/make_gs.py.txt#L77-L79). Neither solo appears in the [validation][val] or [test][test] lists. Assume training overlap. Repeat with a fresh private electric phrase before trusting any win.
+**Source check.** The training material is [acoustic GuitarSet](../../../tools/make_gs.py.txt#L8-L12). Our [Rock1-90-C# players 00 and 05](score.mjs) are [solo takes](../../../tools/make_gs.py.txt#L77-L79). Neither solo appears in the [validation][val] or [test][test] lists. Assume training overlap. For a held-out test, use a fresh private electric take and a matching new score. Replacing A alone leaves the [pilot chart](method.md#electric-retest) in place.
 
 ### PC trial outside Interval
 
