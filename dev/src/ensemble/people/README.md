@@ -12,14 +12,18 @@ That fetches the scores if they aren't there, reads them, learns, and writes `G:
 
 ## Who decides what
 
-| | Heavy styles | Easier ones |
-| --- | --- | --- |
-| Drums | A person's, all eight bars | The same |
-| Riff and bass | The band's own notes on a musician's rhythm. With the choice `beats`, its own rhythm too | A musician's, moved onto your chords |
-| Chords, pads, figures | A musician's, moved onto your chords | The same |
-| Which sections belong together | One piece, or people who play alike | The same |
+| | Metal | Prog and jazz metal | The rest |
+| --- | --- | --- | --- |
+| Drums | A person's, all eight bars | The same | The same |
+| Riff and bass | The band's own notes on a musician's rhythm | Its own rhythm too, with an answer and an ending | A musician's, moved onto your chords |
+| Chords, pads, figures | A musician's, moved onto your chords | The same. Quiet sections are clean and always have a broken chord | The same |
+| Which sections belong together | One piece, or people who play alike | The same | The same |
 
-That split is Owner's, from the blind pairs of 25 December. `own` says how far it goes: 0 keeps the musicians' lines, 1 writes new notes, 2 writes new rhythms.
+That split is Owner's, from the blind pairs of 25 December. `own` says how far it goes: 0 keeps the musicians' lines, 1 writes new notes, 2 writes new rhythms. **The rest is off** (`people` in `choices.mjs`): in an easy groove he chose the old band.
+
+## When you change something
+
+The people stay. A song remembers the chart they were chosen for (`chosen`), and another key, scale, tempo or chord is that performance moved: every hit where it was, and the same riff in the new scale. Another style, or “another way”, brings other people.
 
 ## What always holds
 
@@ -30,6 +34,8 @@ That split is Owner's, from the blind pairs of 25 December. `own` says how far i
 - A choked strum stays choked, a slap line keeps its octaves, and swung sixteenths swing.
 - A heavy riff is on both sides in every section.
 - After you change a chord, only the bars it touches are different.
+- A fifth upside down is the root, and stays it when the riff moves.
+- A bar cut from four to seven keeps its backbeat where it was, and its pickup.
 
 `dev/tests/people.mjs` checks these with a small made-up book, so no licensed music is in the repository. If the real book is on the computer, it checks that too.
 
@@ -47,13 +53,14 @@ That split is Owner's, from the blind pairs of 25 December. `own` says how far i
 | `match.mjs` | Which parts sound as if they were played together |
 | `meter.mjs` | Seven, five and three out of music in four. Music that was written in seven goes first |
 | `hands.mjs` | Strings and frets, palm mutes, touch, the pocket |
+| `guests.mjs` | Somebody a section can't do without: a broken chord for a quiet one, a ninth over a jazz metal riff |
 | `faders.mjs` | How loud each player should be, worked out from what they play |
 | `book.mjs` | The one file it is all kept in |
 
 ## Who still plays the old way
 
-- Funk, folk, country, motown, disco and every style that isn't in `TEACHERS` (`pick.mjs`). There was nobody good to learn from, or, for funk, the old band was the best thing Owner had heard.
-- Styles marked exact, compound meters, idea pairs, easier loops, locked parts, and a song with a tune you wrote.
+- Every style that isn't in `people.now` (`choices.mjs`). Funk, folk, country, motown and disco have no teachers at all: there was nobody good to learn from, or, for funk, the old band was the best thing Owner had heard.
+- Styles marked exact, compound meters, idea pairs about chords and hands, easier loops, locked parts, and a song with a tune you wrote.
 
 ## Its teachers
 
