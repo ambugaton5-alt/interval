@@ -2,8 +2,8 @@
 // A song says so with `taste`: 'old', 'new', or { tell: true, riffs: false }. Left out, it goes by `now` below, or by what the page asked for (?band=old, ?band=new).
 // When Owner has chosen: set `now` to the winner, write the date and his words in `heard`, and take the loser out of the engine.
 // `now` can also be a list of styles, when one kind of music went one way and another went the other.
-/** Everything with a distorted riff in it. */
-export const HEAVY = ['gallop', 'metal', 'powermetal', 'thrash', 'lowriff', 'stoner', 'doom', 'prog', 'melodicprog', 'jazzmetal', 'rock', 'grunge', 'punk'];
+/** Metal and prog: everything built on a riff. Rock, grunge and punk have teachers too, and wait for his ears with the old band. */
+export const HEAVY = ['gallop', 'metal', 'powermetal', 'thrash', 'lowriff', 'stoner', 'doom', 'prog', 'melodicprog', 'jazzmetal'];
 export const CHOICES = {
   people: { now: HEAVY, heard: '25 Dec 2026, blind, three rounds. A musician’s arrangement: “definitely sound right”. Live, over his own chords: in prog he chose this over the old band, in an easy groove (city pop) he chose the old band. Rock, jazz, soul and bossa haven’t been put side by side yet.', what: 'where the band has learned a kind of music from people, it plays the way they do: rhythms that people worked out together, and riffs, basses and chords over yours. It needs the band’s book on this computer (dev/ensemble/written/learn.mjs)', was: 'every part was put together by rule' },
   beats: { now: ['prog', 'melodicprog'], heard: '25 Dec 2026, blind. Metal: he would rather practice over the musician’s rhythm. Prog in seven: this one “sounds more like prog” than the old band.', what: 'riffs have rhythms of the band’s own, worked out against a real drummer', was: 'their rhythms are ones that musicians wrote, with notes of the band’s own' },
