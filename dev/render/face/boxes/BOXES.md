@@ -12,7 +12,7 @@ The page says that three ways.
 
 Gold is the side of the box in front that lies nearer the nut, violet the one farther up. Both stand on the neighbours' copies too. A step up the neck turns the violet side to gold, and the pieces take that step as feet do: one side stays, the other swings past it.
 
-**Guess before you see** shows the near side and asks for the far one. **Walk them with the band** gives each box four bars of a loop that belongs to the scale, up the five and back. **Take it out** makes any middle box the missing one. A box you had to be shown comes back another day as the missing one.
+**Guess first** hides the far side of the box in front, and of every box you step up to, until you find it. **Walk them with the band** gives each box four bars of a loop that belongs to the scale, up the five and back. **Take it out** makes any middle box the missing one. A box you had to be shown comes back another day as the missing one.
 
 ## Files
 
