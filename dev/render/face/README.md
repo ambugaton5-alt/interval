@@ -67,7 +67,8 @@ Start the page server first. Each tool opens its own silent Chrome.
 | `hear.cjs` | Are the notes in tune and level, and how soon do they start? |
 | `strum.cjs`, `try.cjs` | What does a real G7 strum look like at .17, 1 and 3 seconds, and how much light is there at each distance? |
 | `signs.cjs` | Does anything printed cover a letter, a number or a note, for every choice, on six instruments, for both hands, and with every view at once? Is only one picture filled with tints? In Node, a minute |
-| `press.cjs` | Is each mark printed in its own ink, where it should be? Does it walk to a new place, and is a route inked only as far as it was played? Seconds, with or without a card |
+| `press.cjs` | Is each mark printed in its own ink, where it should be? Does it walk to a new place, is a route inked only as far as it was played, and does every letter and line stand out from its paper? Seconds, with or without a card |
+| `warpline.cjs` | Does the warp line lie between the right strings in every tuning, with an arrow under every shape that crosses it? Can it be pressed off and on? A few seconds |
 | `away.cjs` | Does the light go on when the window looks at ink far from the neck? A minute without a card |
 | `pens.cjs` | Is each mark as old, as strong and as far on its way as it should be? In Node, a second |
 | `drawn.cjs` | How do the idea pages look with their picture as ink? |

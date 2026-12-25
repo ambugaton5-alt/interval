@@ -40,7 +40,7 @@ Close Interval, then double-click `dev\render\face\One neck.cmd`. Your songs are
 | 7 | **Practice**, then *Where does it end?* No guitar for the first go: listen, sing the bass you want, and hear both endings. Then hold the note yourself with **I'll play it**. Try *What is in the chord?* after it | Whether both endings pull, which is for ears only, and whether finding a chord one note at a time teaches more than naming it |
 | 8 | **Tools**, then **Circle of Fifths**. Drag the glass round, then the same with **Only home** and **Only the notes**. Then **Guess before you see**. Then **Chords** and **Walk the open song** | Whether the three moves feel like one idea, whether the glass sounds and moves right, and whether it makes the neck clearer or only the wheel |
 | 9 | **Library**, then **Theory map**. Start from a word you know and follow three links | Whether it beats typing the word in Find |
-| 10 | Open `/ink.html` on the same address, then **Triads** under Show. Look at the lines close up, by day and by night | Whether the ink looks printed. Also: are the dots between strings 3 and 2 a help, or clutter? |
+| 10 | Open `/ink.html` on the same address, then **Triads** under Show. Look at the lines close up, by day and by night | Whether the ink looks printed. Also: does the broken line between strings 3 and 2 help, and the arrows on it? A press on its **+1** takes it off |
 | 11 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
 | 12 | Five exercises in **Practice**, any five | Which stay |
 | 13 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |

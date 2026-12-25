@@ -9,7 +9,7 @@
 //   area    rings, each a closed line                                      a tint
 //   box     a, b, r                                                        used for cuts
 //   cut     any of these with cut: how far beyond itself it keeps the paper clear. strings: of strings and frets too
-import { GAP, words, wide } from './board.js'; import { hyp, lerp, lengths, total, point, part, curve, around, soften, hull } from './lines.js'; import { compose, LANE } from './compose.js';
+import { GAP, words, wide } from './board.js'; import { hyp, lerp, lengths, total, point, part, curve, around, soften, hull } from './lines.js'; import { compose, LANE } from './compose.js'; import { rows, strokes, faults } from './warp.js';
 export { lengths, total, point, part, curve, soften, hull } from './lines.js';
 
 // Five pens, each √2 broader than the last, as drawing pens are made; and five sizes of type, set the same way. Everything printed uses one of them.
@@ -28,10 +28,10 @@ export const breadth = (text, size) => [...String(text)].reduce((w, c) => w + (E
 const type = (p, text, size, weight, more) => ({ k: 'type', p, text: String(text), size, weight, ...more });
 // A letter with a smaller one under it, or by itself.
 const lettering = (p, w, weight, from = .25, to = .85) => !w.text ? [] : !w.sub ? [type(p, w.text, w.size, weight, { from, to })] : [type([p[0], p[1] - w.size * .17], w.text, w.size * .74, weight, { from, to }), type([p[0], p[1] + w.size * .36], w.sub, Math.max(1.5, w.size * .46), weight, { from: lerp(from, to, .5), to })];
-// How small type and thin lines grow on a small window. real: page pixels to a millimetre.
+// How small type and thin lines grow on a small window. real: page pixels to a millimetre. seen: from three feet a capital has to be 18 pixels high to be read at a glance, so no word on the neck is printed smaller than that, whatever its size is called.
 export function sizes(real) {
-  const fit = mm => mm * Math.min(1.3, Math.max(1, 14.5 / (mm * real))), grow = mm => mm * Math.min(1.3, Math.max(1, 14.5 / (mm * real), Math.min(1.28, 11.2 / real))), least = mm => Math.max(grow(mm), Math.min(3.9, 11.5 / real)) /* never under 11 px on a phone */, firm = a => real < 9 ? Math.min(1, a * 1.25) : a, stout = mm => Math.max(mm, Math.min(mm * 1.6, 1.7 / real));
-  return { fit, grow, least, firm, stout, real, k: Math.min(1.2, fit(2.2) / 2.2) };
+  const fit = mm => mm * Math.min(1.3, Math.max(1, 14.5 / (mm * real))), grow = mm => mm * Math.min(1.3, Math.max(1, 14.5 / (mm * real), Math.min(1.28, 11.2 / real))), least = mm => Math.max(grow(mm), Math.min(3.9, 11.5 / real)) /* never under 11 px on a phone */, firm = a => real < 9 ? Math.min(1, a * 1.25) : a, seen = mm => Math.max(mm, Math.min(mm * 1.3, 26 / real)), stout = mm => Math.max(mm, Math.min(mm * 1.6, 1.7 / real));
+  return { fit, grow, least, firm, stout, seen, real, k: Math.min(1.2, fit(2.2) / 2.2) };
 }
 
 // ---- Notes and rings ----
@@ -44,7 +44,7 @@ const ring = (p, r, kind) => { const one = R => ({ k: 'shape', p, shape: 0, r: R
 export const cueAt = t => { const out = t.solid && t.ring, d = out ? 8.35 : t.solid ? 6.35 : 5.6, u = out ? 3.1 : t.ring ? 2.45 : 1.6, v = d + 1.25 - u; return [[t.p[0] + v, t.p[1] + u], [t.p[0] + u, t.p[1] + v]]; };      // a ring round a raised root leaves no room beside it, so the line goes outside
 function note(t, z, home) {
   const p = t.p, k = inkOf(t), w = words(t); if (isDot(t)) return { kind: 'dot', tone: t.homeCue || t.name === home ? 'home' : k, len: 2, prims: [{ k: 'shape', p, shape: 0, r: .95, w: 0, cut: .1, strings: true }, { k: 'shape', p, shape: 0, r: .95, w: 0, a: .52 }] };
-  const soon = t.ring === 'next' && t.role === 'passing', small = t.role === 'passing' && !soon, r = small ? 2.7 : 3.95, shape = small || soon ? 0 : t.shape, cut = { k: 'shape', p, shape, r: soon ? 4.4 : r, w: 0, cut: .15, strings: true }; if (small) w.size = z.fit(w.size); if (soon) return { kind: 'note', tone: 'ink', len: 25, prims: [cut, ...lettering(p, { ...w, size: w.size * 1.7 }, 640)] };
+  const soon = t.ring === 'next' && t.role === 'passing', small = t.role === 'passing' && !soon, r = small ? 2.7 : 3.95, shape = small || soon ? 0 : t.shape, cut = { k: 'shape', p, shape, r: soon ? 4.4 : r, w: 0, cut: .15, strings: true }; if (small) w.size = Math.max(z.fit(w.size), Math.min(z.seen(w.size), 3.1)) /* what the small ring has room for */; if (soon) return { kind: 'note', tone: 'ink', len: 25, prims: [cut, ...lettering(p, { ...w, size: w.size * 1.7 }, 640)] };
   const back = t.back ? .8 : 1, a = (small ? .85 : t.dim ? .5 : k === 'ink' ? z.firm(.86) : 1) * back; return { kind: 'note', tone: k, len: 25, prims: [cut, ...(small ? [{ k: 'shape', p, shape: 0, r, w: 0, a: .05, tint: true }] : []), { k: 'shape', p, shape, r, w: z.stout(small ? PEN.hair : shape ? PEN.line : PEN.fine), a }, ...lettering(p, w, k === 'ink' ? 620 : 660).map(q => ({ ...q, a: small ? .85 : t.dim ? .5 : t.back ? .9 : 1 }))] };
 }
 
@@ -78,6 +78,7 @@ const SIGNS = {
   ring(b, i) { const t = i.p ? null : b.find(i.s, i.f); return { kind: 'ring', tone: i.tone || 'ink', len: 30, note: t, prims: ring(i.p || b.at(i.s, i.f), i.r ?? ringAt(t), i.kind) }; },
   name(b, i) { const p = i.p || b.at(i.s, i.f), t = i.p ? null : b.find(i.s, i.f); return { kind: 'note', tone: i.tone || 'ink', len: 25, prims: [{ k: 'shape', p, shape: 0, r: 3.9, w: 0, cut: t && !t.solid && t.shape ? 1.0 : .4, strings: true }, ...(i.ring === false ? [] : [{ k: 'shape', p, shape: 0, r: 3.9, w: i.soon ? PEN.line : PEN.fine, dash: i.soon ? [1.25, .79] : null }]), type(p, i.text, wide(i.text, 3.36), i.soon ? 560 : 640, { from: .25, to: .85 })] }; }
 };
+export const isLine = m => m.kind === 'line' || m.kind === 'arc' || m.kind === 'warp';      // laid first, so that notes and words clear them away
 export const signOf = (b, i, z = sizes(9)) => prims(b, { key: i.t + JSON.stringify([i.s, i.f, i.p, i.kind, i.text, i.soon]), item: i, ...SIGNS[i.t](b, i, z) });
 
 // ---- Everything printed in a picture ----
@@ -85,8 +86,10 @@ export function signsOf(b, z = sizes(9)) {
   const raw = [], put = (key, m, more) => { if (m) raw.push({ key, ...m, ...more }); }, own = i => ({ item: i, layer: i.layer });
   for (const i of b.scene.ink) if (i.t !== 'arc' && SIGNS[i.t]) put(i.t[0] + JSON.stringify(i), SIGNS[i.t](b, i, z), own(i)); for (const a of b.arcs) put('a' + JSON.stringify([a.a, a.b, a.text, a.tone, a.arrow, a.kind, a.layer]), SIGNS.arc(b, a), own(a));
   for (const i of b.scene.drawn || []) if (SIGNS[i.t]) put('d' + (i.id ?? JSON.stringify(i)), SIGNS[i.t](b, i, z), own(i));
+  for (const m of [...rows(b), ...faults(b)]) raw.push(m);
   for (const t of b.printed) put('n' + [t.p, t.role, t.label, t.sub, t.hue, t.dim, t.ring === 'next'], note(t, z, b.scene.home), { note: t });
   for (const t of b.all) { if (t.ring) put('r' + [t.p, t.solid, t.ring, t.shape], { kind: 'ring', tone: 'ink', len: 30, prims: ring(t.p, ringAt(t), t.ring) }, { note: t, layer: t.far ? 99 : undefined }); if (t.homeCue && t.shape === 2) put('c' + [t.p, t.solid, t.ring, t.shape], { kind: 'cue', tone: 'home', len: 6, prims: [{ k: 'stroke', pts: cueAt(t), w: PEN.bold }] }, { note: t }); }
+  for (const m of raw) if (m.label && !(b.scene.drawn || []).includes(m.item)) m.label = { ...m.label, size: z.seen(m.label.size), least: z.seen(TYPE.small) }; for (const m of raw) if (m.sign) m.sign = { ...m.sign, size: z.seen(TYPE.small) };      // what is drawn at a place of its own on the sheet keeps the size it was given
   return compose(b, raw).map(m => prims(b, m)).filter(m => m.prims.length);
 }
 
@@ -94,6 +97,7 @@ export function signsOf(b, z = sizes(9)) {
 function prims(b, m) {
   if (m.prims) { if (m.fade < 1) m.prims = m.prims.map(p => p.cut == null ? { ...p, a: (p.a ?? 1) * (p.k === 'area' ? m.fade ** 3 : m.fade) } : p); return m; }      // tints step back further than lines, because they add up
   const out = m.prims = [], a = (m.a ?? 1) * (m.fade ?? 1), l = m.label, L = m.path && lengths(m.path), end = L?.at(-1), T = l || m.arrow ? .92 : 1;
+  if (m.kind === 'warp') { m.len = end; out.push(...strokes(m)); return m; }
   if (m.band) { m.len = end; if (m.stripe) for (const [s0, s1] of m.runs) out.push({ k: 'stroke', pts: part(m.path, s0, s1, L), w: m.w, a, from: s0 / end, to: s1 / end, u: [s0 / end, s1 / end] }); else out.push({ k: 'stroke', pts: m.path, w: m.w, a: a * (m.fade ?? 1) ** 2, tint: true }); return m; }      // a stripe is a line, so the notes clear it away
   if (m.fill) out.push({ k: 'area', rings: [m.path.slice(0, -1)], a: (m.fill === true ? .13 : m.fill) * (m.fade ?? 1) ** 3 });
   if (m.path) {
@@ -109,8 +113,11 @@ function prims(b, m) {
 }
 const HEADS = w => Math.max(.8, Math.min(1.25, w / PEN.firm)), dashes = (len, [on, off]) => { const n = Math.max(1, Math.round((len + off) / (on + off))), k = (len + off) / (n * (on + off)); return [on * k, off * k]; };      // a broken line begins and ends with a whole dash
 
+// A line that comes and goes by itself while the music plays, whole, with nothing to give way to.
+export const alone = (b, m) => prims(b, { ...m, runs: [[0, total(m.path)]] });
+
 // How far along the neck each part of a mark reaches, left and right.
-export const breadths = m => m.prims.map(p => { const e = Math.max(...[p.w || 0].flat()) / 2, l = p.k === 'area' ? p.rings.flat() : p.pts || (p.k === 'box' ? [p.a, p.b] : [p.p]), o = p.k === 'type' ? breadth(p.text, p.size) / 2 : (p.r || 0) * 1.1 + e; return [Math.min(...l.map(q => q[0])) - o, Math.max(...l.map(q => q[0])) + o]; });
+export const breadths = m => m.kind === 'warp' ? [] /* it runs along the whole neck, as the strings do */ : m.prims.map(p => { const e = Math.max(...[p.w || 0].flat()) / 2, l = p.k === 'area' ? p.rings.flat() : p.pts || (p.k === 'box' ? [p.a, p.b] : [p.p]), o = p.k === 'type' ? breadth(p.text, p.size) / 2 : (p.r || 0) * 1.1 + e; return [Math.min(...l.map(q => q[0])) - o, Math.max(...l.map(q => q[0])) + o]; });
 
 // ---- A mark on its way ----
 const mid2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
@@ -133,8 +140,6 @@ export function fixed(b, pmin, psize, z = sizes(9)) {
   put(1, stroke(X(0), -2.6, X(0), bot, .62)); const mid = (n - 1) / 2 * GAP, off = n < 5 ? .5 * GAP : GAP, clearOf = y => n % 2 ? y + GAP / 2 : y; for (const f of fr.single) dot(f, clearOf(mid)); for (const f of fr.double) { dot(f, clearOf(mid) - off); dot(f, clearOf(mid) + (n % 2 ? 0 : off)); }
   for (let f = 1; f <= fr.count; f++) { const s = fr.single.includes(f) || fr.double.includes(f) || f === fr.capo; word(z.firm(s ? .9 : .84), [X(b.centre(f)), bot + 6.0], f, s ? z.least(3.0) : z.least(2.5), s || z.real < 9 ? 620 : 520); }
   const out = x === home ? 4 : X(0) > pmin[0] && X(0) < pmin[0] + psize[0] ? Math.max(4, Math.min(30, Math.abs(x - X(0)) - .8)) : 30 /* paper kept clear on the side away from the notes, but never through a nut that is in sight */; scene.strings.forEach((t, s) => { if (taken(s)) return; const y = row(s) * GAP; prims.push({ k: 'box', a: [x - (dir > 0 ? out : 4), y - 2], b: [x + (dir > 0 ? 4 : out), y + 2], cut: 0, strings: true }); word(z.firm(.94), [x - side * 1.55, y], t.name, z.grow(2.9), z.real < 9 ? 620 : 580); word(z.firm(.88), [x + side * 1.95, y], n - s, z.least(2.5), z.real < 9 ? 620 : 540); });
-  // Where the tuning breaks its own pattern, a fine row of dots, if it is asked for (scene.seam). Between strings 3 and 2 of a guitar shapes move by a fret.
-  if (scene.seam) { const step = scene.strings.slice(1).map((t, s) => t.midi - scene.strings[s].midi), usual = step.find(v => step.filter(w => w === v).length > step.length / 2), odd = usual == null ? -1 : step.findIndex(v => v !== usual); if (odd >= 0) { const y = (row(odd) + row(odd + 1)) / 2 * GAP; put(.55, { k: 'stroke', pts: [[X(2.4), y], [X(b.wire(fr.count) - 1), y]], w: .32, dash: [.02, 2.98], under: true }); } }
   if (fr.capo) put(.9, { ...stroke(X(b.wire(fr.capo) - 3.4), -4.2, X(b.wire(fr.capo) - 3.4), (n - 1) * GAP + 4.2, 3.0), flat: false });
   return { prims, boxes, names: [x, shut.map(m => m.s).sort().join('')], away: x === home ? 1e6 : x };
 }
