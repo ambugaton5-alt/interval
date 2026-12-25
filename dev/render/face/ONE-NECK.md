@@ -26,6 +26,8 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | Circle of Fifths | What changes when you go one step round? | Tools, Library, Find, lessons, `#/fretboard/keys` ([CIRCLE.md](circle/CIRCLE.md)). While a song is on over a borrowed scale, or the band plays, it opens in the side column and walks with the song |
 | Five boxes | One box is missing. How do you know it already? | Library, Find, and the words pentatonic, CAGED and hand position ([BOXES.md](boxes/BOXES.md)) |
 | Out of the box | How do you leave a box and come back another way? | Library, Find, `#/fretboard/explain?demo=D04` and `D05` (Astra) |
+| Build it before boxing it | Where do the notes of G major come from? | Library, Find, `demo=D03`, `#/practice/lens.E09` (Astra) |
+| A line follows the chords | How can one note tell you the chord has changed? | Library, Find, `demo=D08`, `#/practice/lens.E14` (Astra) |
 | One sound, several places | Can you play this pitch on another string? | Library, Find, `demo=D01`, the old find-note addresses (Astra) |
 | Theory map | What does this stand on, and where can it take me? | Library, Find (Astra) |
 | Modulation, chromatic mediants, quartal harmony, diminished and whole-tone scales, upper structures, counterpoint, metric modulation | One each | Library, Find (Astra, `pictures/far*.js`) |
@@ -43,6 +45,14 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 `keep.js` writes only what changed onto what is on disk, so two windows cannot undo each other, and the page says so when a save fails. `tools/safe.cjs` checks it. `tools/traced.cjs` draws the traced light on a machine with no graphics card.
 
+## One page for each idea
+
+25 December. A picture, its word, its lessons, where to hear it, what to practice and where to go next are one page. `atlas/index.js` joins them from what the app already has, with one small table of lessons and one of exercises. `atlas/next.js` chooses three next steps from the Theory map, a picture you have not opened first. `atlas/view.js` remembers which page you were on and how it stood, and nothing that plays. The app opens there, with the song a press away.
+
+Every page has the same actions in the same order: **Hear it**, **Guess first**, **Show me**, then **Key**, **Try it on my song**, **On the neck**. A page gives its buttons the usual names in `data-k` (`iplay`, `iguess`, `iShowme`, `itake`) and `moves` in `ideas.js` puts them in place. `tools/same-moves.cjs` checks it on every page. (Astra)
+
+A new page needs an entry in `LIST`, a factory in `MAKE`, a drawing in `thumb`, and, where it shares a word with another page, a line in `home` in `find.js`. The rest follows.
+
 ## Chords on cards
 
 25 December. The chords under the neck stand on cards again, as Owner settled them on 6 December: the same plain card for all, the chord large, its numeral, and what it does in a word (home, away, tension) over a short rule of that colour. Four dyed cards in a row pulled the eye off the neck. The chord that sounds is lifted and lit. `doing(numeral, scale)` in `circle/ring.js` decides the word: a dominant seventh on II, III, VI or VII pulls, whatever its step.
@@ -56,6 +66,9 @@ A grip stands on the card with what each string is of the chord under it, whenev
 - A lesson's figures play every note as long as it is written. `trim` in the examples is a level, and it had been read as a length, which cut 15,000 notes to two thirds and lost the accents and 200 clicks. Astra's `lesson-beats` measured it.
 - The broken line between strings 3 and 2 is back, with the newest ink. A press on its **+1** switches it.
 - In the plain picture, the one shown without a graphics card, an idea's lines and pieces walk to their new places as they do in the lit one.
+- **Your turn**, at the end of Show: any picture with only home set down. The rest waits, pale, and takes ink as it is heard. (The ink's session)
+- What comes next is pressed pale into the paper and inked when it sounds. The paper itself never glows.
+- Two windows can edit one song and both edits are kept. A loop of part of a song has that part's own drums, tempo and time signature. (Astra)
 - A shelf that can't be read is never written over. The page says so and gives a file of what is there.
 
 ## Where things went

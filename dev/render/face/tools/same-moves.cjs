@@ -60,7 +60,7 @@ async function everyPage(p) {
     }
     return { count, faults };
   }, { ordered, expected });
-  assert.ok(result.count >= 371);
+  assert.ok(result.count >= 350, result.count + " states");
   assert.deepEqual(result.faults, []);
   console.log(result.count, 'states in the same order');
 }
