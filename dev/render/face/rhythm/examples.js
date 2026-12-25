@@ -174,7 +174,7 @@ export const examples = [
   example('syncopation', 'Syncopation',
     'Which stroke pulls your ear away from beat 3?',
     'The strong upstroke on the “a” of 2. It gets the weight a sixteenth early. Keep tapping through the silence on 3.',
-    [marked(strum('D..UD..U..D.D.U.'), '1.2+3/4', 'accent'), click()], { tempo: 72 }),
+    [marked(strum('D..UD..U..D.D.D.'), '1.2+3/4', 'accent'), click()], { tempo: 72 }),
 
   example('anticipation', 'Anticipation (push)',
     'Does G arrive before, on or after the bar line?',

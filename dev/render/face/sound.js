@@ -15,6 +15,7 @@ export function open(muted) {
   clock(); out = ctx.createGain(); out.gain.value = .8; const c = ctx.createDynamicsCompressor(), l = ctx.createDynamicsCompressor(); c.threshold.value = -12; c.ratio.value = 2.5; c.attack.value = .012; l.threshold.value = -2; l.ratio.value = 20; l.attack.value = .001; l.release.value = .08; last = ctx.createGain(); last.gain.value = .75; out.connect(c).connect(l).connect(last); if (!muted) last.connect(ctx.destination);      // the browser's limiter adds gain of its own: a full strum left it at 1.2, and everything over 1 is distortion
   opening = get('rooms/room.wav', 'arrayBuffer').then(b => ctx.decodeAudioData(b)).then(b => { const v = ctx.createConvolver(); v.buffer = b; wet = ctx.createGain(); wet.gain.value = .20; wet.connect(v).connect(out); if (bus) bus.connect(wet); }).catch(() => {}); if (inst) use(inst); return opening;
 }
+export const desk = () => out;      // the page's own volume and Mute, for a player that brings its own notes
 export const volume = v => { if (out) out.gain.setTargetAtTime(v, ctx.currentTime, .012); };
 const setOf = file => { if (!sets.has(file)) { let m = null; const st = { file, meta: () => m ??= get(`inst/${file}.json`, 'json').catch(e => { m = null; throw e; }), parts: new Map(), notes: new Map() }; sets.set(file, st); st.meta().catch(() => {}); } return sets.get(file); };
 // Tell it which instrument is on the neck. Every note on it is then loaded in the background, so any place answers at once.

@@ -102,7 +102,7 @@ export function follow(band, frame) {
 const assets = new Map();
 function load(path) {
   if (!assets.has(path)) {
-    const data = fetch('/' + path).then(async r => {
+    const data = fetch(globalThis.stage ? path : '/' + path).then(async r => {
       if (!r.ok) throw Error('Recording unavailable');
       return path.endsWith('.json') ? r.json() : clock().decodeAudioData(await r.arrayBuffer());
     });
@@ -161,7 +161,8 @@ function sound(active, bus, e, t) {
   return src;
 }
 
-export function createPlayer(frame) {
+// out is where the sound goes. A page with a desk of its own passes that, so its volume and Mute hold here too.
+export function createPlayer(frame, out = () => clock().destination) {
   let generation = 0, timer, animation, bus;
   const sources = new Set();
   function stop() {
@@ -182,7 +183,7 @@ export function createPlayer(frame) {
     const [active] = await Promise.all([prepare(doc), ctx.resume()]);
     if (mine !== generation) return;
     bus = ctx.createGain();
-    bus.connect(ctx.destination);
+    bus.connect(out() ?? ctx.destination);
     let start = ctx.currentTime + .06, pass = 0;
     const plans = [];
     function queue() {

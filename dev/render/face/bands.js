@@ -4,11 +4,13 @@ import * as app from './band.js'; import * as ours from './ensemble.js';
 let now = app; const mine = form => !!(form?.page || form?.next); export { ours };
 /** Say whose turn it is. The other one stops. */
 export const use = form => { const b = mine(form) ? ours : app; if (b !== now) { now.stop(); now = b; } return now; }, isNew = () => now === ours;
-export const on = f => { const a = app.on(() => now === app && f()), b = ours.on(() => now === ours && f()); return () => { a(); b(); }; }, expect = () => now === ours && ours.expect(), open = () => now === ours ? Promise.all([ours.open(), app.open()]).then(x => x[0]) : app.open(), status = () => now.status(), reason = () => now.reason(), ready = () => now.ready(), playing = () => now.playing(), busy = () => now.busy();
+export const on = f => { const a = app.on(() => (now === app || app.status() === 'round') && f()), b = ours.on(() => now === ours && f()); return () => { a(); b(); }; }, expect = () => now === ours && ours.expect(), open = () => now === ours ? Promise.all([ours.open(), app.open()]).then(x => x[0]) : app.open(), status = () => now.status(), reason = () => now.reason(), ready = () => now.ready(), playing = () => now.playing(), busy = () => now.busy();
 export const build = app.build, yours = app.yours, shelf = app.shelf, raw = () => now.raw(), score = s => now.score(s);
-let how = {}; export const play = (form, h) => { how = h; return use(form).play(form, h); }, stop = () => now.stop(), tempo = v => { how = { ...how, tempo: v }; now.tempo(v); };
+let how = {}; export const play = (form, h) => { how = h; return use(form).play(form, h); }, stop = () => { now.stop(); if (now !== app) app.stop(); }, tempo = v => { how = { ...how, tempo: v }; now.tempo(v); };
 /** A change that hands the song to the other band goes on from the same bar. */
 export const edit = form => { const was = now, at = was.playing() && was.where(), due = was.busy(); use(form); if (now === was) return now.edit(form); if (!at && due) return play(form, how); if (at) play(form, { ...how, section: at.section || 0, bar: at.bar || 0, seg: 0, countIn: false }); };
-export const volume = v => { app.volume(v); ours.volume(v); }, where = a => now.where(a), next = () => now.next(), beats = w => now.beats(w), strings = i => now.strings(i), levels = (a, i) => now.levels(a, i);
+export const volume = v => { app.volume(v); ours.volume(v); }, where = a => now.where(a), next = () => now.next(), beats = w => app.turning() ? app.beats(w) : now.beats(w), strings = i => now.strings(i), levels = (a, i) => now.levels(a, i);
 // Exercises, loops from lessons and the drum under a finger are the app's own, whichever band has the song.
+/** A rhythm by itself, on the same clock. The song's band makes room for it. */
+export const round = (plan, bpm) => { if (now !== app) now.stop(); return app.round(plan, bpm); }, turning = app.turning, groove = (s, i) => app.groove(s, i);
 export const loop = app.loop, styles = app.styles, players = app.players, tap = app.tap, grid = () => now === app ? app.grid() : null, save = (s, kind, bpm) => (mine(s) ? ours : app).save(s, kind, bpm);

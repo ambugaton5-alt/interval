@@ -3,22 +3,25 @@
 // The pieces are the neck's own clay, traced in the same light, so a note that sounds glows in both places at once.
 import * as model from './model.js'; import * as sound from './sound.js'; import * as book from './view-chords.js';
 import { makeKey, show, parse, ascii, mod, clamp, keyOf, SCALES, MODES, FAMILIES, chordsOf } from './kit.js'; import { ruler as modesOf } from './bench.js';
+import { more, PICTURES, RHYTHMS, thumb } from './idea-pictures.js'; import { pictures } from './pictures/index.js';
 export const LOOSE = 15, DAYS = [1, 3, 7, 16, 35], DAY = 864e5;      // pieces off the strings are numbered as if they lay on a sixteenth string
 export const LIST = [
-  { id: 'ruler', name: 'Mode ruler', ask: 'Which one note turns one mode into the next?', words: 'Seven modes from bright to dark, every note over its own fret' },
-  { id: 'moves', name: 'Two stay and one moves', ask: 'What changes when C becomes Am?', words: 'How one chord turns into another, note by note' },
-  { id: 'seam', name: 'Why the shape bends', ask: 'Why does a shape change between strings 3 and 2?', words: 'The strings set side by side by how they sound' }];
+  { id: 'ruler', subject: 'Scales and keys', terms: ['mode', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian'], name: 'Mode ruler', ask: 'Which one note turns one mode into the next?', words: 'Seven modes from bright to dark, every note over its own fret' },
+  { id: 'moves', subject: 'Harmony', terms: ['voice-leading', 'common-tone'], name: 'Two stay and one moves', ask: 'What changes when C becomes Am?', words: 'How one chord turns into another, note by note' },
+  { id: 'seam', subject: 'The neck', terms: ['b-string-shift'], name: 'Why the shape bends', ask: 'Why does a shape change between strings 3 and 2?', words: 'The strings set side by side by how they sound' }];
+// Every picture there is, and the subjects they are kept under. A word of the library finds its picture by the words the picture is about.
+export const ALL = [...LIST, ...PICTURES.map(x => ({ ...x, ask: pictures[x.id]('C').question, words: x.terms.join(' ').replace(/-/g, ' ') })), { id: 'r:mine', subject: 'Rhythm', name: 'Your own rhythm', ask: 'Put the strokes where you want them and hear it back.', words: 'write strum pattern make rhythm', terms: [] }, ...RHYTHMS.map(x => ({ ...x, words: x.full }))], SUBJECTS = ['The neck', 'Harmony', 'Scales and keys', 'Melody and form', 'Rhythm'], about = term => ALL.filter(x => x.terms.includes(term));
 // The app's own drawings (dev/src/page/blocks/15-fw-icons.js).
-const ICON = { ruler: '<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7.5 6v4M12 6v6m4.5-6v4"/><rect x="9.5" y="14.5" width="5" height="4" rx=".75" class="dab"/>', moves: '<path d="M4 6.5h16M4 12h16"/><path d="M4 17.5c7 0 7-1 16-3.5" class="dab_"/>', seam: '<path d="M4 18h5v-3.5h5V11h3V7.5h4"/><circle cx="15.5" cy="11" r="2.2" class="dab"/>' };
+const ICON = { picture: '<path d="M6 15.5L12 7l6 5.5"/><circle cx="6" cy="16" r="2.6" class="dab"/><circle cx="12" cy="6.5" r="2.6" class="dab"/><circle cx="18" cy="13" r="2.6" class="dab"/>', rhythm: '<path d="M2.5 14h19M5 6v2.5M12 6v2.5M19 6v2.5"/><circle cx="5" cy="14" r="2.7" class="dab"/><circle cx="15.5" cy="14" r="2.7" class="dab"/>', ruler: '<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7.5 6v4M12 6v6m4.5-6v4"/><rect x="9.5" y="14.5" width="5" height="4" rx=".75" class="dab"/>', moves: '<path d="M4 6.5h16M4 12h16"/><path d="M4 17.5c7 0 7-1 16-3.5" class="dab_"/>', seam: '<path d="M4 18h5v-3.5h5V11h3V7.5h4"/><circle cx="15.5" cy="11" r="2.2" class="dab"/>' };
 const word = n => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][n] ?? String(n), and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1), esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const HOP = { 1: 'climbs a half step', 2: 'climbs a whole step', 3: 'climbs three frets', '-1': 'drops a half step', '-2': 'drops a whole step', '-3': 'drops three frets' }, hop = d => HOP[d] ?? `${d > 0 ? 'climbs' : 'drops'} ${Math.abs(d)} frets`;
 
 // P is what the page lends: el, type, state, change, instrument, board, geo (where the windows are), redraw, hear, guide (go to a lesson), take (keep what is shown and close), close, open_, muted, store, keep, calm
 export function ideas(P) {
-  const { el } = P; let run = null;
+  const { el } = P; let run = null, open_ = null;
   // ---- Sound, with the picture keeping time ----
   const midi = (s, f) => P.instrument().midi[s] + f, low = s => Math.max(P.instrument().capo || 0, P.instrument().starts?.[s] || 0);
-  function hush() { if (!run) return; clearInterval(run.timer); for (const v of run.voices) sound.stop(v); const end = run.end; run = null; end?.(); P.playing(); }
+  function hush() { open_?.stop?.(); if (!run) return; clearInterval(run.timer); for (const v of run.voices) sound.stop(v); const end = run.end; run = null; end?.(); P.playing(); }
   async function perform(notes, cues = [], end) {
     hush(); P.open_(); const r = run = { voices: [], end }; P.playing(); await sound.ready(notes.map(n => ({ s: n.s, f: n.f, midi: midi(n.s, n.f) }))).catch(() => {}); if (run !== r) return; const t0 = sound.context().currentTime + .07, last = Math.max(...notes.map(n => n.t + (n.d || 1.4))), todo = [...cues].sort((a, b) => a.t - b.t);
     for (const n of notes) sound.play(keyOf(n.s, n.f), n.s, n.f, midi(n.s, n.f), t0 + n.t, n.v ?? .75, n.d || 1.4).then(v => run === r ? r.voices.push(v) : sound.stop(v)).catch(() => {});
@@ -204,6 +207,8 @@ export function ideas(P) {
       } };
     return me;
   }
-  const MAKE = { ruler, moves, seam };
-  return { icon, make: (id, o = {}) => MAKE[id]?.(o) ?? null, hush, get playing() { return !!run; }, due: (now = Date.now()) => LIST.filter(x => P.store.ideas?.[x.id]?.due <= now), later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
+  const playKeyOf = (on, name, act) => el('button.pkey.dark', { 'data-k': 'iplay', title: 'Space', on: act }, el('i', { html: on ? '<svg viewBox="0 0 10 10"><path d="M1.5 1.5H8.5V8.5H1.5Z"/></svg>' : '<svg viewBox="0 0 10 10"><path d="M1.8 .8L9 5L1.8 9.2Z"/></svg>' }), el('span', {}, on ? 'Stop' : name));
+  const { picture, rhythm } = more(P, { txt, line, piece, key, playKey, playKeyOf, swap, head, homes, homeKey, sing, perform, strike: l => { P.open_(); sound.ready(l.map(n => ({ s: n.s, f: n.f, midi: midi(n.s, n.f) }))).then(() => { const t0 = sound.context().currentTime + .02; for (const n of l) sound.play(keyOf(n.s, n.f), n.s, n.f, midi(n.s, n.f), t0 + n.t, n.v, n.d).catch(() => {}); P.board().wake(); }).catch(() => {}); }, hush, settleOn, and, songs: P.songs, words: P.words, playing: () => !!run }), MAKE = { ruler, moves, seam };
+  const make = (id, o = {}) => { const g = fresh_(id, o); if (g) { g.o = o; open_ = g; } return g; }, fresh_ = (id, o) => MAKE[id]?.(o) ?? (pictures[id] ? picture({ ...o, id }) : o.block || o.doc || o.song ? rhythm({ ...o, id }) : id.startsWith('r:') ? rhythm({ ...o, term: id.slice(2) }) : null);
+  return { icon, thumb, make, hush, get playing() { return !!run || !!open_?.busy; }, again: () => { P.playing(); }, due: (now = Date.now()) => ALL.filter(x => P.store.ideas?.[x.id]?.due <= now), later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
 }

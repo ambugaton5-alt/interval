@@ -3,7 +3,8 @@ const G = globalThis.IntervalGroove
 export const voices = {
   strum: 'Strum', click: 'Click', 'drums.K': 'Kick', 'drums.S': 'Snare',
   'drums.H': 'Hi-hat', 'drums.O': 'Open hat', 'drums.T': 'Tom', 'drums.X': 'Rim',
-  'drums.R': 'Ride', 'drums.C': 'Crash', bass: 'Bass'
+  'drums.R': 'Ride', 'drums.C': 'Crash', bass: 'Bass',
+  'drums.B': 'Ride bell', 'drums.Q': 'Tambourine', 'drums.Y': 'Shaker', 'drums.Z': 'Brushes', 'drums.L': 'Clap', 'drums.M': 'Mid tom', 'drums.F': 'Floor tom', 'drums.P': 'Pedal hat'
 }
 export function blank(meter, div, voice = 'strum', bars = 1) {
   const lane = {voice, div, hits:[]}

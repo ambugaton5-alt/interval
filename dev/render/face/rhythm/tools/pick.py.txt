@@ -1,0 +1,6 @@
+import numpy as np, cv2, sys
+def tone(x): x=np.clip(x,0,None); return np.clip((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0,1) if False else 1-np.exp(-1.35*x)
+for n in ('day','night'):
+    a=np.fromfile(n+'.f32',np.float32).reshape(512,512,4); A=np.clip(a[...,3],0,1); c=a[...,:3]/np.maximum(A,1e-5)[...,None]; c=tone(c)**(1/2.2)
+    im=np.dstack([c[...,2],c[...,1],c[...,0],A]); im=(np.clip(im,0,1)*255+.5).astype(np.uint8); im=cv2.resize(im,(256,256),interpolation=cv2.INTER_AREA); cv2.imwrite('pick-'+n+'.png',im)
+    bg=np.full((256,256,3),(230,236,240) if n=='day' else (38,46,52),np.uint8); al=im[...,3:]/255.; s=(im[...,:3]*al+bg*(1-al)).astype(np.uint8); cv2.imwrite('see-'+n+'.png',cv2.resize(s,(512,512),interpolation=cv2.INTER_CUBIC)); cv2.imwrite('small-'+n+'.png',cv2.resize(s,(96,96),interpolation=cv2.INTER_AREA))
