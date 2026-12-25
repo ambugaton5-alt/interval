@@ -9,7 +9,8 @@ Branched from `one-neck`. Everything here is in `dev/src/ensemble`, `dev/ensembl
 | Style | Who plays | Why, in Owner's words or by his ear |
 | --- | --- | --- |
 | Metal: gallop, metal, power metal, thrash, low riffs, stoner, doom | The new band: a musician's rhythm, notes of its own | Pair 1 threw out the musician's notes. Pair 4 threw out the band's own rhythm |
-| Prog, melodic prog, jazz metal | The new band, rhythm and notes of its own, over a real drummer | Pair 5. Jazz metal goes with them and nobody has heard it |
+| Prog, melodic prog | The new band, rhythm and notes of its own, over a real drummer | Pair 5 |
+| Jazz metal, funk metal | The new band: a fusion or funk rhythm section, and a heavy guitar that plays what the bass plays | **Nobody has heard it.** The riff writer they had before was turned down |
 | Easy grooves: city pop, soul, bossa, ballad and so on | The old band | Pair 6 |
 | Funk | The old band | “the best thing it's produced so far” |
 | Jazz, rock, grunge, punk | The old band | **Waiting for his ears: pairs 7 to 9** |
@@ -31,7 +32,7 @@ node dev/ensemble/written/learn.mjs
 node dev/render/face/serve.mjs --open
 ```
 
-- The fourth line fetches the scores, learns, and writes the band's book to `G:/interval-band/people/band.bin`. A few minutes, once. **Run it again if you ran it before 25 December, 13:00:** the book holds more now.
+- The fourth line fetches the scores, learns, and writes the band's book to `G:/interval-band/people/band.bin`. A few minutes, once. **Run it again if you ran it before 25 December, 14:30.** The scores are read differently since then, and the drummers’ fills are in it.
 - `?band=old` in the page's address is the old band everywhere, `?band=new` the new one wherever it has teachers.
 - **Nobody has heard this through the full sample library.** Levels were set with the small sounds on the cloud machine.
 
@@ -49,12 +50,16 @@ node dev/render/face/serve.mjs --open
 
 ## New since the morning of 25 December
 
+- **Many scores had been read wrong, jazz most of all.** The beats of these recordings were tapped by hand, up to a fifth of a beat out for bars at a time. In 45% of the jazz scenes nobody played the first beat, because it had been cut off. The reading now follows the drummer and the bassist. Besides that, 14 pieces slipped to the next sixteenth or triplet halfway and stayed there, seven had their bar lines a beat out, and nine were counted half as fast as they feel. All of it is put right (`dev/tests/reading.mjs`). **Pairs 1 to 9 were made before this.** Easy grooves and jazz deserve another hearing, whatever he says about pair 8.
 - **Change the key, the scale or a chord and it is the same people playing the same thing, hit for hit.** Only the notes move. Before, another scale brought another band, which buried the one thing a scale change should show. Held in a new field of the song, `chosen`. Another style or “another way” still brings other people.
+- **A loop isn't the same three minutes twice.** The riff comes back every time. The other sections are other music, by the same people or people who play like them, and a drummer who has played the same eight bars before leaves them another way. Jazz has no riff to come back to, so there everybody plays on.
+- **The page's three settings reach the new band.** Energy makes it thinner and softer or fuller and harder. With little room for you it has a tune of its own. Changes says how often there is something new. The riff stays through all of them.
+- **Easier loops in metal and prog are played by the new band too:** somebody's plainest riff, slower, over a drummer who keeps it steady (choice `gentle`). In odd meters they are still the old band's.
 - **Prog goes somewhere.** Eight bars of a riff have an answer and an ending. Its quiet sections are clean, with a broken chord somebody really played, and its drummers have something to say.
-- **Odd bars** keep their backbeat in one place and their pickups. A bar cut from four to seven gives up the eighth it misses least.
-- **Strums keep their direction**, power chords land as one blow, and basses stay on their neck.
-- **A fifth upside down is the root.** 18 of 54 heavy loops had an accent on the wrong note.
-- **Jazz metal is its own thing:** riffs that go on, somebody saying the ninths over them, quiet sections learned from fusion.
+- **Blends that are blends.** In funk metal and jazz metal a heavy guitar joins the bass of a funk or fusion band, an octave up. The clean sections stay with the people it came from.
+- **Odd bars** keep their backbeat in one place and their pickups. **Strums** keep their direction, power chords land as one blow, and basses stay on their neck. **A fifth upside down is the root:** 18 of 54 heavy loops had an accent on the wrong note.
+- **Doom** drags plain riffs down to its own speed. A drummer with brushes plays the ride instead.
+- **It thinks one section ahead.** The longest wait while playing went from 365 to 35 ms.
 - **Idea pairs about scales and time** are played by the new band in its styles. Pairs about chords and hands are the old band's.
 
 ## What the listening taught
@@ -68,6 +73,7 @@ Measurements said yes to everything he turned down. **What found the faults was 
 - A pianist's ninth without its root was read as another chord.
 - Tambourine and shaker were left out. They are in a third of the music.
 - 46 scenes opened with the drum fill that belonged at their end.
+- The first beat of nearly half the jazz scenes was missing, and a blues sat a triplet beside the beat for forty bars.
 
 The best check so far: move a scene onto its own chords. It should come out as it went in.
 
@@ -78,11 +84,14 @@ The best check so far: move a scene onto its own chords. It should come out as i
 | Same hits after a change of key, scale or chords | All of them in the new band's styles. In the old band's, 244 of 252 changes; the other 8 are heavy riffs whose chords arrive elsewhere |
 | Notes outside the scale | None |
 | Half steps held between two players | Under .06 to .2 beats in nine loops out of ten |
-| A change while it plays | Worked out in 11 to 59 ms, heard at the next bar line, nothing late. The longest step in a drill through ten keys is 100 ms |
+| A change while it plays | Worked out in 10 to 90 ms, heard at the next bar line, nothing late |
+| A loop that turns, three times round, six styles | Nothing late, nothing silent for more than a bar. The longest wait is 35 ms |
+| Sections with other music the second time round | About two in three. The riff: note for note the same |
+| First beat of a scene that nobody plays, in jazz | 2 to 5%. It was 39 to 51% |
 | Backbeats left in a bar cut to seven | 95%, and every pickup. It was 90.5% and no pickups |
 | Second half of a prog riff the same as the first | 50%, as in real ones. It was 79% |
 
-- **Tests:** 130 pass: `ensemble`, `modes`, `soloist` (the three required), `people`, `band_brain`, `pairs`, `written`, `adapt`, `surprise`.
+- **Tests:** all pass: `ensemble`, `modes`, `soloist` (the three required, 58), and `people`, `reading`, `band_brain`, `pairs`, `written`, `adapt`, `surprise`, `easier`.
 - **The pages, with the new band on:** `over.cjs` 91,174 right, `scale.cjs` 4,068 right, none wrong. Run them by themselves: beside other work `over.cjs` counts late notes as wrong.
 
 ## For the lesson pages: idea pairs
@@ -132,17 +141,15 @@ He wants large, dynamic sample libraries, and to do that part when his PC is on.
 
 ## Not good enough yet
 
-- **Every pass of a loop is the same three minutes.**
-- **Easier loops are always the old band's**, metal too.
 - **7/8 near 118 bpm** mostly uses bars cut from four. The pieces really written in seven are at 88, 103 and 140.
-- **Doom has poor teachers**, reggae has three pieces, blues and jazz waltz two. Folk, country, motown and disco have nobody.
-- Locked parts, listening modes and the page's mood do nothing in the new band's styles. A locked part brings the old band back.
+- **Reggae has three pieces to learn from**, blues and jazz waltz two. Folk, country, motown and disco have nobody.
+- Locked parts and listening modes do nothing in the new band's styles. A locked part brings the old band back.
 - Congas, bells and claves in the scores aren't played. The band has no recordings of them on a phone, and he doesn't want stand-ins.
-- Funk metal and heavy blues still use the riff writer he turned down.
+- Heavy blues still uses the riff writer he turned down. It is in 12/8, which the new band doesn't play yet.
 
 ## Next
 
 1. **His answers to pairs 7 to 9.** Set `now`, write the date and his words in `heard`, and take the losers out.
 2. **On the PC:** the sounds above, then one metal, one prog, one jazz and one Dorian loop through them. Set the levels there: `faders.mjs` holds how loud each instrument comes out, measured, and how loud he liked it.
 3. Tone, toward Archetype: Plini. The bass rigs stay.
-4. A loop that isn't the same the second time round, and easier loops by the new band.
+4. Easy grooves and jazz again, now that they are read right: today's band against the new one.

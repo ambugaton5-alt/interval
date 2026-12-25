@@ -25,6 +25,18 @@ That split is Owner's, from the blind pairs of 25 December. `own` says how far i
 
 The people stay. A song remembers the chart they were chosen for (`chosen`), and another key, scale, tempo or chord is that performance moved: every hit where it was, and the same riff in the new scale. Another style, or “another way”, brings other people.
 
+## When it comes round again
+
+The riff and its sections stay, played by the same people. Every other kind of section takes turns: the music of the first time, then up to three others (`nextTime` in `song.mjs`). A drummer who has played the same bars before ends them another way (`fills.mjs`). While one section plays, the next is worked out (`foresee` in `transport.mjs`).
+
+## The three settings
+
+| | What it does |
+| --- | --- |
+| Energy | Thinner, softer, hats closed. Or fuller, harder, hats open when the band is at its biggest. It never changes who plays the riff |
+| Room for you | With some of it the band has a tune when the riff comes back, with little from the start |
+| Changes | Few: every time round is the first one again. Many: every section that comes back is something else |
+
 ## What always holds
 
 - Every note is in the scale you are practicing.
@@ -53,6 +65,7 @@ The people stay. A song remembers the chart they were chosen for (`chosen`), and
 | `match.mjs` | Which parts sound as if they were played together |
 | `meter.mjs` | Seven, five and three out of music in four. Music that was written in seven goes first |
 | `hands.mjs` | Strings and frets, palm mutes, touch, the pocket |
+| `fills.mjs` | How a drummer leaves a section, and what is a fill |
 | `guests.mjs` | Somebody a section can't do without: a broken chord for a quiet one, a ninth over a jazz metal riff |
 | `faders.mjs` | How loud each player should be, worked out from what they play |
 | `book.mjs` | The one file it is all kept in |
@@ -60,9 +73,11 @@ The people stay. A song remembers the chart they were chosen for (`chosen`), and
 ## Who still plays the old way
 
 - Every style that isn't in `people.now` (`choices.mjs`). Funk, folk, country, motown and disco have no teachers at all: there was nobody good to learn from, or, for funk, the old band was the best thing Owner had heard.
-- Styles marked exact, compound meters, idea pairs about chords and hands, easier loops, locked parts, and a song with a tune you wrote.
+- Styles marked exact, compound meters, idea pairs about chords and hands, easier loops in odd meters, locked parts, and a song with a tune you wrote.
 
 ## Its teachers
+
+The reading is in `dev/ensemble/written`: `score.mjs` finds the beat and the bars, `read.mjs` who plays what, `lessons.mjs` cuts the scenes. Beats that people tapped along are corrected by what the drummer and the bassist play.
 
 - **RWC Music Database** (AIST), CC BY-NC 4.0. For private use. No scene, score or number learned from it goes in the repository or on a public page.
 - **Freedoom**, BSD 3-Clause.
