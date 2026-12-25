@@ -7,7 +7,7 @@ export const JOB = { R: 0, T: 1, F: 2, S: 3, n: 4, e: 5, s: 6, c: 7 };
 const KIND = { 5: [0, 7], '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], m7b5: [0, 3, 6, 10], sus4: [0, 5, 7], dim: [0, 3, 6, 9], aug: [0, 4, 8] };
 const grounds = new Map();
 /** One chord in one key: for each of the twelve notes, its job, whether the scale has it, which step it is, and whether it rubs against the chord when held. */
-function lay(root, iv, scale) {
+export function lay(root, iv, scale) {
   const id = root + ':' + iv + ':' + scale; let g = grounds.get(id); if (g) return g; const rel = scale.map(p => mod(p - root)).sort((a, b) => a - b), jobs = Array(12).fill('c'), step = Array(12).fill(0), has = Array(12).fill(false), tone = Array(12).fill(false), rub = Array(12).fill(0);
   for (let o = 0; o < 12; o++) { const k = rel.indexOf(o); has[o] = k >= 0; step[o] = k >= 0 ? k : rel.filter(x => x < o).length - .5; }
   for (const o of iv) { tone[o] = true; jobs[o] = o === 0 ? 'R' : o === 3 || o === 4 ? 'T' : o >= 6 && o <= 8 ? 'F' : o === 5 ? 'e' : o === 2 ? 'n' : 'S'; if (!has[o]) step[o] = Math.round(step[o]); }
@@ -31,7 +31,7 @@ export function ahead(tl, key, at, len, T) {
   const L = tl.changes.filter(c => c.t / T < at + len - .01 && c.end / T > at + .01).map(c => ({ t: Math.max(0, c.t / T - at), end: Math.min(len, c.end / T - at), c: c.c })), out = []; for (const x of L) { if (x.c.nc) { out.push({ ...x, g: null }); continue; } const p = out.at(-1); if (p && p.c === x.c && Math.abs(p.end - x.t) < .01) { p.end = x.end; continue; } const S = scaleFor(x.c, key), r = x.c.bass ?? x.c.root; out.push({ ...x, g: lay(x.c.root, x.c.tones.map(t => mod(t.pc - x.c.root)).sort((a, b) => a - b), S.map(s => s.pc)), low: r }); }
   return over(out, len);
 }
-function over(L, len) {
+export function over(L, len) {
   const find = t => { let i = 0; while (i < L.length - 1 && L[i + 1].t <= t + .02) i++; return i; };
   /** A note that arrives early belongs to the chord it is early for. */
   const at = (t, d = 0) => { const i = find(t), nx = L[i + 1]; if (nx && nx.t - t <= .76 && d > (nx.t - t) * 1.6) return nx; return L[i]; };

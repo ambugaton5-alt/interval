@@ -49,8 +49,9 @@ function clock(tempo) {
   return { sec: b => { const m = last('b', b); return m.s + (b - m.b) * 60 / m.q; }, beat: s => { const m = last('s', s); return m.b + (s - m.s) * m.q / 60; }, bpm: end => { const w = new Map(); M.forEach((m, i) => { const z = Math.min(end, M[i + 1]?.b ?? end); if (z > m.b) w.set(m.q, (w.get(m.q) || 0) + z - m.b); }); return [...w].sort((p, q) => q[1] - p[1])[0]?.[0] ?? M[0].q; } };
 }
 /** Notes in beats from the first bar line, the bars, and whether the timing is a person's. */
-export function timed(file, { beats = null, played = null } = {}) {
+export function timed(file, { beats = null, played = null, hands = null } = {}) {
   const x = midi(fs.readFileSync(file)); if (!x) throw Error(`${file} isn’t a score I can read.`); const C = clock(x.tempo), end = Math.max(...x.notes.map(n => n.t));
+  if (hands) for (const n of x.notes) if (n.ch !== 9 && n.w.length) n.h = hands(n, C); // what the pitch wheel did to it, read before anything is moved
   if (!beats) { const sig = x.sig.length ? x.sig : [[0, 4, 4]], bars = []; for (let t = 0; t < end - .01;) { const s = sig.filter(q => q[0] <= t + .01).at(-1) || sig[0], len = s[1] * 4 / s[2]; bars.push([t, len]); t += len; } return { notes: x.notes, bars, bpm: C.bpm(end), played: false }; }
   // Somebody tapped the beats along to the recording. If the file was written on a grid, that grid is better than any tapping; otherwise the taps are the only clock there is.
   const B = tapped(beats), tb = B.map(b => C.beat(b[0])), gap = med(tb.slice(1).map((v, i) => v - tb[i])), k = [1, 2, .5].find(r => Math.abs(gap - r) < .04 * r), up = k === .5 ? 2 : 1, V = x.notes.map(n => n.t * up);
