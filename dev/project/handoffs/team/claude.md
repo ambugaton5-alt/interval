@@ -2,7 +2,7 @@
 
 **Owner.** “Completely integrate, hone and polish any approved prototypes, plus each existing component”, and “seamlessly integrate any tools/features/designs from the previous interval that improve upon the new one”.
 
-**What changed.** New in `dev/render/face/`: `changes.js` (what fits each chord), `bench.js` (the tools), `find.js` (what a search meant), and `tools/changes.cjs`, `bench.cjs`, `over.cjs`. From the old app: which input the guitar is on, One note, chord partners, looping by dragging, the lessons' own fingerings, printing, three reading sizes, and a fact a day. No app source changed. The band and the music brain are untouched.
+**What changed.** New in `dev/render/face/`: `changes.js` (what fits each chord), `bench.js` (the tools), `find.js` (what a search meant), and `tools/changes.cjs`, `bench.cjs`, `playing.cjs`. From the old app: which input the guitar is on, One note, chord partners, looping by dragging, the lessons' own fingerings, printing, three reading sizes, and a fact a day. No app source changed. The band and the music brain are untouched.
 
 **Not checked.** By ear, on a real guitar, on the RTX 4080, or with Owner's own saves.
 

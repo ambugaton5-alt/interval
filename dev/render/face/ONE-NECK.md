@@ -57,7 +57,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | `tools/figures.cjs` | 270 figures, 956 views. The places raised are the places the lesson wrote |
 | `tools/changes.cjs` | Every chord of every song, and the textbook cases: what fits, what changed, what is coming |
 | `tools/bench.cjs` | The tools, Find, grips, bars and styles, without a page |
-| `tools/over.cjs` | Every song on the page: the neck prints what fits, bars stand clear of each other, coming notes come on time and leave |
+| `tools/playing.cjs` | Every song on the page: the neck prints what fits, bars stand clear of each other, coming notes come on time and leave |
 | `tools/addresses.cjs`, `write.cjs`, `menu.cjs`, `stage.cjs` | Links, edits, the old control values, three window sizes |
 
 `node dev/render/face/serve.mjs --open` opens the page at Interval's own address, in the window profile Interval uses, so that Owner's songs are on the shelf. Close Interval first.
