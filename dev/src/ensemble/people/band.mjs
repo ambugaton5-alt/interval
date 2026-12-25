@@ -157,9 +157,11 @@ export function rubs(notes, len) {
  * A chord that holds the note your scale is known by has to say it: the C♯ of an A chord is what makes E Dorian. Where nobody does, one note of the riff that was moving anyway goes there.
  * A riff that never moves turns there on its way out of the chord, and over a chord that only rings the right-hand guitar adds it on top.
  */
-export function spoken(notes, to, key, low = LOW.gtr) {
-  const own = (ABOUT[key.mode]?.own || []).map(x => mod(key.pc + x)); if (!own.length) return notes; let out = notes; const near = (m, p, floor) => { const x = m + mod(p - m + 5) - 5; return x < floor ? x + 12 : x; };
-  for (const c of to.list) {
+export function spoken(notes, to, key, low = LOW.gtr, point = null, bar = 4) {
+  const own = point ? point.slice(0, 1) : (ABOUT[key.mode]?.own || []).map(x => mod(key.pc + x)); if (!own.length) return notes; let out = notes; const near = (m, p, floor) => { const x = m + mod(p - m + 5) - 5; return x < floor ? x + 12 : x; };
+  // Over a chord that stays for a long time it is said again every four bars, and every two when the note is the whole point.
+  const every = bar * (point ? 2 : 4), spans = to.list.flatMap(c => { const k = Math.max(1, Math.round((c.end - c.t) / every)), w = (c.end - c.t) / k; return Array.from({ length: k }, (_, i) => ({ g: c.g, t: c.t + i * w, end: c.t + (i + 1) * w })); });
+  for (const c of spans) {
     const o = c.g ? own.filter(p => c.g.tone[mod(p - c.g.root)]) : []; if (!o.length || out.some(n => !['drums', 'bass'].includes(n[0]) && o.includes(mod(n[3])) && Math.min(n[1] + n[2], c.end) - Math.max(n[1], c.t) > .1)) continue;
     const at = new Map(); for (const n of out) if (n[0] === 'gtr' && n[1] >= c.t - .06 && n[1] < c.end - .06) (at.get(r12(n[1])) || at.set(r12(n[1]), []).get(r12(n[1]))).push(n); const E = [...at.values()];
     if (!E.length) { // nobody riffs here, so it goes into the longest chord somebody holds
@@ -182,6 +184,6 @@ export function eased(notes, to) {
 }
 /** Several goes at the same section, and the one the band would keep: phrases most like a person's, and nobody rubbing against anybody for long. */
 export function* takes(scene, o, many = 8) {
-  let best = null; for (let k = 0; k < many; k++) { const r = yield* sectioning(scene, { ...o, seed: (o.seed || 1) + k * 97 }), rub = rubs(r.notes, o.n * scene.m), s = r.score - Math.max(0, rub - .15) * 6; if (!best || s > best.s) best = { ...r, s, rub, take: k }; yield; } if (best) { best.notes = eased(best.notes, o.to); if (o.own !== 0) best.notes = spoken(best.notes, o.to, o.key, o.low).sort((a, b) => a[1] - b[1]); } return best;
+  let best = null; for (let k = 0; k < many; k++) { const r = yield* sectioning(scene, { ...o, seed: (o.seed || 1) + k * 97 }), rub = rubs(r.notes, o.n * scene.m), s = r.score - Math.max(0, rub - .15) * 6; if (!best || s > best.s) best = { ...r, s, rub, take: k }; yield; } if (best) { best.notes = eased(best.notes, o.to); if (o.own !== 0) best.notes = spoken(best.notes, o.to, o.key, o.low, o.point, scene.m).sort((a, b) => a[1] - b[1]); } return best;
 }
 export const keep = finish;

@@ -9,7 +9,7 @@
 //     player.play({ only: [0, 3] });                                 // just the first half, round and round
 //     song.score().pair                                              // what changed, in which bars, and who plays it
 import { T, mod, chord, parseKey, spell, guides, scaleFor, low, nameIn, homeName, tone } from './theory.mjs';
-import { parse, show, meter } from './chart.mjs'; import { styleOf } from './styles.mjs'; import { compose, timeline } from './ensemble.mjs'; import { built, homeChord, dress } from './modes.mjs'; import { GTR } from './hands.mjs'; import { Performer } from './feel.mjs';
+import { parse, show, meter } from './chart.mjs'; import { styleOf } from './styles.mjs'; import { compose, timeline } from './ensemble.mjs'; import { built, homeChord, dress } from './modes.mjs'; import { GTR } from './hands.mjs'; import { Performer } from './feel.mjs'; import { tasteOf } from './choices.mjs';
 
 const CALM = { space: .5, variation: 0, energy: .5 }, CHORDS = ['keys', 'keys2', 'gtr', 'gtr2', 'gtrR'], TEAM = ['bass', 'gtr', 'gtr2', 'keys', 'keys2'];
 const near = (a, b) => mod(a - b + 6) - 6, real = n => n.m != null && n.art !== 'dead';
@@ -78,11 +78,14 @@ export function pair(what, { tonic = null, style = null, bpm = null, seed = 1, m
 }
 
 // ─── Playing one ────────────────────────────────────────────────────────────
+/** What the band is asked to play: the first half, by itself. The people it learned from play scales and time. Other chords under the same riff, and the same chords in another hand, are still the old band's. */
+export function firstHalf(doc, chart, options) {
+  const P = doc.pair, bars = chart.bars, n = bars.length / 2, text = show({ ...chart, bars: bars.slice(0, n) }).replace(/^\[[^\]]*\] /, ''); return { ...options, chart: parse(text, { key: chart.key, meter: bars[0].m.sig, group: doc.group, bpm: chart.bpm }), form: ['state'], blocks: null, loop: true, ending: false, melody: null, tune: false, point: P.point || null, insert: null, first: null, ...(['mode', 'time'].includes(P.kind) ? {} : { taste: { ...tasteOf(options.taste), people: false } }) };
+}
 /** The whole performance: the first half as the band plays it, then the same performance with the fact changed. */
 export function pairScore(doc, chart, options) {
   const P = doc.pair, bars = chart.bars, n = bars.length / 2; if (!Number.isInteger(n) || !n) throw Error('An idea pair needs two halves with the same number of bars.'); const len = bars[n].at; if (P.how !== 'short' && bars.slice(0, n).some((b, i) => b.len !== bars[n + i].len)) throw Error('The two halves of an idea pair have to be counted the same way.');
-  const KA = chart.key, KB = P.key ? parseKey(P.key) : KA, text = show({ ...chart, bars: bars.slice(0, n) }).replace(/^\[[^\]]*\] /, ''), A = parse(text, { key: KA, meter: bars[0].m.sig, group: doc.group, bpm: chart.bpm });
-  const whole = compose({ ...options, chart: A, form: ['state'], blocks: null, loop: true, ending: false, melody: null, tune: false, point: P.point || null, insert: null }), style = whole.styleObj;
+  const KA = chart.key, KB = P.key ? parseKey(P.key) : KA, whole = compose(firstHalf(doc, chart, options)), style = whole.styleObj;
   const secs = [0, 1].map(i => ({ role: 'state', label: P.label?.[i] || (i ? 'Then' : 'First'), e: whole.sections[0].e, you: 0, i, bars: Array.from({ length: n }, (_, k) => k + i * n), half: i })), tl = timeline({ ...chart }, secs, { loop: true, ending: false }), at = t => tl.at(Math.max(0, Math.min(tl.len - 1, t)));
   const there = t => { const b = bars.findLast((b, i) => i < n && b.at <= t), c = bars[b.i + n]; return t - b.at < c.len ? c.at + t - b.at : null; };
   // Each hit is given a take, so that both halves strike the same recordings. The guitar's double has takes of its own.
@@ -90,7 +93,7 @@ export function pairScore(doc, chart, options) {
   const x = { KA, KB, at, len, total: tl.len, n, bars, style, how: P.how, bpm: whole.bpm }, move = { mode: steps, hand: held, time: moments, chord: others }[P.kind] || others, tracks = {}, moved = [];
   for (const [w, L] of Object.entries(first)) {
     const twin = L.map(q => { const t = there(q.t); return t == null ? null : { ...q, t, sec: 1, of: q, ...(q.hit != null ? { hit: there(q.hit) ?? t } : {}) }; }).filter(Boolean), out = w === 'drums' && P.kind !== 'time' ? twin : move(w, twin, x); tracks[w] = [...L, ...out];
-    if (w !== 'gtrR') for (const q of out) if (q.m != null && q.m !== q.of.m) moved.push({ who: w, bar: bars.findLast(b => b.at <= q.of.t).i, t: q.of.t, was: nameIn(at(q.of.t).c, KA, q.of.m), now: nameIn(at(q.t).c, KB, q.m), from: q.of.m, to: q.m });
+    for (const q of out) if (q.m != null && q.m !== q.of.m && !(w === 'gtrR' && first.gtr?.some(z => z.t === q.of.t && z.m === q.of.m))) moved.push({ who: w, bar: bars.findLast(b => b.at <= q.of.t).i, t: q.of.t, was: nameIn(at(q.of.t).c, KA, q.of.m), now: nameIn(at(q.t).c, KB, q.m), from: q.of.m, to: q.m });
   }
   return { ...whole, chart, sections: secs, tl, tracks, len: tl.len, loop: true, ledger: whole.ledger.filter(l => (l.bar ?? 0) < n && (l.sec ?? 0) === 0), said: [], pair: { ...P, n, halves: secs.map((s, i) => ({ label: s.label, from: i * n, n, at: i ? len : 0, len: i ? tl.len - len : len, key: (i ? KB : KA).name, chords: s.bars.map(k => bars[k].chords.map(c => c.sym).join(' ')) })), moved, ...summary(moved, P, bars, n), ...(P.kind === 'hand' ? { travel: [0, 1].map(i => travel(tracks, x, i)) } : {}) } };
 }

@@ -11,7 +11,7 @@ import { styleOf } from './styles.mjs';
 import { sheetFor, desk2 } from './mix.mjs';
 import { strip, sing } from './players.mjs';
 import { recolour, carry, ABOUT } from './modes.mjs';
-import { pairScore } from './pairs.mjs';
+import { pairScore, firstHalf } from './pairs.mjs';
 import { tasteOf } from './choices.mjs'; import { native } from './idiom.mjs'; import { plainly } from './gentle.mjs';
 
 export const VERSION = 1;
@@ -51,7 +51,7 @@ const turns = (s, how) => {
 
 export class Song {
   constructor(doc = {}, { drummers = null } = {}) {
-    this.drummers = drummers; this.solos = new Map();
+    this.drummers = drummers; this.solos = new Map(); this.origins = new Map();
     this.doc = { ...copy(START), ...copy(doc), controls: { ...START.controls, ...doc.controls } };
     this.doc.bpm ||= styleOf(this.doc.style).bpm || 120;
     this.doc.key ||= this.chart.key.name;
@@ -67,7 +67,7 @@ export class Song {
     const d = this.doc, pick = k => d[k];
     return {
       chart: this.chart, style: this.style, ending: d.ending && !d.loop, insert: d.insert.length ? d.insert : null, drummers: this.drummers,
-      ...Object.fromEntries(['seed', 'controls', 'approach', 'loop', 'seconds', 'blocks', 'pace', 'form', 'hook', 'melody', 'cast', 'locks', 'fixed', 'handed', 'crew', 'direct', 'clash', 'tune', 'stay', 'taste', 'ease'].map(k => [k, pick(k)])), first: this.chosenFor(), ...extra,
+      ...Object.fromEntries(['seed', 'controls', 'approach', 'loop', 'seconds', 'blocks', 'pace', 'form', 'hook', 'melody', 'cast', 'locks', 'fixed', 'handed', 'crew', 'direct', 'clash', 'tune', 'stay', 'taste', 'ease'].map(k => [k, pick(k)])), ...(c => c ? { first: c, seed: c.seed } : {})(this.chosenFor()), ...extra,
     };
   }
   /** Each chord edit is replayed on the performance before it, so only its neighbors move. */
@@ -93,9 +93,14 @@ export class Song {
     if (doc.pair) return pairScore(doc, this.chart, this.options()); // two halves of one performance
     const E = doc.edits, run = function* (o) { const g = rehearse(o); let r = g.next(); while (!r.done) { yield; r = g.next(null); } return r.value; }, past = this.prior?.made && (this.prior.made.band || this.prior.made);
     const at = text => parse(text, { key: this.doc.key, meter: this.doc.meter, group: this.doc.group, bpm: this.doc.bpm }), texts = [...E.map(e => e.text), this.doc.text]; const p = this.prior, rest = d => { const { text, edits, quiet, yours, title, sound, exact, level, fader, soloist, ...o } = d; return JSON.stringify(o); };
-    if (past && p.doc.text === doc.text && JSON.stringify(p.doc.edits) === JSON.stringify(E) && rest(p.doc) === rest(doc)) return past; if (!E.length) return yield* run(this.options()); const on = p?.made && p.doc.edits.length < E.length && p.doc.text === texts[p.doc.edits.length] && JSON.stringify(p.doc.edits) === JSON.stringify(E.slice(0, p.doc.edits.length)) && rest(p.doc) === rest(doc) ? p.doc.edits.length : 0;
-    let s = on || p?.made && !p.doc.edits.length && p.doc.text === texts[0] && rest(p.doc) === rest(doc) ? past : yield* run(this.options({ chart: at(texts[0]) })); // only the newest change is new work
+    if (past && p.doc.text === doc.text && JSON.stringify(p.doc.edits) === JSON.stringify(E) && rest(p.doc) === rest(doc)) return past; const first = yield* this.origin(run); if (!E.length) return yield* run(this.options(first && { first })); const on = p?.made && p.doc.edits.length < E.length && p.doc.text === texts[p.doc.edits.length] && JSON.stringify(p.doc.edits) === JSON.stringify(E.slice(0, p.doc.edits.length)) && rest(p.doc) === rest(doc) ? p.doc.edits.length : 0;
+    let s = on || p?.made && !p.doc.edits.length && p.doc.text === texts[0] && rest(p.doc) === rest(doc) ? past : yield* run(this.options({ chart: at(texts[0]), ...(first && { first }) })); // only the newest change is new work
     for (const [i, e] of E.entries()) { if (i < on) continue; const c = at(texts[i + 1]), n = c.bars.length; s = yield* run(this.options({ chart: c, hook: this.doc.hook || s.hook, keep: { score: s, near: new Set([(e.bar + n - 1) % n, e.bar, (e.bar + 1) % n]) } })); } return s;
+  }
+  /** The performance this one goes back to, when the old band plays: what everybody did over the chart they were chosen for. People from the book look after that themselves. */
+  *origin(run) {
+    const c = this.chosenFor(); if (!c || this.players()) return c; const { key, text, seed, chosen, edits, hook, fixed, handed, melody, quiet, title, sound, level, fader, exact, yours, soloist, ...rest } = this.doc, id = JSON.stringify([chosen.key, chosen.text, chosen.seed, rest]); let score = this.origins.get(id);
+    if (!score) { score = yield* run(this.options({ chart: c.chart, first: null, hook: null, fixed: [], handed: [], melody: null })); this.origins.set(id, score); if (this.origins.size > 3) this.origins.delete(this.origins.keys().next().value); } return { ...c, score };
   }
   /** What everyone plays through and how loud. `fader` is what you set by hand; a page with a desk of its own leaves it out here and moves it there. */
   sheet({ faders = true } = {}) {
@@ -110,7 +115,7 @@ export class Song {
   /** The chart the players were chosen for, when the key, the scale or the chords have changed since. They stay, so that what you hear change is the scale and not the band. */
   chosenFor() { const d = this.doc, c = d.chosen; return c && c.of === sameBand(d) ? { chart: parse(c.text, { key: c.key, meter: d.meter, group: d.group, bpm: d.bpm }), seed: c.seed } : null; }
   /** Whom the band learned this song from, when it did. */
-  players() { if (this.known?.doc !== this.doc) this.known = { doc: this.doc, who: this.doc.pair ? null : playersOf(this.options(this.doc.edits.length && !this.chosenFor() ? { chart: parse(this.doc.edits[0].text, { key: this.doc.key, meter: this.doc.meter, group: this.doc.group, bpm: this.doc.bpm }) } : {})) }; return this.known.who; }
+  players() { if (this.known?.doc !== this.doc) this.known = { doc: this.doc, who: this.doc.pair ? playersOf(firstHalf(this.doc, this.chart, this.options())) : playersOf(this.options(this.doc.edits.length && !this.chosenFor() ? { chart: parse(this.doc.edits[0].text, { key: this.doc.key, meter: this.doc.meter, group: this.doc.group, bpm: this.doc.bpm }) } : {})) }; return this.known.who; }
   /** Players you muted or took over stay in the plan. They just don't sound. */
   silent() { const d = this.doc, m = Object.keys(d.quiet).filter(k => d.quiet[k]); if (d.yours) m.push(d.yours); if (m.includes('gtr')) m.push('gtrR'); return [...new Set(m)]; }
   events(o = {}) { return perform(this.score(), { exact: this.doc.exact, ...o, mute: [...(o.mute || []), ...this.silent()] }); }
