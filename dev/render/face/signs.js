@@ -1,5 +1,5 @@
 // Every printed sign, as strokes, shapes, type and tints in millimetres. Nothing here knows about a canvas or a graphics card, so both necks print from the same list and cannot disagree.
-// Three steps. SIGNS says what each thing in a picture looks like by itself. compose() fits them together: lines that share both ends run side by side, words find room, what matters less steps back and ducks under what matters more. prims() turns the result into things to print.
+// Three steps. SIGNS says what each thing in a picture looks like by itself. compose.js fits them together: lines that share both ends run side by side, words find room, what matters less steps back and passes under what matters more. prims() turns the result into things to print.
 // A mark is one sign with a life of its own: { key, kind, tone, tone2, len, ends, level, prims }. pen.js says how old it is; press.js and plain.js lay it down.
 // What a mark is made of (prims). from and to say when in the mark's own time that part is laid, 0 first and 1 last.
 //   stroke  pts, w or [first, last], dash [on, off], closed, flat          a pen line
@@ -9,56 +9,17 @@
 //   area    rings, each a closed line                                      a tint
 //   box     a, b, r                                                        used for cuts
 //   cut     any of these with cut: how far beyond itself it keeps the paper clear. strings: of strings and frets too
-import { GAP, words, wide } from './board.js';
+import { GAP, words, wide } from './board.js'; import { hyp, lerp, lengths, total, point, part, curve, around, soften, hull } from './lines.js'; import { compose, LANE } from './compose.js';
+export { lengths, total, point, part, curve, soften, hull } from './lines.js';
 
 // Five pens, each √2 broader than the last, as drawing pens are made; and five sizes of type, set the same way. Everything printed uses one of them.
 export const PEN = { hair: .18, fine: .25, line: .35, firm: .50, bold: .70 }, TYPE = { small: 2.5, text: 3.0, label: 3.5, head: 5, title: 7 };
-const hyp = Math.hypot, lerp = (a, b, t) => a + (b - a) * t, PENS = Object.values(PEN);
-const pen = w => typeof w === 'string' ? PEN[w] : w == null ? PEN.line : PENS.reduce((a, b) => Math.abs(Math.log(b / w)) < Math.abs(Math.log(a / w)) ? b : a), thinner = (w, by) => PENS[Math.max(0, PENS.indexOf(w) - by)] ?? w;
+const PENS = Object.values(PEN);
+const pen = w => typeof w === 'string' ? PEN[w] : w == null ? PEN.line : PENS.reduce((a, b) => Math.abs(Math.log(b / w)) < Math.abs(Math.log(a / w)) ? b : a);
+export const thinner = (w, by) => PENS[Math.max(0, PENS.indexOf(w) - by)] ?? w;
 
-// ---- Lines ----
-export const lengths = pts => { const l = [0]; for (let i = 1; i < pts.length; i++) l.push(l[i - 1] + hyp(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return l; };
-export const total = pts => lengths(pts).at(-1);
-export function point(pts, at, l = lengths(pts)) { let i = l.findIndex(v => v >= at); if (i < 0) i = pts.length - 1; if (i < 1) i = 1; const t = (at - l[i - 1]) / Math.max(1e-6, l[i] - l[i - 1]), a = pts[i - 1], b = pts[i], L = Math.max(1e-6, l[i] - l[i - 1]); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), (b[0] - a[0]) / L, (b[1] - a[1]) / L]; }
-// The part of a line between two lengths, corners kept.
-export function part(pts, from, to, l = lengths(pts)) { if (to - from < .02) return null; const a = point(pts, from, l), z = point(pts, to, l), out = [[a[0], a[1]]]; pts.forEach((p, i) => { if (l[i] > from + .01 && l[i] < to - .01) out.push(p); }); out.push([z[0], z[1]]); return out; }
-// The stretches of a line that keep clear of something, each at least so long. Where the line comes near, the pen is lifted.
-export function runs(pts, clear, from = 0, to = total(pts), least = 1) {
-  const l = lengths(pts), step = .25, n = Math.max(1, Math.ceil((to - from) / step)), out = []; let on = null; for (let i = 0; i <= n; i++) { const at = from + (to - from) * i / n, p = point(pts, at, l), ok = clear(p); if (ok && on == null) on = at; if ((!ok || i === n) && on != null) { const end = ok ? at : at - (to - from) / n; if (end - on >= least) out.push([on, end]); on = null; } }
-  return out;
-}
-// A smooth line through its control points: two are a straight line, three a parabola, four an S. Cut into pieces about .8 mm long.
-export function curve(c, piece = .8) {
-  if (c.length < 3) return c.map(p => [p[0], p[1]]); const n = Math.max(6, Math.min(160, Math.ceil(total(c) / piece))), out = [];
-  for (let i = 0; i <= n; i++) { let q = c.map(p => [p[0], p[1]]); const t = i / n; while (q.length > 1) q = q.slice(1).map((p, k) => [lerp(q[k][0], p[0], t), lerp(q[k][1], p[1], t)]); out.push(q[0]); } return out;
-}
-export const arrow = (p, a, k = 1) => { const c = Math.cos(a), s = Math.sin(a), at = (x, y) => [p[0] + (x * c - y * s) * k, p[1] + (x * s + y * c) * k]; return [at(.95, 0), at(-1.30, .86), at(-.80, 0), at(-1.30, -.86)]; };      // slim, with a notch, so that it reads as a direction and not as a blot
-export const HEAD = 1.7;      // how much of a line its arrowhead stands in for
-
-// ---- Tints ----
-// The outline round a group of places, corners softened, so a box is one shape and not a row of tiles. Every corner moves a little inwards, so the edge never lies on a wire and neighbouring tints keep air between them.
-export function around(b, cells, R = 2.6, IN = .8) {
-  const has = new Set(), edge = new Map(), E = f => b.X(f <= 0 ? -12.6 : b.wire(f - 1)), id = (f, r) => f + ',' + r, rings = []; for (const k of cells) for (let f = k.from; f <= k.to; f++) has.add(id(f, b.row(k.s)));
-  const add = (a, z) => { const k = id(...a); (edge.get(k) || edge.set(k, []).get(k)).push([a, z]); };
-  for (const h of has) { const [f, r] = h.split(',').map(Number); if (!has.has(id(f, r - 1))) add([f, r], [f + 1, r]); if (!has.has(id(f + 1, r))) add([f + 1, r], [f + 1, r + 1]); if (!has.has(id(f, r + 1))) add([f + 1, r + 1], [f, r + 1]); if (!has.has(id(f - 1, r))) add([f, r + 1], [f, r]); }
-  while (edge.size) {
-    const [k0, l0] = edge.entries().next().value, first = l0.pop(); if (!l0.length) edge.delete(k0); const P = [first[0]]; let e = first;
-    while (id(...e[1]) !== id(...first[0])) { P.push(e[1]); const k = id(...e[1]), l = edge.get(k), d = [e[1][0] - e[0][0], e[1][1] - e[0][1]]; let n = 0; if (l.length > 1) n = Math.max(0, l.findIndex(([a, z]) => (z[0] - a[0]) === -d[1] && (z[1] - a[1]) === d[0])); e = l.splice(n, 1)[0]; if (!l.length) edge.delete(k); }
-    const C = P.filter((q, i, a) => { const u = a.at(i - 1), v = a[(i + 1) % a.length]; return !(u[0] === q[0] && v[0] === q[0] || u[1] === q[1] && v[1] === q[1]); });
-    const Q = C.map(([f, r], i) => { const u = C.at(i - 1), v = C[(i + 1) % C.length], dx = Math.sign(f - u[0]) + Math.sign(v[0] - f), dy = Math.sign(r - u[1]) + Math.sign(v[1] - r); return [E(f) - dy * IN * (b.left ? -1 : 1), (r - .5) * GAP + dx * IN]; }); rings.push(soften(Q, R));
-  } return rings;
-}
-// A closed line with its corners rounded, as short straight pieces.
-export function soften(Q, R, steps = 5) {
-  const out = []; Q.forEach((q, i) => { const u = Q.at(i - 1), v = Q[(i + 1) % Q.length], a = hyp(u[0] - q[0], u[1] - q[1]), c = hyp(v[0] - q[0], v[1] - q[1]); if (a < 1e-6 || c < 1e-6) return; const da = [(u[0] - q[0]) / a, (u[1] - q[1]) / a], dc = [(v[0] - q[0]) / c, (v[1] - q[1]) / c], cos = da[0] * dc[0] + da[1] * dc[1], half = Math.acos(Math.max(-1, Math.min(1, cos))) / 2; if (half > 1.55) return void out.push(q);
-    const t = Math.min(R / Math.tan(half), a * .48, c * .48), r = t * Math.tan(half), m = [da[0] + dc[0], da[1] + dc[1]], ml = hyp(...m) || 1, mid = [q[0] + m[0] / ml * r / Math.sin(half), q[1] + m[1] / ml * r / Math.sin(half)], A = [q[0] + da[0] * t, q[1] + da[1] * t], Z = [q[0] + dc[0] * t, q[1] + dc[1] * t], a0 = Math.atan2(A[1] - mid[1], A[0] - mid[0]); let d = Math.atan2(Z[1] - mid[1], Z[0] - mid[0]) - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-    for (let k = 0; k <= steps; k++) out.push([mid[0] + r * Math.cos(a0 + d * k / steps), mid[1] + r * Math.sin(a0 + d * k / steps)]); }); return out;
-}
-// The tightest line round some places, a grip or a hand, at an even distance: the hull of circles.
-export function hull(P, r) {
-  const pts = P.flatMap(p => Array.from({ length: 24 }, (_, i) => [p[0] + r * Math.cos(i * Math.PI / 12), p[1] + r * Math.sin(i * Math.PI / 12)])).sort((a, b) => a[0] - b[0] || a[1] - b[1]), side = l => { const h = []; for (const p of l) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (p[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (p[0] - h.at(-2)[0]) <= 1e-9) h.pop(); h.push(p); } h.pop(); return h; };
-  return [...side(pts), ...side(pts.slice().reverse())];
-}
+// Slim, with a notch, so that it reads as a direction and not as a blot.
+export const arrow = (p, a, k = 1) => { const c = Math.cos(a), s = Math.sin(a), at = (x, y) => [p[0] + (x * c - y * s) * k, p[1] + (x * s + y * c) * k]; return [at(.95, 0), at(-1.30, .86), at(-.80, 0), at(-1.30, -.86)]; };
 
 // ---- Type ----
 // How wide each letter is, in hundredths of its size, from the font itself, so that a word can be given its room without a canvas.
@@ -76,10 +37,11 @@ export function sizes(real) {
 // ---- Notes and rings ----
 export const ringAt = t => (t && t.solid ? [4.05, 4.7, 4.75, 4.4][t.shape] : t?.role === 'passing' && t.ring === 'next' ? 3.4 : 4.0) + (t ? 1.0 : 0);      // how far out the ring round a note runs
 export const inkOf = t => !t ? 'ink' : t.role === 'home' ? 'home' : t.role === 'root' ? 'root' : t.role === 'colour' || t.role === 'other' ? 'colour' : t.role === 'degree' ? 'hue:' + t.hue : 'ink';
-const isDot = t => !t.solid && (t.role === 'rest' || t.quiet && !words(t).text), BROKEN = { octave: [.95, .8], lane: [.45, .7] };
+export const isDot = t => !t.solid && (t.role === 'rest' || t.quiet && !words(t).text);
+const BROKEN = { octave: [.95, .8], lane: [.45, .7] };
 // One line: held, shared or coming next. Broken: the same note in another octave. Two: the very same pitch.
 const ring = (p, r, kind) => { const one = R => ({ k: 'shape', p, shape: 0, r: R, w: kind === 'selected' ? PEN.bold : PEN.line, dash: BROKEN[kind] }); return kind === 'same' ? [{ ...one(r), to: .8 }, { ...one(r + .95), from: .2 }] : [one(r)]; };
-const cueAt = t => { const out = t.solid && t.ring, d = out ? 8.35 : t.solid ? 6.35 : 5.6, u = out ? 3.1 : t.ring ? 2.45 : 1.6, v = d + 1.25 - u; return [[t.p[0] + v, t.p[1] + u], [t.p[0] + u, t.p[1] + v]]; };      // a ring round a raised root leaves no room beside it, so the line goes outside
+export const cueAt = t => { const out = t.solid && t.ring, d = out ? 8.35 : t.solid ? 6.35 : 5.6, u = out ? 3.1 : t.ring ? 2.45 : 1.6, v = d + 1.25 - u; return [[t.p[0] + v, t.p[1] + u], [t.p[0] + u, t.p[1] + v]]; };      // a ring round a raised root leaves no room beside it, so the line goes outside
 function note(t, z, home) {
   const p = t.p, k = inkOf(t), w = words(t); if (isDot(t)) return { kind: 'dot', tone: t.homeCue || t.name === home ? 'home' : k, len: 2, prims: [{ k: 'shape', p, shape: 0, r: .95, w: 0, cut: .1, strings: true }, { k: 'shape', p, shape: 0, r: .95, w: 0, a: .52 }] };
   const soon = t.ring === 'next' && t.role === 'passing', small = t.role === 'passing' && !soon, r = small ? 2.7 : 3.95, shape = small || soon ? 0 : t.shape, cut = { k: 'shape', p, shape, r: soon ? 4.4 : r, w: 0, cut: .15, strings: true }; if (small) w.size = z.fit(w.size); if (soon) return { kind: 'note', tone: 'ink', len: 25, prims: [cut, ...lettering(p, { ...w, size: w.size * 1.7 }, 640)] };
@@ -124,40 +86,8 @@ export function signsOf(b, z = sizes(9)) {
   for (const i of b.scene.ink) if (i.t !== 'arc' && SIGNS[i.t]) put(i.t[0] + JSON.stringify(i), SIGNS[i.t](b, i, z), own(i)); for (const a of b.arcs) put('a' + JSON.stringify([a.a, a.b, a.text, a.tone, a.arrow, a.kind, a.layer]), SIGNS.arc(b, a), own(a));
   for (const i of b.scene.drawn || []) if (SIGNS[i.t]) put('d' + (i.id ?? JSON.stringify(i)), SIGNS[i.t](b, i, z), own(i));
   for (const t of b.printed) put('n' + [t.p, t.role, t.label, t.sub, t.hue, t.dim, t.ring === 'next'], note(t, z, b.scene.home), { note: t });
-  for (const t of b.all) { if (t.ring) put('r' + [t.p, t.solid, t.ring, t.shape], { kind: 'ring', tone: 'ink', len: 30, prims: ring(t.p, ringAt(t), t.ring) }, { note: t }); if (t.homeCue && t.shape === 2) put('c' + [t.p, t.solid, t.ring, t.shape], { kind: 'cue', tone: 'home', len: 6, prims: [{ k: 'stroke', pts: cueAt(t), w: PEN.bold }] }, { note: t }); }
-  return compose(b, raw, z).map(m => prims(b, m)).filter(m => m.prims.length);
-}
-
-// ---- Fitting them together ----
-// One neck can carry everything at once if it is never all equally loud. Each picture laid over another is a layer, 0 in front. A layer further back is printed paler, with a finer pen, and passes under what lies before it: its lines are lifted there, as a road is drawn where it goes under a bridge.
-const LANE = 1.35, BACK = [1, .68, .60, .54, .50, .46], AIR = .45;
-const roomOf = t => isDot(t) ? 1.45 : t.solid || t.ring ? Math.max(5.0, t.ring ? ringAt(t) + (t.ring === 'same' ? 1.6 : .65) : 0) : t.role === 'passing' ? 3.3 : 4.75;      // how near a line may come to the middle of a note it does not belong to
-const bodyOf = t => isDot(t) ? .95 : t.ring ? ringAt(t) + (t.ring === 'same' ? 1.2 : .2) : t.solid ? [4.05, 4.72, 4.8, 4.42][t.shape] : t.role === 'passing' ? 2.8 : [4.05, 4.6, 4.75, 4.35][t.shape];      // how far the note itself reaches: a line that only passes beside it is not lifted
-const rimOf = t => !t ? 5.6 : isDot(t) ? 2.1 : t.ring ? ringAt(t) + (t.ring === 'same' ? 1.75 : .8) : t.solid ? [4.05, 4.75, 4.95, 4.45][t.shape] + .95 : t.role === 'passing' ? 3.6 : [3.95, 4.3, 4.5, 4.2][t.shape] + .75;      // where a bow that belongs to it stops
-function compose(b, raw, z) {
-  const layers = [...new Set(raw.map(m => m.layer ?? -1))].sort((p, q) => (q === b.scene.front) - (p === b.scene.front) || p - q), lines = raw.filter(m => m.path && !m.band); for (const m of raw) { m.level = m.layer == null ? 0 : Math.max(0, layers.indexOf(m.layer) - (layers[0] === -1 ? 1 : 0)); m.fade = BACK[Math.min(m.level, BACK.length - 1)]; if (m.path && !m.band && m.level) m.w = thinner(m.w, Math.min(2, m.level)); }
-  // Lines that join the same two notes run side by side, always as far apart, whatever the angle.
-  const sets = new Map(); for (const m of lines) if (m.edge) { const k = m.edge.map(String).sort().join(); sets.has(k) ? sets.get(k).push(m) : sets.set(k, [m]); }
-  for (const l of sets.values()) if (l.length > 1) { l.sort((p, q) => p.level - q.level || (p.ticks || 0) - (q.ticks || 0)); const e = l[0].path, u = hyp(e[1][0] - e[0][0], e[1][1] - e[0][1]) || 1, n = [-(e[1][1] - e[0][1]) / u, (e[1][0] - e[0][0]) / u]; l.forEach((m, i) => { const d = (i - (l.length - 1) / 2) * LANE; m.lane = l.length; m.path = m.path.map(([x, y]) => [x + n[0] * d, y + n[1] * d]); }); }
-  // Words. Each has a box nothing else may enter. One that would cover a note or another word moves along its line, or a little aside; behind the front layer it is left out if there is no room at all.
-  const notes = b.all.map(t => ({ t, p: t.p, r: roomOf(t) })), boxes = b.fixed?.boxes ? [...b.fixed.boxes] : [], half = l => [breadth(l.text, l.size) / 2 + .3, l.size * .36 + .3], free = (q, [w, h], own) => { let v = 9; for (const n of notes) if (Math.abs(n.p[0] - q[0]) < w + 9 && Math.abs(n.p[1] - q[1]) < h + 9) v = Math.min(v, hyp(Math.max(0, Math.abs(q[0] - n.p[0]) - w), Math.max(0, Math.abs(q[1] - n.p[1]) - h)) - (n.t.ring ? ringAt(n.t) + (n.t.ring === 'same' ? 1.3 : .35) : isDot(n.t) ? 1 : n.t.solid ? 4.5 : n.t.role === 'passing' ? 2.7 : 4.1)); for (const o of boxes) if (o.of !== own) v = Math.min(v, Math.max(Math.abs(q[0] - o.p[0]) - w - o.w, Math.abs(q[1] - o.p[1]) - h - o.h)); return v; };
-  for (const t of b.all) if (t.homeCue && t.shape === 2) { const [p, q] = cueAt(t); boxes.push({ p: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], w: Math.abs(p[0] - q[0]) / 2 + .4, h: Math.abs(p[1] - q[1]) / 2 + .4, cue: true }); }
-  for (const m of raw.filter(m => m.label).sort((p, q) => p.level - q.level || (p.kind === 'text') - (q.kind === 'text'))) {
-    const l = m.label; if (m.level) l.size = Math.max(TYPE.small, l.size * .85); const h = half(l), L = m.path && lengths(m.path), at = t => { const p = point(m.path, L.at(-1) * t, L); return [p[0], p[1]]; }; if (l.align) l.p = [l.p[0] + (l.align === 'left' ? 1 : l.align === 'right' ? -1 : 0) * (h[0] - .3), l.p[1]];
-    const first = l.p ?? at(.5); let best = first, room = free(first, h, m); if (room < .15 && (m.level || m.kind !== 'text' || !m.item?.p)) { const tries = m.path && !l.over ? [.45, .55, .4, .6, .35, .65, .3, .7, .25, .75].map(at) : []; for (const d of m.path && !l.over ? [2.9, -2.9] : [1.2, 2.4, 3.6, 4.8]) for (const [x, y] of m.path && !l.over ? [[0, 1]] : [[1, 0], [-1, 0], [0, -1], [0, 1]]) tries.push([first[0] + x * d, first[1] + y * d]); for (const q of tries) { const v = free(q, h, m); if (v > room + .05) { room = v; best = q; if (v >= .15) break; } } }
-    if (room < -.2 && m.level) { m.label = null; if (!m.path) m.gone = true; continue; } l.p = best; boxes.push({ p: best, w: h[0], h: h[1], of: m });
-  }
-  // Where each line may run. It keeps off notes that are not its own, off words, and passes under every line of a layer before it.
-  const over = new Map(), cell = (x, y) => (x >> 2) * 4096 + (y >> 2), near = (x, y) => { const o = []; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = over.get(cell(x + i * 4, y + j * 4)); if (l) o.push(...l); } return o; }, deep = new Set(lines.map(m => m.level)).size > 1;
-  for (const m of [...lines].sort((p, q) => p.level - q.level)) {
-    if (m.closed) m.path = [...m.path, m.path[0]]; const L = lengths(m.path), end = L.at(-1), off = q => { let d = 1e9; for (let i = 1; i < m.path.length; i++) { const [x, y] = m.path[i - 1], ex = m.path[i][0] - x, ey = m.path[i][1] - y, t = Math.max(0, Math.min(1, ((q[0] - x) * ex + (q[1] - y) * ey) / (ex * ex + ey * ey || 1))); d = Math.min(d, hyp(q[0] - x - ex * t, q[1] - y - ey * t)); } return d; };
-    const e = m.w / 2, mine = m.rim || (m.own ? notes.filter(n => off(n.p) < 6.4).map(n => n.t) : []), tight = m.rim && !m.arrow && !m.dash && end < 14, stops = tight ? [3.4, 3.4] : m.rim ? mine.map(rimOf) : m.start ? [m.path[0], m.path.at(-1)].map(q => { const n = notes.find(n => hyp(n.p[0] - q[0], n.p[1] - q[1]) < 1); return n ? rimOf(n.t) : 0; }) : [], walls = notes.map(n => ({ ...n, d: off(n.p) })).filter(n => n.d < bodyOf(n.t) + .3 + e && !mine.includes(n.t) && !(n.t.solid && n.d < (m.closed ? 2.6 : m.lane ? m.lane * LANE / 2 + .3 : 1))).map(n => n.d < (m.closed ? 2.6 : 1) ? { ...n, r: Math.min(n.r, rimOf(n.t) - .2) } : n), words_ = boxes.filter(o => off(o.p) < o.w + 2 && !(o.of === m && m.label?.over));
-    m.L = end; m.l = L; m.runs = runs(m.path, q => walls.every(n => hyp(q[0] - n.p[0], q[1] - n.p[1]) > n.r + e) && words_.every(o => Math.max(Math.abs(q[0] - o.p[0]) - o.w, Math.abs(q[1] - o.p[1]) - o.h) > .25 + e) && !(deep && m.level && near(q[0], q[1]).some(o => o.level < m.level && hyp(q[0] - o.x, q[1] - o.y) < o.e + e + AIR)), stops[0] ?? 0, end - (stops[1] ?? 0), m.dash ? .6 : .9);
-    if (deep) for (let l = 0; l <= end; l += .5) { const p = point(m.path, l, L), k = cell(p[0], p[1]), o = { x: p[0], y: p[1], e, level: m.level }; if (m.runs.some(r => l >= r[0] && l <= r[1])) over.has(k) ? over.get(k).push(o) : over.set(k, [o]); }
-  }
-  const near_ = (m, q, r) => { const l = m.l; for (let i = 1; i < l.length; i++) { const [x, y] = m.path[i - 1], [u, v] = m.path[i]; if (Math.min(y, v) > q[1] + r || Math.max(y, v) < q[1] - r || Math.min(x, u) > q[0] + r || Math.max(x, u) < q[0] - r) continue; const t = Math.max(0, Math.min(1, ((q[0] - x) * (u - x) + (q[1] - y) * (v - y)) / ((u - x) ** 2 + (v - y) ** 2 || 1))), at = l[i - 1] + (l[i] - l[i - 1]) * t; if (hyp(q[0] - x - (u - x) * t, q[1] - y - (v - y) * t) < r && m.runs.some(([s, e]) => at > s - r && at < e + r)) return true; } return false; };
-  // An inlay is only a landmark, so it gives way to any line or word that comes too near.
-  if (b.fixed) for (const p of b.fixed.prims) if (p.inlay) p.hidden = boxes.some(o => o.of && Math.abs(o.p[0] - p.p[0]) < o.w + .8 && Math.abs(o.p[1] - p.p[1]) < o.h + .8) || lines.some(m => near_(m, p.p, 1.25)); return raw.filter(m => !m.gone);
+  for (const t of b.all) { if (t.ring) put('r' + [t.p, t.solid, t.ring, t.shape], { kind: 'ring', tone: 'ink', len: 30, prims: ring(t.p, ringAt(t), t.ring) }, { note: t, layer: t.far ? 99 : undefined }); if (t.homeCue && t.shape === 2) put('c' + [t.p, t.solid, t.ring, t.shape], { kind: 'cue', tone: 'home', len: 6, prims: [{ k: 'stroke', pts: cueAt(t), w: PEN.bold }] }, { note: t }); }
+  return compose(b, raw).map(m => prims(b, m)).filter(m => m.prims.length);
 }
 
 // ---- From signs to things to print ----
