@@ -28,7 +28,7 @@ export function slots(cell, grid, bar, n) {
 }
 /** Expand a chord or drum cell over bars into strokes with lengths. */
 export function strokes(cell, grid, bars, hold = '-') {
-  const out = []; for (const b of bars) { const { seg, unit } = slots(cell, grid, b, b.n ?? b.i); for (let i = 0; i < seg.length; i++) if (seg[i] !== '.' && seg[i] !== hold && seg[i] !== '_') { let j = i + 1; while (seg[j] === hold) j++; out.push({ t: b.at + i * unit, slot: i, unit, d: (j - i) * unit, k: seg[i], b }); } else if (seg[i] === '_') out.push({ t: b.at + i * unit, slot: i, unit, d: 0, k: '_', b }); }
+  if (Array.isArray(cell)) return cell.filter(h => bars.some(b => h.t >= b.at && h.t < b.at + b.len)).map(h => ({ ...h })); const out = []; for (const b of bars) { const { seg, unit } = slots(cell, grid, b, b.n ?? b.i); for (let i = 0; i < seg.length; i++) if (seg[i] !== '.' && seg[i] !== hold && seg[i] !== '_') { let j = i + 1; while (seg[j] === hold) j++; out.push({ t: b.at + i * unit, slot: i, unit, d: (j - i) * unit, k: seg[i], b }); } else if (seg[i] === '_') out.push({ t: b.at + i * unit, slot: i, unit, d: 0, k: '_', b }); }
   return out;
 }
 
@@ -99,7 +99,8 @@ export function bassPart(part, ctx) {
   for (const b of bars) {
     const { seg, unit } = slots(part.cell.replace(/\^/g, ''), style.grid, b, b.n ?? b.i), heavy = new Set(); { let raw = strip(part.cell), k = 0; const src = seg.length, all = strip(part.cell.replace(/\^/g, '')).length; for (const ch of raw) { if (ch === '^') { heavy.add(k); continue; } k++; } const off = all > src ? ((b.n ?? b.i) % Math.round(all / src)) * src : 0; if (off) for (const h of [...heavy]) { heavy.delete(h); if (h >= off) heavy.add(h - off); } }
     for (let i = 0; i < seg.length; i++) {
-      const k = seg[i]; if (k === '.' || k === '-') continue; let j = i + 1; while (seg[j] === '-') j++; const t = b.at + i * unit; let d = (j - i) * unit; const C = at(t), c = C.c; if (c.nc) continue; if (C.end && t + d > C.end) d = C.end - t;
+      const k = seg[i]; if (k === '.' || k === '-') continue; let j = i + 1; while (seg[j] === '-') j++; const t = b.at + i * unit; let d = (j - i) * unit; if (k === 'N') { // the four before the one: it belongs to the chord that is coming, and rings into it
+        const C = at(t), z = at(C.end), n = C.end - t > T * .76 ? C : z.t0 === C.end ? z : next(t); if (!n || n.c.nc) continue; const m = near(low(n.c), last ?? lo + 9, lo, hi); out.push({ t, d: (j - i + (seg.length - j > 0 ? 0 : Math.max(0, [...seg].findIndex(x => x !== '.' && x !== '-')))) * unit * .94, m, v: .88, art: null, tok: 'R', first: n !== C, over: true }); last = m; continue; } const C = at(t), c = C.c; if (c.nc) continue; if (C.end && t + d > C.end) d = C.end - t;
       const root = near(low(c), last == null ? (lo + 7) : t === b.at || C.t0 === t ? Math.min(last, lo + 12) : last, lo, Math.min(hi, lo + 14)), rel = s => { let m = root + s; if (m > hi) m -= 12; if (m < lo) m += 12; return m; }; const base = c.bass != null ? c.root : low(c);
       const deg = x => { const q = tone(c, x); return q ? mod(q.pc - base) : null; }; let m, art = null, v = heavy.has(i) ? .92 : i % (seg.length / (bars[0].m.comp ? b.m.beats : 4)) === 0 ? .78 : .68; const third = deg('3') ?? deg('b3'), fifth = c.fifth ? mod(tone(c, c.fifth).pc - base) : 7;
       if (k === 'R') m = root; else if (k === '8') { m = root + 12 <= hi ? root + 12 : root; } else if (k === 'v') { m = near(low(c) + fifth, root - 4, lo, hi); if (m > root) m = root; } else if (k === 'g') { m = last ?? root; art = 'ghost'; v = .34; }
@@ -117,7 +118,7 @@ export function bassPart(part, ctx) {
 function approach(c, n, last, left, r, key, lo, hi, root, stay = false) {
   if (!n || n.c.nc) return root; const goal = near(low(n.c), last, lo, hi); if (mod(goal) === mod(low(c))) { const f = tone(c, c.fifth || '5'); return near(f ? f.pc : root + 7, last, lo, hi); }
   const from = last < goal ? -1 : 1, sc = new Set(scaleFor(c, key).map(x => x.pc)); if (left === 2) { const s = goal + from * 3; return Math.max(lo, sc.has(mod(goal + from * 2)) ? goal + from * 2 : stay && !sc.has(mod(s)) ? goal + from * 4 : s); }
-  const opts = [goal - 1, goal + 1].filter(m => m >= lo && m <= hi); const dia = [goal - 2, goal - 1, goal + 1, goal + 2].filter(m => m >= lo && m <= hi && sc.has(mod(m))); const pick = r.chance(.62) && !stay ? opts : dia.length ? dia : opts; return pick.filter(m => m !== last).sort((a, b) => Math.abs(a - last) - Math.abs(b - last))[0] ?? pick[0] ?? root;
+  const opts = [goal - 1, goal + 1].filter(m => m >= lo && m <= hi); const dia = [goal - 2, goal - 1, goal + 1, goal + 2].filter(m => m >= lo && m <= hi && sc.has(mod(m))); const pick = r.chance(.62) && !stay ? opts : dia.length || stay ? dia : opts; return pick.filter(m => m !== last).sort((a, b) => Math.abs(a - last) - Math.abs(b - last))[0] ?? pick[0] ?? root;
 }
 /** A walking line chosen as a whole: roots under the changes, half steps into them, and a reason to turn round. */
 function walk(part, ctx, lo, hi, last) {
@@ -127,7 +128,7 @@ function walk(part, ctx, lo, hi, last) {
     const c = q.C.c, nx = next(q.t), N = []; if (c.nc) { q.skip = 1; } const sc = new Set(scaleFor(c, key).map(x => x.pc)), goal = nx && !nx.c.nc ? low(nx.c) : null;
     for (let m = lo; m <= hi; m++) {
       const pc = mod(m); let v = 0; const t = c.nc ? null : c.tones.find(x => x.pc === pc);
-      if (q.first) v += pc === low(c) ? 0 : t && ctx.again && !two ? 1.4 : t ? (two ? 6 : 2.3) : 9; else if (q.lastBeat && goal != null) { const d = mod(pc - goal + 6) - 6; v += stay && !sc.has(pc) ? 9 : Math.abs(d) === 1 ? 0 : Math.abs(d) === 2 && sc.has(pc) ? .35 : mod(pc - goal) === 7 ? .7 : t ? 1.1 : 6; if (d === 0) v += 1.5; } else v += t ? (pc === c.root ? .5 : 0) : sc.has(pc) ? .55 : stay ? 9 : 5;
+      if (q.first) v += pc === low(c) ? 0 : t && ctx.again && !two ? 1.4 : t ? (two ? 6 : 2.3) : 9; else if (q.lastBeat && goal != null) { const d = mod(pc - goal + 6) - 6; v += stay && !sc.has(pc) ? 9 : Math.abs(d) === 1 ? 0 : Math.abs(d) === 2 && sc.has(pc) ? .35 : mod(pc - goal) === 7 ? .7 : t ? 1.1 : 6; if (d === 0) v += 1.5; } else if (two && ctx.style?.ease) v += q.i === 0 ? (pc === low(c) ? 0 : t ? 1.6 : 6) : t ? (pc === c.root ? 1.2 : t.deg === c.fifth || /5/.test(t.deg) ? 0 : .4) : 6; else v += t ? (pc === c.root ? .5 : 0) : sc.has(pc) ? .55 : stay ? 9 : 5;
       v += Math.max(0, m - (hi - 5)) * .25 + Math.max(0, lo + 4 - m) * .12 + noise() * .55; let best = null;
       for (const s of S) { const g = m - s.m, a = Math.abs(g), dir = Math.sign(g), run = dir === s.dir ? s.run + 1 : 1; let x = s.v + (a === 0 ? 2.2 : a <= 2 ? 0 : a <= 5 ? .35 : a === 7 ? .7 : a === 12 ? 1 : a < 10 ? 1.1 : 3) + (run > 4 ? (run - 4) * .7 : run === 1 && s.run < 2 && s.dir ? .3 : 0); if (!best || x < best.x) best = { x, s, dir, run }; } N.push({ m, v: v + best.x, dir: best.dir, run: best.run, prev: best.s, q });
     }
@@ -154,10 +155,13 @@ function arrivals(S, ctx) {
   return add.length ? [...S, ...add].sort((p, q) => p.t - q.t) : S;
 }
 export function chordPart(part, ctx, spec, map) {
-  const out = [], { bars, at, next, style } = ctx, S = arrivals(strokes(part.cell, style.grid, bars), ctx), g = spec.grid || style.grid;
+  const boom = typeof part.cell === 'string' && part.cell.includes('B'), out = [], { bars, at, next, style } = ctx, S = arrivals(strokes(part.cell, style.grid, bars), ctx), g = spec.grid || style.grid;
   S.forEach((h, i) => {
     if (h.k === '_') return; let C = at(h.t); const push = C.end - h.t <= h.unit * (g === 4 ? 2 : 1) && next(h.t) && 'XSx'.includes(h.k) && (part.push || h.k === 'X' && h.slot > 0); if (push && next(h.t) && !next(h.t).wrap) C = next(h.t); if (C.c.nc) return; let G = shapeAt(map, C); if (!G) return; if (spec.free && h.k !== 'k') G = turned(G, S.filter(x => x.k !== 'k'), S.filter(x => x.k !== 'k').indexOf(h), C);
     if (h.k === 'k') { if (ctx.stay) return; const N = S[i + 1] && shapeAt(map, at(S[i + 1].t)); if (N) N.notes.forEach((n, j) => { if (n.f > 0 && n.f < 16) out.push({ t: h.t, d: h.unit * .9, m: n.m + 1, s: n.s, f: n.f + 1, v: ACC.k * (1 - j * .025), off: j * 4, hit: h.t, tok: 'k', pass: true }); }); return; }
+    if (h.k === 'B') { // the thumb: the root by itself, then the fifth or whatever the next low string has, left to ring under the strums
+      const low = G.notes.slice().sort((a, b) => a.m - b.m), root = low.find(n => mod(n.m) === (C.c.bass ?? C.c.root)) || low[0], other = low.find(n => n.s !== root.s && Math.abs(n.s - root.s) <= 1 && C.c.fifth && n.deg === C.c.fifth) || low.find(n => n.s === root.s + 1) || root, n = Math.floor(h.slot * h.unit / T) % 2 ? other : root, end = S.slice(i + 1).find(x => x.k === 'B')?.t ?? bars.at(-1).at + bars.at(-1).len; out.push({ t: h.t, d: Math.min(end, C.end) - h.t, m: n.m, s: n.s, f: n.f, deg: n.deg, v: .84, off: 0, hit: h.t, tok: 'B' }); return; }
+    if (boom) G = { ...G, notes: G.notes.slice(-Math.max(3, G.notes.length - 2)) };
     const nx = S[i + 1]?.t ?? bars.at(-1).at + bars.at(-1).len, short = h.k === 'S' || h.k === 's', dead = h.k === 'm'; let d = short ? Math.min(h.unit * (g === 3 ? .62 : .8), T * .3) : dead ? h.unit * .3 : Math.max(h.d, nx - h.t); if (!short && !dead) d = Math.min(d, C.end - h.t + (C.t0 > h.t ? C.end - C.t0 : 0)) - T * .03;
     const up = g === 4 ? h.slot % 2 === 1 : h.slot % 3 === 2, notes = dead ? G.notes.slice(-3) : G.notes, order = up ? notes.slice().reverse() : notes, wide = short ? 3.2 : dead ? 2.4 : h.k === 'X' ? 6 : 9;
     order.forEach((n, j) => { if (up && !dead && notes.length > 4 && j > 3) return; out.push({ t: h.t, d, m: n.m, s: n.s, f: n.f, deg: n.deg, v: (ACC[h.k] ?? .7) * (up ? .9 : 1) * (1 - j * .025), art: dead ? 'dead' : null, off: j * wide - (h.k === 'X' ? 4 : 0), hit: h.t, tok: h.k, push: push || undefined }); });

@@ -4,6 +4,7 @@ import { T, chord, parseKey, mod, nameIn, degOf } from './theory.mjs';
 import { parse, show, transpose, replaceChord } from './chart.mjs';
 import { compose, rehearse, holdsOne, fluent } from './ensemble.mjs';
 import { improvising } from './solo.mjs';
+import { thinking } from './fluent/theme.mjs';
 import { support } from './fluent/support.mjs';
 import { perform } from './feel.mjs';
 import { styleOf } from './styles.mjs';
@@ -11,14 +12,14 @@ import { sheetFor } from './mix.mjs';
 import { strip, sing } from './players.mjs';
 import { recolour, carry, ABOUT } from './modes.mjs';
 import { pairScore } from './pairs.mjs';
-import { tasteOf } from './choices.mjs';
+import { tasteOf } from './choices.mjs'; import { native } from './idiom.mjs';
 
 export const VERSION = 1;
 const START = {
   v: VERSION, title: '', text: '', key: null, meter: '4/4', group: null, bpm: 0, style: 'rock', seed: 1,
   controls: { space: .5, variation: .5, energy: .5 }, crew: null, cast: {}, quiet: {}, yours: null, direct: {}, sound: {},
   locks: {}, fixed: [], handed: [], beat: null, fill: null, hook: null, melody: null, clash: {}, insert: [], form: null, edits: [],
-  loop: false, ending: true, tune: true, soloist: null, seconds: 110, blocks: null, pace: null, exact: false, approach: 'talk', stay: false, level: {}, fader: {}, taste: null, pair: null,
+  loop: false, ending: true, tune: true, soloist: null, seconds: 110, blocks: null, pace: null, exact: false, approach: 'talk', stay: false, level: {}, fader: {}, taste: null, pair: null, ease: 0,
 };
 /** The second half of a pair moves with the first, on the same home note. */
 const spellKey = (k, by, home) => { const mode = parseKey(k).mode; return home.name.split(' ')[0] + ' ' + mode; };
@@ -62,7 +63,7 @@ export class Song {
     const d = this.doc, pick = k => d[k];
     return {
       chart: this.chart, style: this.style, ending: d.ending && !d.loop, insert: d.insert.length ? d.insert : null, drummers: this.drummers,
-      ...Object.fromEntries(['seed', 'controls', 'approach', 'loop', 'seconds', 'blocks', 'pace', 'form', 'hook', 'melody', 'cast', 'locks', 'fixed', 'handed', 'crew', 'direct', 'clash', 'tune', 'stay', 'taste'].map(k => [k, pick(k)])), ...extra,
+      ...Object.fromEntries(['seed', 'controls', 'approach', 'loop', 'seconds', 'blocks', 'pace', 'form', 'hook', 'melody', 'cast', 'locks', 'fixed', 'handed', 'crew', 'direct', 'clash', 'tune', 'stay', 'taste', 'ease'].map(k => [k, pick(k)])), ...extra,
     };
   }
   /** Each chord edit is replayed on the performance before it, so only its neighbors move. */
@@ -80,6 +81,10 @@ export class Song {
   }
   /** The same band with another solo in front of it, for the next time round. */
   *another(take) { const s = this.made?.band, doc = this.doc, spans = s && fluent && doc.soloist ? turns(s, doc.soloist) : []; return spans.length ? yield* this.joined(s, spans, doc, take) : null; }
+  /** Work out the longer tunes this song could have, a little at a time. Answers true when there is something new to play, and the song is then made again with it. */
+  *dream() {
+    const doc = this.doc, s = this.made?.band || this.made; let fresh = false; for (const o of s?.wants || []) { const g = thinking(o); let r = g.next(); while (!r.done) { yield; r = g.next(); } fresh ||= !!r.value; } if (!fresh || this.doc !== doc) return false; this.prior = null; this.made = null; return true;
+  }
   *written(doc) {
     if (doc.pair) return pairScore(doc, this.chart, this.options()); // two halves of one performance
     const E = doc.edits, run = function* (o) { const g = rehearse(o); let r = g.next(); while (!r.done) { yield; r = g.next(null); } return r.value; }, past = this.prior?.made && (this.prior.made.band || this.prior.made);
@@ -94,7 +99,7 @@ export class Song {
     return { ...s, ch: Object.fromEntries(Object.entries(s.ch).map(([n, c]) => [n, move(n) ? { ...c, gain: (c.gain || 0) + move(n) } : c])) };
   }
   instruments() {
-    const d = this.doc, st = styleOf(d.style), s = sheetFor(st, d.sound); if (!d.stay || d.tune || !s.ch.gtr2) return s;
+    const d = this.doc, own = styleOf(d.style), st = tasteOf(d.taste).idiom ? native(own) : own, s = sheetFor(st, d.sound); if (!d.stay || d.tune || !s.ch.gtr2) return s;
     // The second guitar was set to carry a tune. When the lead is you, it steps back and to the side.
     const g = s.ch.gtr2, back = holdsOne(st) ? 6.5 : 4, side = g.pan < 0 ? -1 : 1; return { ...s, ch: { ...s.ch, gtr2: { ...g, gain: (g.gain || 0) - back, pan: side * Math.max(.5, Math.abs(g.pan || 0)), room: Math.min(.8, (g.room ?? .4) * 1.25) } } };
   }

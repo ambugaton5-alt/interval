@@ -36,9 +36,15 @@ export class Transport {
 
   /** The soloist thinks while the band plays: first about this chart, if it has just changed, then about what to play the next time round. A few milliseconds at a time. */
   ponder(L) {
+    if (this.dream(3)) { const b = L.ses.score.tl.barAt(Math.max(0, this.tick(L, this.seen))); if (!this.next && (b.n >= b.sec.n - 1 || !['state', 'return'].includes(b.sec.role))) { this.dreamt = null; this.adopt('tune'); } } // a tune comes in with a section, not in the middle of one
     const s = this.song, w = this.take2; if (!s.doc.soloist || !fluent || this.mode !== 'off' || this.frozen) { this.take2 = null; return; } let job = null;
     if (!s.made?.solo) { if (w?.doc !== s.doc || !w.join) this.take2 = { doc: s.doc, join: true, gen: s.steps() }; job = this.take2; } else if (L.loop) { const pass = L.pass + 1; if (w?.doc !== s.doc || w.join || w.pass !== pass && !(this.next && w.pass === L.pass)) this.take2 = { doc: s.doc, pass, gen: s.another(pass) }; job = this.take2; }
     if (!job || job.score || job.over) return; const t = performance.now(); while (performance.now() - t < 3) { const r = job.gen.next(); if (!r.done) continue; if (job.join) { job.over = true; if (s.made?.solo) this.adopt('soloist'); } else job.score = r.value; return; }
+  }
+  /** Think about the longer tunes for a few milliseconds. True once they are ready and nobody has heard them yet. */
+  dream(ms = 8) {
+    const s = this.song; if (!s || !fluent || s.doc.pair || !s.doc.tune) return false; if (this.dreamt?.doc !== s.doc) { if (!s.made) return false; this.dreamt = { doc: s.doc, gen: s.dream() }; } const D = this.dreamt; if (D.ready) return true; if (D.over) return false; const t = performance.now();
+    while (performance.now() - t < ms) { const r = D.gen.next(); if (!r.done) continue; if (D.remake) { D.ready = true; return true; } if (!r.value) { D.over = true; return false; } D.remake = true; D.gen = s.steps(); } return false;
   }
   /** Called with the audio clock, many times a second. */
   advance(frame) {

@@ -35,6 +35,8 @@ export class Studio {
     this.tr = new Transport({ drummers, post: m => this.post(m), tell: m => this.tell(m) }); this.tr.everyone = true; // the page mutes, so a player who comes back is already playing
     this.clock = setInterval(() => this.pump(), 15); this.clock.unref?.();
   }
+  /** While nobody is listening there is time to think of a tune. Once the band plays, it thinks between the notes instead (Transport.ponder). */
+  muse() { const { tr } = this, song = tr.song, go = () => { if (tr.on || tr.song !== song) return; if (tr.dream(6)) { tr.dreamt = null; return; } if (tr.dreamt && !tr.dreamt.over) setTimeout(go, 1); }; setTimeout(go, 20); }
   close() { clearInterval(this.clock); this.tr.stop(); for (const p of new Set([...Object.values(this.set?.ch || {}), ...Object.values(this.next?.ch || {}), ...this.leaving.map(l => l.p), ...this.idle])) p.leave(); }
 
   // ─── who plays ───────────────────────────────────────────────────────────
@@ -102,8 +104,8 @@ export class Studio {
   async ask(m) {
     const tr = this.tr; switch (m.k) {
       case 'hello': return { able: here, home: HOME, threads: os.availableParallelism?.() || os.cpus().length, names: NAMES, chunk: CHUNK };
-      case 'load': if (tr.on) tr.stop(); tr.load(m.doc); await this.settle(tr.song); return this.face();
-      case 'open': if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); await this.settle(tr.song); return this.face();
+      case 'load': if (tr.on) tr.stop(); tr.load(m.doc); await this.settle(tr.song); this.muse(); return this.face();
+      case 'open': if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); await this.settle(tr.song); this.muse(); return this.face();
       case 'play': { if (tr.on) tr.stop(); if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; this.run++; this.ears = this.f; this.send({ k: 'run', run: this.run, f: this.f }); tr.play(this.f, { bar: m.bar, chart: m.chart, only: m.only }); this.pump(); return { run: this.run }; }
       case 'stop': tr.stop(); return true; case 'save': return tr.song.save(); case 'midi': return toMidi(tr.song.score(), tr.song.events(), { title: tr.song.doc.title }).toString('base64');
       case 'edit': return this.line = (this.line || Promise.resolve()).catch(() => {}).then(() => this.edit(m)); case 'practise': tr.drill = m.drill || null; tr.gaps = m.gaps || null; tr.rounds = 0; return true; case 'watch': tr.watch = !!m.on; return true;

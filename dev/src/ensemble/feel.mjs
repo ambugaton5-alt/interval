@@ -26,7 +26,7 @@ const level = e => .68 + .36 * e;
  * and two limbs that mean to land together are about 11 ms apart, the kick a little early.
  * Heavy styles are played tight on records, and the listening tests of 5 December chose the tight version of funk, hip-hop, bossa, ska and salsa.
  */
-const LOOSE = { funk: [.9, .4], hiphop: [.8, .4], bossa: [.8, .4], samba: [.8, .5], ska: [.8, .4], salsa: [.8, .4], cumbia: [.8, .5], rumba: [.8, .5], disco: [.7, .3], citypop: [.7, .35], reggae: [.9, .6], gallop: [.55, .3], metal: [.5, .22], thrash: [.5, .25], powermetal: [.5, .22], death: [.45, .2], blackmetal: [.45, .3], djent: [.45, .18], thall: [.45, .18], lowriff: [.6, .28], prog: [.65, .35], hardcore: [.6, .4], punk: [.8, .6], doom: [.9, .7], stoner: [.95, .75], math58: [.8, .45], swing: [1, .7], jazzwaltz: [1, .7] };
+const LOOSE = { jazzmetal: [.7, .4], melodicprog: [.65, .3], funkmetal: [.75, .35], heavyblues: [1, .9], funk: [.9, .4], hiphop: [.8, .4], bossa: [.8, .4], samba: [.8, .5], ska: [.8, .4], salsa: [.8, .4], cumbia: [.8, .5], rumba: [.8, .5], disco: [.7, .3], citypop: [.7, .35], reggae: [.9, .6], gallop: [.55, .3], metal: [.5, .22], thrash: [.5, .25], powermetal: [.5, .22], death: [.45, .2], blackmetal: [.45, .3], djent: [.45, .18], thall: [.45, .18], lowriff: [.6, .28], prog: [.65, .35], hardcore: [.6, .4], punk: [.8, .6], doom: [.9, .7], stoner: [.95, .75], math58: [.8, .45], swing: [1, .7], jazzwaltz: [1, .7] };
 export const looseness = st => st.exact ? [0, 0] : LOOSE[st.id] || [.95, .7];
 
 /**
