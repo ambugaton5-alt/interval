@@ -41,7 +41,8 @@ export function layout(scene, state) {
   const { wire, across, centre, fretAt } = frets(scene.frets.spacing), n = scene.strings.length, left = state.hand === 'left', row = s => state.top === 'thick' ? s : n - 1 - s, X = x => left ? -x : x, at = (s, f) => [X(centre(f)), row(s) * GAP], fr = scene.frets, open = fr.from === 0;
   const all = [...scene.notes, ...(scene.loose || [])].map(t => { const quiet = !t.solid && (t.role === 'rest' || t.role === 'passing'); return { ...t, key: keyOf(t.s, t.f), p: t.p ?? at(t.s, t.f), shape: SHAPE[t.role] ?? 0, glaze: t.role === 'degree' ? 2 + (t.hue || 2) : GLAZE[t.role] ?? 0, quiet }; });
   const pieces = all.filter(t => t.solid), printed = all.filter(t => !t.solid), a = open ? -(all.some(t => t.f === 0 && t.solid) ? 13 : 12.2) - 7.8 : wire(fr.from - 1) - 1.2, z = wire(fr.to) + 2.6, ends = [X(a), X(z)].sort((p, q) => p - q);
-  const arcs = scene.ink.filter(i => i.t === 'arc').map(i => { const { dash, ...way } = bow(at(...i.a), at(...i.b), all, i, (n - 1) * GAP + 5.6); return Object.defineProperty({ ...i, ...way, ka: keyOf(...i.a), kb: keyOf(...i.b) }, 'dash', { get: dash }); });      // dash is only worked out if a check asks for it
+  const arcs = scene.ink.filter(i => i.t === 'arc').map(i => ({ ...i, ...bow(at(...i.a), at(...i.b), all, i, (n - 1) * GAP + 5.6), ka: keyOf(...i.a), kb: keyOf(...i.b) }));
+  for (const a of arcs) Object.defineProperty(a, 'dash', { get: a.dashes });      // only worked out if a check asks for it
   const text = scene.ink.filter(i => i.t === 'text').map(i => [(i.p || at(i.s, i.f))[1], (i.size || 3) * .55 + 1]), top = Math.min(-9.5, ...text.map(([y, r]) => y - r)), low = Math.max((n - 1) * GAP + 12.5, ...text.map(([y, r]) => y + r));
   return { scene, state, wire, across, centre, n, left, row, X, at, all, pieces, printed, arcs, box: [ends[0], top, ends[1], low], find: (s, f) => all.find(t => t.s === s && t.f === f),
     pick: (x, y) => { const r = Math.round(y / GAP), s = state.top === 'thick' ? r : n - 1 - r, f = fretAt(X(x)); return r < 0 || r >= n || f > fr.count || X(x) < -14 ? null : { s, f }; } };
@@ -64,7 +65,7 @@ function bow(A, C, all, o, low) {
   const e = pt(len - 5.6 - short), d = pt(len - 6.6 - short); const w = (o.text?.length || 0) * .95 + .6, short_ = !!(o.arrow && o.text && len - 12 < w * 2 + 5), free = q => Math.min(1.2, ...all.filter(m => m.role !== 'rest').map(m => Math.hypot(Math.max(0, Math.abs(q[0] - m.p[0]) - w), Math.max(0, Math.abs(q[1] - m.p[1]) - 1.75)) - (m.role === 'passing' ? 2.4 : 4.2)));      // the label slides along its arc until nothing covers it
   let mid = pt(len / 2), room = o.text ? free(mid) : 9; for (let k = 1; o.text && room < .4 && k < 14; k++) for (const e of [k, -k]) { const q = pt(len * (.5 + e * .025)), v = free(q); if (v > room + .15) { room = v; mid = q; } }
   if (short_) { const q = pt(len / 2); mid = [q[0], q[1] - 2.9]; }
-  return { dash: dashes, mid, over: short_, tip: [e, Math.atan2(e[1] - d[1], e[0] - d[0])], path: P.filter((_, i) => i % 3 === 0).map(q => [q[1], q[2]]) };
+  return { dashes, mid, over: short_, tip: [e, Math.atan2(e[1] - d[1], e[0] - d[0])], path: P.filter((_, i) => i % 3 === 0).map(q => [q[1], q[2]]) };
 }
 
 // ---- Lettering ----
