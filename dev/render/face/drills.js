@@ -100,6 +100,8 @@ export class Drill {
     else { const d = this.s.doors.find(x => x === name) || name, isNew = d && !this.found.includes(d); if (d) this.ways.set(d, st); if (isNew) this.found.push(d); const left = this.s.doors.length - this.found.length; if (!left || this.told) { this.told = true; this.text = this.s.tell; } else this.text = `${name}: ${/m$/.test(name || '') ? 'a minor chord, from a note pushed up' : 'a major chord, from a note let down'}. ${isNew ? ['', 'One door left.', 'Two doors left.', 'Three doors left.', 'Four doors left.', 'Five doors left.'][left] : 'You’ve been through that one.'}`; }
     this.app.refresh(); this.ring(); this.homeward(); return true;
   }
+  // The same by dragging: the note is taken by its piece and let go a fret up or down.
+  drop(s, from, to) { return Math.abs(to - from) === 1 && !!this.open && T.notes(this.home.st).some(x => x.ok && x.s === s && x.f === from) && this.touch(s, to); }
   homeward() { clearTimeout(this.back); this.back = setTimeout(() => { if (this.open) { this.free = this.home; this.app.change({}, 'follow'); this.app.refresh(); } }, 2300); }
   end() { clearTimeout(this.back); this.stop(true); }
 }

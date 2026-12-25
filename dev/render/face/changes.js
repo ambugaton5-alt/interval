@@ -55,7 +55,7 @@ export function cue(from, to) {
 }
 // "C♯ drops to C, G to F♯. A stays." Small moves first: they are the ones a hand can follow.
 export function cueWords(from, to) {
-  const c = cue(from, to); if (!c.moves.length && !c.add.length) return c.drop.length ? 'The same notes, fewer of them.' : 'The same notes.'; const small = c.moves.filter(m => Math.abs(m.by) < 3).sort((a, b) => Math.abs(a.by) - Math.abs(b.by)), far = c.moves.length - small.length; if (!small.length) return `Land on ${goal(from, to).name}.`;
+  const c = cue(from, to); if (!c.moves.length && !c.add.length) return c.drop.length ? 'The same notes, fewer of them.' : 'The same notes.'; const small = c.moves.filter(m => Math.abs(m.by) < 3).sort((a, b) => Math.abs(a.by) - Math.abs(b.by)), far = c.moves.length - small.length; if (!c.moves.length) return `Add ${list(c.add.map(t => t.name))}. ${list(c.keep.map(t => t.name))} stay${c.keep.length > 1 ? '' : 's'}.`; if (!small.length) return `Land on ${goal(from, to).name}.`;
   let last = null; const said = small.map(m => { const v = m.by < 0 ? 'drops' : 'climbs', t = `${m.from.name} ${v === last ? '' : v + ' '}to ${m.to.name}`; last = v; return t; }), stay = c.keep.map(t => t.name); return `${list(said)}.${stay.length && !far ? ` ${list(stay)} ${stay.length > 1 ? 'stay' : 'stays'}.` : ''}`;
 }
 
@@ -75,8 +75,14 @@ export const fade = (lead, lap, on = true) => !on ? lead : lap > 3 ? 0 : lead * 
 
 // The neck as it should be printed under a chord of a song: the notes around the chord are the ones that fit it, not the ones the key would have had. A note the chord changed is marked as the new one.
 export function dress(scene, key, f, all, inside = () => true) {
-  if (!f || f.inside) return scene; const fresh = new Set([...f.moved.map(m => m.to.pc), ...f.notes.filter(n => f.added.includes(n.name)).map(n => n.pc)]), has = new Set(scene.notes.map(n => n.s * 32 + n.f)), kind = scene.notes.find(n => !n.solid && ['scale', 'rest', 'passing'].includes(n.role)), at = pc => f.notes.find(n => n.pc === pc);
+  if (!f || f.inside && scene.notes.every(n => n.solid || f.pcs.has(mod(n.midi, 12)))) return scene; const here = new Set(scene.notes.map(n => mod(n.midi, 12))), fresh = new Set([...f.moved.map(m => m.to.pc), ...f.notes.filter(n => f.added.includes(n.name)).map(n => n.pc)]), has = new Set(scene.notes.map(n => n.s * 32 + n.f)), kind = scene.notes.find(n => !n.solid && ['scale', 'rest', 'passing'].includes(n.role)), at = pc => f.notes.find(n => n.pc === pc);
   const notes = scene.notes.filter(n => n.solid || f.pcs.has(mod(n.midi, 12))).map(n => n.solid && fresh.has(mod(n.midi, 12)) && n.role === 'tone' ? { ...n, role: 'colour' } : n);
-  if (kind) for (const p of all) { const pc = mod(p.midi, 12), n = at(pc); if (!n || !fresh.has(pc) || n.role || has.has(p.s * 32 + p.f) || !inside(p)) continue; notes.push({ ...kind, s: p.s, f: p.f, midi: p.midi, name: n.name, label: kind.label && n.name, sub: null, degree: null, ring: null, homeCue: false, dim: false, finger: null, hue: null, solid: false }); }
+  if (kind) for (const p of all) { const pc = mod(p.midi, 12), n = at(pc); if (!n || !fresh.has(pc) && here.has(pc) || n.role || has.has(p.s * 32 + p.f) || !inside(p)) continue; notes.push({ ...kind, s: p.s, f: p.f, midi: p.midi, name: n.name, label: kind.label && n.name, sub: null, degree: null, ring: null, homeCue: false, dim: false, finger: null, hue: null, solid: false }); }
   return { ...scene, notes: notes.sort((a, b) => a.s - b.s || a.f - b.f) };
+}
+
+// One grip turned into the next chord with the least movement: every string goes to the nearest note of the new chord it can reach, as long as the chord is all there and a hand can hold it. grip is [{ s, f }], open the strings' own pitches, low the lowest place on each.
+export function nearest(grip, to, open, low = () => 0) {
+  const pcs = to.tones.map(t => t.pc), need = new Set(to.tones.filter(t => t.role !== '5' || to.tones.length < 4).map(t => t.pc)), want = Math.min(need.size, grip.length), ways = grip.map(p => { const l = []; for (let d = -4; d <= 4; d++) { const f = p.f + d; if (f >= low(p.s) && f <= 22 && pcs.includes(mod(open[p.s] + f, 12))) l.push({ s: p.s, f, d: Math.abs(d) }); } return l.sort((a, b) => a.d - b.d).slice(0, 4); }); if (ways.some(w => !w.length)) return null; let best = null;
+  (function walk(i, on, cost) { if (best && cost >= best.cost) return; if (i === ways.length) { const have = new Set(on.map(p => mod(open[p.s] + p.f, 12))), miss = want - [...need].filter(x => have.has(x)).length, held = on.filter(p => p.f > low(p.s)).map(p => p.f), span = held.length ? Math.max(...held) - Math.min(...held) : 0, c = cost + Math.max(0, miss) * 7 + Math.max(0, span - 3) * 5; if (!best || c < best.cost) best = { cost: c, on: on.map(({ s, f }) => ({ s, f })) }; return; } for (const w of ways[i]) walk(i + 1, [...on, w], cost + w.d + (w.d ? .2 : 0)); })(0, [], 0); return best?.on ?? null;
 }
