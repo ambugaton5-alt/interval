@@ -40,7 +40,7 @@ function spelt(views) {
 }
 
 // How hard a written note is struck. `trim` is a level and never a length: chords were written at 1.5 over the square root of their notes, single notes at .65, an accent at .9. It had been taken for a length here, which cut every written hold to two thirds and lost the accents.
-const loud = t => t == null ? undefined : Math.min(1, Math.max(.1, t * 1.2));
+const loud = t => t == null ? undefined : Math.min(.85, Math.max(.1, t * 1.15));      // .85 is as hard as three strings can be struck at once and stay under full scale
 
 // An example: written notes in versions. `score` is in seconds, except where it says otherwise.
 function example(e) {
