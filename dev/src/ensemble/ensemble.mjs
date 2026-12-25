@@ -50,7 +50,7 @@ function laidOut({ chart, style: sid = 'rock', taste: asked = null, ease = 0, lo
 }
 /** Who plays this song when the band goes by what it learned from people, without writing a note of it: the desk has to know who is coming. Nothing when it plays the old way. */
 export function playersOf(o) {
-  const taste = tasteOf(o.taste), sid = typeof o.style === 'string' ? o.style : o.style?.id; if (!learned() || !holds(taste.people, sid)) return null; const F = o.first, chart = F?.chart || o.chart, x = laidOut({ ...o, chart }), C = casting({ ...o, chart, seed: F?.seed ?? o.seed, style: x.named, secs: x.secs, tl: x.tl, controls: x.C, tune: o.tune ?? true, given: o.hook, bpm: o.pace || chart.bpm, own: holds(taste.beats, sid) ? 2 : 1, mix: holds(taste.guests, sid) });
+  const taste = tasteOf(o.taste), sid = typeof o.style === 'string' ? o.style : o.style?.id; if (!learned() || !holds(taste.people, sid) || o.ease && !holds(taste.gentle, sid)) return null; const F = o.first, chart = F?.chart || o.chart, x = laidOut({ ...o, chart }), C = casting({ ...o, chart, seed: F?.seed ?? o.seed, style: x.named, secs: x.secs, tl: x.tl, controls: x.C, tune: o.tune ?? true, given: o.hook, bpm: o.pace || chart.bpm, own: holds(taste.beats, sid) && !o.ease ? 2 : 1, mix: holds(taste.guests, sid) });
   return C && F ? { ...C, first: { tl: x.tl, secs: x.secs, key: chart.key } } : C; // `first`: the chart they were chosen for, when the song has moved on since
 }
 
@@ -84,7 +84,7 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
   const winks = taste.wink && loop && !point && !melody && !Object.keys(locks).length ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease }) : []; score.winks = winks;
   // A band that has learned this kind of music from people plays it their way. The old way stays for everything nobody has taught it.
   const people = keep ? keep.score.casting || null : playersOf({ chart, style: sid, seed, taste: asked, ease, loop, seconds, blocks, pace, form, controls, insert, locks, ending, tune: withHook, fixed, handed, melody, point, hook: given, first }); // after an edit it is still the same people
-  if (people) { const st = { ...style, gtr: { ...style.gtr, double: style.gtr?.double && !people.chairs.gtrR } }; score.winks = []; score.casting = people; yield* performing({ score, C: people, secs, tl, key, stay, cast, keep, point, pass, own: people.loud ? holds(taste.beats, named.id) ? 2 : 1 : 0, settle: (sec, a, z) => settleHands(st, tracks, a, z, tl) }); for (const w of Object.keys(tracks)) tracks[w].sort((a, b) => a.t - b.t || (a.m || 0) - (b.m || 0)); score.cost = 0; return score; }
+  if (people) { const st = { ...style, gtr: { ...style.gtr, double: style.gtr?.double && !people.chairs.gtrR } }; score.winks = []; score.casting = people; yield* performing({ score, C: people, secs, tl, key, stay, cast, keep, point, pass, own: people.loud ? holds(taste.beats, named.id) && !ease ? 2 : 1 : 0, settle: (sec, a, z) => settleHands(st, tracks, a, z, tl) }); for (const w of Object.keys(tracks)) tracks[w].sort((a, b) => a.t - b.t || (a.m || 0) - (b.m || 0)); score.cost = 0; return score; }
   // In another key, another scale or over other chords, everybody keeps the part and the rhythm they had (`first.score`), so that what you hear change is the music and not the band.
   const had = !keep && first?.score && !first.score.people ? first.score : null;
   for (const sec of secs) {

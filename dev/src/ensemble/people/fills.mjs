@@ -12,10 +12,10 @@ const known = new WeakMap(), outOf = s => { if (s.how) return s.how.out || null;
 const cut = (s, beats) => { const d = drumsOf(s), end = s.n * s.m * U, back = mid(d.n.filter(n => SNARE.includes(n[2]) && n[3] > 50).map(n => n[3])) || 90; return { beats, id: s.id, from: s.from, n: d.n.filter(n => n[0] >= end - beats * U - 6 && !SHAKEN.includes(n[2])).map(([t, l, m, v]) => [t - end, l, m, v / back]) }; };
 /**
  * Other ways out of a scene, by the same drummer where there are any, and otherwise by one who plays like him.
- * @param o { scenes, from: whom this style learns from, bpm, seed, feel: what has to be alike, a function of a scene that gives numbers, most }
+ * @param o { scenes, from: whom this style learns from, bpm, seed, feel: what has to be alike, a function of a scene that gives numbers, most, calm: short ones only }
  */
-export function waysOut(scene, { scenes, from, bpm, seed = 1, feel, most = 4 }) {
-  const r = rng(seed, 'out', scene.id), f0 = feel(scene), L = [], odd = scene.m % 1 || scene.m !== 4; for (const s of scenes) { const w = from[s.genre], h = w == null ? null : outOf(s); if (!h || w < .3 || s.id === scene.id || s.m !== scene.m && !(odd && s.m === 4 && h[0] <= 2)) continue; const far = Math.abs(Math.log2(s.bpm / bpm)); if (far > .28) continue; const f = feel(s); if (f.some((x, i) => Math.abs(x - f0[i]) > .06)) continue; L.push({ s, h, v: far * 3 + (1 - w) + (s.from === scene.from ? 0 : .8) + Math.max(0, h[1] - 9) * .1 + r() * .7 }); }
+export function waysOut(scene, { scenes, from, bpm, seed = 1, feel, most = 4, calm = false }) {
+  const r = rng(seed, 'out', scene.id), f0 = feel(scene), L = [], odd = scene.m % 1 || scene.m !== 4; for (const s of scenes) { const w = from[s.genre], h = w == null ? null : outOf(s); if (!h || calm && (h[0] > 2 || h[1] > 4.5) || w < .3 || s.id === scene.id || s.m !== scene.m && !(odd && s.m === 4 && h[0] <= 2)) continue; const far = Math.abs(Math.log2(s.bpm / bpm)); if (far > .28) continue; const f = feel(s); if (f.some((x, i) => Math.abs(x - f0[i]) > .06)) continue; L.push({ s, h, v: far * 3 + (1 - w) + (s.from === scene.from ? 0 : .8) + Math.max(0, h[1] - 9) * .1 + r() * .7 }); }
   L.sort((a, b) => a.v - b.v); const out = [], seen = new Set(), sign = x => x.n.map(n => Math.round(n[0] / 12) + ':' + n[2]).join(); for (const { s, h } of L) { if (out.length >= most) break; const x = cut(s, Math.min(h[0], scene.m)), k = sign(x); if (seen.has(k)) continue; seen.add(k); out.push(x); } return out;
 }
 /** A scene with that at its end. Whoever shakes a tambourine goes on, and so does the kick when the fill has none. */
