@@ -1,0 +1,10 @@
+[
+  {"name":"a-user-swing","passes":4,"stems":true,"song":{"title":"User chart swing","key":{"tonic":"F","mode":"major"},"tempo":120,"meter":"4/4","style":"jazz","seed":7001,"sections":[{"name":"A","bars":8,"energy":3,"chords":["Gm9","C13","Fmaj9","D7","Gm9","C13","Fmaj9","F6"]}]}},
+  {"name":"b-funk-pocket","track":"v2:funk-pocket","seed":7001,"stems":true},
+  {"name":"c-blues-shuffle","track":"v2:blues-shuffle","seed":7001,"stems":true},
+  {"name":"d-amfcg-rock","style":"rock","song":{"title":"Am F C G","key":{"tonic":"A","mode":"minor"},"tempo":100,"meter":"4/4","seed":7001,"sections":[{"name":"A","bars":16,"energy":3,"chords":["Am","F","C","G"]}]}},
+  {"name":"d-amfcg-funk","style":"funk","song":{"title":"Am F C G","key":{"tonic":"A","mode":"minor"},"tempo":100,"meter":"4/4","seed":7001,"sections":[{"name":"A","bars":16,"energy":3,"chords":["Am","F","C","G"]}]}},
+  {"name":"d-amfcg-jazz","style":"jazz","song":{"title":"Am F C G","key":{"tonic":"A","mode":"minor"},"tempo":100,"meter":"4/4","seed":7001,"sections":[{"name":"A","bars":16,"energy":3,"chords":["Am","F","C","G"]}]}},
+  {"name":"d-amfcg-neosoul","style":"neosoul","song":{"title":"Am F C G","key":{"tonic":"A","mode":"minor"},"tempo":100,"meter":"4/4","seed":7001,"sections":[{"name":"A","bars":16,"energy":3,"chords":["Am","F","C","G"]}]}},
+  {"name":"d-amfcg-metal","style":"metal","song":{"title":"Am F C G","key":{"tonic":"A","mode":"minor"},"tempo":100,"meter":"4/4","seed":7001,"sections":[{"name":"A","bars":16,"energy":3,"chords":["Am","F","C","G"]}]}}
+]

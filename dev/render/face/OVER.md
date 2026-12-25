@@ -37,7 +37,7 @@ The line under the chords says why they suit the scale, and how many real songs 
 
 `dev/ensemble/live/attach.mjs` gives the page's little server the sample library on the PC, and makes finished recordings. Without it the band plays the app's own recordings.
 
-`tools/scale.cjs` checks every scale in every style, then plays a track on the page beside everything above.
+`tools/over.cjs` works the page as a player would and checks what is heard against what the page says. About 91,000 checks, most of them chords. `tools/scale.cjs` checks every scale in every style against what fits, then plays a track beside everything above.
 
 ## What it asks of the band's own files
 
@@ -46,7 +46,6 @@ The line under the chords says why they suit the scale, and how many real songs 
 
 ## Rough edges
 
-- **Only the page part is here.** This branch was joined from the page's phone copy, because `over-a-scale` had not been pushed. Still in that chat: `dev/ensemble/live` (the sample library on the PC, and finished recordings), `tools/over.cjs`, the band's own tests, and the careful ear's `careful.wasm` and `careful.bin`. When the branch arrives, merge it. `serve.mjs` finds `dev/ensemble/live/attach.mjs` by itself.
 - Nobody has played over it yet. The tests hear that there is sound, in time and in the right place, and nothing about whether it is good.
 - *Each time round* works for tracks. The app's songs do not have it yet.
 - With a soloist, a change of key can wait one more time round while their part is written, if the machine is slow.

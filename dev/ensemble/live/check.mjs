@@ -1,0 +1,11 @@
+// Can this PC play the studio band live, and does it sound like the finished track?
+//   node dev/ensemble/live/check.mjs [styles] [seconds] [--same]     --same also renders the track the usual way and compares the two
+import { hear } from './hear.mjs'; import { sketch } from '../../src/ensemble/sketch.mjs'; import { render, loud, spectrum, wav } from '../host.mjs'; import { drummers } from '../try-band.mjs'; import { Song } from '../../src/ensemble/song.mjs';
+const SR = 48000, args = process.argv.slice(2), same = args.includes('--same'), [styles = 'funk,rock,lowriff,gallop,swing', seconds = '12'] = args.filter(a => a !== '--same'), KEY = { funk: 'D dorian', lowriff: 'B phrygian', gallop: 'A harmonicMinor', swing: 'C major' };
+for (const style of styles.split(',')) {
+  const d = { ...sketch('scale', { key: KEY[style] || 'A minor', style })[0], tune: false, stay: true, loop: true, ending: false, seconds: 60, controls: { space: .7, variation: .4, energy: .5 } }, h = await hear(d, +seconds), hard = Object.entries(h.load).sort((a, b) => b[1] - a[1]);
+  console.log(`${style.padEnd(9)} ready in ${h.ready.toFixed(1)} s, played ${seconds} s in ${h.took.toFixed(1)} s. Share of one core each: ${hard.map(([k, v]) => k + ' ' + v).join(', ')}. ${hard[0][1] < .6 && h.took < seconds * .75 ? 'Room to spare.' : hard[0][1] < .85 ? 'Close.' : 'Too heavy for this computer.'}`); for (const t of h.told.filter(t => ['missing', 'error'].includes(t.k))) console.log('   ' + (t.text || t.error));
+  if (same) { const song = new Song(d, { drummers }), sheet = song.sheet(), T = song.score().tracks, r = await render({ ...sheet, ch: Object.fromEntries(Object.entries(sheet.ch).filter(([k]) => T[k]?.length)) }, song.events(), +seconds), a = loud(h.L, h.R), b = loud(r.L, r.R), off = 1440; let s = 0, e = 0; for (let i = SR; i < h.L.length - off - SR; i++) { const u = h.L[i + off], v = r.L[i]; s += v * v; e += (u - v) ** 2; } console.log('   live  ', a.lufs, JSON.stringify(spectrum(h.L, h.R))); console.log('   track ', b.lufs, JSON.stringify(spectrum(r.L, r.R))); console.log('   what differs, against the track itself:', (10 * Math.log10(e / s)).toFixed(1), 'dB'); if (process.env.OUT) { wav(`${process.env.OUT}/${style}-live.wav`, h.L, h.R); wav(`${process.env.OUT}/${style}-track.wav`, r.L, r.R); } }
+  h.close();
+}
+process.exit(0);

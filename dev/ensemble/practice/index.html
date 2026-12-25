@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-folio>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backing tracks</title>
+<meta name="claude:search" content="A practice band for guitar. Choose a home note, a scale or mode and a style, and it offers chord progressions that belong to that scale and plays them with a full band. Every chord can be changed, bars can be added or taken out, and the neck shows the scale and the notes of the chord being played. It can speed up or change key by itself.">
+<link rel="icon" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../folio.css">
+<link rel="stylesheet" href="practice.css">
+</head>
+<body class="iv" data-theme="light">
+<header class="top">
+  <h1>Backing tracks</h1>
+  <div class="transport">
+    <span class="tempo"><button type="button" id="slower" aria-label="4 BPM slower">−</button><input id="bpm" type="number" inputmode="numeric" min="30" max="300" step="1" aria-label="Tempo"><span>BPM</span><button type="button" id="faster" aria-label="4 BPM faster">+</button></span>
+    <label class="check"><input id="countin" type="checkbox" checked> <span>Count<span class="me"> me</span> in</span></label>
+    <label class="volume">Volume <input id="volume" type="range" min="0" max="1.15" step="0.01" value="0.9"></label>
+    <button id="play" class="go" type="button">Play</button>
+  </div>
+</header>
+<p id="notice" class="notice" role="status" hidden></p>
+
+<main>
+  <section class="ask" aria-label="What to practice">
+    <p>Practice <select id="home" aria-label="Home note"></select> <select id="scale" aria-label="Scale or mode"></select> over <select id="style" aria-label="Style"></select> with <select id="moving" aria-label="Length"><option value="more">a four-bar loop</option><option value="song">eight bars, in two halves</option><option value="two">two chords</option><option value="one">one chord held</option></select> and <select id="rich" aria-label="Chord colour"><option value="">the style’s usual chords</option><option value="0">plain chords</option><option value="1">sevenths</option><option value="2">rich chords</option></select></p>
+    <p id="feel" class="feel"></p>
+    <div id="ideas" class="ideas"></div>
+    <button type="button" id="more" class="plain">Show three more</button>
+  </section>
+
+  <section class="stage" aria-label="Now playing">
+    <div class="now"><strong id="chord">–</strong><span id="next"></span><span id="beats" class="beats" aria-hidden="true"></span><span id="aim" class="aim"></span></div>
+    <div id="neck" class="neck"></div>
+    <div class="under">
+      <label>On the neck <select id="show"><option value="scale">the whole scale</option><option value="five">the pentatonic inside it</option><option value="chord">only the chord</option></select></label>
+      <label>Shape <select id="shape"></select></label>
+      <label>Names <select id="names"><option value="letters">letters</option><option value="numbers">numbers</option></select></label>
+      <ul class="key"><li><i class="k home"></i>home</li><li><i class="k on"></i>in this chord</li><li><i class="k off"></i>in the scale</li><li id="ownkey"><i class="k own"></i><span></span></li></ul>
+    </div>
+    <div id="chart" class="chart" aria-label="Chart"></div>
+    <div id="edit" class="edit" hidden></div>
+    <p id="truth" class="truth" role="status"></p>
+    <div class="row"><button type="button" id="addbar">Add a bar</button><button type="button" id="another">Play it another way</button><button type="button" id="undo" disabled>Undo</button></div>
+  </section>
+
+  <section class="panel push">
+    <h2>Push yourself</h2>
+    <p class="line">Every <select id="every"><option>2</option><option selected>4</option><option>8</option><option>16</option></select> times round, <select id="faster5" aria-label="Tempo change"><option value="0">stay at this speed</option><option value="2">go 2 BPM faster</option><option value="4">go 4 BPM faster</option><option value="6">go 6 BPM faster</option><option value="10">go 10 BPM faster</option></select><span id="topwrap" hidden> up to <input id="topbpm" type="number" inputmode="numeric" min="40" max="300" value="160" aria-label="Fastest tempo"></span> and <select id="keys" aria-label="Key or scale change"><option value="">stay in this key</option><optgroup label="The same scale"><option value="fourths">go up a fourth</option><option value="up">go up a half step</option><option value="tones">go up a whole step</option><option value="any">jump to any key</option></optgroup><optgroup label="The same home note"><option value="darker">go one scale darker</option><option value="brighter">go one scale brighter</option></optgroup></select>.</p>
+    <p class="line">The band <select id="gaps" aria-label="Bars left to you"><option value="">plays all the way through</option><option value="4,1">leaves you 1 bar in 4</option><option value="8,2">leaves you 2 bars in 8</option><option value="8,4">leaves you 4 bars in 8</option></select>.</p>
+    <p class="line">A soloist <select id="soloist" aria-label="Soloist"><option value="">stays out of it</option><option value="trade">trades four bars with you</option><option value="whole">plays all the way through</option></select>. <span id="turns" class="quiet"></span></p>
+    <p id="coming" class="quiet" role="status"></p>
+  </section>
+
+  <section class="panel band">
+    <h2>The band</h2>
+    <div class="row quick" id="who"></div>
+    <label class="sounds">Sounds <select id="sounds"><option value="studio">your sample library</option><option value="app">the app’s own</option></select></label>
+    <p id="soundnote" class="quiet"></p>
+    <div id="players" class="players"></div>
+    <div class="sliders"><label>Room for you <input id="space" type="range" min="0" max="1" step="0.05"></label><label>Changes as it goes <input id="variation" type="range" min="0" max="1" step="0.05"></label><label>Energy <input id="energy" type="range" min="0" max="1" step="0.05"></label></div>
+  </section>
+
+  <section class="panel same">
+    <h2>The same chords in another scale</h2>
+    <p class="quiet">Each chord keeps its number and takes the new scale’s shape. It is the quickest way to hear what a mode changes.</p>
+    <div id="turn" class="row turn"></div>
+  </section>
+
+  <section class="panel own">
+    <h2>Your own chords</h2>
+    <label class="wide">Bars are split by | and a dot holds the chord for a beat.<textarea id="text" rows="3" spellcheck="false" autocomplete="off"></textarea></label>
+    <div class="row"><button type="button" id="use">Use these</button><label class="check"><input id="stay" type="checkbox"> Every player keeps to the scale</label></div>
+    <h3>Kept</h3>
+    <div class="row"><button type="button" id="keep">Keep this one</button><span class="files"><button type="button" id="save">Save a file</button><button type="button" id="open">Open a file</button><button type="button" id="midi">MIDI file</button><button type="button" id="wav">WAV track</button></span></div>
+    <input id="file" type="file" accept=".json" hidden>
+    <ul id="kept" class="kept"></ul>
+    <p id="saved" class="quiet" role="status"></p>
+  </section>
+</main>
+<footer>Song counts come from Chordonomicon (Kantarelis and others, 2024, CC BY-NC 4.0), 680,000 chord sheets. The chords come from the scales themselves.</footer>
+<script type="module" src="practice.mjs"></script>
+</body>
+</html>

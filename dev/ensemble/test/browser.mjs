@@ -1,0 +1,7 @@
+import { chrome } from './chrome.mjs'; import { DEV } from '../try-band.mjs';
+const c = await chrome(); await c.pg.goto(c.at + '/dev/ensemble/test/blank.html');
+const r = await c.pg.evaluate(async ([text, bpm]) => {
+  const { Band } = await import('/dev/src/ensemble/live/client.mjs'), b = new Band(), t0 = performance.now(), out = { problems: [] }, wait = ms => new Promise(r => setTimeout(r, ms)); window.b = b; b.addEventListener('problem', e => out.problems.push(e.detail)); let peak = 0; b.addEventListener('meter', e => { if (e.detail.peak > .003 && !out.sound) out.sound = performance.now() - t0; peak = Math.max(peak, e.detail.peak); });
+  await b.start(); out.boot = b.times.boot; await b.load({ text, bpm, key: 'A mixolydian', style: 'shuffle', seed: 11 }); out.load = b.times.load; const t1 = performance.now(); await b.play({ bar: 4 }); out.play = performance.now() - t1; const s0 = performance.now(); while (!out.sound && performance.now() - s0 < 5000) await wait(5); out.first = performance.now() - t0; await wait(3000); out.pos = b.position(); delete out.pos.seg; await b.stop(); await wait(300); out.sound = null; const t2 = performance.now(); await b.play({ bar: 4 }); while (!out.sound && performance.now() - t2 < 5000) await wait(2); out.warm = performance.now() - t2; await wait(1500); out.stats = await b.ask('stats'); out.late = b.late; out.peak = peak; out.ctx = [b.ctx.sampleRate, b.ctx.baseLatency, b.ctx.outputLatency]; return out;
+}, [DEV.shuffle[0], DEV.shuffle[1]]).catch(e => ({ error: String(e) }));
+console.log(r, c.errs); await c.close();

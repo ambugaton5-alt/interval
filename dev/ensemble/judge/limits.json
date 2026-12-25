@@ -1,0 +1,54 @@
+{
+ "from": "133 professional songs with drums and bass in 4/4",
+ "rule": "a track must sit inside the middle 95%",
+ "limits": {
+  "copied": [
+   null,
+   0.45
+  ],
+  "kinds": [
+   0.58,
+   null
+  ],
+  "contrast": [
+   0.43,
+   null
+  ],
+  "freshBass": [
+   0.13,
+   null
+  ],
+  "freshDrums": [
+   0.14,
+   null
+  ],
+  "freshRest": [
+   0.21,
+   null
+  ],
+  "stalls": [
+   null,
+   0.72
+  ],
+  "arrives": [
+   0.78,
+   null
+  ],
+  "chordArrives": [
+   0.9,
+   null
+  ],
+  "tuneBars": [
+   0,
+   null
+  ],
+  "tuneNotes": [
+   3.22,
+   null
+  ],
+  "tuneRange": [
+   12,
+   null
+  ]
+ }
+}
