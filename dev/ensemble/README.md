@@ -52,9 +52,15 @@ How they learned: `brain/README.md`.
 
 Song counts: Chordonomicon by Kantarelis and others, 2024, CC BY-NC 4.0. Only the counts are kept, for private use.
 
-## Written by people
+## Learned from people
 
-The band can play an arrangement somebody else wrote, in the scale you are practicing: `written/README.md`.
+In 25 styles the band plays what it learned from 336 pieces by real writers and players: their drums and their way of fitting parts together, on your chords, in your scale. In metal and prog the riffs and basses are its own. It needs a book that is made on your computer, once, in a few minutes:
+
+```
+node dev/ensemble/written/learn.mjs
+```
+
+Without it the band plays as it did before. How it works: `dev/src/ensemble/people/README.md`. What it reads: `written/README.md`.
 
 ## Old and new
 
