@@ -23,6 +23,8 @@ Five styles, played silently. The first sound of each can take 20 seconds to pre
 
 ## Open it
 
+The page can no longer write over a shelf of songs it can’t read. If it says **Your saves can’t be read**, press it, keep the file, and stop there.
+
 Close Interval, then double-click `dev\render\face\One neck.cmd`. Your songs are on the shelf. The page reads them and writes nothing back.
 
 ## In this order
@@ -36,11 +38,13 @@ Close Interval, then double-click `dev\render\face\One neck.cmd`. Your songs are
 | 5 | Open one of your songs, press **Lines** above its bars, then **Play** and **Listen to me**. Hold one string's line through the band for six rounds. Then **Bend it yourself**, and drag one note of the last chord | Whether it hears one guitar note under a band, whether what it says is true, and whether following one string changes how you see the chords |
 | 6 | Open a song you know, press **Hard bars** above its bars, then **Hear it**, then **Play**. Press **Slower** and **Smaller** when it goes wrong, **Put it back** when it goes right, and end in **Alone**. Once with a clean song, once with something heavy | Whether the bars it picks are the hard ones, whether the guitar that shows the part is loud enough, whether you can read both hands at speed, and whether *Land, then breathe* helps |
 | 7 | **Practice**, then *Where does it end?* No guitar for the first go: listen, sing the bass you want, and hear both endings. Then hold the note yourself with **I'll play it**. Try *What is in the chord?* after it | Whether both endings pull, which is for ears only, and whether finding a chord one note at a time teaches more than naming it |
-| 8 | Open `/ink.html` on the same address, then **Triads** under Show. Look at the lines close up, by day and by night | Whether the ink looks printed. Also: are the dots between strings 3 and 2 a help, or clutter? |
-| 9 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
-| 10 | Five exercises in **Practice**, any five | Which stay |
-| 11 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |
-| 12 | **Band**, then save a track as WAV | Finished recordings have never been made from this page with the real library |
+| 8 | **Tools**, then **Circle of Fifths**. Drag the glass round, then the same with **Only home** and **Only the notes**. Then **Guess before you see**. Then **Chords** and **Walk the open song** | Whether the three moves feel like one idea, whether the glass sounds and moves right, and whether it makes the neck clearer or only the wheel |
+| 9 | **Library**, then **Theory map**. Start from a word you know and follow three links | Whether it beats typing the word in Find |
+| 10 | Open `/ink.html` on the same address, then **Triads** under Show. Look at the lines close up, by day and by night | Whether the ink looks printed. Also: are the dots between strings 3 and 2 a help, or clutter? |
+| 11 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
+| 12 | Five exercises in **Practice**, any five | Which stay |
+| 13 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |
+| 14 | **Band**, then save a track as WAV | Finished recordings have never been made from this page with the real library |
 
 Say what you hear in plain words. *Bass too loud in funk* is enough to work from.
 

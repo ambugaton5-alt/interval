@@ -24,7 +24,7 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 
 ## Joined on 25 December
 
-`rhythm`, `pictures` and `real-music` by Astra are on `one-neck` and in use. `lesson-wording` is read and its changes are not made yet: see `wording-changes` below. `codex/full-audit` and `claude/living-ink` are pushed by their own sessions and are not merged.
+All of Astra's branches up to 25 December, midday, are on `one-neck` and in use: `rhythm`, `pictures`, `real-music`, `both-takes`, `patient-tuner`, `find-the-answer`, `homes`, `true-figures`, `way-out`, `other-places`, `wording-changes`, `theory-map`, `one-sound`, `far-pictures`, `lesson-beats` and `saved-songs`, whose two patches are in. `codex/full-audit` and `claude/living-ink` are pushed by their own sessions and are not merged.
 
 ### wording-changes
 **Why.** `lesson-wording` found 294 sentences whose shortest true wording is known, and 63 it wasn't sure of.

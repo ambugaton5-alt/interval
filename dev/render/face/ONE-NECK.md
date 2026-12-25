@@ -16,13 +16,18 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 ## Ideas drawn large
 
-24 December. Owner's order for the page is a theory library, a teacher and a picture of each idea first, playing second. Five ideas now take the whole window: `ideas.js`, `ideas.css`.
+24 December. Owner's order for the page is a theory library, a teacher and a picture of each idea first, playing second. Eighteen ideas now take the whole window, besides the twelve pictures and the rhythms: `ideas.js`, `ideas.css`.
 
 | Idea | Its question | Opens from |
 | --- | --- | --- |
 | Mode ruler | Which one note turns one mode into the next? | Tools, Library, Find, `#/fretboard/ruler`, `#/fretboard/modes` |
 | One chord to the next | Which notes stay, which move, and why does it work? | Practice, **Lines** over a song, lessons, 23 words, Library, Find, `#/fretboard/explain?demo=D06` |
 | Two hard bars | Which bars are the work, and what is each hand doing in them? | **Hard bars** over a song, Practice ([BARS.md](bars/BARS.md)) |
+| Circle of Fifths | What changes when you go one step round? | Tools, Library, Find, lessons, `#/fretboard/keys` ([CIRCLE.md](circle/CIRCLE.md)). While a song is on over a borrowed scale, or the band plays, it opens in the side column and walks with the song |
+| Out of the box | How do you leave a box and come back another way? | Library, Find, `#/fretboard/explain?demo=D04` and `D05` (Astra) |
+| One sound, several places | Can you play this pitch on another string? | Library, Find, `demo=D01`, the old find-note addresses (Astra) |
+| Theory map | What does this stand on, and where can it take me? | Library, Find (Astra) |
+| Modulation, chromatic mediants, quartal harmony, diminished and whole-tone scales, upper structures, counterpoint, metric modulation | One each | Library, Find (Astra, `pictures/far*.js`) |
 | One note, two homes | It stops before the end. Where do you want it to go? | Practice › By ear, Library, Find, `#/practice/hear-degree`, `hear-interval` and `hear-chords` ([PAGE.md](homes/PAGE.md)) |
 | Why the shape bends | Why does a shape change between strings 3 and 2? | Library, Find, `#/fretboard/explain?demo=D02` |
 
@@ -36,6 +41,19 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 - The picture's lines and words are still SVG over the paper. They wait for the ink to take a place in millimetres.
 
 `keep.js` writes only what changed onto what is on disk, so two windows cannot undo each other, and the page says so when a save fails. `tools/safe.cjs` checks it. `tools/traced.cjs` draws the traced light on a machine with no graphics card.
+
+## Chords on cards
+
+25 December. The chords under the neck stand on cards again, as Owner settled them on 6 December: the same plain card for all, the chord large, its numeral, and what it does in a word (home, away, tension) over a short rule of that colour. Four dyed cards in a row pulled the eye off the neck. The chord that sounds is lifted and lit. `doing(numeral, scale)` in `circle/ring.js` decides the word: a dominant seventh on II, III, VI or VII pulls, whatever its step.
+
+A grip stands on the card with what each string is of the chord under it, whenever there is room. **Grips** puts them away, or asks for them where the page left them out. A section too crowded for cards goes back to plain rows, so that every bar stays in view. `tools/cards.cjs` reads every card of every song at three sizes.
+
+## Small things that came back
+
+- The original's icons stand beside their words (`icons.js`). They take the ink of the word: a colour on this page always means something about the music.
+- Day and night follow the PC until one is chosen in Settings.
+- A lesson's figures play every note as long as it is written. `trim` in the examples is a level, and it had been read as a length, which cut 15,000 notes to two thirds and lost the accents and 200 clicks. Astra's `lesson-beats` measured it.
+- A shelf that can't be read is never written over. The page says so and gives a file of what is there.
 
 ## Where things went
 
