@@ -8,6 +8,15 @@ const RHYTHM = { strum: [['eighth-note'], ['old-faithful'], ['anticipation'], ['
 export function place(address, catalogue) {
   const m = /#\/?([^?]*)(?:\?(.*))?$/.exec(String(address || '').replace(/&amp;/g, '&')); if (!m) return null; const [head = '', a = '', b = ''] = m[1].split('/').map(decodeURIComponent), q = new URLSearchParams(m[2] || ''), view = (id, more = {}) => ({ go: 'view', item: id, set: { ...sound, ...set(id), ...key(q), ...more } });
   const route = places(head, a, b, q); if (route) return { go: 'idea', id: 'places', route };
+  if (['neck', 'fretboard', 'fb'].includes(head) && !b && ['lenses', 'explain'].includes(a)) {
+    const demo = q.get('demo');
+    if (demo === 'D03' || demo === 'D08') return { go: 'idea', id: demo === 'D03' ? 'build' : 'line', ...key(q), step: Number(q.get('step')) || 0 };
+  }
+  if (head === 'practice' || head === 'tools') {
+    const id = a === 'area' || a === 'exercises' ? b : !b && a;
+    if (['lens.E09', 'lens.P01.0', 'lens.P05.2'].includes(id)) return { go: 'idea', id: 'build', practice: true, ...key(q) };
+    if (['lens.E14', 'lens.P02.3', 'lens.P03.3'].includes(id)) return { go: 'idea', id: 'line', practice: true };
+  }
   const prog = id => { const i = catalogue?.aliases[id] || id, p = catalogue?.progressions.find(x => x.id === i); return p ? { go: 'loop', loop: { ...loops.progression(p, q.get('key')), ...(q.get('tempo') ? { tempo: +q.get('tempo') } : {}), ...(q.get('scale') ? { neck: q.get('scale') } : {}) } } : { go: 'panel', id: 'songs', tab: 'progressions' }; };
   if (head === 'library' || head === 'lib') { if (!a) return { go: 'panel', id: 'library' }; if (a === 'practice') { const step = q.get('step'); return step === 'one' ? { go: 'one', note: q.get('note') } : { shuffle: 1, position: 1, modes: 1, caged: 1 }[step] ? { go: 'practice', id: { shuffle: 'blues', position: 'small', modes: 'string', caged: 'light' }[step] } : step ? { go: 'practice', id: 'moods' } : { go: 'panel', id: 'practice' }; } if (a === 'chords') return b ? { go: 'chord', symbol: b.replace('♯', '#').replace('♭', 'b') } : { go: 'panel', id: 'library', tab: 'chords' }; if (a === 'terms') return b ? { go: 'term', id: b } : { go: 'panel', id: 'library', tab: 'words' }; return { go: 'lesson', id: a, at: q.get('s') || q.get('fig') || null }; }
   if (head === 'fretboard' || head === 'neck' || head === 'fb') {
