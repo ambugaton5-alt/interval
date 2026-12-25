@@ -72,9 +72,9 @@ fn when(st: Mark, tau: f32, pap: f32) -> Laid {
   var more = 0.; if (st.p.x >= 0.) { let b = st.p.x - k0 * st.p.y; if (b > 0.) { a = min(a, b); more = smoothstep(0., .03, b) * exp(-b / 1.4); } } return Laid(o, a, max(more, st.lamp.w));
 }
 fn shine(st: Mark, tau: f32) -> f32 { let a = st.q.x; let b = st.q.y; if (a + b < .004) { return 0.; } let j = sqrt(a * b); let s = tau * st.q.z; return saturate(j + st.q.w * ((a - j) * exp(-s / 14.) + (b - j) * exp(-(st.q.z - s) / 14.))); }      // the whole line only while both its notes sound
-// Strength is what the eye reads as strength: at one half the ink looks halfway between the paper and its full colour. A film that thin holds much less than half the ink. On pale paper the eye needs more of it than on black, or whatever steps back by day is washed out.
-override SEEN: f32 = 1.8;
-fn thin(a: f32, night: bool) -> f32 { let o = select(1. - pow(max(1. - a, 0.), SEEN), a, night); return select(-log(1. - .8892 * o) / 2.2, a, a >= 1.); }
+// Strength is what the eye reads as strength: at one half the ink looks halfway between the paper and its full colour. A film that thin holds much less than half the ink. On pale paper the eye needs more of it than on black, or whatever steps back by day is washed out, and a pale ink such as gold needs more still.
+override SEEN: f32 = 1.8; override PALER: f32 = .6;
+fn thin(a: f32, night: bool, tone: vec3f) -> f32 { let o = select(1. - pow(max(1. - a, 0.), SEEN * (1. + PALER * smoothstep(.012, .07, dot(tone, vec3f(.2126, .7152, .0722))))), a, night); return select(-log(1. - .8892 * o) / 2.2, a, a >= 1.); }
 fn strong(w: Way, tau: f32) -> f32 { return mix(w.a.y, w.a.x, smoothstep(.012, -.012, tau - w.a.z)); }
 
 // ---- What lies on the paper ----
@@ -85,7 +85,7 @@ const NONE = Out(vec4f(0.), vec4f(0.), vec4f(0.));
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }
 @fragment fn fsStamp(v: V) -> Out {
   let s = stamps[v.k]; let st = marks[s.i.y]; let way = ways[s.i.y]; let mm = u.view + v.p.xy / u.ppm; let px = 1. / u.ppm; let night = u.night > .5; let h = here(mm, s, way.b.w); let gx = dpdx(h.d); let gy = dpdy(h.d); if (!h.on || h.d > REACH) { return NONE; }
-  let pap = stockAt(paperT, rep, mm, u.ppm); let l = when(st, h.tau, pap.z); let whole = select(1., u.share, s.i.y == 0u); let tint = (s.i.z & TINT) != 0u; let given = strong(way, h.tau) * s.d.w; let amount = select(thin(given, night), given, tint) * whole * l.on; if (amount < .002) { return NONE; }
+  let pap = stockAt(paperT, rep, mm, u.ppm); let l = when(st, h.tau, pap.z); let whole = select(1., u.share, s.i.y == 0u); let tint = (s.i.z & TINT) != 0u; let given = strong(way, h.tau) * s.d.w; let amount = select(thin(given, night, st.tone.rgb), given, tint) * whole * l.on; if (amount < .002) { return NONE; }
   let tone = mix(st.tone.rgb, way.b.rgb, way.a.w * select(smoothstep(.2, .8, h.tau), 1., (s.i.z & FAR) != 0u)); let fine = smoothstep(3., 6., .19 * u.ppm); let near = .6 * wave(mm * 1.7) + .42 * wave(mm * 1.7 + 80.) + fine * (.42 * wave(mm * 5.3) + .3 * wave(mm * 9.1 + 40.));
   if (tint) {      // a wash: its water carries the colour outwards and leaves it at the edge, and what stays settles between the fibres
     let since = max(st.t.x, 0.); let going = since < 1.3; let front = u.soak.z * sqrt(since / 1.1) - distance(mm, u.soak.xy) + pap.z * 2.2; let in_ = select(1., smoothstep(0., 3. + 5. * since, front), going); let wet = select(0., exp(-front * front / 1.2), going); let d = h.d + .16 * wave(mm * .42 + s.t.w * 9.) + .07 * wave(mm * 1.5) + .05 * near - .02 * pap.z;

@@ -54,8 +54,8 @@ Octaves are broken too, but those are bows from note to note, in short dashes an
 Owner sits about three feet from a screen 3440 pixels wide. That sets three rules.
 
 - **No word is too small.** A capital is at least 18 pixels high: on a 34-inch screen about 16 minutes of arc from there, the least that reads at a glance. `seen()` in `signs.js` raises any word on the neck that would be smaller. What is drawn at a place of its own (`scene.drawn`) keeps the size it was given.
-- **Everything stands out from the paper.** As WCAG counts contrast (1 is none at all): letters in front at least 4.5, the root's orange about 4, letters further back at least 3, lines in front 2.6 and behind 1.8. `tools/press.cjs` reads this from the print itself, by day and by night, with eight views at once.
-- **By day what steps back steps back less.** On pale paper a thin film is washed out sooner than on black, so by day a strength `a` counts as 1 − (1 − a)^1.8. Coloured letters get a fuller film than lines, a line is .03 mm broader, and a light ink such as the yellow or pink of Steps in color is deepened until it can be read (`tone()` in `board.js`).
+- **Everything stands out from the paper.** As WCAG counts contrast (1 is none at all): letters in front at least 4.5, letters further back at least 4, lines in front 3.5 and behind 2.4. `tools/press.cjs` reads this from the print itself, by day and by night, with eight views at once.
+- **By day what steps back steps back less.** On pale paper a thin film is washed out sooner than on black, so by day a strength `a` counts as 1 − (1 − a)^1.8, and for a pale ink such as gold 1 − (1 − a)^2.9. Coloured letters get a fuller film than lines, a line is .03 mm broader, and a light ink such as the yellow or pink of Steps in color is deepened until it can be read (`tone()` in `board.js`).
 
 ## Everything at once
 
@@ -139,4 +139,4 @@ The numbers were set against a photograph of a printed card, Piet Mondrian's cal
 | .34 mm | 97% | 96% |
 | How far the edge strays from its own smooth line | .0089 mm | .0086 mm |
 
-Every one of these can be tried from the address: `?body= seen= typed= firm= mottle= rim= creep= spread= skip= shade= sift= tide= tintd= tintn=` for the marks, `?laid= uneven= edge= bite= proud= inkn=` for strings, frets and the whole.
+Every one of these can be tried from the address: `?body= seen= paler= typed= firm= mottle= rim= creep= spread= skip= shade= sift= tide= tintd= tintn=` for the marks, `?laid= uneven= edge= bite= proud= inkn=` for strings, frets and the whole.

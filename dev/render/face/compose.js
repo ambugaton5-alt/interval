@@ -24,7 +24,7 @@ function rank(b, marks) {
 // Tints laid over tints turn to mud, and then no colour means anything. So only the foremost picture that has any is filled. One further back keeps the outline of each of its patches, in the same ink, and a band along a string narrows to a stripe.
 const patches = m => m.fill ? [m.path] : (m.prims || []).flatMap(p => p.k === 'area' ? p.rings : []);
 function outlines(marks, night) {
-  const first = Math.min(...marks.filter(m => m.band || patches(m).length).map(m => m.level)); return marks.flatMap(m => m.level <= first ? [m] : m.band ? [{ ...m, w: STRIPE, a: night ? .3 : .45, stripe: true }] : m.fill ? [{ ...m, fill: null }] : patches(m).length ? patches(m).map((path, i) => ({ ...m, key: m.key + '/' + i, kind: 'line', prims: null, path, closed: true, w: PEN.hair, a: 1 })) : [m]);
+  const first = Math.min(...marks.filter(m => m.band || patches(m).length).map(m => m.level)); return marks.flatMap(m => m.level <= first ? [m] : m.band ? [{ ...m, w: STRIPE, a: night ? .3 : .36, stripe: true }] : m.fill ? [{ ...m, fill: null }] : patches(m).length ? patches(m).map((path, i) => ({ ...m, key: m.key + '/' + i, kind: 'line', prims: null, path, closed: true, w: PEN.hair, a: 1 })) : [m]);
 }
 // Lines that join the same two notes run side by side, always as far apart, whatever the angle.
 function lanes(lines) {

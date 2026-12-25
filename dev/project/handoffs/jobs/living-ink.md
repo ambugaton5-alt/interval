@@ -4,6 +4,8 @@ Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541
 
 **The print on the traced neck is drawn anew.** Every line, letter, ring and tint now has its own outline and its own ink, can lie anywhere on the sheet, and can move. Every view can be on at once and still be read.
 
+**Added on Owner's word, 25 December:** the *warp line*, where shapes move over, is on every neck by default and goes off and on with a press on its number. And day mode reads much more clearly: letters stand out from the paper one and a half to two times as strongly as they did.
+
 ## Look at this first
 
 ```
@@ -16,10 +18,10 @@ node dev/render/face/serve.mjs
 
 It prints its address. If port 41760 is taken, give it another: `serve.mjs 41765`.
 
-1. **http://127.0.0.1:41760/ink.html** A page for the ink alone. Press the views to lay them over one another, press one that is on to bring it forward, then press *All of them*. Press a note to hear it and see its lines light up. *Samples* shows every pen, ink, size of type and sign.
-2. On the same page: *None*, *Neighbouring boxes*, *Hear it*. The way through the box is planned pale and inked note by note as you hear it.
-3. **http://127.0.0.1:41760/stage.html**, Triads, whole neck. This is where the old print told an untruth.
-4. The same page, *Blocks of the pentatonic* and *Up one string*.
+1. **http://127.0.0.1:41760/stage.html**, by day, *Three-string triads*, whole neck. The broken line between strings 3 and 2, and an arrow on it under every shape that crosses. Press the **+1** beside the string names: it goes, press again and it is back. Then play a run that crosses strings 3 and 2.
+2. **http://127.0.0.1:41760/ink.html** A page for the ink alone. Press the views to lay them over one another, press one that is on to bring it forward, then press *All of them*. Press a note to hear it and see its lines light up. *Samples* shows every pen, ink, size of type and sign.
+3. On the same page: *None*, *Neighbouring boxes*, *Hear it*. The way through the box is planned pale and inked note by note as you hear it.
+4. The stage again, *Blocks of the pentatonic*, *Up one string* and *Where string 2 shifts*. The triads are where the old print told an untruth.
 
 ## The pictures
 
@@ -27,7 +29,11 @@ All are the traced light, drawn on a processor, so they are a little grainy. At 
 
 | | |
 | --- | --- |
-| [Every view at once, by night](living-ink/all-night.webp) and [by day](living-ink/all-day.webp) | Eleven views on one neck, whole width |
+| [Every view at once, by night](living-ink/all-night.webp) and [by day](living-ink/all-day.webp) | Ten views on one neck, whole width |
+| [By day, before and after](living-ink/day.webp) | The same with every view on: as first pushed, and now |
+| [The warp line](living-ink/warp.webp) | With octaves, triads, the pentatonic blocks, and in the shift view |
+| [The warp line while a tune crosses it](living-ink/warp-played.webp) | A tenth, a fifth and half a second after the note, and once it is gone |
+| [Three ways to draw it](living-ink/warp-choice.webp) | Leaning strokes, a broken line, arrowheads. Owner took the broken line |
 | [Triads](living-ink/triads.webp) | Before and after, night and day |
 | [A route, half played](living-ink/route.webp) | Ten of its seventeen notes have been heard |
 | [Blocks and steps](living-ink/blocks-steps.webp) | Before and after |
@@ -60,6 +66,20 @@ I looked at all 31 choices in Show, the five box displays, both ways of measurin
 - **Ink follows the music.** Bows to the coming chord wait, pale, and are inked as the voices move. A route is inked note by note, and can be joined halfway. A held note's ring is never laid again.
 - **Halfway changes carry on** from wherever a mark is seen.
 - **Five pens and five sizes of type** for everything.
+- **The warp line** (`warp.js`). Strings stand a fourth apart, except where they do not, and there every shape that crosses moves over. Fret Science prints a thin broken line there on every diagram and explains it once. This one says more by itself: its number says how far, an arrow under each shape in front that crosses runs from the fret a hand would expect to the fret the note is at, and the same arrow is inked as a tune goes over. It follows the tuning: Drop D has a second one, DADGAD moves by three frets, a ukulele has one, a bass in fourths, a banjo and the open tunings have none. The shift view shows the frets stepping over and names the distance between each two strings.
+- **Read from three feet.** No word on the neck has capitals lower than 18 pixels. By day what steps back steps back less, coloured letters get a fuller film, lines are a little broader, and light inks are deepened until they can be read. The plain neck does the same.
+
+How strongly letters stand out from the paper by day, every view at once, measured from the finished picture as WCAG counts it (1 is not at all, 4.5 is its floor for small text):
+
+| By day | As first pushed | Now |
+| --- | --- | --- |
+| Black letters in front | 5.7 | 7.5 |
+| Blue, green, orange letters in front | 4.7, 2.7 to 3.7, 3.7 | 6.4, 5.8, 4.6 |
+| Black and green letters further back | 2.4 to 2.7, 1.8 | 4.3 to 4.8, 3.7 |
+| X, Y and Z further back | 1.6 to 1.8 | 3.6 |
+| Lines further back | 1.4 to 2.5 | 2.2 to 4.4 |
+
+By night all of these lay between 4.7 and 8.6 and still do.
 
 ## 3 · Against the canon
 
@@ -73,7 +93,7 @@ The full list is at the top of [INK_CANON.md](../../../design/INK_CANON.md).
 | Exact pitch against octave | There: two rings and one broken | Kept |
 | Ranges that overlap | There, broken up at every note | Unbroken rules. Two ranges can now be gold and violet |
 | Route with a direction | Arrows on the ringing scale only | `route`: dot, line, arrowhead, inked as played. The ringing scale keeps its arrows |
-| String 2 shift | There, in the root's orange | Black. A quiet row of dots for all pictures is ready (`scene.seam`) and off: Owner to choose |
+| String 2 shift | One view, in the root's orange | The warp line on every picture, in brown, with its number, its arrows and its switch. The old app's canon had it at rest too, as fine dots |
 | Voices that stay or move | There | Kept. The move is inked as it is heard |
 
 **I would drop:** dash patterns that tell inversions apart, dashed outlines for stacks, paper halos behind lines, and the stepped printing clock.
@@ -87,22 +107,24 @@ All run on the finished code, on a machine without a graphics card. `press.cjs` 
 | Test | Says |
 | --- | --- |
 | `pens.cjs` | 24 right, 0 wrong. 5 are new |
-| `press.cjs` (new) | 21 right, 0 wrong |
-| `signs.cjs` (new) | 2142 pictures, 390 of them with every view at once, 164163 marks, 96118 strokes, 25166822 checks. Nothing covers a letter, a number or a note |
+| `press.cjs` (new) | 25 right, 0 wrong. Four are about reading: every letter and line, in front and behind, by day and by night |
+| `signs.cjs` (new) | 2142 pictures, 390 of them with every view at once, 165534 marks, 200534 strokes, 25822575 checks. Nothing covers a letter, a number or a note |
+| `warpline.cjs` (new) | 176 lines in all tunings that have one, 120 necks without, 392 arrows. 1968 right, 0 wrong |
 | `away.cjs` (new) | 5 right, 0 wrong |
 | `arcs.cjs` | arcs 3635, numbers 0, off 0 |
 | `menu.cjs` | checks 5031 failed 0, choices 31 |
 | `stage.cjs` | checks 712 failed 0 |
 | `ideas.cjs` | checks 1056 failed 0 |
-| `model.cjs` | All 7481863 checks are right |
+| `model.cjs` | All 7508389 checks are right |
 | `figures.cjs`, `write.cjs`, `addresses.cjs`, `bench.cjs`, `more.cjs` | 20904, 56, 796, 718 and 161642665 checks, none wrong |
 | `chords.cjs` | 62167666 checks, 4 failed. The same 4 fail before my changes: the old app's fingers, where they let the open string ring |
 | `places.cjs`, `softshow.cjs` | Lose their browser on this machine, with the old code as with the new |
 
 Every new test was seen to fail on a planted fault first:
 
-- `press.cjs`: `PLANT=ink` prints each line in its neighbour's ink, `still` stops marks from walking, `hint` prints a hint through what lies under it, `route` inks a route before it is played. A route that cannot be joined halfway, and a line drawn beside a route played backwards, fail too.
-- `signs.cjs`: `PLANT=lane`, `words`, `gap` and `mud`.
+- `press.cjs`: `PLANT=ink` prints each line in its neighbour's ink, `still` stops marks from walking, `hint` prints a hint through what lies under it, `route` inks a route before it is played, `pale` prints everything at half its strength. A route that cannot be joined halfway, and a line drawn beside a route played backwards, fail too.
+- `signs.cjs`: `PLANT=lane`, `words`, `gap` and `mud`. It now goes through three sizes of window in turn, because words grow when the picture is small.
+- `warpline.cjs`: `PLANT=side` lays the line between the wrong strings, `count` gives it a line too many, `fret` moves the arrows a fret, `stay` never takes the played arrow up, `deaf` makes the number deaf.
 - `pens.cjs`: with strings counted the old way, and with bows that do not wait.
 - `away.cjs`: with the check in `face.js` taken out. The old code stops there as well: see hook 7.
 
@@ -124,7 +146,7 @@ A change of picture at 3440 × 1440 holds the page up for 16 to 64 ms here inste
 `face.js`
 1. Loads `stock.wgsl` and `ink.wgsl`, and makes the press (`PR`). The pass that drew which mark is where is gone.
 2. `size()` tells the press how large the sheet is.
-3. `board()` asks `signs.js` for the marks and hands them to the press; the tracer gets one small picture of where ink lies (`shadow`). The key of a board also holds `scene.drawn`, `scene.front` and `scene.seam`.
+3. `board()` asks `signs.js` for the marks and hands them to the press; the tracer gets one small picture of where ink lies (`shadow`). The key of a board also holds `scene.drawn`, `scene.front` and `scene.warp`.
 4. `show()` prints before it lays the sheet, and only if some ink has moved.
 5. `overlay()` gives hints to `pen.js` as marks.
 6. `bare()` and `sheetData()` read the new marks and the new layout.
@@ -134,14 +156,19 @@ A change of picture at 3440 × 1440 holds the page up for 16 to 64 ms here inste
 
 `flat.js`: nothing. It still calls `art.plate` and `art.stamp`, which `board.js` now takes from `plain.js`.
 
-`view-neck.js`, which no session claims: five places where a view names an ink. Blocks are gold and violet and filled, inversions orange, gold and violet, the shift black, W and H on bows, and the words say gold and violet where they said blue.
+Files no session claims:
+
+- `view-neck.js`: five places where a view names an ink. Blocks are gold and violet and filled, inversions orange, gold and violet, W and H on bows, and the words say gold and violet where they said blue. The shift view no longer draws its own dashed line and arrows; `warp.js` does.
+- `model.js`: the state may hold `warp: false` and nothing else about it (`clean`), a scene says `warp`, there is a switch *Warp line* where the tuning has one (`controls`), and an address may say `wl=0`. All of it on lines that `one-neck` has not touched since.
+- `menu.js`: that switch in Settings under The neck, and at the foot of Show.
+- `tools/model.cjs`: the switch is named among the switches.
 
 ## 7 · What the page session does
 
 1. In `framed()` in `stage.js`, beside `loose`: `drawn: ex.drawn?.(M.idea) ?? []`.
 2. Give each idea a `drawn(g)`. [INK.md](../../../render/face/INK.md) has every kind of item and an example. Keep the SVG for what is pressed, empty.
 3. To let several views be on at once: `together([scene, ...], front)` from `layers.js`. `ink.html` is a small working example.
-4. If Owner wants the row of dots: `seam: true` on the scene.
+4. Add `'warp'` to `DESK` in `stage.js`, line 20, so that a neck with the line switched off stays that way after a reload, and after a lesson has borrowed the neck. Everything else about the line works as it is: a press on its number calls `stage.change`.
 
 ## 8 · What I could not see
 
@@ -153,7 +180,7 @@ A change of picture at 3440 × 1440 holds the page up for 16 to 64 ms here inste
 
 ## 9 · Still open
 
-- **The row of dots** between strings 3 and 2: always, or only in its own view? Pictures: [without](living-ink/seam-off.webp), [with](living-ink/seam-on.webp).
 - The idea pages still use SVG until the page session switches them over.
 - `route` and `grip` are ready and no view asks for them yet. Follow the light and the figures in lessons are the first places I would put a route.
+- **Letters on green clay** are the faintest thing left by day: about 3.6 to 1, against 4.6 on blue and over 7 on ivory and orange, read off the finished pictures. That is the clay session's to weigh.
 - With everything on, a chord that changes ink all over the neck may cost a frame or two. `ink.html`, *All of them*, *Hear it* is where it would show.
