@@ -9,6 +9,14 @@ const RIGS = once(() => { const m = new Map(); for (const inst of INSTRUMENTS) f
 const named = { standard: 'guitar', bassStandard: 'bass', ukuleleHighG: 'ukulele', banjoOpenG: 'banjo' };
 export const rigOf = (open, id) => open ? RIGS().get(open.join()) ?? null : id && named[id] ? { inst: named[id], tuning: id } : id ? null : { inst: 'guitar', tuning: 'standard' };
 
+// As in the held accompaniment in hands.js, the other player uses String(s).
+// It addresses the same sample but a different damping slot in sound.play.
+// Only the player's own part moves the physical string on the neck.
+function strike(strings, x) {
+  const s = strings.length - x.string;
+  return { t: x.t, s: x.accompaniment ? String(s) : s, f: x.fret || strings[s].start || 0, d: x.d, v: x.v ?? .72 };
+}
+
 // One picture of the neck from chosen places. want: { rig, capo, tonic, scale, root, on: [[string, fret, name?]], faint, line, was (keys that stood here before), labels, title, caption, steps }
 export function picture(st, w) {
   const base = model.scene(model.clean({ inst: w.rig.inst, tuning: w.rig.tuning, capo: w.capo || 0, hand: st.hand, top: st.top, spacing: st.spacing, tab: 'neck', show: 'root', tonic: 'C', scale: 'major', box: null, octaves: false })), n = base.strings.length, tonic = ascii(parse(w.tonic || w.root || 'C')), key = makeKey(tonic, scaleOf(w.scale) || (w.minor ? 'minor' : 'major')), home = w.tonic ? pcOf(w.tonic) : null, root = w.root ? pcOf(w.root) : null, names = w.names || new Map(), nums = w.nums || new Map(), out = new Map();
@@ -17,7 +25,7 @@ export function picture(st, w) {
   for (const p of w.on || []) put(p); for (const p of w.faint || []) put(p, { solid: false, role: 'passing' }); for (const p of w.held || []) { put(p); out.get(keyOf(n - p[0], p[1] || base.strings[n - p[0]].start || 0)).ring = 'held'; }
   const notes = [...out.values()].filter(x => x.f <= base.frets.count).sort((a, b) => a.s - b.s || a.f - b.f), ink = (w.line || []).map(([s1, f1, s2, f2]) => ({ t: 'line', pts: [[n - s1, f1], [n - s2, f2]], tone: 'ink', w: .42, a: .6 }));
   for (const cells of w.outlines || []) ink.push({ t: 'grip', cells });
-  return { ...base, title: w.title, caption: w.caption || '', notes, ink, key: [], ahead: [], plays: w.steps?.length ? [{ id: 'ex', name: w.title, steps: w.steps.map(x => ({ t: x.t, s: n - x.string, f: x.fret || base.strings[n - x.string].start || 0, d: x.d, v: x.v ?? .72 })) }] : [] };
+  return { ...base, title: w.title, caption: w.caption || '', notes, ink, key: [], ahead: [], plays: w.steps?.length ? [{ id: 'ex', name: w.title, steps: w.steps.map(x => strike(base.strings, x)) }] : [] };
 }
 // An accompaniment event has a pitch but no printed contact. Keep it off
 // the melody strings so it can ring under the next note.
@@ -43,6 +51,9 @@ function spelt(views) {
 const loud = t => t == null ? undefined : Math.min(.85, Math.max(.1, t * 1.15));      // .85 is as hard as three strings can be struck at once and stay under full scale
 
 // An example: written notes in versions. `score` is in seconds, except where it says otherwise.
+// The two duets place the parts in opposite orders. Match the tune against
+// its solo version, including the length to distinguish doubled unisons.
+const eventKey = x => [x.at, x.length, x.midi, x.contact?.string, x.contact?.fret].join('/');
 function example(e) {
   const seen = new Set(), views = []; for (const v of e.variants) {
     const setup = v.setup || e.setup || {}; let rig = rigOf(setup.tuning && [...setup.tuning].reverse()); if (!rig) return { why: `the tuning ${setup.tuning?.join(' ')} is not one the neck has` }; const places = (v.contacts || v.score?.map(x => x.contact) || []).filter(Boolean).map(c => [c.string, c.fret]); if (!places.length) return { why: 'it has no notes on a neck' };
@@ -50,12 +61,15 @@ function example(e) {
     // A D2–A2 bed under a melody on strings 3 and 2 needs the low D.
     // The other five strings, including every written contact, stay put.
     const score = v.score || [], avoid = new Set(places.map(p => p[0]));
+    const tune = id === 'both' && e.variants.find(v => v.id === 'tune');
+    const picked = tune && new Set(tune.score.map(eventKey));
+    const duet = picked ? 'Two players share this part. One picks the tune while the other strums. At times they need the same string for different notes.' : '';
     const lowD = rig.tuning === 'standard' && !avoid.has(6) && score.some(x => !x.contact && x.midi === 38);
     if (lowD) rig = { ...rig, tuning: 'dropD' };
     const open = tuningFor(rig.inst, rig.tuning).open;
     const bed = [], steps = score.map(x => {
       const t = x.at * beat;
-      if (x.contact) return { t, string: x.contact.string, fret: x.contact.fret, d: Math.max(.12, x.length * beat), v: loud(x.trim) };
+      if (x.contact) return { t, ...(picked && !picked.has(eventKey(x)) ? { accompaniment: true } : {}), string: x.contact.string, fret: x.contact.fret, d: Math.max(.12, x.length * beat), v: loud(x.trim) };
       const end = t + x.length * beat;
       const busy = score.filter(y => y.contact && y.at * beat < end && (y.at + y.length) * beat > t).map(y => y.contact.string);
       for (const p of bed) if (p.t < end && p.t + p.d > t) busy.push(p.string);
@@ -63,7 +77,7 @@ function example(e) {
       bed.push(note);
       return note;
     });
-    views.push({ id, label: say(v.label), words: [say(v.description), lowD ? 'String 6 is tuned down to D for the low note.' : '', v.changed && !say(v.description).includes(say(v.changed)) ? say(v.changed) : ''].filter(Boolean).join(' '), w: { rig, capo: setup.capo || 0, tonic: coll.root || null, scale: coll.scale, root: v.root || null, names: new Map(tones.map(t => [mod(t.pc, 12), t.name])), nums: new Map(tones.map(t => [mod(t.pc, 12), t.degree])), on: places }, steps, taps: (v.clicks || []).map(c => ({ t: c.at * beat, drum: 'click', v: c.accent ? .9 : .4 })) });
+    views.push({ id, label: say(v.label), words: [duet, say(v.description), lowD ? 'String 6 is tuned down to D for the low note.' : '', v.changed && !say(v.description).includes(say(v.changed)) ? say(v.changed) : ''].filter(Boolean).join(' '), w: { rig, capo: setup.capo || 0, tonic: coll.root || null, scale: coll.scale, root: v.root || null, names: new Map(tones.map(t => [mod(t.pc, 12), t.name])), nums: new Map(tones.map(t => [mod(t.pc, 12), t.degree])), on: places }, steps, taps: (v.clicks || []).map(c => ({ t: c.at * beat, drum: 'click', v: c.accent ? .9 : .4 })) });
   }
   return { title: say(e.title), words: say(e.description), views: spelt(views), bpm: e.bpm || null };
 }
@@ -77,7 +91,26 @@ function lab(b) {
     let on = (s.contacts || s.chord?.contacts || []).map(c => c.slice(0, 2)); if (!on.length && s.scale) on = scaleBox({ tonic: tonic || 'C', scale: s.scale }, strings, Math.max(0, nk.from), nk.to, open); if (!on.length && !s.held) return { why: `its state “${say(s.label)}” has no notes on a neck` };
     const keys = new Set(on.map(([a, f]) => keyOf(n - a, f))), was = b.compare === 'first' ? first.keys : b.compare === 'prev' ? prev : null, seq = (s.seq || []).flatMap(x => x.contacts ? x.contacts.map(([string, fret], i) => ({ string, fret, at: (x.at || 0) + i * .03, len: x.len, v: x.v })) : [x]).map(x => Array.isArray(x) ? { string: x[0], fret: x[1], at: x[2], len: x[3], v: x[4] } : { string: x.s ?? x.string, fret: x.f ?? x.fret, at: x.at ?? x.b ?? x.t ?? 0, len: x.len ?? x.d ?? x.dur ?? 1, v: x.v }).filter(x => x.string && x.fret != null);
     const taps = (s.seq || []).filter(x => x.drum).map(x => ({ t: (x.at || 0) * beat, drum: x.drum, v: x.drumVel ?? .5 })); const up = [...on].sort((a, c) => open[n - a[0]] + a[1] - open[n - c[0]] - c[1]), steps = seq.length ? seq.map(x => ({ t: x.at * beat, string: x.string, fret: x.fret, d: Math.max(.15, (x.len || 1) * beat), v: x.v && x.v <= 1 ? x.v : undefined })) : (s.play || b.play) === 'chord' || s.chord ? up.map(([a, f], i) => ({ t: i * .02, string: a, fret: f, d: 2.6 })) : [...up, ...((s.play || b.play) === 'updown' ? [...up].reverse().slice(1) : [])].map(([a, f], i) => ({ t: i * beat / 2, string: a, fret: f, d: beat * .55 }));
-    if (s.bass) steps.unshift(backing(open, T.parseNote(s.bass).midi, new Set(on.map(p => p[0])), 0, 2.6, .5));
+    const bed = s.bed || b.bed;
+    let drone = bed?.kind === 'drone' ? bed.notes || [] : [];
+    const part = [];
+    if (s.bass) {
+      steps.unshift({ ...backing(open, T.parseNote(s.bass).midi, new Set(on.map(p => p[0])), 0, 2.6, .5), accompaniment: true });
+      part.push('Play the three thin strings. A second player takes the bass.');
+    }
+    // A standing drone would keep the first root and fifth through the
+    // whole walk. Give each pair the same start and end as its own bar.
+    if (b.id === 'n16-thirds') {
+      part.push('Play the note on the neck. The backing supplies the root and fifth.');
+      const busy = new Set();
+      for (const note of drone) {
+        const p = backing(open, T.parseNote(note).midi, busy, 0, b.barBeats * beat, .32);
+        busy.add(p.string);
+        steps.push({ ...p, accompaniment: true });
+      }
+      drone = [];
+    }
+    if (b.id === 'bstring-m3' && s.tuning) part.push('The walk uses standard tuning. Play this pair separately to hear it in fourths.');
     const names = new Map(), nums = new Map();
     if (s.held && (s.play || b.play) === 'held' && !seq.length) {
       const [string, fret] = s.held;
@@ -88,10 +121,13 @@ function lab(b) {
       const fifth = T.transposeSp(parse(s.root), 4, 8);
       names.set(T.pcOf(fifth), show(fifth)); nums.set(T.pcOf(fifth), '♯5');
     }
-    views.push({ id: s.id || String(views.length), set: set.id ? say(set.label) : null, label: say(s.label), words: [s.listen ? cap(say(b.listenWord || 'Listen for')) + ' ' + say(s.listen) : '', s.changed ? say(s.changed) : ''].filter(Boolean).join(' '), w: { rig, tonic, scale, names, nums, root: s.root || null, on, held: s.held ? [s.held] : [], faint: (s.ghosts || []).map(g => g.slice(0, 2)), line: s.arrows, was, labels: b.labels }, steps, taps, held: (s.bed || b.bed)?.kind === 'drone' ? String((s.bed || b.bed).notes?.[0] || '').replace(/\d+$/, '') || null : null, bed: (s.bed || b.bed)?.kind === 'drone' ? (s.bed || b.bed).notes || [] : [] });
+    views.push({ id: s.id || String(views.length), set: set.id ? say(set.label) : null, label: say(s.label), words: [...part, s.listen ? cap(say(b.listenWord || 'Listen for')) + ' ' + say(s.listen) : '', s.changed ? say(s.changed) : ''].filter(Boolean).join(' '), w: { rig, tonic, scale, names, nums, root: s.root || null, on, held: s.held ? [s.held] : [], faint: (s.ghosts || []).map(g => g.slice(0, 2)), line: s.arrows, was, labels: b.labels }, steps, taps, held: drone[0]?.replace(/\d+$/, '') || null, bed: drone });
     if (!first.keys) first.keys = keys; prev = keys;
   } }
-  return { title: say(b.title), words: '', views: spelt(views), bpm: b.bpm || null, through: b.through ? say(b.throughLabel) || 'Play them all' : null, bars: b.barBeats ? b.barBeats * beat : null, ask: b.predict ? { q: say(b.predict.q), a: say(b.predict.a) } : null };
+  // A retuned comparison has its own play button. The walk is the five
+  // adjacent pairs in standard tuning, even when begun from that comparison.
+  const walkCount = b.id === 'bstring-m3' ? views.findIndex(v => v.w.rig.tuning !== views[0].w.rig.tuning) : -1;
+  return { title: say(b.title), words: '', ...(walkCount > 0 ? { walkCount } : {}), views: spelt(views), bpm: b.bpm || null, through: b.through ? say(b.throughLabel) || 'Play them all' : null, bars: b.barBeats ? b.barBeats * beat : null, ask: b.predict ? { q: say(b.predict.q), a: say(b.predict.a) } : null };
 }
 
 // A lens that needs two views or a particular line uses the original lens
@@ -197,6 +233,18 @@ export function figure(b, examples = {}, about = null) {
   const f = b.t === 'figure' ? examples[b.example] ? { ...example(examples[b.example]), ...(b.title ? { title: say(b.title) } : {}) } : { why: 'its example is missing' } : b.t === 'lab' ? lab(b) : b.t === 'lens' ? lens(b, about) : { why: 'it is not a figure' }; if (f.views && !f.views.length) return { why: 'it has nothing to show' }; return f;
 }
 // What the neck shows for one view of a figure. labels: what the player asked for, or null for the lesson's own.
-export const scene = (st, fig, i, labels) => { const v = fig.views[mod(i, fig.views.length)], own = v.w.labels; const sc = picture(st, { ...v.w, labels: labels ?? own ?? 'notes', title: fig.views.length > 1 && v.label ? v.label : fig.title, caption: v.words || fig.words, steps: v.steps }), all = fig.through && tour(fig), ex = sc.plays.find(p => p.id === 'ex'); if (ex && v.taps?.length) ex.taps = v.taps; if (all) sc.plays.push({ id: 'all', name: fig.through, taps: all.taps, steps: all.steps.map(x => ({ t: x.t, s: sc.strings.length - x.string, f: x.fret || sc.strings[sc.strings.length - x.string].start || 0, d: x.d, v: x.v ?? .72 })), follow: all.follow }); return sc; };
+export const scene = (st, fig, i, labels) => { const v = fig.views[mod(i, fig.views.length)], own = v.w.labels; const sc = picture(st, { ...v.w, labels: labels ?? own ?? 'notes', title: fig.views.length > 1 && v.label ? v.label : fig.title, caption: v.words || fig.words, steps: v.steps }), all = fig.through && tour(fig), ex = sc.plays.find(p => p.id === 'ex'); if (ex && v.taps?.length) ex.taps = v.taps; if (all) sc.plays.push({ id: 'all', name: fig.through, taps: all.taps, steps: all.steps.map(x => strike(sc.strings, x)), follow: all.follow }); return sc; };
 // Every version one after another, for a figure that is one line of thought.
-const tours = new WeakMap(), tour = fig => { if (!tours.has(fig)) tours.set(fig, walk(fig)); return tours.get(fig); }, walk = fig => { let t = 0; const steps = [], follow = [], taps = []; if (new Set(fig.views.map(v => v.w.rig.tuning)).size > 1) return null; fig.views.forEach((v, i) => { follow.push({ t, set: { leg: i } }); for (const x of v.steps) steps.push({ ...x, t: t + x.t }); for (const x of v.taps || []) taps.push({ ...x, t: t + x.t }); t += Math.max(fig.bars || 0, ...v.steps.map(x => x.t + Math.min(x.d, 1.1)), 1); }); return { steps, follow, taps }; };
+const tours = new WeakMap(), tour = fig => { if (!tours.has(fig)) tours.set(fig, walk(fig)); return tours.get(fig); }, walk = fig => {
+  const views = fig.views.slice(0, fig.walkCount), tuning = views[0].w.rig.tuning;
+  if (views.some(v => v.w.rig.tuning !== tuning)) return null;
+  let t = 0;
+  const steps = [], follow = [], taps = [];
+  views.forEach((v, i) => {
+    follow.push({ t, set: { leg: i, ...(fig.walkCount && !i ? { tuning } : {}) } });
+    for (const x of v.steps) steps.push({ ...x, t: t + x.t });
+    for (const x of v.taps || []) taps.push({ ...x, t: t + x.t });
+    t += Math.max(fig.bars || 0, ...v.steps.map(x => x.t + Math.min(x.d, 1.1)), 1);
+  });
+  return { steps, follow, taps };
+};
