@@ -21,7 +21,13 @@ fn bit(i: i32, n: i32) -> vec2f { let a = 2.3999632 * f32(i) + .5; return st.des
 fn slice(s: f32, r: f32) -> f32 { let t = clamp(s / r, -1., 1.); return (acos(t) - t * sqrt(1. - t * t)) / PI; }
 fn through(o: vec3f) -> f32 { return slice(mouth(st.desk, o.xy + (o.xy - st.desk.at.xy) * o.z / (st.desk.at.z - o.z)), st.desk.at.w * st.desk.shade.y); }
 // Light from a level disc on a level spot under it. The exact sum over the disc.
-fn falls(o: vec3f) -> f32 { let h = st.desk.at.z - o.z; let q = o.xy - st.desk.at.xy; let a2 = dot(q, q); let r2 = st.desk.at.w * st.desk.at.w; let z = a2 + h * h + r2; return .5 * PI * (1. - (a2 + h * h - r2) / sqrt(z * z - 4. * r2 * a2)); }
+fn falls(o: vec3f) -> f32 { return fallsFrom(o, st.desk.at.xy); }
+fn fallsFrom(o: vec3f, middle: vec2f) -> f32 { let h = st.desk.at.z - o.z; let q = o.xy - middle; let a2 = dot(q, q); let r2 = st.desk.at.w * st.desk.at.w; let z = a2 + h * h + r2; return .5 * PI * (1. - (a2 + h * h - r2) / sqrt(z * z - 4. * r2 * a2)); }
+// In the edge of the pool only a slice of the disc shows, and its middle lies aside from the disc's: nearer on one side of the pool, further off on the other. There the light is that of a disc whose middle is the slice's.
+fn sliced(o: vec3f, s: f32) -> f32 {
+  if (s <= .002 || s >= .998) { return falls(o) * s; } let p = o.xy + (o.xy - st.desk.at.xy) * o.z / (st.desk.at.z - o.z); let m = mouth(st.desk, p); let g = vec2f(mouth(st.desk, p + vec2f(.5, 0.)) - m, mouth(st.desk, p + vec2f(0., .5)) - m) * 2.; let t = clamp(m / (st.desk.at.w * st.desk.shade.y), -1., 1.);
+  return fallsFrom(o, st.desk.at.xy - g * st.desk.at.w * .6667 * pow(1. - t * t, 1.5) / (s * PI)) * s;
+}
 // Of the disc that shows through the shade, how much is not behind clay. The disc seen from here is a narrow cone, so first the cone is followed up as one: where it clears every piece all of the disc is seen, where a piece swallows it whole none is, and only on the edge of a shadow is the disc looked at spot by spot, from where the cone first touched.
 fn clear_(o: vec3f, n: vec3f, rays: i32) -> f32 {
   let x0 = st.desk.at.xyz - o; let far = length(x0); let l0 = x0 / far; let open = st.desk.at.w / far; let end = (ROOF - o.z) / l0.z; var t = 0.; var met = -1.;
@@ -39,7 +45,7 @@ fn thrown(p: vec2f, id: i32) -> vec3f {
 }
 fn onPaper(p: vec2f) -> vec4f {      // the light, by colour as the lamp sends it, and how much of the lamp is seen
   let o = vec3f(p, .004); let two = nearTwo(p); let s = through(o); let q = st.desk.at.xy - p; let far = 6.4 + (length(q) + st.desk.at.w) / st.desk.at.z * ROOF; var w = 1.; let near_ = distance(p, bodyOf(two.x).p); if (s > 0. && near_ < far) { w = clear_(o, vec3f(0., 0., 1.), i32(st.rays)); }
-  var e = vec3f(falls(o) * w * s); if (near_ < 13.) { e += thrown(p, two.x) + select(vec3f(0.), thrown(p, two.y), two.y != two.x); } return vec4f(e, w * s);
+  var e = vec3f(sliced(o, s) * w); if (near_ < 13.) { e += thrown(p, two.x) + select(vec3f(0.), thrown(p, two.y), two.y != two.x); } return vec4f(e, w * s);
 }
 struct Seen { c: vec3f, on: f32 };
 fn onClay(xy: vec2f, cell: f32) -> Seen {
@@ -51,8 +57,10 @@ fn onClay(xy: vec2f, cell: f32) -> Seen {
   let at = own(o.xy, k); let edge = outline(at, k.shape) + k.size; let z = o.z - up; let top = z > 1.6; let ink = select(9., glyph(at, k.label), top); let letter = smoothstep(.06, -.06, ink); let skin = glazeS[k.glaze].skin.rgb;
   // The paper round the piece is lit too and throws light back under its shoulder. On the dark side most of what it sees is its own shadow.
   let hue = body(skin, shell(edge, z, coat, cloud(at, coat).y), max(dot(n, -d), .05), max(c, .35)); let under = .5 * (1. - n.z) * mix(1., .40, saturate(-dot(n.xy, normalize(l.xy)) / max(length(n.xy), .2))); let back = st.stock.rgb * falls(vec3f(o.xy, 0.)) * under * s;
+  // Light that went in through the steep side facing the lamp wanders on and comes out on top, about a millimetre inside the shoulder.
+  let deep = -edge; let wall = .32 * max(dot((o.xy - k.p) / max(distance(o.xy, k.p), .01), l.xy), 0.) * smoothstep(-.2, .9, deep) * exp(-max(deep - 1.2, 0.) / 1.1);
   // Close to the letter some of the light that wandered in ends in the ink.
-  let lost = 1. - .40 * exp(-max(ink, 0.) / .65) * f32(top); var e = st.desk.light.rgb * (small * lit * w * s + back) / PI * hue * mix(lost, .006, letter);
+  let lost = 1. - .40 * exp(-max(ink, 0.) / .65) * f32(top); var e = st.desk.light.rgb * (small * (lit + wall) * w * s + back) / PI * hue * mix(lost, .006, letter);
   // The lamp itself, mirrored in the glaze: a small round light that slides over the shoulder as the lamp moves.
   let m = settled(n, at, top, coat, k.label); let r = reflect(d, m); let sheen = dims(max(dot(m, -d), 0.)); if (r.z > .05) { let hit = q.xy + r.xy * (st.desk.at.z - q.z) / r.z - st.desk.at.xy; let bend = mix(.10, .85, smoothstep(.002, .10, 1. - n.z)); let blur = (st.desk.at.z / r.z) * (2. * bend * cell + mix(.018, .036, letter)); let R2 = st.desk.at.w * st.desk.at.w; let wide = R2 + blur * blur; e += st.desk.light.rgb * sheen * R2 / wide * exp(-pow(dot(hit, hit) / wide, mix(1., 4., R2 / wide))) * s * w; }
   // Round the rim the glaze is seen so aslant that it mirrors the lit paper at its foot.

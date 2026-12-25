@@ -26,7 +26,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 - An idea is an `ex` of kind `idea`: `scene` for the neck, `loose` for the pieces in the picture, `draw` for the rest of it, `words` for the column. The neck and the song come back as they were.
 - `scene.loose` holds pieces with a place `p` in millimetres. They are traced, glow and lift like any other. In the Mode ruler they stand over their own frets.
-- `spot.js` is the study light. Both necks take `board.spot([x0, y0, x1, y1], open)` in millimetres. In the traced neck it scales the room's traced light and leaves the lamps alone. It is a shade on light already traced, not a second lamp: it casts no shadows of its own.
+- **The study light** is a real lamp now, with its own shadows, and one language for every page: [LIGHT.md](LIGHT.md). A page says what it means (`{ look }`, `{ compare }`, `{ ask: true }`), `point.js` finds the place, `spot.js` moves the lamp there. Both necks take `board.spot(pool, { open, then })`. `lamp.js` is the page's one call, and the key at the top right.
 - A guess comes before the answer. Nothing is counted for anyone to see. An idea may come back in Practice after 1, 3, 7, 16 and 35 days, or the next day if the answer was shown.
 - The page is the original's cut paper now (`paper/*.png`): the neck lies in a window, controls are keys, lessons are set in Newsreader. `ideas.css` holds all of it.
 - The picture's lines and words are still SVG over the paper. They wait for the ink to take a place in millimetres.

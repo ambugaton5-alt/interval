@@ -6,7 +6,7 @@ export const LAMP = {
   from: [.52, -.854], slope: 1.0,           // which way it stands from the pool, along the neck and up the page, and how steeply its light comes down (height over distance)
   tint: [1.045, 1, .90] };                  // a warm lamp beside a window
 // What the room and the eye do while it is up, by day and by night: what is left of the room, how far the eye closes, and how strong the lamp is beside the room's own light on the paper.
-export const ROOM = { day: { left: .60, eye: .84, power: .66, falls: 3.86 }, night: { left: .52, eye: .88, power: .74, falls: 3.61 } };      // falls: the light that reaches the middle of the neck from the traced room, measured with truth() in face.js
+export const ROOM = { day: { left: .68, eye: .86, power: .72, falls: 3.86 }, night: { left: .52, eye: .88, power: .74, falls: 3.61 } };      // falls: the light that reaches the middle of the neck from the traced room, measured with truth() in face.js
 export const EDGE = LAMP.radius * LAMP.spread;      // half the width of the soft edge
 const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), KEYS = ['x', 'y', 'w', 'h', 'turn'];
 
