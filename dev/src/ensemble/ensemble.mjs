@@ -49,7 +49,7 @@ function laidOut({ chart, style: sid = 'rock', taste: asked = null, ease = 0, lo
   if (ease && loop) form ||= FORM; const C = { space: .5, variation: .5, energy: .5, ...controls }, secs = plan(chart, style, { seconds, loop, blocks, pace, form, energy: C.energy, insert }); return { taste, named, plain, style, C, secs, tl: timeline(chart, secs, { loop, ending }) };
 }
 /** Who plays this song when the band goes by what it learned from people, without writing a note of it: the desk has to know who is coming. Nothing when it plays the old way. */
-export function playersOf(o) { if (!learned() || !tasteOf(o.taste).people) return null; const x = laidOut(o); return casting({ ...o, chart: o.chart, style: x.named, secs: x.secs, tl: x.tl, controls: x.C, tune: o.tune ?? true, given: o.hook, bpm: o.pace || o.chart.bpm, own: tasteOf(o.taste).beats ? 2 : 1 }); }
+export function playersOf(o) { if (!learned() || !tasteOf(o.taste).people) return null; const x = laidOut(o); return casting({ ...o, chart: o.chart, style: x.named, secs: x.secs, tl: x.tl, controls: x.C, tune: o.tune ?? true, given: o.hook, bpm: o.pace || o.chart.bpm, own: tasteOf(o.taste).beats ? 2 : 1, mix: tasteOf(o.taste).guests }); }
 
 /** Write the whole performance. */
 export function compose(o) { const g = rehearse(o); let r = g.next(); while (!r.done) r = g.next(null); return r.value; }
@@ -80,7 +80,7 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
   const sentence = sec => { if (!fluent || !tunes && !taste.tunes) return null; const o = { fluent, hook, sec, tl, chart, style: plain, key, seed, bpm: chart.bpm, way: hs.by.startsWith('keys') ? 'folk' : SPEAKS[style.id] || 'folk', space: C.space, strict: stay }, L = themeLine({ ...o, said: memory.said, ready: !tunes }); if (!L && !tunes) (score.wants ||= []).push(o); return L; };
   const winks = taste.wink && loop && !point && !melody && !Object.keys(locks).length ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease }) : []; score.winks = winks;
   // A band that has learned this kind of music from people plays it their way. The old way stays for everything nobody has taught it.
-  const people = !taste.people ? null : keep ? keep.score.casting || null : casting({ chart, style: named, secs, tl, seed, controls: C, tune: withHook, locks, fixed, handed, melody, point, ease, given, bpm: pace || chart.bpm, own: taste.beats ? 2 : 1 }); // after an edit it is still the same people
+  const people = !taste.people ? null : keep ? keep.score.casting || null : casting({ chart, style: named, secs, tl, seed, controls: C, tune: withHook, locks, fixed, handed, melody, point, ease, given, bpm: pace || chart.bpm, own: taste.beats ? 2 : 1, mix: taste.guests }); // after an edit it is still the same people
   if (people) { const st = { ...style, gtr: { ...style.gtr, double: style.gtr?.double && !people.chairs.gtrR } }; score.winks = []; score.casting = people; yield* performing({ score, C: people, secs, tl, key, seed, stay, cast, keep, own: people.loud ? taste.beats ? 2 : 1 : 0, settle: (sec, a, z) => settleHands(st, tracks, a, z, tl) }); for (const w of Object.keys(tracks)) tracks[w].sort((a, b) => a.t - b.t || (a.m || 0) - (b.m || 0)); score.cost = 0; return score; }
   for (const sec of secs) {
     const on = present.filter(w => castFor(w, sec, style, C)), units = [];

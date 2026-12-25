@@ -37,7 +37,7 @@ export function sixteenths(s) {
 }
 /** How often the chords change, and where: a scene that moves when your chords move is worth more than one that is right in every other way. changes: [[beat, …], …] */
 export function pace(changes, bars, m) { const B = new Set(changes.map(c => Math.round(c[0] / m * 2) / 2)); return { per: changes.length / bars, at: Array.from({ length: Math.min(8, bars) * 2 }, (_, i) => B.has(i / 2)) }; }
-const alike = (a, b) => { const n = Math.min(a.at.length, b.at.length); let both = 0, any = 0; for (let i = 0; i < n; i++) { if (a.at[i] || b.at[i]) any++; if (a.at[i] && b.at[i]) both++; } return any ? both / any : 1; };
+export const alike = (a, b) => { const n = Math.min(a.at.length, b.at.length); let both = 0, any = 0; for (let i = 0; i < n; i++) { if (a.at[i] || b.at[i]) any++; if (a.at[i] && b.at[i]) both++; } return any ? both / any : 1; };
 const lean = (s, f) => f === 'walk' ? Math.max(0, .75 - s.walk) * 2.5 + Math.max(0, .6 - swings(s)) * 12 : f === 'swing' ? Math.max(0, .6 - swings(s)) * 10 : Math.max(0, swings(s) - .56) * 6;
 /** Something to listen to besides the beat: a riff that goes somewhere, a bass with ideas, chords, a second voice. */
 const lively = new WeakMap(), interest = s => { let k = lively.get(s); if (k != null) return k; const top = f => Math.max(0, ...s.parts.filter(f).map(p => p.alive || 0)), riff = s.parts.some(p => p.role === 'riff'); k = (riff ? 1.25 * top(p => p.role === 'riff') : .55 * top(p => p.role === 'comp') + .4 * top(p => p.role === 'bass')) + (s.parts.some(p => p.role === 'comp') ? .15 : 0) + (s.parts.some(p => p.role === 'arp' || p.role === 'line') ? .12 : 0); lively.set(s, k); return k; };
