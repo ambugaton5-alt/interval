@@ -205,7 +205,7 @@ function arrive(a, b) {
   for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) t[o] = Math.round(255 * at(b.pmin[0] + (x + .5) / w * b.ps[0], b.pmin[1] + (y + .5) / h * b.ps[1])); Q.writeTexture({ texture: V.turn }, t, { bytesPerRow: w }, [w, h]); return { span: SPAN, soft: .1, at };
 }
 // Marks that come and go while playing. The canvas only says where: red for a name, green for a ring, blue for the paper a name keeps clear. sheet.wgsl prints them as ink, by their ages.
-const laid = new Map(), tag = i => [i.t, i.s, i.f, i.kind, i.text].join('|');
+const laid = new Map(), tag = i => [i.t, i.s, i.f, i.kind, i.text, i.soon].join('|');
 function ages(now) {
   const d = new Float32Array(96), by = new Map(); for (const o of laid.values()) { const k = keyOf(o.i.s, o.i.f); let e = by.get(k); if (!e) by.set(k, e = { p: cur.at(o.i.s, o.i.f), name: [1e4, -1], ring: [1e4, -1] }); e[o.i.t === 'name' ? 'name' : 'ring'] = [now - o.born, o.gone == null ? -1 : now - o.gone]; }
   [...by.values()].slice(-12).forEach((e, i) => d.set([...e.p, e.name[0], e.ring[0], e.name[1], e.ring[1], 1, 0], i * 8)); return d;

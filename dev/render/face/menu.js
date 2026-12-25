@@ -80,9 +80,9 @@ export const settings = state => { const all = of(state); return SETTINGS.map(([
 
 // Quiet: what surrounds a chord, as little as it can be. On the whole neck the rest of the key is faint dots. In one hand it is small print inside that hand and nothing outside it. Round a grip, only the same chord further along is dotted in.
 // Home keeps its square, because that is how you find your way back.
-export const AROUND = [['none', 'Nothing'], ['faint', 'Faint'], ['full', 'In full']];
+export const AROUND = [['none', 'Nothing'], ['faint', 'What fits, faint'], ['full', 'What fits, in full']];
 export function calm(state, scene, how) {
   if (how === 'full' || !chosen(state).chordal) return scene; const hand = state.tab === 'neck' && state.box != null, grip = state.tab === 'chords' && /shapes|book|common/.test(state.view), hot = scene.notes.filter(n => n.solid).map(n => n.f), a = Math.min(...hot), z = Math.max(...hot), key = n => ['scale', 'rest', 'passing'].includes(n.role);
   const soft = n => { if (n.solid || n.ring) return n; if (how === 'none') return null; if (hand) return n.role === 'rest' ? n.f >= a && n.f <= z ? n : null : n.role === 'home' ? n : { ...n, role: 'passing' }; if (grip) return key(n) ? null : { ...n, role: 'rest', label: null, sub: null }; return key(n) ? { ...n, role: 'rest', label: null, sub: null } : n; };
-  const notes = scene.notes.map(soft).filter(Boolean), roles = new Set(notes.map(n => n.role)); return { ...scene, notes, key: scene.key.filter(k => !k.role || k.solid || k.ring || roles.has(k.role)) };
+  const notes = scene.notes.map(soft).filter(Boolean), roles = new Set(notes.map(n => n.role)); return { ...scene, notes, key: scene.key.map(k => k.role === 'scale' && !k.solid && !roles.has('scale') && roles.has('rest') ? { ...k, role: 'rest' } : k).filter(k => !k.role || k.solid || k.ring || roles.has(k.role)) };
 }
