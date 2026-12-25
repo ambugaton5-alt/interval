@@ -47,14 +47,14 @@ export function timeline(chart, sections, { loop = false, ending = true } = {}) 
 export function compose(o) { const g = rehearse(o); let r = g.next(); while (!r.done) r = g.next(null); return r.value; }
 
 /** The same work two bars at a time. Between steps the band can hear what happened. */
-export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false, taste: asked = null } = {}) {
+export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false, taste: asked = null, point = null } = {}) {
   const style = typeof sid === 'string' ? styleOf(sid) : sid, taste = tasteOf(asked);
   const C = { space: .5, variation: .5, energy: .5, ...controls }, key = chart.key, R = (...k) => rng(seed, ...k);
   const secs = plan(chart, style, { seconds, loop, blocks, pace, form, energy: C.energy, insert }), team = typeof crew === 'string' ? CREWS[crew] : crew, tl = timeline(chart, secs, { loop, ending });
   const heavy = !!style.heavy || ['chug', 'riff'].includes(style.gtr?.type) || ['grunge', 'rock'].includes(style.id), hs = style.hook;
   const has = w => w === 'drums' ? true : w === 'lead' ? hs?.by === 'lead' || !!melody : w === 'gtr2' ? !!style.gtr2 || hs?.by === 'gtr2' : !!style[w];
   const present = CAST.filter(w => has(w) && (!cast || cast[w] !== false)), tracks = Object.fromEntries(CAST.map(w => [w, []])), ledger = [], memory = { parts: {}, last: {}, said: [] };
-  const base = { style, key, seed, bpm: chart.bpm, vary: C.variation, at: tl.at, next: tl.next, heavy, stay, taste, signs: taste.tell && stay ? signs(key) : [], shade: style.shade || C.shade, lock: style.lock ?? ({ shuffle: .4, slowblues: .6, swing: .1 }[style.id] ?? .9) };
+  const base = { style, key, seed, bpm: chart.bpm, vary: C.variation, at: tl.at, next: tl.next, heavy, stay, taste, signs: point ? point.map(pc => ({ pc, was: null })) : taste.tell && stay ? signs(key) : [], shade: style.shade || C.shade, lock: style.lock ?? ({ shuffle: .4, slowblues: .6, swing: .1 }[style.id] ?? .9) };
 
   // The hook comes first: it is what the rest of the song is about.
   const hook = given || newHook(chart, style, secs, tl, R('hook')); hook.bars = Math.max(1, Math.round(hook.len / chart.m.len));
@@ -83,7 +83,7 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
       if (hs.twin && sec.role === 'return' && !melody) (tracks.gtr3 ||= []).push(...P.sing(P.twin(line, base), { ctx: base, soft: .8, plain: true, tune: style.tune || 0 }).map(n => ({ ...n, role: 'twin', sec: sec.i })));
     }
     // With no tune and nothing but power chords, a second guitar holds the note that tells you which mode this is.
-    if (!line.length && !withHook && !melody && holdsOne(style) && present.includes('gtr2') && sec.role !== 'stop') { const hold = P.holdLine(sec, { ...base, changes: tl.changes, bars: tl.bars.slice(sec.from, sec.from + 1) }, { own: (ABOUT[key.mode]?.own || []).map(o => mod(key.pc + o)), last: memory.last.hold ?? null }); if (hold.length) memory.last.hold = hold.at(-1).m; tracks.gtr2.push(...P.sing(hold, { bank: 'gtr', pal: 'none', plain: true, ctx: base, soft: .74 + .2 * sec.e, tune: style.tune || 0 }).map(n => ({ ...n, role: 'hold', sec: sec.i }))); }
+    if (!line.length && !withHook && !melody && holdsOne(style) && present.includes('gtr2') && sec.role !== 'stop') { const hold = P.holdLine(sec, { ...base, changes: tl.changes, bars: tl.bars.slice(sec.from, sec.from + 1) }, { own: point || (ABOUT[key.mode]?.own || []).map(o => mod(key.pc + o)), last: memory.last.hold ?? null }); if (hold.length) memory.last.hold = hold.at(-1).m; tracks.gtr2.push(...P.sing(hold, { bank: 'gtr', pal: 'none', plain: true, ctx: base, soft: .74 + .2 * sec.e, tune: style.tune || 0 }).map(n => ({ ...n, role: 'hold', sec: sec.i }))); }
     const riff = style.gtr?.type === 'riff' ? riffFor(sec, style, tl, base, memory, R) : null;
     // In heavy music your phrase becomes a unison lick where a phrase of ours ends. The riff itself is left alone.
     const lick = heavy && !melody && ['lift', 'open2', 'return', 'peak', 'break'].includes(sec.role) ? pickOne(score.heard?.(sec), style) : null, hits = lick ? unison(lick, sec, style, tl, key) : []; if (hits.length) ledger.push({ kind: 'unison', sec: sec.i, role: sec.role, from: lick.id, heard: lick.bar, way: 'unison', bars: hits.map(h => tl.barAt(h.a).i), said: lick.notes.map(n => ({ t: n.t, d: n.d, m: n.m })) });

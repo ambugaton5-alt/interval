@@ -10,14 +10,17 @@ import { styleOf } from './styles.mjs';
 import { sheetFor } from './mix.mjs';
 import { strip, sing } from './players.mjs';
 import { recolour, carry, ABOUT } from './modes.mjs';
+import { pairScore } from './pairs.mjs';
 
 export const VERSION = 1;
 const START = {
   v: VERSION, title: '', text: '', key: null, meter: '4/4', group: null, bpm: 0, style: 'rock', seed: 1,
   controls: { space: .5, variation: .5, energy: .5 }, crew: null, cast: {}, quiet: {}, yours: null, direct: {}, sound: {},
   locks: {}, fixed: [], handed: [], beat: null, fill: null, hook: null, melody: null, clash: {}, insert: [], form: null, edits: [],
-  loop: false, ending: true, tune: true, soloist: null, seconds: 110, blocks: null, pace: null, exact: false, approach: 'talk', stay: false, level: {}, fader: {}, taste: null,
+  loop: false, ending: true, tune: true, soloist: null, seconds: 110, blocks: null, pace: null, exact: false, approach: 'talk', stay: false, level: {}, fader: {}, taste: null, pair: null,
 };
+/** The second half of a pair moves with the first, on the same home note. */
+const spellKey = (k, by, home) => { const mode = parseKey(k).mode; return home.name.split(' ')[0] + ' ' + mode; };
 const copy = x => JSON.parse(JSON.stringify(x)), LANES = 'KSXLHROCTMFBPQYZUVWIJ';
 export const NAME = { drums: 'drums', bass: 'bass', gtr: 'rhythm guitar', gtrR: 'second take', gtr2: 'second guitar', gtr3: 'harmony guitar', keys: 'keys', keys2: 'second keys', lead: 'lead', you: 'you' };
 /** Separate defaults for each way of using the same music. */
@@ -62,7 +65,7 @@ export class Song {
     };
   }
   /** Each chord edit is replayed on the performance before it, so only its neighbors move. */
-  score(extra = null) { if (extra) return compose(this.options(extra)); const g = this.steps(); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
+  score(extra = null) { if (extra && !this.doc.pair) return compose(this.options(extra)); const g = this.steps(); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
   /** The same work in small steps, for when a band is already playing. */
   *steps() {
     const doc = this.doc, wants = !!(fluent && doc.soloist); if (this.made && (this.made.solo || !wants)) return this.made; const s = this.made || (yield* this.written(doc)), spans = fluent && doc.soloist ? turns(s, doc.soloist) : []; if (!spans.length) { if (this.doc === doc) this.made = s; return s; }
@@ -77,6 +80,7 @@ export class Song {
   /** The same band with another solo in front of it, for the next time round. */
   *another(take) { const s = this.made?.band, doc = this.doc, spans = s && fluent && doc.soloist ? turns(s, doc.soloist) : []; return spans.length ? yield* this.joined(s, spans, doc, take) : null; }
   *written(doc) {
+    if (doc.pair) return pairScore(doc, this.chart, this.options()); // two halves of one performance
     const E = doc.edits, run = function* (o) { const g = rehearse(o); let r = g.next(); while (!r.done) { yield; r = g.next(null); } return r.value; }, past = this.prior?.made && (this.prior.made.band || this.prior.made);
     const at = text => parse(text, { key: this.doc.key, meter: this.doc.meter, group: this.doc.group, bpm: this.doc.bpm }), texts = [...E.map(e => e.text), this.doc.text]; const p = this.prior, rest = d => { const { text, edits, quiet, yours, title, sound, exact, level, fader, soloist, ...o } = d; return JSON.stringify(o); };
     if (past && p.doc.text === doc.text && JSON.stringify(p.doc.edits) === JSON.stringify(E) && rest(p.doc) === rest(doc)) return past; if (!E.length) return yield* run(this.options()); const on = p?.made && p.doc.edits.length < E.length && p.doc.text === texts[p.doc.edits.length] && JSON.stringify(p.doc.edits) === JSON.stringify(E.slice(0, p.doc.edits.length)) && rest(p.doc) === rest(doc) ? p.doc.edits.length : 0;
@@ -130,15 +134,15 @@ export class Song {
   splitBar(n, sym = null) { const b = this.bar(n), P = b.m.pulses, half = P[Math.ceil(P.length / 2)]; if (b.chords.length > 1) throw Error(`Bar ${n + 1} is already split.`); if (!half) throw Error(`Bar ${n + 1} is too short to split.`); const s = sym || b.chords[0].sym; chord(s); return this.rebar(L => L.map((x, i) => i === n ? { ...x, chords: [{ ...x.chords[0], d: half }, { t: half, d: b.len - half, sym: s }] } : x), `bar ${n + 1} split`); }
   joinBar(n) { const b = this.bar(n); return this.rebar(L => L.map((x, i) => i === n ? { ...x, chords: [{ ...x.chords[0], d: b.len }] } : x), `bar ${n + 1} is one chord`); }
   /** The same chords by number, in another mode on the same home note. */
-  setMode(mode) { const x = recolour(this.chart, mode); return this.set({ text: x.text, key: x.key, hook: null, fixed: [], handed: [], melody: null }, `the same chords in ${ABOUT[mode]?.label || mode}`); }
+  setMode(mode) { const x = recolour(this.chart, mode); return this.set({ text: x.text, key: x.key, hook: null, fixed: [], handed: [], melody: null, pair: null }, `the same chords in ${ABOUT[mode]?.label || mode}`); }
   /** On to another scale on the same home note, for practice: the chords go along as long as they still let you hear it. */
-  nextScale(mode) { const x = carry(this.chart, mode, { style: this.doc.style, seed: this.doc.seed, group: this.doc.group }); return this.set({ text: x.text, key: x.key, hook: null, fixed: [], handed: [], melody: null }, `on to ${ABOUT[mode]?.label || mode}`); }
+  nextScale(mode) { const x = carry(this.chart, mode, { style: this.doc.style, seed: this.doc.seed, group: this.doc.group }); return this.set({ text: x.text, key: x.key, hook: null, fixed: [], handed: [], melody: null, pair: null }, `on to ${ABOUT[mode]?.label || mode}`); }
   setKey(to) {
     const c = this.chart, k = parseKey(to), n = transpose(c, to), d = mod(k.pc - c.key.pc), by = d > 6 ? d - 12 : d, D = this.doc;
     const up = ns => ns?.map(x => x.m == null ? x : { ...x, m: x.m + by, s: undefined, f: undefined, fret: undefined });
     return this.set({
       text: show(n), key: n.key.name, edits: D.edits.map(e => ({ ...e, text: show(transpose(parse(e.text, { key: D.key, meter: D.meter, group: D.group, bpm: D.bpm }), to)) })), melody: D.melody && { ...D.melody, notes: up(D.melody.notes) },
-      hook: D.hook && { ...D.hook, first: D.hook.first + by, made: up(D.hook.made) }, fixed: D.fixed.map(f => ({ ...f, notes: up(f.notes) })), handed: D.handed.map(h => ({ ...h, m: h.m + by })),
+      hook: D.hook && { ...D.hook, first: D.hook.first + by, made: up(D.hook.made) }, fixed: D.fixed.map(f => ({ ...f, notes: up(f.notes) })), handed: D.handed.map(h => ({ ...h, m: h.m + by })), ...(D.pair ? { pair: { ...D.pair, key: D.pair.key && spellKey(D.pair.key, by, n.key), point: D.pair.point?.map(p => mod(p + by)) ?? null } } : {}),
     }, 'key of ' + n.key.name);
   }
   setTempo(bpm) { return this.set({ bpm, pace: this.doc.pace || this.doc.bpm }, bpm + ' BPM'); } // faster or slower, it stays the same piece: the form was planned at `pace`
@@ -203,7 +207,7 @@ export class Song {
     return out;
   }
   /** What a page needs to draw. Never the band's private plans. */
-  face() { const s = this.score(); return { doc: this.doc, chart: this.chart.bars.map(b => b.chords.map(c => ({ sym: c.sym, t: c.t, d: c.d }))), key: this.chart.key.name, meter: this.chart.m.sig, beats: this.chart.m.beats, notes: this.notes, bars: s.tl.bars.length, sections: s.sections.map(x => ({ label: !this.doc.tune && !this.doc.melody && PLAIN[x.role] || x.label, role: x.role, from: x.from, n: x.n, you: x.you })), players: Object.keys(s.tracks).filter(k => s.tracks[k].length && !['gtrR', 'gtr3'].includes(k)), changes: this.past.map(p => p.why), sheet: this.sheet(), style: this.style.name, seconds: s.len / 1680 * 60 / s.bpm }; }
+  face() { const s = this.score(); return { doc: this.doc, chart: this.chart.bars.map(b => b.chords.map(c => ({ sym: c.sym, t: c.t, d: c.d }))), key: this.chart.key.name, meter: this.chart.m.sig, beats: this.chart.m.beats, notes: this.notes, bars: s.tl.bars.length, sections: s.sections.map(x => ({ label: !this.doc.tune && !this.doc.melody && PLAIN[x.role] || x.label, role: x.role, from: x.from, n: x.n, you: x.you })), players: Object.keys(s.tracks).filter(k => s.tracks[k].length && !['gtrR', 'gtr3'].includes(k)), changes: this.past.map(p => p.why), sheet: this.sheet(), style: this.style.name, seconds: s.len / 1680 * 60 / s.bpm, ...(s.pair ? { pair: { ...s.pair, moved: undefined } } : {}) }; }
   save() { return JSON.stringify({ app: 'Interval ensemble', saved: this.doc, first: this.first }); }
   static open(text, o) {
     let j = null; try { j = JSON.parse(text); } catch { /* handled below */ }

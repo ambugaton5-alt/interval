@@ -71,6 +71,9 @@ export class Performer {
   hear(ns) { for (const n of ns) if ('KS'.includes(n.lane)) this.drum.set(n.t, n.off || 0); }
   /** `base` is where this pass of a loop begins, in seconds. */
   note(ch, n, { base = 0, touch = 1, tag = ch } = {}) {
+    if (n.of) { // the same hit again, somewhere else (pairs.mjs). Its moment, length and strength are those of the first one, and only what was moved is moved
+      const e = this.note(ch, n.of, { base, touch, tag }), ticks = t => Math.round(t / T * 60 / this.score.bpm * SR); return { ...e, f: Math.max(0, e.f + ticks(n.t - n.of.t + (n.late || 0))), d: Math.max(480, e.d + ticks(n.longer || 0)), m: n.fret ?? n.m, lane: n.lane, s: n.s, t: n.t };
+    }
     const { score, ck, exact } = this, st = score.styleObj, P = this.who(ch), line = ch === 'lead' || ch === 'gtr3'; let off = n.off || 0, w = 1;
     if (ch === 'drums') { if (n.lane === 'S' || n.lane === 'X') off += st.lag?.snare || 0; if (n.lane === 'P') off += st.lag?.foot || 0; }
     else { if (this.drum.has(n.t)) off += this.drum.get(n.t) * .4; if ((line || n.role === 'hook') && st.swing === 'jazz' && n.t % T === 0 && n.d <= T) off += 60000 / score.bpm * .07; }
@@ -83,7 +86,7 @@ export class Performer {
     if (P) { off += P.place || 0; w *= P.touch || 1; }
     if (ch === 'gtrR' && !exact) { const h = rng(score.seed, 'second take', n.t); off += h() * 9 - 3; w *= .93 + h() * .1; }
     const a = ck.at(n.t, ch, exact ? (ch === 'drums' ? 0 : n.off || 0) : off), z = ck.at(n.t + n.d, ch, 0), v = Math.max(.05, Math.min(1, n.v * this.dyn(n.t) * w * touch + plus));
-    return { f: Math.max(0, Math.round((a + base + this.lead) * SR)), ch, k: 'on', id: ++this.id, tag, m: n.fret ?? n.m, v, d: Math.max(480, Math.round((z - a) * SR)), lane: n.lane, s: n.s, art: n.art || undefined, bend: n.bend || undefined, vib: n.vib || undefined, leg: n.leg || undefined, from: n.from, gms: n.gms, swell: n.swell, t: n.t };
+    return { f: Math.max(0, Math.round((a + base + this.lead) * SR)), ch, k: 'on', id: ++this.id, tag, m: n.fret ?? n.m, v, d: Math.max(480, Math.round((z - a) * SR)), lane: n.lane, s: n.s, art: n.art || undefined, bend: n.bend || undefined, vib: n.vib || undefined, leg: n.leg || undefined, from: n.from, gms: n.gms, swell: n.swell, t: n.t, ...(n.take != null ? { take: n.take } : {}) };
   }
 }
 /** Everything the stage needs for a finished score, in frames. */
