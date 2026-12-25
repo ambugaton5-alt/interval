@@ -26,12 +26,36 @@ Colour belongs to the music. What belongs to the instrument or the hand is print
 | Straight line between notes | An edge of a shape. Strokes across it count the inversion: none, one, two |
 | Line with a dot at its start and an arrowhead at its end | A route. Pale until it is played, then inked note by note |
 | Closed line round some notes | One grip |
+| Broken line along the neck, brown | The warp line: what crosses it moves over. See below |
 | Ring | Stays, is shared, or comes next |
 | Broken ring | The same note in another octave |
 | Two rings | The very same pitch |
 | Tint | These belong together |
 
 Five pens: hair .18, fine .25, line .35, firm .50, bold .70 mm, each about √2 broader than the last. Five sizes of type: small 2.5, text 3, label 3.5, head 5, title 7 mm. Anything on the neck is snapped to the nearest one.
+
+## The warp line
+
+Strings stand a fourth apart nearly everywhere, so a shape can cross from one to the next and stay as it is. Where they do not, everything that crosses moves over. Between strings 3 and 2 of a guitar that is one fret. The line lies in that gap on every picture, unless it is switched off. `warp.js` draws it and works out from the tuning where it belongs.
+
+| Part | Says |
+| --- | --- |
+| Broken line, one for each fret | Here shapes move, and by how much. Drop D has a second one, double, between strings 6 and 5. A bass in fourths has none |
+| The number beside the names of the strings | How far, on the way to the thin strings: +1 is one fret towards the body. **Press it to take the line off or lay it again** |
+| An arrow on the line | Under every shape in front that crosses: from the fret where a hand would expect the note to the fret where it is. The outline of a block shows it as a step |
+| The same arrow while you play | Inked as a tune goes over the line, either way, and taken up .8 s later |
+
+The switch is also in Show and in Settings, and on `ink.html`. A scene says `warp: false` to leave the line out, and `warp: 2` when the picture is about nothing else: then the line is stronger, the distance between each two strings stands beside their names, and here and there a fret is drawn stepping over by as much as shapes do.
+
+Octaves are broken too, but those are bows from note to note, in short dashes and in the ink of their note. This is straight, in long dashes, brown, and runs the whole neck.
+
+## Read from three feet
+
+Owner sits about three feet from a screen 3440 pixels wide. That sets three rules.
+
+- **No word is too small.** A capital is at least 18 pixels high: on a 34-inch screen about 16 minutes of arc from there, the least that reads at a glance. `seen()` in `signs.js` raises any word on the neck that would be smaller. What is drawn at a place of its own (`scene.drawn`) keeps the size it was given.
+- **Everything stands out from the paper.** As WCAG counts contrast (1 is none at all): letters in front at least 4.5, the root's orange about 4, letters further back at least 3, lines in front 2.6 and behind 1.8. `tools/press.cjs` reads this from the print itself, by day and by night, with eight views at once.
+- **By day what steps back steps back less.** On pale paper a thin film is washed out sooner than on black, so by day a strength `a` counts as 1 − (1 − a)^1.8. Coloured letters get a fuller film than lines, a line is .03 mm broader, and a light ink such as the yellow or pink of Steps in color is deepened until it can be read (`tone()` in `board.js`).
 
 ## Everything at once
 
@@ -82,6 +106,7 @@ Ink over loose clay goes under it, in its shadow. A line through the middle of a
 | --- | --- |
 | `signs.js` | What each thing a picture asks for looks like: strokes, shapes, type and tints in millimetres. One small function each, in `SIGNS` |
 | `compose.js` | Fits the signs together: who is in front, lanes, room for words, where lines are lifted |
+| `warp.js` | Where shapes move over: the line, its number, its arrows and its switch |
 | `lines.js` | Lengths, points, curves, corners, outlines |
 | `layers.js` | Several pictures as one |
 | `pen.js` | How old each mark is, how strong, how far on its way. Strings, and the paper giving |
@@ -114,4 +139,4 @@ The numbers were set against a photograph of a printed card, Piet Mondrian's cal
 | .34 mm | 97% | 96% |
 | How far the edge strays from its own smooth line | .0089 mm | .0086 mm |
 
-Every one of these can be tried from the address: `?body= mottle= rim= creep= spread= skip= shade= sift= tide= tintd= tintn=` for the marks, `?laid= uneven= edge= bite= proud= inkn=` for strings, frets and the whole.
+Every one of these can be tried from the address: `?body= seen= typed= firm= mottle= rim= creep= spread= skip= shade= sift= tide= tintd= tintn=` for the marks, `?laid= uneven= edge= bite= proud= inkn=` for strings, frets and the whole.
