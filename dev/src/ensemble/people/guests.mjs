@@ -24,10 +24,10 @@ export function invited(by, o) {
   return out;
 }
 const PLUCKED = ['clean', 'acoustic', 'keys', 'mallet'];
-/** A quiet section needs somebody who moves: a broken chord, on a guitar or a piano, from a record where one goes with drums and a bass like these. */
-export function figureFor(scene, { scenes, teach, bpm, chart, match, seed = 1, salt = '', turned = s => s }) {
-  const with0 = scene.parts.filter(p => p.role === 'drums' || isBass(p)), memo = new Map(), L = []; for (const q of scenes) {
-    const w = teach.from[q.genre]; if (w == null || w < .3 || !q.parts.some(p => p.role === 'arp' && PLUCKED.includes(p.fam))) continue; const s = turned(q); if (!s) continue; const far = near(s, scene, { bpm, chart }); if (far == null || far > 1.5) continue;
-    for (const p of s.parts) { if (p.role !== 'arp' || !PLUCKED.includes(p.fam)) continue; const per = new Set(p.n.map(n => Math.round(n[0] / 8))).size / s.n; if (per < s.m * .9 || per > s.m * 4.2) continue; L.push({ p: { ...p, of: p.of || s }, id: q.id, v: fitsWith(p, with0, s.m, s.n, match, memo) * .8 - far + (['clean', 'acoustic'].includes(p.fam) ? .5 : 0) - Math.abs(per / s.m - 2.4) * .25 }); } }
-  if (!L.length) return scene; const x = choose(L, rng(seed, 'figure', salt)); return { ...scene, id: scene.id + '+' + x.id, parts: [...scene.parts, x.p] };
+/** Somebody a section can't do without, from a record where they play with drums and a bass like these. `arp`: a broken chord, so that a quiet section moves. `comp`: chords, so that a riff has its ninths. */
+export function figureFor(scene, { scenes, from, bpm, chart, match, seed = 1, salt = '', turned = s => s, kind = 'arp' }) {
+  const with0 = scene.parts.filter(p => p.role === 'drums' || isBass(p) || kind === 'comp' && p.role === 'riff'), memo = new Map(), L = [], many = kind === 'arp' ? [.9, 4.2, 2.4] : [.4, 2.2, 1]; for (const q of scenes) {
+    const w = from[q.genre]; if (w == null || w < .3 || !q.parts.some(p => p.role === kind && PLUCKED.includes(p.fam)) || kind === 'comp' && about(q).stray > .35) continue; const s = turned(q); if (!s) continue; const far = near(s, scene, { bpm, chart }); if (far == null || far > 1.5) continue;
+    for (const p of s.parts) { if (p.role !== kind || !PLUCKED.includes(p.fam)) continue; const per = new Set(p.n.map(n => Math.round(n[0] / 8))).size / s.n; if (per < s.m * many[0] || per > s.m * many[1]) continue; L.push({ p: { ...p, of: p.of || s }, id: q.id, v: fitsWith(p, with0, s.m, s.n, match, memo) * .8 - far + (kind === 'arp' && ['clean', 'acoustic'].includes(p.fam) ? .5 : 0) - Math.abs(per / s.m - many[2]) * .25 - (1 - w) }); } }
+  if (!L.length) return scene; const x = choose(L, rng(seed, 'figure', kind, salt)); return { ...scene, id: scene.id + '+' + x.id, parts: [...scene.parts, x.p] };
 }
