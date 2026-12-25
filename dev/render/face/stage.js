@@ -370,16 +370,23 @@ function bookmark() {
   if (!p || !body) return null;
   const shelf = p.id === 'library' || p.id === 'find';
   return { ...p, up: ui.trail, top: body.scrollTop, books: ui.books,
-    rows: shelf ? [...body.children] : null, focus: document.activeElement };
+    rows: shelf ? [...body.children] : null, query: shelf ? body.querySelector('.find')?.value : undefined,
+    focus: document.activeElement };
 }
 function returnTo(mark) {
   if (!mark) return open(null);
   if (mark.id === 'atlas') return resumePage(mark);
   if (mark.id === 'idea') { showIdea(mark.idea, mark.o); ui.after = mark.up; return; }
-  const { up, top, books, rows, focus, ...p } = mark;
+  const { up, top, books, rows, query, focus, ...p } = mark;
   ui.books = books;
   open(p, { up, rows });
   const body = $('panel').querySelector('.body');
+  // Even a detached search input can receive the browser's native clear.
+  const field = rows && body.querySelector('.find');
+  if (field && query != null && query !== field.value) {
+    field.value = query;
+    field.dispatchEvent(new Event('input'));
+  }
   body.scrollTop = top;
   if (body.contains(focus)) focus.focus({ preventScroll: true });
 }
@@ -398,7 +405,12 @@ function dismiss() {
 }
 function open(p, resume) {
   if (p?.id === 'idea') return showIdea(p.idea, p.o);
-  if (p?.id === 'word' && shelves()?.forWord(p.w)) return walk(shelves().forWord(p.w), p.w);
+  if (p?.id === 'word' && shelves()?.forWord(p.w)) {
+    // A link can spell out a secondary name. Use the term's own id for
+    // the heading, sound, Pin and the saved view, even on a shared page.
+    const term = Object.hasOwn(words_.t, p.w) ? p.w : words_.a.find(([name]) => name === p.w)?.[1];
+    return walk(shelves().forWord(term), term);
+  }
   if (p?.id === 'reading' && (ex?.kind === 'idea' || ['library', 'find'].includes(ui.panel?.id)) && shelves()?.forLesson(p.r.id))
     return openReading(p.r, p.at);
   if (p && ex?.kind === 'idea') { resume ??= { up: here() }; ui.after = null; endPiece(); }
@@ -749,7 +761,10 @@ const pageColumn = column({
 });
 function drawColumn() {
   const n = $('idea'), row = currentPage();
-  if (!row) return fill(n, ...ex.words().flat(9).filter(Boolean));
+  if (!row) {
+    fill(n, ...ex.words().flat(9).filter(Boolean));
+    return atlas.moves(n);
+  }
   visited.add(row.id);
   const top = position(), term = ex.o?.term || row.word;
   const back = () => reading ? backFromReading() : closeIdea();
@@ -759,15 +774,23 @@ function drawColumn() {
     el('h1', {}, reading.r.title), el('div.body', {}, PANELS.reading(reading)[1])
   ] : [ex.words(), pageColumn.intro(row, term, ex.bare)];
   const body = el('div.leaf', {}, contents);
-  if (!reading) body.querySelector('.what')?.after(secondLook(row) || '');
+  if (!reading) {
+    body.querySelector('.what')?.after(secondLook(row) || '');
+    atlas.moves(body);
+  }
   queueMicrotask(rememberPlace);
   if (!reading && parentPage()?.id === 'atlas') body.querySelector('.done')?.replaceWith(nav);
+  const focus = n.contains(document.activeElement) && document.activeElement.matches(':focus-visible') && document.activeElement.dataset.move;
   fill(n, body);
+  if (focus) body.querySelector('[data-move="' + focus + '"]')?.focus({ preventScroll: true });
   body.scrollTop = top;
 }
 function showIdea(id, o = {}, from = ex?.id === 'map' ? here() : bookmark(), restore) {
   const piece = atlas.make(id, o);
   if (!piece) return;
+  // Leave Find before changing the page. Escape can arrive before the
+  // browser moves focus out of a newly hidden search field.
+  if ($('panel').contains(document.activeElement)) document.activeElement.blur();
   if (from?.piece?.id === 'map') piece.fromMap = from;
   halt(); loan = reading = null;
   ui.after = from; ui.trail = ui.panel = ui.sheet = ui.edit = null;
@@ -844,8 +867,19 @@ function beat() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.altKey || e.target.closest?.('input, textarea, select')) { if (e.key === 'Escape') { e.target.blur(); dismiss(); } return; } const k = e.key, l = k.toLowerCase(), neck = document.activeElement === $('neck'), did = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-  if ((e.ctrlKey || e.metaKey) && (l === 'z' || l === 'y')) { did(); if (ex?.undo) return ex.undo(); return back(l === 'y' || e.shiftKey ? 1 : -1); } if (e.ctrlKey || e.metaKey) return; if (ex?.kind === 'idea') { if (k === 'Escape') { did(); if (vocabularySound.busy) return vocabularySound.stop(); if (atlas.playing) return atlas.hush(); if (reading) return backFromReading(); if (ex.homes) { ex.homes = false; return draw(); } return closeIdea(); } if (k === ' ' && !e.target.closest?.('button:focus-visible, [data-i]')) { did(); return toggle(); } if (!neck && (k === 'ArrowUp' || k === 'ArrowDown') && (ex.step || ex.tap) && !e.target.closest?.('[data-i]')) { did(); if (e.repeat && ex.tap) return; return ex.tap ? ex.tap(k === 'ArrowUp' ? -1 : 1, e) : ex.step(k === 'ArrowUp' ? -1 : 1); } if (ex.press?.(k)) return did(); if (l === '/') { did(); return open({ id: 'find' }); } if (l === 't') { did(); return open({ id: 'tuner' }); } if (/^[a-z\[\]]$/.test(l) && l !== 'm') did(); return; } if (k === 'Escape') { if (ui.sheet) { did(); return sheet(null); } if (player.playing()) { if (ex?.kind !== 'figure') return; player.stop(); } if (ui.edit != null) { did(); return edit(); } if (ui.panel) { did(); return dismiss(); } if (ex) { did(); return endPiece(); } if (ui.one != null && !lent) { did(); if (band.playing()) halt(); return endOne(); } if (giveBack() || leave() || backToPanel()) return did(); return; }
+  if (e.altKey || e.target.closest?.('input, textarea, select')) { if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); dismiss(); } return; } const k = e.key, l = k.toLowerCase(), neck = document.activeElement === $('neck'), did = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if ((e.ctrlKey || e.metaKey) && (l === 'z' || l === 'y')) { did(); if (ex?.undo) return ex.undo(); return back(l === 'y' || e.shiftKey ? 1 : -1); } if (e.ctrlKey || e.metaKey) return; if (ex?.kind === 'idea') { if (k === 'Escape') { did(); if (vocabularySound.busy) return vocabularySound.stop(); if (atlas.playing) return atlas.hush(); if (reading) return backFromReading(); if (ex.homes) { ex.homes = false; return draw(); } return closeIdea(); }
+    if (reading) return;
+    const action = name => $('idea').querySelector('[data-move="' + name + '"]');
+    if (!neck && l === 'k' && action('key')) { did(); return action('key').click(); }
+    if (k === ' ' && !e.target.closest?.('button:focus-visible,summary,[data-i]')) {
+      did();
+      if (e.repeat) return;
+      if (vocabularySound.busy) return vocabularySound.stop();
+      if (atlas.playing) return atlas.hush();
+      return action('hear')?.click();
+    }
+    if (!neck && (k === 'ArrowUp' || k === 'ArrowDown') && (typeof ex.step === 'function' || ex.tap) && !e.target.closest?.('[data-i]')) { did(); if (e.repeat && ex.tap) return; return ex.tap ? ex.tap(k === 'ArrowUp' ? -1 : 1, e) : ex.step(k === 'ArrowUp' ? -1 : 1); } if (ex.press?.(k)) return did(); if (l === '/') { did(); return open({ id: 'find' }); } if (l === 't') { did(); return open({ id: 'tuner' }); } if (/^[a-z\[\]]$/.test(l) && l !== 'm') did(); return; } if (k === 'Escape') { if (ui.sheet) { did(); return sheet(null); } if (player.playing()) { if (ex?.kind !== 'figure') return; player.stop(); } if (ui.edit != null) { did(); return edit(); } if (ui.panel) { did(); return dismiss(); } if (ex) { did(); return endPiece(); } if (ui.one != null && !lent) { did(); if (band.playing()) halt(); return endOne(); } if (giveBack() || leave() || backToPanel()) return did(); return; }
   if (k === ' ' && !neck && !e.target.closest?.('button:focus-visible')) { did(); return toggle(); } if (!neck && !ui.sheet && (k === 'ArrowLeft' || k === 'ArrowRight')) { did(); return along(k === 'ArrowLeft' ? -1 : 1); } if (!neck && !ui.sheet && song && !ex && (k === 'ArrowUp' || k === 'ArrowDown')) { did(); const n = song.sections.length, s = mod(ui.section + (k === 'ArrowUp' ? -1 : 1), n); return pressChord(song.events.findIndex(x => x.section === s)); }
   const keys = { '/': () => open({ id: 'find' }), s: () => sheet('show'), w: () => menu.where(state) && sheet('where'), l: () => sheet('labels'), k: () => sheet('key'), t: () => open({ id: 'tuner' }), m: () => click(!click.on), c: () => !ex && song && edit(), b: () => song && !ex && open(ui.panel?.id === 'players' ? null : { id: 'players' }), y: () => over.is() && sheet('style'), o: () => over.is() && sheet('roads'), r: () => over.is() && sheet('round') }; if (!neck && keys[l] && !(ex && 'swl'.includes(l))) { did(); keys[l](); }
 }, true);

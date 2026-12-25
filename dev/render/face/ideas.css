@@ -117,3 +117,14 @@
 
 #idea .resume { color: var(--quiet); font-size: .93em; line-height: 1.5; margin: .35em 0 .65em; text-wrap: pretty }
 #idea .resume button { display: inline; color: inherit; font-size: inherit; line-height: inherit }
+
+/* The action immediately below the question. The ink belongs to the music. */
+#idea .moves { margin: .95em 0 1.1em }
+#idea .moves .keys { gap: .65em; flex-wrap: wrap; margin-top: 0 }
+#idea .moves .pkey { padding-inline: .74em; min-height: 2.6em; flex: 1 1 auto }
+#idea .moves .more_ { gap: .4em 1.25em; margin-top: .6em; font-size: 1em }
+#idea .moves button[aria-checked=true] { box-shadow: inset 0 0 0 2px currentColor }
+#idea .moves button[role=switch] span::before { content: ''; border: 1px solid currentColor; display: inline-block; margin-right: .46em; width: .53em; height: .53em; border-radius: 50%; vertical-align: .06em }
+#idea .moves button[aria-checked=true] span::before { background: currentColor }
+#idea .moves .homes { margin-top: .7em }
+#idea .moves button:focus-visible { outline-offset: 2px }
