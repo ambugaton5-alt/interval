@@ -32,7 +32,7 @@ It departs from the app where that was better for the player: twin boxes are dro
 - **Colour holds.** Checked on 23 Dec against published photographs of lit coloured LED candles, [lit](https://commons.wikimedia.org/wiki/File:LED_Candles_Lighting.jpg) and [ivory](https://commons.wikimedia.org/wiki/File:Flameless_candle,_lit.jpg): the hottest part of an orange body goes golden, never white (`HOT`, `VIVID`).
 - **A clean halo.** The filter knows which way the lamp's light crosses the paper's grain (`GRAZE` in trace.wgsl) and follows its fall-off (`EVEN` in resolve.wgsl), so leftover grain does not turn into small steps.
 - **The print.** Every line, letter, ring and tint is drawn by its own outline, with the edge, rim, skips and shade of ink on cotton paper, measured on a real card. It is laid, dries, walks and is taken up under the same light as the clay. [INK.md](INK.md).
-- **Printed notes.** A note with no piece on it is lit from under the sheet. By day the paper lets the light through round dark ink. By night the pale ink itself glows.
+- **Printed notes.** A note with no piece on it is lit by its own ink, in the ink’s colour. The paper gives off no light. [INK.md](INK.md#whose-light).
 - **Real clay.** Light goes in through the glaze, scatters through coloured slip into a pale core, and comes out somewhere else. No two pieces have quite the same colour or sit quite square.
 - **Pieces light each other.** Owner asked for this on 22 Dec and it has to stay. The light from a piece's foot tints and reflects in the sides of its neighbours. `?foot=0` turns the foot off, and 8 is the setting.
 - **Clean edges.** A lit piece is far brighter than the letter on it or the paper beside it. Where two meet in one pixel, each is developed by itself and then mixed.

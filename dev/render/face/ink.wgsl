@@ -3,7 +3,7 @@
 struct Board { view: vec2f, ppm: f32, night: f32, size: vec2f, share: f32 /* how much of this picture is on show */, tooth: f32, soak: vec4f /* where a tint soaks in from, how far it has to go */ };
 struct Stamp { a: vec2f, b: vec2f /* a stroke's ends; or a middle and half a box; or two corners */, a0: vec2f, b0: vec2f /* where they were, for a mark on its way */, ta: vec2f, tb: vec2f /* which way a stroke runs at each joint; or a letter's place in the atlas; or a shape's other two corners */, ta0: vec2f, tb0: vec2f, w: vec4f /* half its width at a and at b, millimetres along at a and at b */, t: vec4f /* when it is laid, first and last; the stroke's whole length; a number of its own */, d: vec4f /* dash, gap, radius, how strong or how far a cut reaches */, i: vec4u /* kind, mark, flags and which shape, first edge and how many */ };
 struct Mark { tone: vec4f /* its ink, how deep it bites */, t: vec4f /* seconds since it began, seconds it takes, seconds since it began to leave or -1, 1 if pressed on whole */, p: vec4f /* seconds since fresh ink last ran along it or -1, seconds that takes, 1 to run backwards, thousandths of a mm laid */, q: vec4f /* how loud its two ends are, its length, 1 if one end alone may shine */, lamp: vec4f /* the light it takes, how fresh it still is from the time before */, lamp2: vec4f /* the light at its other end, how strongly it glows */ };
-struct Way { a: vec4f /* how strong it is, how strong where it is only planned, how much of it is inked, 1 if its far end has an ink of its own */, b: vec4f /* the ink of its far end, how far it has moved to its new place */ };
+struct Way { a: vec4f /* how strong it is, how strong where it still waits, how much of it is inked, 1 if its far end has an ink of its own */, b: vec4f /* the ink of its far end, how far it has moved to its new place */, c: vec4f /* ink that is on its way out: how strong, and how far along it reached; 1 if this mark is one that waits */ };
 @group(0) @binding(0) var<uniform> u: Board;
 @group(0) @binding(1) var paperT: texture_2d<f32>;
 @group(0) @binding(2) var rep: sampler;
@@ -19,7 +19,7 @@ const REACH = .55;      // how far beyond its edge a mark still shades the paper
 
 struct V { @builtin(position) p: vec4f, @location(0) @interpolate(flat) k: u32 };
 @vertex fn vsStamp(@builtin(vertex_index) n: u32, @builtin(instance_index) k: u32) -> V {
-  let s = stamps[k]; let way = ways[s.i.y]; if (way.a.x + way.a.y <= 0.) { return V(vec4f(2., 2., 0., 1.), k); } let m = way.b.w; let a = mix(s.a0, s.a, m); let b = mix(s.b0, s.b, m); let c = vec2f(f32(n & 1u), f32(n >> 1u)) * 2. - 1.; var q: vec2f; let out = REACH + select(0., s.d.w, (s.i.z & (STRINGS | LINES)) != 0u);
+  let s = stamps[k]; let way = ways[s.i.y]; if (way.a.x + way.a.y + way.c.x <= 0.) { return V(vec4f(2., 2., 0., 1.), k); } let m = way.b.w; let a = mix(s.a0, s.a, m); let b = mix(s.b0, s.b, m); let c = vec2f(f32(n & 1u), f32(n >> 1u)) * 2. - 1.; var q: vec2f; let out = REACH + select(0., s.d.w, (s.i.z & (STRINGS | LINES)) != 0u);
   switch s.i.x {
     case STROKE: { let e = b - a; let L = max(length(e), 1e-4); let x = e / L; let h = max(s.w.x, s.w.y) * 1.2 + out; q = (a + b) * .5 + x * c.x * (L * .5 + h) + vec2f(-x.y, x.x) * c.y * h; }
     case SHAPE: { q = a + c * (s.d.z * select(1.12, 1.42, ((s.i.z >> 8u) & 3u) == 2u) + s.w.x + out); }
@@ -75,11 +75,14 @@ fn shine(st: Mark, tau: f32) -> f32 { let a = st.q.x; let b = st.q.y; if (a + b 
 // Strength is what the eye reads as strength: at one half the ink looks halfway between the paper and its full colour. A film that thin holds much less than half the ink. On pale paper the eye needs more of it than on black, or whatever steps back by day is washed out, and a pale ink such as gold needs more still.
 override SEEN: f32 = 1.8; override PALER: f32 = .6;
 fn thin(a: f32, night: bool, tone: vec3f) -> f32 { let o = select(1. - pow(max(1. - a, 0.), SEEN * (1. + PALER * smoothstep(.012, .07, dot(tone, vec3f(.2126, .7152, .0722))))), a, night); return select(-log(1. - .8892 * o) / 2.2, a, a >= 1.); }
-fn strong(w: Way, tau: f32) -> f32 { return mix(w.a.y, w.a.x, smoothstep(.012, -.012, tau - w.a.z)); }
+// A mark that waits is there already: the plate has been pressed into the card with next to no ink on it. Full ink runs into that impression as its note is heard.
+fn inkedAt(w: Way, tau: f32) -> f32 { return smoothstep(.012, -.012, tau - w.a.z); }
+fn strong(w: Way, tau: f32) -> f32 { return max(mix(w.a.y, w.a.x, inkedAt(w, tau)), w.c.x * smoothstep(.012, -.012, tau - w.c.y)); }
+override SUNK: f32 = 3.4;      // how much deeper an impression without ink looks than a printed line: there is no ink to fill it
 
 // ---- What lies on the paper ----
 struct Out { @location(0) pig: vec4f /* by day how much light it swallows, by night its pigment; how much of it */, @location(1) skin: vec4f /* which way it leans, how wet, how damp the paper is round it */, @location(2) glow: vec4f /* light of its own */ };
-override BODY: f32 = .62; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .46; override SHADE: f32 = 1.15; override SIFT: f32 = .20; override TIDE: f32 = .75; override FRESH: f32 = .55; override LIT: f32 = .3; override TINTD: f32 = .60; override TINTN: f32 = .21; override FULL: f32 = .18; override TYPED: f32 = .32; override FIRM: f32 = .014;      // FIRM: a dark line on pale paper looks thinner than a pale one on black, so by day it gets this much more on either side, in millimetres
+override BODY: f32 = .62; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .46; override SHADE: f32 = 1.15; override SIFT: f32 = .20; override TIDE: f32 = .75; override FRESH: f32 = .55; override TINTD: f32 = .60; override TINTN: f32 = .21; override FULL: f32 = .18; override TYPED: f32 = .32; override FIRM: f32 = .014;      // FIRM: a dark line on pale paper looks thinner than a pale one on black, so by day it gets this much more on either side, in millimetres
 
 const NONE = Out(vec4f(0.), vec4f(0.), vec4f(0.));
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }
@@ -99,17 +102,17 @@ fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95
   let sg = .026; let wide = sqrt(sg * sg + .16 * px * px); let rim = exp(-sq((d + .032) / wide)) * sg / wide; let part = h.s / max(s.t.z, 1e-3); let quick = select(0., 4. * part * (1. - part), pen && s.i.x == STROKE); let pool = select(0., exp(-sq(h.ends.x / (2.2 * h.h + .2))) * .34 + exp(-sq(h.ends.y / (1.8 * h.h + .15))) * .22, pen && s.i.x == STROKE);
   let light = dot(tone, vec3f(.2126, .7152, .0722)); let type_ = s.i.x == TYPE; let body = BODY * select(mix(1.5, 1., smoothstep(.05, .012, light)) * select(1., 1. + FULL + TYPED * smoothstep(.012, .07, light), type_), 1.2, night);      // black is measured on a real card; a letter is inked more fully than a line, a colour needs a fuller film to stand on it, and a letter in a colour more still
   let bald = SKIP * select(select(1., .45, (s.i.z & FLAT) != 0u), .22, type_) * smoothstep(1.45, 2.5, pap.z + .45 * wave(mm * .9) + .30 * quick - 1.2 * pool) * dry; let settled = body * (1. - MOTTLE * select(1., .6, type_) * clamp(pap.z, -2.2, 2.2) - .05 * quick) * (1. - bald) + RIM * rim + pool; let T = mix(settled, 1.05, max(film * .85, .28 * damp)) * (1. + FRESH * l.more) * amount * c;
-  let hot = shine(st, h.tau); let lamp = mix(st.lamp.rgb, st.lamp2.rgb, smoothstep(.15, .85, h.tau)); let ink = mix(tone * (1. + select(0., .5, night) * l.more), lamp, hot);
+  let hot = shine(st, h.tau); let lamp = mix(st.lamp.rgb, st.lamp2.rgb, smoothstep(.15, .85, h.tau)); let ink = tone * (1. + select(0., .5, night) * l.more);
   // Light that enters the paper beside a stroke is lost under it, red furthest of all. Measured on a printed card: a fifth is gone .04 mm from the edge and a twentieth at .2 mm.
   let o = max(d, 0.); let edge = select(1., saturate(h.h * 7.), h.h < 8.); let lost = SHADE * amount * edge * (.30 * exp(-o / .075) + .045 * exp(-o / .25)) * vec3f(1.12, 1., .92) * (1. - .8 * c) * smoothstep(REACH, REACH - .2, h.d);
   // Type is pressed in and the paper rolls over into it; by night the ink stands proud.
-  let turn = vec2f(gx, gy); let g = select(turn / max(length(turn), 1e-6), h.g, s.i.x == STROKE); var lean = -g * exp(-sq(h.d / .14)) * 4.; if (h.h < 8.) { lean += g * exp(-sq((h.y + h.h) / .14)) * 4.; } lean *= st.tone.w * amount;
-  var out = Out(vec4f(0.), vec4f(lean, film * c * whole, damp * max(c, exp(-o / .2)) * whole), vec4f(lamp * st.lamp2.w * hot * l.on * whole * c * strong(way, h.tau), 0.));
-  if (night) { out.pig = vec4f(ink, 1.) * T; } else { out.pig = vec4f(drinks(ink) * T * (1. + LIT * hot) + lost, T); } return out;
+  let turn = vec2f(gx, gy); let g = select(turn / max(length(turn), 1e-6), h.g, s.i.x == STROKE); var lean = -g * exp(-sq(h.d / .14)) * 4.; if (h.h < 8.) { lean += g * exp(-sq((h.y + h.h) / .14)) * 4.; } let empty = way.c.z * (1. - inkedAt(way, h.tau)) * step(.001, way.a.y); lean *= st.tone.w * amount; if (empty > .001) { var wall = -g * exp(-sq(h.d / .24)); if (h.h < 8.) { wall += g * exp(-sq((h.y + h.h) / .24)); } lean = mix(lean, wall * select(4., -4., night) * SUNK * st.tone.w * l.on * s.d.w, empty); }      // by night ink stands proud, but an impression is sunk by night as well
+  var out = Out(vec4f(0.), vec4f(lean, film * c * whole, damp * max(c, exp(-o / .2)) * whole), vec4f(lamp * hot * l.on * whole * strong(way, h.tau) * s.d.w * (c * mix(.62, 1.12, saturate(-d / .11)) + (1. - c) * .22 * edge * exp(-o / .09)), 0.));      // the ink gives off light in its own colour, most where the film is even and least at the rim, where it has to come up through more of it. A little is scattered by the fibres it touches and is gone a tenth of a millimetre away: flat ink cannot light flat paper
+  if (night) { out.pig = vec4f(ink, 1.) * T; } else { out.pig = vec4f(drinks(ink) * T + lost, T); } return out;
 }
 // Paper kept clear round a mark, so that what lies under it never touches it: strings and frets, or other lines, or both.
 struct Clear { @location(0) pig: vec4f, @location(1) skin: vec4f, @location(2) glow: vec4f, @location(3) open: vec4f };
 @fragment fn fsClear(v: V) -> Clear {
   let s = stamps[v.k]; let st = marks[s.i.y]; let mm = u.view + v.p.xy / u.ppm; let h = here(mm, s, ways[s.i.y].b.w); let l = when(st, h.tau, 0.); var a = select(0., saturate(.5 - (h.d - s.d.w) * u.ppm), h.on) * select(1., u.share, s.i.y == 0u);
-  a *= select(l.on, 1., st.t.x > 60. && st.t.z < 0.); let lines = vec4f(0., 0., 0., select(0., a, (s.i.z & LINES) != 0u)); return Clear(lines, lines, lines, vec4f(0., 0., 0., select(0., a, (s.i.z & STRINGS) != 0u)));
+  a *= select(l.on, 1., st.t.x > 60. && st.t.z < 0.); let w = ways[s.i.y]; if (w.a.y <= 0. && w.a.z < 1.5) { a *= smoothstep(0., .3, w.a.z); } /* what is not printed yet leaves no gap in the strings to give it away */ let lines = vec4f(0., 0., 0., select(0., a, (s.i.z & LINES) != 0u)); return Clear(lines, lines, lines, vec4f(0., 0., 0., select(0., a, (s.i.z & STRINGS) != 0u)));
 }
