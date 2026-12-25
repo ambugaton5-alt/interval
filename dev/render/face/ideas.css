@@ -86,3 +86,7 @@
 .grip_ .g{stroke:currentColor;stroke-width:.8;opacity:.42;fill:none}.grip_ .nut{stroke:currentColor;stroke-width:2.6}.grip_ .open{fill:none;stroke-width:1.2}.grip_ .no{stroke:currentColor;stroke-width:1;opacity:.5}.grip_ text{font:600 9.1px FaceSans,FaceAcc;text-anchor:middle;fill:var(--quiet)}.grip_ .r{fill:var(--root)}.grip_ .at{font-size:9px;fill:var(--ink)}
 .cards_ .barr button:nth-last-of-type(n+2),.cards_ .barr button~button{padding-inline:calc(var(--u)*.55)}.cards_ .barr button:nth-last-of-type(n+2)::after,.cards_ .barr button~button::after{left:calc(var(--u)*.55)}.cards_ .barr button:nth-last-of-type(n+2).on::after,.cards_ .barr button~button.on::after{width:calc(100% - var(--u)*1.1)}
 #under:has(.cards_){padding-right:12px;margin-right:-12px}
+/* The original's icons, beside their words. Ink only: a colour always means something about the music here. */
+.ico{display:inline-block;width:1.22em;height:1.22em;margin:0 .5em 0 0;vertical-align:-.27em;flex:none;opacity:.82;transition:opacity .15s}.ico .face{fill:none}button:hover>.ico,[aria-pressed=true]>.ico{opacity:1}#bar .tab[aria-pressed=true] .face{fill:currentColor}#bar .tab[aria-pressed=true] .cut{stroke:var(--paper)}#bar .ico{width:1.12em;height:1.12em;vertical-align:-.2em;margin-right:.45em}.strip .ico{width:1.14em;height:1.14em;vertical-align:-.22em;margin-right:.42em}.list .ico{width:1.4em;height:1.4em;vertical-align:-.36em;margin-right:.75em;opacity:.7}
+@media(max-width:999px){#bar .ico,.strip .ico,#feet .ico{display:none}}
+.secs button{padding-bottom:.3em}
