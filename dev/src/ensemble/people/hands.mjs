@@ -15,7 +15,7 @@ export function onNeck(L, { solo = false, low = 0 } = {}) {
 }
 /** Where a beat that somebody played falls on the band's own grid. A swung eighth is written on the third triplet and a swung sixteenth on the even one, and the band swings them. `late`: where the second of two sixteenths falls here. */
 export function placed(t, { grid = 4, swing = false, late = .5 } = {}) {
-  const b = Math.floor(t + 1e-6), x = t - b, h = (x * 2) % 1; if (late > .53 && grid === 4 && h > .5 && h < .82) return b + (x < .5 ? .25 : .75); if (grid === 3 && swing) { if (x > .52 && x < .8) return b + 2 / 3; if (x > .2 && x < .45) return b + 1 / 3; return x >= .8 ? b + 1 : b; }
+  const b = Math.floor(t + 1e-6), x = t - b, h = (x * 2) % 1; if (late > .53 && grid === 4 && h > .5 && h < .82) return b + (x < .5 ? .25 : .75); if (grid === 3 && swing) { if (x > .45 && x < .82) return b + 2 / 3; if (x > .2 && x <= .45) return b + 1 / 3; return x >= .82 ? b + 1 : b; }
   const q = Math.round(x * 4) / 4, r = Math.round(x * 3) / 3; return b + (Math.abs(x - q) <= Math.abs(x - r) + .02 ? q : r);
 }
 /**
