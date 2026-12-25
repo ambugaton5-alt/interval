@@ -47,7 +47,7 @@ fn wires(mm: vec2f, r: vec4f, q: f32) -> f32 {
 // ---- The sheet ----
 override BITE: f32 = .065; override PROUD: f32 = .10; override INKN: f32 = .68; override YULE: f32 = .16; override CLOUD: f32 = .010; override PITS: f32 = .012; override HAIR: f32 = .05; override TOOTHD: f32 = 1.75; override TOOTHN: f32 = 2.1; override LIFTD: f32 = 2.4; override LIFTN: f32 = 1.15; override LAID: f32 = .74; override MOTT: f32 = .13; override EDGE: f32 = .45;
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }      // how much light a full film of ink swallows, there and back
-fn hides(T: f32) -> f32 { return saturate(1.06 - exp(-2.9 * max(T, 0.))) * step(.0005, T); }      // how much of black paper a film of pale pigment covers
+fn hides(T: f32) -> f32 { return min(1., 1.06 * (1. - exp(-2.9 * max(T, 0.)))); }      // how much of black paper a film of pale pigment covers
 struct Sheet { @location(0) a: vec4f /* its colour beside bare paper, how much ink */, @location(1) b: vec4f /* which way it leans, how rough */, @location(2) c: vec4f /* light of its own */ };
 @fragment fn fsSheet(@builtin(position) p: vec4f) -> Sheet {
   let at = vec2i(p.xy); let solid = min(textureLoad(clayB, at, 0).w, mix(textureLoad(clayA, at, 0).w, 1., step(i.two, .5))); if (solid > .995) { return Sheet(vec4f(1., 1., 1., 0.), vec4f(0., 0., 1., 0.), vec4f(0.)); }
