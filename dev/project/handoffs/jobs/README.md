@@ -28,7 +28,7 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 
 ### wording-changes
 **Why.** `lesson-wording` found 294 sentences whose shortest true wording is known, and 63 it wasn't sure of.
-**Do.** On a branch from the newest `one-neck`, make the 294 changes in the corpus source with the toolkit (`node dev/corpus/cli.mjs`), and nothing else. Three groups have moved since the report was written. Sentences about rhythm figures, the metronome's beats and the old strum, keep-time and hear-rhythm exercises should be checked against the page as it is now. Leave the 63 alone and list them with a picture of what is there.
+**Do.** On a branch from the newest `one-neck`, make the 294 changes in the corpus source with the toolkit (`node dev/corpus/cli.mjs`), and nothing else. Four groups have moved since the report was written. A set of chords in a lesson now has *Practice the changes* and *See what moves*, a song has **Lines** above its bars, and *Two stay and one moves* is called *One chord to the next*. Sentences about rhythm figures, the metronome's beats and the old strum, keep-time and hear-rhythm exercises should be checked against the page as it is now. Leave the 63 alone and list them with a picture of what is there.
 **Yours.** `dev/corpus/src/readings` for the lessons named in the report, the built files the toolkit makes, the report.
 **Done when.** `node dev/tests/corpus_preservation.mjs` passes, `dev/render/face/tools/addresses.cjs` passes, and the diff holds only those sentences.
 
