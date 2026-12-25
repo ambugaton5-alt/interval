@@ -13,7 +13,7 @@ Branched from `one-neck`. Everything here is in `dev/src/ensemble`, `dev/ensembl
 | Jazz metal, funk metal | The new band: a fusion or funk rhythm section, and a heavy guitar that plays what the bass plays | **Nobody has heard it.** The riff writer they had before was turned down |
 | Easy grooves: city pop, soul, bossa, ballad and so on | The old band | Pair 6 |
 | Funk | The old band | “the best thing it's produced so far” |
-| Jazz, rock, grunge, punk | The old band | **Waiting for his ears: pairs 7 to 9** |
+| Jazz, rock, grunge, punk | The old band | **Waiting for his ears: pairs 9 and 10** |
 | Everything else | The old band | Nobody good to learn from yet |
 
 What he has said, all on 25 December:
@@ -38,22 +38,24 @@ node dev/render/face/serve.mjs --open
 
 ## Waiting for his ears
 
-**Pairs 7 to 9**, sent 25 December at 13:07: metal in D Dorian, swing in D Dorian, rock in A Mixolydian. The same question each time: which would you rather practice over? The key is outside the repository until he has answered. `people.now` in `choices.mjs` is a list of styles, so each answer is one line.
+**Pairs 7, 9 and 10.** Metal in D Dorian and rock in A Mixolydian, sent 25 December at 13:07, and swing in G Dorian at 15:18. Pair 10 replaces pair 8, which was made before the jazz scores were read right. The same question each time: which would you rather practice over? The key is outside the repository until he has answered. `people.now` in `choices.mjs` is a list of styles, so each answer is one line.
 
 | Choice | Now | What it is |
 | --- | --- | --- |
 | `people` | Metal and prog | The new band |
 | `beats` | Prog, melodic prog, jazz metal | Riffs with rhythms of the band's own |
 | `guests` | Off | An easy groove put together from several records. Easy grooves went to the old band, so it can go |
+| `gentle` | On, unheard | An easier loop in metal or prog comes from the new band too |
 | `time`, `talk`, `foot`, `idiom`, `wink`, `tunes`, `rest` | On, unheard | From 24 December. See `choices.mjs` |
 | `tell`, `riffs`, `book` | Off | Heard and turned down |
 
 ## New since the morning of 25 December
 
-- **Many scores had been read wrong, jazz most of all.** The beats of these recordings were tapped by hand, up to a fifth of a beat out for bars at a time. In 45% of the jazz scenes nobody played the first beat, because it had been cut off. The reading now follows the drummer and the bassist. Besides that, 14 pieces slipped to the next sixteenth or triplet halfway and stayed there, seven had their bar lines a beat out, and nine were counted half as fast as they feel. All of it is put right (`dev/tests/reading.mjs`). **Pairs 1 to 9 were made before this.** Easy grooves and jazz deserve another hearing, whatever he says about pair 8.
+- **Many scores had been read wrong, jazz most of all.** The beats of these recordings were tapped by hand, up to a fifth of a beat out for bars at a time. In 45% of the jazz scenes nobody played the first beat, because it had been cut off. The reading now follows the drummer and the bassist. Besides that, 14 pieces slipped to the next sixteenth or triplet halfway and stayed there, seven had their bar lines a beat out, and nine were counted half as fast as they feel. All of it is put right (`dev/tests/reading.mjs`). **Pairs 1 to 9 were made before this**, so easy grooves deserve another hearing.
 - **Change the key, the scale or a chord and it is the same people playing the same thing, hit for hit.** Only the notes move. Before, another scale brought another band, which buried the one thing a scale change should show. Held in a new field of the song, `chosen`. Another style or “another way” still brings other people.
 - **A loop isn't the same three minutes twice.** The riff comes back every time. The other sections are other music, by the same people or people who play like them, and a drummer who has played the same eight bars before leaves them another way. Jazz has no riff to come back to, so there everybody plays on.
 - **The page's three settings reach the new band.** Energy makes it thinner and softer or fuller and harder. With little room for you it has a tune of its own. Changes says how often there is something new. The riff stays through all of them.
+- **It surprises you now and then**, like the old band did: everybody stops on one and leaves you the bar while the drummer's foot keeps time, bass and drums go on alone, or the whole band plays one line into the next section. Two or three times in three minutes, told to the page as before.
 - **Easier loops in metal and prog are played by the new band too:** somebody's plainest riff, slower, over a drummer who keeps it steady (choice `gentle`). In odd meters they are still the old band's.
 - **Prog goes somewhere.** Eight bars of a riff have an answer and an ending. Its quiet sections are clean, with a broken chord somebody really played, and its drummers have something to say.
 - **Blends that are blends.** In funk metal and jazz metal a heavy guitar joins the bass of a funk or fusion band, an octave up. The clean sections stay with the people it came from.
@@ -150,7 +152,7 @@ He wants large, dynamic sample libraries, and to do that part when his PC is on.
 
 ## Next
 
-1. **His answers to pairs 7 to 9.** Set `now`, write the date and his words in `heard`, and take the losers out.
+1. **His answers to pairs 7, 9 and 10.** Set `now`, write the date and his words in `heard`, and take the losers out.
 2. **On the PC:** the sounds above, then one metal, one prog, one jazz and one Dorian loop through them. Set the levels there: `faders.mjs` holds how loud each instrument comes out, measured, and how loud he liked it.
 3. Tone, toward Archetype: Plini. The bass rigs stay.
 4. Easy grooves and jazz again, now that they are read right: today's band against the new one.

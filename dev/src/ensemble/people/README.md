@@ -29,6 +29,8 @@ The people stay. A song remembers the chart they were chosen for (`chosen`), and
 
 The riff and its sections stay, played by the same people. Every other kind of section takes turns: the music of the first time, then up to three others (`nextTime` in `song.mjs`). A drummer who has played the same bars before ends them another way (`fills.mjs`). While one section plays, the next is worked out (`foresee` in `transport.mjs`).
 
+Two or three times in three minutes they do something together: a stop that leaves you the bar, bass and drums alone, or one line for everybody (`everybody` in `../surprise.mjs`).
+
 ## The three settings
 
 | | What it does |
