@@ -76,7 +76,7 @@ fn strong(w: Way, tau: f32) -> f32 { return mix(w.a.y, w.a.x, smoothstep(.012, -
 
 // ---- What lies on the paper ----
 struct Out { @location(0) pig: vec4f /* by day how much light it swallows, by night its pigment; how much of it */, @location(1) skin: vec4f /* which way it leans, how wet, how damp the paper is round it */, @location(2) glow: vec4f /* light of its own */ };
-override BODY: f32 = .70; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .75; override SHADE: f32 = 1.; override GRAIN: f32 = .30; override TIDE: f32 = .75; override FRESH: f32 = .55; override LIT: f32 = .3; override TINTD: f32 = .30; override TINTN: f32 = .14;
+override BODY: f32 = .62; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .46; override SHADE: f32 = 1.15; override GRAIN: f32 = .30; override TIDE: f32 = .75; override FRESH: f32 = .55; override LIT: f32 = .3; override TINTD: f32 = .30; override TINTN: f32 = .11;
 const NONE = Out(vec4f(0.), vec4f(0.), vec4f(0.));
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }
 @fragment fn fsStamp(v: V) -> Out {
@@ -93,7 +93,8 @@ fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95
   let stray = CREEP * mix(.25, 1., soaked) * (near - SPREAD * clamp(pap.z, -2., 2.)); let d = h.d + stray; var e = h; e.d = d; e.y = max(h.y + stray, 0.); let soft = max(px, mix(.012, .034, soaked)); let c = share(e, soft);
   // Where the press or the drying squeezes it out there is a thin dark rim, and inside that the ink is thinner on the tops of the fibres. Freshly laid it is one level pool.
   let sg = .026; let wide = sqrt(sg * sg + .16 * px * px); let rim = exp(-sq((d + .032) / wide)) * sg / wide; let part = h.s / max(s.t.z, 1e-3); let quick = select(0., 4. * part * (1. - part), pen && s.i.x == STROKE); let pool = select(0., exp(-sq(h.ends.x / (2.2 * h.h + .2))) * .34 + exp(-sq(h.ends.y / (1.8 * h.h + .15))) * .22, pen && s.i.x == STROKE);
-  let bald = SKIP * smoothstep(1.45, 2.5, pap.z + .45 * wave(mm * .9) + .30 * quick - 1.2 * pool) * dry; let settled = BODY * (1. - MOTTLE * clamp(pap.z, -2.2, 2.2) - .05 * quick) * (1. - bald) + RIM * rim + pool; let T = mix(settled, 1.05, max(film * .85, .28 * damp)) * (1. + FRESH * l.more) * amount * c;
+  let body = BODY * select(mix(1.5, 1., smoothstep(.05, .012, dot(tone, vec3f(.2126, .7152, .0722)))), 1.2, night);      // black is measured on a real card; a colour needs a fuller film to stand on it
+  let bald = SKIP * select(1., .45, s.i.x == TYPE) * smoothstep(1.45, 2.5, pap.z + .45 * wave(mm * .9) + .30 * quick - 1.2 * pool) * dry; let settled = body * (1. - MOTTLE * clamp(pap.z, -2.2, 2.2) - .05 * quick) * (1. - bald) + RIM * rim + pool; let T = mix(settled, 1.05, max(film * .85, .28 * damp)) * (1. + FRESH * l.more) * amount * c;
   let hot = shine(st, h.tau); let lamp = mix(st.lamp.rgb, st.lamp2.rgb, smoothstep(.15, .85, h.tau)); let ink = mix(tone * (1. + select(0., .5, night) * l.more), lamp, hot);
   // Light that enters the paper beside a stroke is lost under it, red furthest of all. Measured on a printed card: a fifth is gone .04 mm from the edge and a twentieth at .2 mm.
   let o = max(d, 0.); let edge = select(1., saturate(h.h * 7.), h.h < 8.); let lost = SHADE * amount * edge * (.30 * exp(-o / .075) + .045 * exp(-o / .25)) * vec3f(1.12, 1., .92) * (1. - .8 * c) * smoothstep(REACH, REACH - .2, h.d);

@@ -12,7 +12,7 @@ const hex = h => [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) 
 const BOX = { C: ['#7A53B4', '#C3A5F9'], A: ['#0B7B7E', '#63CACD'], G: ['#4E7B1E', '#9FC67F'], E: ['#596E86', '#A7B9CE'], F: ['#596E86', '#A7B9CE'], D: ['#AC3A75', '#F694C0'], n5: ['#756F1D', '#C0BB76'], n6: ['#A05338', '#EAA48C'], other: ['#6B6B6B', '#A6A6A6'] };
 ['C', 'A', 'G', 'E', 'D'].forEach((k, i) => { BOX['n' + i] = BOX[k]; }); const HUE = { 2: ['#ECC65E', '#F0CD6E'], 3: ['#267D4B', '#2E8B57'], 4: ['#145C69', '#1D7280'], 5: ['#94B6F0', '#9EBDF2'], 6: ['#563288', '#6941A0'], 7: ['#B53E7B', '#C94C8C'] };
 const SN = +(globalThis.location && new URLSearchParams(location.search).get('stockn') || .8); export const STOCK = [[.478, .446, .399], [.0206, .0192, .0176].map(v => v * SN)];      // the same two stand in stock() in trace.wgsl
-const INK = { ink: [[.0085, .0070, .0058], [.624, .552, .423]], grid: [[.227, .191, .150], [.266, .227, .168]], home: [[.0055, .0250, .1750], [.266, .456, .888]], root: [[.305, .0165, .0056], [1, .195, .098]], colour: [[.0100, .1250, .0480], [.180, .640, .340]], paper: STOCK };
+const INK = { ink: [[.0085, .0070, .0058], [.624, .552, .423]], grid: [[.227, .191, .150], [.266, .227, .168]], home: [[.0055, .0250, .1750], [.266, .456, .888]], root: [[.305, .0165, .0056], [1, .195, .098]], colour: [[.0100, .1250, .0480], [.180, .640, .340]], first: [[.250, .0860, .0040], [.860, .500, .070]], second: [[.0950, .0270, .2500], [.500, .300, .900]], paper: STOCK };      // first and second: the two of any pair, such as two inversions, two blocks or two ranges
 export function tone(name, night) { const i = night ? 1 : 0; if (INK[name]) return INK[name][i]; if (name?.startsWith('box:')) return hex((BOX[name.slice(4)] || BOX.other)[i]); if (name?.startsWith('hue:')) return hex((HUE[name.slice(4)] || HUE[2])[i]); return INK.ink[i]; }
 // The ivory is a bone colour, not a white: a white hides the window's reflection and the glaze thinning at the rim.
 // Glazes: the colour of the slip, the lamp inside it and the light it throws along the paper. Every letter is dark: a pale one drowns when its piece sounds.
@@ -48,7 +48,7 @@ export function layout(scene, state) {
 }
 // An arch between two stops that bends whichever way covers the fewest others and stays off the fret numbers, cut into dashes that stop short of every mark.
 function bow(A, C, all, o, low) {
-  const dashed = o.kind === 'octave', len0 = Math.hypot(C[0] - A[0], C[1] - A[1]) || 1; let best = null;
+  const dashed = o.kind === 'octave', len0 = Math.hypot(C[0] - A[0], C[1] - A[1]) || 1; let best = null; if (o.kind === 'step') o = { ...o, bend: 11.2 / len0 };      // a step along a string: always as high, so a whole step is plainly twice as long as a half
   for (const u of o.bend ? [o.bend] : [.20, -.20, .30, -.30, .12, -.12, .42, -.42]) {
     const k = C[0] > A[0] ? u : -u, B = [(A[0] + C[0]) / 2 + (C[1] - A[1]) * k, (A[1] + C[1]) / 2 - (C[0] - A[0]) * k], P = [[0, ...A]]; let hit = 0;
     const reach = all.filter(m => m.role !== 'rest' && Math.hypot(m.p[0] - A[0], m.p[1] - A[1]) > .1 && Math.hypot(m.p[0] - C[0], m.p[1] - C[1]) > .1 && Math.abs(m.p[0] * 2 - A[0] - C[0]) < Math.abs(A[0] - C[0]) + len0 + 12);
