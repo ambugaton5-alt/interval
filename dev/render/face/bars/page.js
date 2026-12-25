@@ -2,10 +2,10 @@
 // The paper shows both hands. Clay is where a finger lands, the line after it is how long it stays, and the ink across the strings is the pick. So a hard bar looks hard, and it is plain which hand it is hard for.
 // Nothing speeds up by itself. When it falls apart you make it slower or smaller, and when it goes you put back what you took. The band follows, from the next time round.
 import * as model from '../model.js'; import { clamp, keyOf, mod } from '../kit.js';
-import { hands, fingers, under, slice } from './part.js'; import { work, ridge, crux, heft } from './hard.js'; import { ease, loop } from './ease.js'; import { reading, tell, meant } from '../rhythm/mine.js';
+import { hands, fingers, under, slice, doubles } from './part.js'; import { work, ridge, crux, heft } from './hard.js'; import { ease, loop } from './ease.js'; import { reading, tell, meant } from '../rhythm/mine.js';
 const LOOSE = 15, ROW = 9.4, ROWS = 4, LEAD = .13, REST = .17, r1 = v => Math.round(v * 10) / 10, num = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const STEPS = [
-  ['look', 'Look', 'Press a chord to see the hand it needs, or hear the whole of it.'],
+  ['look', 'Look', 'Press a chord to see its hand, or hear it through.'],
   ['play', 'Play', 'It comes round with room to breathe after it. The guitar plays it once, then leaves you three.'],
   ['memory', 'Memory', 'On the paper once, then three times from memory.'],
   ['alone', 'Alone', 'Two rounds with only the chord names, then two with nothing.']];
@@ -40,10 +40,12 @@ export function bars(P, K) {
     const size_ = w => { const len = w.z - w.a; if (w.a === E.full.a && w.z === E.full.z) return size === 1 ? 'The whole bar' : size === 2 ? 'Both bars' : `All ${num[size]} bars`; const v = sight(w), m = v.crux, c = m && v.spans.findLast(q => q.b <= m.b + .02); return `${len <= 2.01 ? 'Two beats' : `${cap(num[Math.round(len)] ?? Math.round(len))} beats`}${c && m.b > w.a + .02 && Math.abs(c.b - m.b) < .02 ? `, into ${c.name}` : ` from ${spot(w.a)}`}`; }, cap = t => t[0].toUpperCase() + t.slice(1);
 
     // ---- The band ----  The song's own arrangement, cut out. A change is asked for whenever you like and heard from the next time round.
-    let since = 1, used = null; const plan = cycle => {
+    let since = 1, used = null; // While it is shown the others step back, and a second guitar on the same riff leaves with the first. Otherwise it would never be left to you.
+    const twin = doubles(D.arr, 'gtr2', D.who) > .3, chops = D.strokes.filter(q => q.how !== 'open').length > D.strokes.length * .4 && /clean/.test(D.form.band.gtr?.voice || ''), BACK = chops ? { drums: .4, bass: .45, keys: .25, synth: .25, gtr2: .25 } : { drums: .7, bass: .7, keys: .4, synth: .4, gtr2: .4 };      // choked strokes are the quietest thing a guitar does
+     const plan = cycle => {
       const w = E.win, bpm = E.bpm, id = [w.a, w.z, bpm, step].join(); if (used !== id) { used = id; since = Math.max(1, cycle); } const rate = D.bpm / bpm, L = loop(w, n), spb = S * rate;
       if (!cycle) return { counting: true, pass: 0, round: -1, secPerBeat: spb, beatsPerBar: n, barSec: n * spb, length: n * spb, events: Array.from({ length: n }, (_, b) => ({ t: b * spb, inst: 'click', k: 'tick', v: .7, accent: !b })), hits: [], marks: [{ t: 0, si: 0, bi: 0 }], view: { win: w, bpm } };
-      const p = cycle - since, guide = step !== 'alone' && p % 4 === 0 && !(ear && step === 'play' && p), mine = e => e.inst === D.who, cut = slice(D.arr, L.from, L.to, { rate, keep: (e, b) => !mine(e) || guide && b >= w.a - .06 && (b < w.z + .9 || e.k === 'damp' || e.k === 'off') });
+      const p = cycle - since, guide = step !== 'alone' && p % 4 === 0 && !(ear && step === 'play' && p), mine = e => e.inst === D.who, cut = slice(D.arr, L.from, L.to, { rate, keep: (e, b) => mine(e) ? guide && b >= w.a - .06 && (b < w.z + .9 || e.k === 'damp' || e.k === 'off') : twin && e.inst === 'gtr2' ? 0 : guide && b >= w.a - .06 && b < w.z + .5 ? BACK[e.inst] ?? .6 : 1 });
       return { ...D.arr, ...cut, beatsPerBar: n, barSec: n * spb, countIn: 0, bars: undefined, marks: [{ t: 0, si: 0, bi: 0 }], hits: [], pass: p, round: cycle - 1, view: { win: w, bpm }, L, glow: guide ? cut.events.filter(e => mine(e) && (e.k === 'pluck' || e.k === 'on')).map(e => ({ t: e.t, v: e.v ?? .7, ...D.place(e) })).filter(e => e.f != null) : [] };
     };
     function frame(q) {
@@ -51,7 +53,7 @@ export function bars(P, K) {
       if (bar && me.R) { bar.style.opacity = abs == null || dark() ? 0 : 1; if (abs != null) bar.setAttribute('transform', `translate(${r1(me.R.X(abs))} 0)`); } if (!q || abs == null) return;
       const v = sight(), was = [round, at, blankWas].join(); if (q.plan.round !== round) { if (round >= 0) { same++; rounds++; } round = q.plan.round; inked = round - 1; } const c = v.spans.findLastIndex(s => s.b <= abs + .02); at = Math.max(0, abs >= v.w.z + 1 ? 0 : c); blankWas = blank() + ':' + dark(); if (was !== [round, at, blankWas].join()) P.redraw();
     }
-    let blankWas = ''; const start = () => { base = 1; used = null; seenView = null; busy = true; rounds = 0; P.rhythm.play('bars', plan, E.bpm, frame, { ...D.form, own: true }).then(ok => { if (!ok && busy) stop(); }); P.redraw(); };
+    let blankWas = ''; const start = () => { base = 1; used = null; seenView = null; busy = true; rounds = 0; P.rhythm.play('bars', plan, E.bpm, frame, { ...D.form, own: chops ? 2.6 : 1 }).then(ok => { if (!ok && busy) stop(); }); P.redraw(); };
     function stop(quiet) { if (!busy) return; busy = false; P.rhythm.stop(); now = null; if (marks.length) look(); inked = round; at = 0; seenView = null; if (rounds > 1) keepIt(); if (!quiet) P.redraw(); }
     const ask = what => { const v = sight(E.win), aim = told?.b ?? v.crux?.b ?? E.win.a, ok = what === 'slower' ? E.slower() : what === 'smaller' ? E.smaller(aim) : E.back(); if (!ok) return; marks = []; said = []; told = null; same = 0; at = 0; P.change({}); };
 
@@ -93,7 +95,7 @@ export function bars(P, K) {
         put({ t: 'text', id: 'rest', p: mm(R.X(v.L.to) - R.z * .42, R.foot + 4.4 * k + 1.6 * u), text: 'Land, then breathe', size: small, a: .5, weight: 420 });
         if (hide) return out;
         for (const f of v.fingers) if (f.end > f.b + .01) put({ t: 'line', id: `f${f.s}.${r1(f.b * 10)}`, at: [mm(R.X(f.b), R.y(f.s)), mm(R.X(f.end) + .3 * u, R.y(f.s))], w: .5 + .06 * heavy(f.s), a: f.free ? .5 : .88, order: 2 });
-        v.list.forEach((q, i) => { if (q.land) return; const x = R.X(q.b), hit = q.notes.filter(z => !z.quiet), w = .2 + .18 * q.v, dash = q.how === 'palm' ? [.55, .75] : null; if (hit.length > 1) { const y = hit.map(z => R.y(z.s)).sort((a, b) => a - b); put({ t: 'line', id: 'h' + r1(q.b * 100), at: [mm(x, y[0] - 2.1 * k), mm(x, y.at(-1) + 2.1 * k)], w, dash, a: q.how === 'dead' ? .4 : .8, order: 3 }); if (q.how === 'dead') hit.forEach(z => put({ t: 'cross', id: 'x' + r1(q.b * 100) + z.s, p: mm(x, R.y(z.s)) })); } else if (!hit[0]?.new) put({ t: 'dot', id: 'h' + r1(q.b * 100), p: mm(x, R.y(hit[0].s)), r: q.how === 'palm' ? .7 : 1.05 }); });
+        v.list.forEach((q, i) => { if (q.land) return; const x = R.X(q.b), hit = q.notes.filter(z => !z.quiet), w = .2 + .18 * q.v, dash = q.how === 'palm' ? [.55, .75] : null; if (hit.length > 1) { const y = hit.map(z => R.y(z.s)).sort((a, b) => a - b); put({ t: 'line', id: 'h' + r1(q.b * 100), at: [mm(x, y[0] - 2.1 * k), mm(x, y.at(-1) + 2.1 * k)], w: q.how === 'dead' ? .16 : w, dash, a: q.how === 'dead' ? .34 : .8, order: 3 }); if (q.how === 'dead') put({ t: 'cross', id: 'x' + r1(q.b * 100), p: mm(x, (y[0] + y.at(-1)) / 2), a: .6 }); } else if (!hit[0]?.new) put({ t: 'dot', id: 'h' + r1(q.b * 100), p: mm(x, R.y(hit[0].s)), r: q.how === 'palm' ? .7 : 1.05 }); });
         return out;
       },
       draw(g, svg) {
@@ -120,7 +122,7 @@ export function bars(P, K) {
           said.length ? el('p.told', { role: 'status' }, said.join(' ')) : playing && busy && same >= 4 ? el('p.told', { role: 'status' }, 'That is four the same. If it goes, put something back. If it doesn’t, take more away.') : null,
           !busy && told && E.win.z - E.win.a > LEAST + .01 ? el('div.keys', {}, key('Work on that spot', () => { ask('smaller'); step = step === 'alone' ? 'play' : step; me.play(); })) : null,
           el('div.pick2.lab_', { role: 'group', 'aria-label': 'On the pieces' }, el('span.q', {}, 'On the pieces'), [['frets', 'Frets'], ['notes', 'Notes'], ['degrees', 'Steps']].map(([k, name]) => el('button', { 'data-k': 'il' + k, 'aria-pressed': String(labels === k), on: () => { labels = k; o.label?.(k); P.change({}); } }, name))),
-          !playing ? el('p.note.key_', {}, `Clay is where a finger lands. The line is how long it stays. ${v.list.some(q => q.how === 'palm') ? 'A dotted stroke is palm muted.' : 'The strokes across are the pick.'}${D.borrowed ? ' The band has no guitar in this song, so this is the part it would play.' : ''}${D.low ? ' The song is tuned lower than your guitar, so its part is an octave up here.' : ''}`) : null,
+          !playing ? el('p.note.key_', {}, `Clay is where a finger lands. The line is how long it stays. The strokes across are the pick${v.list.some(q => q.how === 'palm') ? ', dotted where it is palm muted' : ''}${v.list.some(q => q.how === 'dead') ? ', crossed where the strings are choked' : ''}.${D.borrowed ? ' The band has no guitar in this song, so this is the part it would play.' : ''}${D.low ? ' The song is tuned lower than your guitar, so its part is an octave up here.' : ''}`) : null,
           el('div.more_', {}, el('button.link', { 'data-k': 'iinto', on: into }, 'Back into the song, two bars before'), !playing ? el('button.link', { 'data-k': 'ibest', disabled: first === best() ? '' : null, on: () => move(best()) }, 'The hardest in the song') : null)];
       } };
     const D_ = q => { const l = wrap(D.chords); return l.findIndex(x => x.name === q.name && Math.abs(Math.max(x.b, sight().L.from) - q.b) < .02); };
