@@ -35,9 +35,12 @@ Owner chose Face as the neck, asked for a calmer interface, and asked for one pl
 | 3 · **Library** | Read about a chord and see it on the neck you play | Old addresses open the right place. Each figure is on the neck or listed |
 | 4 · **Practice** | Take the hard two bars out of the song and work them until the help is gone | One Shape's exercises and One note run over the song that is open. Nothing is scored or assigned |
 | 5 · **Switch** | The shortcut opens the new Interval | A month with no reason to open the old one. Then Owner says delete |
+| Beside these · **Rough edges** | Each session settles one | The list is a tab in Owner's plan document. A tick means he agreed |
 | Beside these · **Light** | The neck you would photograph | He prefers it to the old neck, and it holds 60 frames a second with the band playing. Needs the 4080 |
 | Beside these · **The new band** | The same page, better players | The Ensemble system plays through the same few calls, and Owner prefers it. No new songs before that ([ADR-119](DECISIONS.md)) |
 | After | Any recording as a chart · help that fades by ear · a player that listens | Each is a trial of its own |
+
+**Where it stands, 24 December, evening.** Steps 1, 3 and 4 are built and tested on [one page](../render/face/ONE-NECK.md): songs, 169 progressions, 139 lessons with their figures, chords, words, fourteen exercises, and links from the old app. Of step 2, writing, copies and export are in. Named versions, drum patterns and amps wait for the band. Nobody has played it yet, and it has not run on Owner's PC.
 
 **Rules for the move.** The old app stays usable until step 5. Something is moved when its old address opens the new place, and then it is crossed off. A feature nobody misses is not rebuilt. The page speaks to the band only through `playSong`, `playLoop`, `updateLoop`, `stop`, `position`, `soundingMarks`, the songs and `subscribe`, so either band fits. The saved form does not change. A lookup never changes the song.
 

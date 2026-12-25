@@ -24,23 +24,43 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | The key of marks | Gone. The sentence above the neck says it, and pressing a note names it |
 | Reset | Gone. Ctrl Z takes back any change |
 | Tools: ten or more | Tuner, Metronome, Circle of Fifths, Mode ruler. Compare and Measure are choices in Show |
-| Library and Practice as pages | Beside the neck. Any chord in a lesson borrows it |
+| Library and Practice as pages | Beside the neck. Any chord, figure or loop in a lesson borrows it |
+| Home and the Stand | Pins and recents in Find, favorites in Songs. Facts are gone |
 
 `tools/menu.cjs` walks every state the old tabs could reach and checks that each of their 333 control values is still in reach.
 
+## The menu
+
+| Place | What is in it |
+| --- | --- |
+| **Play** | The neck, the song under it, and nothing beside it |
+| **Practice** | One change taken from the open song. Then the exercises in three ways through: The whole neck, Solos, Rhythm |
+| **Library** | Lessons, Chords, Words |
+| **The song's name** | Songs, Progressions, Write your own. The open song can be kept, favored or saved as sound and MIDI |
+| **The key** | Turns the neck. The song moves only when told to |
+| **Tools** | Tuner, Metronome, Circle of Fifths, Mode ruler |
+| **Find** | Everything by name. Empty, it holds the pins, which is what Home was for |
+| **Settings** | Your guitar, the neck, sound, your work, keys |
+
+**Everything that is not the song borrows the neck.** An exercise, a figure and a chord page each say what to show, and End, Back or Esc returns the song exactly as it was, on the same instrument. A loop from a lesson takes the song's place the same way. `tools/places.cjs` opens every one of them and compares.
+
 ## Files
 
-`menu.js` the list and what follows from a choice, pure. `songs.js` the app's 96 songs as chords, pure. Twenty are archived and show only when searched for, as in the app. `follow.js` Follow the light on this neck, with the app's own music from `dev/src/library/caged.js`. `flat.js` the plain neck, moved out of `ui.js` unchanged. `stage.html`, `stage.css`, `stage.js` the page. `model.js` has one new field, `over`: a chord from outside the key, laid over Neck and Boxes, so that a song may borrow one.
+`stage.html`, `stage.css`, `stage.js` the page. `menu.js` the list in Show, pure. `songs.js` songs as chords, pure. `write.js` every edit to a song, and reading typed chords, pure. `loops.js` the 169 progressions and the lessons' play cards, pure. `band.js` the one door to the app's band. `drills.js` the fourteen exercises, over `shape/` (One Shape's own files, unchanged). `follow.js` Follow the light. `figures.js` every lesson figure as something the neck can show, pure. `reader.js` a lesson as this page prints it. `routines.js` the six routines in lessons, with their cues in this page's words. `addresses.js` where each address of the old app opens here, pure. `flat.js` the plain neck.
 
-`tools/menu.cjs` and `tools/stage.cjs` are the checks. The second works the page at 3440 × 1360, 1720 × 1360 and 1366 × 768.
+| Check | What it holds |
+| --- | --- |
+| `tools/places.cjs` | 139 lessons, 414 links, 56 exercise turns, loops, writing a song, pins. The neck comes back after each |
+| `tools/band.cjs` | 96 songs in every key, chord by chord. The app's saves keep every byte |
+| `tools/figures.cjs` | 270 figures, 956 views. The places raised are the places the lesson wrote |
+| `tools/addresses.cjs`, `write.cjs`, `menu.cjs`, `stage.cjs` | Links, edits, the old control values, three window sizes |
 
-## What stands in for something
+`node dev/render/face/serve.mjs --open` opens the page at Interval's own address, in the window profile Interval uses, so that Owner's songs are on the shelf. Close Interval first.
 
-- A plain strum plays the songs. The band is in the app and has not been connected.
-- Lessons show their words and chords. Their figures and labs are still in the app.
-- Write, Band, Studio, pins and saved versions are not here.
-- The light, its speed and its colour have not been judged on a graphics card. The study light is not in Face yet.
+## What is rough
+
+Owner asked on 24 December for one running list of what needs a session of its own. It is the **Rough edges** tab of his plan document. Add to that list, not to a second one here.
 
 ## To join it to the app
 
-The [roadmap](../../project/ROADMAP.md#the-order-since-24-december) has the order. `tools/band.cjs` shows that the app's band can drive this page: every song in every key, a chord changed while it plays, and a saved song. The slow work is in [jobs](../../project/handoffs/jobs/README.md).
+The [roadmap](../../project/ROADMAP.md#the-order-since-24-december) has the order. The slow work is in [jobs](../../project/handoffs/jobs/README.md). The band and the music brain are still being worked on, so the page asks them for as little as it can: what `band.js` exports is all it knows.

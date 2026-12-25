@@ -18,7 +18,23 @@ Owner's PC is off for now. These run in ChatGPT's cloud from branches already on
 
 Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* change no code and can run beside any other.
 
+## Done by Claude on 24 December
+
+`old-addresses`, `lesson-figures` and `lesson-loops` are built: `addresses.js`, `figures.js` and `loops.js`, each with its test in `dev/render/face/tools/`. If one is already under way, finish it as a report that checks Claude's version, and change nothing.
+
 ## First
+
+### lesson-wording *report only*
+**Why.** About 300 sentences in the lessons tell the player to press a button by its old name. Some of those buttons are gone.
+**Do.** For each lesson, list every sentence that names a button, tab or menu. Open the lesson on the new page (`stage.html`, Library) and say whether that name is there. Where it isn't, write the shortest change that makes the sentence true. Keep the voice, and touch nothing else.
+**Yours.** The report, one table: lesson, sentence, there or not, new sentence.
+**Done when.** All 139 lessons are in it. Change no lesson.
+
+### easy-grips
+**Why.** Play cards came with an easy and a full fingering for each chord, as in `G:320003/210003`. The new page shows only chord names.
+**Do.** Write `grips(card)`, a pure function from a card's `grips` to `[{ chord, frets, easy }]`, with frets from the thickest string. Check that every fingering holds only notes of its chord and can be reached by a hand.
+**Yours.** `dev/render/face/grips.js`, `dev/render/face/tools/grips.cjs`, the report.
+**Done when.** Every card reads, and each doubtful fingering is listed.
 
 ### measure-neck
 **Why.** Nobody has measured the traced neck on the RTX 4080 since its glaze changed. Every decision about light waits for this. **Needs the PC itself.**

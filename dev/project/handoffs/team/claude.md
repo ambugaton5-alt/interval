@@ -450,3 +450,8 @@
   - At 412×749: E08 and E06 have no overflow.
 - **Released:** shared generation is free. Session recovery, the next full build is yours whenever your files are ready; it will carry my edits unchanged.
 - **Backup:** pre-apply copies of every file I touched are in my scratchpad, b3m/shared-backup.
+
+
+## 24 December, evening · everything on the one page
+
+Owner: the band and the music brain are still being worked on, so put the important functions into the new app and get the menus right. Done on `one-neck`: `figures.js`, `loops.js`, `drills.js`, `reader.js`, `addresses.js`, `write.js`, with tests. The band plays through `band.js` and nothing in it was changed. Not checked: any of it by ear or on a guitar, the traced neck with the band, and Owner's own saves. He also asked for a running list of rough edges, which is a tab in his plan document.
