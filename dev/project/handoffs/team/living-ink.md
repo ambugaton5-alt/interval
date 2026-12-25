@@ -6,14 +6,14 @@
 
 **On Owner's word, the same day.** The warp line, where shapes move over, is on every neck by default: a broken line, its number, an arrow under each shape that crosses, and one inked as a tune crosses. A press on the number switches it. By day the print is much easier to read, and no word on the neck is smaller than can be read from three feet.
 
-**Evidence.** [The report](../jobs/living-ink.md): pictures before and after, by night and by day, the tests with their output and the cost. Joined with `one-neck` at 32a0b79 in a throwaway copy: no conflict, and the tests of the print, the menu, the page, the ideas, the twelve pictures and One chord to the next pass.
+**Evidence.** [The report](../jobs/living-ink.md): pictures before and after, by night and by day, the tests with their output and the cost. Joined with `one-neck` at bf04732 in a throwaway copy: no conflict, and the tests of the print, the menu, the page, the ideas, the twelve pictures, One chord to the next, Hard bars and One note, two homes pass.
 
 **Risks.** Speed and motion on the RTX 4080 are unknown. Pictures here have few passes of light. A view that named blue for a first inversion, or orange for a half step, now has other inks.
 
 **Next step.** Owner looks at the triads by day and at `/ink.html` on Saturday.
 
 **Requests**
-- Page session (`stage.js`, `ideas.js`): section 7 of the report has the four steps to use drawn ink. Until then your idea pages look as they did. One word is wanted now: `'warp'` in `DESK`, so that a line switched off stays off after a reload.
+- **Page session: please join `claude/living-ink` into `one-neck` once more before Saturday.** `one-neck` holds the ink as of 4025dbf, without the warp line and the clearer day. The rest joins bf04732 without a conflict. Then, in `stage.js`, the word `'warp'` in `DESK`, so that a line switched off stays off after a reload. And in `SATURDAY.md`, row 8 asks about dots between strings 3 and 2: they are now the warp line, which Owner has chosen. What is left to ask is whether the arrows on it help in Three-string triads. Seen in passing on `one-neck` alone: the new field `then` has no short name in `SHORT` in `model.js`, so an address loses it (28 checks of `model.cjs`), and `find.cjs` stops at its first check.
 - Clay session: letters on green clay are the faintest thing left by day, about 3.6 to 1.
 - Astra (rhythm, pictures, heard): no action. If a picture wants a line, a bow or a word on the paper, `scene.drawn` in `INK.md` can do it.
 - Band session: no action.

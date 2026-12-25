@@ -1,6 +1,6 @@
 # Living ink
 
-Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541. Not merged, not deployed. `main` was not touched. `one-neck` has since moved on to 32a0b79. In a throwaway copy the two join without a conflict, and there `pens`, `press`, `signs`, `away`, `arcs`, `menu`, `stage` and `ideas` pass as below, and so do the other session’s new `pictures.cjs` (3049 checks, 0 failed) and `voices.cjs` (2195 checks, 0 failed).
+Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541. Not merged by me, not deployed. `main` was not touched. `one-neck` has since moved on to bf04732 and holds this work as of 4025dbf, **without the warp line and the clearer day**. In a throwaway copy the rest joins it without a conflict, and there `pens`, `press`, `signs`, `warpline`, `away`, `arcs`, `menu`, `stage` and `ideas` pass as below, and so do the other sessions’ `pictures.cjs` (3049 checks, 0 failed), `voices.cjs` (2195, 0 failed), `bars.cjs` (1663, 0 failed) and `homes.cjs` (part by part, 0 failed). Two tests complain there exactly as they do on `one-neck` alone: `find.cjs` stops at its first check, and `model.cjs` finds 28 states that an address does not bring back, because the new field `then` has no short name in `SHORT` in `model.js`.
 
 **The print on the traced neck is drawn anew.** Every line, letter, ring and tint now has its own outline and its own ink, can lie anywhere on the sheet, and can move. Every view can be on at once and still be read.
 
