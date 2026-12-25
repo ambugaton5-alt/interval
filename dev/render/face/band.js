@@ -1,0 +1,66 @@
+// The one door between this page and the app's band. The page asks for a song, a place in it, an edit or a stop, and asks where the music is; nothing else passes.
+// The band itself is the app's own, taken whole out of index.html and changed in nothing. A newer band that answers the same few calls can stand behind this door without the page knowing.
+// The app's saves are read here and never written: whatever the band tries to store under the app's names is held in memory until the page closes.
+import * as sound from './sound.js'; import { keyOf, mod } from './kit.js';
+export const PARTS = ['iv-store', 'iv-rhythm-hook', 'iv-instruments', 'iv-quality', 'iv-band-engine', 'iv-band', 'fw-amp'];
+let B = null, opening = null, state = 'closed', why = '', song = null, how = {}, lastArr = null, plucks = []; const told = new Set(), tell = () => { for (const f of told) f(); };
+export const on = f => { told.add(f); return () => told.delete(f); }, status = () => state, reason = () => why, ready = () => !!B, playing = () => !!B && state === 'playing', busy = () => state === 'opening' || state === 'loading';
+
+// ---- Opening ----
+let kept = null; function guard() {      // the app's names in this page's storage: read from the disk, written to memory
+  if (kept) return; kept = new Map(); const P = Storage.prototype, { getItem, setItem, removeItem } = P, theirs = (s, k) => s === localStorage && /^(interval|iv)\./.test(k);
+  P.setItem = function (k, v) { if (theirs(this, k = String(k))) kept.set(k, String(v)); else setItem.call(this, k, v); }; P.removeItem = function (k) { if (theirs(this, k = String(k))) kept.set(k, null); else removeItem.call(this, k); }; P.getItem = function (k) { return theirs(this, k = String(k)) && kept.has(k) ? kept.get(k) : getItem.call(this, k); };
+}
+async function load() {
+  guard(); const files = globalThis.STAGE_FILES?.band, code = files ? await Promise.all(files.map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.text(); }))) : await fetch('index.html').then(r => r.text()).then(t => PARTS.map(id => { const m = new RegExp(`<script[^>]*\\bid="${id}"[^>]*>([\\s\\S]*?)</script>`).exec(t); if (!m) throw new Error(`index.html holds no ${id}`); return m[1]; }));
+  for (const c of code) { const s = document.createElement('script'); s.textContent = c; document.head.append(s); s.remove(); if (window.IntervalQuality && !window.IntervalQuality.shared) { window.IntervalQuality.shared = true; window.IntervalQuality.newContext = () => sound.clock(); } }      // one clock: the band plays on the page's own
+  if (!window.IntervalBand) throw new Error('the band did not start'); await window.IntervalBand.ensureTracksV2(); return window.IntervalBand;
+}
+export const open = () => opening ??= (state = 'opening', load().then(b => { B = b; state = 'ready'; B.subscribe(() => { if (state === 'playing' && !B.playing && !B.isLoading()) { state = 'ready'; tell(); } }); tell(); return true; }, e => { state = 'closed'; why = e.message; console.info('No band: ' + e.message); tell(); return false; }));
+
+// ---- Songs, in the band's own form ----
+const sign = t => t.replace('b', '♭').replace(/[#s]$/, '♯');
+export const build = (track, tonic) => B.buildTrackV2Song(track, { keepKey: true, ...(tonic ? { tonic: sign(tonic) } : {}) });
+export const yours = () => Object.entries(B?.songs || {}).filter(([, s]) => s?.sections?.length && s.title).map(([id, s]) => ({ id, song: s })).reverse();
+export const shelf = () => { try { const v = JSON.parse(localStorage.getItem('interval.trackBrowser.v1')) || {}; return { favs: v.favs || [], recents: (v.recents || []).map(r => r.id) }; } catch { return { favs: [], recents: [] }; } };
+
+// ---- Playing ----  The band plays with whichever players and style were chosen last, so each song first hands it its own, in the order the app does.
+function hand(s) { if (s.style && B.STYLES[s.style]) B.applyStyle(s.style); B.setPrefs({ rig: null, room: s.room ?? .35 }); B.usePlayers(s.band); B.useBeat(s.beatId && B.prefs.beats?.[s.beatId] ? s.beatId : null); }
+const spec = () => ({ song, tempo: how.tempo || song.tempo, from: how.section || 0, loop: !!how.only, loopSong: !how.only, countIn: !!how.countIn, source: 'stage', ...(how.bar || how.seg ? { jump: { bar: how.bar || 0, half: how.seg || 0 } } : {}) });
+let turn = 0;
+export async function play(s, h = {}) {
+  const mine = ++turn; if (!await open()) return false; if (mine !== turn) return false; if (B.playing) B.stop(); song = s; how = h; hand(s); state = 'loading'; tell(); let ok = false; try { ok = await B.playSong(spec()); } catch (e) { why = e.message; console.info('The band could not play: ' + e.message); } if (mine !== turn) return false; state = ok ? 'playing' : 'ready'; tell(); return ok;
+}
+export function stop() { turn++; if (!B) return; if (state !== 'ready') { state = 'ready'; B.stop(); tell(); } }
+// A change to the song that is playing. It goes on from the same place, and is heard when its bar comes round.
+export function edit(s) { song = s; if (state !== 'playing') return; hand(s); B.updateLoop({ song: s, tempo: how.tempo || s.tempo }); }
+export function tempo(v) { how.tempo = v; if (state === 'playing') B.updateLoop({ tempo: v }); }
+export const volume = v => B?.setVolume(v);
+// What the band would play for this song, as it plays it here. For the tests.
+export const score = s => { hand(s); return B.mods.arranger.arrange(B.buildSong(s, { tempo: s.tempo }), { ending: false, realtime: true, engine: 'v2' }); };
+
+// ---- Where the music is ----  Always as heard, not as sent: the sound card's delay is in it.
+const now = () => state === 'playing' ? B.clock.position() : null, starts = new WeakMap(), startOf = (arr, m) => { let t = starts.get(arr); if (!t) { t = new Map(); for (const x of arr.marks) if (!t.has(x.bar)) t.set(x.bar, x.t); starts.set(arr, t); } return t.get(m.bar); };
+export function where(ahead = 0) {
+  const p = now(); if (!p?.arr) return null; const { arr } = p, sec = p.sec + ahead; if (p.inCountIn && ahead === 0 || !arr.marks.length) return { counting: true, beat: Math.floor(Math.max(0, p.countInElapsed ?? p.sec) / arr.secPerBeat) % arr.beatsPerBar, beats: arr.beatsPerBar };
+  let i = -1; const M = arr.marks; if (sec >= arr.length) i = 0; else for (let j = 0; j < M.length && M[j].t <= sec + 1e-4; j++) i = j; if (p.inCountIn && (p.mark == null || i < 0)) return { counting: true, beat: 0, beats: arr.beatsPerBar }; const m = M[Math.max(0, i)], t0 = startOf(arr, m), into = sec >= arr.length ? 0 : sec - t0;
+  return { counting: false, section: m.si, bar: m.bi, seg: m.seg, name: m.name, beat: Math.max(0, Math.min(arr.beatsPerBar - 1, Math.floor(into / arr.secPerBeat))), beats: arr.beatsPerBar };
+}
+// The chord after this one, and how many seconds until it is heard.
+export function next() { const p = now(); if (!p?.arr?.marks.length || p.inCountIn) return null; const M = p.arr.marks, m = M.find(x => x.t > p.sec + 1e-4), w = m ?? M[0]; return { section: w.si, bar: w.bi, seg: w.seg, in: m ? m.t - p.sec : Math.max(0, p.arr.length - p.sec) }; }
+// The beats between now and so many seconds from now, on the sound card's clock, for a click that keeps the band's time.
+export function beats(within) { const p = now(), T = B?.transport, c = sound.context(); if (!p?.arr || p.inCountIn || p.arr !== T.arr || !c) return null; const zero = T.startFrame / T.sr, out = [], { secPerBeat: s, barSec, length } = p.arr; for (let k = Math.ceil((c.currentTime - zero) / s - 1e-6); zero + k * s < c.currentTime + within && k * s < length - 1e-3; k++) if (k >= 0) out.push({ t: zero + k * s, first: Math.abs(k * s / barSec - Math.round(k * s / barSec)) < 1e-3 }); return out; }
+
+// ---- What the band's guitarist is playing ----  Only this lights the neck: a note glows because it was struck, and as long as it rings.
+// The guitarist reports a string and a pitch. A pitch that string cannot reach on this neck, as when a low riff is read on a guitar in standard tuning, goes to the nearest string that can.
+const RING = 1.15, CHOKED = .13;
+function place(e, inst) { const at = s => s >= 0 && s < inst.n && e.n - inst.midi[s] >= (inst.starts?.[s] || 0) && e.n - inst.midi[s] <= inst.frets ? { s, f: e.n - inst.midi[s] } : null, want = e.s + inst.n - 6; let b = at(want); for (let d = 1; !b && d < inst.n; d++) b = at(want - d) ?? at(want + d); return b; }
+function struck(arr, inst) {
+  if (arr === lastArr?.arr && inst.midi.join() === lastArr.tuned) return plucks; lastArr = { arr, tuned: inst.midi.join() }; plucks = Array.from({ length: inst.n }, () => []); if (!/guitar/.test(inst.family || inst.id)) return plucks;
+  for (const e of arr.events) if (e.inst === 'gtr' && e.s != null) { if (e.k === 'pluck') { const p = place(e, inst); if (p) plucks[p.s].push({ t: e.t, f: p.f, v: e.v ?? .7, tau: (e.mute || 0) > .28 ? CHOKED : RING }); } else if (e.k === 'damp') { const l = plucks[e.s + inst.n - 6]; if (l?.length) l.push({ t: e.t, off: true }); } } for (const l of plucks) l.sort((a, b) => a.t - b.t); return plucks;
+}
+export function strings(inst) {
+  const p = now(); if (!p?.arr || p.inCountIn) return []; const out = []; struck(p.arr, inst).forEach((l, s) => { let a = 0, b = l.length; while (a < b) { const m = (a + b) >> 1; if (l[m].t <= p.sec) a = m + 1; else b = m; } let x = l[a - 1]; if (!x) return; let cut = null; if (x.off) { cut = x.t; let j = a - 2; while (j >= 0 && l[j].off) cut = l[j--].t; x = l[j]; if (!x) return; } const t = p.sec - x.t, v = Math.min(1, x.v * 1.15) * Math.exp(-t / x.tau) * (cut == null ? 1 : Math.exp(-(p.sec - cut) / .04)); if (v > .004) out.push({ id: x, s, f: x.f, a: v, t, at: x.t, bend: 0 }); }); return out;
+}
+export function levels(into, inst) { let n = 0; for (const x of strings(inst)) { const k = keyOf(x.s, x.f), v = sound.light(x.a, x.t); if (v > (into[k] || 0)) into[k] = v; n++; } return n; }
+export const raw = () => B;

@@ -4,8 +4,8 @@ import { pens } from './pen.js';
 import { person, pack, clouds, PIECE } from './kiln.js';
 const q = new URLSearchParams(location.search), canvas = document.getElementById('neck'), el = id => document.getElementById(id), GLOW = 60, LIFT = 24, RAISE = .7;
 const again = async (u, as, n = 4) => { for (let i = 1; ; i++) try { const r = await fetch(u); if (!r.ok) throw Object.assign(new Error(r.status + ' ' + u), { final: true }); return await r[as](); } catch (e) { if (e.final || i === n) throw e; await new Promise(r => setTimeout(r, 250 * i)); } };      // a busy PC now and then drops a file halfway
-const quiet = matchMedia('(prefers-reduced-motion: reduce)'), code = await Promise.all(['trace', 'resolve', 'show', 'sheet'].map(f => again(f + '.wgsl', 'text'))); code[2] += code.pop();
-for (const [n, f] of [['FaceSans', 'folio-instrument-normal-2ee17598a9.woff2'], ['FaceAcc', 'folio-accidentals-normal-edc803650d.woff2']]) document.fonts.add(await new FontFace(n, await again('/fonts/' + f, 'arrayBuffer'), n === 'FaceSans' ? { weight: '400 700' } : {}).load());
+const quiet = matchMedia('(prefers-reduced-motion: reduce)'), code = await Promise.all(['trace', 'resolve', 'show', 'sheet'].map(f => again(new URL(f + '.wgsl', import.meta.url), 'text'))); code[2] += code.pop();
+for (const [n, f] of [['FaceSans', 'folio-instrument-normal-2ee17598a9.woff2'], ['FaceAcc', 'folio-accidentals-normal-edc803650d.woff2']]) document.fonts.add(await new FontFace(n, await again('fonts/' + f, 'arrayBuffer'), n === 'FaceSans' ? { weight: '400 700' } : {}).load());
 const ad = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
 if (!ad) { document.body.dataset.error = 'This needs WebGPU, which this browser has turned off.'; throw new Error('no WebGPU'); }
 const dev = await ad.requestDevice({ requiredFeatures: ['texture-formats-tier2', 'float32-filterable', 'timestamp-query'].filter(f => ad.features.has(f)), requiredLimits: { maxBufferSize: ad.limits.maxBufferSize, maxTextureDimension2D: ad.limits.maxTextureDimension2D } });
@@ -36,11 +36,11 @@ const P = { room: draw('vsFull', 'fsRoom', HF), glow: draw('vsTile', 'fsGlow', H
 const compileMs = performance.now() - t0;
 
 // ---- Shared by every board ----
-const ROOM = await again('room/room.bin', 'arrayBuffer').catch(e => { throw e.final ? new Error('Run node tools/room.cjs first.') : e; }); let roomAt = 0;
+const ROOM = await again(new URL('room/room.bin', import.meta.url), 'arrayBuffer').catch(e => { throw e.final ? new Error('Run node tools/room.cjs first.') : e; }); let roomAt = 0;
 const chain = (w, h, n) => { const t = dev.createTexture({ format: 'rgb9e5ufloat', size: [w, h], mipLevelCount: n, usage: CP }); for (let l = 0; l < n; l++, w >>= 1, h >>= 1) { Q.writeTexture({ texture: t, mipLevel: l }, ROOM, { offset: roomAt, bytesPerRow: w * 4 }, [w, h]); roomAt += w * h * 4; } return t; };
 const envDay = chain(1024, 512, 9), envNight = chain(1024, 512, 9), winT = chain(512, 512, 8), tri = dev.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear', addressModeU: 'repeat' });
 const reliefT = tex(HF, 1, 1, CP); let paperT = reliefT, tooth = 0;      // smooth until its fibres are made
-{ const w = new Worker('paper.js'); w.onmessage = ({ data: { n, levels } }) => { w.terminate(); if (ended) return; const t = dev.createTexture({ format: HF, size: [n, n], mipLevelCount: levels.length, usage: CP }); levels.forEach((d, l) => Q.writeTexture({ texture: t, mipLevel: l }, d, { bytesPerRow: (n >> l) * 8 }, [n >> l, n >> l])); paperT = t; wake(); }; w.onerror = e => console.error('paper: ' + e.message); }
+{ const w = new Worker(new URL('paper.js', import.meta.url)); w.onmessage = ({ data: { n, levels } }) => { w.terminate(); if (ended) return; const t = dev.createTexture({ format: HF, size: [n, n], mipLevelCount: levels.length, usage: CP }); levels.forEach((d, l) => Q.writeTexture({ texture: t, mipLevel: l }, d, { bytesPerRow: (n >> l) * 8 }, [n >> l, n >> l])); paperT = t; wake(); }; w.onerror = e => console.error('paper: ' + e.message); }
 const CL = clouds(), cloudT = tex('rgba8unorm', CL.n, CL.n, CP); Q.writeTexture({ texture: cloudT }, CL.data, { bytesPerRow: CL.n * 4 }, [CL.n, CL.n]);
 const exact = dev.features.has('float32-filterable'), CELLS = 160, CELL = 256, glyphT = tex(exact ? 'r32float' : 'r16float', CELL, CELL, CP, CELLS), cells = new Map();      // one layer per different label
 function cellOf(w, mine = []) {

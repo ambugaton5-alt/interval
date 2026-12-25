@@ -8,16 +8,18 @@ const KIND = { guitar: ['acoustic-hd', 'steel', 1], bass: ['bass-hd', 'bass', 1.
 const kindOf = i => /bass/.test(i.family || i.id) ? 'bass' : /banjo/.test(i.family || i.id) ? 'banjo' : /uku/.test(i.family || i.id) ? (Math.min(...i.midi) < 54 ? 'baritone' : 'ukulele') : 'guitar';
 export const context = () => ctx, tap = () => { const d = ctx.createMediaStreamDestination(); last.connect(d); return d.stream; };      // for recording a clip
 
+// One clock for the page. The band plays on it too (band.js), so whichever of them is first makes it.
+export const clock = () => ctx ??= new AudioContext({ latencyHint: 'interactive' });
 export function open(muted) {
-  if (ctx) return Promise.all([opening, ctx.state === 'suspended' ? ctx.resume() : 0]);
-  ctx = new AudioContext({ latencyHint: 'interactive' }); out = ctx.createGain(); out.gain.value = .8; const c = ctx.createDynamicsCompressor(), l = ctx.createDynamicsCompressor(); c.threshold.value = -12; c.ratio.value = 2.5; c.attack.value = .012; l.threshold.value = -2; l.ratio.value = 20; l.attack.value = .001; l.release.value = .08; last = ctx.createGain(); last.gain.value = .75; out.connect(c).connect(l).connect(last); if (!muted) last.connect(ctx.destination);      // the browser's limiter adds gain of its own: a full strum left it at 1.2, and everything over 1 is distortion
-  opening = get('/rooms/room.wav', 'arrayBuffer').then(b => ctx.decodeAudioData(b)).then(b => { const v = ctx.createConvolver(); v.buffer = b; wet = ctx.createGain(); wet.gain.value = .20; wet.connect(v).connect(out); if (bus) bus.connect(wet); }).catch(() => {}); if (inst) use(inst); return opening;
+  if (out) return Promise.all([opening, ctx.state === 'suspended' ? ctx.resume() : 0]);
+  clock(); out = ctx.createGain(); out.gain.value = .8; const c = ctx.createDynamicsCompressor(), l = ctx.createDynamicsCompressor(); c.threshold.value = -12; c.ratio.value = 2.5; c.attack.value = .012; l.threshold.value = -2; l.ratio.value = 20; l.attack.value = .001; l.release.value = .08; last = ctx.createGain(); last.gain.value = .75; out.connect(c).connect(l).connect(last); if (!muted) last.connect(ctx.destination);      // the browser's limiter adds gain of its own: a full strum left it at 1.2, and everything over 1 is distortion
+  opening = get('rooms/room.wav', 'arrayBuffer').then(b => ctx.decodeAudioData(b)).then(b => { const v = ctx.createConvolver(); v.buffer = b; wet = ctx.createGain(); wet.gain.value = .20; wet.connect(v).connect(out); if (bus) bus.connect(wet); }).catch(() => {}); if (inst) use(inst); return opening;
 }
 export const volume = v => { if (out) out.gain.setTargetAtTime(v, ctx.currentTime, .012); };
-const setOf = file => { if (!sets.has(file)) { let m = null; const st = { file, meta: () => m ??= get(`/inst/${file}.json`, 'json').catch(e => { m = null; throw e; }), parts: new Map(), notes: new Map() }; sets.set(file, st); st.meta().catch(() => {}); } return sets.get(file); };
+const setOf = file => { if (!sets.has(file)) { let m = null; const st = { file, meta: () => m ??= get(`inst/${file}.json`, 'json').catch(e => { m = null; throw e; }), parts: new Map(), notes: new Map() }; sets.set(file, st); st.meta().catch(() => {}); } return sets.get(file); };
 // Tell it which instrument is on the neck. Every note on it is then loaded in the background, so any place answers at once.
 export function use(i) {
-  inst = i; const [file, eq, level, decay] = KIND[kindOf(i)]; if (ctx) silence(); set = { ...setOf(file), store: setOf(file), level, decay }; if (ctx) route(eq); const mine = set;
+  inst = i; const [file, eq, level, decay] = KIND[kindOf(i)]; if (ctx) silence(); set = { ...setOf(file), store: setOf(file), level, decay }; if (out) route(eq); const mine = set;
   clearTimeout(use.t); use.t = setTimeout(async () => { const all = []; if (!await mine.store.meta().catch(() => null)) return; for (let s = 0; s < i.n; s++) for (let f = 0; f <= i.frets; f++) { if (set !== mine) return; try { all.push([(await zone(mine.store, s, i.midi[s] + f)).part, f, s]); } catch {} } all.sort((a, b) => a[0] - b[0] || a[1] - b[1]);      // file by file, so each recording is unpacked once
     for (const [, f, s] of all) { if (set !== mine) return; await note(s, i.midi[s] + f).catch(() => {}); } }, ctx ? 300 : 1200);      // before the first press too, once the picture has had its turn
 }
@@ -25,7 +27,7 @@ function route(eq) {
   if (bus) bus.disconnect(); bus = ctx.createGain(); let n = bus; const first = bus; for (const [type, f, q, g] of EQ[eq]) { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = g; n.connect(b); n = b; } n.connect(out); if (wet) n.connect(wet); bus = { input: first, connect: d => n.connect(d), disconnect: () => { try { n.disconnect(); } catch {} } };
 }
 async function part(st, i) {
-  const m = await st.meta(); if (!st.parts.has(i)) { keep(st.parts, i, get('/inst/' + m.parts[i].file, 'arrayBuffer').then(b => new OfflineAudioContext(1, 1, m.sr).decodeAudioData(b))); if (st.parts.size > 3) st.parts.delete(st.parts.keys().next().value); } return st.parts.get(i);
+  const m = await st.meta(); if (!st.parts.has(i)) { keep(st.parts, i, get('inst/' + m.parts[i].file, 'arrayBuffer').then(b => new OfflineAudioContext(1, 1, m.sr).decodeAudioData(b))); if (st.parts.size > 3) st.parts.delete(st.parts.keys().next().value); } return st.parts.get(i);
 }
 // Guitar strings are matched from the thinnest down, extra low strings sharing the lowest recording. Elsewhere it is the recorded string nearest in pitch, so a ukulele's high G is played on a thin string. Then the nearest recorded fret on it, struck neither softly nor hard.
 async function zone(st, s, midi) {
