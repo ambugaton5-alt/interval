@@ -1,5 +1,7 @@
 # Living ink · Claude · claude/living-ink, from one-neck 9900541
 
+**In progress · 25 December 2026, 15:35.** On Owner's word: the gap. Two scales with the same home play the same five notes, and the one that differs is left out for the player ([the plan](../jobs/living-ink-next.md), d). Files: `view-more.js`, `yours.js`, `waits.js`, `pen.js`, `flat.js`, `model.js`, `menu.js`. Nothing of the page or of `hands.js`.
+
 **Added and pushed · 25 December 2026, 15:20.** On Owner's word: ink that waits for its note, *Your turn*, arrows between two scales, and no more light from the paper. What it is and what the original app still has over the new page: [the plan](../jobs/living-ink-next.md). `INK.md` has the rules (*What waits*, *Whose light*). **Owner has turned down a sketched pencil look, and any glow of the paper. Please keep both out of your pages too.**
 
 **Evidence.** `waits.cjs` 45377 right (new; three planted faults are caught), `press.cjs` 33 (it now measures whose light it is; a glowing paper is caught), `pens.cjs` 28, `signs.cjs` nothing covered, `warpline.cjs` 1970, `arcs.cjs` 3635, `model.cjs` 7560446, `menu.cjs` 5031. Joined with `one-neck` at 97a2038 in a throwaway copy: `stage` 712, `ideas` 1056, `pictures` 3049, `voices` 2195, `bars` 1663, none failed. `homes`, `places` and `over` were not run on it. The cost of a frame was not measured again.
