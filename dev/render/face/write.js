@@ -27,5 +27,55 @@ export function word(w, home, known = null) {
   const c = songs.chord(t, home); if (!c || !/^[b#]?[ivIV]+/.test(t)) return null; const s = /^([A-G][#b]?)(.*)$/.exec(c.symbol), tail = /^[b#]?[ivIV]+(.*?)(?:\/[b#]?\d)?$/.exec(t.replace(/6\/9/, '69'))?.[1], q = /#11$/.test(tail) ? tail === 'maj7#11' ? 'maj7s11' : null : tail === '69' ? '69' : KIND[s[2]]; if (q == null) return null; const bass = c.bass ? mod(pcOf(parse(c.bass)) - h, 12) : null, root = mod(pcOf(parse(s[1])) - h, 12); return { root, q, ...(bass != null && bass !== root ? { bass } : {}) };
 }
 export function typed(text, home, known) {
-  const bad = [], sections = []; let last = { root: 0, q: 'maj' }; for (const line of String(text).split(/\n+/)) { const m = /^\s*([A-Za-z][^:|]{0,48}?)\s*:\s*(.*)$/.exec(line), name = m ? m[1].trim() : null, body = (m ? m[2] : line).trim(); if (!body && !name) continue; const chords = body.split(/[\s|]+/).filter(Boolean).map(w => w.split(',').filter(Boolean).filter((c, i) => i < 4 || (bad.push(`${c}, a fifth chord in one bar`), false)).map(c => { if (/^[-%]$/.test(c)) return { ...last }; const x = word(c, home, known); if (!x) { bad.push(c); return null; } return last = x; }).filter(Boolean)).filter(b => b.length); if (chords.length) sections.push({ id: id(), name: name || `Part ${sections.length + 1}`, bars: chords.length, chords, energy: 3 }); } if (sections.length === 1 && !/:/.test(text)) sections[0].name = 'Loop'; return { sections, bad };
+  const bad = [], sections = []; let last;
+  for (const line of String(text).split(/\n+/)) {
+    const m = /^\s*([A-Za-z][^:|]{0,48}?)\s*:\s*(.*)$/.exec(line), name = m ? m[1].trim() : null, body = (m ? m[2] : line).trim();
+    const chords = [];
+    for (const w of body.split(/[\s|]+/).filter(Boolean)) {
+      if (/^,|,,|,$/.test(w)) { bad.push(`${w} needs a chord beside each comma`); continue; }
+      const bar = [];
+      for (const [i, c] of w.split(',').entries()) {
+        if (i >= 4) { bad.push(`${c}, a fifth chord in one bar`); continue; }
+        if (/^[-%]$/.test(c)) {
+          if (last) bar.push({ ...last });
+          else bad.push(`${c} needs a chord before it`);
+          continue;
+        }
+        const x = word(c, home, known);
+        if (x) bar.push(last = x);
+        else bad.push(c);
+      }
+      if (bar.length) chords.push(bar);
+    }
+    if (chords.length) sections.push({ id: id(), name: name || `Part ${sections.length + 1}`, bars: chords.length, chords, energy: 3 });
+  }
+  if (sections.length === 1 && !/:/.test(text)) sections[0].name = 'Loop';
+  return { sections, bad };
+}
+
+// Compare written bars in playing order, including held chords and each section’s own key.
+// The two cuts can go straight to visitSong. A missing bar has no Play button.
+export function firstDifference(a, b) {
+  function chart(f) {
+    return songs.bars(f).flatMap((bars, i) => {
+      const s = f.sections[i], key = s.key?.tonic ? s.key : f.key, tempo = s.tempo ?? f.tempo, meter = s.meter ?? f.meter;
+      return bars.map(bar => {
+        const chords = bar.map(c => spelt(c, key.tonic)).join(' ');
+        const sound = JSON.stringify([chords, tempo, meter, f.style, f.band, f.next, s.energy, s.parts, s.mute]);
+        return { s, key, tempo, meter, bar, chords, sound };
+      });
+    });
+  }
+  const left = chart(a), right = chart(b);
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    if (left[i]?.sound === right[i]?.sound) continue;
+    const takes = [left[i], right[i]].map((row, j) => {
+      if (!row) return null;
+      const { s, key, tempo, meter, bar, chords } = row, title = `Bar ${i + 1} · ${chords}`;
+      const form = structuredClone({ ...(j ? b : a), title, key, tempo, meter, sections: [{ ...s, bars: 1, chords: [bar] }] });
+      return { id: 'take:' + j, title, key, tempo, form, chords };
+    });
+    return { bar: i + 1, takes };
+  }
+  return null;
 }
