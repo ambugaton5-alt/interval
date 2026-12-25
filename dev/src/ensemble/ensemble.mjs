@@ -5,7 +5,7 @@ import { FAMILY, styleOf } from './styles.mjs';
 import { plan } from './form.mjs';
 import * as P from './players.mjs';
 import { invent, realise, move, likeness, abstract } from './idea.mjs'; import { writeTune, GUITARIST } from './tune.mjs'; import { bassHands } from './bassist.mjs';
-import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { tasteOf } from './choices.mjs'; import { writes, together as onePage, newRiff, riffSection } from './riffs.mjs'; import { plainly, simple, FORM } from './gentle.mjs'; import { native } from './idiom.mjs'; import { WRITTEN } from './written.mjs'; import { plot, act } from './surprise.mjs'; import { signs, letRing } from './tell.mjs';
+import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { tasteOf } from './choices.mjs'; import { writes, together as onePage, newRiff, riffSection } from './riffs.mjs'; import { plainly, simple, FORM } from './gentle.mjs'; import { native } from './idiom.mjs'; import { WRITTEN } from './written.mjs'; import { plot, act } from './surprise.mjs'; import { signs, letRing } from './tell.mjs'; import { casting, performing, learned } from './people/live.mjs';
 /** The learned player, if this computer has it. Without one the band keeps to short hooks. */
 export let fluent = null, tunes = false;
 /** tunes: also write longer tunes with it. A live band leaves that off, because a tune is written in one go and would hold everybody up. */
@@ -43,14 +43,20 @@ export function timeline(chart, sections, { loop = false, ending = true } = {}) 
   return { bars, changes, len: at, barAt, at: t => changes[find(t)], next: t => { const i = find(t); let j = i + 1; while (j < changes.length && changes[j].c === changes[i].c) j++; return changes[j] || (loop ? { ...changes[0], t: at, t0: at, wrap: true } : null); } };
 }
 
+/** The style as this song plays it, and its sections in time. */
+function laidOut({ chart, style: sid = 'rock', taste: asked = null, ease = 0, loop = false, seconds = 110, blocks = null, pace = null, form = null, controls = {}, insert = null, locks = {}, ending = true }) {
+  const taste = tasteOf(asked), named = typeof sid === 'string' ? styleOf(sid) : sid, full = taste.idiom ? native(named) : named, plain = ease ? plainly(full) : full, style = (taste.riffs || plain.of?.length || taste.book && WRITTEN[plain.id]?.some(w => (w.meter || '4/4') === chart.m.sig)) && writes(plain) ? onePage(plain, locks) : plain;
+  if (ease && loop) form ||= FORM; const C = { space: .5, variation: .5, energy: .5, ...controls }, secs = plan(chart, style, { seconds, loop, blocks, pace, form, energy: C.energy, insert }); return { taste, named, plain, style, C, secs, tl: timeline(chart, secs, { loop, ending }) };
+}
+/** Who plays this song when the band goes by what it learned from people, without writing a note of it: the desk has to know who is coming. Nothing when it plays the old way. */
+export function playersOf(o) { if (!learned() || !tasteOf(o.taste).people) return null; const x = laidOut(o); return casting({ ...o, chart: o.chart, style: x.named, secs: x.secs, tl: x.tl, controls: x.C, tune: o.tune ?? true, given: o.hook, bpm: o.pace || o.chart.bpm }); }
+
 /** Write the whole performance. */
 export function compose(o) { const g = rehearse(o); let r = g.next(); while (!r.done) r = g.next(null); return r.value; }
 
 /** The same work two bars at a time. Between steps the band can hear what happened. */
 export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false, taste: asked = null, point = null, ease = 0 } = {}) {
-  const taste = tasteOf(asked), named = typeof sid === 'string' ? styleOf(sid) : sid, full = taste.idiom ? native(named) : named, plain = ease ? plainly(full) : full, style = (taste.riffs || plain.of?.length || taste.book && WRITTEN[plain.id]?.some(w => (w.meter || '4/4') === chart.m.sig)) && writes(plain) ? onePage(plain, locks) : plain;
-  if (ease && loop) form ||= FORM; const C = { space: .5, variation: .5, energy: .5, ...controls }, key = chart.key, R = (...k) => rng(seed, ...k);
-  const secs = plan(chart, style, { seconds, loop, blocks, pace, form, energy: C.energy, insert }), team = typeof crew === 'string' ? CREWS[crew] : crew, tl = timeline(chart, secs, { loop, ending });
+  const { taste, named, plain, style, C, secs, tl } = laidOut({ chart, style: sid, taste: asked, ease, loop, seconds, blocks, pace, form, controls, insert, locks, ending }), key = chart.key, R = (...k) => rng(seed, ...k), team = typeof crew === 'string' ? CREWS[crew] : crew;
   const heavy = !!style.heavy || ['chug', 'riff'].includes(style.gtr?.type) || ['grunge', 'rock'].includes(style.id), hs = style.hook;
   const has = w => w === 'drums' ? true : w === 'lead' ? hs?.by === 'lead' || !!melody : w === 'gtr2' ? !!style.gtr2 || hs?.by === 'gtr2' : !!style[w];
   const present = CAST.filter(w => has(w) && (!cast || cast[w] !== false)), tracks = Object.fromEntries(CAST.map(w => [w, []])), ledger = [], memory = { parts: {}, last: {}, said: [] };
@@ -73,6 +79,9 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
   // A tune that goes on for eight bars takes a second to write. A band that is already playing takes what is ready, and leaves word of what it would like (`wants`).
   const sentence = sec => { if (!fluent || !tunes && !taste.tunes) return null; const o = { fluent, hook, sec, tl, chart, style: plain, key, seed, bpm: chart.bpm, way: hs.by.startsWith('keys') ? 'folk' : SPEAKS[style.id] || 'folk', space: C.space, strict: stay }, L = themeLine({ ...o, said: memory.said, ready: !tunes }); if (!L && !tunes) (score.wants ||= []).push(o); return L; };
   const winks = taste.wink && loop && !point && !melody && !Object.keys(locks).length ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease }) : []; score.winks = winks;
+  // A band that has learned this kind of music from people plays it their way. The old way stays for everything nobody has taught it.
+  const people = !taste.people ? null : keep ? keep.score.casting || null : casting({ chart, style: named, secs, tl, seed, controls: C, tune: withHook, locks, fixed, handed, melody, point, ease, given, bpm: pace || chart.bpm }); // after an edit it is still the same people
+  if (people) { const st = { ...style, gtr: { ...style.gtr, double: style.gtr?.double && !people.chairs.gtrR } }; score.winks = []; score.casting = people; yield* performing({ score, C: people, secs, tl, key, seed, stay, cast, keep, settle: (sec, a, z) => settleHands(st, tracks, a, z, tl) }); for (const w of Object.keys(tracks)) tracks[w].sort((a, b) => a.t - b.t || (a.m || 0) - (b.m || 0)); score.cost = 0; return score; }
   for (const sec of secs) {
     const on = present.filter(w => castFor(w, sec, style, C)), units = [];
     for (let i = 0; i < sec.n; i += 2) units.push(tl.bars.slice(sec.from + i, sec.from + Math.min(sec.n, i + 2)));

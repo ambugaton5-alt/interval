@@ -1,0 +1,51 @@
+// Where the band that learned from people meets the rest of the app: your chart, the form of the song, the stage and the clock.
+import { T, mod, low as lowOf } from '../theory.mjs'; import { cast, chairs, playing, PART } from './song.mjs'; import { TEACHERS } from './pick.mjs'; import { ahead } from './fit.mjs'; import { toTracks } from './hands.mjs';
+let book = null; const casts = new Map(), kept = new Map(), hold = (M, k, v, most) => { M.delete(k); M.set(k, v); while (M.size > most) M.delete(M.keys().next().value); return v; };
+/** What this computer's band has learned (book.mjs). Without a book it plays the way it did before. */
+export const learnFrom = b => { book = b; casts.clear(); kept.clear(); };
+export const learned = () => !!book;
+/** A piece much further from what was asked for than this has nothing to teach about it. */
+const FAR = 2.9;
+
+const changesOf = (tl, sec) => tl.changes.filter(c => c.t < sec.end - 1 && c.end > sec.at + 1).map(c => [Math.max(0, (c.t - sec.at) / T), c]);
+/** Who this song is learned from, or null when the band should play it the way it did: a kind of music nobody has taught it, or a player who was told exactly what to do. */
+export function casting({ chart, style, secs, tl, seed = 1, controls = {}, tune = true, locks = {}, fixed = [], handed = [], melody = null, point = null, ease = 0, given = null, bpm = chart.bpm }) {
+  if (!book || !TEACHERS[style.id] || style.exact || chart.m.comp || ease || melody || point || given || fixed.length || handed.length || Object.keys(locks).length) return null;
+  const S = secs.map(s => ({ role: s.role, bars: s.n, changes: changesOf(tl, s) })), plain = (controls.variation ?? .5) <= .05, id = JSON.stringify([style.id, chart.key.pc, chart.key.mode, bpm, chart.m.len, seed, tune, plain, S.map(s => [s.role, s.bars, s.changes.map(c => c[0])])]); if (casts.has(id)) return hold(casts, id, casts.get(id), 24);
+  const C = cast({ book, style: style.id, key: { pc: chart.key.pc, mode: chart.key.mode }, bpm, meter: chart.m.len / T, sections: S, seed, tune, plain }); return hold(casts, id, C && C.cost <= FAR ? { ...C, id, chairs: chairs(C) } : null, 24);
+}
+
+/** Every chord under a section, as one word: the same word means the same notes can be played again. */
+const wordOf = (to) => to.list.map(x => [x.t, x.end, x.low, x.g ? x.g.root + ':' + x.g.iv + ':' + x.g.rel : 0].join()).join('|');
+/**
+ * Plays the whole song, two bars at a time. It yields before every step, like the band it stands in for, and works out a section in small pieces when the section comes up.
+ * @param o { score, C: the casting, secs, tl, key, seed, stay, cast: who was sent home, keep: the performance before an edit, settle: rests, one bass note at a time, one hand per guitar }
+ */
+export function* performing({ score, C, secs, tl, key, seed, stay, cast: here, keep = null, settle, own = 1 }) {
+  const { tracks, ledger } = score, st = score.styleObj, tune = st.tune || 0, had = {}, times = {}, grid = st.grid, swings = st.grid === 3; score.people = { piece: C.piece, scenes: Object.fromEntries(Object.entries(C.by).map(([r, s]) => [r, s.id])) };
+  for (const sec of secs) {
+    const units = []; for (let i = 0; i < sec.n; i += 2) units.push(tl.bars.slice(sec.from + i, sec.from + Math.min(sec.n, i + 2))); const push = (L, w, a, z) => { if (here && here[w.replace('gtrR', 'gtr').replace('gtr3', 'gtr2')] === false) return; (tracks[w] ||= []).push(...L.filter(n => n.t >= a && n.t < z).map(n => ({ ...n, sec: sec.i, by: 'people' }))); };
+    if (sec.role === 'end') { yield { score, sec, bars: units[0], u: 0 }; for (const [w, L] of Object.entries(ending(sec, tl, C, st))) push(L, w, sec.at, sec.end); settle(sec, sec.at, sec.end); continue; }
+    const again = times[sec.role] = (times[sec.role] ?? -1) + 1, to = ahead(tl, key, sec.at / T, (sec.end - sec.at) / T, T), was = keep?.score.themes?.[sec.i], id = JSON.stringify([C.id, sec.role, sec.n, wordOf(to), again, own, stay, tune]) + (was ? JSON.stringify([...(was.riff || was.bass || [])].map(x => x[1].m)) : ''); let by = null;
+    for (const [u, bars] of units.entries()) {
+      yield { score, sec, bars, u }; const a = bars[0].at, z = bars.at(-1).at + bars.at(-1).len;
+      // After an edit, bars that don't touch the changed chord are the performance you already know.
+      if (keep && keep.score.tl.bars[bars.at(-1).i] && bars.every(b => !keep.near.has(b.ci) && keep.score.tl.bars[b.i].ci === b.ci && keep.score.tl.bars[b.i].at === b.at)) { for (const [w, L] of Object.entries(keep.score.tracks)) (tracks[w] ||= []).push(...L.filter(n => n.t >= a && n.t < z).map(n => ({ ...n }))); ledger.push(...keep.score.ledger.filter(l => l.kind === 'bars' && l.bar === bars[0].i)); continue; }
+      if (!by) { let r = kept.get(id); if (r) hold(kept, id, r, 90); else { const g = playing({ book, key: { pc: key.pc, mode: key.mode }, seed, own, strict: stay, low: 40 + tune }, C, { role: sec.role, bars: sec.n, to, again, was }, had); let x = g.next(); while (!x.done) { yield { score, sec, bars, u }; x = g.next(); } r = hold(kept, id, x.value, 90); } had[sec.role] ||= { theme: r.theme, n: sec.n }; (score.themes ||= {})[sec.i] = r.theme; by = toTracks(r.notes, { at: sec.at, end: sec.end, grid, swing: swings, low: -tune, leads: r.lead ? [r.lead] : [] }); score.rub = Math.max(score.rub || 0, r.rub || 0); ledger.push({ kind: 'people', sec: sec.i, role: sec.role, bar: bars[0].i, piece: C.piece, scene: r.scene, take: r.take }); }
+      for (const [w, L] of Object.entries(by)) push(L, w, a, z); settle(sec, a, z); ledger.push({ kind: 'bars', sec: sec.i, bar: bars[0].i, extra: [], talk: [], cost: 0, rounds: 0 });
+    }
+  }
+}
+/** The last chord, by everybody. */
+function ending(sec, tl, C, st) {
+  const b = tl.bars.at(-1), c = b.chords[0].c, d = b.len * 1.5, t = b.at, out = { drums: [{ t, lane: 'K', v: .95, d: T * 4 }, { t, lane: 'C', v: .85, d: T * 8 }] }; if (c.nc) return out; let m = st.bass?.range?.[0] ?? 28; while (mod(m) !== lowOf(c)) m++; out.bass = [{ t, d, m, v: .86, tok: 'R', first: true, hit: t }]; let g = 40 + (st.tune || 0); while (mod(g) !== c.root) g++;
+  const fifth = c.tones.find(x => /5/.test(x.deg)), power = [g, g + (fifth ? mod(fifth.pc - c.root) : 12), g + 12]; for (const w of ['gtr', 'gtrR']) if (C.chairs[w]) out[w] = power.map((m, i) => ({ t, d, m, v: .78, s: i, f: Math.max(0, m - [40, 45, 50][i]), hit: t, tok: 'X', off: i * 11, art: null }));
+  const chord = c.tones.map(x => { let q = 57 + mod(x.pc - 57); while (q > 72) q -= 12; return q; }).sort((a, b) => a - b); for (const w of ['keys', 'keys2']) if (C.chairs[w]) out[w] = chord.map(m => ({ t, d, m, v: .66, hit: t, tok: 'x', hand: m < 60 ? 'L' : 'R' })); return out;
+}
+/** What each chair plays on, where the style has nobody sitting there. The names are the desk's own (mix.mjs). */
+export function sounds(C, style) {
+  const out = {}, has = w => !!style[w] || style.hook?.by === w, keysy = p => p < 4 ? 'piano' : p < 8 ? 'ep' : p < 16 ? 'ep' : p < 24 ? 'organ' : p < 56 ? 'strings' : p < 80 ? 'organ' : 'syn:pad'; for (const [w, x] of Object.entries(C.chairs)) {
+    if (['drums', 'bass', 'gtrR'].includes(w)) continue; if (w.startsWith('keys')) { const n = keysy(x.prog); if (!has(w) || w === 'keys2') out[w] = n; continue; } if (has(w)) continue;
+    out[w] = x.fam === 'acoustic' ? x.prog === 24 ? 'nylon' : 'acoustic' : x.fam === 'heavy' ? w === 'gtr' ? 'CRUNCH' : C.loud ? 'SOLO' : 'EDGE' : ['strings', 'pad'].includes(x.fam) && !w.startsWith('gtr') ? 'strings' : C.loud && w === 'gtr2' ? 'SOLO' : 'GLASS'; } return out;
+}
+export { PART };

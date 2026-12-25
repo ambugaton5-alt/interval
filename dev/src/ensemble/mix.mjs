@@ -49,8 +49,10 @@ function desk(style) {
   }
   return { wet: M.wet ?? -8, ch };
 }
-export function sheetFor(style, sound = {}) {
+/** `more`: chairs this style doesn't have, for a song that needs them, each with the name of what is played there. */
+export function sheetFor(style, sound = {}, more = null) {
   const id = style.sheet || style.id, s = SHEET[id] || desk(style), t = TRIM[id] || {}, ch = { ...s.ch };
+  for (const [w, x] of Object.entries(more || {})) { const n = desk({ ...style, mix: { [w === 'gtr3' ? 'gtr2' : w]: x }, [w === 'gtr3' ? 'gtr2' : w]: style[w] || {} }).ch[w === 'gtr3' ? 'gtr2' : w]; if (n) ch[w] = w === 'gtr3' ? { ...n, pan: -(ch.gtr2?.pan ?? n.pan) * .7 } : ch[w] ? { ...n, pan: ch[w].pan ?? n.pan } : n; }
   // Another instrument in the same chair keeps the chair's place.
   for (const [w, x] of Object.entries(sound || {})) if (ch[w]) { const n = desk({ ...style, mix: { [w === 'drums' ? 'kit' : w]: x }, [w]: style[w] || {} }).ch[w]; if (n) ch[w] = { ...n, pan: ch[w].pan ?? n.pan }; }
   if (style.gtr?.double && ch.gtr) { ch.gtrR = !ch.gtr.rig ? { ...ch.gtr, pan: -(ch.gtr.pan || -.5) } : { ...ch.gtr, pan: -ch.gtr.pan, rig: { ...ch.gtr.rig, drive: ch.gtr.rig.drive * .86, post: [...ch.gtr.rig.post, ['pk', 1200, .9, 1.1]] } }; }

@@ -7,7 +7,7 @@ const { banksFor } = await import('../host.mjs'), { here, HOME } = await import(
 /** What this song would use from the app's own instruments, for a player whose studio recording isn't on this computer. */
 const plain = song => { const was = desk2.studio; desk2.studio = false; try { return song.sheet({ faders: false }); } finally { desk2.studio = was; } };
 const PLAYER = { drums: 'drums', bass: 'bass', gtr: 'rhythm guitar', gtrR: 'second take', gtr2: 'second guitar', gtr3: 'harmony guitar', keys: 'keys', keys2: 'second keys', lead: 'lead' };
-{ const { Fluent } = await import('../../src/ensemble/fluent/fluent.mjs'), { speakWith } = await import('../../src/ensemble/ensemble.mjs'); speakWith(new Fluent(fs.readFileSync(new URL('../../src/ensemble/fluent/fluent.bin', import.meta.url))), { tunes: false }); }
+{ const { Fluent } = await import('../../src/ensemble/fluent/fluent.mjs'), { speakWith } = await import('../../src/ensemble/ensemble.mjs'); speakWith(new Fluent(fs.readFileSync(new URL('../../src/ensemble/fluent/fluent.bin', import.meta.url))), { tunes: false }); await (await import('../written/home.mjs')).readBook(); }
 export const CHUNK = 2048, SR = 48000; const at = f => new URL(f, import.meta.url), soon = () => new Promise(ok => setImmediate(ok));
 
 /** What changes who is heard, and not what is played. */

@@ -27,9 +27,18 @@ export function scenesOf(x) {
       const on = new Set(played.flatMap(p => p.n.map(o => Math.round(o[0] / 8)))), hits = drums.n.length / len, loud = sum(drums.n.map(o => o[3])) / drums.n.length / 100, heavy = played.some(p => p.fam === 'heavy' && p.role === 'riff'), thick = played.length;
       const K = [35, 36], S = [37, 38, 39, 40], beat = f => Array.from({ length: len }, (_, i) => drums.n.some(o => Math.floor((o[0] + 8) / U) === i && f(o[2]))), any = beat(() => true), sn = beat(m => S.includes(m)), steady = r3(any.filter(Boolean).length / len * (Array.from({ length: n }, (_, i) => sn.slice(i * m, i * m + m).some(Boolean)).filter(Boolean).length / n)), kicks = drums.n.filter(o => K.includes(o[2])).length / n;
       seen[s.name] = (seen[s.name] || 0) + 1; if (seen[s.name] > 3) continue;
-      out.push({ id: `${x.id}:${s.name}${seen[s.name] > 1 ? seen[s.name] : ''}`, from: x.id, at: a, genre: x.genre, bpm: Math.round(x.bpm * 10) / 10, m, n, played: x.played, key: [s.key.home, s.key.mode], chords: changes, anchor: anchors(changes, len), steady, kicks: r3(kicks), walk: r3(walking(parts, len)), swing: r3(swinging(parts)), full: r3(.34 * Math.min(1, on.size / len / 4) + .26 * Math.min(1, thick / 8) + .2 * Math.min(1, hits / 5) + .12 * loud + (heavy ? .08 : 0)), parts: noCopies(parts).map(p => ['line', 'arp'].includes(p.role) && soloing(p, m, n) ? { ...p, role: 'solo' } : p) });
+      out.push({ id: `${x.id}:${s.name}${seen[s.name] > 1 ? seen[s.name] : ''}`, from: x.id, at: a, genre: x.genre, bpm: Math.round(x.bpm * 10) / 10, m, n, played: x.played, key: [s.key.home, s.key.mode], chords: changes, anchor: anchors(changes, len), steady, kicks: r3(kicks), walk: r3(walking(parts, len)), swing: r3(swinging(parts)), full: r3(.34 * Math.min(1, on.size / len / 4) + .26 * Math.min(1, thick / 8) + .2 * Math.min(1, hits / 5) + .12 * loud + (heavy ? .08 : 0)), parts: noCopies(parts).map(p => { const q = ['line', 'arp'].includes(p.role) && soloing(p, m, n) ? { ...p, role: 'solo' } : p; return ['riff', 'bass', 'comp'].includes(q.role) ? { ...q, alive: alive(q, anchors(changes, len), len) } : q; }) });
     } }
   return out;
+}
+/**
+ * How much there is to listen to, 0 to 1, for a riff, a bass or chords: whether it leaves its root, whether its notes have different lengths, and whether any of them fall where you don't expect them.
+ * Straight eighths on one string are correct, and nobody wants to practice over them for three minutes.
+ */
+export function alive(p, anchor, len) {
+  const G = []; for (const x of [...p.n].sort((a, b) => a[0] - b[0] || a[2] - b[2])) if (!G.length || x[0] - G.at(-1)[0] > 5) G.push(x); if (G.length < 6) return 0; const root = t => { let r = anchor[0][1]; for (const c of anchor) if (c[0] <= t / U + .05) r = c[1]; return r; }, moves = G.filter(x => (x[2] - root(x[0]) + 144) % 12 !== 0).length / G.length;
+  const gaps = new Map(); G.slice(1).forEach((x, i) => { const g = Math.min(16, Math.round((x[0] - G[i][0]) / 24)); gaps.set(g, (gaps.get(g) || 0) + 1); }); const kinds = [...gaps.values()].filter(k => k / (G.length - 1) > .07).length, at = x => (((x[0] / U) % 1) + 1.02) % 1, odd = G.filter(x => at(x) > .15 && Math.abs(at(x) - .52) > .12).length / G.length, push = G.filter((x, i) => Math.abs(at(x) - .52) < .12 && (G[i + 1]?.[0] ?? 1e9) - x[0] > 60).length / G.length;
+  return r3(.4 * Math.min(1, moves / .35) + .35 * Math.min(1, (kinds - 1) / 2) + .25 * Math.min(1, (odd + push) / .3)); void len;
 }
 /** How much of the bass is one note to a beat, and how late the offbeats of the cymbals come: .5 is even, .67 is a triplet. */
 const walking = (P, len) => { const b = P.find(p => p.role === 'bass' && p.fam === 'bass'); if (!b) return 0; const on = new Set(), off = new Set(); for (const [t] of b.n) { const q = Math.round(t / U); (Math.abs(t / U - q) < .2 ? on : off).add(q); } return Math.max(0, on.size - off.size * .7) / len; };

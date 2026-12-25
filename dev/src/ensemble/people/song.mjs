@@ -1,19 +1,37 @@
-// A whole song of the band's own: whose band it sounds like, one tune, and what each section does with it.
-import { mod, rng, MODES, parseKey } from '../theory.mjs'; import { TEACHERS, pickPiece, pickTune, pace, inMeter } from './pick.mjs'; import { section, under3, stretch } from './band.mjs'; import { under } from './fit.mjs';
-const beat = p => p.n.map(([t, d, m, v]) => [t / 96, d / 96, m, v / 100]), HEAVY = new Set(['gallop', 'metal', 'powermetal', 'thrash', 'doom', 'stoner', 'lowriff', 'prog', 'melodicprog', 'jazzmetal', 'rock', 'grunge', 'punk']);
-/** What a section is for. e: how full. tune: whether the tune is in it. */
-export const PART = { state: { e: .72, tune: 1 }, open: { e: .45 }, open2: { e: .6 }, lift: { e: .8 }, break: { e: .2, loose: 1 }, stop: { e: .5 }, return: { e: .92, tune: 2 }, peak: { e: .95 }, intro: { e: .35 }, end: { e: .8 } };
+// A whole song of the band's own: whose band it learns this one from, what each section is for, and what comes back.
+import { mod, MODES } from '../theory.mjs'; import { TEACHERS, pickPiece, pickTune, pace } from './pick.mjs'; import { takes, stretch, seats, under3 } from './band.mjs'; import { under, together } from './fit.mjs'; import { remeter } from './meter.mjs';
+/** What a section is for. e: how full. main: what the song is known by. like: whose music comes back here. loose: may be thin on drums. tune: whether the band's tune is in it, 2 with a second voice. */
+export const PART = { state: { e: .66, main: 1, tune: 1 }, return: { e: .9, like: 'state', tune: 2 }, open: { e: .45 }, open2: { e: .62, like: 'open' }, lift: { e: .78 }, break: { e: .2, loose: 1 }, stop: { e: .5, like: 'state' }, peak: { e: .95 }, intro: { e: .35, like: 'state', loose: 1 } };
+const LOUD = new Set(['gallop', 'metal', 'powermetal', 'thrash', 'doom', 'stoner', 'lowriff', 'prog', 'melodicprog', 'jazzmetal', 'rock', 'grunge', 'punk']);
+/** Let it ring: one strike where the chord changes and at the start of every other bar, held. */
+const ring = (p, s) => { const at = new Set(), U = 96, bar = s.m * U, out = []; for (const c of s.anchor) at.add(Math.round(c[0] * U)); for (let b = 0; b < s.n; b += 2) at.add(b * bar); const L = [...at].sort((a, b) => a - b), end = s.n * bar; L.forEach((t, i) => { const near = p.n.filter(n => n[0] >= t - 6 && n[0] < t + U * 1.6), t0 = Math.min(...near.map(n => n[0])); for (const n of near) if (n[0] - t0 < 6) out.push([t, (L[i + 1] ?? end) - t - 4, n[2], n[3]]); }); return out.length > 1 ? { ...p, n: out } : p; };
+/** Fewer people for a quiet moment: tunes and figures leave first, then held chords. Drums, bass and one more always stay. In a breakdown that nobody wrote, the riff stops and rings. */
+export function thin(scene, e) {
+  let over = scene.full - (.5 + .45 * e); if (over < .12) return scene; let P = scene.parts.slice(); for (const role of ['voice', 'solo', 'line', 'arp', 'pad', 'comp', 'riff']) for (let i = P.length - 1; i >= 0 && over > .05; i--) if (P[i].role === role && P.filter(p => !['drums', 'bass', 'voice', 'solo'].includes(p.role)).length > 1) { P.splice(i, 1); over -= .06; } if (e < .3 && over > .05) P = P.map(p => ['riff', 'bass', 'comp'].includes(p.role) ? ring(p, scene) : p); return { ...scene, parts: P };
+}
 /**
- * @param o { scenes, tastes, judges, match, style, key, bpm, meter: beats in a bar, sections: [{ role, bars, ground, changes }], seed, own, tune }
+ * Who plays what in every section. The same song always gets the same answer.
+ * @param o { book, style: its name, key: { pc, mode }, bpm, meter: beats in a bar, sections: [{ role, bars, changes: [[beat], …] }], seed, tune: does the band carry one, plain: one arrangement all the way through, not: pieces to leave out, piece: this one }
  */
-export function plan(o) {
-  const { match, style, bpm, meter, sections, seed = 1, not = new Set(), piece = null } = o, scenes = inMeter(o.scenes, meter), K = parseKey(o.key), teach = TEACHERS[style]; if (!teach) return null; const longest = sections.reduce((a, s) => s.bars > a.bars ? s : a, sections[0]), chart = pace(longest.changes, longest.bars, meter), minor = MODES[K.mode].includes(3) || K.mode === 'blues';
-  const want = sections.map(s => ({ role: s.role, e: PART[s.role]?.e ?? .6, room: !PART[s.role]?.tune, loose: !!PART[s.role]?.loose })), P = pickPiece(piece ? scenes.filter(s => s.from === piece) : scenes, want, { teach, bpm, m: meter, chart, minor }, seed, not); if (!P.length) return null; const p = P[0], hook = p.plan[Math.max(0, sections.findIndex(s => PART[s.role]?.tune))], tune = o.tune === false ? null : pickTune(scenes, hook, { match, bpm, seed, from: teach.from });
-  return { piece: p.id, scenes: p.plan, tune, cost: p.cost, minor, heavy: HEAVY.has(style) };
+export function cast(o) {
+  const { book, style, key, bpm, meter, sections, seed = 1, tune = false, plain = false, not = new Set(), piece = null } = o, teach = TEACHERS[style]; if (!teach || !sections.length) return null; const S = sections.filter(s => s.role !== 'end'), first = S.find(s => PART[s.role]?.main) || S[0], chart = pace(first.changes, first.bars, meter), minor = MODES[key.mode].includes(3) || key.mode === 'blues';
+  const roles = [first.role, ...new Set(S.map(s => s.role).filter(r => r !== first.role))], want = roles.map(r => { const p = PART[r] || PART.open, k = p.like ? roles.indexOf(p.like) : -1; return { role: r, e: p.e, loose: p.loose, main: r === first.role, ...(k >= 0 ? { like: k } : {}) }; }).sort((a, b) => !!b.main - !!a.main || (a.like != null) - (b.like != null)); for (const w of want) if (w.like != null) w.like = want.findIndex(x => x.role === roles[w.like]);
+  const P = pickPiece(piece ? book.scenes.filter(s => s.from === piece) : book.scenes, want, { teach, bpm, meter, chart, minor }, seed, not)[0]; if (!P) return null; const by = {}; for (const [i, w] of want.entries()) { const s = plain ? P.plan[0] : P.plan[i], x = s.m === meter ? s : remeter(s, meter); if (!x) return null; by[w.role] = plain ? x : thin(x, w.e); }
+  const loud = LOUD.has(style) && by[first.role].parts.some(p => p.fam === 'heavy'), hook = by[first.role], T = tune ? pickTune(book.scenes, hook, { match: book.match, bpm, seed, from: teach.from }) : null;
+  return { piece: P.id, cost: P.cost, by, main: first.role, tune: T, minor, loud, style, plain };
 }
-/** The notes of one section: [player, start, length, pitch, strength], in beats from its start. */
-export function play(o, P, i) {
-  const s = o.sections[i], K = parseKey(o.key), key = { pc: K.pc, mode: K.mode }, base = P.scenes[i], what = PART[s.role] || {}, tune = what.tune && P.tune ? { L: beat(stretch({ ...P.tune.s, parts: [P.tune.p] }, s.bars).parts[0]), from: under(stretch({ ...P.tune.s, parts: [P.tune.p] }, s.bars), true) } : null;
-  const twin = P.scenes.findIndex((q, j) => j < i && q === base && !!tune === !!(PART[o.sections[j].role]?.tune && P.tune)), r = section(base, { to: s.ground, n: s.bars, key, tastes: o.tastes, judges: o.judges, seed: (o.seed || 1) * 131 + (twin >= 0 ? twin : i) * 0 + 7, own: o.own ?? 1, strict: o.strict ?? true, tune, leads: !tune && !!what.tune, low: o.low ?? 40, want: o.want ?? 1 });
-  if (tune && r.tune && what.tune === 2 && P.heavy) for (const n of under3(r.tune, s.ground)) r.notes.push(['gtr3', ...n]); return { ...r, scene: base, tuneFrom: tune ? P.tune.s.id : null };
+/** The chairs that are filled anywhere in the song, and what most of their parts were written for. */
+export function chairs(C, { leads = 0 } = {}) {
+  const out = {}; for (const [role, s] of Object.entries(C.by)) for (const x of seats(s, { loud: C.loud, leads: PART[role]?.tune && leads ? 1 : 0 })) { const c = out[x.chair] ||= { fams: {}, progs: {} }; c.fams[x.fam] = (c.fams[x.fam] || 0) + 1; c.progs[x.prog] = (c.progs[x.prog] || 0) + 1; } if (C.tune) { (out.gtr2 ||= { fams: {}, progs: {} }).fams.heavy = 99; if (C.loud) (out.gtr3 ||= { fams: {}, progs: {} }).fams.heavy = 99; }
+  const most = x => Object.entries(x).sort((a, b) => b[1] - a[1])[0]?.[0]; return Object.fromEntries(Object.entries(out).map(([k, c]) => [k, { fam: most(c.fams), prog: +(most(c.progs) ?? 0) }]));
 }
+/**
+ * The notes of one section, a small step at a time.
+ * @param s { role, bars, to: the ground, again: how many times this kind of section has been, was: what was played here before a chord was changed }   @param had  what earlier sections played, by role
+ */
+export function* playing(o, C, s, had = {}) {
+  const what = PART[s.role] || {}, base = C.by[s.role] || C.by[C.main], n = s.bars, tuned = !!(what.tune && C.tune), T = tuned ? { ...C.tune.s, parts: [C.tune.p] } : null, laid = T && stretch(T, n), tune = laid ? { L: laid.parts[0].n.map(([t, d, m, v]) => [t / 96, d / 96, m, v / 100]), from: under(laid, true) } : null, old = had[what.like] || (s.again ? had[s.role] : null);
+  const r = yield* takes(base, { to: s.to, n, key: o.key, tastes: o.book.tastes, judges: o.book.judges, seed: (o.seed || 1) * 131 + 7 + (s.again && !what.main && !what.like && !C.plain ? s.again * 1009 : 0), own: o.own ?? 1, strict: o.strict ?? true, tune, leads: tuned ? 0 : what.tune && o.leads ? 1 : 0, loud: C.loud, low: o.low ?? 40, want: o.want ?? 1, like: s.was || (old && old.n === n ? old.theme : null), tries: o.tries ?? 1 }, s.was ? 1 : o.takes ?? 3);
+  if (tuned && r.tune && what.tune === 2 && C.loud) for (const x of under3(r.tune, s.to)) r.notes.push(['gtr3', ...x]); had[s.role] ||= { theme: r.theme, n }; return { ...r, scene: base.id };
+}
+export { together, mod };

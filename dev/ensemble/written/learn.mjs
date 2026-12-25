@@ -3,8 +3,8 @@
 //   node dev/ensemble/written/learn.mjs                                   reads them, learns, and writes the band's book
 //   node dev/ensemble/written/learn.mjs --exam                            learns from nine pieces in ten and is asked about the tenth. Writes nothing
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
-import { pieces } from './corpus.mjs'; import { readBand } from './read.mjs'; import { scenesOf } from './lessons.mjs'; import { train } from './train.mjs'; import { pairs, teach, couples, rank } from './listen.mjs'; import { Taste } from '../../src/ensemble/people/taste.mjs'; import { pack } from '../../src/ensemble/people/book.mjs';
-export const BOOK = path.join(process.env.IV_MADE || 'G:/interval-band', 'people', 'band.bin'), PLAYERS = ['riff', 'bass', 'line', 'tune'];
+import { pieces } from './corpus.mjs'; import { readBand } from './read.mjs'; import { scenesOf } from './lessons.mjs'; import { train } from './train.mjs'; import { pairs, teach, couples, rank } from './listen.mjs'; import { Taste } from '../../src/ensemble/people/taste.mjs'; import { pack } from '../../src/ensemble/people/book.mjs'; import { BOOK } from './home.mjs';
+export const PLAYERS = ['riff', 'bass', 'line', 'tune'];
 const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** Short scenes from every score that is here. */
 export function scenes(say = () => {}) { const out = []; let n = 0, bad = 0; for (const p of pieces()) { try { out.push(...scenesOf(readBand(p))); n++; } catch (e) { bad++; say(`  ${p.id} can’t be read: ${e.message.slice(0, 80)}`); } } say(`${out.length} scenes from ${n} pieces${bad ? `, ${bad} unread` : ''}`); return out; }
