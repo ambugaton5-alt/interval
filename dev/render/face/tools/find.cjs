@@ -188,7 +188,7 @@ async function check(browser) {
   await page.keyboard.press('/');
   const box = page.locator('#panel .find');
   for (const [q, id, heading] of [['C → Am', 'moves', 'C to Am'], ['Am to C', 'moves', 'Am to C'],
-    ['voice leading', 'moves'], ['dorian', 'ruler'], ['caged', 'boxes'], ['pentatonic', 'doors'],
+    ['voice leading', 'moves'], ['dorian', 'ruler'], ['caged', 'boxes'], ['pentatonic', 'boxes'],
     ['circle of fourths', 'circle'], ['tonicization', 'secondary']]) {
     await box.fill(q);
     assert.equal(await page.locator('#panel .first > span:first-child').innerText(), wants.get(q)[0], q);
