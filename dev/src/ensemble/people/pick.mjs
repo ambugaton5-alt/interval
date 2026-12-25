@@ -28,6 +28,8 @@ function strays(s) {
   if (s.how) return s.how.stray; let k = off.get(s); if (k != null) return k; const G = under(s, true); let out = 0, all = 0; for (const p of s.parts) if (['comp', 'pad', 'arp'].includes(p.role)) for (const [t, d, m] of p.n) { const a = G.at(t / 96, Math.min(d, 48) / 96)?.g; if (!a) continue; const w = Math.min(d, 384), i = mod(m - a.root), x = a.tone; all += w; if (!(x[i] || i === 2 || !x[3] && !x[4] && i > 2 && i < 6 || (x[10] || x[11]) && i === 9)) out += w; }
   off.set(s, k = Math.max(0, (all ? out / all : 0) - .12) * 3); return k;
 }
+/** The other times this stretch of music was played in the same piece. */
+export const others = (scenes, s) => scenes.filter(q => q !== s && q.from === s.from && q.m === s.m && q.n === s.n && letter(q) === letter(s) && q.steady >= .5 && Math.abs(q.full - s.full) < .12);
 const isHeavy = s => s.parts.some(p => p.fam === 'heavy' && p.role === 'riff'), letter = s => s.id.replace(/\d*(\/.*)?$/, '');
 const kept = new WeakMap();
 /** How late the second of two sixteenths comes: .5 is even, .67 is a triplet. A good part of soul, hip-hop and slow pop lives on it, and it is lost when everything is put on an even grid. */
@@ -58,7 +60,7 @@ export function pickPiece(scenes, want, o, seed = 1, not = new Set()) {
   const r0 = rng(seed, 'sections'), C = want.map((w, i) => { const M = new Map(); for (const s of scenes) { if (i === k0 && not.has(s.from)) continue; const c = suits(s, { ...o, e: w.e, main: !!w.main, loose: !!w.loose || w.like != null }); if (c != null) M.set(s, c); } return M; }), far = want.map((w, i) => i === k0 || w.like != null ? [] : [...C[i]].map(([s, c]) => [s, c + r0() * .5]).sort((a, b) => a[1] - b[1]).slice(0, 12));
   for (const [id, L] of by) {
     const least = (i, from, extra = () => 0) => { let best = null; for (const s of from) { const c = C[i].get(s); if (c == null) continue; const v = c + extra(s); if (!best || v < best.v) best = { v, s }; } return best; }, plan = Array(want.length).fill(null), main = least(k0, L); if (!main) continue; plan[k0] = main.s; const used = new Set([letter(main.s)]); let rest = 0;
-    for (const [i, w] of want.entries()) { if (plan[i]) continue; const twin = w.like != null ? plan[w.like] : null; if (twin) { plan[i] = least(i, L.filter(s => letter(s) === letter(twin)))?.s || twin; continue; }
+    for (const [i, w] of want.entries()) { if (plan[i]) continue; const twin = w.like != null ? plan[w.like] : null; if (twin) { plan[i] = least(i, L.filter(s => letter(s) === letter(twin)), s => s === twin ? .3 : 0)?.s || twin; continue; } // the same music, another time it was played
       const near = least(i, L, s => used.has(letter(s)) ? 1.2 : 0), other = far[i].map(([s, c]) => ({ s, v: c + .45 + Math.abs(Math.log2(s.bpm / main.s.bpm)) * 3 + (s.genre === main.s.genre ? 0 : .3) + Math.abs(swings(s) - swings(main.s)) * 6 + Math.abs(sixteenths(s) - sixteenths(main.s)) * 5 + (used.has(letter(s)) ? 1.2 : 0) })).sort((a, b) => a.v - b.v)[0], x = [near, other].filter(Boolean).sort((a, b) => a.v - b.v)[0] || { s: main.s, v: 2 }; plan[i] = x.s; used.add(letter(x.s)); rest += x.v; }
     out.push({ id, plan, cost: main.v + .35 * rest / want.length });
   }
