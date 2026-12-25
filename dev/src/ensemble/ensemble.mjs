@@ -5,7 +5,7 @@ import { FAMILY, styleOf } from './styles.mjs';
 import { plan } from './form.mjs';
 import * as P from './players.mjs';
 import { invent, realise, move, likeness, abstract } from './idea.mjs'; import { writeTune, GUITARIST } from './tune.mjs'; import { bassHands } from './bassist.mjs';
-import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { tasteOf } from './choices.mjs'; import { writes, together as onePage, newRiff, riffSection } from './riffs.mjs'; import { plainly, simple, FORM } from './gentle.mjs'; import { native } from './idiom.mjs'; import { signs, letRing } from './tell.mjs';
+import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { tasteOf } from './choices.mjs'; import { writes, together as onePage, newRiff, riffSection } from './riffs.mjs'; import { plainly, simple, FORM } from './gentle.mjs'; import { native } from './idiom.mjs'; import { plot, act } from './surprise.mjs'; import { signs, letRing } from './tell.mjs';
 /** The learned player, if this computer has it. Without one the band keeps to short hooks. */
 export let fluent = null, tunes = false;
 /** tunes: also write longer tunes with it. A live band leaves that off, because a tune is written in one go and would hold everybody up. */
@@ -72,6 +72,7 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
   const enterAt = w => { const x = style.enter?.[w]; return x && secs[0].role === 'intro' ? tl.bars[secs[0].from + Math.round(secs[0].n * x)]?.at ?? 0 : 0; };
   // A tune that goes on for eight bars takes a second to write. A band that is already playing takes what is ready, and leaves word of what it would like (`wants`).
   const sentence = sec => { if (!fluent || !tunes && !taste.tunes) return null; const o = { fluent, hook, sec, tl, chart, style: plain, key, seed, bpm: chart.bpm, way: hs.by.startsWith('keys') ? 'folk' : SPEAKS[style.id] || 'folk', space: C.space, strict: stay }, L = themeLine({ ...o, said: memory.said, ready: !tunes }); if (!L && !tunes) (score.wants ||= []).push(o); return L; };
+  const winks = taste.wink && loop && !point && !melody && !Object.keys(locks).length ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease }) : [];
   for (const sec of secs) {
     const on = present.filter(w => castFor(w, sec, style, C)), units = [];
     for (let i = 0; i < sec.n; i += 2) units.push(tl.bars.slice(sec.from + i, sec.from + Math.min(sec.n, i + 2)));
@@ -107,6 +108,8 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
     };
     const settle = (pool, ctx, u, tag) => approach === 'plan' ? blueprint(pool, ctx, u) : approach === 'alone' ? alone(pool, ctx, w => R('solo', w, tag), C.variation) : negotiate(pool, ctx);
 
+    // A surprise gives way to a tune, to notes you were given and to bars you fixed.
+    const wink = winks.find(e => e.sec === sec.i && !line.some(n => n.t < e.z + T && n.t + n.d > e.a - T) && ![...handed, ...fixed].some(h => h.bar >= e.bar - 1 && h.bar <= e.bar + e.n)); if (wink) ledger.push({ kind: 'surprise', sec: sec.i, bar: wink.bar, n: wink.n, what: wink.kind, words: wink.words });
     // First agree the parts. A section that returns starts from the parts people already know.
     let parts = {}, agreed = sec.e; const agree = (bars, u, why) => {
     const kc = ctxFor(bars, u), pool = {}; agreed = kc.e;
@@ -145,7 +148,7 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
       if (keep && !mood && keep.near.size && keep.score.tl.bars[bars[0].i]?.at === a0) for (const w of Object.keys(pool)) { const S = ns => new Set(ns.filter(n => n.t >= a0 && n.t < z0 && n.role !== 'hook').map(n => n.t + (n.lane || ''))), old = S(keep.score.tracks[w] || []); pool[w] = pool[w].map(c => { const now = S(c.notes); let same = 0; for (const k of now) if (old.has(k)) same++; return { ...c, own: c.own + 2.4 * (1 - (now.size + old.size ? 2 * same / (now.size + old.size) : 1)) }; }); }
       const d = settle(pool, ctx, u, sec.i + ':' + u);
       if (u === 0 && ctx.e >= .5 && sec.role !== 'stop' && d.pick.drums) d.pick.drums = { ...d.pick.drums, notes: crash(d.pick.drums.notes, sec.at, ctx.e) };
-      for (const [w, c] of Object.entries(d.pick)) { const t0 = enterAt(w); let ns = c.notes; if (t0 > bars[0].at) { const z = bars.at(-1).at + bars.at(-1).len; ns = ns.filter(n => n.t >= t0); if (w === 'drums' && t0 >= bars[0].at && t0 <= z) ns.push(...pickMeUp(t0, grid)); } else if (w === 'drums' && t0 && t0 === bars[0].at) ns = crash(ns, t0, .5); for (const h of hits) if (h.a < bars.at(-1).at + bars.at(-1).len && h.z > bars[0].at) ns = together(w, ns, h, style); for (const [p, q] of riff?.stops || []) if (p < bars.at(-1).at + bars.at(-1).len && q > bars[0].at) ns = P.landTogether(w, ns, p, q); if (w === 'drums') ns = P.limbs(ns, chart.bpm); tracks[w].push(...ns.map(n => ({ ...n, sec: sec.i, by: c.id }))); const l = c.notes.filter(n => n.m != null && n.art !== 'ghost').at(-1); if (l) memory.last[w] = l.m; }
+      for (const [w, c] of Object.entries(d.pick)) { const t0 = enterAt(w); let ns = c.notes; if (t0 > bars[0].at) { const z = bars.at(-1).at + bars.at(-1).len; ns = ns.filter(n => n.t >= t0); if (w === 'drums' && t0 >= bars[0].at && t0 <= z) ns.push(...pickMeUp(t0, grid)); } else if (w === 'drums' && t0 && t0 === bars[0].at) ns = crash(ns, t0, .5); for (const h of hits) if (h.a < bars.at(-1).at + bars.at(-1).len && h.z > bars[0].at) ns = together(w, ns, h, style); if (wink && parts[w]) ns = act(w, ns, wink, { bars, tl, style, key, grid, part: parts[w], next: units[u + 1], make: (part, B) => make(w, part, ctxFor(B, u)), stops: B => stops(w, parts[w], ctxFor(B, u), make), tutti: (w, ns, h) => together(w, ns, h, style) }); for (const [p, q] of riff?.stops || []) if (p < bars.at(-1).at + bars.at(-1).len && q > bars[0].at) ns = P.landTogether(w, ns, p, q); if (w === 'drums') ns = P.limbs(ns, chart.bpm); tracks[w].push(...ns.map(n => ({ ...n, sec: sec.i, by: c.id }))); const l = c.notes.filter(n => n.m != null && n.art !== 'ghost').at(-1); if (l) memory.last[w] = l.m; }
       memory.cell ||= {}; for (const [w, c] of Object.entries(d.pick)) memory.cell[w] = c.cell || parts[w].id;
       memory.turn ||= {}; for (const w of Object.keys(d.pick)) memory.turn[w] = d.pick[w].busy?.length ? 0 : (memory.turn[w] ?? 2) + 1;
       ledger.push({ kind: 'bars', sec: sec.i, bar: bars[0].i, extra: Object.entries(d.pick).filter(([, c]) => c.busy?.length).map(([w, c]) => ({ who: w, what: c.id, from: c.busy[0].a, to: c.busy[0].b })), talk: d.log, cost: d.cost, rounds: d.rounds });
@@ -235,7 +238,8 @@ function together(w, ns, h, style) {
   const out = ns.filter(n => n.t < h.a || n.t >= h.z).map(n => n.t < h.a && n.t + n.d > h.a && w !== 'drums' ? { ...n, d: h.a - n.t } : n), tune = style.tune || 0;
   if (w === 'gtr') return [...out, ...P.sing(h.notes, { bank: 'gtr', tune, plain: true, soft: 1, pos: 5 }).map(n => ({ ...n, hit: n.t, k: 'n', tok: 'X', art: null, v: .92 }))];
   if (w === 'bass') { const [lo, hi] = style.bass.range; return [...out, ...h.notes.map(n => { let m = n.m - 12; while (m > hi) m -= 12; while (m < lo) m += 12; return { t: n.t, d: n.d, m, v: .88, art: null, tok: 'R' }; })]; }
-  if (w === 'drums') return [...out, ...ns.filter(n => n.t >= h.a && n.t < h.z && !'KTMFC'.includes(n.lane)), ...h.notes.map(n => ({ t: n.t, lane: 'K', v: .9, d: T }))];
+  if (w === 'drums') return [...out, ...ns.filter(n => n.t >= h.a && n.t < h.z && !'KTMFC'.includes(n.lane)), ...h.notes.map(n => ({ t: n.t, lane: 'K', v: style.swing === 'jazz' ? .58 : .9, d: T }))];
+  if (h.all && w === 'keys') return [...out, ...h.notes.map(n => ({ t: n.t, d: n.d, m: n.m + 12, v: .74, tok: 'x', hand: 'R' }))]; if (h.all && w === 'gtr2') return [...out, ...P.sing(h.notes.map(n => ({ ...n, m: n.m + 12 })), { bank: 'gtr', tune, plain: true, soft: .84, pos: 7 }).map(n => ({ ...n, hit: n.t, k: 'n', tok: 'X', art: null }))]; // a band that isn't loud has everybody on it
   if (w === 'lead') return ns; return out;
 }
 function hookLine(hook, sec, { tl, style, key, C, memory, yours = null }) {

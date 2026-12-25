@@ -18,6 +18,7 @@ const memo = new Map();
 export const GRIP = {
   stab: { sets: [[3, 4, 5], [2, 3, 4]], lo: 4, hi: 13, span: 3 },
   shell: { sets: [[2, 3, 4], [1, 2, 3], [2, 3, 4, 5]], lo: 3, hi: 12, span: 3, rootless: true },
+  comp: { sets: [[1, 2, 3, 4], [2, 3, 4], [0, 2, 3, 4], [1, 2, 3]], lo: 2, hi: 11, span: 3, rootless: true }, // where jazz players put a chord when there is a piano: on the low and middle strings
   triad: { sets: [[2, 3, 4], [3, 4, 5], [1, 2, 3]], lo: 2, hi: 12, span: 3 },
   barre: { sets: [[0, 1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [0, 1, 2, 3, 4], [1, 2, 3, 4]], lo: 1, hi: 10, span: 3, bassRoot: true },
   open: { sets: [[0, 1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [2, 3, 4, 5]], lo: 0, hi: 4, span: 3, bassRoot: true, open: true },

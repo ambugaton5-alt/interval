@@ -12,7 +12,7 @@ import { sheetFor } from './mix.mjs';
 import { strip, sing } from './players.mjs';
 import { recolour, carry, ABOUT } from './modes.mjs';
 import { pairScore } from './pairs.mjs';
-import { tasteOf } from './choices.mjs'; import { native } from './idiom.mjs';
+import { tasteOf } from './choices.mjs'; import { native } from './idiom.mjs'; import { plainly } from './gentle.mjs';
 
 export const VERSION = 1;
 const START = {
@@ -99,7 +99,7 @@ export class Song {
     return { ...s, ch: Object.fromEntries(Object.entries(s.ch).map(([n, c]) => [n, move(n) ? { ...c, gain: (c.gain || 0) + move(n) } : c])) };
   }
   instruments() {
-    const d = this.doc, own = styleOf(d.style), st = tasteOf(d.taste).idiom ? native(own) : own, s = sheetFor(st, d.sound); if (!d.stay || d.tune || !s.ch.gtr2) return s;
+    const d = this.doc, own = styleOf(d.style), known = tasteOf(d.taste).idiom ? native(own) : own, st = d.ease ? plainly(known) : known, s = sheetFor(st, d.sound); if (!d.stay || d.tune || !s.ch.gtr2) return s;
     // The second guitar was set to carry a tune. When the lead is you, it steps back and to the side.
     const g = s.ch.gtr2, back = holdsOne(st) ? 6.5 : 4, side = g.pan < 0 ? -1 : 1; return { ...s, ch: { ...s.ch, gtr2: { ...g, gain: (g.gain || 0) - back, pan: side * Math.max(.5, Math.abs(g.pan || 0)), room: Math.min(.8, (g.room ?? .4) * 1.25) } } };
   }

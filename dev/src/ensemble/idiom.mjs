@@ -7,6 +7,8 @@
 // salsa      The percussion had two bars of clave in a bar and the bass only one bar of tumbao. The bass now has both, and plays the next chord on the four before it arrives.
 // bluegrass  A banjo at full speed over a band at half speed. The bass is on every beat and the guitar and mandolin are between them.
 // country, two-step   The guitar parts are called boom chick and bass and chop, and strummed the whole chord on both. The boom is the thumb, on one string.
+// jazz guitar   It played its chords in the pianist's right hand, with F above middle C at the bottom of them. In GuitarSet's 1,332 jazz chords the lowest note is around the E flat below
+//            middle C and the highest around the F above it, and three quarters are on the four inside strings or lower. It is the same in the bossa.
 export const IDIOM = {
   country: { gtr: { 'boom chick': 'B...S.s.B...S.s.' } }, twostep: { gtr: { 'bass and chop': 'B...S...B...S.s.' } },
   bossa: {
@@ -24,5 +26,7 @@ export const IDIOM = {
 };
 /** What the faders have to give back, in decibels, measured against the parts they were set with. A skank that is struck twice as often is louder. */
 const NUDGE = { bossa: { drums: 1.4 }, reggae: { drums: -2.6, keys: 1.2, gtr: -.6 }, bluegrass: { bass: -1.5, gtr: 2.7 }, country: { gtr: 1.4 }, twostep: { gtr: 1.9 } };
+/** What changes about a player besides the parts. */
+const LOW = { grip: 'comp', target: 64 }, HOLD = { swing: { gtr: LOW }, jazzwaltz: { gtr: LOW }, bossa: { gtr: LOW }, samba: { gtr: LOW } };
 /** The style with everybody at one speed. */
-export function native(style) { const I = IDIOM[style.id]; if (!I) return style; const out = { ...style, ...(NUDGE[style.id] ? { nudge: NUDGE[style.id] } : {}) }; for (const [w, by] of Object.entries(I)) out[w] = { ...style[w], cells: style[w].cells.map(c => by[c.id] ? { ...c, cell: by[c.id] } : c) }; return out; }
+export function native(style) { const I = IDIOM[style.id] || {}, H = HOLD[style.id]; if (!IDIOM[style.id] && !H) return style; const out = { ...style, ...(NUDGE[style.id] ? { nudge: NUDGE[style.id] } : {}) }; for (const [w, by] of Object.entries(I)) out[w] = { ...style[w], cells: style[w].cells.map(c => by[c.id] ? { ...c, cell: by[c.id] } : c) }; for (const [w, x] of Object.entries(H || {})) out[w] = { ...out[w], ...x }; return out; }
