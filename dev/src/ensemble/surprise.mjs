@@ -16,8 +16,8 @@ export function likes(style, { ease = 0, meter = '4/4' } = {}) {
   return ['stop', 'duo', 'pedal', 'unison', ...(four ? ['push', 'three'] : [])];
 }
 /** The surprises of one time through. */
-export function plot(secs, tl, { style, seed = 1, pass = 0, vary = .5, ease = 0 }) {
-  const can = likes(style, { ease, meter: tl.bars[0].m.sig }); if (!can.length || vary < .05) return []; const r = rng(seed, 'surprise', style.id, pass), out = [], odds = (.14 + .5 * Math.min(1, vary)) * (ease ? .6 : 1); let last = null, free = pass ? 4 : 8;
+export function plot(secs, tl, { style, seed = 1, pass = 0, vary = .5, ease = 0, only = null }) {
+  const can = only || likes(style, { ease, meter: tl.bars[0].m.sig }); if (!can.length || vary < .05) return []; const r = rng(seed, 'surprise', style.id, pass), out = [], odds = (.14 + .5 * Math.min(1, vary)) * (ease ? .6 : 1); let last = null, free = pass ? 4 : 8;
   const S = secs.filter(s => !['intro', 'end', 'stop', 'break'].includes(s.role) && s.n >= 8), put = s => {
     const moves = new Set(tl.changes.filter(c => c.t < tl.bars[s.from + s.n - 1].at + 1 && c.end > tl.bars[s.from + s.n / 2 | 0].at).map(c => c.c.root)).size > 1, L = can.filter(k => k !== last && (k !== 'pedal' || moves) && (k !== 'push' || tl.bars[s.from + 4])); if (!L.length) return;
     const kind = L[Math.floor(r() * L.length)], half = s.n >> 2 << 1, [k, n] = { stop: [s.n - 1, 1], unison: [s.n - 1, 1], three: [s.n - 2, 2], push: [half, 0], duo: [s.n - 4, 4], drop: [s.n - 4, 4], pedal: [half, s.n - half] }[kind], b = tl.bars[s.from + k], e = tl.bars[s.from + k + Math.max(1, n) - 1]; if (!b || tl.bars.slice(s.from + k, s.from + k + Math.max(1, n)).some(x => x.chords.some(c => c.c.nc))) return;
@@ -57,4 +57,16 @@ export function act(w, ns, ev, { bars, tl, style, key, grid, make, stops, sing, 
     const type = style[w]?.type; if (w !== 'bass' && !['chords', 'comp'].includes(type)) return type === 'pad' ? ns : away(ns, ev.a, ev.z); let cell = ''; for (let s = 0; s < all; s++) cell += at.includes(s) ? (w === 'bass' ? 'R' : 'X') : at.some(q => s > q && s < q + (grid === 3 ? 3 : 4)) ? '-' : '.'; const B = bars.filter(b => b.at >= ev.a), N = make({ ...part, cell, push: true }, B), end = when.at(-1), at2 = n => Math.abs((n.hit ?? n.t) - end) < 40; if (w !== 'bass' && !N.some(at2)) N.push(...make({ ...part, cell: cell.replaceAll('X', 'x'), push: false }, B).filter(at2)); return N.length ? [...away(ns, ev.a, ev.z), ...N] : ns;
   }
   return ns;
+}
+/** What people from the book do together (people/live.mjs). Their parts are written out for the whole section, so it is done to what is there. */
+export const PEOPLE = (loud, ease) => ease || !loud ? ['stop', 'duo'] : ['stop', 'duo', 'unison'];
+/** @param by  { player: notes } for one section.   @param neck  puts a line on the low strings of a guitar   @param crew  everybody in the band: a guitarist who was sitting this section out still comes in with the line */
+export function everybody(by, ev, { style, key, tl, neck, crew = [] }) {
+  if (ev.kind === 'unison') by = { ...Object.fromEntries(['gtr', 'gtrR'].filter(w => crew.includes('gtr')).map(w => [w, []])), ...by }; const { a, z } = ev, out = {}, on = n => Math.abs(n.t - a) < T * .12, L = ev.kind === 'unison' ? line(ev, { style, key, tl }).notes : null, low = L && [...by.bass || []].sort((p, q) => p.t - q.t)[0]; for (const [w, ns] of Object.entries(by)) {
+    const drums = w === 'drums', rest = away(ns, a, z, drums); if (ev.kind === 'duo') out[w] = drums || w === 'bass' ? ns : rest;
+    else if (ev.kind === 'stop') { const at = b => b === 3 ? T / 3 : T / 4, g = style.grid === 3 ? 3 : 4, one = ns.filter(on); if (drums) { out[w] = [...rest, ...one.filter(n => 'KCSXT'.includes(n.lane)), ...(one.some(n => n.lane === 'K') ? [] : [{ t: a, lane: 'K', v: .9, d: T }]), ...(one.some(n => n.lane === 'C') ? [] : [{ t: a, lane: 'C', v: .6, d: T * 3 }]), ...Array.from({ length: Math.max(0, Math.floor((z - a) / T + .01) - 1) }, (_, i) => ({ t: a + (i + 1) * T, lane: 'P', v: .34, d: T })) /* his foot goes on, so that you know where you are */, ...[[4, .4], [2, .56], [1, .74]].map(([k, v]) => ({ t: z - k * at(g), lane: 'S', v, d: T }))]; continue; }
+      const first = one.length ? one : w === 'bass' || w.startsWith('gtr') && w.length < 5 ? ns.filter(n => n.t >= a && n.t < z).slice(0, 1).map(n => ({ ...n, t: a, hit: a })) : []; out[w] = [...rest, ...first.map(n => ({ ...n, d: Math.min(Math.max(n.d, T * .5), T * .95), art: null }))]; }
+    else if (!['gtr', 'gtrR', 'bass'].includes(w)) out[w] = drums ? ns : rest;
+    else { const v = n => .72 + (n.a - .9) * .3, base = L.map(n => ({ t: n.t, d: n.d, m: w === 'bass' ? n.m - 12 : n.m, v: v(n), hit: n.t, sec: low?.sec })); while (w === 'bass' && Math.min(...base.map(n => n.m)) < style.bass.range[0]) base.forEach(n => n.m += 12); out[w] = [...rest, ...(w === 'bass' ? base.map(n => ({ ...n, tok: 'R' })) : neck(base).map(n => w === 'gtrR' ? { ...n, take: 2 } : n))]; } }
+  for (const w of Object.keys(out)) out[w].sort((p, q) => p.t - q.t || (p.m || 0) - (q.m || 0)); return out;
 }
