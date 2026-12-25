@@ -199,6 +199,10 @@ function withResponse(s, spec) {
 }
 function buildSong(src, spec) {
   const s = normalizeSong(structuredClone(src));
+  const context = src[scoreSource];
+  if (context?.sections && context.signature === JSON.stringify([src.key, src.meter, src.sections]))
+    s[scoreSource] = { ...context, signature: null, sections: normalizeSong({ ...s, sections: context.sections }).sections };
+  else if (spec.source === 'stage' && spec.loop) s[scoreSource] = true;
   if (spec.ensemble === true) s[__mods.arranger.rehearsal] = true;
   else if (spec.ensemble?.conversation === true || spec.ensemble?.taste === true) {
     const { memory, foreground, conversation, taste } = spec.ensemble;
@@ -212,6 +216,13 @@ function buildSong(src, spec) {
   }
   else if (spec.ensemble?.memory === true) s[__mods.arranger.rehearsal] = { memory: true };
   if (spec.tonic) s.key = { tonic: tonicName(spec.tonic), mode: MODE_FROM_SCALE[spec.scale] || s.key.mode };
+  // Changing the Stage speed scales the whole performance, including
+  // written changes of tempo. Recompute from the untouched chart each time.
+  if (spec.source === 'stage' && spec.tempo > 0 && spec.tempo !== s.tempo) {
+    const ratio = spec.tempo / s.tempo;
+    for (const sec of s.sections) if (sec.tempo != null) sec.tempo *= ratio;
+    if (s[scoreSource]?.sections) s[scoreSource].ratio = (s[scoreSource].ratio ?? 1) * ratio;
+  }
   if (spec.tempo) s.tempo = spec.tempo;
   s.style = prefs.style;
   const st = STYLES[s.style] || STYLES.pop;
@@ -230,6 +241,7 @@ function buildSong(src, spec) {
   if (beat) {
     s.patterns = { ...(s.patterns || {}), [bid]: fitBeat(beat, gridFor(s.style, s.meter).steps) };
     for (const sec of s.sections) if (!sec.beat) sec.beat = bid;
+    for (const sec of s[scoreSource]?.sections || []) if (!sec.beat) sec.beat = bid;
   }
   return withResponse(s, spec);
 }

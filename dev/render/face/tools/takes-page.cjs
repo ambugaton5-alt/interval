@@ -54,7 +54,7 @@ const url = 'http://127.0.0.1:' + (process.env.PORT || 41761) + '/stage.html?fla
       const key = 'scratch-' + i, pages = [a, b];
       await a.evaluate(({ key, seed }) => { localStorage[key] = JSON.stringify({ mine: seed }); }, { key, seed });
       await Promise.all(pages.map(p => p.evaluate(async key => {
-        const { shelf } = await import('./keep.js'), w = window.scratch = shelf(localStorage, key);
+        const { shelf } = await import('/dev/render/face/keep.js'), w = window.scratch = shelf(localStorage, key);
         addEventListener('storage', e => { if (e.key === key) w.heard(); });
       }, key)));
       const at = Date.now() + 35;
