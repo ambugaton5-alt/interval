@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three looks at each change</title>
+<style>
+  :root{--paper:#fbf3e1;--page:#eee2cd;--ink:#312820;--old:#225095;--new:#00705c;--move:#a94c16;--thin:#956c44}
+  @media(prefers-color-scheme:dark){
+    :root{--paper:#302e2a;--page:#201f1c;--ink:#f3e2c2;--old:#96baf8;--new:#8ad5b6;--move:#ffac64;--thin:#b6a485}
+  }
+  body{background:var(--page);color:var(--ink);font:clamp(16px,1.05vw,24px)/1.4 Georgia,serif;margin:auto;max-width:114em;padding:1em 2vw}
+  h1,h2{font-weight:400;margin:.3em 0}
+  h1{font-size:1.7em}h2{font-size:1.25em}
+  section{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin-bottom:1.2em}
+  figure{margin:0}
+  svg{display:block;background:var(--paper);width:100%;border-radius:.25em}
+  text{font:20px Georgia,serif;text-anchor:middle;dominant-baseline:central}
+  figcaption{margin:.4em .5em}
+  strong{color:var(--new)}
+  @media(max-width:980px){section{grid-template-columns:1fr}body{max-width:36em}}
+</style>
+<h1>Three looks at each change</h1>
+<main></main>
+<script>
+const main = document.querySelector('main')
+const color = k=>'var(--'+k+')'
+const word = (x,y,s,k='ink')=> '<text x="'+x+'" y="'+y+'" fill="'+color(k)+'">'+s+'</text>'
+const path = (points,k='thin',width=1.7)=> '<polyline points="'+points.join(' ')+'" fill="none" stroke="'+color(k)+'" stroke-width="'+width+'"/>'
+const mark = (x,y,s,k='ink')=>'<circle cx="'+x+'" cy="'+y+'" r="18" fill="'+color(k)+'"/>'+word(x,y,s,'paper')
+const row = (names,x,y,gap,k)=> names.map((n,i)=>mark(x+i*gap,y,n,k)).join('')
+function group(question) {main.insertAdjacentHTML('beforeend','<h2>'+question+'</h2><section></section>')}
+function plate(svg,note,chosen=false){
+  main.lastElementChild.insertAdjacentHTML('beforeend','<figure><svg viewBox="0 0 500 188">'+svg+'</svg><figcaption>'+(chosen?'<strong>Try this. </strong>':'')+note+'</figcaption></figure>')
+}
+
+group('Modulation · Where does the key change?')
+const chords=['C','G7','C','Am','D7','G','D7','G']
+plate(path([[39,58],[39,44],[219,44],[219,58]],'old',3)+path([[219,129],[219,143],[459,143],[459,129]],'new',3)
+  +word(129,22,'C major  ·  vi','old')+word(339,165,'ii  ·  G major','new')
+  +chords.map((n,i)=>mark(39+60*i,94,n,i<3?'old':i>3?'new':'ink')).join(''),
+  'Read one line. The two brackets meet at Am, the chord with two jobs.',true)
+plate(word(81,35,'C major','old')+row(chords.slice(0,4),177,35,79,'old')
+  +word(81,150,'G major','new')+row(chords.slice(3),177,150,69,'new')
+  +path([[414,56],[414,76],[177,111],[177,129]])+word(300,63,'vi becomes ii'),
+  'Compare two lines. Finding the next chord takes a jump across the sheet.')
+plate([['C','D','E','F','G','A','B'],['C','D','E','F♯','G','A','B']].map((a,i)=>
+  word(37,53+i*83,i?'G':'C',i?'new':'old')+a.map((n,j)=>mark(94+60*j,53+i*83,n,j===3?'move':i?'new':'old')).join('')).join('')
+  +path([[274,73],[274,116]],'move',3),'Compare the scales. The new note stands out. The two cadences disappear.')
+
+group('Chromatic mediants · What stays on the same pitch?')
+plate(path([[141,43],[141,137],[250,91],[141,43]],'old')+path([[359,25],[359,158],[250,91],[359,25]],'new')
+  +word(69,92,'C major','old')+word(430,92,'E major','new')
+  +mark(141,43,'G','old')+mark(141,137,'C','old')+mark(250,91,'E')+mark(359,25,'G♯','new')+mark(359,158,'B','new'),
+  'One piece belongs to both triangles. Let it ring while the others move.',true)
+plate([['G','G♯',50,25],['E','E',94,94],['C','B',138,163]].map(([a,b,y,z],i)=>
+  path([[140,y],[360,z]],i===1?'new':'thin')+mark(140,y,a)+mark(360,z,b)).join('')
+  +word(55,94,'C major')+word(445,94,'E major'),'Trace three voices. Two copies of E suggest striking it again.')
+plate(word(88,34,'C major','old')+word(412,34,'E major','new')
+  +row(['C','G'],55,92,70,'old')+row(['B','G♯'],375,92,70,'new')
+  +mark(250,92,'E')+word(250,135,'Held')+path([[154,92],[225,92]])+path([[275,92],[346,92]]),
+  'Sort the five pitches by chord. The order hides the contrary motion.')
+
+group('Upper structures · Which note supplies the ♯11?')
+plate(word(74,47,'D major','new')+row(['D','F♯','A'],180,47,83,'new')+path([[29,94],[471,94]])
+  +word(74,141,'C7','old')+row(['C','E','B♭'],180,141,83,'old')+word(423,46,'Top')+word(423,141,'Base'),
+  'Stack two familiar groups. It takes words to show where the extensions are.')
+plate(word(99,21,'D major','new')+row(['D','F♯','A'],45,59,55,'new')
+  +word(99,167,'C7','old')+row(['C','E','B♭'],45,129,55,'old')
+  +path([[186,94],[248,94]])+path([[235,85],[248,94],[235,103]])
+  +row(['D','F♯','A'],300,64,75,'new')+row(['C','E','B♭'],300,124,75,'old')
+  +path([[273,94],[477,94]])+['9','♯11','13'].map((n,i)=>word(300+i*75,25,n)).join('')
+  +['1','3','♭7'].map((n,i)=>word(300+i*75,165,n)).join(''),
+  'Hear each group alone, then together. Each upper note gains a number over C.',true)
+plate(path([[40,146],[110,146],[110,122],[180,122],[180,98],[250,98],[250,74],[320,74],[320,50],[390,50],[390,26],[460,26]])
+  +['C','E','B♭','D','F♯','A'].map((n,i)=>mark(75+i*70,146-i*24,n,i<3?'old':'new')).join('')
+  +word(125,36,'C7 with 9, ♯11, 13'),'Read up from the bass. Equal steps suggest equal intervals.')
+</script>
+</html>
