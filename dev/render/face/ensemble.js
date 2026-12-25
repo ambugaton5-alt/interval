@@ -9,7 +9,7 @@ export const onMove = f => { moves.add(f); return () => moves.delete(f); };
 
 async function start() {
   const ctx = sound.clock(); if (ctx.sampleRate !== SR) console.info(`The sound card runs at ${ctx.sampleRate} Hz; the new band is written for ${SR}.`); const able = globalThis.STAGE_HOSTED ? null : await fetch('dev/ensemble/live/able').then(r => r.ok ? r.json() : null).catch(() => null); let b;
-  if (able?.able) { const { StudioBand } = await import('../../ensemble/practice/studio-band.js'); b = new StudioBand({ ctx }); b.studio = true; } else b = new Band({ ctx, small: phone() || !!globalThis.STAGE_HOSTED, ...(globalThis.STAGE_FILES?.packs === undefined ? {} : { packs: globalThis.STAGE_FILES.packs }) });
+  if (able?.able) { const { StudioBand } = await import('../../ensemble/practice/studio-band.mjs'); b = new StudioBand({ ctx }); b.studio = true; } else b = new Band({ ctx, small: phone() || !!globalThis.STAGE_HOSTED, ...(globalThis.STAGE_FILES?.packs === undefined ? {} : { packs: globalThis.STAGE_FILES.packs }) });
   await b.start(); await b.ask('watch', { on: true }); b.addEventListener('tell', e => hear(e.detail)); b.addEventListener('problem', e => { news = e.detail; console.info('The band: ' + e.detail); }); b.addEventListener('state', () => { if (!b.playing && state === 'playing') { state = 'ready'; tell(); } }); b.addEventListener('song', e => { face = e.detail; }); return b;
 }
 export function open() { if (opening) return opening; state = 'opening'; opening = start().then(b => { B = b; why = ''; state = 'ready'; tell(); return true; }, e => { opening = null; state = 'closed'; why = e.message; console.info('No new band: ' + e.message); tell(); return false; }); tell(); return opening; }

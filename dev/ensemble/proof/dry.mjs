@@ -1,0 +1,6 @@
+// How far the sound falls between hits. A wash fills the gaps, so the fall shrinks.
+//   node dev/ensemble/proof/dry.mjs a.wav b.wav …
+import { read } from '../ears.mjs'; import path from 'node:path';
+const band = (x, lo, hi) => { const y = new Float32Array(x.length); let a = 0, b = 0; const ka = 1 - Math.exp(-2 * Math.PI * hi / 48000), kb = 1 - Math.exp(-2 * Math.PI * lo / 48000); for (let i = 0; i < x.length; i++) { a += ka * (x[i] - a); b += kb * (a - b); y[i] = a - b; } return y; };
+export function gaps(L, R) { const m = L.map((v, i) => (v + R[i]) / 2), out = {}; for (const [k, lo, hi] of [['low', 60, 250], ['mid', 300, 1500], ['high', 2000, 8000]]) { const y = band(m, lo, hi), H = 480, e = []; for (let i = 0; i + H <= y.length; i += H) { let s = 0; for (let j = i; j < i + H; j++) s += y[j] * y[j]; e.push(10 * Math.log10(s / H + 1e-9)); } const falls = []; for (let i = 3; i + 25 < e.length; i++) if (e[i] - e[i - 3] > 6 && e[i] >= Math.max(...e.slice(i - 3, i + 4))) falls.push(e[i] - Math.min(...e.slice(i + 4, i + 25))); falls.sort((a, b) => a - b); out[k] = +(falls[falls.length >> 1] || 0).toFixed(1); } return out; }
+if (process.argv[1]?.endsWith('dry.mjs')) for (const f of process.argv.slice(2)) { const { L, R } = read(f); console.log(path.basename(f).padEnd(26), JSON.stringify(gaps(L, R))); }
