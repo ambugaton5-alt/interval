@@ -13,7 +13,7 @@
 
 ## Why it is like this
 
-- Killion and Duke (2025) filmed six trumpet players practising. After a mistake they mostly made the passage simpler, by speed or by length, and usually got the simpler one within a try or two. Six people, and expert ones. It is why the two big keys are Slower and Smaller.
+- Killion and Duke (2025) filmed six trumpet players at practice. After a mistake they mostly made the passage simpler, by speed or by length, and usually got the simpler one within a try or two. Six people, and expert ones. It is why the two big keys are Slower and Smaller.
 - Duke and others (2009), seventeen pianists learning one passage: what the best ones did with a mistake mattered more than how often or how long they played. So nothing here counts repetitions.
 - Guitar Pro, Soundslice and Anytune can all speed a loop up on every pass whether or not it went well. Here the speed only goes up when you press.
 
