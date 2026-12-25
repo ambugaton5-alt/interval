@@ -8,7 +8,7 @@ So `tell` and `riffs` are off again. What was learned from comparing the parts h
 
 - **A note is noticed when it moves into a silence, not when it is held.** To hold the Dorian note, the keys gave up their stabs for a whole note, and the groove went with them. In the old one the note came as the second of two quick notes in a gap.
 - **A riff needs a floor.** The old one stays on the chord. The new one changed power chord on nearly every accent and took the bass along.
-- **The funk's parts were written by a person's rules of taste, one part fitted to another. The 7/8 had no written parts at all.** Rules can say which notes are allowed. They can't say why anybody would want to hear it again.
+- **The funk's parts were written by hand, one fitted to another. The 7/8 had no written parts at all.** Rules can say which notes are allowed. They can't say why anybody would want to hear it again.
 
 Next to that, my measurements were no help. They said both new versions were better.
 
@@ -27,7 +27,7 @@ Next to that, my measurements were no help. They said both new versions were bet
 | `idiom` | Everybody in a genre counts at the same speed | See "Put right" |
 | `wink` | Two or three surprises in three minutes | Sections changed, always in the same order |
 
-- In the page's address: `?band=old` or `?band=new`.
+- In the page's address: `?band=old`, or `?band=new` for everything he hasn't turned down, the written parts included.
 - In a song: `taste: 'old'`, or one at a time, `taste: { riffs: false }`.
 - When he has chosen, set `now`, write the date and his words in `heard`, and take the loser out.
 - `old` is note for note what 24 December played, in all 59 styles. A test holds it to that.

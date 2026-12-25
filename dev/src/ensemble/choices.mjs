@@ -14,7 +14,8 @@ export const CHOICES = {
   tell: { now: false, heard: '25 Dec 2026, blind. D Dorian funk: the old one made it plainer that it isn’t D minor. Holding the note cost the keys their stabs.', what: 'the note that makes the mode is on top of a chord and held, and the players see to it together', was: 'it could sit in the middle of a chord a fifth of a beat long' },
 };
 export const NAMES = Object.keys(CHOICES);
-const flat = v => Object.fromEntries(NAMES.map(k => [k, v])); let asked = null, word = null;
+const flat = v => Object.fromEntries(NAMES.map(k => [k, v && !(CHOICES[k].heard && !CHOICES[k].now)])); // new is everything that hasn't been heard and turned down
+ let asked = null, word = null;
 const read = t => t == null ? null : t === 'old' ? flat(false) : t === 'new' ? flat(true) : typeof t === 'object' ? t : (() => { throw Error(`I don’t know the taste “${t}”. It is old, new, or a list of ${NAMES.join(', ')}.`); })();
 /** What the page asked for, for every song that doesn’t say. */
 export const ask = t => { asked = read(t); word = t; };
