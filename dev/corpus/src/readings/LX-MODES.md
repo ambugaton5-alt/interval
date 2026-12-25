@@ -377,8 +377,8 @@ A Dorian vamp is usually just two chords, the minor i and a major IV: Dm and G i
   "fam": "diatonic",
   "m": 2,
   "view": "relative",
-  "listen": "the same seven letters in every row. Only the blue home marker moves, and every number is measured from it. Tap one window and read that note’s seven different jobs.",
-  "alt": "The relative view: C major’s seven notes, with each of its seven modes starting one note higher, D Dorian selected."
+  "listen": "the two homes. Press Hear D Dorian, then Hear C major.",
+  "alt": "D Dorian beside C major, with the same notes and different homes."
 }
 ```
 
