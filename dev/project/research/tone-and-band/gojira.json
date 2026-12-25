@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "rig": "gojira",
+  "source": "gojira.md",
+  "units": "Unmarked knobs use 0 to 10 travel. Pan 0 is centre. Db, Hz and Ms are absolute units. Unlisted effects and mics bypassed, other controls at factory default. Numeric factorySlot strings count from 1.",
+  "presets": [
+    {
+      "role": "clean",
+      "styles": ["thall", "lowriff"],
+      "blocks": [
+        {"id": "input", "params": {"mode": "mono", "gainDb": 0, "transposeSemitones": 0}},
+        {"id": "chorus", "params": {"rateHz": 0.4, "depth": 2, "feedback": 0.5, "mix": 1}},
+        {"id": "amp", "params": {"model": "CLN", "bright": false, "gain": 3, "bass": 4, "mid": 5, "treble": 4.5, "level": 5}},
+        {"id": "cab", "params": {"model": "CLN", "linked": true, "mics": [{"factorySlot": "1", "position": 4, "distance": 1, "levelDb": 0, "pan": 0, "invert": false}]}},
+        {"id": "reverb", "params": {"mix": 1.5, "decay": 3, "highPassHz": 250, "lowPassHz": 6000, "shimmer": false}},
+        {"id": "output", "params": {"gainDb": 0}}
+      ]
+    },
+    {
+      "role": "rhythm",
+      "styles": ["metal", "death", "thrash"],
+      "blocks": [
+        {"id": "input", "params": {"mode": "mono", "gainDb": 0, "gateThresholdDb": -60, "transposeSemitones": 0}},
+        {"id": "amp", "params": {"model": "HOT", "gain": 4, "bass": 3, "mid": 5, "treble": 4, "master": 4, "presence": 4, "depth": 4, "level": 5}},
+        {"id": "cab", "params": {"model": "HOT", "linked": true, "mics": [{"factorySlot": "1", "position": 4, "distance": 0.5, "levelDb": -3, "pan": 0, "invert": false}, {"factorySlot": "2", "position": 6, "distance": 0.5, "levelDb": -10, "pan": 0, "invert": false}]}},
+        {"id": "eq", "params": {"highPassHz": 75, "lowPassHz": 9000, "bandsDb": [0, 0, 0, 0, 0, 0, 0, 0, 0]}},
+        {"id": "output", "params": {"gainDb": 0}}
+      ]
+    },
+    {
+      "role": "lead",
+      "styles": ["gallop", "powermetal"],
+      "blocks": [
+        {"id": "input", "params": {"mode": "mono", "gainDb": 0, "transposeSemitones": 0}},
+        {"id": "od", "params": {"dist": 1, "level": 5.5, "tone": 4}},
+        {"id": "amp", "params": {"model": "RUST", "gain": 5.5, "bass": 4, "mid": 6.5, "treble": 4, "master": 4, "presence": 3.5, "depth": 4, "level": 5}},
+        {"id": "cab", "params": {"model": "RUST", "linked": true, "mics": [{"factorySlot": "1", "position": 5, "distance": 1, "levelDb": 0, "pan": 0, "invert": false}]}},
+        {"id": "postDelay", "params": {"sync": "free", "timeMs": 285, "pingPong": false, "mix": 1.4, "feedback": 2, "tone": 4, "tapeSat": 1, "tapeMod": 0.5}},
+        {"id": "reverb", "params": {"mix": 1, "decay": 2, "highPassHz": 300, "lowPassHz": 5500, "shimmer": false}},
+        {"id": "output", "params": {"gainDb": 0}}
+      ]
+    }
+  ]
+}

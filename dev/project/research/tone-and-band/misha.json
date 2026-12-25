@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "rig": "misha",
+  "source": "misha.md",
+  "units": "Unmarked knobs use 0 to 10 travel. Pan 0 is centre. Db, Hz and Ms are absolute units. Unlisted effects and mics bypassed, other controls at factory default. Numeric factorySlot strings count from 1.",
+  "presets": [
+    {
+      "role": "clean",
+      "styles": ["prog", "math58"],
+      "blocks": [
+        {"id": "input", "params": {"mode": "mono", "gainDb": 0, "transposeSemitones": 0}},
+        {"id": "horizonCompressor", "params": {"intensity": false, "detail": 5, "mix": 3, "comp": 2, "volume": 4}},
+        {"id": "amp", "params": {"model": "Clean", "voice": 1, "boost": false, "gain": 3, "bass": 4, "mid": 5, "treble": 6, "presence": 6, "master": 4, "output": 5}},
+        {"id": "cab", "params": {"model": "Clean", "mics": [{"factorySlot": "Ribbon 121", "position": 4, "distance": 1.5, "levelDb": 0, "pan": 0, "invert": false}]}},
+        {"id": "reverb", "params": {"mode": "normal", "mix": 1.5, "preDelay": 1, "decay": 3, "highPass": 2, "lowPass": 7}},
+        {"id": "output", "params": {"gainDb": 0}}
+      ]
+    },
+    {
+      "role": "rhythm",
+      "styles": ["lowriff", "djent", "thall"],
+      "blocks": [
+        {"id": "input", "params": {"mode": "mono", "gainDb": 0, "transposeSemitones": 0}},
+        {"id": "precisionDrive", "params": {"drive": 0, "attack": 6, "volume": 6, "bright": 4, "gate": 0}},
+        {"id": "amp", "params": {"model": "Rhythm", "voice": 1, "gain": 4, "bass": 4, "mid": 5, "treble": 4.5, "presence": 5, "master": 4, "output": 5}},
+        {"id": "cab", "params": {"model": "Rhythm", "mics": [{"factorySlot": "Dynamic 57 Off-Axis", "position": 4.5, "distance": 0.5, "levelDb": 0, "pan": 0, "invert": false}]}},
+        {"id": "eq", "params": {"highPassHz": 70, "lowPassHz": 9000, "bandsDb": [0, 0, 0, 0, 0, 0, 0, 0, 0]}},
+        {"id": "output", "params": {"gainDb": 0}}
+      ]
+    },
+    {
+      "role": "lead",
+      "styles": ["prog", "powermetal"],
+      "blocks": [
+        {"id": "input", "params": {"mode": "mono", "gainDb": 0, "transposeSemitones": 0}},
+        {"id": "amp", "params": {"model": "Lead", "voice": 1, "gain": 5, "bass": 4, "mid": 6, "treble": 5, "presence": 4, "master": 4, "output": 5}},
+        {"id": "cab", "params": {"model": "Lead", "mics": [{"factorySlot": "Ribbon 121", "position": 4, "distance": 1, "levelDb": 0, "pan": 0, "invert": false}]}},
+        {"id": "stereoDelay", "params": {"mode": "stereo", "sync": "free", "timeMs": 340, "mix": 1.5, "feedback": 2, "ducker": 6, "lowCut": 3, "highCut": 6, "mod": 1}},
+        {"id": "output", "params": {"gainDb": 0}}
+      ]
+    }
+  ]
+}

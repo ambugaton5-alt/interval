@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "rig": "mayer",
+  "source": "mayer.md",
+  "units": "Unmarked knobs use 0 to 10 travel. Pan 0 is centre. Db, Hz and Ms are absolute units. Unlisted effects and mics bypassed, other controls at factory default. Numeric factorySlot strings count from 1.",
+  "presets": [
+    {
+      "role": "clean",
+      "styles": ["swing", "funk", "neosoul"],
+      "blocks": [
+        {"id": "input", "params": {"mode": "mono", "gainDb": 0, "transposeSemitones": 0}},
+        {"id": "amp", "params": {"model": "Headroom Hero", "input": "NOR", "bright": false, "midBoost": false, "gain": 3, "bass": 4, "mid": 5, "treble": 5, "master": 4, "output": 5}},
+        {"id": "cab", "params": {"model": "Headroom Hero", "mics": [{"factorySlot": "Ribbon 121", "position": 4, "distance": 1, "levelDb": 0, "pan": 0, "invert": false}]}},
+        {"id": "eq", "params": {"highPassHz": 70, "lowPassHz": 10000}},
+        {"id": "output", "params": {"gainDb": 0}}
+      ]
+    },
+    {
+      "role": "rhythm",
+      "styles": ["shuffle", "slowblues"],
+      "blocks": [
+        {"id": "input", "params": {"mode": "mono", "gainDb": 0, "transposeSemitones": 0}},
+        {"id": "justaBoost", "params": {"mode": "clean", "volume": 2}},
+        {"id": "amp", "params": {"model": "Three-in-One", "gain": 4, "smoothOperator": 5, "headroomHero": 4, "signature83": 3, "output": 5, "roomSize": "small", "roomSend": 1}},
+        {"id": "output", "params": {"gainDb": 0}}
+      ]
+    },
+    {
+      "role": "lead",
+      "styles": ["slowblues", "soul68"],
+      "blocks": [
+        {"id": "input", "params": {"mode": "mono", "gainDb": 0, "transposeSemitones": 0}},
+        {"id": "tealbreaker", "params": {"mode": "TS", "gain": 5, "tone": 4, "level": 4}},
+        {"id": "millipede", "params": {"timeMs": 60, "feedback": 1, "blend": 1.2}},
+        {"id": "amp", "params": {"model": "Signature 83", "voice": "EQ-2", "bright": false, "gain": 4, "bass": 4, "mid": 5, "treble": 5, "presence": 4, "master": 4, "output": 5}},
+        {"id": "cab", "params": {"model": "Signature 83", "mics": [{"factorySlot": "Dynamic 57 Off-Axis", "position": 4.5, "distance": 1, "levelDb": 0, "pan": 0, "invert": false}]}},
+        {"id": "studioVerb", "params": {"mode": "plate", "mix": 1, "preDelay": 0.5, "decay": 2, "lowCut": 3, "highCut": 6}},
+        {"id": "output", "params": {"gainDb": 0}}
+      ]
+    }
+  ]
+}
