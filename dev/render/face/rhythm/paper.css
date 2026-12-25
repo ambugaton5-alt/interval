@@ -1,0 +1,53 @@
+@font-face{font-family:Interval;src:url(/fonts/interval-sans-normal-4d357f0851.woff);font-weight:100 1000}
+:root{--ink:#25221f;--quiet:#605b53;--fine:#211a122c;--card:#fcfbf7;--key:url(/paper/key-day.png);--lift:url(/paper/key-lift-day.png);--shadow:url(/paper/card-day.png);--tooth:url(/paper/tooth-day.png);--sheet:url(/paper/folio/sheet-day.webp);--accent:#bd4128;--base:#efece6;color-scheme:light}
+:root.night{--ink:#eeeae1;--quiet:#c0b9ac;--fine:#ebe4d430;--card:#1b1b19;--key:url(/paper/bp-key-night.png);--lift:url(/paper/bp-key-lift-night.png);--shadow:url(/paper/bp-card-night.png);--tooth:url(/paper/bp-tooth-night.png);--sheet:url(/paper/folio/sheet-night.webp);--base:#121211;--accent:#fc795d;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--base) var(--sheet) center/512px;font:480 clamp(19px,2.18vh,34px)/1.4 Interval,sans-serif}
+header,.bar,#actions,#lesson,#palette,label,strong{display:flex;align-items:center;gap:1em}
+header{height:4.1em;padding:0 5vw;border-bottom:1px solid var(--fine)}
+strong{font-size:1.18em;letter-spacing:-.04em;gap:.36em;margin-right:1em}
+strong svg{width:1.8em}
+.space{flex:1}
+main{width:88vw;max-width:94em;margin:clamp(1.8em,6vh,3em) auto 2em}
+button,select,input,.file,dialog{position:relative;font:inherit;color:inherit;cursor:pointer;background:var(--card) var(--tooth) center/240px;background-blend-mode:soft-light;border:0 solid transparent;border-radius:10px;box-shadow:inset 0 1px 1px #ffffff47,inset 0 -1px 1px #0002;border-image:var(--key) 52 fill/26px/14px;padding:.61em 1em;white-space:nowrap;transition:transform .18s}
+button:hover:enabled,select:hover,.file:hover{border-image:var(--lift) 76 fill/38px/26px;transform:translateY(-1px)}
+button:active:enabled,.file:active{border-image:none;transform:translateY(2px);transition-duration:.07s}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+select{padding-right:1.5em;border-right:solid transparent .6em}
+option,optgroup{font:500 .87em Interval;background:var(--card)}
+#example{max-width:40vw;font-weight:640;font-size:1.15em}
+#signature{color:var(--quiet);font-variant-numeric:tabular-nums}
+#lesson{display:grid;grid-template-columns:1fr auto;margin:1.6em 0;min-height:3.9em;gap:.6em 1em}
+h1{font-size:1.81em;line-height:1.19;letter-spacing:-.027em;font-weight:570;margin:0;text-wrap:balance}
+#answer{margin:.2em 0;grid-column:1/-1;max-width:100ch;text-wrap:pretty;font-size:1.12em}
+#picture{background:var(--card) var(--tooth) center/240px;background-blend-mode:soft-light;border:0 solid transparent;border-image:var(--shadow) 56 fill/28px/14px;border-radius:12px;box-shadow:inset 0 1px 1px #fff3}
+#actions{margin-top:1.55em}
+.ink,button[aria-pressed=true]{background-color:var(--ink);color:var(--card)}
+#play{min-width:7.25em;font-weight:620}
+#play:before{content:'';display:inline-block;width:.7em;height:.7em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);margin-right:.6em}
+#play.running:before{clip-path:none}
+label{gap:.6em}
+input[type=number]{width:5.45em;padding-right:.3em}
+#hint{font-size:.92em;color:var(--quiet)}
+#edit{margin:1.2em 0;border-top:1px solid var(--fine);padding:1em 0}
+#edit .bar,#palette{flex-wrap:wrap;gap:.65em}
+#edit .bar{margin-top:1em}
+#edit :is(button,select,.file){padding:.48em .8em}
+input[type=range]{accent-color:var(--ink);width:7em;padding:0;border-image:none}
+.file input{position:absolute;inset:0;opacity:0;width:100%}
+.file:focus-within{outline:2px solid}
+dialog{padding:1.6em;cursor:default}
+dialog::backdrop{background:#19140e55}
+dialog label,dialog .bar{margin:1em 0;justify-content:space-between}
+dialog .bar{margin-bottom:0}
+h2{margin:0 0 1em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+main:has(.compact){margin-top:1.65em}
+main:has(.compact) #lesson{margin:1.15em 0}
+main:has(#edit:not([hidden])){margin-top:1em}
+main:has(#edit:not([hidden])) #lesson{margin:.82em 0;min-height:2em}
+main:has(#edit:not([hidden])) #actions{margin-top:1em}
+#edit{font-size:.94em}
+#lesson[hidden]+#picture{margin-top:1.4em}
