@@ -24,7 +24,9 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 
 ## Joined on 25 December
 
-All of Astra's branches up to 25 December, midday, are on `one-neck` and in use: `rhythm`, `pictures`, `real-music`, `both-takes`, `patient-tuner`, `find-the-answer`, `homes`, `true-figures`, `way-out`, `other-places`, `wording-changes`, `theory-map`, `one-sound`, `far-pictures`, `lesson-beats` and `saved-songs`, whose two patches are in. `codex/full-audit` and `claude/living-ink` are pushed by their own sessions and are not merged.
+All of Astra's branches up to 25 December, 15:00, are on `one-neck` and in use: `rhythm`, `pictures`, `real-music`, `both-takes`, `patient-tuner`, `find-the-answer`, `homes`, `true-figures`, `way-out`, `other-places`, `last-demonstrations`, `find-and-return`, `figure-voices`, `lesson-words-2`, `safe-hands`, `one-page`, `where-i-was`, `printed-ideas`, `same-moves`, `wording-changes`, `theory-map`, `one-sound`, `far-pictures`, `lesson-beats` and `saved-songs`, whose two patches are in. `claude/living-ink` is joined up to `ffc5c23f`. The reports are here too: `lesson-check-1` to `4`, `lesson-wording`, `second-look` and `scale-loops` beside this page, and the [full audit](../../audit/2026-12-astra-full/START-HERE.md).
+
+Not joined, because they are not finished: `claude/spotlight` (its report still lacks the test results, and it starts from the page as it was this morning) and `claude/band-brain` (three pairs wait for Owner's ears). `claude/tone-and-band` is research for a listening test that has not been held.
 
 ### wording-changes
 **Why.** `lesson-wording` found 294 sentences whose shortest true wording is known, and 63 it wasn't sure of.

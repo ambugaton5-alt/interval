@@ -4,7 +4,7 @@ const NS = 'http://www.w3.org/2000/svg'
 const colour = role => ({home:'home', change:'colour', aim:'root', tone:'second'})[role] || 'ink'
 const shape = role => ({home:'home', change:'colour', aim:'root'})[role] || 'tone'
 
-export function paper(g, P, K, id, p, focus, seen) {
+export function paper(g, P, K, id, p, focus, seen, options = null) {
   const {k,pic} = g, {x,y,w,h} = pic, out = [], pieces = [], hits = []
   const X = a => x+w*a, Y = b => y+h*b, point = (u,v) => [g.back(u),g.up(v)]
   const unit = Math.min(h/16,w/50), grow = sizes(k).k
@@ -19,11 +19,13 @@ export function paper(g, P, K, id, p, focus, seen) {
   }
   if (!seen) {
     text('question',.5,.32,p.question,1.68,.89,'ink',true)
-    const options=choices(id,p)
+    // Keep every answer neutral on the opening plate.
+    const optionInk = options ? 'ink' : 'home'
+    options ??= choices(id,p)
     for (const [i,opt] of options.entries()) {
       const a=(i+.5)/options.length
-      text('option'+i,a,.66,opt.text,1.53,.27,'home',true)
-      line('rule'+i,X(a-.08),Y(.77),X(a+.08),Y(.77),'home','hair',.65)
+      text('option'+i,a,.66,opt.text,1.53,.27,optionInk,true)
+      line('rule'+i,X(a-.08),Y(.77),X(a+.08),Y(.77),optionInk,'hair',.65)
       hits.push({x:X(a),y:Y(.66),w:w*.285,h:h*.26,label:opt.text,index:i})
     }
     return {out,pieces,hits}
@@ -60,9 +62,10 @@ export function keys(svg,hits,act) {
   const active=document.activeElement, was=svg.contains(active)?active.getAttribute('data-index'):null
   svg.replaceChildren()
   for(const hit of hits) {
+    // The stage leaves Space to a focused picture control marked data-i.
     const r=document.createElementNS(NS,'rect')
     for(const [key,value] of Object.entries({x:hit.x-hit.w/2,y:hit.y-hit.h/2,width:hit.w,height:hit.h,
-      role:'button','aria-label':hit.label,'data-index':hit.index,tabindex:0,class:'hit'})) r.setAttribute(key,value)
+      role:'button','aria-label':hit.label,'data-index':hit.index,'data-i':hit.index,tabindex:0,class:'hit'})) r.setAttribute(key,value)
     r.style.cursor='pointer'
     r.onclick=()=>act(hit.index)
     r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();act(hit.index)}}

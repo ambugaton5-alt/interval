@@ -3,7 +3,8 @@
 // overwritten by looking at it, or an invalid chart can be imported as music.
 const assert = require('node:assert/strict');
 const {good,broken,restore} = require('./damage.cjs');
-const {disk} = require('./page.cjs');
+const {disk,select,play} = require('./page.cjs');
+const {readFile} = require('node:fs/promises');
 module.exports = async function risks(browser,url) {
   const host = new URL(url).origin;
   const problems = [], check = (ok,message) => { if (!ok) problems.push(message); };
@@ -26,7 +27,31 @@ module.exports = async function risks(browser,url) {
     check(loaded.stage === seed,'opening replaced truncated interval-stage');
     check(loaded.old['interval.band.v1'] === old,'opening replaced truncated interval.band.v1');
     check(await p.locator('[data-k=unsaved]').isVisible(),'no warning for unreadable Stage storage');
+    const [download] = await Promise.all([
+      p.waitForEvent('download'),p.locator('[data-k=unsaved]').first().click()
+    ]);
+    assert.equal(download.suggestedFilename(),'interval-unreadable-saves.txt');
+    assert.deepEqual(await readFile(await download.path()),Buffer.from(seed));
+    assert.equal((await witness.evaluate(disk)).stage,seed);
+    console.log('Raw recovery file matches truncated shelf byte-for-byte');
     await p.close();
+    const indented = JSON.stringify({mine:[{id:'valid',form:good}],extension:'♯'},null,2) + '\n';
+    await witness.evaluate(v => {
+      localStorage.clear();
+      localStorage['interval-stage'] = v;
+      localStorage['interval-stage:place'] = '{"oops":';
+    },indented);
+    const clean = await context.newPage();
+    await clean.goto(url);
+    await clean.waitForFunction(() => window.stage?.library && stage.band.ready());
+    const opened = await clean.evaluate(select,{id:'me:valid',form:good,inst:'guitar'});
+    assert.deepEqual(JSON.parse(opened.form),good);
+    assert.equal((await witness.evaluate(disk)).stage,indented);
+    const played = await clean.evaluate(play);
+    assert(played.crossed && played.peak > 0);
+    assert.equal((await witness.evaluate(disk)).stage,indented);
+    console.log('Indented shelf unchanged after opening and playing with damaged navigation');
+    await clean.close();
     await witness.evaluate(() => localStorage.clear());
     const q = await context.newPage();
     await q.goto(url);
@@ -51,6 +76,12 @@ module.exports = async function risks(browser,url) {
     const text = await restore(q,JSON.stringify({data:{mine:[held,long,...bad],over:[incomplete]}}));
     const {mine=[],over=[]} = JSON.parse((await witness.evaluate(disk)).stage);
     check(mine.some(x => JSON.stringify(x) === JSON.stringify(long)),'restore lost the 33rd bar');
+    const final = await q.evaluate(f => {
+      const score = stage.band.score(f);
+      return [score.bars,score.marks.at(-1).bi,score.marks.at(-1).name];
+    },long.form);
+    assert.deepEqual(final,[33,32,'G7']);
+    console.log('33rd written bar reached the band as G7');
     check(!over.length,'restore accepted an incomplete scale track');
     check(mine.some(x => JSON.stringify(x) === JSON.stringify(held)),'restore lost a valid hold');
     for (const x of bad) check(!mine.some(y => y.id === x.id),'restore accepted ' + x.id);

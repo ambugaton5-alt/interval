@@ -44,8 +44,9 @@ async function copies(browser,url,first,total) {
     assert.deepEqual(found.shelf,['base']);
     assert.deepEqual(found.recovered,JSON.parse(storage[found.key]).song);
     await witness.evaluate(() => {
+      const stage = localStorage['interval-stage'];
       const old = Object.keys(localStorage).filter(k => k !== 'interval-stage').map(k => [k,localStorage[k]]);
-      window.unchanged = () => localStorage.length === old.length + 1 && old.every(([k,v]) => localStorage[k] === v)
+      window.unchanged = () => localStorage['interval-stage'] === stage && localStorage.length === old.length + 1 && old.every(([k,v]) => localStorage[k] === v)
         && ['"mine":[]','"over":[]','"drafts":{}','"revisions":{}'].every(s => localStorage['interval-stage'].includes(s));
     });
     const unchanged = async () => {

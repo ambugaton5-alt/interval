@@ -90,7 +90,7 @@ If you lose your place, let the band come round to **C**, the last bar. A is nex
 
 ## Start somewhere else {#start-somewhere-else}
 
-The line works from any fret. Tap a note on string 6 below and the line redraws from there. Each thinner string is one step anticlockwise, and from string 3 to string 2 the line moves up a fret.
+Press **Fourths** to hear the line from G. Then try the same steps on your instrument from another fret on string 6.
 
 ```iv-lens
 {

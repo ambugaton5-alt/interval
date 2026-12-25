@@ -14,7 +14,7 @@
 | W and H, H a little heavier | Carried over, each on a bow from note to note, so that a half step is seen to be half as long |
 | Grip: a close contour | Carried over as `grip` |
 | Rectangle and stack: continuous and dashed outlines | A gold and a violet tint, which read from further off |
-| Tuning seam at rest, as fine dots between strings 3 and 2 | Drawn in the String 2 shift view only. Whether it should always be there is Owner's to choose |
+| Tuning seam at rest, as fine dots between strings 3 and 2, with M3 or P4 named in the gutter | Always there, as Owner chose: a broken brown line with +1 beside it, and an arrow under every shape that crosses. The number switches it off. The distances between all strings stand in the String 2 shift view, where the neck is about nothing else |
 | A halo of paper behind type and lines | The line is lifted instead, with round ends, so nothing is drawn and then rubbed out |
 | Ink exposed in five steps on a 12 Hz clock | Continuous. Ink is laid along the stroke, dries and is blotted up |
 | Muted twins of marks, screens of 60 and 25% | One rule: what stands behind is printed paler and with a finer pen |

@@ -45,7 +45,10 @@ async function damage(browser,url) {
     await p.goto(url);
     await p.waitForFunction(() => window.stage?.library && stage.band.ready());
     assert.deepEqual(await p.evaluate(() => stage.band.yours().map(x => x.id)),['control']);
-    console.log('Legacy shelf: 2 damaged entries filtered silently, control present');
+    await p.evaluate(() => stage.open({id:'songs'}));
+    assert.match(await p.locator('#panel').textContent(),/2 saved songs can’t be read/);
+    await p.evaluate(() => stage.open(null));
+    console.log('Legacy shelf: warning for 2 damaged entries, control present');
     const rejected = await p.evaluate(good => {
       const B = stage.band.raw(), bad = structuredClone(good), S = IntervalStore;
       const many = Array(5).fill({root:7,q:'7'});

@@ -90,9 +90,10 @@ function played(test, seen) {
   if (f.sections[0].beat) assert.deepEqual(seen.pattern, f.patterns[f.sections[0].beat], 'section beat');
 }
 // Original strings from a second document, outside band.js's Storage guard.
-// Stage also writes desk, current song and recents into the same JSON object.
+// Also catch changes to spacing or unknown fields outside the chart wrappers.
 // Require *raw substrings*, including wrappers, list order and revisions.
 function intact(before, after) {
+  assert(after.stage === before.stage, 'entire Stage shelf changed');
   assert.deepEqual(after.old, before.old, 'legacy storage changed');
   const saved = JSON.parse(before.stage), current = JSON.parse(after.stage);
   for (const k of ['mine','drafts','over','revisions']) {
@@ -121,6 +122,7 @@ function faults() {
     [played,play, x => x.duration -= .5], [played,play, x => x.peak = 0], [played,play, x => x.marks.pop()],
     [played,play, x => x.starts[1] = 1], [played,play, x => x.on.bass = true],
     [played,play, x => x.crossed = false], [intact,disk,x => x.old.iv += ' '],
+    [intact,disk,x => x.stage += ' '],
     [intact,disk,x => x.stage = x.stage.replace('[','[ ')]
   ];
   for (const [check, original, plant] of trials) {

@@ -1,14 +1,18 @@
 // Ideas drawn large. One picture over the neck, both cut into the same sheet of paper, and a few words beside them. Every mark in the picture answers to a place on the neck under it.
 // An idea is what the page calls an ex: the neck is given over to it, and given back. It says what the neck shows (scene), which pieces lie in the picture (loose), how the rest of the picture is drawn (draw), and what is said beside it (words).
 // The pieces are the neck's own clay, traced in the same light, so a note that sounds glows in both places at once.
+import { sizes } from './signs.js';
 import * as model from './model.js'; import * as sound from './sound.js'; import * as book from './view-chords.js';
 import { makeKey, show, parse, ascii, mod, clamp, keyOf, SCALES, MODES, FAMILIES, chordsOf } from './kit.js'; import { ruler as modesOf } from './bench.js';
-import { more, PICTURES, RHYTHMS, thumb } from './idea-pictures.js'; import { changes } from './voices/page.js'; import { CHANGES, strands } from './voices/words.js'; import { bars } from './bars/page.js'; import { doors } from './doors/page.js'; import { homes as fork } from './homes/page.js'; import { circle } from './circle/page.js'; import { pictures } from './pictures/index.js';
+import { more, PICTURES, RHYTHMS, thumb } from './idea-pictures.js'; import { changes } from './voices/page.js'; import { CHANGES, strands } from './voices/words.js'; import { bars } from './bars/page.js'; import { doors } from './doors/page.js'; import { homes as fork } from './homes/page.js'; import { circle } from './circle/page.js'; import { boxes } from './boxes/page.js'; import { pictures } from './pictures/index.js';
 import { theoryMap, entry as mapEntry, thumbnail as mapThumb } from './map/page.js'; import { places, entry as placesEntry, thumbnail as placesThumb } from './places/page.js'; import { pages as farPages, entries as farEntries, thumbnails as farThumb } from './pictures/far-page.js';
+import { build, entry as buildEntry, thumbnail as buildThumb } from './build/page.js';
+import { line as melody, entry as lineEntry, thumbnail as lineThumb } from './line/page.js';
 export const LOOSE = 15, DAYS = [1, 3, 7, 16, 35], DAY = 864e5;      // pieces off the strings are numbered as if they lay on a sixteenth string
 export const LIST = [
-  mapEntry, placesEntry, ...farEntries,
-  { id: 'doors', subject: 'The neck', terms: ['pentatonic', 'caged', 'position'], name: 'Out of the box', ask: 'How do you leave a box and come back another way?', words: 'Grow a chord into a scale. Slide to the next position and return through another door', steps: [[0, 'm'], [0, 'm7'], [0, 'm']] },
+  mapEntry, placesEntry, buildEntry, lineEntry, ...farEntries,
+  { id: 'boxes', subject: 'The neck', terms: ['pentatonic', 'scale-shape', 'minor-pentatonic', 'major-pentatonic', 'caged', 'seams', 'blues-scale'], name: 'Five boxes', ask: 'One box is missing. How do you know it already?', words: 'Five pentatonic boxes and the five sides between them. Push them together, slide the two notes in the gaps. Scale shapes, positions, patterns, seams, CAGED, modes from the pentatonic' },
+  { id: 'doors', subject: 'The neck', terms: ['pentatonic', 'caged', 'position', 'hand-position'], name: 'Out of the box', ask: 'How do you leave a box and come back another way?', words: 'Grow a chord into a scale. Slide to the next position and return through another door', steps: [[0, 'm'], [0, 'm7'], [0, 'm']] },
   { id: 'ruler', subject: 'Scales and keys', terms: ['mode', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian'], name: 'Mode ruler', ask: 'Which one note turns one mode into the next?', words: 'Seven modes from bright to dark, every note over its own fret' },
   { id: 'moves', subject: 'Harmony', terms: ['voice-leading', 'common-tone'], name: 'One chord to the next', ask: 'What changes when C becomes Am?', words: 'How one chord turns into another, note by note. Two stay and one moves. Lines, bend a chord' },
   { id: 'circle', subject: 'Scales and keys', terms: ['circle-of-fifths', 'key-signature', 'key', 'relative-key', 'parallel-key'], name: 'Circle of Fifths', ask: 'What changes when you go one step round?', words: 'Seven neighbours are a key. Move the key, only home, or only the notes. Key signature, sharps and flats, modes, chords of a key, tuning' },
@@ -17,7 +21,7 @@ export const LIST = [
 // Every picture there is, and the subjects they are kept under. A word of the library finds its picture by the words the picture is about.
 export const ALL = [...LIST, ...PICTURES.map(x => ({ ...x, ask: pictures[x.id]('C').question, words: x.terms.join(' ').replace(/-/g, ' ') })), { id: 'r:ear', subject: 'Rhythm', name: 'Catch it by ear', ask: 'I play a bar, you play it back, and then we look.', words: 'hear rhythm dictation echo listen copy', terms: [] }, { id: 'r:mine', subject: 'Rhythm', name: 'Your own rhythm', ask: 'Put the strokes where you want them and hear it back.', words: 'write strum pattern make rhythm', terms: [] }, ...RHYTHMS.map(x => ({ ...x, words: x.full }))], SUBJECTS = ['Theory', 'The neck', 'Harmony', 'Scales and keys', 'Melody and form', 'Rhythm'], about = term => [...ALL, ...CHANGES].filter(x => x.terms.includes(term)); export { CHANGES };
 // The app's own drawings (dev/src/page/blocks/15-fw-icons.js).
-const ICON = { map: '<path d="M4 6.5c5 0 4 5.5 8 5.5M4 17.5c5 0 4-5.5 8-5.5M12 12h8"/><circle cx="12" cy="12" r="2.8" class="dab"/>', places: '<path d="M3 8h13M3 16h13M3 5.5v5M7.3 6.5v3M11.6 6.5v3M8 13.5v5M12 14.5v3"/><circle cx="18" cy="8" r="2.6" class="dab"/><circle cx="18" cy="16" r="2.6" class="dab"/>', picture: '<path d="M6 15.5L12 7l6 5.5"/><circle cx="6" cy="16" r="2.6" class="dab"/><circle cx="12" cy="6.5" r="2.6" class="dab"/><circle cx="18" cy="13" r="2.6" class="dab"/>', rhythm: '<path d="M2.5 14h19M5 6v2.5M12 6v2.5M19 6v2.5"/><circle cx="5" cy="14" r="2.7" class="dab"/><circle cx="15.5" cy="14" r="2.7" class="dab"/>', ruler: '<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7.5 6v4M12 6v6m4.5-6v4"/><rect x="9.5" y="14.5" width="5" height="4" rx=".75" class="dab"/>', bars: '<path d="M3 9h18M3 15h18M8 5.5v13M16 5.5v13"/><circle cx="8" cy="9" r="2.6" class="dab"/><circle cx="16" cy="15" r="2.6" class="dab"/>', moves: '<path d="M4 6.5h16M4 12h16"/><path d="M4 17.5c7 0 7-1 16-3.5" class="dab_"/>', circle: '<circle cx="12" cy="12" r="8.6"/><path d="M12 3.4v2.4M19.4 7.7l-2.1 1.2M19.4 16.3l-2.1-1.2M12 20.6v-2.4M4.6 16.3l2.1-1.2"/><circle cx="4.6" cy="7.7" r="2.6" class="dab"/>', homes: '<path d="M3 12h6c4.5 0 4.5-5.5 9-5.5M9 12c4.5 0 4.5 5.5 9 5.5"/><circle cx="6" cy="12" r="2.6" class="dab"/><rect x="16.4" y="4.3" width="4.4" height="4.4" rx=".7"/><rect x="16.4" y="15.3" width="4.4" height="4.4" rx=".7"/>', seam: '<path d="M4 18h5v-3.5h5V11h3V7.5h4"/><circle cx="15.5" cy="11" r="2.2" class="dab"/>' };
+const ICON = { boxes: '<path d="M3 5.5h6v13H3zM15 5.5h6v13h-6z"/><path d="M9 5.5h6M9 18.5h6" stroke-dasharray="1.6 2"/><circle cx="9" cy="12" r="2.4" class="dab"/><circle cx="15" cy="12" r="2.4" class="dab"/>', map: '<path d="M4 6.5c5 0 4 5.5 8 5.5M4 17.5c5 0 4-5.5 8-5.5M12 12h8"/><circle cx="12" cy="12" r="2.8" class="dab"/>', places: '<path d="M3 8h13M3 16h13M3 5.5v5M7.3 6.5v3M11.6 6.5v3M8 13.5v5M12 14.5v3"/><circle cx="18" cy="8" r="2.6" class="dab"/><circle cx="18" cy="16" r="2.6" class="dab"/>', picture: '<path d="M6 15.5L12 7l6 5.5"/><circle cx="6" cy="16" r="2.6" class="dab"/><circle cx="12" cy="6.5" r="2.6" class="dab"/><circle cx="18" cy="13" r="2.6" class="dab"/>', rhythm: '<path d="M2.5 14h19M5 6v2.5M12 6v2.5M19 6v2.5"/><circle cx="5" cy="14" r="2.7" class="dab"/><circle cx="15.5" cy="14" r="2.7" class="dab"/>', ruler: '<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7.5 6v4M12 6v6m4.5-6v4"/><rect x="9.5" y="14.5" width="5" height="4" rx=".75" class="dab"/>', bars: '<path d="M3 9h18M3 15h18M8 5.5v13M16 5.5v13"/><circle cx="8" cy="9" r="2.6" class="dab"/><circle cx="16" cy="15" r="2.6" class="dab"/>', moves: '<path d="M4 6.5h16M4 12h16"/><path d="M4 17.5c7 0 7-1 16-3.5" class="dab_"/>', circle: '<circle cx="12" cy="12" r="8.6"/><path d="M12 3.4v2.4M19.4 7.7l-2.1 1.2M19.4 16.3l-2.1-1.2M12 20.6v-2.4M4.6 16.3l2.1-1.2"/><circle cx="4.6" cy="7.7" r="2.6" class="dab"/>', homes: '<path d="M3 12h6c4.5 0 4.5-5.5 9-5.5M9 12c4.5 0 4.5 5.5 9 5.5"/><circle cx="6" cy="12" r="2.6" class="dab"/><rect x="16.4" y="4.3" width="4.4" height="4.4" rx=".7"/><rect x="16.4" y="15.3" width="4.4" height="4.4" rx=".7"/>', seam: '<path d="M4 18h5v-3.5h5V11h3V7.5h4"/><circle cx="15.5" cy="11" r="2.2" class="dab"/>' };
 const and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1), esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
 // P is what the page lends: el, type, state, change, instrument, board, geo (where the windows are), redraw, hear, guide (go to a lesson), take (keep what is shown and close), close, open_, muted, store, keep, calm
@@ -41,10 +45,66 @@ export function ideas(P) {
   const head = (id, name) => el('p.what', {}, icon(id), el('span', {}, name), el('button.done', { 'data-k': 'idone', title: 'Esc', on: P.close }, 'Close'));
   const homes = me => me.homes ? el('div.homes', { role: 'group', 'aria-label': 'Home note' }, ['C', 'G', 'D', 'A', 'E', 'B', 'Fs', 'Db', 'Ab', 'Eb', 'Bb', 'F'].map(t => el('button', { 'data-k': 'ih' + t, 'aria-pressed': String(P.state().tonic === t), on: () => { me.homes = false; hush(); me.fresh?.(); P.change({ tonic: t }); } }, show(parse(t))))) : null;
   const homeKey = (me, t = P.state().tonic) => el('button.home_', { 'data-k': 'ihome', title: 'Another home note', 'aria-expanded': String(!!me.homes), on: () => { me.homes = !me.homes; P.redraw(); } }, show(parse(t)));
+  // The pages supply the actions. Keep their actual buttons, so a change of
+  // wording cannot lose the callback, pressed state or keyboard focus.
+  function moves(body) {
+    const button = (...ids) => ids.map(id => body.querySelector('[data-k="' + id + '"]')).find(Boolean);
+    const hear = button('iplay', 'iHearthechord') || body.querySelector('.atlas.bare .sound-word');
+    const guess = button('iguess', 'ciask', 'iAskagain', 'iAskmeagain');
+    const show = button('iShowme', 'dshow');
+    const home = button('ihome', 'dchord'), ring = body.querySelector('.homes');
+    const song = button('cisong', 'iover', 'impsong', 'ionsong');
+    const neck = button('itake', 'citake', 'word-neck');
+    const keys = el('div.keys'), links = el('div.more_');
+    const emptied = new Set();
+    function move(node, parent, id, label) {
+      if (!node) return;
+      const original = node.textContent.trim();
+      const from = node.parentElement;
+      if (node.classList.contains('home_')) node.replaceWith(original);
+      if (from !== body && !from.classList.contains('atlas')) emptied.add(from);
+      node.dataset.move = id;
+      node.className = parent === links ? 'link' : id === 'hear' ? 'pkey dark' : 'pkey';
+      if (original !== label) node.title = original;
+      if (id === 'hear') {
+        node.setAttribute('aria-keyshortcuts', 'Space');
+        node.title = original + ' · Space';
+      }
+      if (id === 'key') {
+        node.setAttribute('aria-keyshortcuts', 'K');
+        node.title = original + ' · K';
+      }
+      const glyph = node.querySelector('i svg')?.parentElement;
+      node.replaceChildren(el('span', {}, label));
+      if (glyph) node.prepend(glyph);
+      parent.append(node);
+    }
+    move(hear, keys, 'hear', hear?.textContent.trim() === 'Stop' ? 'Stop' : 'Hear it');
+    move(guess, keys, 'guess', 'Guess first');
+    move(show, keys, 'show', 'Show me');
+    move(home, links, 'key', home?.dataset.k === 'dchord' && home.textContent === 'Song chords' ? 'Key and song' : 'Key');
+    // A rhythm can return to the single chord with the same move.
+    if (song?.dataset.k === 'ionsong') {
+      const one = button('ionone'), on = song.getAttribute('aria-pressed') === 'true';
+      song.parentElement.remove();
+      move(on ? one : song, links, 'song', on ? 'Back to C' : 'Try it on my song');
+    } else move(song, links, 'song', 'Try it on my song');
+    move(neck, links, 'neck', 'On the neck');
+    if (!keys.childElementCount && !links.childElementCount) return;
+    for (const group of emptied) if (!group.textContent.trim() && !group.querySelector('button,input')) group.remove();
+    const strip = el('div.moves', { role: 'group', 'aria-label': 'Actions' },
+      keys.childElementCount ? keys : null, links.childElementCount ? links : null, ring);
+    const heading = body.querySelector(':scope > .inkey') || body.querySelector(':scope > h1') ||
+      body.querySelector('.resume') || body.querySelector('.what');
+    const question = body.querySelector(':scope > p.read');
+    if (heading && question && !question.querySelector('button,input')) heading.after(question, strip);
+    else if (heading) heading.after(strip);
+    else body.prepend(strip);
+  }
+
   // The picture's letters and lines, in window pixels. Text is set in the page's own faces.
   const txt = (x, y, t, cls = '', more = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}" ${more}>${esc(t)}</text>`, line = (x0, y0, x1, y1, cls = '') => `<path class="${cls}" d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}"/>`;
   const tip = (x, y, a, r, cls) => `<path class="${cls}" d="M${(x - r * Math.cos(a - .5)).toFixed(1)} ${(y - r * Math.sin(a - .5)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(x - r * Math.cos(a + .5)).toFixed(1)} ${(y - r * Math.sin(a + .5)).toFixed(1)}"/>`;
-  const slide = (svg, x0, x1, y, r) => { if (P.calm() || !svg) return; const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), h = [0, 1, 2, 3, 4, 5].map(i => [r * Math.cos(i * Math.PI / 3), r * Math.sin(i * Math.PI / 3)]); p.setAttribute('d', 'M' + h.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z'); p.setAttribute('class', 'ghost'); svg.append(p); p.animate([{ transform: `translate(${x0}px,${y}px)`, opacity: 1 }, { transform: `translate(${x1}px,${y}px)`, opacity: 1, offset: .82 }, { transform: `translate(${x1}px,${y}px)`, opacity: 0 }], { duration: 430, easing: 'cubic-bezier(.35,0,.2,1)' }).finished.then(() => p.remove(), () => p.remove()); };
   const piece = (j, p, role, label, more = {}) => ({ s: LOOSE, f: j, p, role, solid: true, label, name: label, sub: null, hue: null, dim: false, homeCue: false, ring: null, finger: null, midi: 0, degree: '', ...more });
 
   // ---- The Mode ruler ----  One string of the neck, laid out over it seven times. Every number stands over its own fret, so the change from one mode to the next is a thing you can see move.
@@ -66,6 +126,28 @@ export function ideas(P) {
   DOWN.major = () => 'The plain major scale. The 4 drops back and leans down on the 3, and the 7 leans up on home. Two small leans, and the ear knows where it lives.';
   const TELL = { lydian: [3, [0, 1, 6]], major: [6, [0, 4, 3]], mixolydian: [6, [0, 6, 3]], dorian: [5, [0, 3, 6]], minor: [5, [0, 5, 6]], phrygian: [1, [0, 1, 6]], locrian: [4, [0, 1, 4]] };
   function ruler(o) {
+    // The moving hexagon is a temporary mark on the paper, like the name on
+    // the neck during playback. Use the same journey for a press and a cue.
+    let frame = null;
+    function clearSlide() {
+      if (frame == null) return;
+      cancelAnimationFrame(frame); frame = null; P.mark([]);
+    }
+    function slide({from,to}) {
+      clearSlide();
+      if (P.calm()) return;
+      const g = P.geo(), {s,f} = string(), a = g.mm(f+from), b = g.mm(f+to), y = g.up(me.rowsAt(g)[at()].y);
+      let start;
+      const draw = now => {
+        start ??= now;
+        const t = (now-start)/430;
+        if (t>=1 || P.calm()) return clearSlide();
+        const k = Math.min(1,t/.82), x = a+(b-a)*k*k*(3-2*k);
+        P.mark([{ t:'dot', s, f:f+to, kind:'slide'+now, p:[x,y], shape:3, r:4, tone:'colour', a:Math.min(1,(1-t)/.18) }]);
+        frame = requestAnimationFrame(draw);
+      };
+      frame = requestAnimationFrame(draw);
+    }
     let family = 'major', rows = [], way = 1, guess = null, told = '', hot = null, trail = false, moved = null, ghost = null;
     const name = id => id === 'major' ? 'Major' : id === 'minor' ? 'Minor' : [...SCALES, ...MODES].find(s => s[0] === id || s.id === id)?.[1] ?? rows.find(r => r.id === id)?.name ?? id, greek = r => ({ major: 'Ionian', minor: 'Aeolian' }[r.id] ?? r.name);
     const sync = () => { const st = P.state(), fam = FAMILIES.find(f => (f.modes ?? f[2]).includes(st.scale)); family = fam?.id ?? fam?.[0] ?? 'major'; rows = modesOf(family); return Math.max(0, rows.findIndex(r => r.id === st.scale)); }, at = () => rows.findIndex(r => r.id === P.state().scale);
@@ -83,7 +165,7 @@ export function ideas(P) {
     }
     const who = k => { const lab = label(at(), k), has = rows.filter((_, i) => label(i, k) === lab), n = rows.length; return `${spelt(at(), k)} is the ${k ? lab : '1, home'}. ${has.length === n ? 'Every mode here has it.' : has.length === 1 ? `Only ${greek(has[0])} has it.` : family !== 'major' ? `${and(has.map(greek))} have it.` : has[0] === rows[0] ? `${greek(has.at(-1))} and everything brighter have it.` : `${greek(has[0])} and everything darker have it.`}`; };
     const me = {
-      kind: 'idea', id: 'ruler', name: 'Mode ruler', labels: null, total: 1, least: () => string().f + 12, side: u => Math.max(7.4 * u, ...(rows.length ? rows : modesOf('major')).map(r => P.wide(greek(r), `600 ${1.6 * u}px FaceNews, FaceAcc, serif`))) + .3 * u, tall: (k, u) => 7 * Math.max(9.4 * k, 1.95 * u) + 1.5 * u,
+      kind: 'idea', id: 'ruler', stop: clearSlide, end: clearSlide, name: 'Mode ruler', labels: null, total: 1, least: () => string().f + 12, side: u => Math.max(7.4 * u, ...(rows.length ? rows : modesOf('major')).map(r => P.wide(greek(r), `600 ${1.6 * u}px FaceNews, FaceAcc, serif`))) + .3 * u, tall: (k, u) => 7 * Math.max(9.4 * k, 1.95 * u) + 1.5 * u,
       step, begin: () => ({ scale: FAMILIES.some(f => (f.modes ?? f[2]).includes(o.scale)) ? o.scale : 'mixolydian', ...(o.tonic ? { tonic: o.tonic } : {}), tab: 'neck', labels: 'notes' }), fresh() { guess = null; hot = null; told = ''; },
       scene(st) {
         const i = Math.max(0, sync()), sc = model.scene(model.clean({ ...st, tab: 'neck', show: 'scale', box: null, octaves: false, over: null, symbol: null, labels: 'notes', sys: undefined })), c = change(i), key_ = makeKey(st.tonic, rows[i].id), green = new Set(guess ? [] : c.map(x => mod(key_.tpc + x.to, 12))); moved = c; const on = string();
@@ -92,14 +174,40 @@ export function ideas(P) {
       rowsAt(g) { const pad = .75 * g.u, h = (g.pic.h - pad * 2) / rows.length; return rows.map((r, i) => ({ r, i, h, y: g.pic.y + pad + h * (i + .5) })); },
       loose(g) { const i = at(), row = me.rowsAt(g)[i], { s, f } = string(), green = new Set(guess ? [] : change(i).map(c => c.k)); if (!row) return []; return [...rows[i].steps, 12].map((x, j) => { const k = j % 7, home = k === 0; me.under[j] = keyOf(s, f + x); return piece(j, [g.mm(f + x), g.up(row.y)], home ? 'home' : green.has(k) ? 'colour' : 'tone', j === 7 ? '8' : label(i, k), { homeCue: home }); }); },
       under: [], echo(into) { me.under.forEach((k, j) => { const v = into[k]; if (v > into[keyOf(LOOSE, j)]) into[keyOf(LOOSE, j)] = v; }); },
+      drawn(g) {
+        const { f } = string(), list = me.rowsAt(g), i = at(), on = list[i], x = n => g.x(f + n);
+        const { u, k, pic } = g, top = pic.y, end = top + pic.h, scale = k * sizes(k).k, cs = change(i);
+        const mm = (a,b) => [g.back(a),g.up(b)], out = [];
+        out.push({ t:'lines', id:'wires', at:Array.from({length:g.to}, (_,j) => [mm(g.wire(j+1),top),mm(g.wire(j+1),end)]), w:'hair', a:.22 });
+        out.push({ t:'line', id:'nut', at:[mm(g.wire(0),top),mm(g.wire(0),end)], w:'firm', a:.72 });
+        if (hot != null) out.push({ t:'line', id:'lane', at:[mm(x(hot),top),mm(x(hot),end)], wide:10.8, tone:'ink', a:.07 });
+        for (const { r, i:j, y } of list) {
+          const here = j === i, named = here || guess?.i === j, weight = named ? 600 : 400;
+          const size = (here ? 1.6 : 1.32)*u, text = greek(r), width = P.wide(text, weight+' '+size+'px FaceNews, FaceAcc, serif');
+          out.push({ t:'text', id:'mode'+j, p:mm(g.x(0)-g.dir*(6.1*k+.35*u+width/2),y), text, face:'serif', size:size/scale, weight, a:named ? 1 : .72 });
+          if (here || guess && (j-i)*guess.d > 0) continue;
+          for (const [q,n] of [...r.steps,12].entries()) {
+            const bright = !guess && family==='major' && cs.some(c => c.row===j && c.k===q), home = q%7===0;
+            out.push({ t:'text', id:'degree'+(j*8+q), p:mm(x(n),y), text:q===7?'8':label(j,q),
+              tone:bright?'colour':home?'home':'ink', weight:hot===n || bright ? 700 : home ? 680 : 560, size:(hot===n?1.5:1.28)*u/scale });
+          }
+        }
+        if (on) {
+          out.push({ t:'line', id:'string', at:[mm(x(0),on.y),mm(x(12),on.y)], w:'line', a:.8 });
+          if (!guess && family==='major') for (const c of cs) {
+            const y = list[c.row].y, sign = Math.sign(on.y-y), dy = on.y-y;
+            const length = Math.hypot(x(c.to)-x(c.from),dy), r = 4.9*k/length;
+            const a = x(c.from), b = x(c.to);
+            out.push({ t:'line', id:'shift', at:[mm(a,y+sign*.68*u),mm(b+(a-b)*r,on.y-dy*r)], w:'firm', tone:'colour', arrow:true });
+          }
+        }
+        return out;
+      },
       draw(g, svg) {
-        const { s, f } = string(), list = me.rowsAt(g), i = at(), on = list[i], x = n => g.x(f + n), u = g.u, top = g.pic.y, end = top + g.pic.h, r = 4.2 * g.k, cs = change(i), keyed = new Set(guess ? [] : cs.map(c => c.k)); let out = '';
-        for (let n = 0; n <= g.to; n++) out += line(g.wire(n), top, g.wire(n), end, n ? 'wire' : 'nut'); if (hot != null) out += `<rect class="lane" x="${(x(hot) - 5.4 * g.k).toFixed(1)}" y="${top}" width="${(10.8 * g.k).toFixed(1)}" height="${g.pic.h}"/>`;
-        out += list.map(({ r: m, y, h }, j) => { const here = j === i, L = `<rect class="hit" x="${g.pic.x}" y="${(y - h / 2).toFixed(1)}" width="${g.pic.w}" height="${h.toFixed(1)}"/>` + txt(g.x(0) - 6.1 * g.k - .35 * u, y, greek(m), 'mode');
-          return `<g class="row${here ? ' on' : ''}${guess?.i === j ? ' next' : ''}" data-i="${j}" role="button" tabindex="0" aria-pressed="${here}" aria-label="${esc(show(parse(P.state().tonic)) + ' ' + greek(m))}">${L}${here || guess && (j - i) * guess.d > 0 ? '' : [...m.steps, 12].map((n, q) => { const k = q % 7; return txt(x(n), y, q === 7 ? '8' : label(j, k), 'num' + (k ? '' : ' home') + (hot === n ? ' hot' : '') + (!guess && family === 'major' && cs.some(c => c.row === j && c.k === k) ? ' green' : '')); }).join('')}</g>`; }).join('');
-        if (on) { const X = [...rows[i].steps, 12].map(x).sort((a, b) => a - b), gap = r + .7 * g.k; let a = X[0] + gap; for (const p of X) { if (p - gap > a) out += line(a, on.y, p - gap, on.y, 'str'); a = p + gap; }
-          if (!guess && family === 'major') for (const c of cs) { const from = list[c.row], y0 = from.y + (on.y > from.y ? 1 : -1) * .62 * u, y1 = on.y - (on.y > from.y ? 1 : -1) * (r + .32 * u), A = Math.atan2(y1 - y0, x(c.to) - x(c.from)), x1 = x(c.to) - Math.cos(A) * .3 * u, xa = x(c.from) + Math.cos(A) * .2 * u; out += line(xa, y0, x1, y1, 'go') + tip(x1, y1, A, .52 * u, 'go'); } }
-        svg.innerHTML = out; if (ghost && on) { slide(svg, x(ghost.from), x(ghost.to), on.y, r); ghost = null; }
+        const { s,f } = string(), x = n => g.x(f+n), i = at();
+        svg.innerHTML = me.rowsAt(g).map(({r,y,h,i:j}) =>
+          `<g class="row${j===i?' on':''}${guess?.i===j?' next':''}" data-i="${j}" role="button" tabindex="0" aria-pressed="${j===i}" aria-label="${esc(show(parse(P.state().tonic))+' '+greek(r))}"><rect class="hit" x="${g.pic.x}" y="${y-h/2}" width="${g.pic.w}" height="${h}"/></g>`).join('');
+        if (ghost) { slide(ghost); ghost = null; }
         // Press a row to go there. Drag up and down to run through them, hearing the note that moves each time.
         const rowOf = e => +(e.target.closest?.('[data-i]')?.dataset.i ?? -1), near = e => { const row = me.rowsAt(g)[at()]; if (!row || Math.abs(e.clientY - row.y) > row.h / 2) return -1; let b = -1, d = 6 * g.k; [...rows[at()].steps, 12].forEach((n, j) => { const q = Math.abs(e.clientX - x(n)); if (q < d) { d = q; b = j; } }); return b; };
         svg.onpointerdown = e => { const j = near(e); if (j >= 0) { const k = j % 7; if (guess) return answer(makeKey(P.state().tonic, P.state().scale).degrees[k].pc); sing(s, f + [...rows[at()].steps, 12][j]); hot = [...rows[at()].steps, 12][j]; told = who(k); P.redraw(); return; } const i2 = rowOf(e); if (i2 < 0) return; trail = true; go(i2); svg.setPointerCapture?.(e.pointerId); };
@@ -111,14 +219,14 @@ export function ideas(P) {
       // Home held low, the note where it was, the note where it is, and then the whole mode, so the ear gets the change first and the place it lives in second.
       play() { const { s, f } = string(), i = at(), c = change(i)[0], inst = P.instrument(), tonic = makeKey(P.state().tonic, 'major').tpc; let d = null; for (let q = 0; q < s && !d; q++) for (let g = low(q); g < low(q) + 8; g++) if (mod(midi(q, g), 12) === tonic) { d = { s: q, f: g }; break; } if (guess) { guess = null; } const up = [...rows[i].steps, 12];
         perform([...(d ? [{ ...d, t: 0, d: 4.4, v: .5 }, { ...d, t: 4.5, d: 4.6, v: .5 }] : []), { s, f: f + c.from, t: .8, d: 1.5, v: .8 }, { s, f: f + c.to, t: 2.4, d: 1.9, v: .9 }, ...up.map((n, j) => ({ s, f: f + n, t: 4.5 + j * .3, d: j === 7 ? 1.9 : .5, v: j === c.k ? .9 : .62 }))],
-          [{ t: .55, do: () => { me.lit = c; P.light(); P.mark([{ t: 'name', s, f: f + c.from, text: old(i, c), tone: 'colour' }]); } }, { t: 2.38, do: () => { P.mark([]); const g = P.geo(), row = me.rowsAt(g)[i]; slide(P.pic(), g.x(f + c.from), g.x(f + c.to), row.y, 4.2 * g.k); } }, { t: 4.3, do: () => { me.lit = null; P.light(); } }], () => { me.lit = null; P.mark([]); P.light(); }); },
+          [{ t: .55, do: () => { me.lit = c; P.light(); P.mark([{ t: 'name', s, f: f + c.from, text: old(i, c), tone: 'colour' }]); } }, { t: 2.38, do: () => { P.mark([]); slide(c); } }, { t: 4.3, do: () => { me.lit = null; P.light(); } }], () => { me.lit = null; P.mark([]); P.light(); }); },
       words() {
         const i = at(), r = rows[i], cs = change(i), c = cs[0], st = P.state(), key_ = makeKey(st.tonic, r.id), asked = kept('ruler').ask, info = c && { now: spelt(i, c.k), old: old(i, c) }, { s, f } = string(), n = P.instrument().n, chords = chordsOf(key_, false);
         // The three chords players reach for to bring a mode out, and the note that does it. The other families are worked out: whatever holds the green note.
         const T = family === 'major' && TELL[r.id], tell = T ? T[0] : c?.k, holds_ = ch => tell != null && ch.tones.some(t => t.pc === key_.degrees[tell].pc), plain_ = ch => !/°|dim|\+/.test(ch.symbol), three = T ? T[1].map(d => chords[d]) : [chords[0], ...[...chords.slice(1).filter(ch => holds_(ch) && plain_(ch)), ...chords.slice(1).filter(ch => !holds_(ch) && plain_(ch)), ...chords.slice(1)].slice(0, 2)];
         return [head('ruler', 'Mode ruler'), el('h1', {}, homeKey(me), ' ' + greek(r)), homes(me),
           guess ? [el('p.read.ask', {}, `One note ${guess.d > 0 ? 'drops' : 'climbs'} a fret to make ${greek(rows[guess.i])}. Which one? Press it.`), el('div.keys', {}, key('Show me', () => { settleOn('ruler', false); go(guess.i); }), key('Never mind', () => { guess = null; told = ''; P.redraw(); }, {}, '.plain'))]
-            : [el('p.read', {}, family === 'major' ? (way < 0 && UP[r.id] ? UP : DOWN)[r.id](info) : cs.length ? `Set beside ${greek(r.near)}, ${cs.length === 1 ? 'one note is' : word(cs.length).toLowerCase() + ' notes are'} different: ${and(cs.map(x => `${label(i, x.k)} where ${greek(r.near)} has ${makeKey(st.tonic, r.near.id).degrees[x.k].label}`))}.` : 'The scale this family is named for.'),
+            : [el('p.read', {}, family === 'major' ? (way < 0 && UP[r.id] ? UP : DOWN)[r.id](info) : cs.length ? `Set beside ${greek(r.near)}, ${cs.length === 1 ? 'one note is' : (cs.length === 2 ? 'two' : cs.length) + ' notes are'} different: ${and(cs.map(x => `${label(i, x.k)} where ${greek(r.near)} has ${makeKey(st.tonic, r.near.id).degrees[x.k].label}`))}.` : 'The scale this family is named for.'),
               c && family === 'major' ? el('p.shift', {}, el('b', {}, label(c.row, c.k), el('i', {}, '→'), label(i, c.k)), el('span.q', {}, `${info.old}, fret ${f + c.from}`, el('br'), `${info.now}, fret ${f + c.to}`)) : null],
           el('p.told', { role: 'status' }, told), guess ? null : [el('div.keys', {}, key('Brighter', () => step(-1), { 'aria-disabled': String(i === 0), title: 'Up' }, '.up'), key('Darker', () => step(1), { 'aria-disabled': String(i === rows.length - 1), title: 'Down' }, '.down')), el('div.keys', {}, playKey('Hear the note move', me.play)),
             el('div.chordrow', {}, el('h3', {}, 'Three chords that show it'), el('div.cards', {}, three.map((ch, j) => el('button.card_' + (j === 0 ? '.sand' : holds_(ch) ? '.mist' : '.sage'), { 'data-k': 'ic' + j, title: 'Hear it', on: () => P.hear(P.symbolOf(ch)) }, el('b', {}, show(ch.root) + ch.symbol), el('span', {}, (/^[♭♯]/.exec(label(i, ch.deg))?.[0] ?? '') + ch.roman), el('span.q', {}, j === 0 ? 'home' : holds_(ch) ? `has the ${label(i, tell)}` : 'away'), P.grip(P.symbolOf(ch))))))],
@@ -132,7 +240,7 @@ export function ideas(P) {
   function seam(o) {
     let shape = o.shape || 'fourths', seen = !!o.seen, told = '', tries = 0;
     const four = () => P.state().tuning === 'allFourths', open_ = () => { const i = P.instrument(); return Array.from({ length: i.n }, (_, s) => i.midi[s]); }, chain = () => { const M = open_(), by = shape === 'octaves' ? 12 : 5, over = shape === 'octaves' ? 2 : 1, out = [{ s: 0, f: 3, m: M[0] + 3 }]; for (let s = over; s < M.length; s += over) out.push({ s, m: out[0].m + by * out.length, f: out[0].m + by * out.length - M[s] }); return out; };
-    const bend = () => { const M = open_(); return M.findIndex((m, s) => s && m - M[s - 1] !== 5); }, first = () => chain().findIndex(q => q.f !== chain()[0].f + (shape === 'octaves' ? 2 * chain().indexOf(q) : 0)), shown = () => { const c = chain(), b = first(); return seen || b < 0 ? c : c.slice(0, b); }, nameAt = m => show(makeKey('G', 'major').degrees.find(d => d.pc === mod(m, 12))?.sp ?? parse(['C', 'Cs', 'D', 'Eb', 'E', 'F', 'Fs', 'G', 'Ab', 'A', 'Bb', 'B'][mod(m, 12)]));
+    const bend = () => { const M = open_(); return M.findIndex((m, s) => s && m - M[s - 1] !== 5); }, first = () => chain().findIndex((q, i, c) => q.f !== c[0].f + (shape === 'octaves' ? 2 * i : 0)), shown = () => { const c = chain(), b = first(); return seen || b < 0 ? c : c.slice(0, b); }, nameAt = m => show(makeKey('G', 'major').degrees.find(d => d.pc === mod(m, 12))?.sp ?? parse(['C', 'Cs', 'D', 'Eb', 'E', 'F', 'Fs', 'G', 'Ab', 'A', 'Bb', 'B'][mod(m, 12)]));
     const answer = (s, f) => { const q = chain()[first()]; if (s !== q.s) { told = `Press a fret on string ${P.instrument().n - q.s}.`; return P.redraw(); } if (f === q.f) { settleOn('seam', !tries); seen = true; told = ''; P.change({}); return me.play(); } tries++; told = f === q.f - 1 ? `Fret ${f} is where the pattern says. Listen: it lands a half step short.` : `Fret ${f} is ${Math.abs(f - q.f)} frets out. Think how the last few jumps went.`; P.redraw(); };
     const me = {
       kind: 'idea', id: 'seam', name: 'Why the shape bends', labels: null, total: 1, least: () => 12, side: () => 0, tall: (k, u) => 6 * Math.max(9.2 * k, 2.6 * u) + 2.4 * u, fresh() { seen = false; told = ''; tries = 0; },
@@ -141,20 +249,60 @@ export function ideas(P) {
       room(g) { const M = open_(), n = M.length, hi = chain().at(-1).m + 2, lo = M[0] - 1.4, x0 = g.pic.x + 1.2 * g.u, w = g.pic.w - 2.4 * g.u, x = m => g.flip(x0 + (m - lo) / (hi - lo) * w), pad = 1.3 * g.u, h = (g.pic.h - pad * 2) / n, y = s => g.pic.y + pad + h * (g.rowOf(s) + .5); return { M, n, x, y, h, hi }; },
       loose(g) { const { x, y } = me.room(g), b = first(); me.at = shown().map(q => ({ ...q, key: keyOf(q.s, q.f), x: x(q.m), y: y(q.s) })); return me.at.map((q, j) => piece(j, [g.back(q.x), g.up(q.y)], j === 0 ? 'root' : b >= 0 && j >= b ? 'colour' : 'tone', nameAt(q.m))); },
       echo(into) { me.at?.forEach((q, j) => { const v = into[q.key]; if (v > into[keyOf(LOOSE, j)]) into[keyOf(LOOSE, j)] = v; }); },
-      draw(g, svg) {
-        me.loose(g); const { M, n, x, y, h, hi } = me.room(g), u = g.u, r = 4.4 * g.k, c = me.at, odd = bend(); let out = '';
-        for (let s = 0; s < n; s++) { const end = Math.min(M[s] + 13, hi), num = f => !c.some(q => q.s === s && q.f === f); { const p = c.find(q => q.s === s), a = x(M[s]), z = x(end), far = r + .5 * g.k; if (p) { const w = Math.sign(z - a); out += line(a, y(s), p.x - w * far, y(s), 'str') + line(p.x + w * far, y(s), z, y(s), 'str'); } else out += line(a, y(s), z, y(s), 'str'); } for (let f = 0; M[s] + f <= end; f++) { if (num(f)) out += line(x(M[s] + f), y(s) - (f ? .3 : .85) * u, x(M[s] + f), y(s) + (f ? .3 : .85) * u, f ? 'tick' : 'nut'); if (num(f) && f && (f === 3 || f === 5 || f === 7 || f === 4 && s === odd - 1)) out += txt(x(M[s] + f), y(s) + .98 * u, String(f), 'fret' + (s === odd - 1 && f === 4 ? ' green' : '')); }
-          if (s) { const d = M[s] - M[s - 1]; out += line(x(M[s]), y(s) + (y(s - 1) > y(s) ? 1 : -1) * .85 * u, x(M[s]), y(s - 1) - (y(s - 1) > y(s) ? 1 : -1) * .2 * u, 'drop' + (d !== 5 ? ' green' : '')); }
-          out += txt(x(M[s]) - g.dir * .55 * u, y(s), `${n - s}  ${nameAt(M[s])}`, 'open_' + (s === odd && seen ? ' green' : '')); }
-        for (let i = 1; i < c.length; i++) { const a = c[i - 1], b = c[i], L = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; if (L > r * 2.6) out += line(a.x + ux * r * 1.12, a.y + uy * r * 1.12, b.x - ux * r * 1.12, b.y - uy * r * 1.12, 'path_'); }
-        if (!seen && first() > 0) { const q = chain()[first()]; out += txt(x(q.m), y(q.s), '?', 'what_ small'); }
-        svg.innerHTML = out; const near = e => { let b = -1, d = 7 * g.k; c.forEach((q, j) => { const w = Math.hypot(e.clientX - q.x, e.clientY - q.y); if (w < d) { d = w; b = j; } }); return b; };
-        svg.onpointerdown = e => { const j = near(e); if (j >= 0) sing(c[j].s, c[j].f); }; svg.onpointermove = e => { const j = near(e); P.board().hover(j >= 0 ? keyOf(LOOSE, j) : -1); svg.style.cursor = j >= 0 ? 'pointer' : ''; }; svg.onpointerup = svg.onpointercancel = svg.onkeydown = null;
+      drawn(g) {
+        me.loose(g);
+        const { M,n,x,y,hi } = me.room(g), { u,k } = g, c = me.at, odd = bend(), scale = k*sizes(k).k;
+        const mm = (a,b) => [g.back(a),g.up(b)], out = [];
+        for (let s=0; s<n; s++) {
+          const end = Math.min(M[s]+13,hi), a = x(M[s]), row = y(s), ticks = [];
+          out.push({ t:'line', id:'string'+s, at:[mm(a,row),mm(x(end),row)], w:'line', a:.8 });
+          out.push({ t:'line', id:'nut'+s, at:[mm(a,row-.85*u),mm(a,row+.85*u)], w:'firm' });
+          for (let f=1; M[s]+f<=end; f++) {
+            if (c.some(q=>q.s===s && q.f===f)) continue;
+            const px = x(M[s]+f), close = f===4 && s===odd-1;
+            ticks.push([mm(px,row-.3*u),mm(px,row+.3*u)]);
+            if (close || [3,5,7].includes(f)) out.push({ t:'text', id:'fret'+s+'-'+f, p:mm(px,row+u), text:String(f), size:.96*u/scale,
+              weight:close?700:560, tone:close?'colour':'ink', a:close?1:.73 });
+          }
+          out.push({ t:'lines', id:'ticks'+s, at:ticks, w:'fine', a:.56 });
+          if (s) {
+            const dir = Math.sign(y(s-1)-row), change = s===odd;
+            out.push({ t:'line', id:'drop'+s, at:[mm(a,row+dir*.85*u),mm(a,y(s-1)-dir*.2*u)], w:change?'firm':'fine',
+              dash:[.55,1.12], tone:change?'colour':'ink', a:change?1:.55 });
+          }
+          const title = (n-s)+'  '+nameAt(M[s]), w = P.wide(title,'600 '+u+'px FaceSans,FaceAcc');
+          out.push({ t:'text', id:'open'+s, p:mm(a-g.dir*(.55*u+w/2),row), text:title, size:u/scale, weight:600, tone:s===odd && seen?'colour':'ink' });
+        }
+        for (let i=1; i<c.length; i++) {
+          const a = c[i-1], b = c[i];
+          out.push({ t:'line', id:'jump'+i, at:[mm(a.x,a.y),mm(b.x,b.y)], w:'firm', a:.76, ends:[[LOOSE,i-1],[LOOSE,i]] });
+        }
+        if (!seen && first()>0) {
+          // Mark the string to try, without giving away the fret.
+          const {s} = chain()[first()];
+          out.push({ t:'text', id:'ask', p:mm(x(M[s])-g.dir*3.35*u,y(s)), text:'?', size:1.64*u/scale, face:'serif' });
+        }
+        return out;
+      },
+      draw(g,svg) {
+        me.loose(g);
+        const c = me.at, d = 5.5*g.k;
+        svg.innerHTML = c.map(({x,y,m,s,f},j) => `<rect class="hit" role="button" tabindex="0" data-i="${j}" aria-label="${nameAt(m)}, string ${P.instrument().n-s}, fret ${f}" x="${x-d}" y="${y-d}" width="${d*2}" height="${d*2}"/>`).join('');
+        const near = e => { let b = -1, d = 7 * g.k; c.forEach((q, j) => { const w = Math.hypot(e.clientX - q.x, e.clientY - q.y); if (w < d) { d = w; b = j; } }); return b; };
+        svg.onpointerdown = e => { const j = near(e); if (j >= 0) sing(c[j].s, c[j].f); };
+        svg.onpointermove = e => { const j = near(e); P.board().hover(j >= 0 ? keyOf(LOOSE, j) : -1); svg.style.cursor = j>=0 ? 'pointer' : ''; };
+        svg.onpointerup = svg.onpointercancel = null;
+        svg.onkeydown = e => {
+          const q = c[e.target.dataset.i];
+          if (!q || e.key!=='Enter' && e.key!==' ') return;
+          e.preventDefault(); e.stopPropagation(); sing(q.s,q.f);
+        };
       },
       spot(g) { const c = chain(), a = g.mm(1), z = g.mm(Math.max(...c.map(q => q.f)) + 1), rows = c.map(q => g.row(q.s)); return [Math.min(a, z) - 14, Math.min(...rows) - 13, Math.max(a, z) + 10, Math.max(...rows) + 13]; }, spill: true,
       touch(s, f, asking) { if (asking) return true; if (!seen && first() > 0) answer(s, f); return true; },
       play() { const c = shown(); perform(c.map((q, i) => ({ s: q.s, f: q.f, t: i * .55, d: i === c.length - 1 ? 2.2 : .75, v: .8 }))); },
       words() {
+        me.selection = { shape, seen };
         const c = chain(), b = first(), q = c[b], n = P.instrument().n, jump = shape === 'octaves' ? 'an octave' : 'a perfect fourth', no = b < 0, S = q && n - q.s;
         return [head('seam', 'Why the shape bends'), el('h1', {}, no ? 'No bend at all' : seen ? 'The strings bend it' : 'One jump, over and over'),
           no ? el('p.read', {}, 'Strings 1 and 2 are tuned up a fret here, so every string starts on fret 5 of the one below. The shape never bends. What it costs is the easy open chords and full barres.')
@@ -167,7 +315,21 @@ export function ideas(P) {
     return me;
   }
   const playKeyOf = (on, name, act) => el('button.pkey.dark', { 'data-k': 'iplay', title: 'Space', on: act }, el('i', { html: on ? '<svg viewBox="0 0 10 10"><path d="M1.5 1.5H8.5V8.5H1.5Z"/></svg>' : '<svg viewBox="0 0 10 10"><path d="M1.8 .8L9 5L1.8 9.2Z"/></svg>' }), el('span', {}, on ? 'Stop' : name));
-  const K = { txt, line, piece, key, playKey, playKeyOf, swap, head, homes, homeKey, sing, perform, strike: l => { P.open_(); sound.ready(l.map(n => ({ s: n.s, f: n.f, midi: midi(n.s, n.f) }))).then(() => { const t0 = sound.context().currentTime + .02; for (const n of l) sound.play(keyOf(n.s, n.f), n.s, n.f, midi(n.s, n.f), t0 + n.t, n.v, n.d).catch(() => {}); P.board().wake(); }).catch(() => {}); }, hush, settleOn, and, songs: P.songs, words: P.words, playing: () => !!run, tip }, { picture, rhythm } = more(P, K), MAKE = { map: theoryMap(P, K, about), places: places(P, K), ...farPages(P, K), ruler, moves: changes(P, K), seam, bars: bars(P, K), doors: doors(P, K), homes: fork(P, K), circle: circle(P, K) };
-  const make = (id, o = {}) => { const g = fresh_(id, o); if (g) { g.o = o; open_ = g; } return g; }, fresh_ = (id, o) => MAKE[id]?.(o) ?? (pictures[id] ? picture({ ...o, id }) : o.block || o.doc || o.song || id === 'r:ear' ? rhythm({ ...o, id }) : id.startsWith('r:') ? rhythm({ ...o, term: id.slice(2) }) : null);
-  return { icon, thumb: x => x.id === 'map' ? mapThumb : x.id === 'places' ? placesThumb : farThumb[x.id] ?? (x.steps ? strands(x.steps) : thumb(x.id)), make, hush, get playing() { return !!run || !!open_?.busy; }, again: () => { P.playing(); }, due: (now = Date.now()) => ALL.filter(x => P.store.ideas?.[x.id]?.due <= now), later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
+  const K = { txt, line, piece, key, playKey, playKeyOf, swap, head, homes, homeKey, sing, perform, strike: l => { P.open_(); sound.ready(l.map(n => ({ s: n.s, f: n.f, midi: midi(n.s, n.f) }))).then(() => { const t0 = sound.context().currentTime + .02; for (const n of l) sound.play(keyOf(n.s, n.f), n.s, n.f, midi(n.s, n.f), t0 + n.t, n.v, n.d).catch(() => {}); P.board().wake(); }).catch(() => {}); }, hush, settleOn, and, songs: P.songs, words: P.words, playing: () => !!run, tip }, { picture, rhythm } = more(P, K), MAKE = { map: theoryMap(P, K, about), places: places(P, K), build: build(P, K), line: melody(P, K), ...farPages(P, K), ruler, moves: changes(P, K), seam, bars: bars(P, K), doors: doors(P, K), homes: fork(P, K), circle: circle(P, K), boxes: boxes(P, K) };
+  // A word without a plate uses the ordinary neck. There is no vacant
+  // picture above it. Its sound is the example already written on the card.
+  function wordPage(id, o) {
+    const name = P.termName(o.term);
+    const me = {
+      id, name, kind: 'idea', bare: true, total: 1,
+      begin: () => ({ tonic: o.tonic, scale: o.scale, tab: 'neck', show: 'scale', box: null, symbol: null, over: null }),
+      scene: st => model.scene(st), least: () => 12, side: () => 0, tall: () => 0,
+      loose: () => [], spot: () => null, draw: () => {},
+      play: () => P.hearWord(o.term),
+      words: () => [head('map', 'Library'), el('h1', {}, name), el('p.note', {}, homeKey(me), ' ' + makeKey(P.state().tonic, P.state().scale).scale.name), homes(me)]
+    };
+    return me;
+  }
+  const make = (id, o = {}) => { const g = fresh_(id, o); if (g) { g.o = o; open_ = g; } return g; }, fresh_ = (id, o) => id.startsWith('word:') ? wordPage(id, o) : MAKE[id]?.(o) ?? (pictures[id] ? picture({ ...o, id }) : o.block || o.doc || o.song || id === 'r:ear' ? rhythm({ ...o, id }) : id.startsWith('r:') ? rhythm({ ...o, term: id.slice(2) }) : null);
+  return { moves, icon, thumb: x => x.id === 'map' ? mapThumb : x.id === 'places' ? placesThumb : x.id === 'build' ? buildThumb : x.id === 'line' ? lineThumb : farThumb[x.id] ?? (x.steps ? strands(x.steps) : thumb(x.id)), make, adopt: piece => { open_ = piece; }, hush, get playing() { return !!run || !!open_?.busy; }, again: () => { P.playing(); }, due: (now = Date.now()) => ALL.filter(x => P.store.ideas?.[x.id]?.due <= now), later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
 }

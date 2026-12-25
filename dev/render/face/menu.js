@@ -70,12 +70,12 @@ export const labels = state => named(state, 'labels');
 // What is left of the model's own controls for this picture, once Show, Where, Labels and the chords under the neck have taken theirs.
 const TAKEN = ['tab', 'show', 'view', 'labels', 'deg', 'every', 'measure', 'change', ...STEPPER];
 export function rest(state) {
-  const item = chosen(state), own = of(state).filter(c => c.place === 'bar' && !TAKEN.includes(c.id)); return own.flatMap(c => {
+  const item = chosen(state), own = of(state).filter(c => c.place === 'bar' && !TAKEN.includes(c.id) || c.id === 'warp' && item.id !== 'shift' || c.id === 'yours'); return own.flatMap(c => {
     if (c.id !== 'guides') return [c.id === 'seams' ? { ...c, name: 'Box edges' } : c]; const add = c.items.filter(i => /octaves|shift/.test(i.id) && !i.off && !(item.id === 'octaves' && i.id === 'octaves') && !(item.id === 'shift' && i.id === 'shift')); return add.length ? [{ ...c, name: 'Add', items: add }] : [];
-  }).filter(c => c.items.length > 1 || c.kind === 'switch' || c.id === 'clear').filter(c => c.id !== 'reset');      // taking back a change does what Reset did, for every control at once
+  }).filter(c => c.items.length > 1 || c.kind === 'switch' || c.id === 'clear').filter(c => c.id !== 'reset').filter((c, i, l) => c.id !== 'warp' || l.length < 6);      // taking back a change does what Reset did, for every control at once. Never more than five: the warp line can also be switched on the neck itself
 }
 // The settings that belong to the player and the room, not to the picture.
-export const SETTINGS = [['Your guitar', ['inst', 'tuning', 'capo', 'hand']], ['The neck', ['top', 'spacing', 'frets', 'night']], ['Sound', ['volume', 'drone']]];
+export const SETTINGS = [['Your guitar', ['inst', 'tuning', 'capo', 'hand']], ['The neck', ['top', 'spacing', 'warp', 'frets', 'night']], ['Sound', ['volume', 'drone']]];
 export const settings = state => { const all = of(state); return SETTINGS.map(([name, ids]) => ({ name, items: ids.map(id => all.find(c => c.id === id)).filter(Boolean) })); };
 
 // Quiet: what surrounds a chord, as little as it can be. On the whole neck the rest of the key is faint dots. In one hand it is small print inside that hand and nothing outside it. Round a grip, only the same chord further along is dotted in.

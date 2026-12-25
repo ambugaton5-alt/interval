@@ -106,11 +106,11 @@ Neighbouring shapes overlap. The notes they share sit on exactly the same frets 
 }
 ```
 
-So learn new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On [the neck](#/fretboard/shapes?box=all&seams=links&from=library), open **Show** › **Box edges** and choose **Links** to see where neighbouring boxes overlap or **Map** to colour the whole neck. With a box in front, the drawings under it show the way into each neighbour, and [Boxes › Joins](#/fretboard/boxes?mode=join&from=library) puts every join on one page.
+So learn new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On [the neck](#/fretboard/shapes?box=all&seams=links&from=library), open **Show** › **Box edges** and choose **Links** to see where neighbouring boxes overlap or **Map** to colour the whole neck. Choose **Show** › **Box edges** › **Joins** to see this box beside its neighbour.
 
 ## One grip per string {#one-grip}
 
-Your hand doesn’t play a scale one note at a time. It plays a string at a time: one grip, two or three notes, then the next string. Under a box in front, the Neck shows that as a **hand map**: the fingers for each string, thinnest string first, the way tab reads.
+Your hand doesn’t play a scale one note at a time. It plays a string at a time: one grip, two or three notes, then the next string. Choose **Labels** › **Fingers** to read the fingering on each string.
 
 It matters because the first way you chunk a pattern tends to stick, for better or worse. If you learn the shape as one grip per string, with a sensible finger on every fret, that’s the version your hands keep. Where the map says *reach*, one finger stretches past the four frets. Those are the spots to slow down on.
 

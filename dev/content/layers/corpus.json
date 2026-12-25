@@ -1124,7 +1124,7 @@
           "t": "tool",
           "tool": "chords",
           "chords": "Am,C,D:xx0232/000132,Fmaj7:xx3210/003210,E",
-          "lead": "Press each one. In the song the thumb starts on string 5 for Am and C, string 4 for D and Fmaj7, string 6 for E."
+          "lead": "Press <strong>Am</strong>, <strong>C</strong>, <strong>D</strong>, <strong>Fmaj7</strong> and <strong>E</strong> in turn. In the song the thumb starts on string 5 for Am and C, string 4 for D and Fmaj7, string 6 for E."
         },
         {
           "t": "p",
@@ -2738,7 +2738,7 @@
           "t": "tool",
           "tool": "chords",
           "chords": "C,F,G7,C7:0001,D7:2020",
-          "lead": "Press each one. Neither new one is much work: C7 takes one finger and D7 takes two."
+          "lead": "Press <strong>C</strong>, <strong>F</strong> and <strong>G7</strong>, then <strong>C7</strong> and <strong>D7</strong>. Neither new one is much work: C7 takes one finger and D7 takes two."
         },
         {
           "t": "h2",
@@ -5294,7 +5294,7 @@
         },
         {
           "t": "p",
-          "html": "Finger Em with middle and ring, then move both fingers one string toward the floor and change nothing else. Strum strings 5 to 1. It isn’t quite Am: string 2 rings open, as B, where Am needs C. Add the index at fret 1 and it is. It’s the same kink: the shape moved over, and the note on the B string had to come up a fret to keep pace. The in-between chord has a name of its own, Asus2. Press both charts to hear the gap close."
+          "html": "Finger Em with middle and ring, then move both fingers one string toward the floor and change nothing else. Strum strings 5 to 1. It isn’t quite Am: string 2 rings open, as B, where Am needs C. Add the index at fret 1 and it is. It’s the same kink: the shape moved over, and the note on the B string had to come up a fret to keep pace. The in-between chord has a name of its own, Asus2. Strum before and after you put your index down."
         },
         {
           "t": "tool",
@@ -5825,7 +5825,7 @@
         },
         {
           "t": "p",
-          "html": "Now with the band. Press <strong>Play</strong> beside <strong>Two bars each</strong>, so every chord gets a bar to settle in before it has to move, then play <strong>One bar each</strong>. The charts under the bars are the four grips, and each one lights as the band reaches it."
+          "html": "Now with the band. Press <strong>Play</strong> beside <strong>Two bars each</strong>, so every chord gets a bar to settle in before it has to move, then play <strong>One bar each</strong>. If the fingerings are hidden, turn on <strong>Grips</strong>. Follow the highlighted bar."
         },
         {
           "t": "tool",
@@ -6008,7 +6008,7 @@
         },
         {
           "t": "p",
-          "html": "Now the change with a band, slowly. Press <strong>Play</strong> beside <strong>Two bars each</strong>, the way the song begins, then move to <strong>Every bar</strong>. The charts under the bars play each grip, and the two fret-2 dots are in both."
+          "html": "Now the change with a band, slowly. Press <strong>Play</strong> beside <strong>Two bars each</strong>, the way the song begins, then move to <strong>Every bar</strong>. With <strong>Grips</strong> on, press <strong>Em</strong>, then <strong>D</strong>. Each has two notes at fret 2, on different strings."
         },
         {
           "t": "tool",
@@ -6475,7 +6475,7 @@
         },
         {
           "t": "p",
-          "html": "Same six counts at the same speed. One strum became a bass note, the strong strums went light, and the bar regrouped from three steps into two swings. That’s the difference between the time signatures <strong>3/4</strong> and <strong>6/8</strong>. As fractions they’d be the same number, which is how you know they aren’t fractions. On the guitar it’s <strong>Six in a bar · two big beats</strong>: a bass note on 1 and another on 4, light strums between. <a href=\"#/library/E04?s=metre-how-beats-are-grouped\">Rhythm and metre</a> puts the two side by side."
+          "html": "In <strong>Six counts, two ways</strong>, the six counts stay at the same speed. One strum became a bass note, the strong strums went light, and the bar regrouped from three steps into two swings. That’s the difference between the time signatures <strong>3/4</strong> and <strong>6/8</strong>. As fractions they’d be the same number, which is how you know they aren’t fractions. On the guitar it’s <strong>Six in a bar · two big beats</strong>: a bass note on 1 and another on 4, light strums between. <a href=\"#/library/E04?s=metre-how-beats-are-grouped\">Rhythm and metre</a> puts the two side by side."
         },
         {
           "t": "quote",
@@ -7427,7 +7427,7 @@
         },
         {
           "t": "p",
-          "html": "One string shows the pattern. Crossing strings is how you’ll usually play it, because the hand stays put. The neck below is yours: G major up string 3. Turn on <strong>Fold into the fingering</strong> and each note is tied to its twin near the nut."
+          "html": "One string shows the pattern. Crossing strings is how you’ll usually play it, because the hand stays put. The neck below is yours: G major up string 3. Press <strong>G major in open position</strong> below to see the same scale across the strings."
         },
         {
           "t": "lens",
@@ -8330,7 +8330,7 @@
         },
         {
           "t": "p",
-          "html": "The E you just played has addresses of its own: string 2 at fret 5 and string 3 at fret 9 are the same E4. String 4 at fret 2 is an E too, but an octave lower, E3. Tap the open string 1 on the neck at the top to see them all, and <a href=\"#/fretboard/shapes?box=all\">Fretboard › Neck</a> shows every address of every note at once."
+          "html": "The E you just played has addresses of its own: string 2 at fret 5 and string 3 at fret 9 are the same E4. String 4 at fret 2 is an E too, but an octave lower, E3. In <strong>Every address for this B</strong>, press <strong>Show it on the neck</strong>, then press string 1 at the nut. For every pitch, choose <strong>Show › Your own formula</strong> and select all twelve steps in <strong>Formula</strong>."
         },
         {
           "t": "p",
@@ -9990,7 +9990,7 @@
         },
         {
           "t": "p",
-          "html": "Play only those three strings and keep the others quiet. Let your fretting fingers lie flat enough that their undersides touch strings 3 to 1 lightly, or just aim your strum at the three thick strings, because the open strings change the chord. Press <strong>E5</strong>, then the same two fingers with strings 3 to 1 left open."
+          "html": "Play only those three strings and keep the others quiet. Let your fretting fingers lie flat enough that their undersides touch strings 3 to 1 lightly, or just aim your strum at the three thick strings, because the open strings change the chord. Press <strong>E5</strong>, then <strong>Em</strong>."
         },
         {
           "t": "tool",
@@ -11224,7 +11224,7 @@
         },
         {
           "t": "p",
-          "html": "Press each chart and check your grip against it. The new open strings are the ones that go quiet most easily. If string 3 sounds dead in A7, or string 4 in E7, a finger next to it is lying flat: arch it so the open string has room to ring. If string 1 is faint in D7, the ring finger is landing too far from its fret wire."
+          "html": "Press <strong>A7</strong>, <strong>D7</strong> and <strong>E7</strong> in turn and check each grip against yours. The new open strings are the ones that go quiet most easily. If string 3 sounds dead in A7, or string 4 in E7, a finger next to it is lying flat: arch it so the open string has room to ring. If string 1 is faint in D7, the ring finger is landing too far from its fret wire."
         },
         {
           "t": "tool",
@@ -12074,7 +12074,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>By eye.</strong> Use the tuner below. Open its <strong>Options</strong>, set <strong>Tune to</strong> to <strong>Any note</strong>, then bend and hold. In tune, it reads E with the pointer near the middle. A bend that stops early often reads E♭ with the pointer on the sharp side. Keep pushing until the name turns to E, and from there the pointer shows how far is left."
+          "html": "In the tuner, press the high E and match your bend to it."
         },
         {
           "t": "tool",
@@ -14747,8 +14747,8 @@
             "parallel"
           ],
           "listenWord": "Notice",
-          "listen": " in Same notes, the letters stay in the same columns from row to row and only the 1 steps along. On the Mode ruler, watch the letters change on the neck below while 1 stays in the first column.",
-          "alt": "G Ionian on the Mode ruler, switchable between the relative view (same notes, seven homes) and the parallel view (same home, seven modes)."
+          "listen": " how G major and E minor share seven notes. Only home changes.",
+          "alt": "G major beside E minor, with the same seven notes and two homes."
         },
         {
           "t": "h2",
@@ -14909,8 +14909,8 @@
           "stacks": true,
           "explanation": "C major has three minor triads, Dm, Em and Am. Each stacks three semitones and then four. B° stacks three and three.",
           "listenWord": "Notice",
-          "listen": " the numbers printed between the windows. 4 then 3 is major, 3 then 4 is minor. Switch to 7th and the fourth note shows which kind of seventh.",
-          "alt": "C major on the Mode ruler in the chords view: seven rows, each stacking every other note of the scale from one degree, Dm selected."
+          "listen": " the chord names. Press Put it on the neck, then Sevenths.",
+          "alt": "C Ionian on the Mode ruler, with C as home in every row."
         },
         {
           "t": "p",
@@ -15337,7 +15337,7 @@
         },
         {
           "t": "p",
-          "html": "A7 adds G, a whole tone below the root. Amaj7 adds G♯, a semitone below it. Watch the first chart as you switch. On a guitar, a bass or a ukulele tuned G C E A, one of the A grip’s two As sinks two frets for A7 and one fret for Amaj7. A7’s G sits a semitone above F♯ in the D chord that follows, and its C♯ a semitone below D, so both have a short step to take."
+          "html": "A7 adds G, a whole tone below the root. Amaj7 adds G♯, a semitone below it. Turn on <strong>Grips</strong> if you need to, then watch the first bar as you change versions. On a guitar, a bass or a ukulele tuned G C E A, one of the A grip’s two As sinks two frets for A7 and one fret for Amaj7. A7’s G sits a semitone above F♯ in the D chord that follows, and its C♯ a semitone below D, so both have a short step to take."
         },
         {
           "t": "p",
@@ -16890,7 +16890,7 @@
         },
         {
           "t": "p",
-          "html": "Across the strings, most neighbours are a <strong>perfect fourth</strong> apart, five frets. So fret 5 on one string sounds the same as the next thinner string played open, and a shape that works on one pair of strings works on the next. Press <strong>Hear the chain</strong> and follow the line: the same step, string after string, stays on one fret until it crosses a closer pair."
+          "html": "Across the strings, most neighbours are a <strong>perfect fourth</strong> apart, five frets. So fret 5 on one string sounds the same as the next thinner string played open, and a shape that works on one pair of strings works on the next. In <strong>Library</strong> › <strong>Pictures</strong> › <strong>Why the shape bends</strong>, choose <strong>Fourths</strong>, then <strong>Show me</strong>."
         },
         {
           "t": "lens",
@@ -16960,7 +16960,7 @@
         },
         {
           "t": "p",
-          "html": "Two notes at exactly the same pitch make a <strong>unison</strong>, like the ringed notes at the top of the page. Two notes with the same name twelve semitones apart make an <strong>octave</strong>. On one string that’s twelve frets. Across the strings it folds into a small shape, and that shape is the handiest landmark on the neck: find a note once and the octave shape finds it again higher up. Press <strong>Hear the chain</strong> and listen to one letter climbing an octave at a time, two strings per step."
+          "html": "Two notes at exactly the same pitch make a <strong>unison</strong>, like the ringed notes at the top of the page. Two notes with the same name twelve semitones apart make an <strong>octave</strong>. On one string that’s twelve frets. Across the strings it folds into a small shape, and that shape is the handiest landmark on the neck: find a note once and the octave shape finds it again higher up. In <strong>Why the shape bends</strong>, choose <strong>Octaves</strong>, then <strong>Show me</strong>."
         },
         {
           "t": "lens",
@@ -17261,7 +17261,7 @@
         },
         {
           "t": "p",
-          "html": "None of this belongs to the chord itself. A function comes from where the chord sits against home, and the circle of fifths shows it. In the keyhole’s outer ring, home sits in the middle, the chord that leaves is one step anticlockwise and the chord that points back is one step clockwise. The chords by the wheel wear the band’s colours. Open <strong>Chords &amp; modes in C major</strong> to see them: C is on sand. Press <strong>G ›</strong> to turn the wheel one step, and C moves to the leaving side and turns sage. Press <strong>‹ C</strong>, then <strong>‹ F</strong>, and C ends up pointing back, on mist."
+          "html": "None of this belongs to the chord itself. A function comes from where the chord sits against home, and the circle of fifths shows it. In the keyhole’s outer ring, home sits in the middle, the chord that leaves is one step anticlockwise and the chord that points back is one step clockwise. The chords by the wheel wear the band’s colours. Stop the band and press <strong>Open the Circle of Fifths</strong>. Choose <strong>Chords</strong>. In C major, C is I. Press <strong>G →</strong> and C becomes IV. Press <strong>← C</strong>, then <strong>← F</strong>. C becomes V."
         },
         {
           "t": "tool",
@@ -17273,7 +17273,7 @@
           "lockPin": true,
           "hear": "Hear V → I",
           "title": "One chord, three jobs",
-          "prompt": "Open the chord list beside the wheel and watch C: sand in C, sage in G, mist in F. Hear V → I plays the pointing-back move in whichever key is home."
+          "prompt": "Follow C on the wheel. It’s I in C, IV in G and V in F. Hear V → I plays the pointing-back move in whichever key is home."
         },
         {
           "t": "p",
@@ -18283,7 +18283,7 @@
         },
         {
           "t": "p",
-          "html": "The line works from any fret. Tap a note on string 6 below and the line redraws from there. Each thinner string is one step anticlockwise, and from string 3 to string 2 the line moves up a fret."
+          "html": "Press <strong>Fourths</strong> to hear the line from G. Then try the same steps on your instrument from another fret on string 6."
         },
         {
           "t": "lens",
@@ -21885,7 +21885,7 @@
         },
         {
           "t": "p",
-          "html": "The Chord book lists shells for the everyday seventh chords, for example <a href=\"#/library/chords/G7?v=shell\">G7</a>, and the next size up, four notes on the thinner strings, under <a href=\"#/library/chords/G7?v=drop2\">drop 2</a>."
+          "html": "Open <a href=\"#/library/chords/G7\">G7</a>. In <strong>Show</strong> › <strong>Any chord</strong>, choose <strong>Shell 1-3-7</strong> or <strong>Drop-2</strong>."
         },
         {
           "t": "quote",
@@ -22284,7 +22284,7 @@
         },
         {
           "t": "p",
-          "html": "In F, two, five, one is Gm7, C7, Fmaj7. It’s the G layout moved down two frets: roots on string 6 at fret 3, string 5 at fret 3, and string 6 at fret 1. Press each chart, then choose <strong>In F</strong> on the band above and comp through it."
+          "html": "In F, two, five, one is Gm7, C7, Fmaj7. It’s the G layout moved down two frets: roots on string 6 at fret 3, string 5 at fret 3, and string 6 at fret 1. Press each chart, then press <strong>Play</strong> beside <strong>In F</strong> above and comp along."
         },
         {
           "t": "tool",
@@ -26368,7 +26368,7 @@
         },
         {
           "t": "p",
-          "html": "Start with <strong>Two bars each</strong>, which gives every target a whole bar to get ready for. <strong>Open in Jam</strong> prints the notes to aim for under the chord that’s playing, if you want them in front of you."
+          "html": "Start with <strong>Two bars each</strong>, which gives every target a whole bar to get ready for. For the targets, play the four chords in <strong>One note decides each chord</strong> above."
         },
         {
           "t": "tool",
@@ -28482,7 +28482,7 @@
         },
         {
           "t": "p",
-          "html": "The rule that makes rolls sound good: <strong>every note the same length, and roughly the same volume</strong>. A roll that’s fast and lumpy sounds worse than one that’s slow and even. Play it slowly until all eight notes sound like a chain, then speed up a little."
+          "html": "<strong>Space the notes evenly</strong> and play them at roughly the same volume. A roll that’s fast and lumpy sounds worse than one that’s slow and even. Play it slowly until all eight notes sound like a chain, then speed up a little."
         },
         {
           "t": "p",
@@ -28785,7 +28785,7 @@
         {
           "t": "tool",
           "tool": "tuner",
-          "lead": "Tap <strong>Start listening</strong> and pluck. No microphone? <strong>By ear</strong> plays each string’s note on a recorded bass for you to match."
+          "lead": "Tap <strong>Start listening</strong> and pluck. No microphone? With bass selected, press a string in the tuner and match it by ear."
         },
         {
           "t": "p",
@@ -29694,7 +29694,7 @@
         },
         {
           "t": "p",
-          "html": "The band has a bassist of its own. In this style it plays your root on 1 and another note of the chord on 3, and leaves 2 and 4 to you. On beat 1 your root and its root should sound as one. If you hear one just behind the other, one of you is early or late, and the drummer is the one to follow. To have the low end to yourself, open <strong>Band</strong> and switch <strong>Bass</strong> off. The band in these lessons follows that choice until you switch it back on."
+          "html": "The band has a bassist of its own. In this style it plays your root on 1 and another note of the chord on 3, and leaves 2 and 4 to you. On beat 1 your root and its root should sound as one. If you hear one just behind the other, one of you is early or late, and the drummer is the one to follow. To have the low end to yourself, open <strong>Band</strong> and switch <strong>Bass</strong> off. Check <strong>Band › Bass</strong> again when you change versions."
         },
         {
           "t": "p",
@@ -31515,7 +31515,7 @@
                   "drumVel": 0.7
                 }
               ],
-              "listen": "each E held until just before the next one. The first two last a beat and a half, the one on 4 a single beat, so the line pushes from kick to kick with hardly a gap."
+              "listen": "each E held until just before the next one. Hold each of the first two for just under a beat and a half and the one on 4 for just under a beat."
             },
             {
               "id": "short",
@@ -31594,7 +31594,7 @@
                   "drumVel": 0.7
                 }
               ],
-              "listen": "the same three starts, each E stopped after half a beat. Silence opens up after every kick, and the line bounces instead of pushing."
+              "listen": "the same three starts, each E stopped just before half a beat has passed. Silence opens up after every kick, and the line bounces instead of pushing."
             },
             {
               "id": "fifth",
@@ -31680,7 +31680,7 @@
               "listen": "E, then B at string 3, fret 2, then E. The rhythm and the kicks haven’t moved. Only the middle note has, up to the fifth."
             }
           ],
-          "alt": "Bass, frets 0 to 5, with a kick drum on 1, the and of 2, and 4 for two bars. Ringing: open E on the same three spots, each held to just before the next. Stopped short: the same three E notes, each half a beat long. Fifth in the middle: E, B at string 3 fret 2, E."
+          "alt": "Bass, frets 0 to 5, with a kick drum on 1, the and of 2, and 4 for two bars. Ringing: open E on the same three spots, each held to just before the next. Stopped short: the same three E notes, each just under half a beat long. Fifth in the middle: E, B at string 3 fret 2, E."
         },
         {
           "t": "p",
@@ -31717,7 +31717,7 @@
         },
         {
           "t": "p",
-          "html": "The band brings its own bass player, who starts every bar on the root and then moves around the chord, down where you are playing. While it plays, it covers your good notes and your slips alike. To be the only bass, open <strong>Band</strong> and switch <strong>Bass</strong> off. It stays off in these play-alongs as well, until you switch it back on."
+          "html": "The band brings its own bass player, who starts every bar on the root and then moves around the chord, down where you are playing. While it plays, it covers your good notes and your slips alike. To be the only bass, open <strong>Band</strong> and switch <strong>Bass</strong> off. Check <strong>Band › Bass</strong> each time you open a play-along."
         },
         {
           "t": "p",
@@ -31752,7 +31752,7 @@
         },
         {
           "t": "p",
-          "html": "For another groove, open a song and choose <strong>Rhythm</strong> above the bars. With Interval set to bass, <strong>Write › Drums</strong> in Jam lights the steps where the kick lands, so you can see where to aim before you play a note. <a href=\"#/library/E16?s=three-three-two-isnt-a-triplet\">Groove and rhythmic feel</a> explains why the 3-3-2 isn’t a triplet, and <a href=\"#/library/E04?s=accents-and-syncopation\">Rhythm and metre</a> shows what a note on an “and” does to the beat around it."
+          "html": "For another groove, open a song and choose <strong>Rhythm</strong> above the bars. The picture shows the basic kick pattern. Listen for changes as the band plays. <a href=\"#/library/E16?s=three-three-two-isnt-a-triplet\">Groove and rhythmic feel</a> explains why the 3-3-2 isn’t a triplet, and <a href=\"#/library/E04?s=accents-and-syncopation\">Rhythm and metre</a> shows what a note on an “and” does to the beat around it."
         },
         {
           "t": "p",
@@ -33481,11 +33481,11 @@
         },
         {
           "t": "p",
-          "html": "Press the song title at the top to find a band outside the lessons. In <strong>Progressions</strong> you’ll find the <a href=\"#/jam/lib:blues12?key=A&amp;mode=major&amp;from=library\">Twelve-bar blues</a> and the <a href=\"#/jam/lib:axis?key=C&amp;mode=major&amp;from=library\">Four-chord pop loop</a> from this path. Switch <strong>Bass</strong> off in <strong>Band</strong> and the bottom is yours. With Interval set to bass, <strong>Write › Drums</strong> lights the steps where the kick lands, so you can see where to lock before you play."
+          "html": "Press the song title at the top to find a band outside the lessons. In <strong>Progressions</strong> you’ll find the <a href=\"#/jam/lib:blues12?key=A&amp;mode=major&amp;from=library\">Twelve-bar blues</a> and the <a href=\"#/jam/lib:axis?key=C&amp;mode=major&amp;from=library\">Four-chord pop loop</a> from this path. Switch <strong>Bass</strong> off in <strong>Band</strong> and the bottom is yours. <strong>Song › Rhythm</strong> shows the basic kick pattern. The drummer can vary it."
         },
         {
           "t": "p",
-          "html": "The <strong>Reference</strong> articles explain what your hands have been doing:"
+          "html": "These five lessons explain what your hands have been doing."
         },
         {
           "t": "ul",
@@ -33620,7 +33620,7 @@
         },
         {
           "t": "p",
-          "html": "String 4 is the odd one. Pluck your own string 4, then string 3. Then press <strong>Play</strong> below and switch between <strong>High-G</strong> and <strong>Low-G</strong>."
+          "html": "String 4 is the odd one. Pluck your own string 4, then string 3. At the top, press the first <strong>Four open strings</strong>, then the second."
         },
         {
           "t": "lab",
@@ -33704,7 +33704,7 @@
         },
         {
           "t": "p",
-          "html": "If your string 3 came out lower than your string 4, yours is <strong>high-G</strong>, the usual kind: string 4 is tuned <em>higher</em> than string 3, so the low note isn’t where your ear expects it. If your strings climbed, yours is <strong>low-G</strong>, with string 4 an octave down. Choose yours on the switch, and the tuner, the chord charts and every lesson follow it. From string 4 to string 1 the names are G, C, E, A, and plenty of players remember them as “My Dog Has Fleas”, sung to those four notes."
+          "html": "If your string 3 came out lower than your string 4, yours is <strong>high-G</strong>, the usual kind: string 4 is tuned <em>higher</em> than string 3, so the low note isn’t where your ear expects it. If your strings climbed, yours is <strong>low-G</strong>, with string 4 an octave down. Choose <strong>High G</strong> or <strong>Low G</strong> in <strong>Settings</strong> › <strong>Tuning</strong>. The tuner follows your choice. From string 4 to string 1 the names are G, C, E, A, and plenty of players remember them as “My Dog Has Fleas”, sung to those four notes."
         },
         {
           "t": "h2",
@@ -34477,7 +34477,7 @@
         },
         {
           "t": "p",
-          "html": "Now press <strong>C, Am · a slow ballad</strong>, 4-3-2-1-2-3 twice through on each chord, and listen to strings 3 and 2 in the middle. They play C and E all the way through."
+          "html": "Now press <strong>C, Am · a slow ballad</strong>. Listen for 4-3-2-1-2-3 twice on C, twice on Am and once more on C, then a strum. Follow strings 3 and 2 in the middle. They play C and E all the way through."
         },
         {
           "t": "p",
@@ -34530,7 +34530,7 @@
         },
         {
           "t": "p",
-          "html": "Here is the odd proof that a chord is its names, not its shape. Make Am, then put C’s ring finger down as well, on string 1, fret 3: <strong>2–0–0–3</strong>. String 1 now plays C instead of A, but the names are still A, C and E, so it’s still Am. Press both charts and listen: the top note changes, the chord doesn’t."
+          "html": "Here is the odd proof that a chord is its names, not its shape. Make Am, then put C’s ring finger down as well, on string 1, fret 3: <strong>2–0–0–3</strong>. String 1 now plays C instead of A, but the names are still A, C and E, so it’s still Am. Press both <strong>Am</strong> charts and listen for string 1 rising from A to C."
         },
         {
           "t": "tool",
@@ -36467,7 +36467,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "One fret turned major into minor. Today a note keeps its pitch and changes its address. The A on the open string 1 lives in four places on a ukulele. Press <strong>Hear each A4</strong> under the neck and listen: the place changes, the pitch doesn’t."
+          "html": "One fret turned major into minor. Today a note keeps its pitch and changes its address. The A on the open string 1 lives in four places on a ukulele. Press <strong>Show it on the neck</strong>, then <strong>Hear the same pitch</strong>."
         },
         {
           "t": "lens",
@@ -37286,7 +37286,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "Last time the band played four chords under your tune: C, G, Am and F. Today you play them yourself. You know three already. The fourth, G, is one note away from the G7 in <em>Oh! Susanna</em>. Press <strong>G7</strong>, then <strong>G</strong>, and listen for the one note that climbs."
+          "html": "Last time the band played four chords under your tune: C, G, Am and F. Today you play them yourself. You know three already. The fourth, G, is one note away from the G7 in <em>Oh! Susanna</em>. In <strong>One note apart</strong>, press <strong>G7</strong>, then <strong>G</strong>. Listen for string 2 rising from F to G."
         },
         {
           "t": "tool",
@@ -37388,7 +37388,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>C–G–Am–F · one bar each</strong>, in the figure above, puts it together: the island strum once through each chord, then round again. The strum stays the same and the chord changes once a bar."
+          "html": "In <strong>C–G–Am–F · one bar each</strong> above, the island strum takes you through the four chords once. Play it again. The strum stays the same and the chord changes once a bar."
         },
         {
           "t": "p",
@@ -38224,11 +38224,11 @@
         },
         {
           "t": "p",
-          "html": "Jam does step 1 for you. Under the chords it names the two guide tones, your notes to aim for, and then says what every note of the chord does at the next change: “Guide tones · F and C. Next: G7. D and F stay put. A and C sink to G and B.” Its neck can show the current chord’s tones or the pentatonic, so you can see the target sitting inside the shape you already know."
+          "html": "For step 1, find F, B and E on the neck. It can show the current chord’s tones or the pentatonic, so you can see the target sitting inside the shape you already know."
         },
         {
           "t": "p",
-          "html": "Practice the targets over the band here; <strong>Open in Jam</strong> when you want the names printed under each chord."
+          "html": "Play along here. Choose <strong>Show</strong> › <strong>Just the 3 and 7</strong> to follow the guide tones."
         },
         {
           "t": "tool",
@@ -38986,7 +38986,7 @@
         {
           "t": "ul",
           "items": [
-            "<strong>The groove.</strong> Drums has plenty. A romanesca over a reggae beat is still a romanesca, and it is also most of a new song.",
+            "<strong>The groove.</strong> Choose <strong>Edit</strong> › <strong>Style</strong> and try <strong>Reggae</strong>. A romanesca over a reggae beat is still a romanesca, and it is also most of a new song.",
             "<strong>The tempo.</strong> The descending four at 60 is a lament. At 170 it is surf music.",
             "<strong>The key.</strong> In <strong>Key</strong>, move the song to another home note and watch the chords change while the numerals stay put."
           ]
@@ -39938,8 +39938,8 @@
           "fam": "diatonic",
           "m": 2,
           "view": "relative",
-          "listen": "the same seven letters in every row. Only the blue home marker moves, and every number is measured from it. Tap one window and read that note’s seven different jobs.",
-          "alt": "The relative view: C major’s seven notes, with each of its seven modes starting one note higher, D Dorian selected."
+          "listen": "the two homes. Press Hear D Dorian, then Hear C major.",
+          "alt": "D Dorian beside C major, with the same notes and different homes."
         },
         {
           "t": "lens",
@@ -40145,7 +40145,7 @@
         },
         {
           "t": "p",
-          "html": "So learn new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On <a href=\"#/fretboard/shapes?box=all&amp;seams=links&amp;from=library\">the neck</a>, open <strong>Show</strong> › <strong>Box edges</strong> and choose <strong>Links</strong> to see where neighbouring boxes overlap or <strong>Map</strong> to colour the whole neck. With a box in front, the drawings under it show the way into each neighbour, and <a href=\"#/fretboard/boxes?mode=join&amp;from=library\">Boxes › Joins</a> puts every join on one page."
+          "html": "So learn new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On <a href=\"#/fretboard/shapes?box=all&amp;seams=links&amp;from=library\">the neck</a>, open <strong>Show</strong> › <strong>Box edges</strong> and choose <strong>Links</strong> to see where neighbouring boxes overlap or <strong>Map</strong> to colour the whole neck. Choose <strong>Show</strong> › <strong>Box edges</strong> › <strong>Joins</strong> to see this box beside its neighbour."
         },
         {
           "t": "h2",
@@ -40154,7 +40154,7 @@
         },
         {
           "t": "p",
-          "html": "Your hand doesn’t play a scale one note at a time. It plays a string at a time: one grip, two or three notes, then the next string. Under a box in front, the Neck shows that as a <strong>hand map</strong>: the fingers for each string, thinnest string first, the way tab reads."
+          "html": "Your hand doesn’t play a scale one note at a time. It plays a string at a time: one grip, two or three notes, then the next string. Choose <strong>Labels</strong> › <strong>Fingers</strong> to read the fingering on each string."
         },
         {
           "t": "p",
@@ -40371,7 +40371,7 @@
         },
         {
           "t": "p",
-          "html": "Now play <strong>The same line with the fifth string</strong>. Between some of the melody notes, the thumb plays the open fifth string, G4, very lightly, because it is higher than every note of the tune and would bury it at full strength. The tune stays in front; the high G fills the gaps."
+          "html": "Now play <strong>The same line with the fifth string</strong>. Between some of the melody notes, the thumb plays the open fifth string, G4, very lightly, because it is higher than every note of the tune and would bury it at full strength. The tune stays in front. The last high G comes while the final A is still ringing."
         },
         {
           "t": "p",
@@ -40481,7 +40481,7 @@
           "chord": "G/B",
           "presets": "G G/B C6 Am7",
           "title": "What chord is this? Test G, G/B, C6 and Am7",
-          "lead": "Tap a chart or choose Press your own. C6 and Am7 are built from the same four notes, C, E, G and A, and the lowest sounding note favours one label without ruling the other out. On guitar, the C6 here leaves out the G: press string 1, fret 3 to hear all four."
+          "lead": "Tap a chart or choose Press your own. C6 and Am7 are built from the same four notes, C, E, G and A, and the lowest sounding note favours one label without ruling the other out. On standard guitar, play this C6 with string 1 at fret 3 to add G."
         },
         {
           "t": "h2",
@@ -40716,7 +40716,7 @@
         },
         {
           "t": "p",
-          "html": "Start by swapping one long grind for four short, mixed blocks below. Check off each block as you finish it today, and notice how much sharper your attention stays when the task switches every few minutes."
+          "html": "Start by swapping one long grind for four short, mixed blocks below. Move on when you finish a block."
         },
         {
           "t": "tool",
@@ -40819,7 +40819,7 @@
         },
         {
           "t": "p",
-          "html": "Pick one scale or chord shape you already “know” in A or G. Shuffle the constraint button on any routine card above, and run that exact shape in the new key, string set, and starting beat. Which part held up and which part hesitated?"
+          "html": "Pick one scale or chord shape you already “know” in A or G. Choose a different key, string set and starting beat yourself, then play the shape. Which part held up and which part hesitated?"
         },
         {
           "t": "check",
@@ -41101,11 +41101,11 @@
         },
         {
           "t": "p",
-          "html": "Play A–C–A over A7. Pick A on beat one, C on the last triplet of beat two and A on beat three. Release before beat four. Leave bar two empty. When D7 arrives, listen for the guitar to keep your rhythm and turn the last A into F♯."
+          "html": "Play A–C–A over A7. Pick A on beat one, C on the last triplet of beat two and A on beat three. Release before beat four."
         },
         {
           "t": "p",
-          "html": "Open <strong>Jam</strong> from the card and choose <strong>Improvise → Short replies → Full band</strong>. Turn on your audio input or microphone when you want an answer. Next time, hold the last A across the change. Can you keep it ringing without the guitar answering over you?"
+          "html": "Press <strong>Open the song</strong>, then <strong>Play</strong>. Over D7, answer your own phrase in the same rhythm, ending on F♯."
         },
         {
           "t": "tool",
@@ -41116,7 +41116,7 @@
           "section": "easy",
           "key": "A",
           "grips": "no",
-          "lead": "Play A–C–A in bar one. Leave D7 open for the answer in bar two."
+          "lead": "Play A–C–A in bar one. Answer yourself over D7 in bar two."
         },
         {
           "t": "p",
@@ -41409,7 +41409,7 @@
         {
           "t": "ol",
           "items": [
-            "<strong>Audiation check:</strong> Tap <strong>Hear drone + scale</strong> on the Mode ruler above, pause after the chord rings, and hear <code>1</code>, <code>5</code>, <code>8</code> and the flipped note (<code>A♭</code> vs. <code>A♮</code>) in your head before touching a fret (humming quietly is optional, never required).",
+            "<strong>Audiation check:</strong> Press <strong>C Aeolian</strong>, then <strong>C Dorian</strong> above. Let each chord ring and hear C, G, high C and the changing sixth in your head before you play.",
             "Press <strong>Home</strong> below, then <strong>2 leans home</strong>. The second version stops on <code>2</code> for two beats before it lets go. Does that note feel finished? Sing or play where it wants to go before the lab does."
           ]
         },
@@ -42777,7 +42777,7 @@
         },
         {
           "t": "p",
-          "html": "Now a loop that uses all three cases: Am, F, Dm, G. Press <strong>Start</strong> and strum once as each chord lands, four clicks a chord."
+          "html": "Now a loop that uses all three cases: Am, F, Dm, G. Press <strong>Practice the changes</strong> and strum on beat one of each bar."
         },
         {
           "t": "tool",
@@ -42786,7 +42786,7 @@
           "every": 4,
           "tempo": 60,
           "title": "Am, F, Dm, G inside five frets",
-          "lead": "Press a chart to hear it. <strong>Start</strong> runs the click: one strum on the first beat of each chord."
+          "lead": "Press a chart to hear it. For a click as well, press <strong>Click</strong>."
         },
         {
           "t": "ol",
@@ -42794,7 +42794,7 @@
             "Before each change, say how many notes you expect to move. Check by playing the two grips one string at a time.",
             "Dm to G keeps D on string 3, fret 7, but under a new finger. Lay your first finger across fret 7 and D is already there; the second finger takes string 2, fret 8.",
             "G back to A minor shares no notes. Slide the barre down two frets and lift the second finger. If you land late, look at fret 5 a beat early.",
-            "<strong>Internalization test:</strong> set <strong>Every</strong> to 2 beats and play four loops at 60 with your eyes off the charts."
+            "For two beats each, press the song title and choose <strong>Write your own</strong> › <strong>Start from Am F Dm G</strong>. Replace the chords with <strong>Am,F Dm,G</strong> and press <strong>Hand it to the band</strong>. Play four loops at 60 from memory."
           ]
         },
         {
@@ -42893,7 +42893,7 @@
         {
           "t": "ol",
           "items": [
-            "Press <strong>One</strong>, <strong>Two</strong> and <strong>Three</strong> in turn and name each chord by ear. Switch <strong>Labels</strong> to <strong>Both</strong> to see each note and its number in C major. Put it back on <strong>Hidden</strong> for the next one.",
+            "Press <strong>One</strong>, <strong>Two</strong> and <strong>Three</strong> in turn and name each chord by ear. Switch <strong>Labels</strong> to <strong>Both</strong> to see each note and its number in C major. Press <strong>Back to the song</strong>, then open the next chord from the lesson.",
             "If the letters come slowly, count up from your ruler: two frets above C on string 3 is D, two more is E."
           ]
         },
@@ -42922,7 +42922,7 @@
           "t": "tool",
           "tool": "routine",
           "id": "triad-changes-15",
-          "lead": "Fifteen minutes, four blocks. Tick each one as you finish; the ticks last for this sitting."
+          "lead": "Fifteen minutes, four blocks."
         },
         {
           "t": "quote",
@@ -43366,7 +43366,7 @@
         },
         {
           "t": "p",
-          "html": "First learn the sounds. On the <a href=\"#/library/chords/A\">A major</a> page, choose <strong>Am</strong> under <strong>Change it to</strong>. Under the two chords is a line that reads <em>Same fifth</em>, <em>Down 1 semitone</em>, <em>Same root</em>. The small buttons below it hold more one-fret moves. Hear each one a few times."
+          "html": "First learn the sounds. In <strong>Four chords from one finger on string 3</strong> above, press <strong>A</strong>, then <strong>Am</strong>. C♯ falls to C while E and A stay. For another one-fret move, press <strong>Am</strong>, then <strong>A°</strong> in <strong>The fifth moves too</strong>. Hear each one a few times."
         },
         {
           "t": "p",
@@ -43842,7 +43842,7 @@
         },
         {
           "t": "p",
-          "html": "Switch the lab from <strong>Hidden</strong> to <strong>Both</strong> to see every letter and number, then put it back."
+          "html": "Choose <strong>Labels › Both</strong>. To hide the names again, press <strong>Back to the song</strong> and reopen the figure."
         },
         {
           "t": "p",
@@ -72969,7 +72969,7 @@
         {
           "id": "drone",
           "label": "The same line with the fifth string",
-          "description": "The open fifth string, G4, dropped in four times, mostly into gaps in the tune. Instantly more banjo.",
+          "description": "Listen for the open fifth string, G4, three times between melody notes and once after the last note starts. Instantly more banjo.",
           "setup": {
             "tuning": [
               62,
@@ -84957,7 +84957,7 @@
         {
           "id": "ballad-high",
           "label": "C, Am · a slow ballad",
-          "description": "Pick 4-3-2-1-2-3 twice on each chord. Only one note name changes: G becomes A.",
+          "description": "Pick 4-3-2-1-2-3 twice on C, twice on Am and once more on C. Strum C to finish. Only one note name changes: G becomes A.",
           "setup": {
             "tuning": [
               69,
@@ -85633,7 +85633,7 @@
         {
           "id": "ballad-low",
           "label": "C, Am · a slow ballad",
-          "description": "Pick 4-3-2-1-2-3 twice on each chord. Only one note name changes: G becomes A.",
+          "description": "Pick 4-3-2-1-2-3 twice on C, twice on Am and once more on C. Strum C to finish. Only one note name changes: G becomes A.",
           "setup": {
             "tuning": [
               69,
@@ -86309,7 +86309,7 @@
         {
           "id": "ballad-d",
           "label": "C, Am · a slow ballad",
-          "description": "Pick 4-3-2-1-2-3 on each chord, two bars each. Only one note name changes: G becomes A. (D tuning: every note a tone higher than named.)",
+          "description": "Pick 4-3-2-1-2-3 twice on C, twice on Am and once more on C. Strum C to finish. Only one note name changes: G becomes A. (D tuning: every note a tone higher than named.)",
           "setup": {
             "tuning": [
               71,

@@ -158,6 +158,125 @@ function checkSource(x, at, i, sc, api) {
     }
   }
 }
+// A picture can pass the pitch and contact checks yet silence a whole part.
+// Check the string identities handed to sound.play and follow each bar on
+// the same clock as hands.play, including its first turn before sound.ready.
+function checkVoices({ figures }) {
+  const assert = require('node:assert/strict');
+  const lab = (id, name) => figures.figure(T.bodies[id].blocks.find(b => b.id === name), T.examples);
+  const all = (f, i = 0) => figures.scene(base, f, i).plays.find(p => p.id === 'all');
+  const midi = p => [40, 45, 50, 55, 59, 64][p.s] + p.f;
+  const close = (a, b) => Math.abs(a - b) < .0001;
+  let planted = 0, interrupted = 0, intact = 0;
+  function plant(p, change, check) {
+    const copy = structuredClone(p);
+    change(copy);
+    assert.throws(() => check(copy), assert.AssertionError);
+    planted++;
+  }
+  function checkBars(p, count, seconds) {
+    assert.ok(p, 'missing joined play');
+    assert.equal(p.follow.length, count);
+    p.follow.forEach((g, i) => {
+      assert.equal(g.set.leg, i);
+      assert.ok(close(g.t, i * seconds));
+    });
+  }
+  const bass = lab('E09', 'vl-short-way'), bassLine = [48,45,41,43,48,48,45,41,43,48];
+  function bassCheck(p) {
+    checkBars(p, 10, 240 / 76);
+    assert.equal(p.steps.length, 40);
+    p.follow.forEach(({ t }, i) => {
+      const voices = p.steps.filter(q => close(q.t, t));
+      assert.ok(voices.some(q => midi(q) === bassLine[i] && close(q.d, 2.6)));
+    });
+  }
+  bassCheck(all(bass));
+  plant(all(bass), p => p.steps.splice(0, 1), bassCheck);
+  const held = lab('LX-ONENOTE', 'one-note-many-jobs');
+  function highCheck(p) {
+    checkBars(p, 7, 3);
+    const top = p.steps.filter(q => q.s === 5);
+    assert.equal(top.length, 14);
+    top.forEach((q, i) => assert.ok(q.f === 0 && close(q.t, 1.5 * i) && close(q.d, 1.5)));
+  }
+  highCheck(all(held));
+  plant(all(held), p => p.steps.find(q => q.s === 5).d *= .65, highCheck);
+  const walk = lab('LX-BSTRING', 'bstring-m3');
+  function walkCheck(p) {
+    const beat = 60 / 92;
+    checkBars(p, 5, 5 * beat);
+    assert.equal(p.follow[0].set.tuning, 'standard');
+    assert.equal(p.steps.length, 20);
+    p.follow.forEach(({ t }, i) => {
+      const pair = p.steps.slice(4 * i, 4 * i + 4);
+      assert.deepEqual(pair.map(q => +q.s), [i, i+1, i, i+1]);
+      const lower = [45,50,55,60,64][i];
+      assert.deepEqual(pair.map(midi), [lower,lower+4,lower,lower+4]);
+      pair.forEach((q, j) => assert.ok(close(q.t, t + [1,2,3,3][j] * beat)));
+    });
+  }
+  const n16 = lab('N16', 'n16-thirds');
+  const bars = [[45,52,60],[50,57,65],[40,47,56],[45,52,57]];
+  function barCheck(steps, i, start) {
+    assert.deepEqual(steps.map(midi).sort(), bars[i]);
+    assert.equal(new Set(steps.map(p=>p.s)).size, 3);
+    for (const q of steps) {
+      assert.ok(close(q.t, start));
+      if (midi(q) !== bars[i][2]) assert.ok(close(q.d, 240 / 84));
+    }
+  }
+  function chordCheck(p) {
+    checkBars(p, 4, 240 / 84);
+    assert.equal(p.steps.length, 12);
+    p.follow.forEach(({ t }, i) => barCheck(p.steps.filter(q => close(q.t, t)), i, t));
+  }
+  const overlap = steps => {
+    // sound.js damps only an earlier note belonging to the very same player and string.
+    const ends = new Map();
+    let cuts = 0;
+    for (const q of steps.slice().sort((a,b) => a.t-b.t)) {
+      if (ends.get(q.s) > q.t + .0001) cuts++;
+      ends.set(q.s, q.t + q.d);
+    }
+    return cuts;
+  };
+  for (const id of ['b05s-sailor', 'b05w-three']) {
+    const e = T.examples[id], f = figures.figure({ t:'figure', example:id }, T.examples);
+    const i = f.views.findIndex(v => v.id === 'both');
+    const both = play(figures.scene(base, f, i));
+    const tune = e.variants.find(v => v.id === 'tune').score;
+    const check = notes => {
+      assert.equal(overlap(notes), 0, id + ' one part stops the other');
+      const top = notes.filter(q => typeof q.s === 'number');
+      assert.equal(top.length, tune.length);
+      tune.forEach((x,j) => {
+        const p = top[j];
+        assert.ok(close(p.t, x.at) && close(p.d, x.length) && midi(p) === x.midi && p.s === 6 - x.contact.string);
+      });
+    };
+    interrupted += overlap(both.map(q=>({...q,s:+q.s})));
+    intact += both.length;
+    check(both);
+    plant(both, l => l.forEach(q=>{q.s=+q.s}), check);
+    plant(both, l => l.find(q=>typeof q.s==='number').d /= 2, check);
+    assert.match(f.views[i].words, /two players/i);
+  }
+  for (let i=0; i<6; i++) walkCheck(all(walk,i));
+  assert.equal(walk.views[5].w.rig.tuning, 'allFourths');
+  assert.deepEqual(play(figures.scene(base,walk,5)).map(p=>pitch(figures.scene(base,walk,5),p)), [60,64,60,64]);
+  plant(all(walk), p=>p.follow.pop(), walkCheck);
+  plant(all(walk), p=>p.follow[0].set.tuning='allFourths', walkCheck);
+  n16.views.forEach((v,i)=>{
+    assert.ok(!v.held && !v.bed.length, 'the old backing would keep playing');
+    barCheck(play(figures.scene(base,n16,i)),i,0);
+    chordCheck(all(n16,i));
+  });
+  plant(all(n16), p=>p.steps.splice(3,1), chordCheck);
+  plant(all(n16), p=>p.steps.find(q=>midi(q)===47).f++, chordCheck);
+  console.log('bass 10 | open E 14 | walk 20 | changing beds 8 | duet notes', intact, '| cuts',interrupted,'to 0 | faults',planted);
+}
+
 function faults(api) {
   const { figures, model, kit: K } = api, x = T.bodies.FS04.blocks.find(b => b.opts?.chord === 3), f = figures.figure(x), sc = model.scene(model.clean(f.state));
   const ch = K.chordOf(K.makeKey('A', 'minor'), 3, false);
@@ -234,6 +353,45 @@ async function live(api) {
         'recorded guitar voices match the requested grip', [id, i, peak, cells(voices)]);
       }
     }
+    // Start the walk *from* the all-fourths comparison. The real player
+    // must turn the neck back before looking up any recording. Count the
+    // actual starts as well as checking the written positions above.
+    const capture = await page.evaluate(async () => {
+      const { figure } = await import('/dev/render/face/figures.js');
+      const sound = await import('/dev/render/face/sound.js');
+      const T = await (await fetch('/content-text.json')).json();
+      const proto = AudioBufferSourceNode.prototype, start = proto.start;
+      let times = [];
+      proto.start = function (at, ...args) { times.push(at); return start.call(this,at,...args); };
+      const wait = ms => new Promise(done=>setTimeout(done,ms));
+      const result = [];
+      try {
+        for (const [id,index,i] of [['LX-BSTRING',4,5],['N16',7,2]]) {
+          if (stage.ex) stage.endPiece();
+          const f = figure(T.bodies[id].blocks[index], T.examples);
+          stage.showFigure(f, i, stage.library.readings.find(r=>r.id===id), id+'.'+index);
+          stage.player.stop();
+          const before = stage.state.tuning;
+          times = [];
+          stage.change({leg:0},'back');
+          await stage.player.play('all');
+          const legs = [], limit = performance.now()+30000;
+          while (stage.player.playing() && performance.now()<limit) {
+            if (legs.at(-1)!==stage.state.leg) legs.push(stage.state.leg);
+            await wait(40);
+          }
+          result.push({id,before,tuning:stage.state.tuning,legs,attacks:times.length,drone:stage.state.drone});
+        }
+      } finally { proto.start = start; stage.endPiece(); }
+      return result;
+    });
+    for (const r of capture) {
+      const walk = r.id==='LX-BSTRING';
+      console.log(r.id,r.before,'to',r.tuning,'legs',r.legs.join(),'starts',r.attacks);
+      ok(r.before===(walk?'allFourths':'standard') && r.tuning==='standard' && !r.drone &&
+        r.legs.join()===(walk?'0,1,2,3,4':'0,1,2,3') && r.attacks===(walk?20:12),
+        'actual walk and backing', [r.id,r]);
+    }
   } finally { await browser.close(); }
 }
 
@@ -255,7 +413,7 @@ async function live(api) {
     f.views.forEach((v, i) => { views++; const sc = figures.scene({ hand: 'right', top: 'thin', spacing: 'compressed' }, f, i), N = sc.strings.length, raised = new Set(sc.notes.filter(z => z.solid).map(z => z.s + ':' + z.f)), want = new Set([...v.w.on, ...v.w.held || []].map(([s, q]) => (N - s) + ':' + (q || sc.strings[N - s].start || 0))); ok([...want].every(z => raised.has(z)) && raised.size === want.size, 'the raised places are the written places', [at, v.label, [...raised], [...want]]);
       ok(sc.notes.every(z => z.midi === sc.strings[z.s].midi + z.f && z.name && !BAD.test(z.name + z.label)), 'every note is named', [at, v.label, sc.notes.map(z => z.name)]); ok(!BAD.test(sc.title + sc.caption), 'words', [at, sc.title, sc.caption]); ok(sc.plays.length && sc.plays[0].steps.every(s => s.s >= 0 && s.s < N && s.f >= 0 && s.f <= sc.frets.count && s.d > 0 && s.t >= 0), 'it can be played', [at, v.label]); steps += sc.plays[0]?.steps.length || 0; checkSource(x, at, i, sc, api);
       if (x.t === 'figure') { const e = T.examples[x.example].variants.find(z => z.id === v.id), by = new Map((e.tones || []).map(t => [t.pc % 12, t.name])); for (const z of sc.notes) if (by.has(z.midi % 12)) ok(z.name === by.get(z.midi % 12).replace(/b/g, '♭').replace(/#/g, '♯').replace('♭♭', '𝄫').replace('♯♯', '𝄪'), 'the lesson’s own name for a note', [at, z.name, by.get(z.midi % 12)]); for (const s of (e.score || []).filter(q => q.contact)) ok(sc.strings[N - s.contact.string].midi + (s.contact.fret || sc.strings[N - s.contact.string].start || 0) === s.midi, 'the pitch the lesson wrote', [at, v.label, s]); } }); }
-  faults(api); if (process.argv.includes('live')) await live(api); if (caught.size) console.log('Affected cards', [...caught].join(' '));
+  faults(api); checkVoices(api); if (process.argv.includes('live')) await live(api); if (caught.size) console.log('Affected cards', [...caught].join(' '));
   console.log('clicks', clicks, '| grip rows', rows, '| grips', grips);
   console.log(Object.entries(kinds).map(([k, [a, b]]) => `${k} ${a} of ${b}`).join(', '), '| views', views, '| notes played', steps, '| drums', drums); for (const [w, l] of Object.entries(why)) console.log('  not shown, ' + w + ': ' + l.join(', ')); console.log('checks', n, 'failed', bad); process.exit(bad ? 1 : 0);
 })();
