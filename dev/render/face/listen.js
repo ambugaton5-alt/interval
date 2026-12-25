@@ -1,7 +1,7 @@
 // Hears one note at a time from the microphone, or from MIDI, and says what it is. The sound is measured where it arrives and then forgotten: nothing is kept, nothing leaves this page.
 // const ear = await listen({ inst, heard, stop, aim })   from the player's own press. heard(note) or heard(null) as things change, stop(words) when it ends by itself. ear.on, ear.words, ear.stop(), ear.use(inst), ear.aim('play' or 'tune'), ear.at(s, f).
-// One ear cannot tell a slipped string from a fretted note, so the player says which they are doing. aim 'play': the neck lights the place they most likely play and names the note, and strings and pegs are never spoken of. aim 'tune': they pluck open strings, and every pitch is measured against those and nothing else.
-// note is { midi, key, s, f, on: [{ key, s, f, others?, hint? }] the place that lights, others: the same pitch elsewhere, cents from true, meant: a note of the key, or on show, tuned: within 8 cents, or 3 while tuning, string: null when playing along, and in tuning { s, n, name, off, way } (off in half steps, way 'tighten', 'loosen' or null), words: a few words, empty until the note has settled, said: the same as a sentence, ready to print, sure: enough to draw tuning lines (clear .65 and within 35 cents), clear 0 to 1, level }. In tuning, midi is the string's own pitch, so cents may pass 50. A pitch with nowhere to light has on: [] and no key, s or f. It comes about thirty times a second while a note sounds.
+// One ear cannot tell a slipped string from a fretted note, so the player says which they are doing. aim 'play': the neck lights the place they most likely play and names the note, and strings and pegs are never spoken of. aim 'tune': measure open strings and their octave harmonics. Only settled readings reach heard().
+// note is { midi, key, s, f, on: [{ key, s, f, others?, hint? }] the place that lights, others: the same pitch elsewhere, cents from true, meant: a note of the key, or on show, tuned: within 8 cents, or 3 while tuning, string: null when playing along, and in tuning { s, n, name, harmonic, off, way } (off in half steps, way 'tighten', 'loosen' or null), words: a few words, empty until the note has settled, said: the same as a sentence, ready to print, sure: enough to draw tuning lines (clear .65 and within 35 cents), clear 0 to 1, level }. In tuning midi is the string's own pitch. A harmonic measures the error an octave above it. A pitch with nowhere to light has on: [] and no key, s or f. It comes about thirty times a second while a note sounds.
 
 // ---- Pitch ----  McLeod's method: how well the last few hundredths of a second line up with themselves, slid along by each possible period. The best slide alone is often an octave too low, so the first good one is taken, and only if the string's upper partials agree.
 // Give it low and high (MIDI numbers the instrument can reach): a short range is both quicker and surer. push(samples) returns readings, one every hundredth of a second: { t, midi, clear 0 to 1, level, same: how well the last wave matches the one before it, 1 for a string left to ring }. It uses nothing outside itself, so that its text can be handed to the audio thread.
@@ -115,22 +115,50 @@ export function makeSense({ inst, notes = null, key = null, midi = false, name =
   };
   // Tuning: the open string a pitch belongs to. The one the player asked for, or the one whose peg is being turned, struck again while its pitch creeps, or the nearest. Between two, the higher: strings slip down far more often than they climb.
   const which = (pitch, t) => {
-    const off = s => Math.abs(pitch - openPitch(inst, s)); if (asked != null && off(asked) > ASKED) asked = null; if (asked != null) return asked; if (peg && t - peg.t < 12 && Math.abs(pitch - peg.pitch) < .6 && off(peg.s) <= FAR) return peg.s;
-    const all = inst.midi.map((_, s) => s), least = Math.min(...all.map(off)); return least > FAR ? null : all.filter(s => off(s) < least + .2).reduce((a, b) => openPitch(inst, b) > openPitch(inst, a) ? b : a);
+    const off = s => Math.abs(pitch - openPitch(inst, s)), octave = s => Math.abs(pitch - openPitch(inst, s) - 12) <= .35 + 1e-9;
+    if (asked != null && off(asked) > ASKED && !octave(asked)) asked = null;
+    if (asked != null) return asked;
+    const all = inst.midi.map((_, s) => s), least = Math.min(...all.map(off));
+    // A 12th-fret harmonic uses the same 35-cent window as the tuning lines. Prefer an open note within
+    // a semitone, including an exact overlap such as the two Ds in Drop D.
+    const harmonic = least > 1 ? all.find(octave) : null;
+    if (harmonic != null) return harmonic;
+    if (peg && t - peg.t < 12 && Math.abs(pitch - peg.pitch) < .6 && off(peg.s) <= FAR) return peg.s;
+    return least > FAR ? null : all.filter(s => off(s) < least + .2).reduce((a, b) => openPitch(inst, b) > openPitch(inst, a) ? b : a);
   };
   const open = (pitch, soft, settled, t) => {
     // A ringing string stays the same string while its peg is turned, within reason.
-    if (was.s == null || Math.abs(soft - openPitch(inst, was.s)) > ASKED) was.s = which(soft, t); const s = was.s, m = s == null ? Math.round(soft) : openPitch(inst, s), off = soft - m, own = was.own = s != null && Math.abs(off) <= (was.own ? LOOSE : TRUE);      // two notes one after the other sound different from about five cents; a string that is in tune stays so until it has truly left
-    if (s == null) return { midi: m, ...NOWHERE, on: [], others: [], cents: pitch - m, meant: false, tuned: false, string: null, words: settled ? 'play one open string at a time' : '', said: `This is ${call(m)}.${settled ? ' Play one open string at a time.' : ''}` };
-    peg = { s, pitch: soft, t }; if (settled && own && asked === s) asked = null; const p = lit({ s, f: lowest(inst, s) }), string = { s, n: inst.midi.length - s, name: inst.names?.[s] ?? LETTER[((inst.midi[s] % 12) + 12) % 12], off: Math.round(off * 100) / 100, way: own ? null : off < 0 ? 'tighten' : 'loosen' }, words = settled ? `string ${string.n}, ${string.name}: ${own ? 'in tune' : `${amount(Math.abs(off))} ${off < 0 ? 'flat, tighten' : 'sharp, loosen'}`}` : '';
-    return { midi: m, ...p, on: [p], others: [], cents: pitch - m, meant: true, tuned: settled && own, string, words, said: words ? `S${words.slice(1)}.` : `String ${string.n}, ${string.name}.` };
+    if (!settled || was.s == null || Math.abs(soft - was.target) > (was.harmonic ? .5 : ASKED)) {
+      was.s = which(soft, t);
+      if (was.s != null) {
+        const base = openPitch(inst, was.s);
+        was.harmonic = soft - base > ASKED;
+        was.target = base + (was.harmonic ? 12 : 0);
+      }
+    }
+    const s = was.s, m = s == null ? Math.round(soft) : openPitch(inst, s);
+    if (s == null) return { midi: m, ...NOWHERE, on: [], others: [], cents: pitch - m, meant: false, tuned: false, string: null, words: settled ? 'play one open string at a time' : '', said: settled ? `This is ${call(m)}. Play one open string at a time.` : '' };
+    const { harmonic, target } = was;
+    // Never carry a previous direction across a reading of zero cents.
+    const off = Math.abs(pitch - target) < .005 ? 0 : soft - target;
+    const own = was.own = Math.abs(off) <= (was.own ? LOOSE : TRUE) + 1e-9;
+    peg = { s, pitch: soft, t }; if (settled && own && asked === s) asked = null;
+    const p = lit({ s, f: lowest(inst, s) }), string = { s, n: inst.midi.length - s, name: inst.names?.[s] ?? LETTER[((inst.midi[s] % 12) + 12) % 12], harmonic, off: Math.round(off * 100) / 100, way: !settled || own ? null : off < 0 ? 'tighten' : 'loosen' };
+    const words = settled ? `string ${string.n}, ${string.name}${harmonic ? ' harmonic' : ''}: ${own ? 'in tune' : `${amount(Math.abs(off))} ${off < 0 ? 'flat, tighten' : 'sharp, loosen'}`}` : '';
+    return { midi: m, ...p, on: [p], others: [], cents: pitch - target, meant: true, tuned: settled && own, string, words, said: words ? `S${words.slice(1)}.` : '' };
   };
   return {
     use(i) { inst = i; hand = makeHand(i); forget(); }, aim: to,
     at(s, f) { if (!(f >= lowest(inst, s) && f <= inst.frets)) return; if (!tuning) return hand.at(s, f, marks()); if (f === lowest(inst, s)) { asked = s; peg = null; } was = null; },
     hear(h) {
-      if (!h || h.note == null) return was = null; const t = h.t ?? 0, pitch = h.note + h.cents / 100, struck = !was || was.hits !== h.hits || tuning && Math.abs(pitch - was.pitch) > .6;      // a pluck while another string still rings can go uncounted, but no peg leaps like that between two readings
+      if (!h || h.note == null) { if (was) forget(); return null; }
+      const t = h.t ?? 0, pitch = h.note + h.cents / 100, struck = !was || was.hits !== h.hits || tuning && Math.abs(pitch - was.pitch) > .6;      // a pluck while another string still rings can go uncounted, but no peg leaps like that between two readings
       if (struck || !tuning && was.note !== h.note) was = { hits: h.hits, from: t, at: t, soft: pitch, began: struck ? t : was.began }; was.note = h.note; was.pitch = pitch;
+      // A long attack can still be moving. Start the tuning wait afresh if
+      // the pitch strays four cents from its anchor or the signal breaks up.
+      if (tuning && (h.clear < .8 || was.anchor == null || Math.abs(pitch - was.anchor) > .04)) {
+        was.from = t; was.anchor = was.soft = pitch; was.own = false;
+      }
       // The figures are eased, so that the words stand still, though quickly at first, because a plucked string starts a little sharp. MIDI is exact.
       was.soft += (pitch - was.soft) * (midi ? 1 : t - was.began < .12 ? .5 : 1 - Math.exp((was.at - t) / .25)); was.at = t; const settled = t - was.from >= .4, n = tuning ? open(pitch, was.soft, settled, t) : along(pitch, was.soft, settled);
       return { ...n, from: was.from, cents: Math.round(n.cents * 1000) / 10, clear: h.clear, level: h.level, sure: h.clear >= .65 && Math.abs(n.cents) <= .35 };
@@ -155,10 +183,13 @@ export const lineLike = label => INTERFACE.test(label || '') && !NOTLINE.test(la
 // strokes(t, v), with share: the page's own audio clock. Then no notes are read at all, only the instant of every stroke of a strum, in that clock's seconds (rhythm/strokes.js).
 const added = new WeakSet();
 export async function listen({ inst, heard = () => {}, strokes = null, share = null, stop = null, source = 'mic', aim = 'play', notes = null, key = null, name = null, busy = null, input = {}, put = () => {}, a4 = 440 }) {
-  const sense = makeSense({ inst, notes, key, name, aim, midi: source === 'midi' }), ear = { on: false, source, words: '', use(i) { inst = i; tell(null); sense.use(i); if (node) { const [low, high] = range(i); node.port.postMessage({ low, high }); } }, aim(which) { tell(null); sense.aim(which); }, at(s, f) { sense.at(s, f); }, stop() { end(''); } }; let stream, ctx, node, midi, link, over = false, was = false, off = 12 * Math.log2(a4 / 440); ear.pitch = v => { off = 12 * Math.log2(v / 440); }; ear.channel = c => node?.port.postMessage({ channel: c });
-  const true_ = h => { if (!h || h.note == null || !off) return h; const p = h.note + h.cents / 100 - off, note = Math.round(p); return { ...h, note, cents: (p - note) * 100 }; }, tell = h => { if (over) return; const n = sense.hear(busy?.() ? null : true_(h)); if (n || was) heard(n); was = !!n; };
+  const sense = makeSense({ inst, notes, key, name, aim, midi: source === 'midi' }), ear = { on: false, source, words: '', use(i) { inst = i; tell(null); sense.use(i); if (node) { const [low, high] = range(i); node.port.postMessage({ low, high }); } }, aim(which) { tell(null); sense.aim(which); }, at(s, f) { sense.at(s, f); }, stop() { end(''); } }; let stream, ctx, node, midi, link, over = false, was = false, off = 12 * Math.log2(a4 / 440); ear.pitch = v => { tell(null); off = 12 * Math.log2(v / 440); }; ear.channel = c => node?.port.postMessage({ channel: c });
+  const true_ = h => { if (!h || h.note == null || !off) return h; const p = h.note + h.cents / 100 - off, note = Math.round(p); return { ...h, note, cents: (p - note) * 100 }; }, tell = h => { if (over) return; const n = sense.hear(busy?.() ? null : true_(h));
+    // Stage keeps ear.last for a redraw. One release must clear that too.
+    const live = n?.said === '' ? null : n;
+    if (live || was) { ear.last = live; heard(live); } was = !!live; };
   const away = () => { if (document.hidden) end(TROUBLE.hidden); }, leave = () => end('');
-  const end = words => { if (over) return; if (was) { was = false; heard(null); } over = true; ear.on = false; ear.words = words; document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', leave); if (stop?.removeEventListener) stop.removeEventListener('abort', leave); if (node) { node.port.onmessage = null; node.port.postMessage('stop'); node.disconnect(); } link?.disconnect(); for (const t of stream?.getTracks() || []) { t.onended = null; t.stop(); } if (ctx && ctx !== share && ctx.state !== 'closed') ctx.close().catch(() => {}); if (midi) { midi.onstatechange = null; for (const i of midi.inputs.values()) { i.onmidimessage = null; i.close?.(); } } if (words && typeof stop === 'function') stop(words); };
+  const end = words => { if (over) return; if (was) { was = false; ear.last = null; heard(null); } over = true; ear.on = false; ear.words = words; document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', leave); if (stop?.removeEventListener) stop.removeEventListener('abort', leave); if (node) { node.port.onmessage = null; node.port.postMessage('stop'); node.disconnect(); } link?.disconnect(); for (const t of stream?.getTracks() || []) { t.onended = null; t.stop(); } if (ctx && ctx !== share && ctx.state !== 'closed') ctx.close().catch(() => {}); if (midi) { midi.onstatechange = null; for (const i of midi.inputs.values()) { i.onmidimessage = null; i.close?.(); } } if (words && typeof stop === 'function') stop(words); };
   const fail = words => { end(words); return ear; }; if (navigator.userActivation && !navigator.userActivation.isActive) return fail(TROUBLE.press); if (stop?.addEventListener) { if (stop.aborted) return fail(''); stop.addEventListener('abort', leave); } document.addEventListener('visibilitychange', away); addEventListener('pagehide', leave);
   if (source === 'midi') {
     if (!navigator.requestMIDIAccess) return fail(TROUBLE.midi); try { midi = await navigator.requestMIDIAccess({ sysex: false }); } catch { return fail(TROUBLE.midi); } if (over) { over = false; return fail(''); }
