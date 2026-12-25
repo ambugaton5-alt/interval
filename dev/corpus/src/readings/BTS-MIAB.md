@@ -123,7 +123,7 @@ Put a power chord under your hand: string 5 at fret 4, string 4 at fret 6, strin
 }
 ```
 
-Listen for E in the last example. It’s the **minor third** of C♯ minor, the note that makes the chord sound minor. The riff leaves it out. You hear C♯, G♯ and D♯, a root, a fifth and a bright **ninth** on top. That’s the second note of the scale played an octave higher. The Chord book calls the shape **C♯sus2**. Put E back in and you have four notes, **C♯m(add9)**. Can you still pick out the D♯?
+Listen for E in the last example. It’s the **minor third** of C♯ minor, the note that makes the chord sound minor. The riff leaves it out. You hear C♯, G♯ and D♯, a root, a fifth and a bright **ninth** on top. That’s the second note of the scale played an octave higher. The card above calls the shape **C♯sus2**. Put E back in and you have four notes, **C♯m(add9)**. Can you still pick out the D♯?
 
 [[checkpoint id=miab-cp-intro youtube=MbXWrmQW-OE at=0:00 title="The riff on its own (0:00)" listen="Listen to the riff before anything else comes in. Try to call it happy or sad. If you can’t, you’re hearing the missing third."]]
 
@@ -348,7 +348,7 @@ Now carry it over the band. Start at 112 with whichever shapes suit your hand, t
     { "id": "miab-study", "label": "The riff · C♯m – A – B – F♯m", "bars": "vi IV V ii", "tempo": 112, "style": "rock", "note": "One shape per bar. Clip every note." },
     { "id": "miab-fast", "label": "Up to speed · 144", "bars": "vi IV V ii", "tempo": 144, "style": "rock", "note": "Same shapes, less time to think. The short-reach set helps here." }
   ],
-  "lead": "Press **Play along** and play one shape per bar."
+  "lead": "Press Play and play one shape per bar."
 }
 ```
 
