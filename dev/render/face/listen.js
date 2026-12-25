@@ -1,7 +1,7 @@
 // Hears one note at a time from the microphone, or from MIDI, and says what it is. The sound is measured where it arrives and then forgotten: nothing is kept, nothing leaves this page.
 // const ear = await listen({ inst, heard, stop, aim })   from the player's own press. heard(note) or heard(null) as things change, stop(words) when it ends by itself. ear.on, ear.words, ear.stop(), ear.use(inst), ear.aim('play' or 'tune'), ear.at(s, f).
 // One ear cannot tell a slipped string from a fretted note, so the player says which they are doing. aim 'play': the neck lights the place they most likely play and names the note, and strings and pegs are never spoken of. aim 'tune': measure open strings and their octave harmonics. Only settled readings reach heard().
-// note is { midi, key, s, f, on: [{ key, s, f }] the place that lights, others: the same pitch elsewhere, cents from true, meant: a note of the key, or on show, tuned: within 8 cents, or 3 while tuning, string: null when playing along, and in tuning { s, n, name, harmonic, off, way } (off in half steps, way 'tighten', 'loosen' or null), words: a few words, empty until the note has settled, said: the same as a sentence, ready to print, sure: enough to draw tuning lines (clear .65 and within 35 cents), clear 0 to 1, level }. In tuning midi is the string's own pitch. A harmonic measures the error an octave above it. A pitch with nowhere to light has on: [] and no key, s or f. It comes about thirty times a second while a note sounds.
+// note is { midi, key, s, f, on: [{ key, s, f, others?, hint? }] the place that lights, others: the same pitch elsewhere, cents from true, meant: a note of the key, or on show, tuned: within 8 cents, or 3 while tuning, string: null when playing along, and in tuning { s, n, name, harmonic, off, way } (off in half steps, way 'tighten', 'loosen' or null), words: a few words, empty until the note has settled, said: the same as a sentence, ready to print, sure: enough to draw tuning lines (clear .65 and within 35 cents), clear 0 to 1, level }. In tuning midi is the string's own pitch. A harmonic measures the error an octave above it. A pitch with nowhere to light has on: [] and no key, s or f. It comes about thirty times a second while a note sounds.
 
 // ---- Pitch ----  McLeod's method: how well the last few hundredths of a second line up with themselves, slid along by each possible period. The best slide alone is often an octave too low, so the first good one is taken, and only if the string's upper partials agree.
 // Give it low and high (MIDI numbers the instrument can reach): a short range is both quicker and surer. push(samples) returns readings, one every hundredth of a second: { t, midi, clear 0 to 1, level, same: how well the last wave matches the one before it, 1 for a string left to ring }. It uses nothing outside itself, so that its text can be handed to the audio thread.
@@ -98,10 +98,20 @@ export function makeSense({ inst, notes = null, key = null, midi = false, name =
   let hand = makeHand(inst), tuning, was, peg, asked; const forget = () => { was = peg = asked = null; }, call = m => name?.(m) ?? LETTER[((m % 12) + 12) % 12], marks = () => notes?.() ?? [], lit = p => ({ key: p.s * 32 + p.f, s: p.s, f: p.f }), to = which => { tuning = !midi && which === 'tune'; forget(); }; to(aim);
   // Told nothing of the key or the marks, the ear takes every note as meant.
   const known = note => { const all = [...(key?.() ?? []), ...marks().map(n => n.midi)]; return !all.length || all.some(m => (m - note) % 12 === 0); };
+  // Keep the same choice for the life of this note. The stage passes only the lit place to the hands,
+  // so carry its alternatives with it. They get ink, never a light. Explain the rings once per Listen.
+  let explained = false;
+  const locate = m => {
+    const [first, ...rest] = hand.find(m, marks()), others = rest.map(lit);
+    if (!first) return { ...NOWHERE, on: [], others };
+    const p = lit(first), lead = { ...p, others };
+    if (others.length && !explained) { lead.hint = 'The bold ring is my best guess. Double rings show the same pitch.'; explained = true; }
+    return { ...p, on: [lead], others };
+  };
   // Playing along: the place, the name, and how true it is.
   const along = (pitch, soft, settled) => {
-    const m = was.note, c = soft - m, off = Math.abs(c), [p, ...rest] = was.places ??= hand.find(m, marks()), words = midi ? off <= FINE ? '' : c < 0 ? 'bent down' : 'bent up' : !settled ? '' : off <= FINE ? 'in tune' : off <= .35 ? `a little ${c < 0 ? 'flat' : 'sharp'}` : 'between two notes';
-    return { midi: m, ...(p ? lit(p) : NOWHERE), on: p ? [lit(p)] : [], others: rest.map(lit), cents: pitch - m, meant: was.meant ??= known(m), tuned: midi ? !words : words === 'in tune', string: null, words, said: words === 'between two notes' ? `This is between ${call(Math.floor(soft))} and ${call(Math.ceil(soft))}.` : `This is ${call(m)}${words && ', ' + words}.` };
+    const m = was.note, c = soft - m, off = Math.abs(c), place = was.places ??= locate(m), words = midi ? off <= FINE ? '' : c < 0 ? 'bent down' : 'bent up' : !settled ? '' : off <= FINE ? 'in tune' : off <= .35 ? `a little ${c < 0 ? 'flat' : 'sharp'}` : 'between two notes';
+    return { midi: m, ...place, cents: pitch - m, meant: was.meant ??= known(m), tuned: midi ? !words : words === 'in tune', string: null, words, said: words === 'between two notes' ? `This is between ${call(Math.floor(soft))} and ${call(Math.ceil(soft))}.` : `This is ${call(m)}${words && ', ' + words}.` };
   };
   // Tuning: the open string a pitch belongs to. The one the player asked for, or the one whose peg is being turned, struck again while its pitch creeps, or the nearest. Between two, the higher: strings slip down far more often than they climb.
   const which = (pitch, t) => {
@@ -139,10 +149,10 @@ export function makeSense({ inst, notes = null, key = null, midi = false, name =
   };
   return {
     use(i) { inst = i; hand = makeHand(i); forget(); }, aim: to,
-    at(s, f) { if (!(f >= lowest(inst, s) && f <= inst.frets)) return; if (!tuning) hand.at(s, f, marks()); else if (f === lowest(inst, s)) { asked = s; peg = null; } was = null; },
+    at(s, f) { if (!(f >= lowest(inst, s) && f <= inst.frets)) return; if (!tuning) return hand.at(s, f, marks()); if (f === lowest(inst, s)) { asked = s; peg = null; } was = null; },
     hear(h) {
       if (!h || h.note == null) { if (was) forget(); return null; }
-      const t = h.t ?? 0, pitch = h.note + h.cents / 100, struck = !was || was.hits !== h.hits || Math.abs(pitch - was.pitch) > .6;      // a pluck while another string still rings can go uncounted, but no peg leaps like that between two readings
+      const t = h.t ?? 0, pitch = h.note + h.cents / 100, struck = !was || was.hits !== h.hits || tuning && Math.abs(pitch - was.pitch) > .6;      // a pluck while another string still rings can go uncounted, but no peg leaps like that between two readings
       if (struck || !tuning && was.note !== h.note) was = { hits: h.hits, from: t, at: t, soft: pitch, began: struck ? t : was.began }; was.note = h.note; was.pitch = pitch;
       // A long attack can still be moving. Start the tuning wait afresh if
       // the pitch strays four cents from its anchor or the signal breaks up.
