@@ -45,7 +45,8 @@ const home = {
   'voice-leading': 'moves', 'common-tone': 'moves', 'dominant-seventh': 'moves',
   'diminished-seventh': 'moves', 'line-cliche': 'moves', tonicisation: 'secondary',
   cadence: 'cadences', resolution: 'cadences', 'parallel-key': 'minors',
-  'relative-key': 'minors', 'strumming-pattern': 'r:old-faithful'
+  'relative-key': 'minors', 'strumming-pattern': 'r:old-faithful',
+  pentatonic: 'boxes', 'scale-shape': 'boxes', caged: 'boxes', position: 'doors', 'target-note': 'target'
 };
 export function preferredPicture(term, options) {
   return options.find(x => x.id === (home[term] || 'r:' + term)) || options[0];

@@ -37,7 +37,7 @@ picture('C to Am', 'C to Am', 'C → Am', 'c→am', 'C -> Am', ' C   to   Am? ')
 picture('Am to C', 'Am to C', 'Am→C');
 expect('Lesson', 'Chord progressions and harmonic function', 'why does V pull home', 'Why V pulls home?', 'why V resolves', 'Why does V7 resolve to I?');
 picture('One chord to the next', 'voice leading', 'voice-leading', 'voice leads', 'shared note', 'common tones', 'what is voice leading?');
-picture('Out of the box', 'pentatonic', 'pentatonic scales', 'CAGED', 'caged', 'CAGED system', 'caged shapes', 'position');
+picture('Five boxes', 'pentatonic', 'pentatonic scales', 'CAGED', 'caged', 'CAGED system', 'caged shapes', 'five boxes', 'pentatonic box', 'box shapes', 'box 1', 'scale shape'); picture('Out of the box', 'position', 'out of the box');
 picture('One sound, several places', 'unisons', 'octave', 'same pitch', 'pitch class');
 picture('Why the shape bends', 'B string shift', 'G–B shift', 'B-string kink');
 expect('Tool', 'Mode ruler', 'dorian', 'Dorian minor', 'lydian', 'modes', 'mixolydian mode', 'Phrygian', 'locrian', 'mode ruler', 'slide rule', 'scale ruler');
@@ -130,7 +130,8 @@ async function check(browser) {
     'voice-leading': 'moves', 'common-tone': 'moves', 'line-cliche': 'moves', 'dominant-seventh': 'moves',
     'diminished-seventh': 'moves', tonicisation: 'secondary', 'parallel-key': 'minors', 'relative-key': 'minors',
     cadence: 'cadences', resolution: 'cadences', 'strumming-pattern': 'r:old-faithful', tempo: 'r:tempo',
-    subdivision: 'r:subdivision', 'dotted-note': 'r:dotted-note', polyrhythm: 'r:polyrhythm'
+    subdivision: 'r:subdivision', 'dotted-note': 'r:dotted-note', polyrhythm: 'r:polyrhythm',
+    pentatonic: 'boxes', 'scale-shape': 'boxes', caged: 'boxes', 'target-note': 'target', melody: 'line', 'whole-tone': 'build'
   };
   const terms = new Set(pages.flatMap(p => p.terms));
   for (const id of terms) {
@@ -187,7 +188,7 @@ async function check(browser) {
   await page.keyboard.press('/');
   const box = page.locator('#panel .find');
   for (const [q, id, heading] of [['C → Am', 'moves', 'C to Am'], ['Am to C', 'moves', 'Am to C'],
-    ['voice leading', 'moves'], ['dorian', 'ruler'], ['caged', 'doors'], ['pentatonic', 'doors'],
+    ['voice leading', 'moves'], ['dorian', 'ruler'], ['caged', 'boxes'], ['pentatonic', 'doors'],
     ['circle of fourths', 'circle'], ['tonicization', 'secondary']]) {
     await box.fill(q);
     assert.equal(await page.locator('#panel .first > span:first-child').innerText(), wants.get(q)[0], q);
