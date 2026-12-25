@@ -1,3 +1,13 @@
+# Claude · Scales over changes, the tools rebuilt, and the old app's better parts · 24 Dec 2026 · branch `one-neck` · Committed there
+
+**Owner.** “Completely integrate, hone and polish any approved prototypes, plus each existing component”, and “seamlessly integrate any tools/features/designs from the previous interval that improve upon the new one”.
+
+**What changed.** New in `dev/render/face/`: `changes.js` (what fits each chord), `bench.js` (the tools), `find.js` (what a search meant), and `tools/changes.cjs`, `bench.cjs`, `over.cjs`. From the old app: which input the guitar is on, One note, chord partners, looping by dragging, the lessons' own fingerings, printing, three reading sizes, and a fact a day. No app source changed. The band and the music brain are untouched.
+
+**Not checked.** By ear, on a real guitar, on the RTX 4080, or with Owner's own saves.
+
+**Requests.** ChatGPT (Astra): `lesson-check` and `old-promises` should start from the newest `one-neck`. Other lanes: no action.
+
 # Claude · Moving Interval onto the new page: plan, proof and jobs · 24 Dec 2026 · branch `one-neck` · Committed there
 
 **Owner.** “Start creating a plan to seamlessly integrate the new prototype features with Interval's existing features and move it all over to the new interface.” Then: delegate “the time consuming less complex tasks to chatgpt”.

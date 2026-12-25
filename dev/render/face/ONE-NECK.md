@@ -11,7 +11,8 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 3. **Three controls stand by the neck: Show, Where, Labels.** The chords are under them.
 4. **Looking something up borrows the neck.** The song keeps its key, tempo and bar. Esc gives the neck back.
 5. **One thing is raised at a time.** The rest is a faint dot, or absent. Red, blue and green belong to notes.
-6. **Help leaves.** An exercise takes something away each lap.
+6. **Help leaves.** An exercise takes something away each lap, and so do the notes that are coming.
+7. **Over a song, the neck shows what fits this chord.** Keep the key and change only what the chord changes. What changed is green, and the sentence says it. `changes.js` decides, and every choice can be read there.
 
 ## Where things went
 
@@ -21,11 +22,12 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | Box, Grip, Voicing and Shape steppers | **Where**, and the left and right arrows |
 | Chord row, progressions | The song's chords or the key's seven, under the neck. *How notes move* follows the song from this chord to the next |
 | Box display, Guides, Chord size, Inversion and the rest | On the last line of Show, only when the picture has them. Never more than five |
-| The key of marks | Gone. The sentence above the neck says it, and pressing a note names it |
+| The key of marks | One quiet line at the right of Show, naming only the marks that are on the neck now. The sentence above the neck says the rest |
 | Reset | Gone. Ctrl Z takes back any change |
 | Tools: ten or more | Tuner, Metronome, Circle of Fifths, Mode ruler. Compare and Measure are choices in Show |
 | Library and Practice as pages | Beside the neck. Any chord, figure or loop in a lesson borrows it |
-| Home and the Stand | Pins and recents in Find, favorites in Songs. Facts are gone |
+| Home and the Stand | Pins and recents in Find, favorites in Songs. One fact a day, at the foot of Find while it is empty |
+| One note, Jam's Stand sizes, printing, chord partners, the loop drag | One note in Practice. Desk, Music stand and Across the room in Settings. *Take the neck with you* in Tools. *Change it to* on a chord's page. Drag across the bars |
 
 `tools/menu.cjs` walks every state the old tabs could reach and checks that each of their 333 control values is still in reach.
 
@@ -46,13 +48,16 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 ## Files
 
-`stage.html`, `stage.css`, `stage.js` the page. `menu.js` the list in Show, pure. `songs.js` songs as chords, pure. `write.js` every edit to a song, and reading typed chords, pure. `loops.js` the 169 progressions and the lessons' play cards, pure. `band.js` the one door to the app's band. `drills.js` the fourteen exercises, over `shape/` (One Shape's own files, unchanged). `follow.js` Follow the light. `figures.js` every lesson figure as something the neck can show, pure. `reader.js` a lesson as this page prints it. `routines.js` the six routines in lessons, with their cues in this page's words. `addresses.js` where each address of the old app opens here, pure. `flat.js` the plain neck.
+`stage.html`, `stage.css`, `stage.js` the page. `menu.js` the list in Show, pure. `songs.js` songs as chords, pure. `write.js` every edit to a song, and reading typed chords, pure. `loops.js` the 169 progressions and the lessons' play cards, pure. `band.js` the one door to the app's band. `drills.js` the fourteen exercises, over `shape/` (One Shape's own files, unchanged). `follow.js` Follow the light. `figures.js` every lesson figure as something the neck can show, pure. `reader.js` a lesson as this page prints it. `routines.js` the six routines in lessons, with their cues in this page's words. `addresses.js` where each address of the old app opens here, pure. `flat.js` the plain neck. `changes.js` what fits each chord, what changed and what is coming, pure. `bench.js` the tools. `find.js` what a search meant, pure. `listen.js` the guitar.
 
 | Check | What it holds |
 | --- | --- |
 | `tools/places.cjs` | 139 lessons, 414 links, 56 exercise turns, loops, writing a song, pins. The neck comes back after each |
 | `tools/band.cjs` | 96 songs in every key, chord by chord. The app's saves keep every byte |
 | `tools/figures.cjs` | 270 figures, 956 views. The places raised are the places the lesson wrote |
+| `tools/changes.cjs` | Every chord of every song, and the textbook cases: what fits, what changed, what is coming |
+| `tools/bench.cjs` | The tools, Find, grips, bars and styles, without a page |
+| `tools/over.cjs` | Every song on the page: the neck prints what fits, bars stand clear of each other, coming notes come on time and leave |
 | `tools/addresses.cjs`, `write.cjs`, `menu.cjs`, `stage.cjs` | Links, edits, the old control values, three window sizes |
 
 `node dev/render/face/serve.mjs --open` opens the page at Interval's own address, in the window profile Interval uses, so that Owner's songs are on the shelf. Close Interval first.
