@@ -51,7 +51,7 @@ const path = require('node:path')
       console.log(name, JSON.stringify(actual))
       if (process.argv[2]) await page.locator('#panel').screenshot({path: path.join(process.argv[2], name + '.png')})
       assert.deepEqual(actual, expected)
-      assert.equal(big.trim(), {peg1: 'A', peg0: 'E'}[expected[2]] || '')
+      assert.equal(big.trim(), {peg0: 'E', peg1: 'A', peg2: 'D'}[expected[2]] || '')
       if (top == null) top = pos
       assert.ok(Math.abs(pos - top) < 1, 'controls move when the note appears')
     }
@@ -77,6 +77,23 @@ const path = require('node:path')
     await play(164.81378)
     await page.waitForTimeout(830)
     await check('harmonic', ['String 6 harmonic. In tune.', '', 'peg0', true, true])
+
+    // E3 is also a whole step above open D. Choose D on the actual panel.
+    const release = async () => {
+      await play(0)
+      await page.waitForTimeout(550)
+      assert.deepEqual(await page.evaluate(() => dial()), quiet)
+    }
+    await release()
+    await page.locator('[data-k="peg2"]').click()
+    await page.waitForTimeout(4500) // the reference string sounds for four seconds
+    await play(164.81378)
+    await page.waitForTimeout(830)
+    await check('manual', ['String 4, D: a whole step sharp, loosen.', '+200', 'peg2', true, false])
+    await release()
+    await play(164.81378)
+    await page.waitForTimeout(830)
+    await check('automatic', ['String 6 harmonic. In tune.', '', 'peg0', true, true])
     await page.locator('[data-k="tune"]').click()
     assert.deepEqual(errors, [])
   } finally {
