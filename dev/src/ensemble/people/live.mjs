@@ -1,5 +1,5 @@
 // Where the band that learned from people meets the rest of the app: your chart, the form of the song, the stage and the clock.
-import { T, mod, low as lowOf } from '../theory.mjs'; import { cast, chairs, playing, PART } from './song.mjs'; import { TEACHERS } from './pick.mjs'; import { ahead } from './fit.mjs'; import { toTracks } from './hands.mjs';
+import { T, mod, low as lowOf } from '../theory.mjs'; import { cast, chairs, playing, PART } from './song.mjs'; import { TEACHERS } from './pick.mjs'; import { ahead } from './fit.mjs'; import { toTracks } from './hands.mjs'; import { loads, set } from './faders.mjs';
 let book = null; const casts = new Map(), kept = new Map(), hold = (M, k, v, most) => { M.delete(k); M.set(k, v); while (M.size > most) M.delete(M.keys().next().value); return v; };
 /** What this computer's band has learned (book.mjs). Without a book it plays the way it did before. */
 export const learnFrom = b => { book = b; casts.clear(); kept.clear(); };
@@ -12,7 +12,7 @@ const changesOf = (tl, sec) => tl.changes.filter(c => c.t < sec.end - 1 && c.end
 export function casting({ chart, style, secs, tl, seed = 1, controls = {}, tune = true, locks = {}, fixed = [], handed = [], melody = null, point = null, ease = 0, given = null, bpm = chart.bpm }) {
   if (!book || !TEACHERS[style.id] || style.exact || chart.m.comp || ease || melody || point || given || fixed.length || handed.length || Object.keys(locks).length) return null;
   const S = secs.map(s => ({ role: s.role, bars: s.n, changes: changesOf(tl, s) })), plain = (controls.variation ?? .5) <= .05, id = JSON.stringify([style.id, chart.key.pc, chart.key.mode, bpm, chart.m.len, seed, tune, plain, S.map(s => [s.role, s.bars, s.changes.map(c => c[0])])]); if (casts.has(id)) return hold(casts, id, casts.get(id), 24);
-  const C = cast({ book, style: style.id, key: { pc: chart.key.pc, mode: chart.key.mode }, bpm, meter: chart.m.len / T, sections: S, seed, tune, plain }); return hold(casts, id, C && C.cost <= FAR ? { ...C, id, chairs: chairs(C) } : null, 24);
+  const C = cast({ book, style: style.id, key: { pc: chart.key.pc, mode: chart.key.mode }, bpm, meter: chart.m.len / T, sections: S, seed, tune, plain }); return hold(casts, id, C && C.cost <= FAR ? { ...C, id, chairs: chairs(C), loads: loads(C, { bpm }) } : null, 24);
 }
 
 /** Every chord under a section, as one word: the same word means the same notes can be played again. */
@@ -42,10 +42,12 @@ function ending(sec, tl, C, st) {
   const fifth = c.tones.find(x => /5/.test(x.deg)), power = [g, g + (fifth ? mod(fifth.pc - c.root) : 12), g + 12]; for (const w of ['gtr', 'gtrR']) if (C.chairs[w]) out[w] = power.map((m, i) => ({ t, d, m, v: .78, s: i, f: Math.max(0, m - [40, 45, 50][i]), hit: t, tok: 'X', off: i * 11, art: null }));
   const chord = c.tones.map(x => { let q = 57 + mod(x.pc - 57); while (q > 72) q -= 12; return q; }).sort((a, b) => a - b); for (const w of ['keys', 'keys2']) if (C.chairs[w]) out[w] = chord.map(m => ({ t, d, m, v: .66, hit: t, tok: 'x', hand: m < 60 ? 'L' : 'R' })); return out;
 }
+/** The desk for this song: the chairs that are filled, each with its fader where the part belongs. */
+export function balanced(C, ch, plain) { const kind = ['swing', 'jazzwaltz'].includes(C.style) ? 'jazz' : C.loud ? 'loud' : 'soft', out = {}; for (const [w, c] of Object.entries(ch)) { if (w === 'lead') { out[w] = c; continue; } const at = C.chairs[w] ? w : w === 'gtrR' && C.chairs.gtr ? 'gtr' : null; if (at || w === 'drums' || w === 'bass') out[w] = set(c, plain[w] || c, C.loads[at || w], kind); } return out; }
 /** What each chair plays on, where the style has nobody sitting there. The names are the desk's own (mix.mjs). */
 export function sounds(C, style) {
   const out = {}, has = w => !!style[w] || style.hook?.by === w, keysy = p => p < 4 ? 'piano' : p < 8 ? 'ep' : p < 16 ? 'ep' : p < 24 ? 'organ' : p < 56 ? 'strings' : p < 80 ? 'organ' : 'syn:pad'; for (const [w, x] of Object.entries(C.chairs)) {
-    if (['drums', 'bass', 'gtrR'].includes(w)) continue; if (w.startsWith('keys')) { const n = keysy(x.prog); if (!has(w) || w === 'keys2') out[w] = n; continue; } if (has(w)) continue;
+    if (w === 'gtrR') { out.gtrR = 'the other side'; continue; } if (['drums', 'bass'].includes(w)) continue; if (w.startsWith('keys')) { const n = keysy(x.prog); if (!has(w) || w === 'keys2') out[w] = n; continue; } if (has(w)) continue;
     out[w] = x.fam === 'acoustic' ? x.prog === 24 ? 'nylon' : 'acoustic' : x.fam === 'heavy' ? w === 'gtr' ? 'CRUNCH' : C.loud ? 'SOLO' : 'EDGE' : ['strings', 'pad'].includes(x.fam) && !w.startsWith('gtr') ? 'strings' : C.loud && w === 'gtr2' ? 'SOLO' : 'GLASS'; } return out;
 }
 export { PART };

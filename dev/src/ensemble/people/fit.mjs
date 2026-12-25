@@ -20,6 +20,12 @@ export function under(scene, steady = false) {
   const L = steady ? scene.anchor : scene.chords, len = scene.m * scene.n, S = MODES[scene.key[1]].map(o => mod(o + scene.key[0])), G = L.map(([t, r, k]) => ({ t, g: lay(r, KIND[k] || KIND[''], S) }));
   return over(G.map((x, i) => ({ t: x.t, end: G[i + 1]?.t ?? len, g: x.g })), len);
 }
+/** The same ground, heard from the bottom: where these low notes keep to another note than the chord's root, that is the note the music stands on. L: [[start, length, pitch], …] */
+export function standing(ground, L) {
+  if (!ground.list.some(x => x.g)) return ground; const out = ground.list.map((x, i) => {
+    if (!x.g) return x; const w = Array(12).fill(0); let all = 0; for (const [t, d, m] of L) { const at = ground.at(t, d); if (at !== x) continue; const k = .4 + Math.min(d, 2) + (t - x.t < .2 ? 1.5 : 0); w[mod(m)] += k; all += k; } if (!all) return x; const top = w.indexOf(Math.max(...w)); if (top === x.g.root || w[x.g.root] > .3 * all || w[top] < .4 * all) return x;
+    const S = x.g.rel.map(o => mod(o + x.g.root)), has = o => S.includes(mod(top + o)); return { ...x, g: lay(top, [0, has(3) && !has(4) ? 3 : 4, has(7) ? 7 : 6], S) }; }); return over(out, ground.len);
+}
 /** The ground of a stretch of the song you are playing over. `at` and `len` are in beats from the start of the song. */
 export function ahead(tl, key, at, len, T) {
   const L = tl.changes.filter(c => c.t / T < at + len - .01 && c.end / T > at + .01).map(c => ({ t: Math.max(0, c.t / T - at), end: Math.min(len, c.end / T - at), c: c.c })), out = []; for (const x of L) { if (x.c.nc) { out.push({ ...x, g: null }); continue; } const p = out.at(-1); if (p && p.c === x.c && Math.abs(p.end - x.t) < .01) { p.end = x.end; continue; } const S = scaleFor(x.c, key), r = x.c.bass ?? x.c.root; out.push({ ...x, g: lay(x.c.root, x.c.tones.map(t => mod(t.pc - x.c.root)).sort((a, b) => a - b), S.map(s => s.pc)), low: r }); }

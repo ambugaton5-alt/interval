@@ -2,13 +2,13 @@
 // so an edit changes what depends on it and leaves the rest alone.
 import { T, chord, parseKey, mod, nameIn, degOf } from './theory.mjs';
 import { parse, show, transpose, replaceChord } from './chart.mjs';
-import { compose, rehearse, holdsOne, fluent, playersOf } from './ensemble.mjs'; import { sounds } from './people/live.mjs';
+import { compose, rehearse, holdsOne, fluent, playersOf } from './ensemble.mjs'; import { sounds, balanced } from './people/live.mjs';
 import { improvising } from './solo.mjs';
 import { thinking } from './fluent/theme.mjs';
 import { support } from './fluent/support.mjs';
 import { perform } from './feel.mjs';
 import { styleOf } from './styles.mjs';
-import { sheetFor } from './mix.mjs';
+import { sheetFor, desk2 } from './mix.mjs';
 import { strip, sing } from './players.mjs';
 import { recolour, carry, ABOUT } from './modes.mjs';
 import { pairScore } from './pairs.mjs';
@@ -99,7 +99,7 @@ export class Song {
     return { ...s, ch: Object.fromEntries(Object.entries(s.ch).map(([n, c]) => [n, move(n) ? { ...c, gain: (c.gain || 0) + move(n) } : c])) };
   }
   instruments() {
-    const d = this.doc, own = styleOf(d.style), known = tasteOf(d.taste).idiom ? native(own) : own, st = d.ease ? plainly(known) : known, who = this.players(), s = sheetFor(st, d.sound, who && sounds(who, st)); if (who) return { ...s, ch: Object.fromEntries(Object.entries(s.ch).filter(([w]) => ['drums', 'bass', 'lead'].includes(w) || who.chairs[w] || w === 'gtrR' && who.chairs.gtr)) }; if (!d.stay || d.tune || !s.ch.gtr2) return s;
+    const d = this.doc, own = styleOf(d.style), known = tasteOf(d.taste).idiom ? native(own) : own, st = d.ease ? plainly(known) : known, who = this.players(), s = sheetFor(st, d.sound, who && sounds(who, st)); if (who) { const was = desk2.studio; let plain = s; if (was) { desk2.studio = false; try { plain = sheetFor(st, d.sound, sounds(who, st)); } finally { desk2.studio = was; } } return { ...s, ch: balanced(who, s.ch, plain.ch) }; } if (!d.stay || d.tune || !s.ch.gtr2) return s;
     // The second guitar was set to carry a tune. When the lead is you, it steps back and to the side.
     const g = s.ch.gtr2, back = holdsOne(st) ? 6.5 : 4, side = g.pan < 0 ? -1 : 1; return { ...s, ch: { ...s.ch, gtr2: { ...g, gain: (g.gain || 0) - back, pan: side * Math.max(.5, Math.abs(g.pan || 0)), room: Math.min(.8, (g.room ?? .4) * 1.25) } } };
   }

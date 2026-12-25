@@ -52,10 +52,10 @@ function desk(style) {
 /** `more`: chairs this style doesn't have, for a song that needs them, each with the name of what is played there. */
 export function sheetFor(style, sound = {}, more = null) {
   const id = style.sheet || style.id, s = SHEET[id] || desk(style), t = TRIM[id] || {}, ch = { ...s.ch };
-  for (const [w, x] of Object.entries(more || {})) { const n = desk({ ...style, mix: { [w === 'gtr3' ? 'gtr2' : w]: x }, [w === 'gtr3' ? 'gtr2' : w]: style[w] || {} }).ch[w === 'gtr3' ? 'gtr2' : w]; if (n) ch[w] = w === 'gtr3' ? { ...n, pan: -(ch.gtr2?.pan ?? n.pan) * .7 } : ch[w] ? { ...n, pan: ch[w].pan ?? n.pan } : n; }
+  for (const [w, x] of Object.entries(more || {})) { if (w === 'gtrR') continue; const n = desk({ ...style, mix: { [w === 'gtr3' ? 'gtr2' : w]: x }, [w === 'gtr3' ? 'gtr2' : w]: style[w] || {} }).ch[w === 'gtr3' ? 'gtr2' : w]; if (n) ch[w] = w === 'gtr3' ? { ...n, pan: -(ch.gtr2?.pan ?? n.pan) * .7 } : ch[w] ? { ...n, pan: ch[w].pan ?? n.pan } : n; }
   // Another instrument in the same chair keeps the chair's place.
   for (const [w, x] of Object.entries(sound || {})) if (ch[w]) { const n = desk({ ...style, mix: { [w === 'drums' ? 'kit' : w]: x }, [w]: style[w] || {} }).ch[w]; if (n) ch[w] = { ...n, pan: ch[w].pan ?? n.pan }; }
-  if (style.gtr?.double && ch.gtr) { ch.gtrR = !ch.gtr.rig ? { ...ch.gtr, pan: -(ch.gtr.pan || -.5) } : { ...ch.gtr, pan: -ch.gtr.pan, rig: { ...ch.gtr.rig, drive: ch.gtr.rig.drive * .86, post: [...ch.gtr.rig.post, ['pk', 1200, .9, 1.1]] } }; }
+  if ((style.gtr?.double || more?.gtrR) && ch.gtr) { ch.gtrR = !ch.gtr.rig ? { ...ch.gtr, pan: -(ch.gtr.pan || -.5) } : { ...ch.gtr, pan: -ch.gtr.pan, rig: { ...ch.gtr.rig, drive: ch.gtr.rig.drive * .86, post: [...ch.gtr.rig.post, ['pk', 1200, .9, 1.1]] } }; }
   const chosen = k => sound?.[k === 'gtrR' ? 'gtr' : k]; // a doubled guitar has two sides and one sound: choosing it left one side up to 4 dB louder
   for (const k in ch) if (t[k] && !chosen(k)) ch[k] = { ...ch[k], gain: (ch[k].gain || 0) + t[k] }; for (const [k, x] of Object.entries(style.nudge || {})) if (ch[k] && !chosen(k)) ch[k] = { ...ch[k], gain: (ch[k].gain || 0) + x }; // parts that were rewritten after the faders were set
   if (desk2.studio && desk2.guitars) for (const [w, x] of Object.entries(GUITARS[id] || {})) if (ch[w] && !sound?.[w] && ['gtr', 'pluck'].includes(ch[w].kind)) ch[w] = { ...ch[w], bank: x, ...(x === 'gtr:second' ? { eq: [...(ch[w].eq || []), ['pk', 420, .7, -2.2], ['hs', 1900, .7, 2]] } : {}) };
