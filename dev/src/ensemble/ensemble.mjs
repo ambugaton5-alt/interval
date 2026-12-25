@@ -5,7 +5,7 @@ import { FAMILY, styleOf } from './styles.mjs';
 import { plan } from './form.mjs';
 import * as P from './players.mjs';
 import { invent, realise, move, likeness, abstract } from './idea.mjs'; import { writeTune, GUITARIST } from './tune.mjs'; import { bassHands } from './bassist.mjs';
-import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs';
+import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { tasteOf } from './choices.mjs'; import { signs, letRing } from './tell.mjs';
 /** The learned player, if this computer has it. Without one the band keeps to short hooks. */
 export let fluent = null, tunes = false;
 /** tunes: also write longer tunes with it. A live band leaves that off, because a tune is written in one go and would hold everybody up. */
@@ -47,14 +47,14 @@ export function timeline(chart, sections, { loop = false, ending = true } = {}) 
 export function compose(o) { const g = rehearse(o); let r = g.next(); while (!r.done) r = g.next(null); return r.value; }
 
 /** The same work two bars at a time. Between steps the band can hear what happened. */
-export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false } = {}) {
-  const style = typeof sid === 'string' ? styleOf(sid) : sid;
+export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false, taste: asked = null } = {}) {
+  const style = typeof sid === 'string' ? styleOf(sid) : sid, taste = tasteOf(asked);
   const C = { space: .5, variation: .5, energy: .5, ...controls }, key = chart.key, R = (...k) => rng(seed, ...k);
   const secs = plan(chart, style, { seconds, loop, blocks, pace, form, energy: C.energy, insert }), team = typeof crew === 'string' ? CREWS[crew] : crew, tl = timeline(chart, secs, { loop, ending });
   const heavy = !!style.heavy || ['chug', 'riff'].includes(style.gtr?.type) || ['grunge', 'rock'].includes(style.id), hs = style.hook;
   const has = w => w === 'drums' ? true : w === 'lead' ? hs?.by === 'lead' || !!melody : w === 'gtr2' ? !!style.gtr2 || hs?.by === 'gtr2' : !!style[w];
   const present = CAST.filter(w => has(w) && (!cast || cast[w] !== false)), tracks = Object.fromEntries(CAST.map(w => [w, []])), ledger = [], memory = { parts: {}, last: {}, said: [] };
-  const base = { style, key, seed, bpm: chart.bpm, vary: C.variation, at: tl.at, next: tl.next, heavy, stay, shade: style.shade || C.shade, lock: style.lock ?? ({ shuffle: .4, slowblues: .6, swing: .1 }[style.id] ?? .9) };
+  const base = { style, key, seed, bpm: chart.bpm, vary: C.variation, at: tl.at, next: tl.next, heavy, stay, taste, signs: taste.tell && stay ? signs(key) : [], shade: style.shade || C.shade, lock: style.lock ?? ({ shuffle: .4, slowblues: .6, swing: .1 }[style.id] ?? .9) };
 
   // The hook comes first: it is what the rest of the song is about.
   const hook = given || newHook(chart, style, secs, tl, R('hook')); hook.bars = Math.max(1, Math.round(hook.len / chart.m.len));
@@ -265,6 +265,7 @@ function riffFor(sec, style, tl, base, memory, R) {
 // ─── Small changes, offered rather than imposed ─────────────────────────────
 function variants(w, notes, ctx, { C, style, drummers, r, part, halt, waited = 3, risk = 0, again = false }) {
   const b = ctx.bars.at(-1), end = b.at + b.len, g = b.m.comp ? 3 : style.grid, un = T / g, V = C.variation, want = V * .55, out = [{ id: 'as written', who: w, notes, own: again ? .3 : 0 }];
+  if (!halt && ctx.signs?.length && w !== 'drums' && w !== 'bass' && !['riff', 'pad'].includes(style[w].type)) { const ring = letRing(notes, ctx); if (ring) out.push({ id: 'let it ring', who: w, notes: ring, own: (again ? .3 : 0) + .2 }); }
   if (halt || V <= .02) return out;
   // Whoever embellished last waits. Whoever has waited longest is heard first.
   const manners = [.75, .3, .05, -.08, -.16, -.2][Math.min(5, waited)] + r() * .22 - risk, add = (id, ns, own, busy = null) => out.push({ id, who: w, notes: ns, own: own + (busy ? manners : 0), busy }), cut = a => notes.filter(n => n.t < a), trim = a => cut(a).map(n => n.t + n.d > a ? { ...n, d: a - n.t } : n);

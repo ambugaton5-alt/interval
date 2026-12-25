@@ -16,7 +16,7 @@ const START = {
   v: VERSION, title: '', text: '', key: null, meter: '4/4', group: null, bpm: 0, style: 'rock', seed: 1,
   controls: { space: .5, variation: .5, energy: .5 }, crew: null, cast: {}, quiet: {}, yours: null, direct: {}, sound: {},
   locks: {}, fixed: [], handed: [], beat: null, fill: null, hook: null, melody: null, clash: {}, insert: [], form: null, edits: [],
-  loop: false, ending: true, tune: true, soloist: null, seconds: 110, blocks: null, pace: null, exact: false, approach: 'talk', stay: false, level: {}, fader: {},
+  loop: false, ending: true, tune: true, soloist: null, seconds: 110, blocks: null, pace: null, exact: false, approach: 'talk', stay: false, level: {}, fader: {}, taste: null,
 };
 const copy = x => JSON.parse(JSON.stringify(x)), LANES = 'KSXLHROCTMFBPQYZUVWIJ';
 export const NAME = { drums: 'drums', bass: 'bass', gtr: 'rhythm guitar', gtrR: 'second take', gtr2: 'second guitar', gtr3: 'harmony guitar', keys: 'keys', keys2: 'second keys', lead: 'lead', you: 'you' };
@@ -58,7 +58,7 @@ export class Song {
     const d = this.doc, pick = k => d[k];
     return {
       chart: this.chart, style: this.style, ending: d.ending && !d.loop, insert: d.insert.length ? d.insert : null, drummers: this.drummers,
-      ...Object.fromEntries(['seed', 'controls', 'approach', 'loop', 'seconds', 'blocks', 'pace', 'form', 'hook', 'melody', 'cast', 'locks', 'fixed', 'handed', 'crew', 'direct', 'clash', 'tune', 'stay'].map(k => [k, pick(k)])), ...extra,
+      ...Object.fromEntries(['seed', 'controls', 'approach', 'loop', 'seconds', 'blocks', 'pace', 'form', 'hook', 'melody', 'cast', 'locks', 'fixed', 'handed', 'crew', 'direct', 'clash', 'tune', 'stay', 'taste'].map(k => [k, pick(k)])), ...extra,
     };
   }
   /** Each chord edit is replayed on the performance before it, so only its neighbors move. */

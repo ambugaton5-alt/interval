@@ -1,6 +1,7 @@
 // How the band reaches agreement. Each player offers several ways to play the same
 // bars. The costs below say what one choice does to another player's.
 import { T, guides } from './theory.mjs';
+import { untold } from './tell.mjs';
 
 const SL = T / 12, slot = t => Math.round(t / SL), LOW = new Set(['gtr', 'keys', 'gtr2', 'keys2']);
 export function features(c) {
@@ -80,7 +81,7 @@ export function room(c, ctx) {
 }
 export function total(pick, ctx) {
   const w = Object.keys(pick); let v = 0;
-  w.forEach((a, i) => { v += pick[a].own + room(pick[a], ctx); for (const b of w.slice(i + 1)) v += together(pick[a], pick[b], ctx).v; }); v += unheld(Object.values(pick), ctx);
+  w.forEach((a, i) => { v += pick[a].own + room(pick[a], ctx); for (const b of w.slice(i + 1)) v += together(pick[a], pick[b], ctx).v; }); v += unheld(Object.values(pick), ctx) + untold(Object.values(pick), ctx);
   return +v.toFixed(3);
 }
 
@@ -88,7 +89,7 @@ export function total(pick, ctx) {
 export function negotiate(pool, ctx) {
   const who = Object.keys(pool), pick = {}, log = [];
   for (const w of who) pick[w] = pool[w].reduce((a, b) => b.own < a.own ? b : a);
-  const bill = (c, w) => { let v = c.own + room(c, ctx), why = null; for (const o of who) if (o !== w) { const x = together(c, pick[o], ctx); v += x.v; if (x.why && (!why || x.why.x > why.x)) why = { ...x.why, who: o }; } if (w !== 'drums') { const h = unheld(who.map(o => o === w ? c : pick[o]), ctx); v += h; if (h > .3 && (!why || h > why.x)) why = { x: h, w: 'nobody was holding the chord', who: 'everyone' }; } return { v, why }; };
+  const bill = (c, w) => { let v = c.own + room(c, ctx), why = null; for (const o of who) if (o !== w) { const x = together(c, pick[o], ctx); v += x.v; if (x.why && (!why || x.why.x > why.x)) why = { ...x.why, who: o }; } if (w !== 'drums') { const h = unheld(who.map(o => o === w ? c : pick[o]), ctx); v += h; if (h > .3 && (!why || h > why.x)) why = { x: h, w: 'nobody was holding the chord', who: 'everyone' }; const u = ctx.signs?.length ? untold(who.map(o => o === w ? c : pick[o]), ctx) : 0; v += u; if (u > .3 && (!why || u > why.x)) why = { x: u, w: 'you couldn’t hear which mode this is', who: 'everyone' }; } return { v, why }; };
   const extra = () => who.filter(w => pick[w].busy?.length).length;
   let rounds = 0;
   for (; rounds < 6; rounds++) {

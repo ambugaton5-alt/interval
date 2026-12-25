@@ -1,0 +1,14 @@
+// Changes to how the band plays that Owner has not judged by ear yet. Each one can be put back by itself, and the old way is note for note what it was.
+// A song says so with `taste`: 'old', 'new', or { tell: true, riffs: false }. Left out, it goes by `now` below, or by what the page asked for (?band=old, ?band=new).
+// When Owner has chosen: set `now` to the winner, write the date and his words in `heard`, and take the loser out of the engine.
+export const CHOICES = {
+  rest: { now: true, heard: null, what: 'a loop is only offered if its chords don’t fall into another home', was: '886 of 20,139 loops had a cadence into some other key' },
+  tell: { now: true, heard: null, what: 'the note that makes the mode is on top of a chord and held, and the players see to it together', was: 'it could sit in the middle of a chord a fifth of a beat long' },
+};
+export const NAMES = Object.keys(CHOICES);
+const flat = v => Object.fromEntries(NAMES.map(k => [k, v])); let asked = null;
+const read = t => t == null ? null : t === 'old' ? flat(false) : t === 'new' ? flat(true) : typeof t === 'object' ? t : (() => { throw Error(`I don’t know the taste “${t}”. It is old, new, or a list of ${NAMES.join(', ')}.`); })();
+/** What the page asked for, for every song that doesn’t say. */
+export const ask = t => { asked = read(t); };
+/** Everything a song goes by, with nothing left open. */
+export function tasteOf(t = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); return Object.fromEntries(NAMES.map(k => [k, !!(own?.[k] ?? asked?.[k] ?? CHOICES[k].now)])); }

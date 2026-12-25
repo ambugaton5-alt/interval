@@ -3,6 +3,7 @@
 import { T, mod, tone, low, guides, scaleFor, rng } from './theory.mjs';
 import { grips, hands, connect, finger, GTR } from './hands.mjs';
 import { realise, palette } from './idea.mjs';
+import { crown, signOf } from './tell.mjs';
 
 const ACC = { k: .58, X: .92, x: .72, o: .5, g: .25, S: .9, s: .64, m: .42 };
 export const strip = c => c.replace(/[\s|]/g, '');
@@ -139,8 +140,8 @@ function walk(part, ctx, lo, hi, last) {
 /** Solve the shapes for a whole section at once, so voices lead across bar lines. */
 export function shapes(kind, spec, ctx) {
   const seq = ctx.changes, shade = c => ctx.shade && !c.nc && c.sev ? scaleFor(c, ctx.key).filter(n => !c.pcs.has(n.pc) && !c.pcs.has(mod(n.pc - 1)) && [2, 9].includes(mod(n.pc - c.root))).map(n => ({ deg: mod(n.pc - c.root) === 2 ? '9' : '13', semi: 0, pc: n.pc, l: n.l, added: true })) : [];
-  const lists = seq.map(x => { if (x.c.nc) return null; const L = kind === 'gtr' ? grips(x.c, x.c.kind === 'power' && spec.grip !== 'power' ? 'power' : spec.grip, { tune: ctx.style.tune || 0, shade: shade(x.c) }) : hands(x.c, { ...spec.grip, left: spec.left || 'none', shade: shade(x.c) }); return L.length ? L : null; });
-  const ph = spec.free ? ctx.r() * 6 : 0, arc = [0, 2, 4, 5, 3, 1, -1, -3], base = spec.target ?? 70, live = lists.filter(Boolean), got = connect(live, { target: spec.free ? i => base + arc[Math.floor(ph + i) % 8] : spec.target ?? null, seed: ctx.r, jitter: .5, loop: ctx.loop, from: ctx.from, still: spec.free ? .55 : 0 }); let k = 0; const map = new Map(); seq.forEach((x, i) => { let G = lists[i] ? got[k++] : null; if (G && spec.free) { const near = lists[i].filter(g => g.top !== G.top && Math.abs(g.top - G.top) <= 5 && Math.abs(g.bot - G.bot) <= 4 && g.v < G.v + 1.2).map(g => ({ g, v: g.v + g.notes.reduce((s, n) => s + Math.min(...G.notes.map(o => Math.abs(o.m - n.m))), 0) * .22 })).sort((a, b) => a.v - b.v)[0]; G = { ...G, alt: near?.g || null }; } map.set(x.t, G); }); return map;
+  const lists = seq.map(x => { if (x.c.nc) return null; const L = kind === 'gtr' ? grips(x.c, x.c.kind === 'power' && spec.grip !== 'power' ? 'power' : spec.grip === 'open' && ctx.signs?.length ? 'ring' : spec.grip, { tune: ctx.style.tune || 0, shade: shade(x.c) }) : hands(x.c, { ...spec.grip, left: spec.left || 'none', shade: shade(x.c) }); return L.length ? L : null; });
+  const ph = spec.free ? ctx.r() * 6 : 0, arc = [0, 2, 4, 5, 3, 1, -1, -3], base = spec.target ?? 70, live = lists.filter(Boolean), got = connect(live, { target: spec.free ? i => base + arc[Math.floor(ph + i) % 8] : spec.target ?? null, seed: ctx.r, jitter: .5, loop: ctx.loop, from: ctx.from, still: spec.free ? .55 : 0, ...(ctx.signs?.length && spec.grip !== 'power' ? { extra: (C => (g, i) => C[i](g))(seq.filter((x, i) => lists[i]).map(x => crown(x.c, ctx.signs))) } : {}) }); let k = 0; const map = new Map(); seq.forEach((x, i) => { let G = lists[i] ? got[k++] : null; if (G && spec.free && !(ctx.signs?.length && signOf(x.c, ctx.signs) != null)) { const near = lists[i].filter(g => g.top !== G.top && Math.abs(g.top - G.top) <= 5 && Math.abs(g.bot - G.bot) <= 4 && g.v < G.v + 1.2).map(g => ({ g, v: g.v + g.notes.reduce((s, n) => s + Math.min(...G.notes.map(o => Math.abs(o.m - n.m))), 0) * .22 })).sort((a, b) => a.v - b.v)[0]; G = { ...G, alt: near?.g || null }; } map.set(x.t, G); }); return map;
 }
 const shapeAt = (map, C) => map.get(C.t0) || null;
 /** The last of several strokes on one chord may move the top note, so the comping has a line of its own. */
@@ -179,7 +180,8 @@ export function chug(part, ctx, map) {
 }
 export function arp(part, ctx, map, spec = {}) {
   const out = [], { bars, at } = ctx;
-  for (const h of strokes(part.cell, ctx.style.grid, bars)) { const C = at(h.t); if (C.c.nc) continue; const G = shapeAt(map, C); if (!G) continue; const n = G.notes[Math.min(G.notes.length - 1, +h.k - 1)]; if (!n) continue; out.push({ t: h.t, d: Math.min(C.end - h.t, T * 1.6), m: n.m, s: n.s, f: n.f, deg: n.deg, v: h.slot % ctx.style.grid === 0 ? .66 : .52, off: 0, hit: h.t, tok: h.k }); }
+  const most = ctx.signs?.length ? Math.max(...[...strip(part.cell)].map(k => +k || 0)) : 0;
+  for (const h of strokes(part.cell, ctx.style.grid, bars)) { const C = at(h.t); if (C.c.nc) continue; const G = shapeAt(map, C); if (!G) continue; const n = G.notes[most && +h.k === most && signOf(C.c, ctx.signs) != null ? G.notes.length - 1 : Math.min(G.notes.length - 1, +h.k - 1)]; if (!n) continue; out.push({ t: h.t, d: Math.min(C.end - h.t, T * 1.6), m: n.m, s: n.s, f: n.f, deg: n.deg, v: h.slot % ctx.style.grid === 0 ? .66 : .52, off: 0, hit: h.t, tok: h.k }); }
   if (spec.octaves) for (const n of out.slice()) out.push({ ...n, m: n.m - 12, v: n.v * .9, hand: 'L' });
   return out;
 }
