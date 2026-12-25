@@ -14,9 +14,10 @@ cd C:\dev\living-ink
 node dev/render/face/serve.mjs
 ```
 
-1. **http://127.0.0.1:41760/ink.html** A page for the ink alone. Press the views to lay them over one another, press one that is on to bring it forward, then press *All of them*. *Samples* shows every pen, ink, size of type and sign. Press a note to hear it and see its lines light up.
-2. **http://127.0.0.1:41760/stage.html**, Triads, whole neck. This is where the old print told an untruth.
-3. The same page, *Pentatonic blocks* and *One string*.
+1. **http://127.0.0.1:41760/ink.html** A page for the ink alone. Press the views to lay them over one another, press one that is on to bring it forward, then press *All of them*. Press a note to hear it and see its lines light up. *Samples* shows every pen, ink, size of type and sign.
+2. On the same page: *None*, *Neighbouring boxes*, *Hear it*. The way through the box is planned pale and inked note by note as you hear it.
+3. **http://127.0.0.1:41760/stage.html**, Triads, whole neck. This is where the old print told an untruth.
+4. The same page, *Blocks of the pentatonic* and *Up one string*.
 
 ## The pictures
 
@@ -26,9 +27,10 @@ All are the traced light, drawn on a processor, so they are a little grainy. At 
 | --- | --- |
 | [Every view at once, by night](living-ink/all-night.webp) and [by day](living-ink/all-day.webp) | Eleven views on one neck, whole width |
 | [Triads](living-ink/triads.webp) | Before and after, night and day |
+| [A route, half played](living-ink/route.webp) | Ten of its seventeen notes have been heard |
 | [Blocks and steps](living-ink/blocks-steps.webp) | Before and after |
 | [Close up](living-ink/close.webp) | Before and after, about 30 pixels a millimetre |
-| [Laid, wet, dry, leaving](living-ink/life.webp) | One curve, a line, a ring and a word over six seconds |
+| [Laid, wet, dry, leaving](living-ink/life.webp) | A curve, a line, a ring and a word, about 18 pixels a millimetre |
 | [Samples](living-ink/samples.webp) | Night and day |
 | [An idea page with its picture in ink](living-ink/idea-seam.webp), [another](living-ink/idea-moves.webp), [and another](living-ink/idea-ruler.webp) | Before and after |
 
@@ -49,10 +51,10 @@ I looked at all 31 choices in Show, the five box displays, both ways of measurin
 
 - **Each mark by its own outline.** `press.js` and `ink.wgsl` replace the canvases and the one-mark-a-point map.
 - **Ink anywhere** (`scene.drawn`): lines, curves, arrows, bands, tints, rings, type. They move, glow and leave.
-- **Everything at once** (`layers.js`, `compose.js`). What is in front keeps its strength. The rest is paler and finer and passes underneath.
+- **Everything at once** (`layers.js`, `compose.js`). What is in front keeps its strength. The rest is paler and finer and passes underneath. Only one picture's tints are ever filled. Behind it a tint keeps its outline and a band along a string narrows to a stripe, so no colour is ever mixed into mud.
 - **Colour with a meaning.** Blue home, orange root, green the note that changed, gold and violet the two of any pair, black for the instrument. A bow runs from the ink of its first note to that of its second. A coloured line keeps its colour when it lights up.
 - **Real ink.** Creeping edge, dark rim, skips, pools, one ink over another, shade on the paper beside it, wet shine going matte, pale paint on black card. Set against a photograph of a printed card and measured the same way; the table is in [INK.md](../../../render/face/INK.md).
-- **Ink follows the music.** Bows to the coming chord wait, pale, and are inked as the voices move. A route is inked note by note. A held note's ring is never laid again.
+- **Ink follows the music.** Bows to the coming chord wait, pale, and are inked as the voices move. A route is inked note by note, and can be joined halfway. A held note's ring is never laid again.
 - **Halfway changes carry on** from wherever a mark is seen.
 - **Five pens and five sizes of type** for everything.
 
@@ -77,7 +79,29 @@ The full list is at the top of [INK_CANON.md](../../../design/INK_CANON.md).
 
 ## 4 · Tests
 
-RESULTS
+All run on the finished code, on a machine without a graphics card. `press.cjs` prints with the real programs and reads the picture back.
+
+| Test | Says |
+| --- | --- |
+| `pens.cjs` | 24 right, 0 wrong. 5 are new |
+| `press.cjs` (new) | 21 right, 0 wrong |
+| `signs.cjs` (new) | 2142 pictures, 390 of them with every view at once, 164163 marks, 96118 strokes, 25166822 checks. Nothing covers a letter, a number or a note |
+| `away.cjs` (new) | 5 right, 0 wrong |
+| `arcs.cjs` | arcs 3635, numbers 0, off 0 |
+| `menu.cjs` | checks 5031 failed 0, choices 31 |
+| `stage.cjs` | checks 712 failed 0 |
+| `ideas.cjs` | checks 1056 failed 0 |
+| `model.cjs` | All 7481863 checks are right |
+| `figures.cjs`, `write.cjs`, `addresses.cjs`, `bench.cjs`, `more.cjs` | 20904, 56, 796, 718 and 161642665 checks, none wrong |
+| `chords.cjs` | 62167666 checks, 4 failed. The same 4 fail before my changes: the old app's fingers, where they let the open string ring |
+| `places.cjs`, `softshow.cjs` | Lose their browser on this machine, with the old code as with the new |
+
+Every new test was seen to fail on a planted fault first:
+
+- `press.cjs`: `PLANT=ink` prints each line in its neighbour's ink, `still` stops marks from walking, `hint` prints a hint through what lies under it, `route` inks a route before it is played. A route that cannot be joined halfway, and a line drawn beside a route played backwards, fail too.
+- `signs.cjs`: `PLANT=lane`, `words`, `gap` and `mud`.
+- `pens.cjs`: with strings counted the old way, and with bows that do not wait.
+- `away.cjs`: with the check in `face.js` taken out. The old code stops there as well: see hook 7.
 
 ## 5 · What it costs
 
@@ -101,6 +125,7 @@ A change of picture at 3440 × 1440 holds the page up for 17 to 45 ms here inste
 4. `show()` prints before it lays the sheet, and only if some ink has moved.
 5. `overlay()` gives hints to `pen.js` as marks.
 6. `bare()` and `sheetData()` read the new marks and the new layout.
+7. `phase()` passes over pieces whose light falls wholly outside the window. Ink can lie far from the neck now, and a window that looked at that alone asked the graphics card for a picture of negative size, and the page stopped dead.
 
 `show.wgsl`: the two small programs for that pass are gone, and `STOCKN` is now declared in `stock.wgsl`.
 

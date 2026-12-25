@@ -9,7 +9,7 @@ export function point(pts, at, l = lengths(pts)) { let i = l.findIndex(v => v >=
 export function part(pts, from, to, l = lengths(pts)) { if (to - from < .02) return null; const a = point(pts, from, l), z = point(pts, to, l), out = [[a[0], a[1]]]; pts.forEach((p, i) => { if (l[i] > from + .01 && l[i] < to - .01) out.push(p); }); out.push([z[0], z[1]]); return out; }
 // The stretches of a line that keep clear of something, each at least so long. Where the line comes near, the pen is lifted.
 export function runs(pts, clear, from = 0, to = total(pts), least = 1) {
-  const l = lengths(pts), step = .25, n = Math.max(1, Math.ceil((to - from) / step)), out = []; let on = null; for (let i = 0; i <= n; i++) { const at = from + (to - from) * i / n, p = point(pts, at, l), ok = clear(p); if (ok && on == null) on = at; if ((!ok || i === n) && on != null) { const end = ok ? at : at - (to - from) / n; if (end - on >= least) out.push([on, end]); on = null; } }
+  const l = lengths(pts), step = .25, n = Math.max(1, Math.ceil((to - from) / step)), out = [], p = [0, 0]; let on = null, k = 1; for (let i = 0; i <= n; i++) { const at = from + (to - from) * i / n; while (k < pts.length - 1 && l[k] < at) k++; const a = pts[k - 1], b = pts[k], t = (at - l[k - 1]) / Math.max(1e-6, l[k] - l[k - 1]); p[0] = lerp(a[0], b[0], t); p[1] = lerp(a[1], b[1], t); const ok = clear(p); if (ok && on == null) on = at; if ((!ok || i === n) && on != null) { const end = ok ? at : at - (to - from) / n; if (end - on >= least) out.push([on, end]); on = null; } }
   return out;
 }
 // A smooth line through its control points: two are a straight line, three a parabola, four an S. Cut into pieces about .8 mm long.
@@ -43,4 +43,6 @@ export function hull(P, r) {
   return [...side(pts), ...side(pts.slice().reverse())];
 }
 // How far a place is from a line, and how far along the line the nearest point lies.
-export function nearest(pts, q, l = lengths(pts)) { let d = 1e9, at = 0; for (let i = 1; i < pts.length; i++) { const [x, y] = pts[i - 1], ex = pts[i][0] - x, ey = pts[i][1] - y, t = Math.max(0, Math.min(1, ((q[0] - x) * ex + (q[1] - y) * ey) / (ex * ex + ey * ey || 1))), v = hyp(q[0] - x - ex * t, q[1] - y - ey * t); if (v < d) { d = v; at = l[i - 1] + (l[i] - l[i - 1]) * t; } } return [d, at]; }
+export function nearest(pts, q, l = lengths(pts)) { let d = 1e18, at = 0; const X = q[0], Y = q[1]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], x = a[0], y = a[1], ex = b[0] - x, ey = b[1] - y, t = Math.max(0, Math.min(1, ((X - x) * ex + (Y - y) * ey) / (ex * ex + ey * ey || 1))), u = X - x - ex * t, v = Y - y - ey * t, s = u * u + v * v; if (s < d) { d = s; at = l[i - 1] + (l[i] - l[i - 1]) * t; } } return [Math.sqrt(d), at]; }
+// Whether a place is so far from a line that it need not be measured.
+export const spread = pts => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return (p, r) => p[0] < x0 - r || p[0] > x1 + r || p[1] < y0 - r || p[1] > y1 + r; };

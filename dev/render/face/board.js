@@ -41,7 +41,7 @@ export function layout(scene, state) {
   const { wire, across, centre, fretAt } = frets(scene.frets.spacing), n = scene.strings.length, left = state.hand === 'left', row = s => state.top === 'thick' ? s : n - 1 - s, X = x => left ? -x : x, at = (s, f) => [X(centre(f)), row(s) * GAP], fr = scene.frets, open = fr.from === 0;
   const all = [...scene.notes, ...(scene.loose || [])].map(t => { const quiet = !t.solid && (t.role === 'rest' || t.role === 'passing'); return { ...t, key: keyOf(t.s, t.f), p: t.p ?? at(t.s, t.f), shape: SHAPE[t.role] ?? 0, glaze: t.role === 'degree' ? 2 + (t.hue || 2) : GLAZE[t.role] ?? 0, quiet }; });
   const pieces = all.filter(t => t.solid), printed = all.filter(t => !t.solid), a = open ? -(all.some(t => t.f === 0 && t.solid) ? 13 : 12.2) - 7.8 : wire(fr.from - 1) - 1.2, z = wire(fr.to) + 2.6, ends = [X(a), X(z)].sort((p, q) => p - q);
-  const arcs = scene.ink.filter(i => i.t === 'arc').map(i => ({ ...i, ...bow(at(...i.a), at(...i.b), all, i, (n - 1) * GAP + 5.6), ka: keyOf(...i.a), kb: keyOf(...i.b) }));
+  const arcs = scene.ink.filter(i => i.t === 'arc').map(i => { const { dash, ...way } = bow(at(...i.a), at(...i.b), all, i, (n - 1) * GAP + 5.6); return Object.defineProperty({ ...i, ...way, ka: keyOf(...i.a), kb: keyOf(...i.b) }, 'dash', { get: dash }); });      // dash is only worked out if a check asks for it
   const text = scene.ink.filter(i => i.t === 'text').map(i => [(i.p || at(i.s, i.f))[1], (i.size || 3) * .55 + 1]), top = Math.min(-9.5, ...text.map(([y, r]) => y - r)), low = Math.max((n - 1) * GAP + 12.5, ...text.map(([y, r]) => y + r));
   return { scene, state, wire, across, centre, n, left, row, X, at, all, pieces, printed, arcs, box: [ends[0], top, ends[1], low], find: (s, f) => all.find(t => t.s === s && t.f === f),
     pick: (x, y) => { const r = Math.round(y / GAP), s = state.top === 'thick' ? r : n - 1 - r, f = fretAt(X(x)); return r < 0 || r >= n || f > fr.count || X(x) < -14 ? null : { s, f }; } };
@@ -49,20 +49,22 @@ export function layout(scene, state) {
 // An arch between two stops that bends whichever way covers the fewest others and stays off the fret numbers, cut into dashes that stop short of every mark.
 function bow(A, C, all, o, low) {
   const dashed = o.kind === 'octave', len0 = Math.hypot(C[0] - A[0], C[1] - A[1]) || 1; let best = null; if (o.kind === 'step') o = { ...o, bend: 11.2 / len0 };      // a step along a string: always as high, so a whole step is plainly twice as long as a half
+  const reach = all.filter(m => m.role !== 'rest' && Math.hypot(m.p[0] - A[0], m.p[1] - A[1]) > .1 && Math.hypot(m.p[0] - C[0], m.p[1] - C[1]) > .1 && Math.abs(m.p[0] * 2 - A[0] - C[0]) < Math.abs(A[0] - C[0]) + len0 + 12), at = (B, i) => { const t = i / 240, v = 1 - t; return [v * v * A[0] + 2 * v * t * B[0] + t * t * C[0], v * v * A[1] + 2 * v * t * B[1] + t * t * C[1]]; };
   for (const u of o.bend ? [o.bend] : [.20, -.20, .30, -.30, .12, -.12, .42, -.42]) {
-    const k = C[0] > A[0] ? u : -u, B = [(A[0] + C[0]) / 2 + (C[1] - A[1]) * k, (A[1] + C[1]) / 2 - (C[0] - A[0]) * k], P = [[0, ...A]]; let hit = 0;
-    const reach = all.filter(m => m.role !== 'rest' && Math.hypot(m.p[0] - A[0], m.p[1] - A[1]) > .1 && Math.hypot(m.p[0] - C[0], m.p[1] - C[1]) > .1 && Math.abs(m.p[0] * 2 - A[0] - C[0]) < Math.abs(A[0] - C[0]) + len0 + 12);
-    for (let i = 1; i <= 240; i++) { const t = i / 240, v = 1 - t, x = v * v * A[0] + 2 * v * t * B[0] + t * t * C[0], y = v * v * A[1] + 2 * v * t * B[1] + t * t * C[1], q = P[i - 1]; P.push([q[0] + Math.hypot(x - q[1], y - q[2]), x, y]); if (i % 4 === 0 && (y > low || y < -8)) hit += 3; if (i % 4 === 0) for (const m of reach) if ((x - m.p[0]) ** 2 + (y - m.p[1]) ** 2 < 25) hit += m.solid ? 6 : 4; }
-    const cost = hit + Math.abs(u) * 40 + (u < 0 ? 1 : 0); if (!best || cost < best.cost) best = { cost, P };
+    const k = C[0] > A[0] ? u : -u, B = [(A[0] + C[0]) / 2 + (C[1] - A[1]) * k, (A[1] + C[1]) / 2 - (C[0] - A[0]) * k]; let hit = 0;
+    if (!o.bend) for (let i = 4; i <= 240; i += 4) { const [x, y] = at(B, i); if (y > low || y < -8) hit += 3; for (const m of reach) { const dx = x - m.p[0], dy = y - m.p[1]; if (dx * dx + dy * dy < 25) hit += m.solid ? 6 : 4; } }
+    const cost = hit + Math.abs(u) * 40 + (u < 0 ? 1 : 0); if (!best || cost < best.cost) best = { cost, B };
   }
-  const { P } = best, len = P[240][0], short = o.arrow && all.some(m => m.ring && Math.hypot(m.p[0] - C[0], m.p[1] - C[1]) < .1) ? 1.1 : 0, pt = l => { let i = P.findIndex(q => q[0] >= l); if (i < 1) i = i < 0 ? 240 : 1; const a = P[i - 1], b = P[i], t = (l - a[0]) / Math.max(1e-6, b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }, clear = q => !all.some(m => (m.role !== 'rest') && Math.hypot(q[0] - m.p[0], q[1] - m.p[1]) < (m.role === 'passing' ? 3.4 : 5.1)), dash = [];
+  const P = [[0, ...A]]; for (let i = 1; i <= 240; i++) { const [x, y] = at(best.B, i), q = P[i - 1]; P.push([q[0] + Math.hypot(x - q[1], y - q[2]), x, y]); }
+  const len = P[240][0], short = o.arrow && all.some(m => m.ring && Math.hypot(m.p[0] - C[0], m.p[1] - C[1]) < .1) ? 1.1 : 0, pt = l => { let i = P.findIndex(q => q[0] >= l); if (i < 1) i = i < 0 ? 240 : 1; const a = P[i - 1], b = P[i], t = (l - a[0]) / Math.max(1e-6, b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }, clear = q => !all.some(m => (m.role !== 'rest') && Math.hypot(q[0] - m.p[0], q[1] - m.p[1]) < (m.role === 'passing' ? 3.4 : 5.1)); const dashes = () => { const dash = [];
   if (!dashed && !o.arrow && len < 14) { const a = pt(3.4), b = pt(len - 3.4); dash.push([...a, ...b]); }
   else if (dashed) { const step = 2.1, n = Math.floor((len - 10.8 + 1.05) / step), from = (len - (n * step - 1.05)) / 2; for (let i = 0; i < n; i++) { const a = pt(from + i * step), b = pt(from + i * step + 1.05); if (clear(a) && clear(b)) dash.push([...a, ...b]); } }
   else for (let l = 5.6; l < len - 6 - short; l += .5) { const a = pt(l), b = pt(l + .52); if (clear(a) && clear(b)) dash.push([...a, ...b]); }
+  return dash; };
   const e = pt(len - 5.6 - short), d = pt(len - 6.6 - short); const w = (o.text?.length || 0) * .95 + .6, short_ = !!(o.arrow && o.text && len - 12 < w * 2 + 5), free = q => Math.min(1.2, ...all.filter(m => m.role !== 'rest').map(m => Math.hypot(Math.max(0, Math.abs(q[0] - m.p[0]) - w), Math.max(0, Math.abs(q[1] - m.p[1]) - 1.75)) - (m.role === 'passing' ? 2.4 : 4.2)));      // the label slides along its arc until nothing covers it
   let mid = pt(len / 2), room = o.text ? free(mid) : 9; for (let k = 1; o.text && room < .4 && k < 14; k++) for (const e of [k, -k]) { const q = pt(len * (.5 + e * .025)), v = free(q); if (v > room + .15) { room = v; mid = q; } }
   if (short_) { const q = pt(len / 2); mid = [q[0], q[1] - 2.9]; }
-  return { dash, mid, over: short_, tip: [e, Math.atan2(e[1] - d[1], e[0] - d[0])], path: P.filter((_, i) => i % 3 === 0).map(q => [q[1], q[2]]) };
+  return { dash: dashes, mid, over: short_, tip: [e, Math.atan2(e[1] - d[1], e[0] - d[0])], path: P.filter((_, i) => i % 3 === 0).map(q => [q[1], q[2]]) };
 }
 
 // ---- Lettering ----

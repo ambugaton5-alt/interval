@@ -35,11 +35,12 @@ Five pens: hair .18, fine .25, line .35, firm .50, bold .70 mm, each about √2 
 
 ## Everything at once
 
-`together([scene, scene, ...], front)` in `layers.js` makes one scene of several. The one in front keeps its clay and its strength. The others are printed: their notes as rings, their lines paler and finer. Three rules keep it readable (`compose.js`):
+`together([scene, scene, ...], front)` in `layers.js` makes one scene of several. The one in front keeps its clay and its strength. The others are printed: their notes as rings, their lines paler and finer. Four rules keep it readable (`compose.js`):
 
 1. **Side by side.** Lines that join the same two notes run 1.35 mm apart, whatever the angle.
 2. **Under, not through.** A line is lifted where it would cross a word, a note that is not its own, or any line in front of it.
 3. **Room or nothing.** A word that has no room moves along its line, then a little aside. Behind the front it is left out if there is still no room, and so is a line of which less than half could be seen.
+4. **One set of tints.** Tints over tints turn to mud, and then no colour says anything. Only the foremost picture that has tints is filled. Further back a tint keeps its outline, and a band along a string narrows to a stripe in the same ink.
 
 `tools/signs.cjs` checks this for every choice, on six instruments, for both hands, and with twelve views at once.
 
