@@ -1,0 +1,65 @@
+# Grips
+
+One chart for a chord wherever the page shows one: the song's cards, the key's seven, a chord's page, the Library, lessons, the pictures under Where, and the ideas. It replaces two drawings that had drifted apart. 25 December 2026, on `claude/grips`, from `one-neck` 97a2038.
+
+See every case at once: start `node dev/render/face/serve.mjs` and open `/dev/render/face/grips/lab.html`. `?day` is by day, `?g=60` is larger.
+
+## The idea
+
+**A grip is a piece of the neck, stood up.** It lies in a small window cut in the card, on the neck's own sheet. The strings have their own thickness, the frets and dots are where the neck has them, and the pieces are the neck's own clay: traced once by `trace.wgsl` with nothing round them, then kept as pictures.
+
+**One finger, one piece.** A finger lying flat is one bar of clay with its number once, at the thick end. Half the chords in the songs need one.
+
+## What it says
+
+Nothing on it needs a key of its own.
+
+| Mark | Says |
+| --- | --- |
+| Number on a piece | The finger. Every note has one: `view-chords.js` always knew it |
+| Shape and colour | As on the neck: diamond root, square home, round chord tone, green hexagon for what is new in this chord |
+| Ring above the nut, in the shape of its note | An open string |
+| Cross | Leave this string out |
+| Number at the side | The fret of the first row, or of the capo |
+| Letters and numbers below | What each string is of the chord. The root is R, as INK_CANON has it, because a 1 on this chart is a finger. A short blue line under R: it is home too |
+| Ring round a piece | This finger is down already. Only on the chord that comes next |
+| Light | This string is sounding, as loud as it is. The same numbers light the neck |
+
+The next card also says it in words: *finger 1 stays*, *same shape*, *finger 3 slides back 1 fret*. The word finger is always there, for the same reason as R.
+
+## How large
+
+A finger number is the last writing to go. `fit()` takes the room there is and gives the distance between two strings.
+
+1. On a card with width, the chart stands beside the name. On a narrow one it lies under it, and the numeral moves up beside the name to make room.
+2. What stands under the strings goes when it would be smaller than .72 of the page's unit, which is about 15 pixels at 3440 wide.
+3. A small shape to choose from has no writing at all. Its name stands under it.
+4. Where the finger numbers would be too small to read, a card shows only the shape. Where even that would be small, the cards go without grips until **Grips** is pressed.
+
+## A chord's page
+
+One grip large, with what the hand does beside it. The others are small. **Change it to** lists what each note does and what each finger does. Press one and the fingers walk there: what stays doesn't move, what slides stays low, the rest lift and land together. The neck shows the very same grip. `nearest()` picks it: moving the hand costs most, then lifting fingers, then a grip that is hard to hold. It keeps about as many strings as the chord it comes from, and only notes the first chord did not have are green.
+
+## Files
+
+| File | Does |
+| --- | --- |
+| `hand.js` | Facts and words about a hand: its fingers, what changes, what to say. Pure |
+| `chart.js` | Draws one chart, lights it, walks it to another |
+| `page.js` | What `stage.js` asks for: which grip, what is new in it, how large, what is sounding |
+| `grips.css` | The window, and how charts stand on cards and on a chord's page |
+| `clay/` | The pieces by day and by night, unlit and at four loudnesses, the bar, and a square of the bare sheet |
+| `tools/clay.cjs`, `tools/clay.py.txt` | Trace them again after a change to a glaze, the light or the paper, and cut them out |
+| `grips.test.mjs` | 19,565 grips on eight set-ups: a finger on every note, never more than four, nothing off the chart. Then the words, and what stays for every pair of 48 chords |
+
+## Left out on purpose
+
+- **Closest**, a switch that picked one grip for each chord so that the hand travels least through a song. Tried on five songs. With enough taste to refuse bad grips, it nearly always chose the everyday one. A switch that changes nothing is clutter.
+- **Notes under the strings.** The neck above already names them.
+
+## Not known yet
+
+- Nobody has looked at it on Owner's screen, or with a guitar.
+- In a song a card lights only for the strings the band's guitarist really plays there. In some songs he holds the chord another way than the card shows it (*Angular ’90s Indie*), and in some he rests (*Late Lunch*), so the card stays dark. The two should agree one day; that is for whoever owns the band's guitar part.
+- The bar is not on the neck itself, where a barre is still several pieces.
+- Some power chords in heavy songs are drawn as six-string open grips (G5 as 3 5 0 0 3 3). The chart shows what the Chord book gives.

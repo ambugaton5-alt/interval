@@ -1,0 +1,28 @@
+// The grips of stage.html. The page lends its state and its small tools; this says which grip a chord has, draws it at the size there is room for, and lights it with the numbers that light the neck. One drawing for every place a grip is shown: cards, a chord's page, the Library, lessons and pictures.
+import { gripOf, change, short, words, kept, trouble } from './hand.js'; import { chart, fit, shapeOf, CAP, SIZE } from './chart.js';
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+export function grips(p) {      // { model, turns, book, kit: { makeKey, mod, keyOf }, state(), night(), u() }
+  const { makeKey, mod, keyOf } = p.kit, live = new Set(), memo = new Map(), keep = (k, f) => { if (!memo.has(k)) { if (memo.size > 900) memo.clear(); memo.set(k, f()); } return memo.get(k); };
+  const rig = (st = p.state(), n = null) => { const i = p.model.instrument(st); return n && n !== i.n ? { n, starts: [], capo: 0, widths: [], inlays: null, left: st.hand === 'left' } : { n: i.n, starts: i.starts, capo: st.capo, widths: i.widths, inlays: i.inlays, left: st.hand === 'left', midi: i.midi }; };
+  // Notes of the page's own scenes, as a chart wants them: what each string is of the chord, and the marks the neck uses. fresh: pitches that are new in this chord, green on the neck and green here.
+  function of(notes, symbol, { fresh = null, st = p.state(), n = null, name = null } = {}) {
+    const key = makeKey(st.tonic, st.scale), c = symbol && p.turns.chord(key, symbol), r = rig(st, n), midi = r.midi ?? p.model.instrument(st).midi, job = c && new Map(c.tones.map(t => [t.pc, t.role])), l = notes.map(o => { const pc = mod(o.midi ?? midi[o.s] + o.f, 12), of_ = job?.get(pc), root = of_ ? of_ === 'R' : o.role === 'root', role = root ? 'root' : fresh?.has(pc) ? 'colour' : !c && o.role === 'colour' ? 'colour' : c ? pc === key.tpc ? 'home' : 'tone' : o.role === 'home' ? 'home' : 'tone'; return { s: o.s, f: o.f, finger: o.finger || (o.f ? null : 0), role, homeCue: root && pc === key.tpc, below: of_ ?? '' }; });
+    // A grip written without fingers gets the ones the engine would use.
+    if (l.some(o => o.f > Math.max(r.capo || 0, r.starts?.[o.s] || 0) && !o.finger) && r.midi) { const tun = p.tuning(st), frets = Array.from({ length: r.n }, (_, s) => l.find(o => o.s === s)?.f ?? null), own = new Set(l.map(o => o.s)).size === l.length ? p.book.fingersFor(tun, frets) : null; if (own) for (const o of l) o.finger = own[o.s] || o.finger; }
+    return gripOf(l, r, name ?? c?.name ?? '');
+  }
+  // Every way to hold a chord on this neck, the everyday one first.
+  const ways = symbol => { const st = p.state(); return keep(['ways', symbol, st.inst, st.tuning, st.capo, st.hand, st.tonic, st.scale].join(), () => { const tun = p.tuning(st), ch = p.book.read(symbol); if (!ch) return []; const b = p.book.bookOf(tun, ch), first = b.fams.find(f => f.id === b.first.fam)?.grips[b.first.i], full = b.fams.filter(f => /^(open|full|shell|drop2|drop3)$/.test(f.id)).flatMap(f => f.grips), all = [first, ...p.book.shapesOf(tun, ch).map(x => x.grip), ...full].filter(Boolean), seen = new Set(); return all.filter(g => !seen.has(g.key) && seen.add(g.key)).map(g => Object.assign(of(g.notes, symbol, { st }), { raw: g, slash: !!ch.bass, missing: ch.tones.filter(t => t.role !== '5' && !g.notes.some(o => mod(o.midi, 12) === t.pc)).length })); }); };
+  // The grip of the next chord that asks least of the hand that holds this one, with about as many strings.
+  const nearest = (g, symbol) => { const all = ways(symbol), enough = all.filter(b => b.notes.length >= Math.min(4, g.notes.length)), l = enough.length ? enough : all; if (!l.length) return null; const cost = b => { const c = change(g, b); return .55 * Math.abs(c.travel) + .3 * (c.moves.length + c.lands.length) + .12 * c.slides.length - .5 * c.stays.length + .2 * Math.abs(g.notes.length - b.notes.length) + trouble(b); }; return l.reduce((a, b) => cost(b) < cost(a) - 1e-9 ? b : a); };
+
+  // A chart that lights when its own strings sound. hot: whether it is the one the sound belongs to. Nothing lights that is not heard.
+  const put = (g, o, hot) => { const c = chart(g, { night: p.night(), ...o }); live.add({ c, hot }); return c; };
+  const light = levels => { for (const x of live) { if (!x.c.n.isConnected) { if (x.seen) live.delete(x); continue; } x.seen = true; const v = new Array(x.c.grip.n).fill(0); if (!x.hot || x.hot()) for (const q of x.c.grip.notes) v[q.s] = levels[keyOf(q.s, q.f)] || 0; x.c.light(v); } };
+  // A small picture of the shape alone, to choose from: it has no writing, because writing that small could not be read.
+  const mini = (g, em = .92) => { const c = put(g, { g: p.u() * em, below: false, digits: false }, () => c.n.closest('[aria-selected=true],[aria-pressed=true]')); return c; };
+  const full = (g, em, hot) => put(g, { g: p.u() * em }, hot);
+  // What the hand is doing, in words, beside a large chart.
+  const how = g => { const n = g.n, flat = g.fingers.filter(f => f.flat), first = n - Math.min(...g.notes.map(o => o.s)), last = n - Math.max(...g.notes.map(o => o.s)), inner = g.silent.map(s => n - s).filter(s => s < first && s > last); return [...flat.map(f => `Finger ${f.k} lies flat, from string ${n - f.strings[0]} to ${n - f.strings.at(-1)}.`), g.silent.length ? `Strum strings ${first} to ${last}${inner.length ? `, and keep string ${list(inner)} quiet` : ''}.` : 'Strum every string.'].join(' '); };
+  return { of, ways, nearest, put, light, mini, full, how, short, words, kept, fit, shapeOf, CAP, SIZE, live, forget: () => memo.clear() };
+}

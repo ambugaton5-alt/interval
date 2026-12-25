@@ -1,0 +1,16 @@
+/* A grip lies in a small window cut in the card, on the neck's own sheet: the same stock, ink, clay and light. The window's edge is the one round the neck (paper/window-*.png). See GRIPS.md. */
+:root{--grip-sheet:#1e1c19 url(clay/paper-night.webp);--grip-edge:url(../../../../paper/window-night.png)}
+:root.day{--grip-sheet:#c9c4bc url(clay/paper-day.webp);--grip-edge:url(../../../../paper/window-day.png)}
+.grip{display:block;position:relative;isolation:isolate;border-radius:8px;background:var(--grip-sheet);background-size:calc(var(--g)*6.96)}
+.grip canvas{position:absolute;top:0;left:50%;height:100%;transform:translateX(-50%)}.grip_glow{mix-blend-mode:plus-lighter;pointer-events:none}
+.grip::after{content:"";position:absolute;inset:-1px;border:0 solid transparent;border-image:var(--grip-edge) 34 fill/11px;clip-path:inset(1px round 8px);pointer-events:none}
+
+/* On a card: beside the name where there is width, under it where there is not. */
+.cards_ .barr .grip{grid-column:1/-1;justify-self:end;margin:calc(var(--u)*.25) calc(var(--u)*-.3) calc(var(--u)*-.3) 0}.wide_ .barr .grip{grid-column:2;grid-row:1/6;margin:calc(var(--u)*-.1) calc(var(--u)*-.32) calc(var(--u)*-.32) 0}
+.wide_.grips_ .barr button{grid-template-rows:auto auto auto minmax(0,1fr)}.wide_ .barr b{font-size:2.05em}.wide_.grips_ .barr .on::after{width:calc(100% - var(--gw) - var(--u)*1.5)}.wide_ .barr small .turn{display:block;margin:0;font-size:.82em}
+.line_ .barr .grip{justify-self:stretch;width:auto!important;margin:calc(var(--u)*.3) calc(var(--u)*-.35) calc(var(--u)*.12)}.line_ .barr button{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:baseline}.line_ .barr b{grid-column:1}.line_ .barr small{grid-column:2;grid-row:1}.line_ .barr .do_{grid-column:3;grid-row:1}
+.hold_{color:var(--ink);font-weight:560;white-space:nowrap}.wide_ .barr .hold_{grid-column:1;grid-row:4;align-self:end;font-size:1em;line-height:1.2;white-space:normal;max-width:calc(var(--u)*6);padding-bottom:calc(var(--u)*.55)}
+/* On a chord's page: one grip large with what the hand does beside it, the others small. */
+.held_{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1)  calc(var(--u)*1.5);align-items:center;margin:calc(var(--u)*.5) 0 calc(var(--u)*1.1)}.held_>div{flex:1 1 calc(var(--u)*13);min-width:0}.held_ b{display:block;font-size:1.35em;font-weight:650;line-height:1.25;margin-bottom:.25em}.held_ p{font-size:1.06em;max-width:34ch}.held_ .chips{margin:.2em 0 0}
+.charts .pic{gap:.45em}.pic .grip{transition:transform .12s ease-out}.pic:hover .grip{transform:translateY(-1px)}.pic[aria-selected=true] .grip,.pic[aria-pressed=true] .grip{outline:2px solid var(--ink);outline-offset:3px}
+.cues .hold_{font-size:.94em;color:var(--quiet);font-weight:500}.cues [aria-pressed=true]{background:linear-gradient(var(--faint),var(--faint)) center/calc(100% + 1em) 100% no-repeat}.cues [aria-pressed=true] .hold_{color:var(--ink)}
