@@ -4,7 +4,7 @@ Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541
 
 **The print on the traced neck is drawn anew.** Every line, letter, ring and tint now has its own outline and its own ink, can lie anywhere on the sheet, and can move. Every view can be on at once and still be read.
 
-**Added on Owner's word, 25 December:** the *warp line*, where shapes move over, is on every neck by default and goes off and on with a press on its number. And day mode reads much more clearly: letters stand out from the paper one and a half to two times as strongly as they did.
+**Added on Owner's word, 25 December:** the *warp line*, where shapes move over, is on every neck by default and goes off and on with a press on its number. And day mode reads much more clearly: letters stand out from the paper by a third more to three times as much as they did.
 
 ## Look at this first
 
@@ -45,7 +45,7 @@ All are the traced light, drawn on a processor, so they are a little grainy. At 
 
 ## 1 · What was wrong, worst first
 
-I looked at all 31 choices in Show, the five box displays, both ways of measuring, the matched notes and the three idea pages, by night, and at 22 of them by day, then close up at each kind of mark being laid, wet, dry, lit and leaving.
+I looked at all 31 choices in Show, the five box displays, both ways of measuring, the matched notes and the three idea pages, by night, and by day at 22 of them, and at all 31 since, then close up at each kind of mark being laid, wet, dry, lit and leaving.
 
 1. **Lines side by side took each other's colour.** Each point of the sheet could hold only one mark, found by a wide rough shape. In Triads that showed the wrong inversion: blue beside cream was printed as two creams. The plain neck was right, so the two disagreed.
 2. **Colours said things they did not mean.** Home's blue stood for first inversion and for a rectangle. The root's orange stood for a half step and for the shift at string 2. Octave bows were grey.
@@ -66,20 +66,23 @@ I looked at all 31 choices in Show, the five box displays, both ways of measurin
 - **Ink follows the music.** Bows to the coming chord wait, pale, and are inked as the voices move. A route is inked note by note, and can be joined halfway. A held note's ring is never laid again.
 - **Halfway changes carry on** from wherever a mark is seen.
 - **Five pens and five sizes of type** for everything.
-- **The warp line** (`warp.js`). Strings stand a fourth apart, except where they do not, and there every shape that crosses moves over. Fret Science prints a thin broken line there on every diagram and explains it once. This one says more by itself: its number says how far, an arrow under each shape in front that crosses runs from the fret a hand would expect to the fret the note is at, and the same arrow is inked as a tune goes over. It follows the tuning: Drop D has a second one, DADGAD moves by three frets, a ukulele has one, a bass in fourths, a banjo and the open tunings have none. The shift view shows the frets stepping over and names the distance between each two strings.
-- **Read from three feet.** No word on the neck has capitals lower than 18 pixels. By day what steps back steps back less, coloured letters get a fuller film, lines are a little broader, and light inks are deepened until they can be read. The plain neck does the same.
+- **The warp line** (`warp.js`). Strings stand a fourth apart, except where they do not, and there every shape that crosses moves over. Fret Science prints a thin broken red line there on every diagram, and explains it with two arrows (I read one of its articles, *Standard tuning geometry*, not the videos). This one says more by itself: its number says how far, an arrow under each shape in front that crosses runs from the fret a hand would expect to the fret the note is at, and the same arrow is inked as a tune goes over. It follows the tuning: Drop D has a second one, DADGAD moves by three frets, a ukulele has one, a bass in fourths, a banjo and the open tunings have none. The shift view shows the frets stepping over and names the distance between each two strings.
+- **Read from three feet.** No word on the neck has capitals lower than 18 pixels. By day what steps back steps back less, letters get a fuller film, lines are a little broader, and light inks are deepened until they can be read. The plain neck does the same. Letters are now darker than those on the printed card I measured (6% of the paper's brightness against its 10 to 13%). That is on purpose; lines keep to the card.
 
 How strongly letters stand out from the paper by day, every view at once, measured from the finished picture as WCAG counts it (1 is not at all, 4.5 is its floor for small text):
 
 | By day | As first pushed | Now |
 | --- | --- | --- |
-| Black letters in front | 5.7 | 7.5 |
-| Blue, green, orange letters in front | 4.7, 2.7 to 3.7, 3.7 | 6.4, 5.8, 4.6 |
-| Black and green letters further back | 2.4 to 2.7, 1.8 | 4.3 to 4.8, 3.7 |
-| X, Y and Z further back | 1.6 to 1.8 | 3.6 |
-| Lines further back | 1.4 to 2.5 | 2.2 to 4.4 |
+| Black letters in front | 5.8 | 8.2 |
+| Blue | 4.7 | 7.0 |
+| Green | 2.8 to 3.6 | 6.5 to 6.7 |
+| Orange | 3.7 | 4.9 |
+| Words further back, black | 2.5 to 2.7 | 4.6 to 5.6 |
+| green | 1.9 to 2.3 | 5.6 to 5.8 |
+| X, Y and Z | 1.6 to 1.8 | 5.0 to 5.2 |
+| Lines further back | 1.5 to 2.4 | 2.6 to 5.0 |
 
-By night all of these lay between 4.7 and 8.6 and still do.
+By night, words lay between 4.7 and 8.8 and still do. Tints are half as strong again by day, so that the blocks can be told apart at a glance.
 
 ## 3 · Against the canon
 
@@ -109,14 +112,14 @@ All run on the finished code, on a machine without a graphics card. `press.cjs` 
 | `pens.cjs` | 24 right, 0 wrong. 5 are new |
 | `press.cjs` (new) | 25 right, 0 wrong. Four are about reading: every letter and line, in front and behind, by day and by night |
 | `signs.cjs` (new) | 2142 pictures, 390 of them with every view at once, 165534 marks, 200534 strokes, 25822575 checks. Nothing covers a letter, a number or a note |
-| `warpline.cjs` (new) | 176 lines in all tunings that have one, 120 necks without, 392 arrows. 1968 right, 0 wrong |
+| `warpline.cjs` (new) | 176 lines in all tunings that have one, 120 necks without, 392 arrows. 1970 right, 0 wrong |
 | `away.cjs` (new) | 5 right, 0 wrong |
 | `arcs.cjs` | arcs 3635, numbers 0, off 0 |
 | `menu.cjs` | checks 5031 failed 0, choices 31 |
 | `stage.cjs` | checks 712 failed 0 |
 | `ideas.cjs` | checks 1056 failed 0 |
 | `model.cjs` | All 7508389 checks are right |
-| `figures.cjs`, `write.cjs`, `addresses.cjs`, `bench.cjs`, `more.cjs` | 20904, 56, 796, 718 and 161642665 checks, none wrong |
+| `figures.cjs`, `write.cjs`, `addresses.cjs`, `bench.cjs`, `over.cjs`, `more.cjs` | 20904, 56, 796, 718, 91158 and 161642665 checks, none wrong. `over.cjs` listens to the clock: it needs the machine to itself |
 | `chords.cjs` | 62167666 checks, 4 failed. The same 4 fail before my changes: the old app's fingers, where they let the open string ring |
 | `places.cjs`, `softshow.cjs` | Lose their browser on this machine, with the old code as with the new |
 
@@ -139,7 +142,7 @@ A finished frame on a processor at 1376 × 576, 8.7 pixels a millimetre, middle 
 | Three-note chunks | 328 | 162 | 381 | 355 |
 | Seven views at once | not possible | 279 | not possible | 404 |
 
-A change of picture at 3440 × 1440 holds the page up for 16 to 64 ms here instead of 110 to 182, the middle of five changes in five views, three times over. Fitting eleven views together takes about 18 ms of that, a single view less than 1. A picture kept ready needs about 2 MB for its print instead of about 80, and the sheet being printed takes 124 MB once. `softshow.cjs` loses its browser on this machine, with the old code as with the new, so these times come from the same measurement made another way. **What it costs on the RTX 4080, and 60 frames a second with the band playing, only Owner's PC can say.**
+A change of picture at 3440 × 1440 holds the page up for 16 to 64 ms here instead of 110 to 182, the middle of five changes in five views, three times over. Fitting eleven views together takes about 10 ms of that, a single view 1 or 2. The warp line and the changes by day cost nothing that can be measured: the same four rows came out at 162, 158, 167 and 243 ms at rest, against 169, 164, 158 and 231 for the version first pushed, measured one after the other. A picture kept ready needs about 2 MB for its print instead of about 80, and the sheet being printed takes 124 MB once. `softshow.cjs` loses its browser on this machine, with the old code as with the new, so these times come from the same measurement made another way. **What it costs on the RTX 4080, and 60 frames a second with the band playing, only Owner's PC can say.**
 
 ## 6 · Hooks in shared files
 
