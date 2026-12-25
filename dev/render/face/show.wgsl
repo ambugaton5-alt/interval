@@ -64,7 +64,6 @@ override HOLD: f32 = 9.; override GIVE: f32 = .22;      // 9: the face and what 
 }
 @fragment fn fsLift(q: Q) -> @location(0) vec4f { let at = vec2i(q.p.xy); let was = textureLoad(roomT, at, 0).rgb; return vec4f(max((textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb - was) * q.w, -.35 * was - step(0., q.w) * 9.) * mix(textureLoad(sheetA, at, 0).rgb, vec3f(1.), textureLoad(clayL, at, 0).w) * study(q.p.xy), q.w); }      // the last number tells the film how far this piece is lifted; a piece that is pressed runs the same way backwards, a little
 
-override STOCKN: f32 = .8;
 // A printed note has no piece to light, so its lamp lies under the sheet: brightest in the middle, soft past the ring. By day the paper lets it through and the ink stands dark against it. By night the paper is nearly black and the pale ink glows.
 override UNDER: f32 = 1.; override FORM: f32 = .13; const TINT = array<vec3f, 4>(vec3f(1., .70, .36), vec3f(.36, .62, 1.15), vec3f(1.2, .34, .07), vec3f(.22, 1., .40));
 @vertex fn vsInk(@builtin(vertex_index) i: u32, @location(0) a: vec4f) -> Q { let s = vec2f(18. * d.ppm); return Q(quad(i, a.xy - s * .5, s), a.xy, a.z, u32(a.w), 0.); }
@@ -153,17 +152,4 @@ fn within(p: vec2f) -> vec2f {
     else if (b > .97 && down > 0.) { let hi = grey(look(pg[0])); let lo = grey(look(pg[1])); let k2 = smoothstep(.15, .35, hi - lo) * down; if (k2 > 0.) { o = mix(o, mix(side(pg[1], veil), side(pg[0], veil), saturate((grey(me) - lo) / (hi - lo))), k2); } }
   }
   let s = select(1.055 * pow(o, vec3f(1. / 2.4)) - .055, 12.92 * o, o < vec3f(.0031308)); let g = vec2u(p.xy); return vec4f(s + (hash(g) + hash(g + 977u) - 1.) / 255., 1.);
-}
-
-// ---- Which mark is where ----  Drawn once per picture: for every point the number of its mark, and when in the stroke it is laid.
-struct M { @builtin(position) p: vec4f, @location(0) @interpolate(flat) ab: vec4f, @location(1) @interpolate(flat) r: vec4f, @location(2) @interpolate(flat) kid: vec2f };
-@vertex fn vsMark(@builtin(vertex_index) n: u32, @location(0) ab: vec4f, @location(1) r: vec4f, @location(2) kid: vec2f) -> M {
-  let round = kid.x == 1. || kid.x == 3.; let lo = select(min(ab.xy, ab.zw), ab.xy, round) - r.x - .3; let hi = select(max(ab.xy, ab.zw), ab.xy, round) + r.x + .3; let a = (lo - d.view) * d.ppm; return M(quad(n, a, (hi - lo) * d.ppm), ab, r, kid);
-}
-@fragment fn fsMark(q: M) -> @location(0) vec2u {
-  let mm = d.view + q.p.xy / d.ppm; let v = mm - q.ab.xy; var t = 0.; let r = length(v);
-  if (q.kid.x == 0.) { let b = q.ab.zw - q.ab.xy; t = saturate(dot(v, b) / max(dot(b, b), 1e-6)); if (distance(v, b * t) > q.r.x) { discard; } }
-  else if (q.kid.x == 2.) { t = saturate(v.x / max(q.ab.z - q.ab.x, 1e-3)); }
-  else { if (r > q.r.x || (q.kid.x == 3. && r < q.ab.z)) { discard; } t = fract(atan2(v.x, -v.y) / 6.2831853 + 1.); if (q.kid.x == 1. && r < q.ab.z) { t = .25 + .6 * saturate(.5 + .5 * v.x / q.ab.z); } }
-  return vec2u(u32(q.kid.y), u32(mix(q.r.y, q.r.z, t) * 65535.));
 }

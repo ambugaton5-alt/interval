@@ -1,5 +1,25 @@
 # Interval · The fretboard in ink
 
+**The new page has moved on from this canon (25 December 2026).** The canon was written for the old app and still describes it. Where the two differ about a colour or a shape, the new page decides. Its signs, colours, pens and type are in [INK.md](../render/face/INK.md). What was carried over and what was left behind:
+
+| Here, for the old app | On the new page |
+| --- | --- |
+| Vermilion square for home, vermilion diamond for a root, blue hexagon for the added note | Blue square, orange diamond, green hexagon |
+| Triads: red, blue dashes, graphite dash and dot | Orange, gold, violet, with none, one or two strokes across. All solid: with colours that differ, a third set of dashes said nothing more and broke up at short lengths |
+| Two positions: ochre continuous, cobalt dashed | Gold and violet, called `first` and `second` wherever two of a kind are compared. Blue belongs to home |
+| Calliper: one stroke at the start, two at the finish, the name in a gap | Carried over whole. The bow runs from the ink of the first note to that of the second |
+| Octave: a shallow broken bow | Carried over, in the note's own ink instead of grey |
+| Two rings for the same pitch, one broken for an octave, one solid for held or next | Carried over |
+| Ordered path with an arrow, a tick for start and land | A dot at the start, an arrowhead at the end, and the path is inked as it is played |
+| W and H, H a little heavier | Carried over, each on a bow from note to note, so that a half step is seen to be half as long |
+| Grip: a close contour | Carried over as `grip` |
+| Rectangle and stack: continuous and dashed outlines | A gold and a violet tint, which read from further off |
+| Tuning seam at rest, as fine dots between strings 3 and 2 | Drawn in the String 2 shift view only. Whether it should always be there is Owner's to choose |
+| A halo of paper behind type and lines | The line is lifted instead, with round ends, so nothing is drawn and then rubbed out |
+| Ink exposed in five steps on a 12 Hz clock | Continuous. Ink is laid along the stroke, dries and is blotted up |
+| Muted twins of marks, screens of 60 and 25% | One rule: what stands behind is printed paler and with a finer pen |
+
+
 [Study light and cutout](../render/ink/study/index.html) · [Lighting audit](../render/ink/study/README.md) · [Symbol sheet](../render/ink/spotlight/index.html) · [Earlier prints](../render/ink/canon/index.html) · [Open the playable study on Windows](../render/ink/canon/preview.cmd) · [Check the evidence](#checking-a-print)
 
 The [archived C major triads](../render/ink/spotlight/index.html#triads) show the earlier green C diamond. The live neck and [chord charts](MARKERS.md#reading-a-chord-chart--15-december) use vermilion again. Follow the solid red line through the other two chord tones. Now find the blue line that shares part of the same grip. The parallel strokes tell you where the fingers stay. The line pattern tells you which note is lowest.

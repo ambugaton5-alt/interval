@@ -112,12 +112,16 @@ A view may also return its own `key` of marks, each with an optional `hue` or `r
     homeCue: false,                                // the root is also home
     ring: null                                     // next, held, octave, same, lane, shared
   }],
-  ink: [                                           // drawn on the paper under the pieces, in this order
+  ink: [                                           // printed on the paper under the pieces. INK.md says what each sign means
     { t: 'wash', cells: [{ s, from, to }], tone: 'box0' },
     { t: 'line', pts: [[s, f], ...], tone: 'root', dash: null, ticks: 0 },       // triads, routes
-    { t: 'arc', a: [s, f], b: [s, f], kind: 'octave', tone: 'root', text: null, arrow: false },
+    { t: 'arc', a: [s, f], b: [s, f], kind: 'octave', tone: 'root', text: null, arrow: false },      // octave, interval, voice, step, route, shift
+    { t: 'route', pts: [[s, f], ...] },            // a line of notes in the order they are played, inked as they are heard
+    { t: 'grip', cells: [[s, f], ...] },           // a line round one hand's notes
     { t: 'text', s, f, text: '', tone: 'ink' }
   ],
+  loose: [], drawn: [],                            // clay, and ink, anywhere on the sheet, in millimetres. INK.md, "Ink anywhere on the sheet"
+  front: 0,                                        // when several pictures are laid together (layers.js): the layer in front
   key: [{ role, solid, words: 'chord root', hue }], // only what is on show
   plays: [{ id: 'strum', name: 'Hear the chord', bpm, steps: [{ t, s, f, d, v }], follow: [{ t, set }] }],   // seconds from the start. follow, optional: changes to make while it plays, so the neck keeps up with a progression
   ahead: []                                        // states likely next, best first, at most 6
@@ -130,7 +134,7 @@ Raised or printed. **Raised pieces are what the player is asked to play or look 
 
 `import { face } from './face.js'`. `face.inset({ l, r, t, b }, quiet)` says how much room the controls take, in page pixels (`quiet` stores it without drawing the old scene again, for when a new one follows at once); then `face.start()` once, `face.set(state, scene, { view: true })` whenever either changes (`view: true` when the camera should move back to the whole picture), `await face.ready` for the first picture. `face.hover(key)` lifts a piece, `-1` puts it down. `face.pick(x, y)` gives `{ s, f, on }`, where `on` is the note there or null, or null off the neck. `face.where(s, f)` gives page pixels `{ x, y, r, gap }`. `face.drag(dx, zoom, atX)` slides or zooms the picture under the hand and `face.settle()` draws it sharply once the hand lets go, `face.fit()` shows the whole neck again. `face.listen(f)`: `f(Float32Array(512))` fills loudness by key every frame and returns how many notes are live. `face.ahead([[state, scene], ...])` prepares likely next pictures. `face.shown(f)` calls back when a new picture has come in. `face.overlay(list)` prints things that change while playing (same shapes as `scene.ink`, plus `{ t: 'ring', s, f, kind }` and `{ t: 'name', s, f, text }`), without any new tracing. A place's key is `s * 32 + f`. Lamps take most of the graphics memory, so only pictures on show have them; one prepared ahead has its room light only. `face.canvas` takes the pointer events.
 
-Tones for `ink`: `ink`, `grid`, `home`, `root`, `colour`, `box:C` (also A, G, E, D, F, n0 to n6) and `hue:2` to `hue:7`. A wash cell is `{ s, from, to }` in whole frets, both ends included. A `line` may carry `closed`, `w` (millimetres), `dash`, `ticks` (small strokes across it: 0, 1 or 2 tell inversions apart). A `text` may carry `p: [x, y]` in millimetres instead of a place. `a` is the opacity of a wash or line, `size` that of a text in millimetres, `bend` how far an arc bows. `s` and `f` in ink may be fractions or lie outside the neck: `s: n - .26` is just above the strings. Box displays (`state.seams`) are `none`, `links`, `joins`, `map`, `split` (Zones) and `overlap` (Bands). Keep ink sparse: the page should look calm.
+Tones for `ink`: `ink`, `grid`, `home`, `root`, `colour`, `first` and `second` (the two of any pair), `box:C` (also A, G, E, D, F, n0 to n6) and `hue:2` to `hue:7`. A wash cell is `{ s, from, to }` in whole frets, both ends included. A `line` may carry `closed`, `w` (millimetres, or the name of a pen: `hair`, `fine`, `line`, `firm`, `bold`), `dash`, `fill` (a tint inside a closed line), `arrow`, `ticks` (small strokes across it: 0, 1 or 2 tell inversions apart). A `text` may carry `p: [x, y]` in millimetres instead of a place. `a` is the strength of a wash or line, `size` that of a text in millimetres (snapped to one of five), `bend` how far an arc bows. `s` and `f` in ink may be fractions or lie outside the neck: `s: n - .26` is just above the strings. Box displays (`state.seams`) are `none`, `links`, `joins`, `map`, `split` (Zones) and `overlap` (Bands). Keep ink sparse: the page should look calm. An arc of kind `octave` or `interval` takes the inks of its own two notes; its `tone` is not used. [INK.md](INK.md) has the signs, the rules for laying pictures over one another, and ink away from the strings.
 
 ## sound.js
 
