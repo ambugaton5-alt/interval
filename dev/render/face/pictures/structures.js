@@ -28,7 +28,7 @@ export function form(key='C'){
   })
   return p.finish('After the two opening A sections, which form brings A back at the end?',
     'AABA. B takes you away for a moment, then the last A brings the opening back.',[
-      'Here each pair of notes stands for a whole section. Follow the blue pair through the first two rows and hear where AAB stops.',
+      'Here each pair of notes stands for a whole section. Follow the first pair through the first two rows and hear where AAB stops.',
       'A verse can carry new words on the same tune each time it returns. The chorus often brings back the same words as well.'
     ])
 }
