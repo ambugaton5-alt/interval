@@ -67,7 +67,7 @@ Most players meet scales as five or seven boxes of dots and try to photograph th
     "view": "shape"
   },
   "title": "An A major chord, hiding in a scale",
-  "lead": "This is the E shape of A major, showing only the root, 3rd and 5th. Switch Show to Scale to hang the rest of the notes on it.",
+  "lead": "This is the E shape of A major, showing only the root, 3rd and 5th. Choose Every note in Show and the E shape in Where to fill in the scale around the chord.",
   "caption": "A major, E shape, frets 4 to 7. Look for A at fret 5 on both outside strings. The other two note names in the chord are C♯ and E. Together they’re a barre chord you may already play at fret 5."
 }
 ```
@@ -106,7 +106,7 @@ Neighbouring shapes overlap. The notes they share sit on exactly the same frets 
 }
 ```
 
-So learn new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On [the Neck](#/fretboard/shapes?box=all&seams=links&from=library), set Boxes to **Links** to see where each pair of neighbours overlaps, or **Map** to colour every note by its box. With a box in front, the drawings under it show the way into each neighbour, and [Boxes › Joins](#/fretboard/boxes?mode=join&from=library) puts every join on one page.
+So learn new shapes two at a time, next to ones you know. Learning a shape on its own teaches you a room. Learning it beside its neighbour teaches you the way out. On [the neck](#/fretboard/shapes?box=all&seams=links&from=library), open **Show** › **Box edges** and choose **Links** to see where neighbouring boxes overlap or **Map** to colour the whole neck. With a box in front, the drawings under it show the way into each neighbour, and [Boxes › Joins](#/fretboard/boxes?mode=join&from=library) puts every join on one page.
 
 ## One grip per string {#one-grip}
 
@@ -124,7 +124,7 @@ It matters because the first way you chunk a pattern tends to stick, for better 
 | Good for | Seeing chords and melody together, soloing over changes | Even picking, fast runs, long diagonal lines |
 | Watch out for | A reach or a shift around the B string | Wider stretches, and the chord is harder to see |
 
-You don’t have to choose for life. They’re two ways of cutting up the same neck, and the Neck shows both: switch between them under Boxes. Most players start with CAGED, because the chord inside each shape gives you something to hold on to.
+You don’t have to choose for life. Switch between the two ways of dividing the neck under **Show** › **Box edges**. Most players start with CAGED, because the chord inside each shape gives you something to hold on to.
 
 Both systems come from the same place: **one line of steps, folded onto strings tuned in fourths**, with one known wrinkle where the G and B strings sit a major third apart. Fold it yourself below before you memorise five or seven separate patterns.
 
@@ -150,7 +150,7 @@ On the [note map](#/fretboard/shapes?box=all&seams=links&from=library), a dot sh
 
 ## Try it {#try-it}
 
-Open [the Neck](#/fretboard/shapes?from=library) in your own key and set Show to **Roots**. Before you look at the neck: in the E shape, how many roots does your hand cover, and which strings are they on?
+Open [the neck](#/fretboard/shapes?from=library) in your own key and choose **Home notes** in **Show**. Before you look at the neck: in the E shape, how many roots does your hand cover, and which strings are they on?
 
 ?? Three: on the low E string, the D string and the high E string. The low and high E roots sit at the same fret, two octaves apart. Once you know where they are, the rest of the shape has somewhere to hang.
 

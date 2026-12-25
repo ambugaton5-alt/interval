@@ -22,7 +22,7 @@ asks:
   - how do I practice with the band
 ---
 
-Four notes, one straight line, strings 6 to 3. Press **Play** to hear your part.
+Four notes, one straight line, strings 6 to 3. Press **C** to hear your part.
 
 ```iv-lab
 {
@@ -50,7 +50,7 @@ Four notes, one straight line, strings 6 to 3. Press **Play** to hear your part.
 
 ## Play it in C {#play-it-in-c}
 
-Press **Play along** and play one note a bar, on beat 1. The band has the chords covered: Am, Dm, G, C. You’re the one telling it where the floor is.
+Press **Play** and play one note a bar, on beat 1. The band has the chords covered: Am, Dm, G, C. You’re the one telling it where the floor is.
 
 [[tool play key=C mode=major bars="vi ii V I" keys=C,D,F tempo=66 style=ballad grips=no name="Four roots, one a bar"]]
 
@@ -60,9 +60,9 @@ Next time round, say each chord’s name as you land on it. After that, let the 
 
 Find D on string 3. C was at fret 5, so D is two frets higher, at 7. Play the line from there: **B, E, A, D.** To check, choose **D** on the neck at the top.
 
-Now choose **In D** on the band. You can do it while the music is running, and the band keeps its place: if it was on the second chord, it goes straight to the second chord in D.
+Now choose **In D** on the band. The band starts again on the first chord in D.
 
-The neck and the band each have their own key, so changing one leaves the other where it was. Pressing **Play** on the neck stops the band, because two of you in two keys helps nobody.
+The neck and the band each have their own key, so changing one leaves the other where it was. Pressing a version on the neck stops the band so you can hear your part on its own.
 
 If you can play the roots but have to hunt for the chord shapes, stay with the roots. Four new grips are a job for another day.
 
@@ -87,7 +87,7 @@ Home is always somewhere on string 3.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Fret on string 3 | open or 12 | 2 | 4 | 5 | 7 | 9 | 10 |
 
-Flat keys are one fret below their letter, so B♭ is at fret 3. Line up the other three at the same fret. For a band in that key, choose **Open in Jam** and change the key there.
+Flat keys are one fret below their letter, so B♭ is at fret 3. Line up the other three at the same fret. For a band in that key, choose it in **Key** and move the song to it.
 
 > Find home on string 3. The rest of the line is beside it.
 
