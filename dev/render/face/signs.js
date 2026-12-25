@@ -9,7 +9,7 @@
 //   area    rings, each a closed line                                      a tint
 //   box     a, b, r                                                        used for cuts
 //   cut     any of these with cut: how far beyond itself it keeps the paper clear. strings: of strings and frets too
-import { GAP, words, wide } from './board.js'; import { hyp, lerp, lengths, total, point, part, curve, around, soften, hull } from './lines.js'; import { compose, LANE } from './compose.js';
+import { GAP, words, wide } from './board.js'; import { hyp, lerp, lengths, total, point, part, curve, around, soften, hull } from './lines.js'; import { compose, LANE } from './compose.js'; import { rows, strokes, faults } from './warp.js';
 export { lengths, total, point, part, curve, soften, hull } from './lines.js';
 
 // Five pens, each √2 broader than the last, as drawing pens are made; and five sizes of type, set the same way. Everything printed uses one of them.
@@ -78,6 +78,7 @@ const SIGNS = {
   ring(b, i) { const t = i.p ? null : b.find(i.s, i.f); return { kind: 'ring', tone: i.tone || 'ink', len: 30, note: t, prims: ring(i.p || b.at(i.s, i.f), i.r ?? ringAt(t), i.kind) }; },
   name(b, i) { const p = i.p || b.at(i.s, i.f), t = i.p ? null : b.find(i.s, i.f); return { kind: 'note', tone: i.tone || 'ink', len: 25, prims: [{ k: 'shape', p, shape: 0, r: 3.9, w: 0, cut: t && !t.solid && t.shape ? 1.0 : .4, strings: true }, ...(i.ring === false ? [] : [{ k: 'shape', p, shape: 0, r: 3.9, w: i.soon ? PEN.line : PEN.fine, dash: i.soon ? [1.25, .79] : null }]), type(p, i.text, wide(i.text, 3.36), i.soon ? 560 : 640, { from: .25, to: .85 })] }; }
 };
+export const isLine = m => m.kind === 'line' || m.kind === 'arc' || m.kind === 'warp';      // laid first, so that notes and words clear them away
 export const signOf = (b, i, z = sizes(9)) => prims(b, { key: i.t + JSON.stringify([i.s, i.f, i.p, i.kind, i.text, i.soon]), item: i, ...SIGNS[i.t](b, i, z) });
 
 // ---- Everything printed in a picture ----
@@ -85,6 +86,7 @@ export function signsOf(b, z = sizes(9)) {
   const raw = [], put = (key, m, more) => { if (m) raw.push({ key, ...m, ...more }); }, own = i => ({ item: i, layer: i.layer });
   for (const i of b.scene.ink) if (i.t !== 'arc' && SIGNS[i.t]) put(i.t[0] + JSON.stringify(i), SIGNS[i.t](b, i, z), own(i)); for (const a of b.arcs) put('a' + JSON.stringify([a.a, a.b, a.text, a.tone, a.arrow, a.kind, a.layer]), SIGNS.arc(b, a), own(a));
   for (const i of b.scene.drawn || []) if (SIGNS[i.t]) put('d' + (i.id ?? JSON.stringify(i)), SIGNS[i.t](b, i, z), own(i));
+  for (const m of [...rows(b), ...faults(b)]) raw.push(m);
   for (const t of b.printed) put('n' + [t.p, t.role, t.label, t.sub, t.hue, t.dim, t.ring === 'next'], note(t, z, b.scene.home), { note: t });
   for (const t of b.all) { if (t.ring) put('r' + [t.p, t.solid, t.ring, t.shape], { kind: 'ring', tone: 'ink', len: 30, prims: ring(t.p, ringAt(t), t.ring) }, { note: t, layer: t.far ? 99 : undefined }); if (t.homeCue && t.shape === 2) put('c' + [t.p, t.solid, t.ring, t.shape], { kind: 'cue', tone: 'home', len: 6, prims: [{ k: 'stroke', pts: cueAt(t), w: PEN.bold }] }, { note: t }); }
   return compose(b, raw).map(m => prims(b, m)).filter(m => m.prims.length);
@@ -94,6 +96,7 @@ export function signsOf(b, z = sizes(9)) {
 function prims(b, m) {
   if (m.prims) { if (m.fade < 1) m.prims = m.prims.map(p => p.cut == null ? { ...p, a: (p.a ?? 1) * (p.k === 'area' ? m.fade ** 3 : m.fade) } : p); return m; }      // tints step back further than lines, because they add up
   const out = m.prims = [], a = (m.a ?? 1) * (m.fade ?? 1), l = m.label, L = m.path && lengths(m.path), end = L?.at(-1), T = l || m.arrow ? .92 : 1;
+  if (m.kind === 'warp') { m.len = end; out.push(...strokes(m)); return m; }
   if (m.band) { m.len = end; if (m.stripe) for (const [s0, s1] of m.runs) out.push({ k: 'stroke', pts: part(m.path, s0, s1, L), w: m.w, a, from: s0 / end, to: s1 / end, u: [s0 / end, s1 / end] }); else out.push({ k: 'stroke', pts: m.path, w: m.w, a: a * (m.fade ?? 1) ** 2, tint: true }); return m; }      // a stripe is a line, so the notes clear it away
   if (m.fill) out.push({ k: 'area', rings: [m.path.slice(0, -1)], a: (m.fill === true ? .13 : m.fill) * (m.fade ?? 1) ** 3 });
   if (m.path) {
@@ -109,8 +112,11 @@ function prims(b, m) {
 }
 const HEADS = w => Math.max(.8, Math.min(1.25, w / PEN.firm)), dashes = (len, [on, off]) => { const n = Math.max(1, Math.round((len + off) / (on + off))), k = (len + off) / (n * (on + off)); return [on * k, off * k]; };      // a broken line begins and ends with a whole dash
 
+// A line that comes and goes by itself while the music plays, whole, with nothing to give way to.
+export const alone = (b, m) => prims(b, { ...m, runs: [[0, total(m.path)]] });
+
 // How far along the neck each part of a mark reaches, left and right.
-export const breadths = m => m.prims.map(p => { const e = Math.max(...[p.w || 0].flat()) / 2, l = p.k === 'area' ? p.rings.flat() : p.pts || (p.k === 'box' ? [p.a, p.b] : [p.p]), o = p.k === 'type' ? breadth(p.text, p.size) / 2 : (p.r || 0) * 1.1 + e; return [Math.min(...l.map(q => q[0])) - o, Math.max(...l.map(q => q[0])) + o]; });
+export const breadths = m => m.kind === 'warp' ? [] /* it runs along the whole neck, as the strings do */ : m.prims.map(p => { const e = Math.max(...[p.w || 0].flat()) / 2, l = p.k === 'area' ? p.rings.flat() : p.pts || (p.k === 'box' ? [p.a, p.b] : [p.p]), o = p.k === 'type' ? breadth(p.text, p.size) / 2 : (p.r || 0) * 1.1 + e; return [Math.min(...l.map(q => q[0])) - o, Math.max(...l.map(q => q[0])) + o]; });
 
 // ---- A mark on its way ----
 const mid2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
@@ -133,8 +139,6 @@ export function fixed(b, pmin, psize, z = sizes(9)) {
   put(1, stroke(X(0), -2.6, X(0), bot, .62)); const mid = (n - 1) / 2 * GAP, off = n < 5 ? .5 * GAP : GAP, clearOf = y => n % 2 ? y + GAP / 2 : y; for (const f of fr.single) dot(f, clearOf(mid)); for (const f of fr.double) { dot(f, clearOf(mid) - off); dot(f, clearOf(mid) + (n % 2 ? 0 : off)); }
   for (let f = 1; f <= fr.count; f++) { const s = fr.single.includes(f) || fr.double.includes(f) || f === fr.capo; word(z.firm(s ? .9 : .84), [X(b.centre(f)), bot + 6.0], f, s ? z.least(3.0) : z.least(2.5), s || z.real < 9 ? 620 : 520); }
   const out = x === home ? 4 : X(0) > pmin[0] && X(0) < pmin[0] + psize[0] ? Math.max(4, Math.min(30, Math.abs(x - X(0)) - .8)) : 30 /* paper kept clear on the side away from the notes, but never through a nut that is in sight */; scene.strings.forEach((t, s) => { if (taken(s)) return; const y = row(s) * GAP; prims.push({ k: 'box', a: [x - (dir > 0 ? out : 4), y - 2], b: [x + (dir > 0 ? 4 : out), y + 2], cut: 0, strings: true }); word(z.firm(.94), [x - side * 1.55, y], t.name, z.grow(2.9), z.real < 9 ? 620 : 580); word(z.firm(.88), [x + side * 1.95, y], n - s, z.least(2.5), z.real < 9 ? 620 : 540); });
-  // Where the tuning breaks its own pattern, a fine row of dots, if it is asked for (scene.seam). Between strings 3 and 2 of a guitar shapes move by a fret.
-  if (scene.seam) { const step = scene.strings.slice(1).map((t, s) => t.midi - scene.strings[s].midi), usual = step.find(v => step.filter(w => w === v).length > step.length / 2), odd = usual == null ? -1 : step.findIndex(v => v !== usual); if (odd >= 0) { const y = (row(odd) + row(odd + 1)) / 2 * GAP; put(.55, { k: 'stroke', pts: [[X(2.4), y], [X(b.wire(fr.count) - 1), y]], w: .32, dash: [.02, 2.98], under: true }); } }
   if (fr.capo) put(.9, { ...stroke(X(b.wire(fr.capo) - 3.4), -4.2, X(b.wire(fr.capo) - 3.4), (n - 1) * GAP + 4.2, 3.0), flat: false });
   return { prims, boxes, names: [x, shut.map(m => m.s).sort().join('')], away: x === home ? 1e6 : x };
 }
