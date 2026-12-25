@@ -13,18 +13,34 @@ export function mergeMap(was = {}, next = {}, disk = {}) { const out = { ...disk
 const merge = (k, was, next, disk) => keyed(k, next) ? mergeList(was, next, Array.isArray(disk) ? disk : []) : MAPS.has(k) && plain(next) ? mergeMap(was, next, plain(disk) ? disk : {}) : next;
 
 // Only the wrapper identifies a take. The band's form, including the title, survives byte for byte.
-const songsIn = v => new Map([...Object.entries(v.drafts || {}), ...(Array.isArray(v.mine) ? v.mine : []).filter(plain).map(x => ['me:' + x.id, x])]);
+const songsIn = v => new Map([...Object.entries(v.drafts || {}), ...(Array.isArray(v.mine) ? v.mine : []).filter(plain).map(x => ['me:' + x.id, x]), ...(v.over || []).filter(plain).map(x => [x.id, x])]);
 function keepTake(mine, original, item) {
   if (mine.some(x => x?.takeOf === original && same(x.form, item.form))) return false;
   let take = 2;
   while (mine.some(x => x?.id === original + '~' + take)) take++;
-  mine.push({ ...item, id: original + '~' + take, takeOf: original, take });
+  mine.push({ ...item, ...(/^over:/.test(original) ? { kept: true } : {}), id: original + '~' + take, takeOf: original, take });
   return true;
 }
 
 /** box: the browser's storage. store: the object the page reads, always the same one. keep(part) changes some of it. */
 export function shelf(box, name, tell = () => {}) {
-  const read = () => { try { const v = JSON.parse(box.getItem(name)); return plain(v) ? v : {}; } catch { return {}; } }, store = read(); let seen = structuredClone(store), ok = true;
+  // A missing shelf can be created. An unreadable shelf must survive
+  // automatic writes, including the one that remembers the open song.
+  let blocked = false;
+  function read() {
+    if (blocked) return null;
+    try {
+      const raw = box.getItem(name);
+      if (raw === null) return {};
+      const v = JSON.parse(raw);
+      if (plain(v) && (!('mine' in v) || Array.isArray(v.mine))
+          && (!('drafts' in v) || plain(v.drafts)) && (!('over' in v) || Array.isArray(v.over))) return v;
+    } catch {}
+    blocked = true;
+    return null;
+  }
+  const store = read() ?? {};
+  let seen = structuredClone(store), ok = !blocked;
   // A storage event refreshes the shelf, but the open editor still holds the chart it opened.
   const opened = songsIn(seen), pending = new Map();
   const write = v => { try { box.setItem(name, JSON.stringify(v)); return true; } catch { return false; } };
@@ -33,7 +49,13 @@ export function shelf(box, name, tell = () => {}) {
     Object.assign(store, v); seen = structuredClone(v);
   }
   function keep(part) {
-    const disk = read(), next = { ...disk }, input = ok ? part : { ...store, ...part };
+    const disk = read();
+    if (!disk) {
+      Object.assign(store, part);
+      if (ok) { ok = false; tell(false); }
+      return false;
+    }
+    const next = { ...disk }, input = ok ? part : { ...store, ...part };
     for (const [k, mine] of Object.entries(input)) {
       if (k === 'revisions') continue;
       if (mine === undefined) delete next[k];
@@ -41,7 +63,7 @@ export function shelf(box, name, tell = () => {}) {
     }
     if ('song' in part) opened.set(part.song, songsIn(seen).get(part.song));
     const edits = new Map();
-    if ('mine' in input || 'drafts' in input) {
+    if ('mine' in input || 'drafts' in input || 'over' in input) {
       const before = songsIn(seen), latest = songsIn(disk), after = songsIn(next);
       for (const id of new Set([...latest.keys(), ...after.keys()])) {
         const old = latest.get(id), local = after.get(id);
@@ -50,7 +72,7 @@ export function shelf(box, name, tell = () => {}) {
         if (local === old) continue;
         if (same(local?.form, old?.form)) { if (local) edits.set(id, { local }); continue; }
         const was = (opened.has(id) ? opened : before).get(id)?.form;
-        if (old?.form && !same(was, old.form)) keepTake(next.mine ??= [], id, old);
+        if (old?.form && !same(was, old.form)) keepTake(next[/^over:/.test(id) ? 'over' : 'mine'] ??= [], id, old);
         if (next.revisions === disk.revisions) next.revisions = { ...disk.revisions };
         if (local) {
           const revision = { key: crypto.randomUUID(), from: disk.revisions?.[id]?.key ?? null };
@@ -78,23 +100,35 @@ export function shelf(box, name, tell = () => {}) {
   // share a parent. Recover the displaced version on the browser's storage event.
   function heard() {
     if (!ok) return;
-    const v = read(), mine = [...(v.mine || [])], rows = songsIn(v);
+    const v = read();
+    if (!v) { ok = false; tell(false); return; }
+    const mine = [...(v.mine || [])], over = [...(v.over || [])], rows = songsIn(v);
     refresh(v);
     for (const [id, { local, revision }] of pending) {
       const other = v.revisions?.[id];
       if (other?.key === revision.key) continue;
       pending.delete(id);
-      if (other?.from === revision.from && !same(rows.get(id)?.form, local.form)) keepTake(mine, id, local);
+      if (other?.from === revision.from && !same(rows.get(id)?.form, local.form)) keepTake(/^over:/.test(id) ? over : mine, id, local);
     }
-    if (mine.length !== (v.mine || []).length) keep({ mine });
+    const part = {};
+    if (mine.length !== (v.mine || []).length) part.mine = mine;
+    if (over.length !== (v.over || []).length) part.over = over;
+    if (part.mine || part.over) keep(part);
   }
-  return { store, keep, heard, safe: () => ok };
+  return { store, keep, heard, safe: () => ok, unreadable: () => blocked };
 }
 
 // ---- Bringing a copy back ----  Only what can be read is taken, so that one bad song cannot close the shelf it stands on.
-const chord = c => plain(c) && Number.isFinite(c.root) && typeof c.q === 'string';
-export const isSong = f => plain(f) && typeof f.title === 'string' && plain(f.key) && typeof f.key.tonic === 'string' && Array.isArray(f.sections) && f.sections.length > 0 && f.sections.every(s => plain(s) && (typeof s.roman === 'string' || Array.isArray(s.chords) && s.chords.length > 0 && s.chords.every(b => Array.isArray(b) ? b.length > 0 && b.every(chord) : chord(b))));
-export const isTrack = f => plain(f) && plain(f.page) && typeof f.text === 'string' && typeof f.style === 'string' && Number.isFinite(f.bpm);
+const chord = c => plain(c) && Number.isInteger(c.root) && (c.bass == null || Number.isInteger(c.bass)) && typeof c.q === 'string' && !!c.q;
+// This shelf takes expanded band forms. A null slot holds the previous
+// chord. A Roman catalogue row must go through buildTrackV2Song first.
+const bar = b => b === null || (Array.isArray(b) && b.length <= 4 && b.every(c => c === null || chord(c)));
+const section = s => plain(s) && Number.isInteger(s.bars) && s.bars >= 1
+  && Array.isArray(s.chords) && s.chords.length > 0 && s.chords.length <= s.bars && s.bars <= Math.max(32, s.chords.length) && s.chords.every(bar);
+export const isSong = f => plain(f) && typeof f.title === 'string' && plain(f.key)
+  && (f.meter == null || typeof f.meter === 'string') && typeof f.key.tonic === 'string' && !!f.key.tonic.trim() && Array.isArray(f.sections) && f.sections.length > 0 && f.sections.every(section);
+export const isTrack = f => plain(f) && plain(f.page) && typeof f.page.scale === 'string' && !!f.page.scale
+  && typeof f.key === 'string' && !!f.key && typeof f.text === 'string' && !!f.text.trim() && typeof f.style === 'string' && Number.isFinite(f.bpm);
 const GOOD = { mine: x => plain(x) && x.id != null && isSong(x.form), over: x => plain(x) && /^over:/.test(x.id) && isTrack(x.form), pins: x => plain(x) && typeof x.k === 'string' && x.id != null && typeof x.name === 'string', favs: x => typeof x === 'string' }, WORK = ['mine', 'over', 'pins', 'favs', 'drafts', 'drills'];
 /** Your work is added to what is here. How you like the page set comes from the file. Returns what to keep, and how much could not be read. */
 export function bring(store, data) {
@@ -112,6 +146,7 @@ export function bring(store, data) {
       const old = list.find(y => nameOf(y) === nameOf(x));
       if (old === undefined) { list.push(x); added++; }
       else if (k === 'mine') recover('me:' + x.id, old, x);
+      else if (k === 'over' && !same(old.form, x.form) && keepTake(list, x.id, x)) added++;
       else skipped++;
     }
     if (list.length !== (store[k] || []).length) part[k] = list;

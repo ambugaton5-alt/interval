@@ -90,7 +90,7 @@ module.exports = async function risks(browser,url) {
     });
     if (panel.startsWith('error ')) console.log('Songs:',panel);
     check(panel.includes('Control'),'damaged legacy entry hides a good song');
-    check(/3 .*could not be read/.test(panel),'no reason for three damaged songs');
+    check(/3 .*(could not|can’t) be read/.test(panel),'no reason for three damaged songs');
     assert.equal((await witness.evaluate(disk)).old['interval.band.v1'],malformed);
     for (const problem of problems) console.log('UNSAFE',problem);
     assert.equal(problems.length,0,'safety defects');
