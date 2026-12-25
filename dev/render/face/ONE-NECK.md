@@ -16,16 +16,20 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 ## Ideas drawn large
 
-24 December. Owner's order for the page is a theory library, a teacher and a picture of each idea first, playing second. Three ideas now take the whole window: `ideas.js`, `ideas.css`.
+24 December. Owner's order for the page is a theory library, a teacher and a picture of each idea first, playing second. Five ideas now take the whole window: `ideas.js`, `ideas.css`.
 
 | Idea | Its question | Opens from |
 | --- | --- | --- |
 | Mode ruler | Which one note turns one mode into the next? | Tools, Library, Find, `#/fretboard/ruler`, `#/fretboard/modes` |
 | One chord to the next | Which notes stay, which move, and why does it work? | Practice, **Lines** over a song, lessons, 23 words, Library, Find, `#/fretboard/explain?demo=D06` |
+| Two hard bars | Which bars are the work, and what is each hand doing in them? | **Hard bars** over a song, Practice ([BARS.md](bars/BARS.md)) |
+| One note, two homes | It stops before the end. Where do you want it to go? | Practice › By ear, Library, Find, `#/practice/hear-degree`, `hear-interval` and `hear-chords` ([PAGE.md](homes/PAGE.md)) |
 | Why the shape bends | Why does a shape change between strings 3 and 2? | Library, Find, `#/fretboard/explain?demo=D02` |
 
 - An idea is an `ex` of kind `idea`: `scene` for the neck, `loose` for the pieces in the picture, `draw` for the rest of it, `words` for the column. The neck and the song come back as they were.
 - `scene.loose` holds pieces with a place `p` in millimetres. They are traced, glow and lift like any other. In the Mode ruler they stand over their own frets.
+- `drawn(g)` prints an idea's lines and words in the paper itself, in millimetres (`g.back(x)`, `g.up(y)`). Two hard bars and One note, two homes use it and draw no SVG. The older ideas still draw theirs on top.
+- An address after the page's own opens there: `stage.html#/practice/hear-chords?level=3`.
 - `spot.js` is the study light. Both necks take `board.spot([x0, y0, x1, y1], open)` in millimetres. In the traced neck it scales the room's traced light and leaves the lamps alone. It is a shade on light already traced, not a second lamp: it casts no shadows of its own.
 - A guess comes before the answer. Nothing is counted for anyone to see. An idea may come back in Practice after 1, 3, 7, 16 and 35 days, or the next day if the answer was shown.
 - The page is the original's cut paper now (`paper/*.png`): the neck lies in a window, controls are keys, lessons are set in Newsreader. `ideas.css` holds all of it.
@@ -104,6 +108,8 @@ Groove's document is the only score. `band.round(plan, bpm)` plays it on the ban
 | `tools/playing.cjs` | Every song on the page: the neck prints what fits, bars stand clear of each other, coming notes come on time and leave |
 | `tools/scale.cjs` | Every scale in every style, and a track beside everything else on the page |
 | `tools/rhythm.cjs` | Every rhythm at every step and three window sizes, played on the band's clock with a pretend player, against the band's own score for 96 songs, and 268 passages opened and left |
+| `tools/bars.cjs`, `bars/bars.test.mjs` | Two hard bars: every song's part against the band's own score, the page at three sizes, a pretend player, the sound |
+| `tools/homes.cjs`, `homes/sources.test.mjs` | One note, two homes: every question on five instruments, that nothing gives the answer away, every song's chords, the endings with the players |
 | `tools/voices.cjs`, `voices/voices.test.mjs` | One chord to the next: the voices against every way of planting a mistake, the page against every song |
 | `tools/pictures.cjs` | The twelve pictures in every key and three window sizes, and every press |
 | `rhythm/hand.test.mjs`, `strokes.test.mjs` | The swing under each strum, what is said about your strokes, and strokes heard from strings whose timing is known |
