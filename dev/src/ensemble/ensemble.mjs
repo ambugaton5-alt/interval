@@ -5,7 +5,7 @@ import { FAMILY, styleOf } from './styles.mjs';
 import { plan } from './form.mjs';
 import * as P from './players.mjs';
 import { invent, realise, move, likeness, abstract } from './idea.mjs'; import { writeTune, GUITARIST } from './tune.mjs'; import { bassHands } from './bassist.mjs';
-import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { tasteOf } from './choices.mjs'; import { writes, together as onePage, newRiff, riffSection } from './riffs.mjs'; import { plainly, simple, FORM } from './gentle.mjs'; import { native } from './idiom.mjs'; import { plot, act } from './surprise.mjs'; import { signs, letRing } from './tell.mjs';
+import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { tasteOf } from './choices.mjs'; import { writes, together as onePage, newRiff, riffSection } from './riffs.mjs'; import { plainly, simple, FORM } from './gentle.mjs'; import { native } from './idiom.mjs'; import { WRITTEN } from './written.mjs'; import { plot, act } from './surprise.mjs'; import { signs, letRing } from './tell.mjs';
 /** The learned player, if this computer has it. Without one the band keeps to short hooks. */
 export let fluent = null, tunes = false;
 /** tunes: also write longer tunes with it. A live band leaves that off, because a tune is written in one go and would hold everybody up. */
@@ -48,7 +48,7 @@ export function compose(o) { const g = rehearse(o); let r = g.next(); while (!r.
 
 /** The same work two bars at a time. Between steps the band can hear what happened. */
 export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false, taste: asked = null, point = null, ease = 0 } = {}) {
-  const taste = tasteOf(asked), named = typeof sid === 'string' ? styleOf(sid) : sid, full = taste.idiom ? native(named) : named, plain = ease ? plainly(full) : full, style = taste.riffs && writes(plain) ? onePage(plain, locks) : plain;
+  const taste = tasteOf(asked), named = typeof sid === 'string' ? styleOf(sid) : sid, full = taste.idiom ? native(named) : named, plain = ease ? plainly(full) : full, style = (taste.riffs || plain.of?.length || taste.book && WRITTEN[plain.id]?.some(w => (w.meter || '4/4') === chart.m.sig)) && writes(plain) ? onePage(plain, locks) : plain;
   if (ease && loop) form ||= FORM; const C = { space: .5, variation: .5, energy: .5, ...controls }, key = chart.key, R = (...k) => rng(seed, ...k);
   const secs = plan(chart, style, { seconds, loop, blocks, pace, form, energy: C.energy, insert }), team = typeof crew === 'string' ? CREWS[crew] : crew, tl = timeline(chart, secs, { loop, ending });
   const heavy = !!style.heavy || ['chug', 'riff'].includes(style.gtr?.type) || ['grunge', 'rock'].includes(style.id), hs = style.hook;
@@ -59,7 +59,7 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
   // The hook comes first: it is what the rest of the song is about.
   const hook = given || newHook(chart, style, secs, tl, R('hook')); hook.bars = Math.max(1, Math.round(hook.len / chart.m.len));
 
-  const idea = style.riffs ? newRiff(style, chart, point?.at(-1) ?? signs(key)[0]?.pc ?? null, seed) : null; // what the heavy band plays is one idea too
+  const idea = style.riffs ? newRiff(style, chart, point?.at(-1) ?? signs(key)[0]?.pc ?? null, seed, taste.book) : null; // what the heavy band plays is one idea too
 
   // Voicings are solved per section, so a line can cross every bar line in it.
   const maps = {}, shape = (w, spec, sec) => {
@@ -72,7 +72,7 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
   const enterAt = w => { const x = style.enter?.[w]; return x && secs[0].role === 'intro' ? tl.bars[secs[0].from + Math.round(secs[0].n * x)]?.at ?? 0 : 0; };
   // A tune that goes on for eight bars takes a second to write. A band that is already playing takes what is ready, and leaves word of what it would like (`wants`).
   const sentence = sec => { if (!fluent || !tunes && !taste.tunes) return null; const o = { fluent, hook, sec, tl, chart, style: plain, key, seed, bpm: chart.bpm, way: hs.by.startsWith('keys') ? 'folk' : SPEAKS[style.id] || 'folk', space: C.space, strict: stay }, L = themeLine({ ...o, said: memory.said, ready: !tunes }); if (!L && !tunes) (score.wants ||= []).push(o); return L; };
-  const winks = taste.wink && loop && !point && !melody && !Object.keys(locks).length ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease }) : [];
+  const winks = taste.wink && loop && !point && !melody && !Object.keys(locks).length ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease }) : []; score.winks = winks;
   for (const sec of secs) {
     const on = present.filter(w => castFor(w, sec, style, C)), units = [];
     for (let i = 0; i < sec.n; i += 2) units.push(tl.bars.slice(sec.from + i, sec.from + Math.min(sec.n, i + 2)));
@@ -90,13 +90,14 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
     // With no tune and nothing but power chords, a second guitar holds the note that tells you which mode this is.
     if (!line.length && !withHook && !melody && holdsOne(plain) && present.includes('gtr2') && sec.role !== 'stop') { const hold = P.holdLine(sec, { ...base, changes: tl.changes, bars: tl.bars.slice(sec.from, sec.from + 1) }, { own: point || (ABOUT[key.mode]?.own || []).map(o => mod(key.pc + o)), last: memory.last.hold ?? null }); if (hold.length) memory.last.hold = hold.at(-1).m; tracks.gtr2.push(...P.sing(hold, { bank: 'gtr', pal: 'none', plain: true, ctx: base, soft: .74 + .2 * sec.e, tune: style.tune || 0 }).map(n => ({ ...n, role: 'hold', sec: sec.i }))); }
     const riff = idea ? riffSection(sec, idea, { style, key, tl, bpm: chart.bpm, vary: C.variation, seed }) : style.gtr?.type === 'riff' ? riffFor(sec, style, tl, base, memory, R) : null;
+    if (riff?.voice?.length && tracks.gtr2) tracks.gtr2.push(...P.sing(riff.voice, { bank: 'gtr', pal: 'none', plain: true, ctx: base, soft: .92 + .12 * sec.e, tune: style.tune || 0 }).map(n => ({ ...n, role: 'hold', sec: sec.i }))); // the second guitar of a written idea has a line of its own
     // In heavy music your phrase becomes a unison lick where a phrase of ours ends. The riff itself is left alone.
     const lick = heavy && !melody && ['lift', 'open2', 'return', 'peak', 'break'].includes(sec.role) ? pickOne(score.heard?.(sec), style) : null, hits = lick ? unison(lick, sec, style, tl, key) : []; if (hits.length) ledger.push({ kind: 'unison', sec: sec.i, role: sec.role, from: lick.id, heard: lick.bar, way: 'unison', bars: hits.map(h => tl.barAt(h.a).i), said: lick.notes.map(n => ({ t: n.t, d: n.d, m: n.m })) });
     const partKey = { return: 'state', intro: 'state' }[sec.role] || sec.role, before = memory.now || {};
     let mood = null; const ctxFor = (bars, u) => { const a = bars[0].at, z = bars.at(-1).at + bars.at(-1).len; return { ...base, bars, e: mood?.e ?? sec.e, r: R('unit', sec.i, u), changes: tl.changes, range: style.bass.range, riff, beats: (z - a) / T, line: line.filter(n => n.t < z && n.t + n.d > a), handed: handed.filter(h => bars.some(b => b.i === h.bar)).map(h => ({ pc: mod(h.m), a: tl.bars[h.bar].at, z: tl.bars[h.bar].at + tl.bars[h.bar].len })), you: mood?.playing ?? sec.you > .6, space: mood?.space ?? C.space, last: u === units.length - 1, u, sec }; };
     const make = (w, part, ctx) => {
       if (part.cell === 'gaps') part = { ...part, cell: riff?.gaps || [] };
-      if (w === 'drums') return P.drumPart(part, ctx);
+      if (riff?.mute?.includes(w) || w === 'gtr2' && riff?.idea?.page?.voice) return []; if (w === 'drums') return P.drumPart(part, ctx);
       if (w === 'bass') return P.bassPart(part, { ...ctx, last: memory.last.bass ?? null, again: ctx.u > 0 });
       const spec = style[w], a = ctx.bars[0].at, z = ctx.bars.at(-1).at + ctx.bars.at(-1).len;
       if (spec.type === 'boogie') return P.boogie(part, ctx);

@@ -1,6 +1,6 @@
 // Six kinds of musician. Each turns a written part and the harmony into notes a
 // body could play, and can offer small changes for the others to accept or refuse.
-import { T, mod, tone, low, guides, scaleFor, rng } from './theory.mjs';
+import { levelled } from './touch.mjs'; import { T, mod, tone, low, guides, scaleFor, rng } from './theory.mjs';
 import { grips, hands, connect, finger, GTR } from './hands.mjs';
 import { realise, palette } from './idea.mjs';
 import { crown, signOf } from './tell.mjs';
@@ -36,7 +36,7 @@ export function strokes(cell, grid, bars, hold = '-') {
 export function drumPart(part, ctx) {
   const out = [], { bars, style, e } = ctx; if (part.cell === 'riff') return (ctx.riff?.kit || []).filter(h => bars.some(b => h.t >= b.at && h.t < b.at + b.len)).map(h => ({ ...h }));
   if (part.human) {
-    const H = part.human, odd = bars.filter(b => b.m.comp || b.len !== 4 * T); if (odd.length) out.push(...drumPart({ cell: style.drums.cells[0].cell }, { ...ctx, bars: odd })); bars.forEach((b, i) => { if (b.m.comp || b.len !== 4 * T) return; const src = H.bars[(part.map ? part.map[i % part.map.length] : i) % H.bars.length]; for (const [s, lane, v, off] of src) out.push({ t: b.at + s * 140, lane, v: v * (.72 + .3 * e), off: off * .5, d: T * 4, human: 1 }); });
+    const H = ctx.taste?.foot ? levelled(part.human, !!style.drums.jazz) : part.human, odd = bars.filter(b => b.m.comp || b.len !== 4 * T); if (odd.length) out.push(...drumPart({ cell: style.drums.cells[0].cell }, { ...ctx, bars: odd })); bars.forEach((b, i) => { if (b.m.comp || b.len !== 4 * T) return; const src = H.bars[(part.map ? part.map[i % part.map.length] : i) % H.bars.length]; for (const [s, lane, v, off] of src) out.push({ t: b.at + s * 140, lane, v: v * (.72 + .3 * e), off: off * .5, d: T * 4, human: 1 }); });
     if (out.length) return out;
   }
   const c = part.cell; if (c.group) { // kick on every group, snare answering inside the longest one
