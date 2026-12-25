@@ -101,6 +101,7 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 **Done when.** Someone else could repeat each proof. Delete nothing.
 
 ### lesson-check *report only*
+**Parts 1 and 2 are done and [reviewed](lesson-check-review.md).** Parts 3 and 4 are open. Start them from the newest `one-neck`.
 **Why.** 110 musical mistakes were corrected on 22 December. There may be more.
 **Do.** Check the facts in all 139 lessons by working them out: chord spellings, frets, string names, bar counts, numerals, links. Ignore style.
 **Yours.** The report: lesson, line, what it says, what is true, how you know.

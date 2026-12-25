@@ -1,0 +1,12 @@
+---
+domain: example
+id: metre-grouping
+title: Six notes. Two ways to group them.
+instrument: guitar
+bpm: 72
+source: E04 · Why 3/4 and 6/8 are different
+description: The notes arrive every half-second in both versions. Listen for three groups of two, then two groups of three.
+variants:
+  - {"id":"three-four","label":"3/4 · three pairs","description":"Quarter note = 60. Hear three groups of two eighth notes: 1 & · 2 & · 3 &.","root":"E","tones":[{"name":"E","pc":4,"degree":"1"},{"name":"F#","pc":6,"degree":"2"},{"name":"G#","pc":8,"degree":"3"},{"name":"A","pc":9,"degree":"4"},{"name":"B","pc":11,"degree":"5"},{"name":"C#","pc":1,"degree":"6"},{"name":"D#","pc":3,"degree":"7"}],"score":[{"contact":{"string":1,"fret":0},"midi":64,"at":0,"length":0.5,"trim":0.9},{"contact":{"string":1,"fret":0},"midi":64,"at":0.5,"length":0.5,"trim":0.55},{"contact":{"string":1,"fret":0},"midi":64,"at":1,"length":0.5,"trim":0.9},{"contact":{"string":1,"fret":0},"midi":64,"at":1.5,"length":0.5,"trim":0.55},{"contact":{"string":1,"fret":0},"midi":64,"at":2,"length":0.5,"trim":0.9},{"contact":{"string":1,"fret":0},"midi":64,"at":2.5,"length":0.5,"trim":0.55}],"tempo":60,"changed":"The light emphasis returns every two notes.","stayed":"Six E4 attacks, each half a second apart; a three-second bar.","contacts":[{"string":1,"fret":0}],"duration":3,"timeUnit":"seconds"}
+  - {"id":"six-eight","label":"6/8 · two threes","description":"Dotted quarter note = 40. Hear two groups of three eighth notes: 1 la li · 2 la li.","root":"E","tones":[{"name":"E","pc":4,"degree":"1"},{"name":"F#","pc":6,"degree":"2"},{"name":"G#","pc":8,"degree":"3"},{"name":"A","pc":9,"degree":"4"},{"name":"B","pc":11,"degree":"5"},{"name":"C#","pc":1,"degree":"6"},{"name":"D#","pc":3,"degree":"7"}],"score":[{"contact":{"string":1,"fret":0},"midi":64,"at":0,"length":0.5,"trim":0.9},{"contact":{"string":1,"fret":0},"midi":64,"at":0.5,"length":0.5,"trim":0.55},{"contact":{"string":1,"fret":0},"midi":64,"at":1,"length":0.5,"trim":0.55},{"contact":{"string":1,"fret":0},"midi":64,"at":1.5,"length":0.5,"trim":0.9},{"contact":{"string":1,"fret":0},"midi":64,"at":2,"length":0.5,"trim":0.55},{"contact":{"string":1,"fret":0},"midi":64,"at":2.5,"length":0.5,"trim":0.55}],"tempo":60,"changed":"The light emphasis returns every three notes.","stayed":"The eighth-note duration and the complete bar length.","contacts":[{"string":1,"fret":0}],"duration":3,"timeUnit":"seconds"}
+---

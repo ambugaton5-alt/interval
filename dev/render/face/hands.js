@@ -4,7 +4,7 @@ import * as sound from './sound.js'; import * as model from './model.js'; import
 const GATE = 24, HOLD = 140, SLOP = 8, REACH = 12, BEND = 2, GUEST = 2200, AHEAD = .22, SOFT = .34;
 
 // step(±1) moves the page's main stepper, degree(0 to 6) picks a chord of the key, close() shuts whatever is open and says whether it did. soon(set, wait) starts on the picture for the next bar, which is heard in wait seconds, lead() seconds before it is due. struck() hears of every note the player starts, aimed(s, f) of a place pressed on purpose, not strummed over. drop(s, from, to) hears where a slide along a string ended, and says whether it was a move. take(s, f, asking) may answer a press in place of the model: true if it does, false if nothing should, undefined to leave it to the model. change(part, how): how is 'follow' when a play turns the neck, which is not the player's own step.
-export function hands({ canvas, face, state, scene, change, say, step = () => {}, degree = () => {}, close = () => false, soon = () => {}, lead = () => 0, struck = () => {}, aimed = () => {}, take = () => undefined, drop = () => false, muted = false }) {
+export function hands({ canvas, face, state, scene, change, say, step = () => {}, degree = () => {}, close = () => false, soon = () => {}, lead = () => 0, struck = () => {}, aimed = () => {}, take = () => undefined, drop = () => false, knock = () => {}, muted = false }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), fingers = new Map(), guests = new Map(), told = new Set(), ear = new Float32Array(512);
   let one = null, two = null, theirs = null, cursor = null, seen = false, goal = null, coast = 0, run = null, resting = 0, inst = null, of = null, bass = null, coming = [], sounding = []; const out = new Set(), at_ = l => l.map(p => p.s * 32 + p.f + p.text).join();
   const it = () => { const s = state(); if (of !== s) { of = s; inst = model.instrument(s); } return inst; }, low = s => Math.max(it().capo || 0, it().starts?.[s] || 0), midi = (s, f) => it().midi[s] + f;
@@ -117,18 +117,19 @@ export function hands({ canvas, face, state, scene, change, say, step = () => {}
   }
 
   // ---- Playing ----  A fifth of a second is handed over at a time, so stop and tempo answer at once.
-  const sorted = p => p.steps.slice().sort((a, b) => a.t - b.t), end = r => Math.max(...r.steps.map(x => x.t + (x.d || 1.2)));
+  const sorted = p => p.steps.slice().sort((a, b) => a.t - b.t), end = r => Math.max(...r.steps.map(x => x.t + (x.d || 1.2)), ...r.taps.map(x => x.t + .3)), beats = p => (p.taps || []).slice().sort((a, b) => a.t - b.t);
   // The i-th thing to come, counting on through every time round. A play without a loop simply runs out.
   const nth = (list, i, loop) => { const m = list.length, x = m && (loop || i < m) ? list[i % m] : null; return x && { ...x, t: x.t + Math.floor(i / m) * (loop || 0) }; };
   async function play(id) {
-    stop(); const p = scene().plays.find(x => x.id === id) || scene().plays[0]; if (!p?.steps.length) return; const r = run = { id: p.id, bpm: p.bpm || 1, steps: sorted(p), i: 0, follow: p.follow || [], k: 0, ask: 1, loop: p.loop || 0 }; report(); open(); if (r.follow[0]?.t <= 0) turn(r, r.follow[r.k++].set);      // the neck goes to the first chord at once, however long its notes take to load
+    stop(); const p = scene().plays.find(x => x.id === id) || scene().plays[0]; if (!p?.steps.length) return; const r = run = { id: p.id, bpm: p.bpm || 1, steps: sorted(p), i: 0, taps: beats(p), j: 0, follow: p.follow || [], k: 0, ask: 1, loop: p.loop || 0 }; report(); open(); if (r.follow[0]?.t <= 0) turn(r, r.follow[r.k++].set);      // the neck goes to the first chord at once, however long its notes take to load
     await sound.ready(r.steps.map(x => ({ s: x.s, f: x.f, midi: midi(x.s, x.f) }))).catch(() => {}); if (run !== r) return; r.t0 = sound.context().currentTime + .06; pump(r);
   }
   function pump(r) {
     if (run !== r) return; const now = sound.context().currentTime - r.t0; for (let x; (x = nth(r.steps, r.i, r.loop)) && x.t < now + AHEAD; r.i++) sound.play(keyOf(x.s, x.f), x.s, x.f, midi(x.s, x.f), r.t0 + x.t, x.v ?? .8, x.d || 0).then(v => run === r ? ours(v) : sound.stop(v)).catch(() => {});
+    for (let x; (x = nth(r.taps, r.j, r.loop)) && x.t < now + AHEAD; r.j++) knock(x.drum, r.t0 + x.t, x.v);      // a lesson's own drums, under its notes
     // A progression turns the neck to each chord as it is heard, so the picture is asked for as long before as pictures have been taking.
     const due = sound.heard() - r.t0 + .04; let to = null; for (let x; (x = nth(r.follow, r.k, r.loop)) && x.t <= due; r.k++) to = x.set; if (to) { r.ask = Math.max(r.ask, r.k); turn(r, to); } const x = nth(r.follow, r.ask, r.loop); if (x && x.t <= due + lead()) { r.ask++; soon(x.set, x.t - due + .04); }
-    face.wake(); if (!r.loop && r.i >= r.steps.length && now > end(r)) { run = null; return report(); } r.timer = setTimeout(pump, r.follow.length ? 25 : 50, r);
+    face.wake(); if (!r.loop && r.i >= r.steps.length && r.j >= r.taps.length && now > end(r)) { run = null; return report(); } r.timer = setTimeout(pump, r.follow.length ? 25 : 50, r);
   }
   function stop() { if (!run) return; clearTimeout(run.timer); run = null; damp(); report(); }
   const held = set => JSON.stringify(Object.keys(set).map(k => state()[k])), turn = (r, set) => { r.led = true; change(set, 'follow'); r.led = false; r.at = held(set); };
@@ -137,7 +138,7 @@ export function hands({ canvas, face, state, scene, change, say, step = () => {}
   function changed(tuned) {
     hold(tuned); if (tuned) { guests.clear(); goal = null; out.clear(); if (cursor) { cursor.s = clamp(cursor.s, 0, it().n - 1); cursor.f = clamp(cursor.f, low(cursor.s), it().frets); } } else for (const [k, g] of guests) { if (written(g.s, g.f)) guests.delete(k); else g.text = nameOf(makeKey(state().tonic, state().scale), midi(g.s, g.f)); } ink(); if (!run || run.led) return;
     const mine = run.at != null && held(run.follow[(run.k - 1) % run.follow.length].set) !== run.at, p = scene().plays.find(x => x.id === run.id), next = p && sorted(p); if (tuned || mine || !next || next.length !== run.steps.length || next.some((x, i) => x.s !== run.steps[i].s || x.f !== run.steps[i].f)) return stop();
-    const due = nth(run.steps, run.i, run.loop), then = nth(next, run.i, p.loop); if (run.t0 != null && due && then) { const now = sound.context().currentTime, wait = Math.max(0, run.t0 + due.t - now); run.t0 = now + wait * run.bpm / (p.bpm || run.bpm) - then.t; } run.bpm = p.bpm || run.bpm; run.steps = next; run.follow = p.follow || []; run.loop = p.loop || 0;
+    const due = nth(run.steps, run.i, run.loop), then = nth(next, run.i, p.loop); if (run.t0 != null && due && then) { const now = sound.context().currentTime, wait = Math.max(0, run.t0 + due.t - now); run.t0 = now + wait * run.bpm / (p.bpm || run.bpm) - then.t; } run.bpm = p.bpm || run.bpm; run.steps = next; run.taps = beats(p); run.follow = p.follow || []; run.loop = p.loop || 0;
   }
   // ---- The home note, held ----  Struck softly on a low string, and again each time it has nearly faded, in time with nothing else. It is on no string of its own as far as sound.js can tell (hence String), so a scale played over it never cuts it short.
   const home = () => { const t = makeKey(state().tonic, state().scale).tpc, on = new Set(scene().notes.filter(n => n.solid && !n.dim).map(n => keyOf(n.s, n.f))), all = []; for (let s = 0; s < it().n; s++) for (let f = low(s); f <= Math.min(it().frets, low(s) + 12); f++) if (midi(s, f) % 12 === t) all.push({ s, f, midi: midi(s, f), key: keyOf(s, f) }); const cost = p => p.midi * 100 + p.f + (on.has(p.key) ? -30 : 0); return all.sort((a, b) => cost(a) - cost(b))[0]; };

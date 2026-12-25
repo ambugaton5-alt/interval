@@ -74,7 +74,7 @@ Most players meet scales as five or seven boxes of dots and try to photograph th
 
 ## Build it from the inside out {#inside-out}
 
-Every box on the Neck can be built in four steps. Each step adds a few notes to something you already know, which is a lot easier on memory than eighteen fresh dots.
+The boxes you’ll use most, major, minor and nearly every mode, can be built in four steps. Each step adds a few notes to something you already know, which is a lot easier on memory than eighteen fresh dots.
 
 - **Roots.** The key’s home note. A shape usually has two or three. Find them first; everything else hangs off them.
 - **Chord.** Add the 3rd and the 5th. Now you’re holding the home chord, and it’s one of the five CAGED chord shapes.
@@ -152,6 +152,6 @@ On the [note map](#/fretboard/shapes?box=all&seams=links&from=library), a dot sh
 
 Open [the Neck](#/fretboard/shapes?from=library) in your own key and set Show to **Roots**. Before you look at the neck: in the E shape, how many roots does your hand cover, and which strings are they on?
 
-?? Three: on the low E string, the D string and the high E string. The low and high E roots sit under the same finger, two octaves apart. Once you know where they are, the rest of the shape has somewhere to hang.
+?? Three: on the low E string, the D string and the high E string. The low and high E roots sit at the same fret, two octaves apart. Once you know where they are, the rest of the shape has somewhere to hang.
 
 The five shapes are really one chord in five places, and [CAGED is one chord in five places](#/library/LX-CAGED) shows how they link end to end. On the second guitar path, [The box next door](#/library/N03) and [Five boxes, one scale](#/library/N04) take the pentatonic shapes one at a time.
