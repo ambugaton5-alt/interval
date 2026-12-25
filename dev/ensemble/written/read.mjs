@@ -1,5 +1,5 @@
 // Reads a band score the way a player learns a record: who has which job, what key each stretch is in, which chord is under every beat, and where the sections change.
-import { timed } from './score.mjs'; import { MODES, mod } from '../../src/ensemble/theory.mjs';
+import { timed, counted } from './score.mjs'; import { MODES, mod } from '../../src/ensemble/theory.mjs';
 const sum = a => a.reduce((p, q) => p + q, 0), med = a => { const b = [...a].sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; }, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const HOMES = ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'minor', 'harmonicMinor'];
 export const KINDS = { 5: [0, 7], '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], m7b5: [0, 3, 6, 10], sus4: [0, 5, 7], dim: [0, 3, 6, 9], aug: [0, 4, 8] };
@@ -71,7 +71,7 @@ export function sectionsOf(parts, bars) {
 
 /** Everything about one piece. */
 export function readBand(p) {
-  const x = timed(p.file, { beats: p.beats }), by = new Map(), odd = new Map(); { const T = new Map(); for (const n of x.notes) if (n.ch !== 9) { const k = n.ch + ':' + n.prog + ':' + n.name; (T.get(k) || T.set(k, []).get(k)).push(n); } for (const [k, L] of T) odd.set(k, disguise(L[0].name.trim(), L[0].prog, L)); }
+  const x = counted(timed(p.file, { beats: p.beats })), by = new Map(), odd = new Map(); { const T = new Map(); for (const n of x.notes) if (n.ch !== 9) { const k = n.ch + ':' + n.prog + ':' + n.name; (T.get(k) || T.set(k, []).get(k)).push(n); } for (const [k, L] of T) odd.set(k, disguise(L[0].name.trim(), L[0].prog, L)); }
   for (const n of x.notes) { const what = n.ch === 9 ? 'drums' : odd.get(n.ch + ':' + n.prog + ':' + n.name); if (what === 'effect') continue; const k = what === 'drums' ? 'drums' : n.ch + ':' + n.prog; if (!by.has(k)) by.set(k, { id: k, ch: what === 'drums' ? 9 : n.ch, prog: n.prog, name: n.name, fam: what === 'drums' ? 'drums' : family(n.prog), notes: [] }); by.get(k).notes.push({ t: n.t, d: n.d, m: n.m, v: n.v / 127, ...(n.r ? { r: n.r } : {}) }); }
   for (const q of by.values()) q.notes.sort((a, b) => a.t - b.t || a.m - b.m); const all = [...by.values()].flatMap(q => p.singers.includes(q.name.trim()) ? [q] : hands(q)).filter(q => q.notes.length > 3), beats = x.bars.at(-1)[0] + x.bars.at(-1)[1]; for (const q of all) { q.notes.sort((a, b) => a.t - b.t || a.m - b.m); q.role = q.fam === 'drums' ? 'drums' : p.singers.includes(q.name.trim()) ? 'voice' : job(q.notes, q.fam, beats); }
   if (!all.some(q => q.role === 'bass')) { const low = all.filter(q => q.role !== 'drums' && q.role !== 'voice').sort((a, b) => med(a.notes.map(n => n.m)) - med(b.notes.map(n => n.m)))[0]; if (low && med(low.notes.map(n => n.m)) < 46) low.role = 'bass'; }

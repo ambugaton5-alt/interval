@@ -25,6 +25,21 @@ export function together(hits, { reach = .26, wide = .035, loose = .016 } = {}) 
   let q = 0; for (let j = 0; j < D; j++) if (last[j] > last[q]) q = j; for (let k = end; k >= 0; k--) { V[k] = (q - N) * .01; q = from[k][q]; } const P = V.map((_, k) => { let s = 0, n = 0; for (let j = Math.max(0, k - 2); j <= Math.min(end, k + 2); j++) { s += V[j]; n++; } return s / n; });
   return v => { const c = Math.max(0, Math.min(end, v)), a = Math.floor(c), u = c - a; return P[a] * (1 - u) + (P[a + 1] ?? P[a]) * u; };
 }
+/**
+ * Where the tempo of a file moves faster than `drift` can follow, the grid slips to the next triplet or sixteenth and stays there. The taps give it away: from there on they all fall beside the beat.
+ * But whoever tapped can lose the beat too, and then the players go on as they were. So a slip only counts when the band plays there what it plays everywhere else, once it is put right.
+ * tap: every tapped beat, by the grid. hits: [[place, who]], everybody who marks the beat. Gives how far the grid has slipped around any place, in whole steps of 1/g.
+ */
+export function slips(tap, g, hits = []) {
+  const n = tap.length, mean = (L, by) => { let x = 0, y = 0; for (const v of L) { const a = 2 * Math.PI * by * v; x += Math.cos(a); y += Math.sin(a); } return Math.atan2(y, x) / (2 * Math.PI * by); }, P = tap.map((_, i) => mean(tap.slice(Math.max(0, i - 8), i + 9), 1)), fine = mean(tap, g); // how far taps fall from the nearest step, wherever the grid has gone
+  const S = P.map(p => mod(Math.round((p - fine) * g), g)), count = Array.from({ length: g }, (_, k) => S.filter(s => s === k).length), home = count.indexOf(Math.max(...count)), K = S.map(s => { const k = mod(s - home, g); return k > g / 2 ? k - g : k; });
+  for (let i = 0; i < n;) { let j = i; while (j < n && K[j] === K[i]) j++; if (j - i < 12) for (let q = i; q < j; q++) K[q] = i ? K[i - 1] : K[j] ?? 0; i = j; } // a few loose taps are not a slip
+  const runs = []; for (let i = 0; i < n; i++) if (!i || K[i] !== K[i - 1]) runs.push({ k: K[i], a: i, z: i + 1 }); else runs.at(-1).z = i + 1; const rows = (from, to) => { const H = {}; for (const [t, who] of hits) if (t >= from && t < to) (H[who] ||= Array(g).fill(0))[mod(Math.round(t * g), g)]++; return H; }, edge = i => i <= 0 ? -1e9 : i >= n ? 1e9 : (tap[i - 1] + tap[i]) / 2, usual = {};
+  for (const r of runs) { r.H = rows(edge(r.a), edge(r.z)); if (!r.k) for (const [w, h] of Object.entries(r.H)) h.forEach((c, i) => (usual[w] ||= Array(g).fill(0))[i] += c); }
+  const like = (H, k) => { let s = 0, all = 0; for (const [w, h] of Object.entries(H)) { const u = usual[w]; if (!u) continue; let x = 0, y = 0, z = 0; for (let i = 0; i < g; i++) { const a = h[mod(i + k, g)]; x += a * u[i]; y += a * a; z += u[i] * u[i]; } if (y && z) { const m = h.reduce((a, b) => a + b, 0); s += m * x / Math.sqrt(y * z); all += m; } } return all ? s / all : 0; };
+  for (const r of runs) if (r.k && like(r.H, r.k) < like(r.H, 0) + .02) for (let i = r.a; i < r.z; i++) K[i] = 0;
+  return Object.assign(v => { let a = 0, z = n - 1; while (a < z) { const k = (a + z + 1) >> 1; if (tap[k] <= v) a = k; else z = k - 1; } return K[a] / g; }, { steps: K });
+}
 const near = v => { let best = v, e = 1; for (const g of [4, 3, 6]) { const q = Math.round(v * g) / g, d = Math.abs(q - v) * (g === 6 ? 1.5 : 1); if (d < e - 1e-9) { e = d; best = q; } } return best; };
 
 /** Beats and seconds, through every change of tempo in the file. */
@@ -40,7 +55,7 @@ export function timed(file, { beats = null, played = null } = {}) {
   // Somebody tapped the beats along to the recording. If the file was written on a grid, that grid is better than any tapping; otherwise the taps are the only clock there is.
   const B = tapped(beats), tb = B.map(b => C.beat(b[0])), gap = med(tb.slice(1).map((v, i) => v - tb[i])), k = [1, 2, .5].find(r => Math.abs(gap - r) < .04 * r), up = k === .5 ? 2 : 1, V = x.notes.map(n => n.t * up);
   const tries = [4, 3].map(g => { const f = drift(V, g); return { g, f, e: med(V.map(v => { const q = (v - f(v)) * g; return Math.abs(q - Math.round(q)) / g; })) }; }).sort((a, b) => a.e - b.e)[0], hand = played ?? (!k || tries.e > .03);
-  const at = hand ? along(B) : null, onGrid = v => v * up - tries.f(v * up), where = v => hand ? at(C.sec(v)) : onGrid(v), tap = hand ? B.map((_, i) => i) : tb.map(onGrid), raw = x.notes.map(n => where(n.t));
+  const at = hand ? along(B) : null, grid = v => v * up - tries.f(v * up), who = n => n.ch === 9 ? { 35: 'K', 36: 'K', 38: 'S', 40: 'S', 42: 'H', 44: 'H', 46: 'H', 51: 'H', 59: 'H', 49: 'C', 57: 'C' }[n.m] : n.prog >= 32 && n.prog < 40 ? 'B' : null, slip = hand ? null : slips(tb.map(grid), tries.g, x.notes.map(n => [grid(n.t), who(n)]).filter(q => q[1])), onGrid = v => { const u = grid(v); return u - slip(u); }, where = v => hand ? at(C.sec(v)) : onGrid(v), tap = hand ? B.map((_, i) => i) : tb.map(onGrid), raw = x.notes.map(n => where(n.t));
   // The grid says where the sixteenths are, not which of them is the beat. The taps nearly say it: they can be a few hundredths of a second off, and on a fast tune that is the next sixteenth. So the players decide between the places near the taps.
   const g = hand ? 24 : tries.g, turn = hand ? 0 : Math.atan2(sum(tap.map(v => Math.sin(2 * Math.PI * v))), sum(tap.map(v => Math.cos(2 * Math.PI * v)))) / (2 * Math.PI), fall = Array(g).fill(0);
   x.notes.forEach((n, i) => { const w = n.ch === 9 ? [35, 36, 38, 40, 51, 59, 42].includes(n.m) ? 1.2 : .4 : n.prog >= 32 && n.prog < 40 ? 1.5 : .5; fall[mod(Math.round(mod(raw[i], 1) * g), g)] += w; });
@@ -48,12 +63,24 @@ export function timed(file, { beats = null, played = null } = {}) {
   const best = Array.from({ length: g }, (_, q) => q).filter(q => far(q) <= .34).map(q => ({ q, s: (soft[q] + (g % 2 ? .45 * soft[mod(q + 2, 3)] : .55 * soft[mod(q + g / 2, g)])) / all - .35 * far(q) })).sort((p, q) => q.s - p.s)[0].q / g, off = best > .5 ? best - 1 : best;
   let ones = tap.map((v, i) => [Math.round(v - (hand ? 0 : off)), B[i][1]]).filter(t => t[1] === 1).map(t => t[0]).filter((v, i, L) => !i || v > L[i - 1]); const len = ones.slice(1).map((v, i) => v - ones[i]), per = +Object.entries(len.reduce((c, l) => (c[l] = (c[l] || 0) + 1, c), {})).sort((p, q) => q[1] - p[1])[0][0];
   { const e = ones.map((v, i) => v - ones[0] - i * per); for (let i = 1; i < e.length; i++) if (Math.abs(e[i] - e[i - 1]) === 1) { let j = i; while (j < e.length && j < i + 12 && e[j] !== e[i - 1]) j++; if (j < e.length && j < i + 12 && e.slice(i, j).every(v => Math.abs(v - e[i - 1]) === 1)) for (let q = i; q < j; q++) { ones[q] += e[i - 1] - e[q]; e[q] = e[i - 1]; } } } // a bar line that is a beat out and comes back was a tap between two beats
-  if (per % 4 === 0) { const S = [0, 0], K = [0, 0]; x.notes.forEach((n, i) => { if (n.ch !== 9) return; const v = raw[i] - off - ones[0], r = Math.round(v); if (Math.abs(v - r) > .1) return; if ([38, 40].includes(n.m)) S[mod(r, 2)]++; if ([35, 36].includes(n.m)) K[mod(r, 2)]++; }); if (S[0] > 30 && S[0] > 4 * S[1] && K[1] > 1.6 * K[0]) ones = ones.map(v => v - 1); } // a snare on every one and three means the taps were a beat out
+  // A snare on every one and three means the bar lines are a beat out. That is asked for every stretch between two odd bars, because one bar with a beat too many is enough to be right in half of a song and wrong in the other half.
+  if (per % 4 === 0) {
+    const hit = L => x.notes.flatMap((n, i) => { const v = raw[i] - off, r = Math.round(v); return n.ch === 9 && L.includes(n.m) && Math.abs(v - r) <= .1 ? [r] : []; }), SN = hit([38, 40]), KI = hit([35, 36]), runs = []; ones.forEach((v, i) => { if (!i || v - ones[i - 1] !== per) runs.push([i, i + 1]); else runs.at(-1)[1] = i + 1; });
+    for (const [q, [a, z]] of runs.entries()) {
+      const from = q ? ones[a] : -Infinity, to = z < ones.length ? ones[z] : Infinity, two = L => { const c = [0, 0]; for (const v of L) if (v >= from && v < to) c[mod(v - ones[a], 2)]++; return c; }, S = two(SN), K = two(KI); if (!(S[0] > (runs.length > 1 ? 7 : 30) && S[0] > 4 * S[1] && K[1] > 1.6 * K[0])) continue;
+      const after = z < ones.length ? ones[z] - ones[z - 1] - per : 0, before = a ? ones[a] - ones[a - 1] - per : 0, by = Math.abs(after) === 1 ? after : Math.abs(before) === 1 ? -before : -1; for (let k = a; k < z; k++) ones[k] += by; }
+  }
   const near1 = Math.min(...raw) - off, z1 = Math.max(...raw) - off; while (ones[0] > near1 + .2) ones.unshift(ones[0] - per); while (ones.at(-1) + per <= z1) ones.push(ones.at(-1) + per); ones.push(ones.at(-1) + per);
   const bars = []; for (let i = 0; i < ones.length - 1; i++) { const l = ones[i + 1] - ones[i], parts = per === 8 || l > 4 && l % 4 === 0 && per === 4 ? l / 4 : 1; for (let q = 0; q < parts; q++) bars.push([ones[i] - ones[0] + q * l / parts, l / parts]); }
   const TIME = [42, 44, 46, 51, 53, 59], late = hand ? together(x.notes.map((n, i) => [raw[i] - off, n.ch === 9 ? [35, 36, 49, 57].includes(n.m) ? 1.2 : TIME.includes(n.m) || [37, 38, 40].includes(n.m) ? 1 : .4 : n.prog >= 32 && n.prog < 40 ? 1.2 : .25])) : null, held = v => v - late(v);
   const notes = x.notes.map((n, i) => { const v = hand ? held(raw[i] - off) : raw[i] - off, z = hand ? held(where(n.t + n.d) - off) : where(n.t + n.d) - off, t = hand ? v : near(v); return { ...n, t: t - ones[0], d: Math.max(.05, z - v), ...(n.r ? { r: Math.max(.05, (hand ? held(where(n.t + n.r) - off) : where(n.t + n.r) - off) - v) } : {}) }; }).filter(n => n.t > -.2);
   return { notes, bars, bpm: hand ? 60 / med(B.slice(1).map((b, i) => b[0] - B[i][0])) : C.bpm(end) * up, played: hand };
+}
+
+/** Some songs are written down half as fast as they feel: the backbeat falls between the beats. Counted twice as fast they are an ordinary beat, and somebody who looks for a slow groove doesn't end up with a frantic one. */
+export function counted(x) {
+  if (x.played || x.bpm > 118) return x; const S = x.notes.filter(n => n.ch === 9 && [38, 40].includes(n.m) && n.v > 60), at = q => S.filter(n => Math.abs(mod(n.t - q + .5, 1) - .5) < .07).length / (S.length || 1); if (S.length < .5 * x.bars.length * 2 || at(.5) < .5 || at(0) > .2) return x;
+  return { ...x, bpm: x.bpm * 2, bars: x.bars.flatMap(([t, l]) => [[2 * t, l], [2 * t + l, l]]), notes: x.notes.map(n => ({ ...n, t: 2 * n.t, d: 2 * n.d, ...(n.r ? { r: 2 * n.r } : {}) })) };
 }
 
 const KINDS = { 5: [0, 7], '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], m7b5: [0, 3, 6, 10], dim: [0, 3, 6], sus4: [0, 5, 7] }, RARE = { dim: .1, sus4: .1, m7b5: .08 };
