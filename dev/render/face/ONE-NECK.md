@@ -24,6 +24,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | One chord to the next | Which notes stay, which move, and why does it work? | Practice, **Lines** over a song, lessons, 23 words, Library, Find, `#/fretboard/explain?demo=D06` |
 | Two hard bars | Which bars are the work, and what is each hand doing in them? | **Hard bars** over a song, Practice ([BARS.md](bars/BARS.md)) |
 | Circle of Fifths | What changes when you go one step round? | Tools, Library, Find, lessons, `#/fretboard/keys` ([CIRCLE.md](circle/CIRCLE.md)). While a song is on over a borrowed scale, or the band plays, it opens in the side column and walks with the song |
+| Five boxes | One box is missing. How do you know it already? | Library, Find, and the words pentatonic, CAGED and hand position ([BOXES.md](boxes/BOXES.md)) |
 | Out of the box | How do you leave a box and come back another way? | Library, Find, `#/fretboard/explain?demo=D04` and `D05` (Astra) |
 | One sound, several places | Can you play this pitch on another string? | Library, Find, `demo=D01`, the old find-note addresses (Astra) |
 | Theory map | What does this stand on, and where can it take me? | Library, Find (Astra) |
@@ -53,6 +54,8 @@ A grip stands on the card with what each string is of the chord under it, whenev
 - The original's icons stand beside their words (`icons.js`). They take the ink of the word: a colour on this page always means something about the music.
 - Day and night follow the PC until one is chosen in Settings.
 - A lesson's figures play every note as long as it is written. `trim` in the examples is a level, and it had been read as a length, which cut 15,000 notes to two thirds and lost the accents and 200 clicks. Astra's `lesson-beats` measured it.
+- The broken line between strings 3 and 2 is back, with the newest ink. A press on its **+1** switches it.
+- In the plain picture, the one shown without a graphics card, an idea's lines and pieces walk to their new places as they do in the lit one.
 - A shelf that can't be read is never written over. The page says so and gives a file of what is there.
 
 ## Where things went

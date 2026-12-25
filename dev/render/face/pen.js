@@ -3,7 +3,7 @@
 import { GAP } from './board.js'; import { FIRST_MARK, between, stands, signOf, bowed, alone } from './signs.js'; import { crossing } from './warp.js';
 const OLD = 1e4, ROW = 24, WAY = 8, STAY = .8 /* seconds an arrow on the warp is left lying */, PRESSED = new Set(['ring', 'dot', 'cue', 'note', 'text', 'cross', 'wash']);
 const DEEP = { ring: 1, line: .7, warp: .6, arc: .55, dot: .8, cue: .7, note: .5, text: .45, cross: .7, wash: 0 }, FILM = { ring: 20, line: 14, arc: 13, dot: 20, cue: 14, note: 16, text: 14, cross: 16 };      // how far each bites into the paper, and how much ink it is laid with
-const walk = t => t >= .6 ? 1 : t <= 0 ? 0 : 1 - (1 + 14 * t) * Math.exp(-14 * t);      // to a new place: off quickly, and in without a jolt
+export const walk = t => t >= .6 ? 1 : t <= 0 ? 0 : 1 - (1 + 14 * t) * Math.exp(-14 * t);      // to a new place: off quickly, and in without a jolt
 export function pens({ boards, write, renew, strB, live, state, tone, still }) {
   let hear = null, forced = null, press = null, last = null, stroke = [], stroke0 = [], before = 0, wasBusy = true; const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'), swing = new Float32Array(32 * 16), dents = [], trails = [], seen = new WeakSet(); let tick = 0, drawn = 0, changed = false;
   // What comes and goes while someone plays, printed over everything else: names, rings, and thin lines from one note to the next.
