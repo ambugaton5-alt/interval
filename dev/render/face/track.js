@@ -1,3 +1,5 @@
+import { atSectionSpeed } from './write.js';
+import { shelfWarning } from './keep.js';
 // Playing over a scale, on the page: the row above the chords, the three lists that open from it, the band beside the neck, and where tracks are kept.
 // over.js knows the music and ensemble.js plays it. This file only draws, and turns a press into a changed document. Every change goes through one function, so Ctrl Z takes any of them back.
 import * as over from './over.js'; import { show, parse, clamp } from './kit.js';
@@ -9,7 +11,7 @@ export function tracks(P) {
 
   // ---- Keeping them ----  The last dozen stay by themselves, and one you keep stays until you say otherwise.
   const all = () => store.over || [], entry = id => all().find(x => x.id === id), put = L => keep({ over: L.filter((x, i) => x.kept || L.slice(0, i).filter(y => !y.kept).length < KEPT) });
-  const track = x => { const h = over.home(x.form), m = over.MODE[h.scale]; return { id: x.id, over: true, kept: !!x.kept, title: over.name(x.form), form: x.form, genreGroup: 'Over a scale', key: { tonic: h.tonic, mode: /inor|dorian|phrygian$|locrian/.test(m) ? 'minor' : 'major' }, tempo: x.form.bpm, words_: over.name(x.form).toLowerCase() }; };
+  const track = x => { const h = over.home(x.form), m = over.MODE[h.scale]; return { id: x.id, over: true, kept: !!x.kept, title: over.name(x.form) + (x.take ? ' · Take ' + x.take : ''), form: x.form, genreGroup: 'Over a scale', key: { tonic: h.tonic, mode: /inor|dorian|phrygian$|locrian/.test(m) ? 'minor' : 'major' }, tempo: x.form.bpm, words_: over.name(x.form).toLowerCase() }; };
   const save = (id, f) => put(all().map(x => x.id === id ? { ...x, form: f } : x)), list = () => all().map(track), get = id => { const x = entry(id); return x && track(x); };
   const rounds = () => ({ faster: 0, turn: '', every: 4, gaps: '', ...store.rounds }), order = () => ours.round(is() ? rounds() : null);
 
@@ -53,7 +55,10 @@ export function tracks(P) {
   const which = () => el('div.rowset.which', {}, el('span', {}, 'Played by'), el('span.w', {}, pick('oldband', 'The first band', !isNew(), () => hand(false)), pick('newband', 'The new band', isNew(), () => hand(true))));
   /** The app's songs can be played by either band. The choice holds for every song until you change it. */
   function hand(on) { keep({ newband: on }); const { next, spare, ...f } = P.whole(); P.reform(on ? { ...f, next: next || spare || {} } : { ...f, ...(next && Object.keys(next).length ? { spare: next } : spare ? { spare } : {}) }); }      // what you asked of the new band waits while the first one plays
-  const wear = (f, next) => !f || f.page || !store.newband || f.next ? f : { ...f, next: next || f.spare || {} };
+  const wear = (form, next) => {
+    const f = atSectionSpeed(form);
+    return !f || f.page || !store.newband || f.next ? f : { ...f, next: next || f.spare || {} };
+  };
   function panel() {
     if (!ours.ready()) { if (!ours.reason()) ours.open(); return ['Band', [el('p.q', {}, ours.reason() ? 'The new band could not be loaded here. ' + ours.reason() : 'Fetching the players…'), is() ? null : which()]]; }
     const d = doc(), S = d.soloist, crew = over.crew(d).filter(w => d.cast?.[w] !== false), near = (L, v) => L.reduce((a, x, i) => Math.abs(x - v) < Math.abs(L[a] - v) ? i : a, 0);
@@ -79,7 +84,13 @@ export function tracks(P) {
   const doing = () => { const m = ours.moment(); if (!m) return null; if (m.waiting) return 'The change is coming in'; if (m.alone) return 'These bars are yours'; if (m.coming && m.coming.left <= 1 && is()) return `Next time: ${[m.coming.key && over.keyWords(m.coming.key.split(' ')[0], over.pageScale(m.coming.key.split(' ')[1])), m.coming.bpm && `${m.coming.bpm} bpm`].filter(Boolean).join(', ')}`; if (m.turn) return m.turn === 'them' ? 'The soloist has it' : 'Your turn'; return m.part; };
 
   // ---- Finding one ----
-  const shelf = line => { const h = here(), L = list(); return el('section', {}, el('h3', {}, 'Over a scale'), el('ul.list', {}, h ? el('li', {}, el('button.new', { 'data-k': 'newover', on: () => { h.go(); } }, el('span', {}, PLAY(), `Play over ${h.name}`), el('span.q.s', {}, 'new'))) : null, L.map(line))); };
+  function shelf(line) {
+    const h = here(), L = list(), warning = shelfWarning(store);
+    return [
+      warning && el('p.q', { role: 'alert' }, warning),
+      el('section', {}, el('h3', {}, 'Over a scale'), el('ul.list', {}, h ? el('li', {}, el('button.new', { 'data-k': 'newover', on: () => { h.go(); } }, el('span', {}, PLAY(), `Play over ${h.name}`), el('span.q.s', {}, 'new'))) : null, L.map(line)))
+    ];
+  }
   const find = q => { const a = over.ask(q); if (!a) return []; const s = a.style || store.style || over.FIRST[a.scale]; return [{ name: `${over.keyWords(a.tonic, a.scale)}, ${over.styleWords(s)}`, kind: 'Play over it', act: () => { P.open(null); begin(a.tonic, a.scale, a.style || undefined); }, score: a.style ? 120 : 89 }]; };
   /** In the top bar the scale stands beside it already, unless there is no room for that. */
   const name = () => is() ? [el('span.brief', {}, over.styleName(form().style)), el('span.full', {}, song().title)] : null;

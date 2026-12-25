@@ -39,7 +39,7 @@ async function batch(browser,start,count,part) {
       window.matches = () => {
         const keys = Object.keys(localStorage).filter(k => /^(interval|iv)\./.test(k));
         return keys.length === Object.keys(old).length && keys.every(k => localStorage[k] === old[k])
-          && fields.every(s => localStorage['interval-stage'].includes(s));
+          && localStorage['interval-stage'] === stage && fields.every(s => localStorage['interval-stage'].includes(s));
       };
     },before);
     const unchanged = async () => {

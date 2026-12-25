@@ -11,10 +11,54 @@ export const copySection = on((f, x, s) => f.sections.splice(s + 1, 0, { ...stru
 const next = (f, name) => { const base = name.replace(/\s+\d+$/, ''), used = new Set(f.sections.map(x => x.name)); for (let i = 2; ; i++) if (!used.has(`${base} ${i}`)) return `${base} ${i}`; };
 // Another style brings its own players. Who sits out and how loud each one is were the player's choices, so they stay.
 export const restyle = (form, style, players, before = {}) => { const f = plain(form), was = f.band || {}; f.style = style; f.band = { ...was, ...Object.fromEntries(Object.entries(players).map(([k, v]) => { const w = was[k], d = before[k]; return [k, v && typeof v === 'object' && w && d ? { ...v, ...(w.vol !== d.vol ? { vol: w.vol } : {}), ...(w.on !== d.on ? { on: w.on } : {}) } : v]; })) }; return f; };
-// Some bars of one section, from a to b, as a song of their own: the same band, key and speed, going round.
-// The same across sections: from a bar of one to a bar of another.
-export function passage(form, [s, a], [t, b]) { const f = plain(form); f.sections = f.sections.slice(s, t + 1).map((x, i, l) => { const chords = x.chords.slice(i ? 0 : a, i === l.length - 1 ? b + 1 : undefined); return { ...x, id: id(), chords, bars: chords.length }; }).filter(x => x.bars); return f; }
-export function some(form, s, a, b) { const f = plain(form), x = f.sections[s]; [a, b] = [Math.min(a, b), Math.max(a, b)]; const chords = x.chords.slice(a, b + 1), name = a === b ? `Bar ${a + 1}` : `Bars ${a + 1} to ${b + 1}`; f.sections = [{ ...x, id: id(), name, chords, bars: chords.length }]; return f; }
+// The source is private to one audition. Cloning or saving drops it. A changed
+// chart must use its own music, even if an object spread kept the symbol.
+const source = Symbol.for('interval.score.source');
+const signature = f => JSON.stringify([f.key, f.meter, f.sections]);
+function remember(f, context) {
+  if (context) f[source] = { ...context, signature: signature(f) };
+  return f;
+}
+// Resolve holds before cutting. The chart counts from zero again, but the players
+// need the original position in their parts and the next section's energy for a fill.
+export function passage(form, [s, a], [t, b]) {
+  const f = plain(form);
+  const context = form[source] && form[source].signature === signature(form) ? form[source]
+    : f.sections.some(x => x.origin) ? null : { sections: f.sections, key: f.key, meter: f.meter, tempo: f.tempo };
+  f.sections = f.sections.slice(s, t + 1).map((x, i, l) => {
+    const from = i ? 0 : a, chords = x.chords.slice(from, i === l.length - 1 ? b + 1 : undefined);
+    const next = f.sections[s + i + 1];
+    const origin = x.origin ?? { si: s + i, bi: 0, bars: x.bars, nextEnergy: next ? next.energy || 3 : null };
+    return { ...x, id: id(), chords, bars: chords.length, origin: { ...origin, bi: origin.bi + from } };
+  }).filter(x => x.bars);
+  if (f.sections.length === 1) {
+    const [x] = f.sections;
+    if (x.key) f.key = { ...f.key, ...x.key };
+    f.meter = x.meter ?? f.meter;
+    f.tempo = x.tempo ?? f.tempo;
+  }
+  return remember(f, context);
+}
+// A dragged range arrives at the player with the speed of the parent
+// song. Convert it to the selected section's speed just once, on entry.
+// Like the selection itself, this reference never goes into saved JSON.
+const parentTempo = Symbol.for('interval.parentTempo');
+export function atSectionSpeed(form) {
+  if (!form?.[parentTempo]) return form;
+  const { [parentTempo]: base, ...cut } = form;
+  const sec = cut.sections[0], ratio = cut.tempo / base, tempo = sec.tempo * ratio;
+  const context = cut[source] && cut[source].signature === signature(cut) ? cut[source] : null;
+  delete cut[source];
+  return remember({ ...cut, tempo, sections: [{ ...sec, tempo }] }, context &&
+    { ...context, ratio: (context.ratio ?? 1) * ratio });
+}
+export function some(form, s, a, b) {
+  [a, b] = [Math.min(a, b), Math.max(a, b)];
+  const f = passage(form, [s, a], [s, b]);
+  if (f.sections[0].tempo && form.tempo) f[parentTempo] = f.tempo = form.tempo;
+  f.sections[0].name = a === b ? `Bar ${a + 1}` : `Bars ${a + 1} to ${b + 1}`;
+  return remember(f, f[source]);
+}
 
 // 'Verse: G D/F# Em7 C | G D C C' or 'I V6 vi7 IV'. A word is a bar, a comma puts two chords in one, - holds the last. Says which words it could not read.
 // How each kind is written so that it reads back as itself. songs.chord drops an extension the neck has no picture for, and a copy of a song must not.
@@ -59,10 +103,10 @@ export function firstDifference(a, b) {
   function chart(f) {
     return songs.bars(f).flatMap((bars, i) => {
       const s = f.sections[i], key = s.key?.tonic ? s.key : f.key, tempo = s.tempo ?? f.tempo, meter = s.meter ?? f.meter;
-      return bars.map(bar => {
+      return bars.map((bar, bi) => {
         const chords = bar.map(c => spelt(c, key.tonic)).join(' ');
         const sound = JSON.stringify([chords, tempo, meter, f.style, f.band, f.next, s.energy, s.parts, s.mute]);
-        return { s, key, tempo, meter, bar, chords, sound };
+        return { at: [i, bi], chords, sound };
       });
     });
   }
@@ -71,9 +115,10 @@ export function firstDifference(a, b) {
     if (left[i]?.sound === right[i]?.sound) continue;
     const takes = [left[i], right[i]].map((row, j) => {
       if (!row) return null;
-      const { s, key, tempo, meter, bar, chords } = row, title = `Bar ${i + 1} · ${chords}`;
-      const form = structuredClone({ ...(j ? b : a), title, key, tempo, meter, sections: [{ ...s, bars: 1, chords: [bar] }] });
-      return { id: 'take:' + j, title, key, tempo, form, chords };
+      const { at, chords } = row, title = `Bar ${i + 1} · ${chords}`;
+      const form = passage(j ? b : a, at, at);
+      form.title = title;
+      return { id: 'take:' + j, title, key: form.key, tempo: form.tempo, form, chords };
     });
     return { bar: i + 1, takes };
   }
