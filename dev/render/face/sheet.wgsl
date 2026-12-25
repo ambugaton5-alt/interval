@@ -45,7 +45,7 @@ fn wires(mm: vec2f, r: vec4f, q: f32) -> f32 {
 }
 
 // ---- The sheet ----
-override BITE: f32 = .065; override PROUD: f32 = .10; override INKN: f32 = .68; override YULE: f32 = .16; override CLOUD: f32 = .010; override PITS: f32 = .012; override HAIR: f32 = .05; override TOOTHD: f32 = 1.75; override TOOTHN: f32 = 2.1; override LIFTD: f32 = 2.4; override LIFTN: f32 = 1.15; override LAID: f32 = .74; override MOTT: f32 = .13; override EDGE: f32 = .45;
+override BITE: f32 = .065; override PROUD: f32 = .10; override INKN: f32 = .68; override YULE: f32 = .16; override CLOUD: f32 = .010; override PITS: f32 = .012; override HAIR: f32 = .05; override TOOTHD: f32 = 1.75; override TOOTHN: f32 = 2.1; override LIFTD: f32 = 2.4; override LIFTN: f32 = 1.15; override LAID: f32 = .74; override UNEVEN: f32 = .13; override EDGE: f32 = .45;
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }      // how much light a full film of ink swallows, there and back
 fn hides(T: f32) -> f32 { return min(1., 1.06 * (1. - exp(-2.9 * max(T, 0.)))); }      // how much of black paper a film of pale pigment covers
 struct Sheet { @location(0) a: vec4f /* its colour beside bare paper, how much ink */, @location(1) b: vec4f /* which way it leans, how rough */, @location(2) c: vec4f /* light of its own */ };
@@ -57,7 +57,7 @@ struct Sheet { @location(0) a: vec4f /* its colour beside bare paper, how much i
   let stray = .016 * (vec2f(wave(mm * 1.7), wave(mm * 1.7 + 80.)) * .7 + smoothstep(3., 6., .19 * d.ppm) * vec2f(wave(mm * 5.3), wave(mm * 5.3 + 40.))) + .22 * pap.xy; var t = threads(mm + stray, 0u, px); var f = wires(mm + stray, i.rule, px);
   if (i.two > .5) { let S = goes(turnS, p.xy); let mA = i.viewA + p.xy / i.ppmA; let u = threads(mA + stray, 16u, px); t = Thread(mix(u.cov, t.cov, S), mix(u.edge, t.edge, S), mix(u.slope, t.slope, S), max(u.wide, t.wide), mix(u.d, t.d, S)); f = mix(wires(mA + stray, i.ruleA, px), f, S); }
   // Strings and frets are printed too: a little thinner on the tops of the fibres, a little thicker at the edge.
-  let calm = exp(-3. * t.wide); let sg = sqrt(.0007 + .16 * px * px); let rim = exp(-sq((t.d + .032) / sg)) * .026 / sg; let laid = LAID * (1. - MOTT * clamp(pap.z, -2.2, 2.2)); let cs = mix(t.cov, 1. - pow(max(1. - t.cov, 0.), select(LIFTD, LIFTN, night)), smoothstep(.12, .5, t.wide)) * open; let Ts = cs * (laid + EDGE * rim * calm); let Tf = f * open * (laid + .10);
+  let calm = exp(-3. * t.wide); let sg = sqrt(.0007 + .16 * px * px); let rim = exp(-sq((t.d + .032) / sg)) * .026 / sg; let laid = LAID * (1. - UNEVEN * clamp(pap.z, -2.2, 2.2)); let cs = mix(t.cov, 1. - pow(max(1. - t.cov, 0.), select(LIFTD, LIFTN, night)), smoothstep(.12, .5, t.wide)) * open; let Ts = cs * (laid + EDGE * rim * calm); let Tf = f * open * (laid + .10);
   let string = select(vec3f(.0085, .0070, .0058), vec3f(.624, .552, .423), night); let wire = select(vec3f(.227, .191, .150), vec3f(.266, .227, .168), night); let all = pig.a + Ts + Tf;
   // Bare paper: faint clouds, pits and hairs. Near ink it is a little darker, because light that goes in beside a stroke is lost under it; near wet ink it is damp.
   let near = saturate(t.edge * open + .6 * f * open) * (1. - saturate(cs)); let base = stock * (1. + CLOUD * wave(mm * .17) + CLOUD * .8 * wave(mm * .5 + 9.) + PITS * pap.z + HAIR * pap.w) * (1. - select(YULE, .03, night) * near) * (1. - select(.05, .16, night) * skin.w * (1. - saturate(all)));

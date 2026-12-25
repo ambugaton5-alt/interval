@@ -113,4 +113,4 @@ The numbers were set against a photograph of a printed card, Piet Mondrian's cal
 | .34 mm | 97% | 96% |
 | How far the edge strays from its own smooth line | .0089 mm | .0086 mm |
 
-Every one of these can be tried from the address: `?body= mottle= rim= creep= spread= skip= shade= grain= tide= tintd= tintn=` for the marks, `?laid= mott= edge= bite= proud= inkn=` for strings, frets and the whole.
+Every one of these can be tried from the address: `?body= mottle= rim= creep= spread= skip= shade= sift= tide= tintd= tintn=` for the marks, `?laid= uneven= edge= bite= proud= inkn=` for strings, frets and the whole.
