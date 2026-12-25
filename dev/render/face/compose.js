@@ -2,7 +2,7 @@
 // Each picture laid over another is a layer, and the one being looked at is in front. A layer further back is printed paler and with a finer pen, and passes under what lies before it: its lines are lifted there, as a road is drawn where it goes under a bridge.
 import { hyp, lengths, point, runs, nearest } from './lines.js'; import { TYPE, breadth, ringAt, isDot, cueAt, thinner } from './signs.js';
 export const LANE = 1.35;      // how far apart lines run that join the same two notes
-const BACK = [1, .68, .60, .54, .50, .46], AIR = .45, RINGS = 99;      // how strong each layer is, front first; how much paper shows where one line passes under another; the layer of rings that a picture further back asked for
+const BACK = [1, .78, .72, .67, .63, .60], AIR = .45, RINGS = 99;      // how strong each layer is, front first; how much paper shows where one line passes under another; the layer of rings that a picture further back asked for
 
 // ---- Notes ----  In millimetres from the middle: how far a note itself reaches, how near a line may pass that does not belong to it, and where a bow stops that does.
 const bodyOf = t => isDot(t) ? .95 : t.ring ? ringAt(t) + (t.ring === 'same' ? 1.2 : .2) : t.solid ? [4.05, 4.72, 4.8, 4.42][t.shape] : t.role === 'passing' ? 2.8 : [4.05, 4.6, 4.75, 4.35][t.shape];

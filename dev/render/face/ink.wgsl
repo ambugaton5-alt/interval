@@ -72,6 +72,8 @@ fn when(st: Mark, tau: f32, pap: f32) -> Laid {
   var more = 0.; if (st.p.x >= 0.) { let b = st.p.x - k0 * st.p.y; if (b > 0.) { a = min(a, b); more = smoothstep(0., .03, b) * exp(-b / 1.4); } } return Laid(o, a, max(more, st.lamp.w));
 }
 fn shine(st: Mark, tau: f32) -> f32 { let a = st.q.x; let b = st.q.y; if (a + b < .004) { return 0.; } let j = sqrt(a * b); let s = tau * st.q.z; return saturate(j + st.q.w * ((a - j) * exp(-s / 14.) + (b - j) * exp(-(st.q.z - s) / 14.))); }      // the whole line only while both its notes sound
+// Strength is what the eye reads as strength: at one half the ink stands halfway between the paper and its full colour. A film that thin holds much less than half the ink.
+fn thin(a: f32) -> f32 { return select(-log(1. - .8892 * a) / 2.2, a, a >= 1.); }
 fn strong(w: Way, tau: f32) -> f32 { return mix(w.a.y, w.a.x, smoothstep(.012, -.012, tau - w.a.z)); }
 
 // ---- What lies on the paper ----
@@ -81,9 +83,9 @@ const NONE = Out(vec4f(0.), vec4f(0.), vec4f(0.));
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }
 @fragment fn fsStamp(v: V) -> Out {
   let s = stamps[v.k]; let st = marks[s.i.y]; let way = ways[s.i.y]; let mm = u.view + v.p.xy / u.ppm; let px = 1. / u.ppm; let night = u.night > .5; let h = here(mm, s, way.b.w); let gx = dpdx(h.d); let gy = dpdy(h.d); if (!h.on || h.d > REACH) { return NONE; }
-  let pap = stockAt(paperT, rep, mm, u.ppm); let l = when(st, h.tau, pap.z); let whole = select(1., u.share, s.i.y == 0u); let amount = strong(way, h.tau) * whole * l.on * s.d.w; if (amount < .002) { return NONE; }
+  let pap = stockAt(paperT, rep, mm, u.ppm); let l = when(st, h.tau, pap.z); let whole = select(1., u.share, s.i.y == 0u); let tint = (s.i.z & TINT) != 0u; let given = strong(way, h.tau) * s.d.w; let amount = select(thin(given), given, tint) * whole * l.on; if (amount < .002) { return NONE; }
   let tone = mix(st.tone.rgb, way.b.rgb, way.a.w * select(smoothstep(.2, .8, h.tau), 1., (s.i.z & FAR) != 0u)); let fine = smoothstep(3., 6., .19 * u.ppm); let near = .6 * wave(mm * 1.7) + .42 * wave(mm * 1.7 + 80.) + fine * (.42 * wave(mm * 5.3) + .3 * wave(mm * 9.1 + 40.));
-  if ((s.i.z & TINT) != 0u) {      // a wash: its water carries the colour outwards and leaves it at the edge, and what stays settles between the fibres
+  if (tint) {      // a wash: its water carries the colour outwards and leaves it at the edge, and what stays settles between the fibres
     let since = max(st.t.x, 0.); let going = since < 1.3; let front = u.soak.z * sqrt(since / 1.1) - distance(mm, u.soak.xy) + pap.z * 2.2; let in_ = select(1., smoothstep(0., 3. + 5. * since, front), going); let wet = select(0., exp(-front * front / 1.2), going); let d = h.d + .16 * wave(mm * .42 + s.t.w * 9.) + .07 * wave(mm * 1.5) + .05 * near - .02 * pap.z;
     let w = max(px, .05); let c = saturate(.5 - d / w); let line = exp(-sq((d + .13) / max(.12, px * .8))); let T = amount * in_ * c * (.86 + TIDE * line + .20 * exp(min(d, 0.) / 1.6) + .10 * wave(mm * .12 + s.t.w * 5.) + .05 * wave(mm * .37)) * clamp(1. - SIFT * pap.z, .3, 1.9) * (1. + 1.2 * wet); if (T < .001) { return NONE; }
     if (night) { return Out(vec4f(tone, 1.) * T * TINTN, vec4f(0.), vec4f(0.)); } return Out(vec4f(drinks(tone) * T * TINTD, 0.), vec4f(0.), vec4f(0.));      // by day it is not counted as ink that shines
