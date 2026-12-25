@@ -1,6 +1,6 @@
 # Interval · Start here
 
-Chris, I’d fix what the neck teaches before adding another lesson. I chose **G7 to C** in Practice. The [chart said G7 to C, the neck said Em to Am](pictures/F1-G7-to-C.jpg). That loses F falling to E, half the explanation of why G7 pulls home.
+Owner, I’d fix what the neck teaches before adding another lesson. I chose **G7 to C** in Practice. The [chart said G7 to C, the neck said Em to Am](pictures/F1-G7-to-C.jpg). That loses F falling to E, half the explanation of why G7 pulls home.
 
 ## Ten changes, in order
 
