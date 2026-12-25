@@ -20,8 +20,8 @@ export class Transport {
   written(leg, frame) { const b = this.tick(leg, frame) / T, k = leg.ses.clock; return b < 0 ? b * T : unwarp(b, k.grid, k.r); }
 
   make({ start = 0, pass = 0, mode = 'off' }) {
-    const s = this.frozen || this.song, o = s.options({ pass }), again = pass > 0 && s.doc.loop && s.doc.seconds > 240; // a long jam keeps its tune and plays everything else afresh each time round
-    if (again) { o.hook = s.doc.hook || s.score().hook; o.seed = (s.doc.seed + pass * 7919) % 1e6; } else if (s.doc.edits.length) o.keep = { score: s.score(), near: new Set() };
+    const s = this.frozen || this.song, o = s.later(pass), again = pass > 0 && s.doc.loop && s.doc.seconds > 240 && !s.players(); // a long jam keeps its tune and plays everything else afresh each time round. People from the book see to that themselves (people/song.mjs, nextTime)
+    if (again) { delete o.keep; o.hook = s.doc.hook || s.score().hook; o.seed = (s.doc.seed + pass * 7919) % 1e6; }
     // With a soloist, the band plays the performance that was worked out with them. While that isn't ready, the band plays on its own.
     const given = s.doc.pair ? s.score() : s.doc.soloist && mode === 'off' && fluent && s.made?.solo ? pass && this.take2?.doc === s.doc && this.take2.pass === pass && this.take2.score || s.made : null;
     const ses = new Session({ given, song: o, seed: o.seed, mode, band: this.full, horizon: this.horizon, instrument: this.instrument, start, id: ++this.n * 1e6 }), B = ses.score.tl.bars, r = this.range; let end = ses.score.len; if (r && B[r[1] - 1]) end = B[r[1] - 1].at + B[r[1] - 1].len;

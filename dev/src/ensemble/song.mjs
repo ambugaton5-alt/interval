@@ -83,8 +83,13 @@ export class Song {
     if (had) { x.tracks.lead = had.lead; x.solo = had.solo; if (doc.soloist === 'whole') support(x, spans.map(([a, z]) => ({ a, z })), had.solo.said, had.solo.notes); return x; }
     yield* improvising(x, { sing, fluent, seed: (doc.seed + take * 7919) % 1e6, spans, theme: doc.tune ? s.hook : null, strict: !!doc.stay, follow: doc.soloist === 'whole', tries: 18 }); this.solos.set(key, { lead: x.tracks.lead, solo: x.solo }); if (this.solos.size > 12) this.solos.delete(this.solos.keys().next().value); return x;
   }
+  /** What the band goes by the next time round. The people it learned from play on from where they were; the old band keeps an edited song as it stands. */
+  later(pass) { const d = this.doc, o = this.options({ pass }); if (!d.edits.length) return o; if (pass && this.players()) { o.first ||= { chart: parse(d.edits[0].text, { key: d.key, meter: d.meter, group: d.group, bpm: d.bpm }), seed: d.seed }; return o; } o.keep = { score: this.score(), near: new Set() }; return o; }
   /** The same band with another solo in front of it, for the next time round. */
-  *another(take) { const s = this.made?.band, doc = this.doc, spans = s && fluent && doc.soloist ? turns(s, doc.soloist) : []; return spans.length ? yield* this.joined(s, spans, doc, take) : null; }
+  *another(take) {
+    const doc = this.doc; let s = this.made?.band; if (!s || !fluent || !doc.soloist) return null; const spans = turns(s, doc.soloist); if (!spans.length) return null;
+    if (s.people && take) { const g = rehearse(this.later(take)); let r = g.next(); while (!r.done) { yield; r = g.next(null); } s = r.value; } return yield* this.joined(s, spans, doc, take);
+  }
   /** Work out the longer tunes this song could have, a little at a time. Answers true when there is something new to play, and the song is then made again with it. */
   *dream() {
     const doc = this.doc, s = this.made?.band || this.made; let fresh = false; for (const o of s?.wants || []) { const g = thinking(o); let r = g.next(); while (!r.done) { yield; r = g.next(); } fresh ||= !!r.value; } if (!fresh || this.doc !== doc) return false; this.prior = null; this.made = null; return true;

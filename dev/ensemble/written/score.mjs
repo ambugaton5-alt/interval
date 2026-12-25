@@ -13,6 +13,18 @@ export function drift(times, g, wide = 8) {
 const tapped = f => fs.readFileSync(f, 'utf8').trim().split('\n').slice(1).map(l => l.split(';').map(Number));
 function along(B) { const t = B.map(b => b[0]), even = t.map((_, i) => { const a = Math.max(0, i - 3), z = Math.min(t.length - 1, i + 3), n = z - a + 1, mx = (a + z) / 2, my = sum(t.slice(a, z + 1)) / n; let xy = 0, xx = 0; for (let k = a; k <= z; k++) { xy += (k - mx) * (t[k] - my); xx += (k - mx) ** 2; } return my + xy / xx * (i - mx); }); // taps are a few milliseconds off, so each is read together with its neighbors
   return s => { if (s <= even[0]) return (s - even[0]) / (even[1] - even[0]); let a = 0, z = even.length - 1; if (s >= even[z]) return z + (s - even[z]) / (even[z] - even[z - 1]); while (a < z - 1) { const k = (a + z) >> 1; if (even[k] <= s) a = k; else z = k; } return a + (s - even[a]) / (even[z] - even[a]); }; }
+/**
+ * Taps are up to a fifth of a beat off for bars at a time, on a fast tune more than that is between two notes. The players know better: this follows the drummer and the bassist, a beat at a time, and gives how late the taps are around any place.
+ * hits: [[beat by the taps, weight]]
+ */
+export function together(hits, { reach = .26, wide = .035, loose = .016 } = {}) {
+  const H = hits.filter(h => h[0] > -1).sort((a, b) => a[0] - b[0]), end = Math.ceil(H.at(-1)?.[0] ?? 0) + 1, N = Math.round(reach / .01), D = 2 * N + 1, V = [], from = []; let i0 = 0, last = Float64Array.from({ length: D }, (_, q) => -.5 * ((q - N) * .01 / .2) ** 2);
+  for (let k = 0; k <= end; k++) {
+    while (i0 < H.length && H[i0][0] < k - reach - .15) i0++; const here = new Float64Array(D); for (let i = i0; i < H.length && H[i][0] < k + reach + .15; i++) { const e = H[i][0] - k; for (let q = 0; q < D; q++) { const u = (e - (q - N) * .01) / wide; if (u > -3.5 && u < 3.5) here[q] += H[i][1] * Math.exp(-.5 * u * u); } }
+    const now = new Float64Array(D), back = new Int16Array(D); for (let q = 0; q < D; q++) { let best = -1e9, w = q; for (let p = Math.max(0, q - 6); p <= Math.min(D - 1, q + 6); p++) { const c = last[p] - .5 * ((q - p) * .01 / loose) ** 2; if (c > best) { best = c; w = p; } } now[q] = best + Math.min(2.5, here[q]) - .004 * Math.abs(q - N) * .1; back[q] = w; } from.push(back); last = now; V.push(0); }
+  let q = 0; for (let j = 0; j < D; j++) if (last[j] > last[q]) q = j; for (let k = end; k >= 0; k--) { V[k] = (q - N) * .01; q = from[k][q]; } const P = V.map((_, k) => { let s = 0, n = 0; for (let j = Math.max(0, k - 2); j <= Math.min(end, k + 2); j++) { s += V[j]; n++; } return s / n; });
+  return v => { const c = Math.max(0, Math.min(end, v)), a = Math.floor(c), u = c - a; return P[a] * (1 - u) + (P[a + 1] ?? P[a]) * u; };
+}
 const near = v => { let best = v, e = 1; for (const g of [4, 3, 6]) { const q = Math.round(v * g) / g, d = Math.abs(q - v) * (g === 6 ? 1.5 : 1); if (d < e - 1e-9) { e = d; best = q; } } return best; };
 
 /** Beats and seconds, through every change of tempo in the file. */
@@ -39,7 +51,8 @@ export function timed(file, { beats = null, played = null } = {}) {
   if (per % 4 === 0) { const S = [0, 0], K = [0, 0]; x.notes.forEach((n, i) => { if (n.ch !== 9) return; const v = raw[i] - off - ones[0], r = Math.round(v); if (Math.abs(v - r) > .1) return; if ([38, 40].includes(n.m)) S[mod(r, 2)]++; if ([35, 36].includes(n.m)) K[mod(r, 2)]++; }); if (S[0] > 30 && S[0] > 4 * S[1] && K[1] > 1.6 * K[0]) ones = ones.map(v => v - 1); } // a snare on every one and three means the taps were a beat out
   const near1 = Math.min(...raw) - off, z1 = Math.max(...raw) - off; while (ones[0] > near1 + .2) ones.unshift(ones[0] - per); while (ones.at(-1) + per <= z1) ones.push(ones.at(-1) + per); ones.push(ones.at(-1) + per);
   const bars = []; for (let i = 0; i < ones.length - 1; i++) { const l = ones[i + 1] - ones[i], parts = per === 8 || l > 4 && l % 4 === 0 && per === 4 ? l / 4 : 1; for (let q = 0; q < parts; q++) bars.push([ones[i] - ones[0] + q * l / parts, l / parts]); }
-  const notes = x.notes.map((n, i) => { const v = raw[i] - off, z = where(n.t + n.d) - off, t = hand ? v : near(v); return { ...n, t: t - ones[0], d: Math.max(.05, z - v), ...(n.r ? { r: Math.max(.05, where(n.t + n.r) - off - v) } : {}) }; }).filter(n => n.t > -.2);
+  const TIME = [42, 44, 46, 51, 53, 59], late = hand ? together(x.notes.map((n, i) => [raw[i] - off, n.ch === 9 ? [35, 36, 49, 57].includes(n.m) ? 1.2 : TIME.includes(n.m) || [37, 38, 40].includes(n.m) ? 1 : .4 : n.prog >= 32 && n.prog < 40 ? 1.2 : .25])) : null, held = v => v - late(v);
+  const notes = x.notes.map((n, i) => { const v = hand ? held(raw[i] - off) : raw[i] - off, z = hand ? held(where(n.t + n.d) - off) : where(n.t + n.d) - off, t = hand ? v : near(v); return { ...n, t: t - ones[0], d: Math.max(.05, z - v), ...(n.r ? { r: Math.max(.05, (hand ? held(where(n.t + n.r) - off) : where(n.t + n.r) - off) - v) } : {}) }; }).filter(n => n.t > -.2);
   return { notes, bars, bpm: hand ? 60 / med(B.slice(1).map((b, i) => b[0] - B[i][0])) : C.bpm(end) * up, played: hand };
 }
 
