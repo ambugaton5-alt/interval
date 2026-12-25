@@ -1,6 +1,6 @@
 # Living ink
 
-Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541. Not merged, not deployed. `main` was not touched. `one-neck` has since moved on to 85aa612. In a throwaway copy the two join without a conflict, and there `pens`, `press`, `signs`, `arcs`, `menu`, `stage` and `ideas` pass as below, and so does the other session’s new `pictures.cjs` (3049 checks, 0 failed).
+Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541. Not merged, not deployed. `main` was not touched. `one-neck` has since moved on to 32a0b79. In a throwaway copy the two join without a conflict, and there `pens`, `press`, `signs`, `away`, `arcs`, `menu`, `stage` and `ideas` pass as below, and so do the other session’s new `pictures.cjs` (3049 checks, 0 failed) and `voices.cjs` (2195 checks, 0 failed).
 
 **The print on the traced neck is drawn anew.** Every line, letter, ring and tint now has its own outline and its own ink, can lie anywhere on the sheet, and can move. Every view can be on at once and still be read.
 
