@@ -36,6 +36,25 @@ Circle, Homes and Bars ran on the matching shared-controls study. The applicatio
 
 A repeat of Find lost “tonicization” on a fast return. The new [immediate return check](../../../render/face/tools/return.cjs) sends Enter and Escape in the same execution turn and simulates a native search clear. It failed on the preceding implementation, with the hidden input still focused and its query empty. Stage now moves focus off the shelf before hiding it, saves the query independently, and suppresses the browser's native Escape clear. Both the search and its focused input came back. The earlier broad runs and the final checks are distinguished here because someone using the individual branches should know which fixes arrived last.
 
+Find passed three consecutive full runs after the keyboard fix. Over passed on the control study, flagged four double-length gaps in the click on a repeat, then passed all 91,158 assertions on the final standalone run. The check polls the beat list at a 50 ms horizon. Those observations alone cannot establish whether a click was audibly missed. The band and its test are unchanged. Please check the click by ear.
+
+## Regression runs
+
+Node 24, fresh Playwright contexts and Chromium headless shell. Circle uses fractional advances with `--font-render-hinting=none`. Over ran on its own. The checks measure the page, musical state and recorded levels. They cannot judge feel, timbre or the appearance of the traced light on a physical display.
+
+| Check | Result |
+| --- | --- |
+| stage | checks 712 failed 0 |
+| ideas | checks 1056 failed 0 |
+| playing | 3004 checked, 0 wrong |
+| over | All 91158 right |
+| circle | checks 7399 failed 0 |
+| cards | 7335 checked, 0 wrong |
+| homes | checks 11380 failed 0 |
+| bars | checks 1663 failed 0 |
+| addresses | checks 789 failed 0 |
+| safe | 3385 checked, 0 wrong |
+
 ## Screens
 
 | View | Before | After |
