@@ -1,5 +1,5 @@
 // Where an address of the old app opens here. Lessons, pins and notes are full of them, and none may lead nowhere. Pure: place('#/jam?key=C&bars=I%20IV') says what to open, and stage.js opens it.
-import * as model from './model.js'; import * as menu from './menu.js'; import * as loops from './loops.js'; import { parse, ascii } from './kit.js';
+import * as model from './model.js'; import * as menu from './menu.js'; import * as loops from './loops.js'; import { parse, ascii } from './kit.js'; import { address as heard } from './homes/addresses.js';
 const set = id => menu.ITEMS.find(i => i.id === id).set, key = q => { const t = q.get('tonic') || q.get('key') || q.get('root'), s = q.get('scale') || q.get('mode'), sp = /^[A-G]/.test(t || '') && parse(t); return { ...(sp ? { tonic: ascii(sp) } : {}), ...(s && model.clean({ scale: s }).scale === s ? { scale: s } : {}) }; }, sound = { deg: 0, sevenths: false, symbol: null, over: null };
 // Old exercises that have an heir here: One Shape's fourteen, Follow the light, a view, or a tool.
 const HEIR = { 'major-to-minor': 'moods', 'quick-change': 'blues', 'five-frets': 'small', 'parallel-modes': 'string', shapes: 'light', caged: 'light', build: 'share', compare: null, changes: 'small' };
@@ -19,6 +19,8 @@ export function place(address, catalogue) {
   }
   // The picking hand's old exercises are the rhythm pages now: the same strums, with the hand drawn, and the click that goes away.
   if (head === 'practice' && RHYTHM[a]) { const l = RHYTHM[a], x = l[Math.min(l.length, Math.max(1, +q.get('level') || 1)) - 1]; return { go: 'idea', id: 'r:' + x[0], ...(x[1] ? { step: x[1] } : {}), seen: true }; }
+  // Listening for a step, a distance or a kind of chord is one page now, answered on the neck.
+  if (head === 'practice') { const r = heard(`#/practice/${a}${m[2] ? '?' + m[2] : ''}`); if (r) return { go: 'idea', id: 'homes', ...(r.kind === 'homes' ? {} : { route: { ...r, own: q.has('only') } }) }; }
   if (head === 'practice') { if (!a) return { go: 'panel', id: 'practice' }; if (a === 'compare') return view('parallel'); return HEIR[a] ? { go: 'practice', id: HEIR[a] } : { go: 'panel', id: 'practice', gone: a }; }
   if (head === 'pulse' || head === 'metronome') return { go: 'tool', id: 'metronome', tempo: +q.get('bpm') || null }; if (head === 'tuner') return { go: 'tool', id: 'tuner' }; if (head === 'stand' || head === 'home' || head === '') return { go: 'panel', id: 'find' }; if (head === 'terms') return a ? { go: 'term', id: a } : { go: 'panel', id: 'library', tab: 'words' }; if (head === 'settings') return { go: 'panel', id: 'settings' }; return null;
 }
