@@ -148,7 +148,7 @@ async function circle(p) {
     // assertions must reject it for that reason, even when startup succeeds.
     for (const [why, mutation] of [
       ['view', `localStorage['interval-resume'] = localStorage['interval-resume'].replace('"chords"', '"strings"');`],
-      ['song', `for (const k of ['interval-resume','interval-stage']) localStorage[k] = localStorage[k].replaceAll('${song}', '${other}');`]
+      ['song', `for (const k of ['interval-resume','interval-stage','interval-stage:place']) if (localStorage[k]) localStorage[k] = localStorage[k].replaceAll('${song}', '${other}');`]
     ]) {
       const bad = await visit(saved, '', mutation);
       await assert.rejects(circle(bad), { code: 'ERR_ASSERTION', message: new RegExp('^lost ' + why) });

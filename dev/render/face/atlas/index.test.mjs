@@ -29,7 +29,9 @@ const contested = {
   'parallel-key': 'minors', 'relative-key': 'minors', cadence: 'cadences', resolution: 'cadences',
   'voice-leading': 'moves', 'common-tone': 'moves', tonicisation: 'secondary',
   'dominant-seventh': 'moves:dominant-seventh', 'diminished-seventh': 'moves:diminished-seventh',
-  'line-cliche': 'moves:line-cliche', 'hand-position': 'doors'
+  'line-cliche': 'moves:line-cliche', 'hand-position': 'doors',
+  pentatonic: 'boxes', caged: 'boxes', 'scale-shape': 'boxes',
+  'target-note': 'target', melody: 'line', 'whole-tone': 'build'
 };
 const reached = new Set();
 function picture(p, row) {
@@ -91,7 +93,7 @@ for (const r of readings) {
   reject(() => lesson(r, atlas.rows.find(other => !other.readings.includes(r))));
 }
 for (const [reading, id] of Object.entries({
-  E07: 'circle', 'LX-FIFTHS': 'circle', 'LX-CAGED': 'doors', 'LX-MODES': 'ruler',
+  E07: 'circle', 'LX-FIFTHS': 'circle', 'LX-CAGED': 'boxes', 'LX-MODES': 'ruler',
   B09: 'places', 'E31.dorian.1': 'ruler', E09: 'moves', 'E08.one-note-change.1': 'moves'
 })) assert.equal(atlas.forLesson(reading).id, id);
 eq(sorted(routineIds), sorted(Object.keys(routines.ROUTINES)));

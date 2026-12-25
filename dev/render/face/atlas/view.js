@@ -31,6 +31,10 @@ export function rememberView(piece, state, reading, scroll = 0) {
     const kind = pick.kind ?? o.route?.kind ?? 'same';
     v.find = kind === 'same' && o.route?.kind === 'tuning' ? 'tuning' : kind;
     v.tuning = state.tuning;
+  } else if (id === 'boxes') {
+    v.view = piece.view;
+    v.set = piece.set;
+    if (v.seen) v.box = piece.front;
   } else if (id === 'seam') {
     v.shape = pick.shape ?? o.shape ?? 'fourths';
     v.tuning = state.tuning;
@@ -113,6 +117,16 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
         !string(v.tuning) || clean({ tuning: v.tuning }).tuning !== v.tuning) return null;
     o.route = { kind: v.find };
     o.tuning = v.tuning;
+  } else if (id === 'boxes') {
+    fields.push('view', 'set');
+    if (!['apart', 'together'].includes(v.view) || !['five', 'blue', 'seven'].includes(v.set)) return null;
+    o.view = v.view;
+    o.set = v.set;
+    if ('box' in v) {
+      fields.push('box');
+      if (!whole(v.box, 0, 4) || !v.seen) return null;
+      o.box = v.box;
+    }
   } else if (id === 'seam') {
     fields.push('shape', 'tuning');
     if (!['fourths', 'octaves'].includes(v.shape) || !['standard', 'allFourths'].includes(v.tuning)) return null;

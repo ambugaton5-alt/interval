@@ -28,8 +28,9 @@ Gold is the side of the box in front that lies nearer the nut, violet the one fa
 - Nothing about the missing box is given away: not in the words, not by the light, not on the neck.
 - It is not *Out of the box*. That one starts from a chord and leaves a box one string at a time. This one is about what the boxes share.
 
+- A word opens its own part of the page: *blues scale* the note in the narrow gap, *seams* the sides, a pentatonic its own kind. The page is home to the lessons on pentatonics, CAGED and scale shapes.
+
 ## Not settled
 
 - Nobody has played it with a guitar in hand, or judged by ear whether four bars to a box at 84 is a good pace.
 - In the traced picture the ink walks and the clay fades across to its new place. In the plain picture both walk. Clay that walked in the light too would be better.
-- It has not been set beside a lesson. `pentatonic`, `caged` and `hand-position` in the Library lead to it.

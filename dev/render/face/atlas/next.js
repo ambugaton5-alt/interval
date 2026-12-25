@@ -4,6 +4,7 @@
 const starts = {
   map: ['pitch', 'perfect-fifth', 'beat'],
   metric: ['subdivision', 'tempo', 'polyrhythm'],
+  counterpoint: ['voice-leading', 'melody', 'guide-tones'],
   'r:mine': ['strumming-pattern', 'subdivision', 'syncopation'],
   'r:ear': ['beat', 'offbeat', 'rest'],
   'r:country-strum': ['eighth-note', 'strumming-pattern', 'beat'],
