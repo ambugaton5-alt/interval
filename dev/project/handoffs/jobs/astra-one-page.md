@@ -50,6 +50,25 @@ Try an Ideas tab with the question directly under each small picture. The last l
 - [Page walk](../../../render/face/tools/one-page.cjs) starts at actual Library buttons and checks the visible words and links, the borrowed neck and a chain of returns. It breaks one reading and one suggestion through intercepted source in fresh test pages. The assertions reject both.
 - [Find](../../../render/face/tools/find.cjs) now checks the selected mode, the reading in the column and the old direct reader independently. Hand position is also indexed. 146 explicit first choices and 1,771 searches passed.
 
+The first full simultaneous run measured the Homes sample with the held note at 0.0863 RMS and without it at 0.0917. This failed the quieter accompaniment assertion. The full unchanged rerun measured 0.0968 with the note and 0.0881 without, and passed. This timing-sensitive comparison merits a human listen. Neither the engine nor the threshold changed.
+
+## Regression runs
+
+Node 24, fresh Playwright contexts and Chromium headless shell. Circle uses fractional advances with `--font-render-hinting=none`. Over ran on its own. The checks measure the page, musical state and recorded levels. They cannot judge feel, timbre or the appearance of the traced light on a physical display.
+
+| Check | Result |
+| --- | --- |
+| stage | checks 712 failed 0 |
+| ideas | checks 1056 failed 0 |
+| playing | 3004 checked, 0 wrong |
+| over | All 91158 right |
+| circle | checks 7399 failed 0 |
+| cards | 7335 checked, 0 wrong |
+| homes | checks 11380 failed 0 |
+| bars | checks 1663 failed 0 |
+| addresses | checks 789 failed 0 |
+| safe | 3385 checked, 0 wrong |
+
 ## Screens
 
 | View | Before | After |

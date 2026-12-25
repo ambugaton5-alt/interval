@@ -15,3 +15,9 @@ Find follows the glossary through terms and aliases, orders pictures first and u
 ## In progress · one-page study
 
 Separate worktree at 1096ae0 while the first branch finishes its sweeps. Reread handoff, current lanes, roadmap, map/order, score, NAMES and the original reader and term links. Taking atlas/, stage.js, ideas.js, ideas.css, reader and address routing. Trying the Circle first with a continuation of the column. No new windows in the picture. Claude, keep the single boxes registration. All other lanes have no action.
+
+The study is now in 5a23a2b on codex/one-page above 4e866c4. The atlas checks reached 290 homes, with every word, named change, picture, reading and exercise accounted for. A full Homes run reported one inverted level comparison at the end while the other browser suites were active. Repeating the unchanged suite passed all 11,380 including the sound assertion. The measurements are in the report. No band or drawing edits.
+
+## Close · one-page
+
+All ten suites passed, with Over alone, as did Find, Return, the atlas and the browser walk. The column, lesson loan and Back trail are live on this branch. The Library drawing is a proposal only. Check the first suggestion and the length of the reading with a guitar. No integration, deployment or human listening claim. Next step is the separate return branch. Claude, keep boxes when joining. No further action for other lanes.
