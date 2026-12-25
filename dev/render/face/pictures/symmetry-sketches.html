@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two scales and a stack · three studies</title>
+<style>
+body{margin:0 auto;padding:3vw;max-width:1840px;color:#262622;background:#f6f1e6;font:1rem/1.35 system-ui,sans-serif}
+h1,h2{font:normal 2rem Georgia,serif;margin:.7em 0 .35em}h2{font-size:1.5rem}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+figure{margin:0}svg{display:block;background:#ebe4d2;color:#30302c;width:100%}
+figcaption{margin-top:.5em}text{font:21px Georgia;text-anchor:middle;dominant-baseline:central}
+@media(max-width:980px){section{grid-template-columns:1fr;gap:1.15em}}
+</style>
+<h1>Two scales and a stack</h1>
+<main></main>
+<script>
+const blue='#234f99',green='#156c52',ink='#33302c',pale='#a59d8b'
+const path=(a,b,c=ink,w=2)=>'<path d="M'+a+' L'+b+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+const word=([x,y],t,c=ink)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'">'+t+'</text>'
+const clay=([x,y],t,c=ink)=>'<circle cx="'+x+'" cy="'+y+'" r="17" fill="'+c+'"/>'+word([x,y],t,'#fffdf1')
+const series=(n,f)=>Array.from({length:n},(_,i)=>f(i))
+const trail=(a,c=ink)=>a.map((p,i)=>i?path(a[i-1],p,c,2.5):'').join('')
+const ring=(x,y,n,r,turn=0)=>series(n,i=>[x+r*Math.sin(i*2*Math.PI/n+turn),y-r*Math.cos(i*2*Math.PI/n+turn)])
+const wheel=(a,n,c)=>trail([...a,a[0]],c)+a.map((p,i)=>clay(p,n[i],c)).join('')
+const main=document.querySelector('main')
+function row(title,ideas){
+  const drawings=ideas.map(([name,svg])=>'<figure><svg viewBox="0 0 620 205" role="img" aria-label="'+name+'">'+svg+'</svg><figcaption>'+name+'</figcaption></figure>').join('')
+  main.insertAdjacentHTML('beforeend','<h2>'+title+'</h2><section>'+drawings+'</section>')
+}
+const half=['C','D♭','E♭','E','F♯','G','A','B♭','C']
+const pairs=series(9,i=>[38+45*(3*Math.floor(i/2)+i%2),i%2?60:138])
+const rowA=series(4,i=>[76+136*i,58]),rowB=rowA.map(([x])=>[x+60,146])
+const rise=series(9,i=>[38+68*i,173-12*(3*Math.floor(i/2)+i%2)])
+row('Diminished scale',[
+ ['A · Two diminished seventh chords, a fret apart.',trail(rowA,blue)+trail(rowB,green)+rowA.map((p,i)=>path(p,rowB[i],pale)+clay(p,half[i*2],blue)+clay(rowB[i],half[2*i+1],green)).join('')],
+ ['B · Each pair fits in the same three frets.',trail(pairs,pale)+series(4,i=>path(pairs[2*i],pairs[2*i+1],blue,4)).join('')+pairs.map((p,i)=>clay(p,half[i],i%2?ink:blue)).join('')+series(13,i=>path([38+45*i,179],[38+45*i,189],pale)).join('')],
+ ['C · The height of the climb gives the size of each step.',rise.slice(1).map(([x,y],i)=>trail([rise[i],[x,rise[i][1]],[x,y]],blue)).join('')+rise.map((p,i)=>clay(p,half[i])).join('')]
+])
+const one=['C','D','E','F♯','G♯','A♯'],other=['D♭','E♭','F','G','A','B']
+const comb=series(6,i=>[36+99*i,57]),shift=comb.map(([x])=>[x+49.5,144])
+row('Whole-tone scale',[
+ ['A · Two rings, the second turned by a single fret.',wheel(ring(160,102,6,77),one,blue)+wheel(ring(460,102,6,77,Math.PI/6),other,green)+word([310,103],'+1 fret')],
+ ['B · Every other fret on a single string.',trail(comb,blue)+trail(shift,green)+comb.map((p,i)=>path(p,shift[i],pale)+clay(p,one[i],blue)+clay(shift[i],other[i],green)).join('')],
+ ['C · Take alternate notes and two augmented chords appear.',wheel(ring(160,107,3,76),[one[0],one[2],one[4]],blue)+wheel(ring(460,96,3,76,Math.PI/3),[one[1],one[3],one[5]],green)]
+])
+const chord=['C','F','B♭','E♭'],rise4=series(4,i=>[56+i*106,168-44*i]),stack=rise4.map(([,y])=>[544,y])
+const column=(x,heights,names,c)=>{const a=heights.map(y=>[x,y]);return trail(a,c)+a.map((p,i)=>clay(p,names[i],c)).join('')}
+row('Quartal harmony',[
+ ['A · The same bass under thirds and fourths.',column(125,[172,125,87,40],['C','E','G','B'],ink)+word([220,100],'Thirds')+column(410,[179,129,79,29],chord,blue)+word([505,100],'Fourths')],
+ ['B · Add one note at a time.',series(4,i=>column(90+147*i,stack.slice(0,i+1).map(p=>p[1]),chord,blue)).join('')],
+ ['C · Fold the climb into one chord.',rise4.map((p,i)=>path(p,stack[i],pale)).join('')+trail(rise4,blue)+trail(stack,blue)+rise4.map((p,i)=>clay(p,chord[i],blue)+clay(stack[i],chord[i],blue)).join('')+word([119,46],'One at a time')+word([424,144],'Together')]
+])
+</script></html>
