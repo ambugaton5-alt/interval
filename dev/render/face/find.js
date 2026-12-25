@@ -88,7 +88,7 @@ export function pictures(t, hit, entries, glossary) {
       if (!score && q.length >= 3 && x.terms.some(id => [...namesOf(id, glossary)].some(n => n.startsWith(q))))
         score = 70;
     }
-    if (score) out.push({ x, score, tool });
+    if (score) out.push({ x, score, tool, term });
   }
   return out;
 }

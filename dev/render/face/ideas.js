@@ -8,7 +8,7 @@ import { theoryMap, entry as mapEntry, thumbnail as mapThumb } from './map/page.
 export const LOOSE = 15, DAYS = [1, 3, 7, 16, 35], DAY = 864e5;      // pieces off the strings are numbered as if they lay on a sixteenth string
 export const LIST = [
   mapEntry, placesEntry, ...farEntries,
-  { id: 'doors', subject: 'The neck', terms: ['pentatonic', 'caged', 'position'], name: 'Out of the box', ask: 'How do you leave a box and come back another way?', words: 'Grow a chord into a scale. Slide to the next position and return through another door', steps: [[0, 'm'], [0, 'm7'], [0, 'm']] },
+  { id: 'doors', subject: 'The neck', terms: ['pentatonic', 'caged', 'position', 'hand-position'], name: 'Out of the box', ask: 'How do you leave a box and come back another way?', words: 'Grow a chord into a scale. Slide to the next position and return through another door', steps: [[0, 'm'], [0, 'm7'], [0, 'm']] },
   { id: 'ruler', subject: 'Scales and keys', terms: ['mode', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian'], name: 'Mode ruler', ask: 'Which one note turns one mode into the next?', words: 'Seven modes from bright to dark, every note over its own fret' },
   { id: 'moves', subject: 'Harmony', terms: ['voice-leading', 'common-tone'], name: 'One chord to the next', ask: 'What changes when C becomes Am?', words: 'How one chord turns into another, note by note. Two stay and one moves. Lines, bend a chord' },
   { id: 'circle', subject: 'Scales and keys', terms: ['circle-of-fifths', 'key-signature', 'key', 'relative-key', 'parallel-key'], name: 'Circle of Fifths', ask: 'What changes when you go one step round?', words: 'Seven neighbours are a key. Move the key, only home, or only the notes. Key signature, sharps and flats, modes, chords of a key, tuning' },
@@ -168,6 +168,20 @@ export function ideas(P) {
   }
   const playKeyOf = (on, name, act) => el('button.pkey.dark', { 'data-k': 'iplay', title: 'Space', on: act }, el('i', { html: on ? '<svg viewBox="0 0 10 10"><path d="M1.5 1.5H8.5V8.5H1.5Z"/></svg>' : '<svg viewBox="0 0 10 10"><path d="M1.8 .8L9 5L1.8 9.2Z"/></svg>' }), el('span', {}, on ? 'Stop' : name));
   const K = { txt, line, piece, key, playKey, playKeyOf, swap, head, homes, homeKey, sing, perform, strike: l => { P.open_(); sound.ready(l.map(n => ({ s: n.s, f: n.f, midi: midi(n.s, n.f) }))).then(() => { const t0 = sound.context().currentTime + .02; for (const n of l) sound.play(keyOf(n.s, n.f), n.s, n.f, midi(n.s, n.f), t0 + n.t, n.v, n.d).catch(() => {}); P.board().wake(); }).catch(() => {}); }, hush, settleOn, and, songs: P.songs, words: P.words, playing: () => !!run, tip }, { picture, rhythm } = more(P, K), MAKE = { map: theoryMap(P, K, about), places: places(P, K), ...farPages(P, K), ruler, moves: changes(P, K), seam, bars: bars(P, K), doors: doors(P, K), homes: fork(P, K), circle: circle(P, K) };
-  const make = (id, o = {}) => { const g = fresh_(id, o); if (g) { g.o = o; open_ = g; } return g; }, fresh_ = (id, o) => MAKE[id]?.(o) ?? (pictures[id] ? picture({ ...o, id }) : o.block || o.doc || o.song || id === 'r:ear' ? rhythm({ ...o, id }) : id.startsWith('r:') ? rhythm({ ...o, term: id.slice(2) }) : null);
-  return { icon, thumb: x => x.id === 'map' ? mapThumb : x.id === 'places' ? placesThumb : farThumb[x.id] ?? (x.steps ? strands(x.steps) : thumb(x.id)), make, hush, get playing() { return !!run || !!open_?.busy; }, again: () => { P.playing(); }, due: (now = Date.now()) => ALL.filter(x => P.store.ideas?.[x.id]?.due <= now), later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
+  // A word without a plate uses the ordinary neck. There is no vacant
+  // picture above it. Its sound is the example already written on the card.
+  function wordPage(id, o) {
+    const name = P.termName(o.term);
+    const me = {
+      id, name, kind: 'idea', bare: true, total: 1,
+      begin: () => ({ tonic: o.tonic, scale: o.scale, tab: 'neck', show: 'scale', box: null, symbol: null, over: null }),
+      scene: st => model.scene(st), least: () => 12, side: () => 0, tall: () => 0,
+      loose: () => [], spot: () => null, draw: () => {},
+      play: () => P.hearWord(o.term),
+      words: () => [head('map', 'Library'), el('h1', {}, name), el('p.note', {}, homeKey(me), ' ' + makeKey(P.state().tonic, P.state().scale).scale.name), homes(me)]
+    };
+    return me;
+  }
+  const make = (id, o = {}) => { const g = fresh_(id, o); if (g) { g.o = o; open_ = g; } return g; }, fresh_ = (id, o) => id.startsWith('word:') ? wordPage(id, o) : MAKE[id]?.(o) ?? (pictures[id] ? picture({ ...o, id }) : o.block || o.doc || o.song || id === 'r:ear' ? rhythm({ ...o, id }) : id.startsWith('r:') ? rhythm({ ...o, term: id.slice(2) }) : null);
+  return { icon, thumb: x => x.id === 'map' ? mapThumb : x.id === 'places' ? placesThumb : farThumb[x.id] ?? (x.steps ? strands(x.steps) : thumb(x.id)), make, adopt: piece => { open_ = piece; }, hush, get playing() { return !!run || !!open_?.busy; }, again: () => { P.playing(); }, due: (now = Date.now()) => ALL.filter(x => P.store.ideas?.[x.id]?.due <= now), later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
 }

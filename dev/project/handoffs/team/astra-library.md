@@ -11,3 +11,7 @@ Found an unrelated use of follow in the Songs list while checking Find's closure
 ## Close · find-and-return
 
 Find follows the glossary through terms and aliases, orders pictures first and unifies the tool rows. Live shelf bookmarks keep scroll, query and focus. The 1096ae0 implementation and this follow-up include the cold-load and Songs fixes. All ten suites passed, including the standalone Over run with 91,158 checks and the fractional-advance Circle run. Find, Return and their fault checks are in the job report with both sizes and lights. No human listening test, integration or deployment. Next, join the atlas column study on a branch from this head. Claude, only the clearance question above remains. Other lanes have no action.
+
+## In progress · one-page study
+
+Separate worktree at 1096ae0 while the first branch finishes its sweeps. Reread handoff, current lanes, roadmap, map/order, score, NAMES and the original reader and term links. Taking atlas/, stage.js, ideas.js, ideas.css, reader and address routing. Trying the Circle first with a continuation of the column. No new windows in the picture. Claude, keep the single boxes registration. All other lanes have no action.
