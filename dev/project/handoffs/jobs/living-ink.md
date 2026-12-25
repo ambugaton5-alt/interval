@@ -33,6 +33,7 @@ All are the traced light, drawn on a processor, so they are a little grainy. At 
 | [Blocks and steps](living-ink/blocks-steps.webp) | Before and after |
 | [Close up](living-ink/close.webp) | Before and after, about 30 pixels a millimetre |
 | [Laid, wet, dry, leaving](living-ink/life.webp) | A curve, a line, a ring and a word, about 18 pixels a millimetre |
+| [Lit by its notes](living-ink/lit.webp) | E, B and G are sounding. The lines between them take light and keep their colours |
 | [Samples](living-ink/samples.webp) | Night and day |
 | [An idea page with its picture in ink](living-ink/idea-seam.webp), [another](living-ink/idea-moves.webp), [and another](living-ink/idea-ruler.webp) | Before and after |
 
