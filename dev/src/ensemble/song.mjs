@@ -11,6 +11,7 @@ import { sheetFor } from './mix.mjs';
 import { strip, sing } from './players.mjs';
 import { recolour, carry, ABOUT } from './modes.mjs';
 import { pairScore } from './pairs.mjs';
+import { tasteOf } from './choices.mjs';
 
 export const VERSION = 1;
 const START = {
@@ -73,7 +74,7 @@ export class Song {
   }
   /** The band as it was written, with a soloist in front of it. The solo is remembered, so a new tempo, sound or part doesn't make them start thinking again. */
   *joined(s, spans, doc, take) {
-    const key = JSON.stringify([doc.text, doc.key, doc.meter, doc.group, doc.style, doc.seed, doc.stay, doc.soloist, doc.controls.space, doc.tune ? s.hook : 0, spans, take]), had = this.solos.get(key), x = { ...s, tracks: { ...s.tracks }, band: s, take };
+    const key = JSON.stringify([doc.text, doc.key, doc.meter, doc.group, doc.style, doc.seed, doc.stay, doc.soloist, doc.controls.space, doc.tune ? s.hook : 0, spans, take, tasteOf(doc.taste)]), had = this.solos.get(key), x = { ...s, tracks: { ...s.tracks }, band: s, take };
     if (had) { x.tracks.lead = had.lead; x.solo = had.solo; if (doc.soloist === 'whole') support(x, spans.map(([a, z]) => ({ a, z })), had.solo.said, had.solo.notes); return x; }
     yield* improvising(x, { sing, fluent, seed: (doc.seed + take * 7919) % 1e6, spans, theme: doc.tune ? s.hook : null, strict: !!doc.stay, follow: doc.soloist === 'whole', tries: 18 }); this.solos.set(key, { lead: x.tracks.lead, solo: x.solo }); if (this.solos.size > 12) this.solos.delete(this.solos.keys().next().value); return x;
   }

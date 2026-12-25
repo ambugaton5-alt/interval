@@ -68,7 +68,7 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
     return maps[k] = P.shapes(w.startsWith('gtr') ? 'gtr' : 'keys', { ...spec, target: spec.target ?? { gtr2: 70, keys: 70, keys2: 77 }[w] ?? null }, { ...base, changes: tl.changes.filter(c => c.sec === sec), r: R('shape', w, again), loop: false });
   };
 
-  const score = { version: 1, crew: team, pass, chart, style: style.id, styleObj: style, bpm: chart.bpm, seed, controls: C, approach, loop, sections: secs, tl, tracks, hook, said: memory.said, ledger, len: tl.len }, grid = chart.m.comp ? 3 : style.grid;
+  const score = { version: 1, taste, crew: team, pass, chart, style: style.id, styleObj: style, bpm: chart.bpm, seed, controls: C, approach, loop, sections: secs, tl, tracks, hook, said: memory.said, ledger, len: tl.len }, grid = chart.m.comp ? 3 : style.grid;
   const enterAt = w => { const x = style.enter?.[w]; return x && secs[0].role === 'intro' ? tl.bars[secs[0].from + Math.round(secs[0].n * x)]?.at ?? 0 : 0; };
   for (const sec of secs) {
     const on = present.filter(w => castFor(w, sec, style, C)), units = [];

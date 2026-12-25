@@ -4,6 +4,8 @@
 export const CHOICES = {
   rest: { now: true, heard: null, what: 'a loop is only offered if its chords don’t fall into another home', was: '886 of 20,139 loops had a cadence into some other key' },
   riffs: { now: true, heard: null, what: 'heavy and prog riffs are written as a call with two answers, with the kick and the bass written alongside, and every section is a treatment of the one idea', was: 'one short figure repeated and slid to the next chord, with a drum pattern beside it' },
+  time: { now: true, heard: null, what: 'a jazz solo keeps time the way people do: nearly even eighths laid behind the beat, double time dead on it, phrases that start between beats', was: 'every offbeat on the third of the triplet and nearly every phrase starting on a beat' },
+  talk: { now: true, heard: null, what: 'solos end their sentences the way people do: short more often than long, on a colour as often as a safe note, with real silences, long and short sentences, and an idea that is changed each time it comes back', was: 'phrases of about the same length that ended on a long chord tone' },
   tell: { now: true, heard: null, what: 'the note that makes the mode is on top of a chord and held, and the players see to it together', was: 'it could sit in the middle of a chord a fifth of a beat long' },
 };
 export const NAMES = Object.keys(CHOICES);

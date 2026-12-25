@@ -76,7 +76,7 @@ export class Performer {
     }
     const { score, ck, exact } = this, st = score.styleObj, P = this.who(ch), line = ch === 'lead' || ch === 'gtr3'; let off = n.off || 0, w = 1;
     if (ch === 'drums') { if (n.lane === 'S' || n.lane === 'X') off += st.lag?.snare || 0; if (n.lane === 'P') off += st.lag?.foot || 0; }
-    else { if (this.drum.has(n.t)) off += this.drum.get(n.t) * .4; if ((line || n.role === 'hook') && st.swing === 'jazz' && n.t % T === 0 && n.d <= T) off += 60000 / score.bpm * .07; }
+    else { if (this.drum.has(n.t) && !n.placed) off += this.drum.get(n.t) * .4; if ((line || n.role === 'hook') && st.swing === 'jazz' && !n.placed && n.t % T === 0 && n.d <= T) off += 60000 / score.bpm * .07; }
     let plus = 0; if (ch === 'drums' && n.tag !== 'count' && this.loose[0]) { const [touch, time] = this.loose, g = rng(score.seed, 'limb', n.t, n.lane), j = rng(score.seed, 'body', n.t), three = q => q() + q() + q() - 1.5, w = n.human ? .7 : 1; off += time * w * (three(g) * 15 + three(j) * 12 + (n.lane === 'K' ? -2 : 0)); plus = touch * w * three(g) * (n.v < .36 ? .12 : 'HRBO'.includes(n.lane) ? .27 : 'CP'.includes(n.lane) ? .16 : .22); }
     const free = ch === 'drums' || n.role === 'solo' ? 0 : HAND[ch] ?? (/^gtrR?$/.test(ch) ? score.controls?.strum || 0 : 0);
     if (free && this.loose[0]) { // the whole hand together, then each finger, over a slow swell of a couple of bars
