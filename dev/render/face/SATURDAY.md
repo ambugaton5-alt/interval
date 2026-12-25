@@ -33,10 +33,11 @@ Close Interval, then double-click `dev\render\face\One neck.cmd`. Your songs are
 | 2 | Play the same app song both ways: **Band**, then **Played by** | Whether songs should move to the new band |
 | 3 | Open **Library**, then **Pictures**: Four cadences, Borrowed chord and the Mode ruler. In the Mode ruler press **Darker** down to Dorian, play each one, then turn on **Guess before you see** | Whether the pictures teach, whether they read from your chair, and whether the page is calm |
 | 4 | **Practice**, then *Old faithful*. Guitar plugged in, press **Listen to me**, and go through **Hand**, **Strokes**, **Memory** and **Alone**. Stop after six rounds of each and read what it says | Whether it hears your strokes through the interface, whether what it says is true, and whether the swinging pick helps your hand or only your eye |
-| 5 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
-| 6 | Five exercises in **Practice**, any five | Which stay |
-| 7 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |
-| 8 | **Band**, then save a track as WAV | Finished recordings have never been made from this page with the real library |
+| 5 | Open one of your songs, press **Lines** above its bars, then **Play** and **Listen to me**. Hold one string's line through the band for six rounds. Then **Bend it yourself**, and drag one note of the last chord | Whether it hears one guitar note under a band, whether what it says is true, and whether following one string changes how you see the chords |
+| 6 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
+| 7 | Five exercises in **Practice**, any five | Which stay |
+| 8 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |
+| 9 | **Band**, then save a track as WAV | Finished recordings have never been made from this page with the real library |
 
 Say what you hear in plain words. *Bass too loud in funk* is enough to work from.
 

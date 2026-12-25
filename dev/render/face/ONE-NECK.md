@@ -21,7 +21,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | Idea | Its question | Opens from |
 | --- | --- | --- |
 | Mode ruler | Which one note turns one mode into the next? | Tools, Library, Find, `#/fretboard/ruler`, `#/fretboard/modes` |
-| Two stay and one moves | What changes when C becomes Am? | Library, Find, `#/fretboard/explain?demo=D06` |
+| One chord to the next | Which notes stay, which move, and why does it work? | Practice, **Lines** over a song, lessons, 23 words, Library, Find, `#/fretboard/explain?demo=D06` |
 | Why the shape bends | Why does a shape change between strings 3 and 2? | Library, Find, `#/fretboard/explain?demo=D02` |
 
 - An idea is an `ex` of kind `idea`: `scene` for the neck, `loose` for the pieces in the picture, `draw` for the rest of it, `words` for the column. The neck and the song come back as they were.
@@ -86,6 +86,10 @@ Groove's document is the only score. `band.round(plan, bpm)` plays it on the ban
 
 **Everything that is not the song borrows the neck.** An exercise, a figure and a chord page each say what to show, and End, Back or Esc returns the song exactly as it was, on the same instrument. A loop from a lesson takes the song's place the same way. `tools/places.cjs` opens every one of them and compares.
 
+## Three strings, three lines
+
+25 December. *How notes move* and the two exercises beside it are one tool, **One chord to the next**. `voices/` holds it and [VOICES.md](voices/VOICES.md) says why. It keeps the chart's own chords. `stage.js` lends it `chordAt` (any symbol, read once), `linesOf` (a section as chords with lengths) and `loopOf` (chords as a song the band can play). In the menu's state, `symbol` with `then` is a pair that didn't come from the open song.
+
 ## Files
 
 `stage.html`, `stage.css`, `stage.js` the page. `menu.js` the list in Show, pure. `songs.js` songs as chords, pure. `write.js` every edit to a song, and reading typed chords, pure. `loops.js` the 169 progressions and the lessons' play cards, pure. `band.js` the one door to the app's band. `drills.js` the fourteen exercises, over `shape/` (One Shape's own files, unchanged). `follow.js` Follow the light. `figures.js` every lesson figure as something the neck can show, pure. `reader.js` a lesson as this page prints it. `routines.js` the six routines in lessons, with their cues in this page's words. `addresses.js` where each address of the old app opens here, pure. `flat.js` the plain neck. `changes.js` what fits each chord, what changed and what is coming, pure. `bench.js` the tools. `find.js` what a search meant, pure. `listen.js` the guitar. `over.js`, `track.js`, `forms.js` playing over a scale; `ensemble.js` the new band behind the same door; `bands.js` which of the two is playing.
@@ -100,6 +104,7 @@ Groove's document is the only score. `band.round(plan, bpm)` plays it on the ban
 | `tools/playing.cjs` | Every song on the page: the neck prints what fits, bars stand clear of each other, coming notes come on time and leave |
 | `tools/scale.cjs` | Every scale in every style, and a track beside everything else on the page |
 | `tools/rhythm.cjs` | Every rhythm at every step and three window sizes, played on the band's clock with a pretend player, against the band's own score for 96 songs, and 268 passages opened and left |
+| `tools/voices.cjs`, `voices/voices.test.mjs` | One chord to the next: the voices against every way of planting a mistake, the page against every song |
 | `tools/pictures.cjs` | The twelve pictures in every key and three window sizes, and every press |
 | `rhythm/hand.test.mjs`, `strokes.test.mjs` | The swing under each strum, what is said about your strokes, and strokes heard from strings whose timing is known |
 | `tools/addresses.cjs`, `write.cjs`, `menu.cjs`, `stage.cjs` | Links, edits, the old control values, three window sizes |
