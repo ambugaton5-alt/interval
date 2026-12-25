@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Where to hear it · Interval</title>
+<link rel="stylesheet" href="paper.css">
+</head><body>
+<header>
+  <strong><svg viewBox="0 0 52 28" width="52" aria-hidden="true"><path d="M0 14H52" stroke="currentColor" stroke-width="2"/><path d="M14 1L27 14 14 27 1 14Z" fill="#ca4329"/><circle cx="40" cy="14" r="10" fill="#345caf"/></svg>interval</strong>
+  <span>Where to hear it</span>
+  <button id="theme">Night</button>
+</header>
+<main>
+  <div id="bar">
+    <label>Idea <select id="ideas"></select></label>
+    <button id="missing">Without an example</button>
+  </div>
+  <div id="spread">
+    <nav aria-label="Examples">
+      <div id="choices"></div>
+      <select id="more" aria-label="Other examples"></select>
+    </nav>
+    <article>
+      <div id="location"></div>
+      <h1></h1>
+      <p id="range"></p>
+      <div id="chart"></div>
+      <p id="listen"></p>
+    </article>
+  </div>
+</main>
+<dialog><form method="dialog"><h2>Without a clear example</h2><button>Close</button></form>
+<p>The charts leave these ideas open. A suggestion to play a solo tells us little about the notes someone will choose.</p>
+<section id="gaps"></section></dialog>
+<script type="module" src="preview.js"></script></body></html>
