@@ -2,9 +2,9 @@
 
 Job 9 · `codex/second-look` · based on `one-neck` at `62baca181ae47002979bbd3fd6595878c044787f`
 
-**46 reproduced findings, ranked by harm to the player.** The highest risk is losing a song after the page says it was saved. Even a normal volume change in another tab can do it. The four existing Node checks passed. The probes below exercise additional combinations, failures and transitions.
+**47 reproduced findings, ranked by harm to the player.** The highest risk is losing a song after the page says it was saved. Even a normal volume change in another tab can do it. The four existing Node checks passed. The probes below exercise additional combinations, failures and transitions.
 
-I read [ONE-NECK.md](../../../render/face/ONE-NECK.md), [OVER.md](../../../render/face/OVER.md) and all 13 requested modules in full. The remote advanced during review. I rebased the report branch, read the additions and changes, and reran the checks at the new tip. The results below refer to that tip.
+I read [ONE-NECK.md](../../../render/face/ONE-NECK.md), [OVER.md](../../../render/face/OVER.md) and all 13 requested modules in full. The remote advanced during review. I rebased the report branch, read the additions and changes, and reran the checks at the new tip. On a fresh check after the push, GitHub still pointed to the same commit. All 15 files matched the reviewed versions. I replayed the earlier proofs and added the speed check in finding 30.
 
 I used the return guarantees in [ONE-NECK.md:12,47](../../../render/face/ONE-NECK.md#L12) and the rule for showing chord changes at line 15. Source links point to the first cited line. Each proof link leads to a runnable command and its observed output. The steps describe how to reach the code from the page. I ran the checks in Node.
 
@@ -190,13 +190,19 @@ Open a 92 bpm song, slow it to 64 and drag across two bars. The loop request say
 
 [stage.js:67,133–136,203–204,218](../../../render/face/stage.js#L67) · [write.js:14–15](../../../render/face/write.js#L14) · [songs.js:27](../../../render/face/songs.js#L27) · [Proof 3 · A9](#proof-3)
 
-### 30. Each time round shows a saved change the band never receives
+### 30. The band speeds up while the display stays at 240 bpm
+
+Start a C major rock track at 240 bpm with fresh practice settings. Choose **Each time round → 10 faster → Every time** and leave the automatic top speed alone. The band schedules 240, 250, 260 and 270 bpm. The footer still reads 240 each time. The controls set a ceiling of 270, but the page model caps incoming speeds at 240. With the previous displayed value already 240, the tempo handler sees no change and sends no correction.
+
+[track.js:40–41](../../../render/face/track.js#L40) · [over.js:90,93](../../../render/face/over.js#L90) · [ensemble/transport.mjs:45,51–55,76–80](../../../src/ensemble/transport.mjs#L45) · [ensemble.js:20,23](../../../render/face/ensemble.js#L20) · [stage.js:21,66–67,104,211,500](../../../render/face/stage.js#L21) · [model.js:29,39](../../../render/face/model.js#L29) · [Proof 24](#proof-24)
+
+### 31. Each time round shows a saved change the band never receives
 
 Choose **Each time round → Up a half step → Every time** and reload with that track selected. The row still says “up a half step”. At startup the page submits the order before opening any song. It sends null. Opening the saved track never resubmits it, so playback requests no drill and no gaps until another selection.
 
 [stage.js:20,499–506](../../../render/face/stage.js#L20) · [track.js:14,31,40](../../../render/face/track.js#L14) · [ensemble.js:45,56](../../../render/face/ensemble.js#L45) · [Proof 15](#proof-15)
 
-### 31. Follow the light leaves the song at the exercise tempo
+### 32. Follow the light leaves the song at the exercise tempo
 
 Start on bass at 108 bpm. Enter **Follow the light**, press Faster once and End. The bass returns at 112. The End handler explicitly keeps the exercise tempo for this one exercise, contrary to the documented return to the original song settings.
 
@@ -204,91 +210,91 @@ Start on bass at 108 bpm. Enter **Follow the light**, press Faster once and End.
 
 ## Notes, positions and lesson controls
 
-### 32. Changing figure versions can play the wrong tuning or chord
+### 33. Changing figure versions can play the wrong tuning or chord
 
 In E26 **Three tunings, three sounds**, start on Drop D and use the next button below the neck or Right arrow to reach DADGAD. Nine of twelve steps use different pitches from the drawing. The first string shows D4 (62) while the player still uses E4 (64). In u12 advance twice from **A over Am** to **G over G**. The new backing calls for G, D and B. The root remains A and the backing sends E and C. Both navigation paths change only the view index, skipping the tuning and backing setup used by the lesson buttons.
 
 [stage.js:125,259,262,274,494](../../../render/face/stage.js#L125) · [figures.js:14,52,69](../../../render/face/figures.js#L14) · [hands.js:10,125,128](../../../render/face/hands.js#L10) · [Proof 3 · A3](#proof-3)
 
-### 33. Both bands can point to a fret behind the capo
+### 34. Both bands can point to a fret behind the capo
 
 Put a capo at fret 5 on standard guitar. Take the first guitar event on a C major rock track, MIDI 48 (C3). Both position functions select the A string at fret 3 (45 + 3), behind the capo. The low E string at fret 8 (40 + 8) is available. The functions check the string’s starting fret and neck length but omit the capo.
 
 [stage.js:26,450,453,521](../../../render/face/stage.js#L26) · [ensemble.js:84–87](../../../render/face/ensemble.js#L84) · [band.js:67–73](../../../render/face/band.js#L67) · [Proof 16](#proof-16)
 
-### 34. Retuning can turn a lesson’s G chord into a wrong grip
+### 35. Retuning can turn a lesson’s G chord into a wrong grip
 
 Open B05C **G to C, then D** on standard guitar and let the G grip display. Switch to Drop D in Settings. The cached 320003 now starts on F2 (38 + 3 = 41), down from G2 (40 + 3 = 43). Switching to four-string bass gives two nonnumeric pitches. Recomputing the grip rejects it on both tunings. The cache is attached to the loop without a tuning or string count.
 
 [stage.js:32–36,67,142,339,358](../../../render/face/stage.js#L32) · [loops.js:18–23](../../../render/face/loops.js#L18) · [Proof 17](#proof-17)
 
-### 35. Practice gives different chords from the selected change
+### 36. Practice gives different chords from the selected change
 
 Choose **Late Lunch → Practice → Dm9 to G13**. The change generator produces Dm9 to plain G. The quality table has no 13, so the fallback loses the seventh F and thirteenth E. In **Four Chords in G**, D/F♯ to Em becomes D to Em because the displayed bass is separate from the symbol passed to Practice. The probe shows the pair before each chord is repeated.
 
 [stage.js:297,331,333](../../../render/face/stage.js#L297) · [songs.js:11,21](../../../render/face/songs.js#L11) · [Proof 18](#proof-18)
 
-### 36. Starting at the second chord of a split bar starts the first chord
+### 37. Starting at the second chord of a split bar starts the first chord
 
 Put C and Dm in the first bar of a scale track. Select Dm, then Play. The page passes segment 1. The new band sends exactly the same chart start for segments 0 and 1. The transport takes a bar number and starts at that bar’s beginning, so C comes first.
 
 [stage.js:154–156,218](../../../render/face/stage.js#L154) · [ensemble.js:43–46](../../../render/face/ensemble.js#L43) · [ensemble/transport.mjs:30–31](../../../src/ensemble/transport.mjs#L30) · [Proof 14](#proof-14)
 
-### 37. A ukulele comparison asks for a fret beyond the neck and can omit the chord’s third
+### 38. A ukulele comparison asks for a fret beyond the neck and can omit the chord’s third
 
 Use high-G ukulele, key C. On the D chord page pick **D shape, fret 12 → Change it to Dmaj7**. The result 14,14,14,16 needs C♯ at fret 16 on a 15-fret neck. The picture filters that fret out but the playback steps retain it. The search allows 22. On **C7 → Open → Cm7**, it returns 0031 (G C G B♭), omitting the required E♭. Missing a required tone only adds a cost. The reachable 3333 contains all four tones.
 
 [stage.js:289–293,327–328](../../../render/face/stage.js#L289) · [changes.js:90–93](../../../render/face/changes.js#L90) · [figures.js:18–19](../../../render/face/figures.js#L18) · [model.js:68](../../../render/face/model.js#L68) · [Proof 19](#proof-19)
 
-### 38. Show it on the neck ignores the lesson’s starting note
+### 39. Show it on the neck ignores the lesson’s starting note
 
 From a fresh neck, u09 **One A, four places** calls for the ukulele’s open A. It opens guitar C positions. B06 requests string 3 fret 2, A3, up three semitones to C4. It shows G to B♭. B09 requests B at fret 4 on the G string and shows G. The converter fixes the instrument to standard guitar and never passes the supplied anchor to the model.
 
 [reader.js:24](../../../render/face/reader.js#L24) · [figures.js:59–62](../../../render/face/figures.js#L59) · [stage.js:264](../../../render/face/stage.js#L264) · [readings/u09.md:8,35](../../../corpus/src/readings/u09.md#L8) · [readings/B06.md:131](../../../corpus/src/readings/B06.md#L131) · [readings/B09.md:34](../../../corpus/src/readings/B09.md#L34) · [Proof 20](#proof-20)
 
-### 39. Two mode links both open major
+### 40. Two mode links both open major
 
 Press **See it on the neck** on the two rule cards in LX-NAMES. Both URLs say major. Rotating harmonic minor to degree 5 gives E Phrygian dominant with F natural. E major uses F♯. Rotating melodic minor to degree 4 gives C Lydian dominant with F♯ and B♭. C major has neither. The link builder only knows the diatonic family.
 
 [reader.js:16,20–21](../../../render/face/reader.js#L16) · [addresses.js:12](../../../render/face/addresses.js#L12) · [stage.js:284](../../../render/face/stage.js#L284) · [Proof 20](#proof-20)
 
-### 40. The Circle plays a different root for V
+### 41. The Circle plays a different root for V
 
 Set C major pentatonic and press **Hear V fall to I**. The first chord sent is A7. The fifth above C is G, seven semitones up, and ordinary C major sends G7. The circle labels its degrees from major or minor but takes array entry five from the active scale for playback. In C minor pentatonic the same calculation sends B♭m for v, whose root should also be G.
 
 [bench.js:35,38–41,51](../../../render/face/bench.js#L35) · [Proof 21](#proof-21)
 
-### 41. Track explanations can still name the old notes or bars
+### 42. Track explanations can still name the old notes or bars
 
 Move D Phrygian in Prog metal to E Phrygian. The chords change to Em and F but the explanation says E♭ is a half step above home. The flat second above E is F. Separately, drag bars 3–4 of the default A blues shuffle into a loop. Both bars are A7, yet the sentence says IV comes in bar two. The same-mode key change and the shortened loop both retain the old explanation.
 
 [stage.js:136,147,177](../../../render/face/stage.js#L136) · [track.js:27,32](../../../render/face/track.js#L27) · [over.js:54–55,78](../../../render/face/over.js#L54) · [Proof 5](#proof-5)
 
-### 42. The lesson player drops whole strums
+### 43. The lesson player drops whole strums
 
 In B13 **One string at a time**, six individual picks survive but the final six-string group disappears. In N06 **Inside the shapes you know**, two groups of five and three notes become a three-note fallback. Individual string/fret pairs and drum taps have paths through the converter. Grouped contacts have neither. The bs01 control confirms all twelve drum hits now survive.
 
 [figures.js:50–52,69](../../../render/face/figures.js#L50) · [lab.js:524–550](../../../../lab.js#L524) · [readings/B13.md:148–152](../../../corpus/src/readings/B13.md#L148) · [Proof 20](#proof-20)
 
-### 43. Accented beats vanish from four lessons
+### 44. Accented beats vanish from four lessons
 
 The first HV06 **Same tempo, half the feel** pattern has snare accents at 4 and 12 and kick accents at 0, 8 and 10. Both hit lists are empty. The original engine accepts an accent or a hit. Both the new grid and playback require a hit before considering an accent. Counting such omitted entries across states gives 66 in LX-POLY, HV06, HX-DRUMS and HX-POLY.
 
 [reader.js:39–43](../../../render/face/reader.js#L39) · [stage.js:299](../../../render/face/stage.js#L299) · [lab.js:1013–1014](../../../../lab.js#L1013) · [Proof 22](#proof-22)
 
-### 44. Changing a rhythm version leaves the old pattern running
+### 45. Changing a rhythm version leaves the old pattern running
 
 Play u02 **With the rest**, then choose **Without the rest** while it runs. The displayed rim pattern includes 8 and ends at 10. The recorded tap positions still skip 8 and end at 12. The version button redraws the card while the timer still reads the old layers.
 
 [reader.js:39–43](../../../render/face/reader.js#L39) · [stage.js:299,358](../../../render/face/stage.js#L299) · [Proof 22](#proof-22)
 
-### 45. Moving an exercise changes the notes but leaves the old instructions
+### 46. Moving an exercise changes the notes but leaves the old instructions
 
 In Keep it move the key up two frets. **Two boxes, one line** now has B roots in every bar while the caption calls all the diamonds A. **The hand that stays** says string 2 uses only frets 3, 4 and 5. The actual bars use 5, 6, 7 and 6. Both moves are available. The bars are rebuilt while the caption stays fixed.
 
 [stage.js:112,269](../../../render/face/stage.js#L112) · [drills.js:52,57,80,89](../../../render/face/drills.js#L52) · [shape/exercises.js:30,78](../../../render/face/shape/exercises.js#L30) · [Proof 23](#proof-23)
 
-### 46. Lesson chord diagrams disappear or collapse to one position
+### 47. Lesson chord diagrams disappear or collapse to one position
 
 Open u13 **C major in five places**. None of the five named grips reaches the chart renderer. The same happens to the explicit grips in B12. The reader sends the entire colon suffix to the chord-name parser, which rejects it. For N05 it removes fret suffixes before deduplication, reducing five C positions to one C and three D entries to one D.
 
@@ -306,7 +312,7 @@ No browser, device, microphone, actual audio output, real player storage, render
 
 ## Commands and observed output
 
-Run from the repository root on the commit above using Node 24.22.3. The snippets read the checked-out sources by line number. They leave the checkout untouched. The inventory counts non-trailing lines. The Git output records the initial checkout and the later update before committing. The handoff excerpt is marked separately.
+Run from the repository root on the commit above using Node 24.22.3. The snippets read the checked-out sources by line number. They leave the checkout untouched. The inventory counts non-trailing lines. The Git output records the initial checkout, the update during review and the fresh fetch after the first report commit. The handoff excerpt is marked separately.
 
 <details>
 <summary>Checkout, remote tip and file inventory</summary>
@@ -387,6 +393,22 @@ git ls-remote --heads origin refs/heads/one-neck && git rev-parse HEAD && git st
 62baca181ae47002979bbd3fd6595878c044787f
 ## codex/second-look
 ?? dev/project/handoffs/jobs/second-look.md
+```
+
+```sh
+git fetch --no-tags origin refs/heads/one-neck:refs/remotes/origin/one-neck && git rev-parse origin/one-neck HEAD^ && git diff --name-status origin/one-neck HEAD && git ls-tree -r --name-only origin/one-neck -- dev/render/face/OVER.md dev/render/face/track.js dev/render/face/over.js dev/render/face/ensemble.js dev/render/face/bands.js && node -v
+```
+
+```text
+62baca181ae47002979bbd3fd6595878c044787f
+62baca181ae47002979bbd3fd6595878c044787f
+A	dev/project/handoffs/jobs/second-look.md
+dev/render/face/OVER.md
+dev/render/face/bands.js
+dev/render/face/ensemble.js
+dev/render/face/over.js
+dev/render/face/track.js
+v24.22.3
 ```
 
 ```sh
@@ -609,7 +631,7 @@ after {"mine":[],"pins":[],"favs":["a"],"drafts":{},"drills":{}}
 
 ### Proof 3
 
-**Stage controls** · Findings 4, 5, 7, 13, 21, 22, 26, 27, 28, 29, 31, 32
+**Stage controls** · Findings 4, 5, 7, 13, 21, 22, 26, 27, 28, 29, 32, 33
 
 Each A case uses a fresh page state. Keep the common setup and the desired run block to isolate one case. This executes the numbered stage handlers with a small stand-in for the DOM, silent playback, in-memory settings and manually advanced intervals. A1 builds a form from the lesson bars and skips autoplay. A2 supplies a playing band for the Stop action. A3 compares each step against the string pitch used by hands.js. A5 calls the real strip renderer. A7 records calls after a successful simulated band start. A9 uses the Move button body from line 178. A10 reads the saved track at each step. A7 and A9 print their asynchronous results after the synchronous ones.
 
@@ -835,7 +857,7 @@ split C,C,D,D C,D,E,F Cmaj7
 
 ### Proof 5
 
-**Band settings and changed tracks** · Findings 8, 41
+**Band settings and changed tracks** · Findings 8, 42
 
 <details>
 <summary>Command and output</summary>
@@ -1152,7 +1174,7 @@ result, new, playing, busy false true false false
 
 ### Proof 14
 
-**Split-bar starts and export tempo** · Findings 25, 36
+**Split-bar starts and export tempo** · Findings 25, 37
 
 The driver records the arguments at the playback and MIDI request boundaries. The stub sends no audio, MIDI or network request. The first two calls use a split track. The export case uses two ordinary songs assigned to the new band.
 
@@ -1191,7 +1213,7 @@ Second 80
 
 ### Proof 15
 
-**Stored practice settings** · Findings 30
+**Stored practice settings** · Findings 31
 
 <details>
 <summary>Command and output</summary>
@@ -1217,7 +1239,7 @@ up a half step null
 
 ### Proof 16
 
-**Fret limits in both bands** · Findings 33
+**Fret limits in both bands** · Findings 34
 
 <details>
 <summary>Command and output</summary>
@@ -1242,7 +1264,7 @@ NODE
 
 ### Proof 17
 
-**Retuning the same play-along** · Findings 34
+**Retuning the same play-along** · Findings 35
 
 <details>
 <summary>Command and output</summary>
@@ -1274,7 +1296,7 @@ bassStandard [ 31, 35, 38, 43, NaN, NaN ] false
 
 ### Proof 18
 
-**Changes taken from songs** · Findings 35
+**Changes taken from songs** · Findings 36
 
 The script stops the change builder just before playback and prints its two generated chords.
 
@@ -1307,7 +1329,7 @@ D/F♯ Em -> D Em
 
 ### Proof 19
 
-**Ukulele comparisons** · Findings 37
+**Ukulele comparisons** · Findings 38
 
 <details>
 <summary>Command and output</summary>
@@ -1341,7 +1363,7 @@ listed? true D 14,14,14,12 Dmaj7 14,14,14,16 A,D,F♯,C♯ 15
 
 ### Proof 20
 
-**Lesson views, charts, playback events and links** · Findings 38, 39, 42, 46
+**Lesson views, charts, playback events and links** · Findings 39, 40, 43, 47
 
 The last two rows calculate scale offsets by rotating the parent scales and subtracting the new root. For the sequence checks, the numbers after each slash are beat offsets.
 
@@ -1399,7 +1421,7 @@ melodicMinor 4 0,2,4,6,7,9,10 #/fretboard/modes?tonic=C&view=relative&mode=major
 
 ### Proof 21
 
-**Circle cadences** · Findings 40
+**Circle cadences** · Findings 41
 
 <details>
 <summary>Command and output</summary>
@@ -1428,7 +1450,7 @@ locrian Gbm
 
 ### Proof 22
 
-**Rhythm grids and active patterns** · Findings 43, 44
+**Rhythm grids and active patterns** · Findings 44, 45
 
 The first check counts omitted accents. The second uses a clock and logs the rim calls from the current timer after switching versions.
 
@@ -1478,7 +1500,7 @@ display 0,2,3,4,6,8,10 rim 0,2,3,4,6,10,12
 
 ### Proof 23
 
-**Exercise transposition** · Findings 45
+**Exercise transposition** · Findings 46
 
 <details>
 <summary>Command and output</summary>
@@ -1505,6 +1527,42 @@ B B B B
 small key available true
 A Six chords, one patch of neck. Tap the bars and write string 2 a tune of its own. It only ever sits on 3, 4 or 5.
 5 6 7 6
+```
+
+</details>
+
+### Proof 24
+
+**Practice tempo and the displayed speed** · Findings 30
+
+The probe presses the two practice options through their own handlers, then advances the real transport for 13 simulated seconds. Each row gives the scheduled speed and the corresponding page value in bpm.
+
+<details>
+<summary>Command and output</summary>
+
+```sh
+node <<'NODE'
+require('./dev/render/face/tools/engines.cjs').load('model','track','over').then(async({model,track,over})=>{
+ const {Transport}=await import('./dev/src/ensemble/transport.mjs')
+ const form=over.make({tonic:'C',scale:'major',style:'rock',tempo:240})
+ const store={},page=track.tracks({store,song:()=>({over:true,form}),band:{ours:{round(){}}},
+  keep:p=>Object.assign(store,p),under(){},el:(k,p)=>p?.on,choices:(title,groups)=>groups})
+ for(const id of ['faster10','every1'])page.sheet('round').flatMap(g=>g.items).find(i=>i.id===id).act()
+ const t=new Transport({tell:m=>{if(m.k==='segment')console.log(m.bpm,model.clean({tempo:m.bpm}).tempo)}}).load(form)
+ t.drill=over.orders(store.rounds,240).drill
+ console.log(t.drill)
+ t.play(0)
+ for(let f=480;f<48000*13;f+=480)t.advance(f)
+})
+NODE
+```
+
+```text
+{ every: 1, faster: 10, top: 270, key: null }
+240 240
+250 240
+260 240
+270 240
 ```
 
 </details>
