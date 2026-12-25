@@ -53,7 +53,7 @@ const dist = (g, a, b) => { const f = m => { const o = mod(m - g.root); return M
 export function carry(L, { from, to, meter = 4, lo = 40, hi = 88, roots = 1, out = false, lift = null } = {}) {
   if (!L.length) return []; const N = L.map(([t, d, m, v]) => { const a = from.at(t, d), b = to.at(t, d); return { t, d, m, v, a, b, w: weight(t, d, meter), job: a?.g ? a.g.jobs[mod(m - a.g.root)] : 'n' }; });
   // Where the whole phrase lies: as near to where it was as the instrument allows.
-  const by = lift ?? (() => { const first = N.find(n => n.a?.g && n.b?.g); if (!first) return 0; return mod(first.b.g.root - first.a.g.root + 6) - 6; })(), mid = N.map(n => n.m + by).sort((a, b) => a - b)[N.length >> 1], oct = mid > hi ? -12 * Math.ceil((mid - hi) / 12) : mid < lo ? 12 * Math.ceil((lo - mid) / 12) : 0, base = by + oct;
+  const by = lift ?? (() => { const first = N.find(n => n.a?.g && n.b?.g); if (!first) return 0; return mod(first.b.g.root - first.a.g.root + 6) - 6; })(), lost = o => N.filter(n => n.m + by + o < lo || n.m + by + o > hi).length / N.length, oct = [0, -12, 12, -24, 24, -36, 36].map(o => ({ o, c: lost(o) * 2 + Math.abs(o) / 80 })).reduce((a, b) => b.c < a.c ? b : a).o, base = by + oct; // a whole octave up or down sooner than notes that go missing at the edge: half of a slap line is its octaves
   let S = null; const kept = [];
   N.forEach((n, i) => {
     const g = n.b?.g, p = N[i - 1], own = p && p.a?.g ? dist(p.a.g, p.m, n.m) : 0, C = []; if (!g) { kept.push(null); S = null; return; }

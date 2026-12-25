@@ -4,8 +4,13 @@
 import { mod } from '../theory.mjs'; import { under, together } from './fit.mjs';
 const U = 96, KICK = [35, 36], SNARE = [37, 38, 39, 40], HAT = { 42: 'h', 44: 'h', 46: 'o', 51: 'r', 53: 'r', 59: 'r' };
 export const VOICES = ['K', 'S', 'H', 'riff', 'bass', 'comp', 'tune'];
+const three = new WeakMap(), near = (x, y) => Math.abs(x - y) < .045;
+/** Built on three to the beat, whatever its offbeats say about swing: gallops in triplets, slow blues with every triplet played. */
+export function triplets(s) { if (s.how) return s.how.three; let k = three.get(s); if (k != null) return k; let a = 0, b = 0; for (const p of s.parts) for (const n of p.n) { const x = (((n[0] / U) % 1) + 1) % 1; if (near(x, 1 / 3) || near(x, 2 / 3)) a++; else if (near(x, .5) || near(x, .25) || near(x, .75)) b++; } three.set(s, k = a >= 12 && a > b); return k; }
+/** Where the offbeat falls: .5 is even, .67 is the third triplet. */
+export const swings = s => triplets(s) ? Math.max(.667, s.swing) : s.swing;
 /** Three places to a beat where the band swings, four where it doesn't. */
-export const gridOf = s => s.swing > .57 || s.walk > .6 && s.swing > .53 ? 3 : 4;
+export const gridOf = s => swings(s) > .57 || s.walk > .6 && s.swing > .53 ? 3 : 4;
 /** Which place a moment belongs to. A swung offbeat can come anywhere from the middle of the beat to the last triplet. */
 export const placeOf = (t, g) => { const b = Math.floor(t + 1e-9), x = t - b; return g === 4 ? Math.round(t * 4) : b * 3 + (x < .17 ? 0 : x < .45 ? 1 : x < .83 ? 2 : 3); };
 const biggest = L => L.sort((a, b) => b.n.length - a.n.length)[0];

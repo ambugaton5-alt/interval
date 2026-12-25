@@ -9,6 +9,7 @@ export function* rowingFor(v, model, x, form, r, heat) {
     const [k, dash] = form[b % form.length], src = first[k], from = src == null ? 0 : dash ? Math.floor(per / 2) : per, seen = Object.values(first).map(j => row.slice(j * per, j * per + per).join('')); for (let i = 0; i < from; i++) row[b * per + i] = row[src * per + i];
     for (let go = 0; go < 5; go++) { row.length = b * per + from; for (let i = b * per + from; i < (b + 1) * per; i++) {
         const S = Array(moves.length).fill(0); for (const [feel, w] of x.feels) { const F = placed({ ...x, row, v, i, feel }); for (let j = 0; j < moves.length; j++) S[j] += w * model.score(answer(F, moves[j])); }
+        if (v !== 'comp' && x.turns.has(i)) for (let j = 0; j < moves.length; j++) if (moves[j] === '.' || v === 'bass' && !'ro'.includes(moves[j])) S[j] = -99; // a new chord is struck when it arrives, by the riff and by the bass, and the bass says its root. That is what makes it audible
         const mx = Math.max(...S), P = S.map(s => Math.exp((s - mx) / heat)), z = P.reduce((a, b) => a + b, 0); let u = r() * z, j = 0; for (; j < P.length - 1; j++) { if (P[j] / z < .012) continue; if ((u -= P[j]) <= 0) break; } if (P[j] / z < .012) j = S.indexOf(mx); row[i] = moves[j]; }
       if (from === per || !seen.includes(row.slice(b * per, b * per + per).join(''))) break; } if (first[k] == null) first[k] = b; yield; }
   return row.join('');
@@ -18,7 +19,7 @@ function lengths(row, hold) { const T = new Map(), on = strikes(row), kind = c =
 /** Different lengths, strikes where you don't expect them, and notes that go somewhere: what there is to listen to in a row. */
 export function lively(row, g) { const on = strikes(row); if (on.length < 4) return 0; const gaps = new Map(); on.slice(1).forEach((i, k) => { const d = i - on[k]; gaps.set(d, (gaps.get(d) || 0) + 1); }); const kinds = [...gaps.values()].filter(k => k / on.length > .07).length, odd = on.filter(i => i % g && (g !== 4 || i % 2)).length / on.length, moves = on.filter(i => 'mMeE'.includes(row[i])).length / on.length; return .4 * Math.min(1, moves / .3) + .35 * Math.min(1, (kinds - 1) / 2) + .25 * Math.min(1, odd / .2); }
 /** The chord shape a guitar mostly strikes in this part: a fifth, a fifth and an octave, two notes. */
-function grip(p) { const C = new Map(); for (const q of together(p.n.map(([t, d, m, v]) => [t / U, d / U, m, v]))) if (q.length > 1) { const k = q.map(n => n[2] - q[0][2]).join(); C.set(k, (C.get(k) || 0) + 1); } const top = [...C].sort((a, b) => b[1] - a[1])[0]; return top ? top[0].split(',').map(Number) : [0, 7]; }
+function grip(p) { const C = new Map(); for (const q of together(p.n.map(([t, d, m, v]) => [t / U, d / U, m, v]))) if (q.length > 1) { const k = q.map(n => n[2] - q[0][2]).join(); C.set(k, (C.get(k) || 0) + 1); } const top = [...C].sort((a, b) => b[1] - a[1])[0]; const L = top ? top[0].split(',').map(Number) : [0, 7]; return L.some(x => ![0, 5, 7].includes(x % 12)) ? [0, 7] : L; } // thirds this low, on a loud amp, are mud
 
 /**
  * New rows for a scene. It has to be as long as the section already (band.mjs, stretch).
@@ -40,9 +41,9 @@ export function layouts(scenes) { const out = {}; for (const s of scenes) { if (
 
 /** The people of a scene, playing these rows over your chords. A pitch here only says what a strike is for: the note writer fills them in. Players who have no row in it keep to their own. */
 export function dressed(scene, made, to, r) {
-  const x = gridded(scene), rows = made.rows; if (x.g !== made.g || x.per !== made.per || x.n !== made.n) return { ...scene };
-  const { g, per, m, n } = x, end = m * n, fine = under(scene), parts = [], old = scene.parts, steps = [2, 4, 3, 1, 5, 6];
-  const write = (p, kind) => { const R = rows[kind], L = strikes(R), long = lengths(x.rows[kind], x.hold[kind]), shape = grip(p), out = [], memo = new Map(), low = kind === 'bass' ? 28 : 40; let last = null, k = 0; L.forEach((i, j) => {
+  const x = gridded(scene), rows = made.rows; if (x.g !== made.g || x.per !== made.per || x.n !== made.n || !Object.keys(rows).length) return { ...scene };
+  const { g, per, m, n } = x, end = m * n, fine = under(scene), parts = [], old = scene.parts, steps = [2, 4, 3, 1, 5, 6], main = old.filter(p => p.role === 'riff' && GUITAR.includes(p.fam)).sort((a, b) => b.n.length - a.n.length)[0]; // everybody who riffs holds the shape of the one who riffs most
+  const write = (p, kind) => { const R = rows[kind], L = strikes(R), long = lengths(x.rows[kind], x.hold[kind]), shape = grip(kind === 'riff' ? main : p), out = [], memo = new Map(), low = kind === 'bass' ? 28 : 40; let last = null, k = 0; L.forEach((i, j) => {
     const t = i / g, gap = (L[j + 1] ?? R.length) - i, G = to.at(t, gap / g)?.g; if (!G) return; const c = R[i].toLowerCase(), b = Math.floor(i / per); let same = null; for (let a = b - 1; a >= 0 && same == null; a--) if (R.slice(b * per, b * per + per) === R.slice(a * per, a * per + per)) same = memo.get(i - (b - a) * per) ?? null;
     let s = same ?? (c === 'r' ? 0 : c === 'o' ? G.n : c === 'e' && last ? last : steps[k++ % steps.length]); if (c === 'm' && s === last && same == null) s = steps[k++ % steps.length]; memo.set(i, s); last = s; const pitch = low + mod(G.root - low) + 12 * Math.floor(s / G.n) + G.rel[mod(s, G.n)], d = Math.max(.1, Math.min(end - t, gap / g * long(R[i], gap, r())));
     for (const iv of 'RME'.includes(R[i]) ? shape : [0]) out.push([Math.round(t * U), Math.max(8, Math.round(d * U)), pitch + iv, 78]); }); return out; };
@@ -51,7 +52,7 @@ export function dressed(scene, made, to, r) {
     else if (p.role === 'bass' && p.fam === 'bass' && rows.bass) { if (!parts.some(q => q.role === 'bass')) parts.push({ ...p, n: write(p, 'bass') }); }
     else if (p.role === 'comp' && rows.comp) { if (parts.some(q => q.role === 'comp')) continue; const grips = together(p.n.map(([t, d, q, v]) => [t / U, d / U, q, v])), long = lengths(x.rows.comp, x.hold.comp), L = strikes(rows.comp), at = new Map(), N = []; // the voicings are theirs, taken from the nearest moment, and the hand moves them onto your chords
       L.forEach((i, j) => { const t = i / g; let best = grips[0]; for (const q of grips) if (Math.abs(q[0][0] - t) < Math.abs(best[0][0] - t)) best = q; const gap = (L[j + 1] ?? rows.comp.length) - i, d = Math.max(.12, Math.min(end - t, gap / g * long('c', gap, r()))); at.set(r12(t), fine.at(best[0][0], best[0][1])); for (const q of best) N.push([Math.round(t * U), Math.round(d * U), q[2], q[3]]); }); parts.push({ ...p, n: N, of: { n, m, parts: [], ground: { list: to.list, len: end, at: t => at.get(r12(t)) } } }); }
-    else if (['drums', 'pad', 'arp'].includes(p.role) || p.role === 'line' && p.n.reduce((a, q) => a + q[1], 0) / p.n.length > 1.6 * U) parts.push(p.role === 'drums' ? p : { ...p, of: p.of || scene }); // whatever is held stays as it was
+    else if (['drums', 'pad', 'arp'].includes(p.role) || p.role === 'bass' && !GUITAR.includes(p.fam) && !rows.bass || p.role === 'line' && (!rows.riff || p.n.reduce((a, q) => a + q[1], 0) / p.n.length > 1.6 * U)) parts.push(p.role === 'drums' ? p : { ...p, of: p.of || scene }); // whatever is held stays as it was, and so does whoever has no new riff to get in the way of
   }
   return { ...scene, id: scene.id + '*', ground: to, parts: parts.filter(p => p.n.length > 1) };
 }

@@ -1,6 +1,6 @@
 // One section for the whole band, from one scene. The scene says who strikes when, how long and how hard: people worked that out together, and it stays together.
 // The notes are the band's own, over your chords. `own` is how far it goes: 0 keeps the musicians' lines and moves them onto your chords, 1 writes new ones.
-import { mod, rng } from '../theory.mjs'; import { under, standing, carry, carryStacked, carryRiff, carryChords, together, stack } from './fit.mjs'; import { writing, hear, scheme } from './compose.mjs'; import { steps, tagOf } from './taste.mjs'; import { traits } from './judge.mjs';
+import { mod, rng } from '../theory.mjs'; import { under, standing, carry, carryStacked, carryRiff, carryChords, together, stack } from './fit.mjs'; import { writing, hear, scheme } from './compose.mjs'; import { steps, tagOf } from './taste.mjs'; import { traits } from './judge.mjs'; import { ABOUT } from '../modes.mjs';
 const U = 96, beat = p => p.n.map(([t, d, m, v]) => [t / U, d / U, m, v / 100]), med = a => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; }, r12 = t => Math.round(t * 12);
 export const GUITAR = ['heavy', 'clean', 'acoustic'], LOW = { gtr: 40, bass: 28 };
 const isGuitar = p => GUITAR.includes(p.fam), KEYED = ['keys', 'organ', 'mallet'], LINE = ['line', 'arp'];
@@ -28,7 +28,7 @@ function seatOf(L, ground) { const h = new Map(); for (const g of together(L)) {
 export function* choosing(W, { ground, key, taste, judge = null, o = {}, want = 1, kinds = [3, 9], home = false, seed = 1 }) {
   if (!W.length) return null; const S = []; for (const [i, w] of W.entries()) {
     if (i && i % 5 === 0) yield; const h = hear(w.L, { ground, key }), z = w.L.at(-1), g = ground.at(z[0], z[1])?.g, wide = w.L.reduce((a, n, i) => a + (i && Math.abs(n[2] - w.L[i - 1][2]) > 7 ? .9 : 0), 0) / Math.sqrt(w.L.length);
-    S.push({ ...w, h, s: (judge ? judge.score(traits(w.L, taste, { ground, key, ...o })) : -Math.abs(w.dull - .9)) + Math.min(.2, h.tells) * 7 * want - Math.max(0, kinds[0] - h.kinds) * .8 - Math.max(0, h.kinds - kinds[1]) * .3 - (home && g && !g.tone[mod(z[2] - g.root)] ? .8 : 0) - wide });
+    S.push({ ...w, h, s: (judge ? judge.score(traits(w.L, taste, { ground, key, ...o })) : -Math.abs(w.dull - .9)) + Math.min(.2, h.tells) * 7 * want - h.mute * 1.6 * want - Math.max(0, kinds[0] - h.kinds) * .8 - Math.max(0, h.kinds - kinds[1]) * .3 - (home && g && !g.tone[mod(z[2] - g.root)] ? .8 : 0) - wide });
   }
   const mx = Math.max(...S.map(x => x.s)), P = S.map(x => Math.exp((x.s - mx) / .7)); let u = rng(seed, 'choose')() * P.reduce((a, b) => a + b, 0); for (let i = 0; i < S.length; i++) if ((u -= P[i]) <= 0) return S[i]; return S.at(-1);
 }
@@ -69,7 +69,7 @@ export function* riffing(scene, to, { taste, judge = null, key, seed, own = 1, l
 /** Where they stood on the root, it stands on the root, in the octave they had it. A walking bass only says the root when the chord arrives. */
 function* bassing(part, chords, to, { taste, judge = null, key, seed, own = 1, meter, strict = true, tag = 'e', like = null, tries = 16 }) {
   const L = together(struck(beat(part), to)).map(g => g[0]), from = standing(chords, L); // a bass is heard from its own bottom
-  if (!own) { const out = carry(L, { from, to, meter, lo: LOW.bass, hi: 52, roots: 3, out: !strict }); out.forEach((n, i) => { const g = to.at(n[0], n[1])?.g, p = out[i - 1]; if (g && (!p || to.at(p[0], p[1])?.g !== g) && mod(n[2] - g.root)) { const r = n[2] - (mod(n[2] - g.root + 6) - 6); n[2] = r < LOW.bass ? r + 12 : r; } }); return { L: out, s: 0 }; } // a new chord is said by its root
+  if (!own) { const out = carry(L, { from, to, meter, lo: LOW.bass, hi: 53, roots: 3, out: !strict }); out.forEach((n, i) => { const g = to.at(n[0], n[1])?.g, p = out[i - 1]; if (g && (!p || to.at(p[0], p[1])?.g !== g) && mod(n[2] - g.root)) { const r = n[2] - (mod(n[2] - g.root + 6) - 6); n[2] = r < LOW.bass ? r + 12 : r; } }); return { L: out, s: 0 }; } // a new chord is said by its root
   const g0 = to.at(L[0][0], L[0][1])?.g || to.list.find(x => x.g)?.g; if (!g0) return null; const base = r => LOW.bass + mod(r - LOW.bass), seat = seatOf(L, from), walks = tag === 'w';
   const R = L.map((n, i) => { const g = to.at(n[0], n[1])?.g, h = from.at(n[0], n[1])?.g, p = L[i - 1]; if (!g) return [n[0], n[1], null, n[3]]; const lands = !p || to.at(p[0], p[1])?.g !== g, root = h && !walks && mod(n[2] - h.root) === 0; let m = before(like, n[0], g); if (m == null && (lands || root)) { m = base(g.root) + (h ? 12 * Math.round((seat(h.root) - base(h.root)) / 12) : 0) + (root ? 12 * Math.round((n[2] - seat(h.root)) / 12) : 0); while (m > 52) m -= 12; while (m < LOW.bass) m += 12; } return [n[0], n[1], m, n[3]]; });
   const said = L.map(n => { const g = from.at(n[0], n[1])?.g; return { t: n[0], m: n[2], r: g?.root, s: g ? steps(g, g.root, n[2]) : n[2] }; }), floor = base(g0.root), W = yield* writing(R, { taste, links: walks ? null : scheme(said, meter, true), ground: to, meter, key, lo: LOW.bass, hi: 50, center: floor + 3, floor, seed, strict, tries, heat: .8, tag }), best = yield* choosing(W, { ground: to, key, taste, judge, seed, want: .15, kinds: [2, 9], o: { meter, center: floor + 3, floor, tag } }); return best;
@@ -147,8 +147,27 @@ export const section = (scene, o) => finish(sectioning(scene, o));
 export function rubs(notes, len) {
   const L = notes.filter(n => n[0] !== 'drums').sort((a, b) => a[1] - b[1]), one = w => w.replace('R', ''); let r = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length && L[j][1] < L[i][1] + L[i][2]; j++) { if (one(L[i][0]) === one(L[j][0])) continue; const o = Math.min(L[i][1] + L[i][2], L[j][1] + L[j][2]) - L[j][1], k = mod(L[i][3] - L[j][3]); if (o >= .4 && (k === 1 || k === 11)) r += o; } return r / len;
 }
+/**
+ * A chord that holds the note your scale is known by has to say it: the C♯ of an A chord is what makes E Dorian. Where nobody does, one note of the riff that was moving anyway goes there.
+ * A riff that never moves turns there on its way out of the chord, and over a chord that only rings the right-hand guitar adds it on top.
+ */
+export function spoken(notes, to, key, low = LOW.gtr) {
+  const own = (ABOUT[key.mode]?.own || []).map(x => mod(key.pc + x)); if (!own.length) return notes; let out = notes; const near = (m, p, floor) => { const x = m + mod(p - m + 5) - 5; return x < floor ? x + 12 : x; };
+  for (const c of to.list) {
+    const o = c.g ? own.filter(p => c.g.tone[mod(p - c.g.root)]) : []; if (!o.length || out.some(n => !['drums', 'bass'].includes(n[0]) && o.includes(mod(n[3])) && Math.min(n[1] + n[2], c.end) - Math.max(n[1], c.t) > .1)) continue;
+    const at = new Map(); for (const n of out) if (n[0] === 'gtr' && n[1] >= c.t - .06 && n[1] < c.end - .06) (at.get(r12(n[1])) || at.set(r12(n[1]), []).get(r12(n[1]))).push(n); const E = [...at.values()];
+    if (!E.length) { // nobody riffs here, so it goes into the longest chord somebody holds
+      const held = new Map(); for (const n of out) if (['keys', 'keys2', 'gtr3', 'gtr2'].includes(n[0]) && n[1] >= c.t - .06 && n[1] < c.end - .06) { const k = n[0] + r12(n[1]); (held.get(k) || held.set(k, []).get(k)).push(n); } const x = [...held.values()].filter(e => e.length > 1 || e[0][2] >= 1).sort((a, b) => b[0][2] - a[0][2] || a[0][1] - b[0][1])[0]; if (!x) continue;
+      const top = Math.max(...x.map(n => n[3])), m = near(top, o[0], 50); out = [...out, [x[0][0], x[0][1], x[0][2], x.length > 1 && m > top + 4 ? m - 12 : m, x[0][4] * .95]]; continue; }
+    const free = E.filter(e => e[0][1] > c.t + .2), moves = free.filter(e => mod(e[0][3] - c.g.root)), pick = moves.sort((a, b) => b[0][2] - a[0][2] || b[0][1] - a[0][1])[0] || (E.length > 2 ? free.filter(e => e[0][1] >= c.end - 1.05)[0] : null);
+    if (pick) { const t = r12(pick[0][1]), who = {}; for (const n of out) if (r12(n[1]) === t && ['gtr', 'gtrR', 'bass'].includes(n[0])) (who[n[0]] ||= []).push(n); out = out.filter(n => !(who[n[0]] && r12(n[1]) === t));
+      for (const [w, L] of Object.entries(who)) { const q = L.reduce((a, b) => b[3] < a[3] ? b : a), m = near(q[3], o[0], w === 'bass' ? LOW.bass : low); out.push([w, q[1], q[2], m, q[4]]); if (L.length > 1 && w !== 'bass') out.push([w, q[1], q[2], m + 12, q[4] * .94]); } continue; }
+    const last = E[0], top = last[0][3] + 12 + mod(o[0] - last[0][3]); if (top <= 76) out = [...out, ['gtrR', last[0][1], last[0][2], top, last[0][4] * .86]];
+  }
+  return out;
+}
 /** Several goes at the same section, and the one the band would keep: phrases most like a person's, and nobody rubbing against anybody for long. */
 export function* takes(scene, o, many = 8) {
-  let best = null; for (let k = 0; k < many; k++) { const r = yield* sectioning(scene, { ...o, seed: (o.seed || 1) + k * 97 }), rub = rubs(r.notes, o.n * scene.m), s = r.score - Math.max(0, rub - .15) * 6; if (!best || s > best.s) best = { ...r, s, rub, take: k }; yield; } return best;
+  let best = null; for (let k = 0; k < many; k++) { const r = yield* sectioning(scene, { ...o, seed: (o.seed || 1) + k * 97 }), rub = rubs(r.notes, o.n * scene.m), s = r.score - Math.max(0, rub - .15) * 6; if (!best || s > best.s) best = { ...r, s, rub, take: k }; yield; } if (best && o.own !== 0) best.notes = spoken(best.notes, o.to, o.key, o.low).sort((a, b) => a[1] - b[1]); return best;
 }
 export const keep = finish;

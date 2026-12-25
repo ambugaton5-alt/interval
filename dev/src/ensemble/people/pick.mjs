@@ -1,5 +1,5 @@
 // Who a style learns from, and which of their scenes suits these chords, this tempo and this moment of the song.
-import { mod, rng, MODES } from '../theory.mjs'; import { rhythm, pairing, beats } from './match.mjs';
+import { mod, rng, MODES } from '../theory.mjs'; import { rhythm, pairing, beats } from './match.mjs'; import { swings, gridOf, triplets } from './grid.mjs'; import { under } from './fit.mjs';
 const metal = { 'Heavy Metal': 1, Freedoom: .95, Rock: .6, 'J-pop': .4, Pop: .3, Popular: .3, Fusion: .3 }, rock = { Rock: 1, 'J-pop': .8, Pop: .8, Popular: .8, 'Heavy Metal': .5, Freedoom: .45, Ballade: .4 }, pop = { Pop: 1, 'J-pop': 1, Popular: 1, Rock: .5 }, jazz = { 'Modern Jazz': 1, '': .9, 'Modal jazz': 1, 'Big Band': .6, Swing: .8 }, soul = { 'Soul / R&B': 1, 'J-pop': .7, Pop: .7 };
 /** `heavy`: must have (or must not have) distorted riffs. `feel`: straight unless it says swing or walk. Styles that are missing here have nobody to learn from yet and play as they did. Some were tried and left out: there are three pieces of folk, and J-pop has nothing to teach a disco drummer. */
 export const TEACHERS = {
@@ -7,21 +7,46 @@ export const TEACHERS = {
   rock: { from: rock, heavy: true }, grunge: { from: rock, heavy: true }, indie: { from: rock }, prog70s: { from: { ...rock, Fusion: .6 } }, pop: { from: pop, heavy: false }, ballad: { from: { ...pop, Ballade: 1 }, heavy: false }, citypop: { from: { 'J-pop': 1, Pop: .9, Fusion: .7, 'Soul / R&B': .7 }, heavy: false }, neosoul: { from: soul, heavy: false },
   bossa: { from: { 'Bossa Nova': 1 } }, samba: { from: { Samba: 1 } }, reggae: { from: { Reggae: 1 } }, swing: { from: jazz, heavy: false, feel: 'walk', reach: .5 }, jazzwaltz: { from: jazz, heavy: false, feel: 'swing', reach: .5 }, shuffle: { from: { Blues: 1 }, feel: 'swing', reach: .5 },
 };
+/** Somebody has to say where each chord stands and somebody has to give it its color, or a loop teaches nothing. */
+const isLow = s => s.how ? s.how.low : s.parts.some(p => p.role === 'bass' && p.n.length >= s.n), isColored = s => s.how ? s.how.color : s.parts.some(p => ['riff', 'comp', 'pad', 'arp', 'line'].includes(p.role) && p.n.length >= s.n);
+const cent = x => Math.round(x * 100) / 100;
+/** Everything that has to be known about a scene before anybody picks it. It is worked out when the book is made (book.mjs), so that choosing among thousands of scenes reads no notes. */
+export const about = s => ({ three: triplets(s), late: cent(sixteenths(s)), wander: cent(wanders(s)), stray: cent(strays(s)), low: isLow(s), color: isColored(s) });
+const stands = new WeakMap();
+/** How plainly the bass says the chord: the bars that start on its root, and the time spent there. Where it wanders, your chords would wander with it. */
+function wanders(s) {
+  if (s.how) return s.how.wander; let k = stands.get(s); if (k != null) return k; const B = s.parts.filter(p => p.role === 'bass' && !['heavy', 'clean', 'acoustic'].includes(p.fam)).sort((a, b) => (b.fam === 'bass') - (a.fam === 'bass') || b.n.length - a.n.length)[0]; if (!B) { stands.set(s, 0); return 0; }
+  const at = t => { let c = s.anchor[0]; for (const x of s.anchor) if (x[0] * 96 <= t + 6) c = x; return c[1]; }; let on = 0, all = 0, first = 0, bars = 0; for (const [t, d, m] of B.n) { const w = Math.min(d, 192); all += w; if (mod(m - at(t)) === 0) on += w; } for (let b = 0; b < s.n; b++) { const t0 = b * s.m * 96, n = B.n.find(q => q[0] >= t0 - 6 && q[0] < t0 + 48); if (n) { bars++; if (mod(n[2] - at(t0)) === 0) first++; } }
+  stands.set(s, k = Math.max(0, .85 - (bars ? first / bars : 0)) * 1.5 + Math.max(0, .42 - on / Math.max(1, all)) * 1.5); return k;
+}
+const off = new WeakMap();
+/** How much of the time the chords in a scene aren't the chords it is built on: passing chords, a harmony that keeps moving. Over a chart that stands still they would hide what you are practicing. */
+function strays(s) {
+  if (s.how) return s.how.stray; let k = off.get(s); if (k != null) return k; const G = under(s, true); let out = 0, all = 0; for (const p of s.parts) if (['comp', 'pad', 'arp'].includes(p.role)) for (const [t, d, m] of p.n) { const a = G.at(t / 96, Math.min(d, 48) / 96)?.g; if (!a) continue; const w = Math.min(d, 384), i = mod(m - a.root), x = a.tone; all += w; if (!(x[i] || i === 2 || !x[3] && !x[4] && i > 2 && i < 6 || (x[10] || x[11]) && i === 9)) out += w; }
+  off.set(s, k = Math.max(0, (all ? out / all : 0) - .12) * 3); return k;
+}
 const isHeavy = s => s.parts.some(p => p.fam === 'heavy' && p.role === 'riff'), letter = s => s.id.replace(/\d*(\/.*)?$/, '');
+const kept = new WeakMap();
+/** How late the second of two sixteenths comes: .5 is even, .67 is a triplet. A good part of soul, hip-hop and slow pop lives on it, and it is lost when everything is put on an even grid. */
+export function sixteenths(s) {
+  if (s.how) return s.how.late; let k = kept.get(s); if (k) return k; if (swings(s) > .57) { kept.set(s, .5); return .5; } const L = []; for (const p of s.parts) for (const n of p.n) { const h = (((n[0] / 48) % 1) + 1) % 1; if (h > .4 && h < .8) L.push(h); } L.sort((a, b) => a - b); const m = L[L.length >> 1] ?? .5, near = L.filter(h => Math.abs(h - m) < .06).length / Math.max(1, L.length);
+  kept.set(s, k = L.length < 12 || near < .6 || m < .535 ? .5 : Math.min(.68, m)); return k;
+}
 /** How often the chords change, and where: a scene that moves when your chords move is worth more than one that is right in every other way. changes: [[beat, …], …] */
 export function pace(changes, bars, m) { const B = new Set(changes.map(c => Math.round(c[0] / m * 2) / 2)); return { per: changes.length / bars, at: Array.from({ length: Math.min(8, bars) * 2 }, (_, i) => B.has(i / 2)) }; }
 const alike = (a, b) => { const n = Math.min(a.at.length, b.at.length); let both = 0, any = 0; for (let i = 0; i < n; i++) { if (a.at[i] || b.at[i]) any++; if (a.at[i] && b.at[i]) both++; } return any ? both / any : 1; };
-const lean = (s, f) => f === 'walk' ? Math.max(0, .75 - s.walk) * 2.5 + Math.max(0, .6 - s.swing) * 12 : f === 'swing' ? Math.max(0, .6 - s.swing) * 10 : Math.max(0, s.swing - .56) * 6;
+const lean = (s, f) => f === 'walk' ? Math.max(0, .75 - s.walk) * 2.5 + Math.max(0, .6 - swings(s)) * 12 : f === 'swing' ? Math.max(0, .6 - swings(s)) * 10 : Math.max(0, swings(s) - .56) * 6;
 /** Something to listen to besides the beat: a riff that goes somewhere, a bass with ideas, chords, a second voice. */
 const lively = new WeakMap(), interest = s => { let k = lively.get(s); if (k != null) return k; const top = f => Math.max(0, ...s.parts.filter(f).map(p => p.alive || 0)), riff = s.parts.some(p => p.role === 'riff'); k = (riff ? 1.25 * top(p => p.role === 'riff') : .55 * top(p => p.role === 'comp') + .4 * top(p => p.role === 'bass')) + (s.parts.some(p => p.role === 'comp') ? .15 : 0) + (s.parts.some(p => p.role === 'arp' || p.role === 'line') ? .12 : 0); lively.set(s, k); return k; };
 /** Lower is better, and null won't do at all. `e`: how full the moment should be, 0 to 1. `main`: this is what the song is known by, so it has to be right. */
-export function suits(s, { teach, bpm, meter, chart, e = .6, minor = true, main = true, loose = false }) {
-  const g = teach.from[s.genre]; if (g == null || !(s.m === meter || s.m === 4 && s.n === 8 && ![3, 4].includes(meter))) return null; const h = isHeavy(s); if (teach.heavy === false && h || main && teach.heavy === true && !h) return null;
+export function suits(s, { teach, bpm, meter, chart, e = .6, minor = true, main = true, loose = false, rewritten = false }) {
+  const g = teach.from[s.genre]; if (g == null || !(s.m === meter || s.m === 4 && s.n === 8 && ![3, 4].includes(meter))) return null; if (meter % 1 && gridOf(s) === 3) return null; const h = isHeavy(s); if (teach.heavy === false && h || main && teach.heavy === true && !h) return null;
   const far = Math.abs(Math.log2(s.bpm / bpm)); if (far > (teach.reach || .3) || (loose ? s.steady < .4 : s.steady < .8 || s.kicks < .7)) return null; const p = pace(s.anchor, s.n, s.m), third = MODES[s.key[1]].includes(3);
-  return (1 - g) * 2 + far * 4 + (1 - alike(p, chart)) * 1.1 + Math.abs(Math.log2((p.per + .25) / (chart.per + .25))) * .35 + Math.abs(s.full - (.4 + .5 * e)) * 2.2 + (third === minor ? 0 : .35) + (s.n < 8 ? .2 : 0) + (s.m === meter ? 0 : .5) + lean(s, teach.feel) - interest(s) * (main ? 1 : .6);
+  return (1 - g) * 2 + far * 4 + (1 - alike(p, chart)) * 1.1 + Math.abs(Math.log2((p.per + .25) / (chart.per + .25))) * .35 + Math.abs(s.full - (.4 + .5 * e)) * 2.2 + (third === minor ? 0 : .35) + (s.n < 8 ? .2 : 0) + (s.m === meter ? 0 : 1.2) + lean(s, teach.feel) + (isLow(s) ? 0 : loose ? .4 : 1.2) + (rewritten ? 0 : wanders(s)) + strays(s) + (isColored(s) ? 0 : .7) + (teach.heavy === true && e > .7 && !h ? .6 : 0) + (main && h ? Math.max(0, .6 - Math.max(...s.parts.filter(p => p.role === 'riff').map(p => p.alive || 0))) * 2 : 0) - interest(s) * (main ? 1 : .6);
 }
 /**
  * One piece to learn a whole song from: scenes for each kind of section, all by the same people, so the sections belong together. Gives several, the best mostly first.
+ * `rewritten`: riff and bass will get rhythms of the band's own, so it doesn't matter where theirs stood.
  * @param want  [{ role, e, main, loose, like: the place in this list whose music comes back }]
  */
 export function pickPiece(scenes, want, o, seed = 1, not = new Set()) {
@@ -31,11 +56,11 @@ export function pickPiece(scenes, want, o, seed = 1, not = new Set()) {
   for (const [id, L] of by) {
     const least = (i, from, extra = () => 0) => { let best = null; for (const s of from) { const c = C[i].get(s); if (c == null) continue; const v = c + extra(s); if (!best || v < best.v) best = { v, s }; } return best; }, plan = Array(want.length).fill(null), main = least(k0, L); if (!main) continue; plan[k0] = main.s; const used = new Set([letter(main.s)]); let rest = 0;
     for (const [i, w] of want.entries()) { if (plan[i]) continue; const twin = w.like != null ? plan[w.like] : null; if (twin) { plan[i] = least(i, L.filter(s => letter(s) === letter(twin)))?.s || twin; continue; }
-      const near = least(i, L, s => used.has(letter(s)) ? .7 : 0), other = far[i].map(([s, c]) => ({ s, v: c + .45 + Math.abs(Math.log2(s.bpm / main.s.bpm)) * 3 + (s.genre === main.s.genre ? 0 : .3) + Math.abs(s.swing - main.s.swing) * 6 + (used.has(letter(s)) ? .7 : 0) })).sort((a, b) => a.v - b.v)[0], x = [near, other].filter(Boolean).sort((a, b) => a.v - b.v)[0] || { s: main.s, v: 2 }; plan[i] = x.s; used.add(letter(x.s)); rest += x.v; }
-    out.push({ id, plan, cost: main.v + .2 * rest / want.length });
+      const near = least(i, L, s => used.has(letter(s)) ? 1.2 : 0), other = far[i].map(([s, c]) => ({ s, v: c + .45 + Math.abs(Math.log2(s.bpm / main.s.bpm)) * 3 + (s.genre === main.s.genre ? 0 : .3) + Math.abs(swings(s) - swings(main.s)) * 6 + Math.abs(sixteenths(s) - sixteenths(main.s)) * 5 + (used.has(letter(s)) ? 1.2 : 0) })).sort((a, b) => a.v - b.v)[0], x = [near, other].filter(Boolean).sort((a, b) => a.v - b.v)[0] || { s: main.s, v: 2 }; plan[i] = x.s; used.add(letter(x.s)); rest += x.v; }
+    out.push({ id, plan, cost: main.v + .35 * rest / want.length });
   }
-  // The best few take turns. Anything much worse than the best never gets one.
-  out.sort((a, b) => a.cost - b.cost); const low = out[0]?.cost ?? 0, L = out.filter(x => x.cost < low + 1.3).slice(0, 14), r = rng(seed, 'piece'), got = []; while (L.length) { const P = L.map(x => Math.exp((low - x.cost) / .4)); let u = r() * P.reduce((a, b) => a + b, 0), i = 0; while (i < L.length - 1 && (u -= P[i]) > 0) i++; got.push(...L.splice(i, 1)); } return got;
+  // The best dozen take turns, and the best of them comes up a little more often, not every time. Seeds that follow each other land far apart, so another way really is another way. Anything much worse than the best never gets one.
+  out.sort((a, b) => a.cost - b.cost); const low = out[0]?.cost ?? 0, L = out.filter(x => x.cost < low + 1.6).slice(0, 14), r = rng(seed, 'piece'), got = []; while (L.length) { const P = L.map((x, i) => .8 ** i * Math.exp((L[0].cost - x.cost) / 1.1)); let u = (got.length ? r() : (rng(1, 'first', o.salt || '')() + .618034 * (seed - 1)) % 1) * P.reduce((a, b) => a + b, 0), i = 0; while (i < L.length - 1 && (u -= P[i]) > 0) i++; got.push(...L.splice(i, 1)); } return got;
 }
 
 const SEAT = p => p.role === 'drums' ? 'drums' : p.role === 'bass' && p.fam === 'bass' ? 'bass' : p.role === 'riff' ? 'riff' : ['comp', 'pad'].includes(p.role) ? 'comp' : ['line', 'voice'].includes(p.role) ? 'line' : p.role === 'arp' ? 'arp' : null, ORDER = ['drums', 'riff', 'bass', 'comp', 'arp', 'line'];
@@ -45,7 +70,7 @@ export function fitsWith(part, others, m, n, match, memo = new Map()) {
 }
 /** A rhythm for a tune: somebody sang or played it over something like this, it repeats enough to be remembered, and it leaves the band room. */
 export function pickTune(scenes, base, { match, bpm, seed = 1, not = new Set(), busy = [2, 6], from = null }) {
-  const others = base.parts.filter(p => SEAT(p) && SEAT(p) !== 'line'), memo = new Map(), L = []; for (const s of scenes) { if (s.m !== base.m || s.n !== base.n || s.from === base.from || not.has(s.from) || from && !from[s.genre] || Math.abs(Math.log2(s.bpm / bpm)) > .3 || Math.abs(s.swing - base.swing) > .07) continue; for (const p of s.parts) { if (!['line', 'voice'].includes(p.role) || p.fam === 'bass') continue; const on = [...new Set(p.n.map(n => Math.round(n[0] / 8)))], per = on.length / s.n; if (per < busy[0] || per > busy[1]) continue;
+  const others = base.parts.filter(p => SEAT(p) && SEAT(p) !== 'line'), memo = new Map(), L = []; for (const s of scenes) { if (s.m !== base.m || s.n !== base.n || s.from === base.from || not.has(s.from) || from && !from[s.genre] || Math.abs(Math.log2(s.bpm / bpm)) > .3 || Math.abs(swings(s) - swings(base)) > .07) continue; for (const p of s.parts) { if (!['line', 'voice'].includes(p.role) || p.fam === 'bass') continue; const on = [...new Set(p.n.map(n => Math.round(n[0] / 8)))], per = on.length / s.n; if (per < busy[0] || per > busy[1]) continue;
     const half = s.n / 2 * s.m * 12, A = new Set(on.filter(t => t < half)), B = on.filter(t => t >= half).map(t => t - half), again = B.filter(t => A.has(t)).length / Math.max(1, Math.max(A.size, B.length)); if (again < .5) continue; L.push({ s, p, v: fitsWith(p, others, s.m, s.n, match, memo) + again * .8 - (from ? (1 - from[s.genre]) * .6 : 0) }); } }
   if (!L.length) return null; L.sort((a, b) => b.v - a.v); const top = L.slice(0, 24), P = top.map(x => Math.exp((x.v - top[0].v) / 1.1)); let u = rng(seed, 'tune')() * P.reduce((a, b) => a + b, 0); for (let i = 0; i < top.length; i++) if ((u -= P[i]) <= 0) return top[i]; return top[0];
 }

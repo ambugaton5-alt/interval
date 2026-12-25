@@ -44,5 +44,7 @@ export function* writing(R, o) {
 export function hear(L, { ground, key }) {
   const own = (ABOUT[key.mode]?.own || []).map(x => mod(key.pc + x)), w = L.map(n => Math.min(2, n[1])), all = w.reduce((a, b) => a + b, 0) || 1, moves = L.slice(1).filter((n, i) => n[2] !== L[i][2]).length / Math.max(1, L.length - 1), P = L.map(n => n[2]);
   let leaps = 0; L.slice(1).forEach((n, i) => { const g = ground.at(n[0], n[1])?.g; if (g && Math.abs(steps(g, L[i][2], n[2])) > 4) leaps++; });
-  return { tells: L.reduce((a, n, i) => a + (own.includes(mod(n[2])) ? w[i] : 0), 0) / all, moves, kinds: new Set(P).size, span: Math.max(...P) - Math.min(...P), leaps: leaps / Math.max(1, L.length - 1) };
+  // the chords that hold the note this scale is known by, and don't get to say it here
+  const span = L.length ? [L[0][0], L.at(-1)[0] + L.at(-1)[1]] : [0, 0], say = (ground.list || []).filter(c => c.g && c.t < span[1] - .2 && c.end > span[0] + .2 && own.some(o => c.g.tone[mod(o - c.g.root)])), mute = say.filter(c => !L.some(n => n[0] >= c.t - .06 && n[0] < c.end - .06 && own.includes(mod(n[2])) && c.g.tone[mod(n[2] - c.g.root)])).length;
+  return { mute: say.length ? mute / say.length : 0, tells: L.reduce((a, n, i) => a + (own.includes(mod(n[2])) ? w[i] : 0), 0) / all, moves, kinds: new Set(P).size, span: Math.max(...P) - Math.min(...P), leaps: leaps / Math.max(1, L.length - 1) };
 }

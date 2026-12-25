@@ -47,7 +47,7 @@ export function arc(score) {
 
 export class Clock {
   constructor(score, { exact = false, from = 0 } = {}) {
-    const st = score.styleObj, bpm = score.bpm; exact ||= !!st.exact; Object.assign(this, { free: exact ? 0 : looseness(st)[1], bpm, exact, st, grid: score.chart.m.comp ? 3 : st.grid, r: score.chart.m.comp ? 2 : exact ? (st.grid === 3 ? 2 : 1) : swingOf(st, bpm), beat: 60 / bpm, seed: score.seed, from });
+    const st = score.styleObj, bpm = score.bpm; exact ||= !!st.exact; Object.assign(this, { free: exact ? 0 : looseness(st)[1], bpm, exact, st, grid: score.chart.m.comp ? 3 : st.grid, r: score.chart.m.comp ? 2 : exact ? (st.grid === 3 ? 2 : 1) : st.grid === 4 && score.casting?.r || swingOf(st, bpm), beat: 60 / bpm, seed: score.seed, from });
     this.drift = [0]; const g = rng(score.seed, 'drift'); this.g = g; this.own = {};
   }
   slow(k, who) { // correlated wander, a few milliseconds, clamped
