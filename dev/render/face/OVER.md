@@ -26,7 +26,7 @@ The line under the chords says why they suit the scale, and how many real songs 
 
 ## What it shares with the rest of the page
 
-- **What fits** (`changes.js`). A scale you chose stays on the neck whatever the chord is. The chord only adds the notes it needs, in green. Over A blues, A7 adds C♯, and the line says your C rubs against it.
+- **What fits** (`changes.js`). A scale you chose stays on the neck whatever the chord is. The chord only adds the notes it needs, in green. Over A blues, A7 adds C♯, and the line says your C rubs against it. Over a mode, green is the mode’s own note wherever it falls, as on the Mode ruler.
 - **Mode ruler and Circle of Fifths.** With a track open, a row or a new home moves the band there too. Without one, the ruler offers to start one.
 - **Bars on a loop, One note, coming notes, sheets to print** work on a track as on a song.
 - **Speed.** The metronome's own climb stands aside for *Each time round*.
@@ -42,7 +42,7 @@ The line under the chords says why they suit the scale, and how many real songs 
 ## What it asks of the band's own files
 
 - `transport.mjs`: tells the page what the guitarist and the soloist strike; starts on a bar of the written chart; sends the new key and speed with the message that they have changed.
-- `modes.mjs`: a chord built on the scale's own note says so.
+- `modes.mjs`: a chord built on the scale's own note says so. Each chord is credited only with the note it holds: *G stands on the fourth* in D major, where it used to say the seventh. Phrygian dominant, Lydian dominant and Mixolydian ♭6 are only offered loops that sound the note no other scale would give, so D7 alone no longer stands for Phrygian dominant.
 
 ## Rough edges
 

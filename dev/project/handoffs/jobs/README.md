@@ -4,7 +4,7 @@
 
 ## Without the PC
 
-Owner's PC is off for now. These run in ChatGPT's cloud from branches already on GitHub, with Node alone: `lesson-check` (in four parts), `one-shape-instruments`, `lesson-loops` and `old-promises`. Their prompts stand on their own and add only new files. Rehearsed from a clean copy on 24 December: One Shape's 47 tests pass, and the band arranges all 81 play cards that write out their bars, with `session()` from `dev/tools/sound_audit.mjs`.
+Owner's PC is off for now. These run in ChatGPT's cloud from branches already on GitHub, with Node alone. From the older branches: `one-shape-instruments` and `old-promises`. From the newest `one-neck`: `second-look`, `lesson-wording`, `scale-loops` and `dead-code`. `lesson-check` is done, all four parts. Their prompts stand on their own and add only new files. Rehearsed from a clean copy on 24 December: One Shape's 47 tests pass, and the band arranges all 81 play cards that write out their bars, with `session()` from `dev/tools/sound_audit.mjs`.
 
 ## Every job
 
@@ -74,6 +74,18 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 **Yours.** `dev/design/one-shape/`, the report.
 **Done when.** Its own tests still pass, new ones cover the rest, and exercises that make no sense on an instrument are listed. Do not rewrite their words.
 
+### second-look *report only*
+**Why.** Claude wrote the page and tested it, so assume Claude missed something.
+**Do.** Read `ONE-NECK.md`, `OVER.md`, then in full: `stage.js`, `track.js`, `over.js`, `ensemble.js`, `bands.js`, `band.js`, `changes.js`, `bench.js`, `drills.js`, `figures.js`, `reader.js`, `write.js`, `songs.js`. Hunt for real faults: a key, song, tempo or instrument not given back after a lesson, a tool or a track; work that could be lost or overwritten; wrong notes, names or frets; a sound or timer left running when one band takes over from the other; anything that breaks on odd input.
+**Yours.** The report. Rank by harm to the player. Prove each with the smallest Node script that shows it, or the exact lines and steps if it needs a browser.
+**Done when.** Every file is marked read. No proven fault is an honest answer.
+
+### scale-loops *report only*
+**Why.** The page offers about 2,100 different loops to practise 15 scales over, and one line that says why each suits its scale. Claude found six scales where that line named the wrong note, on 24 December. A test now holds the names. Nobody has judged the loops.
+**Do.** Load `over.js` the way `tools/scale.cjs` does. For every scale, all 59 styles and all four lengths, in three keys, work out from scratch, without `modes.mjs`: does any chord leave the scale; is every chord and note spelt as a player would; is the line under the chords true; and does the loop rest on its own home, or does it pull to the relative major or minor? Give the reason in chords for each one that pulls away.
+**Yours.** `dev/render/face/tools/loops-check.mjs`, the report.
+**Done when.** Every loop is counted, and the worst twenty are listed with a better loop from the same scale beside each.
+
 ## Then
 
 ### picture-sweep
@@ -101,7 +113,7 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 **Done when.** Someone else could repeat each proof. Delete nothing.
 
 ### lesson-check *report only*
-**Parts 1 and 2 are done and [reviewed](lesson-check-review.md).** Parts 3 and 4 are open. Start them from the newest `one-neck`.
+**Done, all four parts, and [reviewed](lesson-check-review.md).**
 **Why.** 110 musical mistakes were corrected on 22 December. There may be more.
 **Do.** Check the facts in all 139 lessons by working them out: chord spellings, frets, string names, bar counts, numerals, links. Ignore style.
 **Yours.** The report: lesson, line, what it says, what is true, how you know.

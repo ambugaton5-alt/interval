@@ -12,7 +12,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 4. **Looking something up borrows the neck.** The song keeps its key, tempo and bar. Esc gives the neck back.
 5. **One thing is raised at a time.** The rest is a faint dot, or absent. Red, blue and green belong to notes.
 6. **Help leaves.** An exercise takes something away each lap, and so do the notes that are coming.
-7. **Over a song, the neck shows what fits this chord.** Keep the key and change only what the chord changes. What changed is green, and the sentence says it. `changes.js` decides, and every choice can be read there.
+7. **Over a song, the neck shows what fits this chord.** Keep the key and change only what the chord changes. What changed is green, and the sentence says it. `changes.js` decides, and every choice can be read there. Over a scale, a chord that changes nothing leaves green to the note that makes the scale itself, such as B in D Dorian.
 
 ## Where things went
 
@@ -61,7 +61,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | `tools/scale.cjs` | Every scale in every style, and a track beside everything else on the page |
 | `tools/addresses.cjs`, `write.cjs`, `menu.cjs`, `stage.cjs` | Links, edits, the old control values, three window sizes |
 
-`node dev/render/face/serve.mjs --open` opens the page at Interval's own address, in the window profile Interval uses, so that Owner's songs are on the shelf. Close Interval first.
+`node dev/render/face/serve.mjs --open` opens the page at Interval's own address, in the window profile Interval uses, so that Owner's songs are on the shelf. Close Interval first. `One neck.cmd` does it with a double-click, and [SATURDAY.md](SATURDAY.md) is the first evening on the PC.
 
 ## What is rough
 

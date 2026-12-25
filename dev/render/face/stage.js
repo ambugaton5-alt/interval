@@ -37,6 +37,8 @@ function asHeld(st, o) {
 }
 function dressed(sc, st, o) {
   const fs = sc.notes.map(n => n.f), a = Math.min(...fs), z = Math.max(...fs), hand = st.tab === 'chords' || st.box != null, out = turns.dress(sc, o.key, o.fit, everywhere(st), p => !hand || p.f >= a && p.f <= z), fresh = out.notes.some(n => n.solid && n.role === 'colour'), item = menu.chosen(st).id, key = [...sc.key.map(k => k.role === 'scale' ? { ...k, words: 'also fits' } : k)]; if (fresh) key.splice(key.findIndex(k => k.role === 'tone') + 1, 0, { role: 'colour', solid: true, words: 'new for this chord', hue: null });
+  // Over a scale, green is the note that makes the mode itself, as it is on the Mode ruler. A chord that leaves the scale turns it back into what is new.
+  const own = song.over && o.fit.inside && !o.fit.few ? new Set(over.own(song.key.scale).map(x => mod(o.key.tpc + x, 12))) : null; if (own?.size && item !== 'roles') { out.notes = out.notes.map(n => own.has(mod(n.midi, 12)) && ['tone', 'scale', 'rest', 'passing'].includes(n.role) ? { ...n, role: 'colour' } : n); key.splice(key.findIndex(k => k.role === 'tone') + 1, 0, { role: 'colour', solid: true, words: `what makes it ${scaleWords(song.key.scale)}`, hue: null }); }
   return { ...out, key, ...(/^(schord|chord|roles|triads)$/.test(item) ? { title: o.fit.inside ? `${o.c.name} in ${keyWords(o.key)}` : o.fit.few ? `${o.c.name} over ${keyWords(o.key)}` : `${o.c.name}, with ${turns.called(o.fit)}`, caption: overWords(o) } : {}) };
 }
 // ---- One note through a song ----  The same note, held while the chords change under it. Its number is what changes: that is the whole lesson, and the old app's best small idea.

@@ -558,7 +558,7 @@
         },
         {
           "t": "p",
-          "html": "In <strong>One note at a time</strong> the scale runs along the strings, and each note ends as the next begins. In <strong>Across the strings</strong>, G, A, B and C take turns between string 4 and string 1, so each one is still sounding when the next arrives. That is <strong>campanella</strong>, Italian for “little bell”: neighbouring notes of a tune placed on different strings so they ring into each other."
+          "html": "In <strong>One note at a time</strong> the scale runs along the strings, and each note ends just before the next begins. In <strong>Across the strings</strong>, G, A, B and C take turns between string 4 and string 1, so each one is still sounding when the next arrives. That is <strong>campanella</strong>, Italian for “little bell”: neighbouring notes of a tune placed on different strings so they ring into each other."
         },
         {
           "t": "p",
@@ -2803,7 +2803,7 @@
         },
         {
           "t": "p",
-          "html": "Back to the guess. Play <strong>D7, G7, C</strong>. The highest note, on string 1, stays on A through F and D7, then climbs a step with each chord: B under G7, C under C."
+          "html": "Back to the guess. Over the first four chords, F, D7, G7 and C, the highest note, on string 1, stays on A through F and D7, then climbs a step with each chord: B under G7, C under C. Play <strong>D7, G7, C</strong> to hear just the climb."
         },
         {
           "t": "p",
@@ -2823,7 +2823,7 @@
         },
         {
           "t": "quote",
-          "html": "Put a seventh chord in front of a chord and it points there. Put another in front of that one, and the song walks home a fret at a time."
+          "html": "Put the right seventh chord in front of a chord and it points there. Put another in front of that one, and the song walks home a fret at a time."
         },
         {
           "t": "h2",
@@ -18402,7 +18402,7 @@
         },
         {
           "t": "p",
-          "html": "It’s the move from E to Em, carried up one fret. In open position, lifting that finger turned G♯ into G. Here it turns A into A♭. The root and fifth stay where they were, the third sinks a fret, and that one fret is the whole distance from major to minor, as it was in <a href=\"#/library/B08\">Change a major chord to minor</a>."
+          "html": "It’s the move from E to Em, carried up one fret. In open position, lifting a finger turned G♯ into G. Here it turns A into A♭. The root and fifth stay where they were, the third sinks a fret, and that one fret is the whole distance from major to minor, as it was in <a href=\"#/library/B08\">Change a major chord to minor</a>."
         },
         {
           "t": "p",
@@ -18488,7 +18488,7 @@
         },
         {
           "t": "p",
-          "html": "Play it with the band, using the barres under the bars. Use the off switch to change: on the last beat of each bar, relax the hand so the chord stops, slide in the gap, and squeeze as the new bar lands. The fingers stay in formation and never leave the strings, so the shape is already made when it arrives."
+          "html": "Play it with the band, using the barres under the bars. Use the off switch to change: on the last beat of each bar, relax the hand so the chord stops, slide in the gap, and squeeze as the new bar lands. The hand stays on the strings, so the shape is nearly made when it arrives. Only the middle finger moves by itself: it comes down on string 3 for G and F, and lifts again for Am."
         },
         {
           "t": "tool",
@@ -18608,7 +18608,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "Every chord last time had its root on string 6, and that made for long slides: G at fret 3, C all the way up at fret 8. A second pair of shapes, rooted on string 5, puts a C right beside that G. Press <strong>Play</strong> on the figure: open Am, then the same shape two frets higher, with your index finger lying where the nut was."
+          "html": "Every barre last time had its root on string 6, and that made for long slides: G at fret 3, C all the way up at fret 8. A second pair of shapes, rooted on string 5, puts a C right beside that G. Press <strong>Play</strong> on the figure: open Am, then the same shape two frets higher, with your index finger lying where the nut was."
         },
         {
           "t": "figure",
@@ -19663,7 +19663,7 @@
         },
         {
           "t": "p",
-          "html": "Read down the last column. C and A share a root, and so do G and E. The other neighbours share a note too, just not one the table lists: A and G both hold C at fret 5 of string 3, and E and D both hold C at fret 10 of string 4. Each shape hands the next one a note, and that’s what locks the five into a chain. On the neck below, the five outlines overlap exactly there."
+          "html": "Read down the last column. C and A share a root, and so do G and E. The other neighbours share a C too: A and G at fret 5 of string 3, which the table doesn’t list, and E and D at fret 10 of string 4. Each shape hands the next one a note, and that’s what locks the five into a chain. On the neck below, the five outlines overlap exactly there."
         },
         {
           "t": "lens",
@@ -19907,7 +19907,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "A big C major shape rings five strings, but it only holds three note names: C, E and G, some of them twice. Keep one of each, on strings 3, 2 and 1, and the chord shrinks to three fingers that fit almost anywhere on the neck. Press <strong>C major, four times up the neck</strong> and listen to the highest note. It’s the only thing that changes."
+          "html": "A big C major shape rings five strings, but it only holds three note names: C, E and G, some of them twice. Keep one of each, on strings 3, 2 and 1, and the chord shrinks to three fingers that fit almost anywhere on the neck. Press <strong>C major, four times up the neck</strong> and listen to the highest note climb while the chord stays the same."
         },
         {
           "t": "figure",
@@ -19921,7 +19921,7 @@
         },
         {
           "t": "p",
-          "html": "The top note climbs E, G, C, then E again an octave up. The other two notes swap places underneath it, and the chord is C major the whole way."
+          "html": "The top note climbs E, G, C, then E again an octave up. The other two notes of the chord sit underneath it, and it is C major the whole way."
         },
         {
           "t": "table",
@@ -21885,11 +21885,11 @@
         },
         {
           "t": "p",
-          "html": "The Chord book lists a shell for any seventh chord, for example <a href=\"#/library/chords/G7?v=shell\">G7</a>, and the next size up, four notes on the thinner strings, under <a href=\"#/library/chords/G7?v=drop2\">drop 2</a>."
+          "html": "The Chord book lists shells for the everyday seventh chords, for example <a href=\"#/library/chords/G7?v=shell\">G7</a>, and the next size up, four notes on the thinner strings, under <a href=\"#/library/chords/G7?v=drop2\">drop 2</a>."
         },
         {
           "t": "quote",
-          "html": "Root, third and seventh are enough to name a seventh chord. Major seventh, dominant and minor seventh are one fret apart, one note at a time."
+          "html": "Root, third and seventh are enough to tell the everyday seventh chords apart. Major seventh, dominant and minor seventh are one fret apart, one note at a time."
         },
         {
           "t": "h2",
@@ -22097,7 +22097,7 @@
         },
         {
           "t": "p",
-          "html": "Play it with the band, one strum when each chord arrives, two bars a chord."
+          "html": "Play it with the band, one strum when each chord arrives: two bars of Dm7, two of G7, then four of Cmaj7."
         },
         {
           "t": "tool",
@@ -22107,7 +22107,7 @@
           "bars": "ii7 ii7 V7 V7 Imaj7 Imaj7 Imaj7 Imaj7",
           "tempo": 72,
           "style": "ballad",
-          "name": "Two, five, one in C, two bars each",
+          "name": "Two, five, one in C, eight bars",
           "grips": "Dm7:x535xx,G7:3x34xx,Cmaj7:x324xx"
         },
         {
@@ -22817,7 +22817,7 @@
                   ]
                 }
               ],
-              "listen": " E7, then the same line with G♯ in place of G. It climbs a fret into A as Am arrives."
+              "listen": " E7, then the line starts the same and lands on G♯ this time. It climbs a fret into A as Am arrives."
             },
             {
               "id": "fm",
@@ -23232,7 +23232,7 @@
       "blocks": [
         {
           "t": "p",
-          "html": "So far this path has treated minor as a pentatonic box: five notes out of seven, and no chords. Today it gets the rest. Hear the first line of the figure, Am, Dm, E7 and back to Am, all between frets 5 and 9, and listen to the last change."
+          "html": "So far this path has mostly treated minor as a pentatonic box: five notes out of seven. Today it gets the rest. Hear the first line of the figure, Am, Dm, E7 and back to Am, all between frets 5 and 9, and listen to the last change."
         },
         {
           "t": "figure",
@@ -23673,7 +23673,7 @@
         },
         {
           "t": "p",
-          "html": "If you lose your place, wait for Am: it’s bar 1, and the bar with G♯ is two bars later. <a href=\"#/library/E08?s=minor-keys-have-two-fifth-chords\">Chord progressions and harmonic function</a> says why both fifth chords exist. <strong>Fretboard › Harmony</strong> will draw any minor key’s notes and chords together: <a href=\"#/fretboard/keys\">open it here</a>."
+          "html": "If you lose your place, listen for Dm: it’s bar 2, and E7, with its G♯, comes straight after it. <a href=\"#/library/E08?s=minor-keys-have-two-fifth-chords\">Chord progressions and harmonic function</a> says why both fifth chords exist. <strong>Fretboard › Harmony</strong> will draw any minor key’s notes and chords together: <a href=\"#/fretboard/keys\">open it here</a>."
         },
         {
           "t": "quote",
@@ -25549,7 +25549,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>Am, Dm, E, Am · one bar each</strong>: four notes up and four back on Am, Dm and E, on strings 4 to 1, without the hand moving along the neck, and one held A to finish. Then step through the same four bars below. The arrows show which notes move, and how many frets."
+          "html": "Hear <strong>Am, Dm, E, Am · one bar each</strong>: four notes up and four back on Am, Dm and E, on strings 4 to 1, without the hand moving along the neck, and one held A to finish. Then step through the four chords below. The arrows show which notes move, and how many frets."
         },
         {
           "t": "lab",
@@ -25796,7 +25796,7 @@
                   0.5
                 ]
               ],
-              "changed": "Every note drops to the nearest note of E: A to G♯ twice, D to B, F to E.",
+              "changed": "Every note drops to the next note of E below it: A to G♯ twice, D to B, F to E.",
               "stayed": "The hand, around fret 5.",
               "listen": " everything sinking at once, three of the four notes by a single fret."
             },
@@ -25882,7 +25882,7 @@
         },
         {
           "t": "p",
-          "html": "From Am to Dm, both As stay and C and E each move up. From Dm to E, each note drops to the nearest note of the new chord. From E home to Am, three notes climb a fret and E holds still. The chords are different, and the hand barely knows it."
+          "html": "From Am to Dm, both As stay and C and E each move up. From Dm to E, each note drops to the next note of the new chord below it. From E home to Am, three notes climb a fret and E holds still. The chords are different, and the hand barely knows it."
         },
         {
           "t": "h2",
@@ -26022,7 +26022,7 @@
         },
         {
           "t": "p",
-          "html": "The note that gives a chord away fastest is its third, because the third is what makes the chord major or minor. Underneath the lab below, the band is cut down to a root and a fifth, which belong to neither. Each bar, one note on top decides it. Press <strong>Play the four bars</strong>."
+          "html": "The note that gives a chord away fastest is its third, because the third is what makes the chord major or minor. Underneath the lab below, the band is cut down to a root and a fifth, which belong to neither. In the first three bars one note on top decides it, and the last bar comes home to A. Press <strong>Play the four bars</strong>."
         },
         {
           "t": "lab",
@@ -26361,7 +26361,7 @@
         {
           "t": "ol",
           "items": [
-            "<strong>Targets only.</strong> One long note a bar: C, F, G♯, then A.",
+            "<strong>Targets only.</strong> One long note for each chord: C, F, G♯, then A.",
             "<strong>Approach each target.</strong> Play the note one fret below it on the beat before. Any target can be approached that way.",
             "<strong>Fill in.</strong> Add notes between the landings from the box. Because the landings are right, the notes between them are free."
           ]
@@ -26502,7 +26502,7 @@
         },
         {
           "t": "p",
-          "html": "Songs don’t announce their mode, but one of their chords gives it away. In A minor the IV chord is Dm, and its third is F. Make it D major and its third becomes F♯, the Dorian note. So a minor song with a major IV is a Dorian song. Am7 to D7 is the vamp you played as shells in <a href=\"#/library/N09\">Seventh chords that move</a>. Press <strong>Play along</strong>, then switch to <strong>Dorian</strong> without stopping and listen to the second chord: one note inside it climbs a fret."
+          "html": "Songs don’t announce their mode, but one of their chords gives it away. In A minor the fourth chord is Dm, and its third is F. Make it D major and its third becomes F♯, the Dorian note. So a minor song that keeps coming back to a major IV is usually a Dorian song. Am7 to D7 is the vamp you played as shells in <a href=\"#/library/N09\">Seventh chords that move</a>. Press <strong>Play along</strong>, then switch to <strong>Dorian</strong> without stopping and listen to the second chord: one note inside it climbs a fret."
         },
         {
           "t": "tool",
@@ -26944,7 +26944,7 @@
         },
         {
           "t": "p",
-          "html": "Two things tell you an arrangement is working: the melody note is the highest note sounding, and the bass note is the root of the chord the band is playing at that moment. After that, try the same with a tune of your own choosing in C."
+          "html": "Two things tell you an arrangement is working: the melody note is the highest note sounding, and on beat 1 the bass note is the root of the band’s chord. After that, try the same with a tune of your own choosing in C."
         },
         {
           "t": "p",
@@ -27415,7 +27415,7 @@
                   2
                 ]
               ],
-              "listen": "the thumb on G, the index on B, the middle on D, then the thumb again on the short string’s high G. Four notes, a beat each, all at one volume."
+              "listen": "the thumb on G, the index on B, the middle on D, then the thumb again on the short string’s high G. Four notes, one to a beat, all at one volume."
             }
           ],
           "alt": "A banjo neck in open G with all five open strings marked. The thumb plays strings 5, 4 and 3, the index string 2, the middle string 1. The lab plays open string 3, 2 and 1, then the short string 5."
@@ -28771,7 +28771,7 @@
         },
         {
           "t": "p",
-          "html": "On a five-string bass there’s an extra low <strong>B</strong> below the E, and a six-string adds a high <strong>C</strong> as well. These lessons use the four strings above, so leave the extra ones quiet for now."
+          "html": "On most five-string basses there’s an extra low <strong>B</strong> below the E, and a six-string adds a high <strong>C</strong> as well. These lessons use the four strings above, so leave the extra ones quiet for now."
         },
         {
           "t": "h2",
@@ -29569,7 +29569,7 @@
                   3
                 ]
               ],
-              "listen": "a gap after every note. The snare on 2 and 4 lands in the silence and cracks through.",
+              "listen": "a gap after every note. The snare on 2 and 4 cracks through, with silence right behind it.",
               "seq": [
                 [
                   3,
@@ -30627,7 +30627,7 @@
         },
         {
           "t": "p",
-          "html": "Eighth notes add notes, not speed: the beat goes by at the same pace as the quarter notes in the root lesson. Now the same count with bass notes on it. Press <strong>Play</strong> on <strong>Even</strong>, then <strong>Lean on the low notes</strong>."
+          "html": "Eighth notes add notes, not speed: the beat keeps its own pace, and each one now holds two notes. Now the same count with bass notes on it. Press <strong>Play</strong> on <strong>Even</strong>, then <strong>Lean on the low notes</strong>."
         },
         {
           "t": "lab",
@@ -31515,7 +31515,7 @@
                   "drumVel": 0.7
                 }
               ],
-              "listen": "each E held until just before the next one. The first two last a beat and a half, the one on 4 a single beat, so the line pushes from kick to kick with no gaps."
+              "listen": "each E held until just before the next one. The first two last a beat and a half, the one on 4 a single beat, so the line pushes from kick to kick with hardly a gap."
             },
             {
               "id": "short",
@@ -31878,7 +31878,7 @@
         },
         {
           "t": "p",
-          "html": "<strong>With an approach note on beat 4</strong> swaps the last beat of each bar for the note one fret <strong>below</strong> the next root. The three notes:"
+          "html": "<strong>With an approach note on beat 4</strong> swaps the last beat before each change for the note one fret <strong>below</strong> the next root. The three notes:"
         },
         {
           "t": "ul",
@@ -31903,7 +31903,7 @@
         },
         {
           "t": "p",
-          "html": "Root on 1, 2 and 3, then the approach note on 4. The band changes chord on every 1, so you hear at once whether yours landed."
+          "html": "Root on 1, 2 and 3, then the approach note on 4. The band changes chord on the 1, so you hear at once whether yours landed."
         },
         {
           "t": "tool",
@@ -32334,7 +32334,7 @@
         {
           "t": "ul",
           "items": [
-            "<strong>Not sure which note to approach from?</strong> Find the next root first, then go one fret towards the nut on the same string. If the root is an open string, the note below it is on the next thicker string.",
+            "<strong>Not sure which note to approach from?</strong> Find the next root first, then go one fret towards the nut on the same string. If the root is an open string, the note below it is on the next thicker string. Only the open string 4 has nothing below it.",
             "<strong>The approach sounds like a mistake?</strong> Play it a little quieter than the root that follows, and put it exactly on beat 4. Early or late, it sounds like a slip; on time, it sounds like a plan.",
             "<strong>The root after it comes late?</strong> Your hand is waiting for the approach note to finish. Move the moment you’ve played it: the next root is one fret away."
           ]
@@ -36388,7 +36388,7 @@
         },
         {
           "t": "p",
-          "html": "<a href=\"#/library/E03?s=move-the-third-change-the-chord\">Chords and chord symbols</a> moves the third in every kind of chord, and <a href=\"#/practice/compare?root=C&amp;from=maj&amp;to=min\">Compare chords</a> sets any two grips side by side."
+          "html": "<a href=\"#/library/E03?s=move-the-third-change-the-chord\">Chords and chord symbols</a> moves the third, then leaves it out, and <a href=\"#/practice/compare?root=C&amp;from=maj&amp;to=min\">Compare chords</a> sets any two grips side by side."
         },
         {
           "t": "p",
@@ -36897,7 +36897,7 @@
         },
         {
           "t": "p",
-          "html": "The rest is part of the tune, the way the empty beat was part of Shave and a haircut. The lab plays the phrase twice <strong>As written</strong>, then changes one thing at a time. Start with <strong>No rest</strong>."
+          "html": "The rest is part of the tune, the way the empty beat was part of Shave and a haircut. The lab plays the phrase twice <strong>As written</strong>, then changes one thing at a time. Start with <strong>Rest at the end</strong>."
         },
         {
           "t": "lab",
@@ -36976,7 +36976,7 @@
             },
             {
               "id": "norest",
-              "label": "No rest",
+              "label": "Rest at the end",
               "contacts": [
                 [
                   3,
@@ -37392,7 +37392,7 @@
         },
         {
           "t": "p",
-          "html": "In the key of C these are chords <strong>I, V, vi and IV</strong>, built on the first, fifth, sixth and fourth notes of the scale, with small letters for the minor chord. The numbers hold in any key, so when a singer needs the song higher, the loop keeps its name and only the shapes change. The band below prints them under each chord, and <a href=\"#/library/E08?s=the-number-system\">Chord progressions</a> plays this loop in two keys and says the numbers out loud."
+          "html": "In the key of C these are chords <strong>I, V, vi and IV</strong>, built on the first, fifth, sixth and fourth notes of the scale, with small letters for the minor chord. The numbers hold in any key, so when a singer needs the song higher, the loop keeps its name and only the shapes change. The band below prints them under each chord, and <a href=\"#/library/E08?s=the-number-system\">Chord progressions</a> plays this loop in two keys and has you say the numbers out loud."
         },
         {
           "t": "p",
@@ -39122,7 +39122,7 @@
           "stateLabel": "Beat",
           "predict": {
             "q": "All five run at the same speed on the same grid. Which will feel fastest, and which slowest?",
-            "a": "The blast beat feels fastest and half-time slowest, and the only thing that really changed is the snare: eight hits a bar in the blast, one in half-time."
+            "a": "The blast beat feels fastest and half-time slowest, and the snare changed the most: eight hits a bar in the blast, one in half-time."
           },
           "states": [
             {
@@ -40716,7 +40716,7 @@
         },
         {
           "t": "p",
-          "html": "Start by swapping one long grind for four short, mixed blocks below. Check off each block as you finish it today, and notice how much sharper your attention stays when the task switches every five minutes."
+          "html": "Start by swapping one long grind for four short, mixed blocks below. Check off each block as you finish it today, and notice how much sharper your attention stays when the task switches every few minutes."
         },
         {
           "t": "tool",
@@ -41078,7 +41078,7 @@
         },
         {
           "t": "p",
-          "html": "Hit play on this A minor rock groove and constrain yourself to the <strong>Rectangle (strings 2 and 1, frets 5 and 8)</strong> for four full bars. Then drop straight into the <strong>Stack (strings 4 and 3, frets 5 and 7)</strong> for the next four bars. Ending on A (string 1 fret 5 or string 4 fret 7) makes the phrasing snap right to home!"
+          "html": "Hit play on this A minor rock groove and constrain yourself to the <strong>Rectangle (strings 2 and 1, frets 5 and 8)</strong> for four full bars. Then drop straight into the <strong>Stack (strings 5, 4 and 3, frets 5 and 7)</strong> for the next four bars. Ending on A (string 1 fret 5 or string 4 fret 7) makes the phrasing snap right to home!"
         },
         {
           "t": "tool",
@@ -43865,7 +43865,7 @@
         },
         {
           "t": "quote",
-          "html": "The root gives a chord its letter. The 3rd, the 5th and the 7th give it everything after the letter, and each of them is one fret from a different chord."
+          "html": "The root gives a chord its letter. The 3rd, the 5th and the 7th give it nearly everything after the letter, and each of them is one fret from a different chord."
         },
         {
           "t": "h2",
@@ -93874,21 +93874,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 0
+                "string": 1,
+                "fret": 3
               },
-              "midi": 67,
+              "midi": 72,
               "at": 1.0227,
-              "length": 0.2727,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 60,
-              "at": 1.0347,
               "length": 0.2727,
               "trim": 0.65
             },
@@ -93898,16 +93888,26 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 1.0347,
+              "length": 0.2727,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 1.0467,
               "length": 0.2727,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 3
+                "string": 4,
+                "fret": 0
               },
-              "midi": 72,
+              "midi": 67,
               "at": 1.0587,
               "length": 0.2727,
               "trim": 0.65
@@ -93994,21 +93994,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 0
+                "string": 1,
+                "fret": 3
               },
-              "midi": 67,
+              "midi": 72,
               "at": 3.75,
-              "length": 0.2727,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 60,
-              "at": 3.762,
               "length": 0.2727,
               "trim": 0.65
             },
@@ -94018,16 +94008,26 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 3.762,
+              "length": 0.2727,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 3.774,
               "length": 0.2727,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 3
+                "string": 4,
+                "fret": 0
               },
-              "midi": 72,
+              "midi": 67,
               "at": 3.786,
               "length": 0.2727,
               "trim": 0.65
@@ -94160,21 +94160,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 0
+                "string": 1,
+                "fret": 3
               },
-              "midi": 67,
+              "midi": 72,
               "at": 0.9783,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 60,
-              "at": 0.9903,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -94184,16 +94174,26 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 0.9903,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 1.0023,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 3
+                "string": 4,
+                "fret": 0
               },
-              "midi": 72,
+              "midi": 67,
               "at": 1.0143,
               "length": 0.2609,
               "trim": 0.65
@@ -94280,21 +94280,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 2
+                "string": 1,
+                "fret": 0
               },
               "midi": 69,
               "at": 3.587,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 60,
-              "at": 3.599,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -94304,14 +94294,24 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 3.599,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 3.611,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 0
+                "string": 4,
+                "fret": 2
               },
               "midi": 69,
               "at": 3.623,
@@ -94400,21 +94400,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 2
+                "string": 1,
+                "fret": 0
               },
               "midi": 69,
               "at": 6.1957,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 60,
-              "at": 6.2077,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -94424,14 +94414,24 @@
                 "fret": 1
               },
               "midi": 65,
+              "at": 6.2077,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 6.2197,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 0
+                "string": 4,
+                "fret": 2
               },
               "midi": 69,
               "at": 6.2317,
@@ -94520,21 +94520,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 2
+                "string": 1,
+                "fret": 0
               },
               "midi": 69,
               "at": 8.8043,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 60,
-              "at": 8.8163,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -94544,14 +94534,24 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 8.8163,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 8.8283,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 0
+                "string": 4,
+                "fret": 2
               },
               "midi": 69,
               "at": 8.8403,
@@ -95132,21 +95132,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 0
+                "string": 1,
+                "fret": 3
               },
-              "midi": 55,
+              "midi": 72,
               "at": 1.0227,
-              "length": 0.2727,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 60,
-              "at": 1.0347,
               "length": 0.2727,
               "trim": 0.65
             },
@@ -95156,16 +95146,26 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 1.0347,
+              "length": 0.2727,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 1.0467,
               "length": 0.2727,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 3
+                "string": 4,
+                "fret": 0
               },
-              "midi": 72,
+              "midi": 55,
               "at": 1.0587,
               "length": 0.2727,
               "trim": 0.65
@@ -95252,21 +95252,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 0
+                "string": 1,
+                "fret": 3
               },
-              "midi": 55,
+              "midi": 72,
               "at": 3.75,
-              "length": 0.2727,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 60,
-              "at": 3.762,
               "length": 0.2727,
               "trim": 0.65
             },
@@ -95276,16 +95266,26 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 3.762,
+              "length": 0.2727,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 3.774,
               "length": 0.2727,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 3
+                "string": 4,
+                "fret": 0
               },
-              "midi": 72,
+              "midi": 55,
               "at": 3.786,
               "length": 0.2727,
               "trim": 0.65
@@ -95418,21 +95418,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 0
+                "string": 1,
+                "fret": 3
               },
-              "midi": 55,
+              "midi": 72,
               "at": 0.9783,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 60,
-              "at": 0.9903,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -95442,16 +95432,26 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 0.9903,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 1.0023,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 3
+                "string": 4,
+                "fret": 0
               },
-              "midi": 72,
+              "midi": 55,
               "at": 1.0143,
               "length": 0.2609,
               "trim": 0.65
@@ -95538,21 +95538,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 2
-              },
-              "midi": 57,
-              "at": 3.587,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
+                "string": 1,
                 "fret": 0
               },
-              "midi": 60,
-              "at": 3.599,
+              "midi": 69,
+              "at": 3.587,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -95562,16 +95552,26 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 3.599,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 3.611,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 0
+                "string": 4,
+                "fret": 2
               },
-              "midi": 69,
+              "midi": 57,
               "at": 3.623,
               "length": 0.2609,
               "trim": 0.65
@@ -95658,21 +95658,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 2
-              },
-              "midi": 57,
-              "at": 6.1957,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
+                "string": 1,
                 "fret": 0
               },
-              "midi": 60,
-              "at": 6.2077,
+              "midi": 69,
+              "at": 6.1957,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -95682,16 +95672,26 @@
                 "fret": 1
               },
               "midi": 65,
+              "at": 6.2077,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 6.2197,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 0
+                "string": 4,
+                "fret": 2
               },
-              "midi": 69,
+              "midi": 57,
               "at": 6.2317,
               "length": 0.2609,
               "trim": 0.65
@@ -95778,21 +95778,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 2
-              },
-              "midi": 57,
-              "at": 8.8043,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
+                "string": 1,
                 "fret": 0
               },
-              "midi": 60,
-              "at": 8.8163,
+              "midi": 69,
+              "at": 8.8043,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -95802,16 +95792,26 @@
                 "fret": 0
               },
               "midi": 64,
+              "at": 8.8163,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 60,
               "at": 8.8283,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 0
+                "string": 4,
+                "fret": 2
               },
-              "midi": 69,
+              "midi": 57,
               "at": 8.8403,
               "length": 0.2609,
               "trim": 0.65
@@ -96390,21 +96390,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 0
+                "string": 1,
+                "fret": 3
               },
-              "midi": 69,
+              "midi": 74,
               "at": 1.0227,
-              "length": 0.2727,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 62,
-              "at": 1.0347,
               "length": 0.2727,
               "trim": 0.65
             },
@@ -96414,16 +96404,26 @@
                 "fret": 0
               },
               "midi": 66,
+              "at": 1.0347,
+              "length": 0.2727,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 62,
               "at": 1.0467,
               "length": 0.2727,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 3
+                "string": 4,
+                "fret": 0
               },
-              "midi": 74,
+              "midi": 69,
               "at": 1.0587,
               "length": 0.2727,
               "trim": 0.65
@@ -96510,21 +96510,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 0
+                "string": 1,
+                "fret": 3
               },
-              "midi": 69,
+              "midi": 74,
               "at": 3.75,
-              "length": 0.2727,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 62,
-              "at": 3.762,
               "length": 0.2727,
               "trim": 0.65
             },
@@ -96534,16 +96524,26 @@
                 "fret": 0
               },
               "midi": 66,
+              "at": 3.762,
+              "length": 0.2727,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 62,
               "at": 3.774,
               "length": 0.2727,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 3
+                "string": 4,
+                "fret": 0
               },
-              "midi": 74,
+              "midi": 69,
               "at": 3.786,
               "length": 0.2727,
               "trim": 0.65
@@ -96676,21 +96676,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 0
+                "string": 1,
+                "fret": 3
               },
-              "midi": 69,
+              "midi": 74,
               "at": 0.9783,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 62,
-              "at": 0.9903,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -96700,16 +96690,26 @@
                 "fret": 0
               },
               "midi": 66,
+              "at": 0.9903,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 62,
               "at": 1.0023,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 3
+                "string": 4,
+                "fret": 0
               },
-              "midi": 74,
+              "midi": 69,
               "at": 1.0143,
               "length": 0.2609,
               "trim": 0.65
@@ -96796,21 +96796,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 2
+                "string": 1,
+                "fret": 0
               },
               "midi": 71,
               "at": 3.587,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 62,
-              "at": 3.599,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -96820,14 +96810,24 @@
                 "fret": 0
               },
               "midi": 66,
+              "at": 3.599,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 62,
               "at": 3.611,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 0
+                "string": 4,
+                "fret": 2
               },
               "midi": 71,
               "at": 3.623,
@@ -96916,21 +96916,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 2
+                "string": 1,
+                "fret": 0
               },
               "midi": 71,
               "at": 6.1957,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 62,
-              "at": 6.2077,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -96940,14 +96930,24 @@
                 "fret": 1
               },
               "midi": 67,
+              "at": 6.2077,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 62,
               "at": 6.2197,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 0
+                "string": 4,
+                "fret": 2
               },
               "midi": 71,
               "at": 6.2317,
@@ -97036,21 +97036,11 @@
             },
             {
               "contact": {
-                "string": 4,
-                "fret": 2
+                "string": 1,
+                "fret": 0
               },
               "midi": 71,
               "at": 8.8043,
-              "length": 0.2609,
-              "trim": 0.65
-            },
-            {
-              "contact": {
-                "string": 3,
-                "fret": 0
-              },
-              "midi": 62,
-              "at": 8.8163,
               "length": 0.2609,
               "trim": 0.65
             },
@@ -97060,14 +97050,24 @@
                 "fret": 0
               },
               "midi": 66,
+              "at": 8.8163,
+              "length": 0.2609,
+              "trim": 0.65
+            },
+            {
+              "contact": {
+                "string": 3,
+                "fret": 0
+              },
+              "midi": 62,
               "at": 8.8283,
               "length": 0.2609,
               "trim": 0.65
             },
             {
               "contact": {
-                "string": 1,
-                "fret": 0
+                "string": 4,
+                "fret": 2
               },
               "midi": 71,
               "at": 8.8403,

@@ -1,0 +1,56 @@
+# Saturday 26 December
+
+One branch holds everything: `one-neck`. The folder Owner carried here as a zip is inside it, apart from two fixes to older copies, at the foot of this page.
+
+## Get it
+
+```
+cd C:\dev\Interval
+git fetch origin one-neck
+git worktree add C:\dev\one-neck one-neck
+cd C:\dev\one-neck
+```
+
+If `C:\dev\one-neck` is there already: `cd C:\dev\one-neck`, then `git pull origin one-neck`.
+
+## Prove the PC keeps up, once
+
+```
+node dev/ensemble/live/check.mjs
+```
+
+Five styles, played silently. The first sound of each can take 20 seconds to prepare, and all styles need 1.5 to 3 GB in `G:/interval-band`. If it says there is no decoded audio, run `node dev/ensemble/decode.mjs` once and try again.
+
+## Open it
+
+Close Interval, then double-click `dev\render\face\One neck.cmd`. Your songs are on the shelf. The page reads them and writes nothing back.
+
+## In this order
+
+| | Do | What it settles |
+| --- | --- | --- |
+| 1 | Press **Play over** and take D Dorian funk, A blues shuffle, E Phrygian prog metal, F Lydian symphonic prog, A harmonic minor classic metal. Four minutes each | Is the new band good to play over? Which player is too loud? The faders are in **Band**, and a double-click puts one back |
+| 2 | Play the same app song both ways: **Band**, then **Played by** | Whether songs should move to the new band |
+| 3 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
+| 4 | Five exercises in **Practice**, any five | Which stay |
+| 5 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |
+| 6 | **Band**, then save a track as WAV | Finished recordings have never been made from this page with the real library |
+
+Say what you hear in plain words. *Bass too loud in funk* is enough to work from.
+
+## What nobody has checked
+
+Any sound, by ear. The real sample library, which the cloud didn’t have: levels were balanced with stand-ins. A real guitar into Listen or the tuner. The RTX 4080. Owner’s own saves.
+
+## If something is wrong
+
+- **Port 41731 is taken.** Interval is still open in the tray.
+- **The band is thin, or the wrong instruments.** The page didn’t find `G:/interval-sounds` and used the app’s own recordings. The black window says so.
+- **Gaps in the sound.** Note the style. `node dev/ensemble/live/check.mjs funk 30` times that one alone.
+
+## Two fixes that live elsewhere
+
+From the zip, for copies this branch doesn’t hold. Neither is needed for the page above.
+
+- `2 combined Jam build (lane f)/end-card.patch`, for `C:\dev\interval-lanes\f`. The old Jam page only, so skip it unless you go back to that page.
+- `3 One Shape/one-shape.patch`, for `OneDrive\Desktop\Interval`. One line. A sentence with a sharp in it no longer breaks apart on a wide screen.

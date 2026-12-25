@@ -21,6 +21,15 @@ test('every progression offered stays in its mode, starts from home and says why
   }
   assert.throws(() => progressions('C blues'), /don’t have progressions/);
 });
+test('the line under the chords credits a chord only with a note it holds, by that note’s own name', () => {
+  const STEP = { 'the flat second': 1, 'the major third': 4, 'the fourth': 5, 'the raised fourth': 6, 'the flat fifth': 6, 'the flat sixth': 8, 'the natural sixth': 9, 'the flat seventh': 10, 'the seventh': 11, 'the raised seventh': 11 }, plain = s => s.replace(/♯/g, '#').replace(/♭/g, 'b'); let read = 0;
+  for (const key of ALL) for (const style in FAMILY) for (const moving of ['one', 'two', 'more', 'song']) for (const p of progressions(key, { style, moving, bars: moving === 'song' ? 8 : 4 })) {
+    const K = parseKey(key), stands = /^(\S+) stands on (the [a-z ]+)/.exec(p.why), holds = /^(\S+) holds (.+)\.$/.exec(p.why), c = chord(plain((stands || holds)[1])), at = `${key}: ${p.why}`; read++;
+    if (stands) assert.equal(mod(c.root - K.pc), STEP[stands[2].trim()], at); else for (const x of holds[2].split(', and ')) { const [, n, says] = /^([A-G][♯♭]*)[:,] (the [a-z ]+)/.exec(x), pc = parseKey(plain(n) + ' major').pc; assert.ok(c.pcs.has(pc), at); assert.equal(mod(pc - K.pc), STEP[says.trim()], at); }
+    for (const o of ABOUT[K.mode].must || []) assert.ok(parse(p.text, { key }).bars.some(b => b.chords.some(x => x.c.pcs.has(mod(K.pc + o)))), `${key}: ${p.text} could be another scale`);
+  }
+  assert.ok(read > 5000);
+});
 test('a plain chart, a rich chart and the same seed', () => { const t = o => progressions('D dorian', { style: 'rock', seed: 4, ...o }).map(p => p.text); assert.deepEqual(t({}), t({})); assert.ok(t({ rich: 0 }).every(x => !/7|9|13/.test(x))); assert.ok(t({ rich: 1 }).every(x => /7/.test(x))); assert.ok(t({ rich: 2 }).some(x => /9|13/.test(x))); });
 test('the relative major doesn’t steal home in Lydian and Phrygian', () => { for (const style in FAMILY) for (const [key, thief] of [['F lydian', 'C'], ['E phrygian', 'C']]) for (const p of progressions(key, { style, seed: 7 })) assert.ok(!parse(p.text, { key }).bars.some((b, i, A) => b.chords[0].c.root === chord(thief).root && A[(i + A.length - 1) % A.length].chords[0].c.root === mod(chord(thief).root + 7)), `${style} ${p.text}`); });
 test('the counts behind the order are real counts', () => { assert.ok(SHEETS.all > 6e5); for (const m in ROADS) for (const [r, o] of Object.entries(ROADS[m])) { assert.ok(r.split(' ').every(d => +d >= 1 && +d <= MODES[m].length), m + ' ' + r); assert.equal(r[0], '1'); for (const g in o) assert.ok(o[g] <= o.all, m + ' ' + r + ' ' + g); } for (const s in FAMILY) assert.ok(KIND[s] && KIND_NAME[KIND[s]] && SHEETS[KIND[s]], s); const u = usage('dorian', '1 4', 'funk'); assert.equal(u.songs, ROADS.dorian['1 4'].funk); assert.match(usedBy(u), /^\d+ funk songs use it$/); });

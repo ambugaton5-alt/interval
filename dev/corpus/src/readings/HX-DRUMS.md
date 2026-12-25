@@ -52,7 +52,7 @@ Most heavy drumming is one of five beats: the rock beat, the skank beat, the D-b
   "stateLabel": "Beat",
   "predict": {
     "q": "All five run at the same speed on the same grid. Which will feel fastest, and which slowest?",
-    "a": "The blast beat feels fastest and half-time slowest, and the only thing that really changed is the snare: eight hits a bar in the blast, one in half-time."
+    "a": "The blast beat feels fastest and half-time slowest, and the snare changed the most: eight hits a bar in the blast, one in half-time."
   },
   "states": [
     {

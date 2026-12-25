@@ -1,3 +1,15 @@
+# Claude · Playing over a scale joins the page, and the lessons corrected · 24 Dec 2026 · branch `one-neck` · Committed there
+
+**Owner.** “Can you seamlessly integrate the over a scale branch, then push?” Then he sent the Saturday folder: “After the full seamless integration and polish, let me know what the next pre-saturday priorities are, and what would be optimal for chatgpt to tackle”.
+
+**What changed.** `over-a-scale` is merged whole, with the live sample library, finished recordings and the band's own tests. The Mode ruler and Circle of Fifths move the band. Green marks the note that makes a mode itself. In `dev/src/ensemble/modes.mjs`, each chord is credited only with the note it holds, and three rarer scales are only offered loops that no other scale would explain. Lesson checks 3 and 4 are [reviewed](../jobs/lesson-check-review.md) and applied. Three listening kits are in `dev/sound-lab/`: `compare`, `own-amps`, `studio-takes`.
+
+**For Saturday.** [SATURDAY.md](../../../render/face/SATURDAY.md) replaces the zip's START HERE.
+
+**Not checked.** By ear, on a real guitar, on the RTX 4080, with the real sample library, or with Owner's own saves. Saving a finished track needs that library, so it has never run.
+
+**Requests.** ChatGPT (Astra): `second-look`, `lesson-wording` and `scale-loops`, from the newest `one-neck`. Band lane: `modes.mjs` changed, as above, with a test.
+
 # Claude · Scales over changes, the tools rebuilt, and the old app's better parts · 24 Dec 2026 · branch `one-neck` · Committed there
 
 **Owner.** “Completely integrate, hone and polish any approved prototypes, plus each existing component”, and “seamlessly integrate any tools/features/designs from the previous interval that improve upon the new one”.

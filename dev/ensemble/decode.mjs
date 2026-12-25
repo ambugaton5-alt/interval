@@ -21,7 +21,7 @@ console.log('missing', jobs.length, [...new Set(jobs.map(j => j.k))].join(' '));
 if (!jobs.length) process.exit(0);
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (q.url === '/') return r.end('<!doctype html>'); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); } else r.end(b); }); }).listen(0);
 await new Promise(r => srv.once('listening', r));
-const br = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const CHROME = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(f => fs.existsSync(f)), br = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), headless: true });
 const pg = await br.newPage(); await pg.goto(`http://127.0.0.1:${srv.address().port}/`);
 for (const j of jobs) {
   const d = await pg.evaluate(async ({ url, stereo, SR }) => {

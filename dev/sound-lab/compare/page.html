@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare</title>
+<style>
+  :root { --paper:#141311; --surface:#1d1b18; --ink:#f2efe8; --soft:#b2aca0; --line:#37332b; --accent:#f06d58; --on-accent:#1a0d0a }
+  @media (prefers-color-scheme: light) { :root { --paper:#f7f4ec; --surface:#fff; --ink:#1c1b18; --soft:#5a564d; --line:#d9d3c4; --accent:#c8402a; --on-accent:#fff } }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:32px 20px; background:var(--paper); color:var(--ink); font:clamp(17px,.45vw + 9px,25px)/1.5 system-ui,"Segoe UI",sans-serif }
+  main { width:min(52em,100%); display:grid; gap:28px }
+  h1 { margin:0; font-size:clamp(1.8em,5vw,2.7em); line-height:1.1; letter-spacing:-.02em; text-wrap:balance }
+  p { margin:0 } .soft { color:var(--soft) }
+  button { font:inherit; color:inherit; background:var(--surface); border:1px solid var(--line); border-radius:12px; cursor:pointer; touch-action:manipulation }
+  button:hover { border-color:var(--soft) } button:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+  .versions { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:14px }
+  .versions button { padding:.6em .2em; font-size:2.6em; font-weight:650; line-height:1 }
+  .named button { font-size:1.15em; padding:1.3em .8em }
+  .versions button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--on-accent) }
+  .timeline { position:relative; height:46px; display:flex; gap:2px; cursor:pointer; padding:0; border:0; background:none; width:100% }
+  .timeline i { display:block; flex:1; background:var(--line); border-radius:2px } .timeline i.gone { background:var(--soft) }
+  .timeline i.starts { margin-left:7px }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center } .row button { padding:11px 20px }
+  .row .main { background:var(--ink); color:var(--paper); border-color:var(--ink); font-weight:650; min-width:104px }
+  .vote { border-top:1px solid var(--line); padding-top:24px; display:grid; gap:14px }
+  table { width:100%; border-collapse:collapse } td,th { text-align:left; padding:10px 14px 10px 0; border-bottom:1px solid var(--line); vertical-align:top } th { font-weight:600 }
+  td.won { color:var(--accent); font-weight:650 }
+</style>
+<main id="app"></main>
+<script>
+const ROUNDS = /*ROUNDS*/[], NAMED = /*NAMED*/false, QUESTION = /*QUESTION*/"" || 'Pick up the guitar. Which one would you rather play over?';
+const app = document.getElementById('app'), votes = [];
+let round, players, on = 0, tick, order;
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+
+// Takes do not share a clock, so a place in the song is a bar and a fraction, looked up in each version's own bar times.
+const barOf = (v, t) => { let k = 0; while (k + 1 < v.at.length && v.at[k + 1] <= t) k++; const end = v.at[k + 1] ?? v.at[k] + (v.at[k] - (v.at[k - 1] ?? 0) || 2); return k + Math.min(.999, Math.max(0, (t - v.at[k]) / (end - v.at[k]))); };
+const timeOf = (v, bar) => { const k = Math.min(v.at.length - 1, Math.floor(bar)); const end = v.at[k + 1] ?? v.at[k] + (v.at[k] - (v.at[k - 1] ?? 0) || 2); return v.at[k] + (bar - k) * (end - v.at[k]); };
+
+function choose(k) {
+  if (k === on || !players[k]) return;
+  const playing = !players[on].paused, bar = barOf(round.versions[on], players[on].currentTime);
+  players[on].pause();
+  on = k;
+  if (playing) heard(k);
+  players[on].currentTime = timeOf(round.versions[on], bar);
+  if (playing) players[on].play();
+  paint();
+}
+function paint() {
+  if (!app.querySelector('.main')) return; // a pause can arrive after the vote
+  app.querySelectorAll('.versions button').forEach((b, k) => b.setAttribute('aria-pressed', k === on));
+  app.querySelector('.main').textContent = players[on].paused ? 'Play' : 'Pause';
+  const bar = barOf(round.versions[on], players[on].currentTime);
+  app.querySelectorAll('.timeline i').forEach((b, k) => b.classList.toggle('gone', k < bar && players[on].currentTime > 0));
+}
+const toggle = () => { players[on].paused ? (heard(on), players[on].play()) : players[on].pause(); };
+// The order things were heard in. Whatever plays last has an unfair advantage, so the result checks for it.
+const heard = k => { if (order.at(-1) !== k) order.push(k); };
+function stop() { clearInterval(tick); players?.forEach(p => { p.pause(); p.removeAttribute('src'); }); }
+function vote(pick) { votes.push({ tune: round.title, pick, last: order.at(-1), missed: round.versions.length - new Set(order).size }); stop(); votes.length < ROUNDS.length ? show(votes.length) : reveal(); }
+
+function show(n) {
+  round = ROUNDS[n]; on = NAMED ? 0 : Math.floor(Math.random() * round.versions.length); order = [];
+  players = round.versions.map(v => { const a = new Audio(v.src); a.preload = 'auto'; a.volume = v.volume; a.onplay = a.onpause = a.onended = paint; return a; });
+  const letters = round.versions.map((v, k) => NAMED ? v.who : 'ABC'[k]);
+  const timeline = el('button', { className: 'timeline', ariaLabel: 'Place in the song', onclick: e => {
+    const r = timeline.getBoundingClientRect(), bar = (e.clientX - r.left) / r.width * round.sections.length;
+    players[on].currentTime = timeOf(round.versions[on], Math.max(0, bar)); paint();
+  } }, ...round.sections.map((s, k) => el('i', { className: k && s !== round.sections[k - 1] ? 'starts' : '', title: `Bar ${k + 1}, ${s}` })));
+  app.replaceChildren(
+    el('header', {}, el('p', { className: 'soft', textContent: ROUNDS.length > 1 ? `Tune ${n + 1} of ${ROUNDS.length}` : 'One tune' }), el('h1', { textContent: round.title }), el('p', { className: 'soft', textContent: round.about })),
+    el('div', { className: NAMED ? 'versions named' : 'versions' }, ...letters.map((l, k) => el('button', { textContent: l, onclick: () => choose(k) }))),
+    timeline,
+    el('div', { className: 'row' }, el('button', { className: 'main', textContent: 'Play', onclick: toggle }), el('span', { className: 'soft', textContent: `Space plays. ${letters.map((_, k) => k + 1).join(', ')} switch at the same bar.` })),
+    el('div', { className: 'vote' }, el('p', { textContent: QUESTION }),
+      el('div', { className: 'row' }, ...letters.map((l, k) => el('button', { textContent: l, onclick: () => vote(k) })), el('button', { textContent: 'None of them', onclick: () => vote(-1) }))));
+  tick = setInterval(paint, 200);
+  paint();
+}
+
+function reveal() {
+  const names = votes.map((v, n) => ROUNDS[n].versions[v.pick]?.who ?? 'None of them');
+  const tally = Object.entries(names.reduce((t, w) => ({ ...t, [w]: (t[w] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
+  const picked = votes.filter(v => v.pick >= 0), last = picked.filter(v => v.pick === v.last).length, missed = votes.filter(v => v.missed > 0).length;
+  const line = ROUNDS.length === 1 ? names[0] : `${tally[0][0]}: ${tally[0][1]} of ${ROUNDS.length}`;
+  const notes = [
+    // With three versions chance alone gives a third, with two a half. Four or more, nearly all on the last one heard, is a habit and not a verdict.
+    picked.length >= 4 && last / picked.length >= .8 ? `You picked whichever you heard last ${last} times out of ${picked.length}. Treat this as undecided, and end on a different one next time.` : '',
+    missed ? `${missed === 1 ? 'One vote came' : missed + ' votes came'} before you had heard every version.` : '',
+    ROUNDS.length > 1 && tally[1]?.[1] === tally[0][1] ? 'It is a tie.' : '',
+  ].filter(Boolean);
+  const text = [line, ...votes.map((v, n) => `${v.tune}: ${names[n]}`), ...notes].join('\n');
+  const copy = el('button', { textContent: 'Copy result', onclick: async () => { try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { prompt('Copy this', text); } } });
+  const wide = Math.max(...ROUNDS.map(r => r.versions.length));
+  app.replaceChildren(el('h1', { textContent: line }), ...notes.map(t => el('p', { textContent: t })),
+    el('table', {}, el('tr', {}, ...['Tune', ...'ABC'.slice(0, wide)].map(t => el('th', { textContent: t }))),
+      ...ROUNDS.map((r, n) => el('tr', {}, el('td', { textContent: r.title }), ...r.versions.map((v, k) => el('td', { className: k === votes[n].pick ? 'won' : 'soft', textContent: v.who + (v.note ? `, ${v.note}` : '') }))))),
+    el('div', { className: 'row' }, copy, el('button', { textContent: 'Listen again', onclick: () => location.reload() })));
+}
+
+addEventListener('keydown', e => {
+  if (!players || votes.length === ROUNDS.length) return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if ('123'.includes(e.key) && e.key !== '') choose(+e.key - 1);
+});
+ROUNDS.length ? show(0) : app.append(el('p', { textContent: 'Nothing to compare yet.' }));
+</script>
+</html>

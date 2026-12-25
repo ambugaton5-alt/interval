@@ -20,6 +20,16 @@ export function picture(st, w) {
 }
 const NOTE = /^([A-G][#b]?)(-?\d)$/;
 
+// A note from outside the key is spelt the way the lesson spells it: as its own sentence has it, or as the chords in its title need it. E7 has a G♯ even in C major.
+const CHORD = /(?<![A-Za-z♯♭])([A-G])([♯♭]?)(maj7|m7|m6|m|7|6)?(?![a-z0-9♯♭])/g;
+function spelt(views) {
+  for (const v of views) { const { names, tonic, root, scale } = v.w, by = new Map(names || []), key = makeKey(ascii(parse(tonic || root || 'C')), scaleOf(scale) || 'major'), give = (pc, sp) => { if (!key.byPc.has(pc) && !by.has(pc)) by.set(pc, show(sp)); };
+    for (const [, l, a] of `${v.label} ${v.words}`.matchAll(/(?<![A-Za-z♯♭])([A-G])([♯♭])(?![♯♭])/g)) { const sp = parse(l + (a === '♯' ? '#' : 'b')); give(pcOf(l + (a === '♯' ? '#' : 'b')), sp); }
+    if (/,/.test(v.label)) for (const [, l, a, q = ''] of v.label.matchAll(CHORD)) { const k = makeKey(l + (a === '♯' ? 's' : a === '♭' ? 'b' : ''), /^m(?!aj)/.test(q) ? 'minor' : q === '7' ? 'mixolydian' : 'major'); for (const i of q.endsWith('7') ? [0, 2, 4, 6] : [0, 2, 4]) give(mod(k.degrees[i].pc, 12), k.degrees[i].sp); }
+    v.w.names = by; }
+  return views;
+}
+
 // An example: written notes in versions. `score` is in seconds, except where it says otherwise.
 function example(e) {
   const seen = new Set(), views = []; for (const v of e.variants) {
@@ -27,7 +37,7 @@ function example(e) {
     const beat = v.timeUnit === 'beats' ? 60 / (v.bpm || e.bpm || 90) : 1, coll = v.collection || {}, tones = v.tones || [], id = v.id; if (seen.has(id)) continue; seen.add(id);
     views.push({ id, label: say(v.label), words: [say(v.description), v.changed && !say(v.description).includes(say(v.changed)) ? say(v.changed) : ''].filter(Boolean).join(' '), w: { rig, capo: setup.capo || 0, tonic: coll.root || null, scale: coll.scale, root: v.root || null, names: new Map(tones.map(t => [mod(t.pc, 12), t.name])), nums: new Map(tones.map(t => [mod(t.pc, 12), t.degree])), on: places }, steps: (v.score || []).filter(x => x.contact).map(x => ({ t: x.at * beat, string: x.contact.string, fret: x.contact.fret, d: Math.max(.12, x.length * beat * (x.trim ?? 1)) })) });
   }
-  return { title: say(e.title), words: say(e.description), views, bpm: e.bpm || null };
+  return { title: say(e.title), words: say(e.description), views: spelt(views), bpm: e.bpm || null };
 }
 
 // A lab: states you step through. `seq` is [string, fret, beat, length], or the same as an object, in beats.
@@ -42,7 +52,7 @@ function lab(b) {
     views.push({ id: s.id || String(views.length), set: set.id ? say(set.label) : null, label: say(s.label), words: [s.listen ? cap(say(b.listenWord || 'Listen for')) + ' ' + say(s.listen) : '', s.changed ? say(s.changed) : ''].filter(Boolean).join(' '), w: { rig, tonic, scale, root: s.root || null, on, held: s.held ? [s.held] : [], faint: (s.ghosts || []).map(g => g.slice(0, 2)), line: s.arrows, was, labels: b.labels }, steps, taps, held: (s.bed || b.bed)?.kind === 'drone' ? String((s.bed || b.bed).notes?.[0] || '').replace(/\d+$/, '') || null : null, bed: (s.bed || b.bed)?.kind === 'drone' ? (s.bed || b.bed).notes || [] : [] });
     if (!first.keys) first.keys = keys; prev = keys;
   } }
-  return { title: say(b.title), words: '', views, bpm: b.bpm || null, through: b.through ? say(b.throughLabel) || 'Play them all' : null, bars: b.barBeats ? b.barBeats * beat : null, ask: b.predict ? { q: say(b.predict.q), a: say(b.predict.a) } : null };
+  return { title: say(b.title), words: '', views: spelt(views), bpm: b.bpm || null, through: b.through ? say(b.throughLabel) || 'Play them all' : null, bars: b.barBeats ? b.barBeats * beat : null, ask: b.predict ? { q: say(b.predict.q), a: say(b.predict.a) } : null };
 }
 
 // A lens: a way of looking that Show already has. What it opened is worked out from the same few words.
