@@ -88,7 +88,7 @@ Found by comparing with recordings of real players (GuitarSet and Groove, both C
 | Funk | 96.5% | 84.0% |
 | Folk | 96.7% | 90.0% |
 
-- **Tests:** the three required files pass (58), and so do mine: `band_brain`, `pairs`, `riffs`, `talk`, `tunes`, `blends`, `easier`, `idiom`, `surprise`.
+- **Tests:** the three required files pass (58), and so do mine: `band_brain`, `pairs`, `riffs`, `talk`, `tunes`, `blends`, `easier`, `idiom`, `surprise`, `written`.
 - **The pages:** the practice page passes its 12 checks, one of them new. `over.cjs` 91,174 right, `scale.cjs` 4,068 right, none wrong in either. A change is heard as soon as it was before.
 
 ## Changes the page needs
