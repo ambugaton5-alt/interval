@@ -31,12 +31,13 @@ It departs from the app where that was better for the player: twin boxes are dro
 - **Loudness is reach.** A strike sends a burst of light out over the paper and the neighbours for about a tenth of a second. The lamp's own face is held back (`HOLD`, `GIVE` in show.wgsl), as a photographer holds back a lamp when printing, so its middle stays hotter than its edge. That hold and the film curve are choices about the picture, not about the light: the light itself is traced.
 - **Colour holds.** Checked on 23 Dec against published photographs of lit coloured LED candles, [lit](https://commons.wikimedia.org/wiki/File:LED_Candles_Lighting.jpg) and [ivory](https://commons.wikimedia.org/wiki/File:Flameless_candle,_lit.jpg): the hottest part of an orange body goes golden, never white (`HOT`, `VIVID`).
 - **A clean halo.** The filter knows which way the lamp's light crosses the paper's grain (`GRAZE` in trace.wgsl) and follows its fall-off (`EVEN` in resolve.wgsl), so leftover grain does not turn into small steps.
+- **The print.** Every line, letter, ring and tint is drawn by its own outline, with the edge, rim, skips and shade of ink on cotton paper, measured on a real card. It is laid, dries, walks and is taken up under the same light as the clay. [INK.md](INK.md).
 - **Printed notes.** A note with no piece on it is lit from under the sheet. By day the paper lets the light through round dark ink. By night the pale ink itself glows.
 - **Real clay.** Light goes in through the glaze, scatters through coloured slip into a pale core, and comes out somewhere else. No two pieces have quite the same colour or sit quite square.
 - **Pieces light each other.** Owner asked for this on 22 Dec and it has to stay. The light from a piece's foot tints and reflects in the sides of its neighbours. `?foot=0` turns the foot off, and 8 is the setting.
 - **Clean edges.** A lit piece is far brighter than the letter on it or the paper beside it. Where two meet in one pixel, each is developed by itself and then mixed.
 
-Files: `trace.wgsl` (light), `resolve.wgsl` (filter, and keeping old light), `show.wgsl` (each frame and the film curve), `board.js` (what is printed and what is raised), `face.js` (the running order), `sound.js` (the app's recordings and their loudness), `model.js`, `kit.js` and `view-*.js` (the music), `ui.js` and `hands.js` (the page), `listen.js` (the microphone).
+Files: `trace.wgsl` (light), `resolve.wgsl` (filter, and keeping old light), `show.wgsl` (each frame and the film curve), `board.js` (where everything lies, and the colours), `signs.js`, `compose.js`, `lines.js` and `layers.js` (what is printed), `pen.js`, `press.js`, `ink.wgsl`, `stock.wgsl` and `sheet.wgsl` (how it is printed, see [INK.md](INK.md)), `plain.js` (the same print for the plain neck), `face.js` (the running order), `sound.js` (the app's recordings and their loudness), `model.js`, `kit.js` and `view-*.js` (the music), `ui.js` and `hands.js` (the page), `listen.js` (the microphone).
 
 ## Built on
 
@@ -65,6 +66,10 @@ Start the page server first. Each tool opens its own silent Chrome.
 | `play.cjs`, `pace.cjs`, `speed.cjs` | How fast is it, and does the sound ever break? Needs a quiet graphics card. |
 | `hear.cjs` | Are the notes in tune and level, and how soon do they start? |
 | `strum.cjs`, `try.cjs` | What does a real G7 strum look like at .17, 1 and 3 seconds, and how much light is there at each distance? |
+| `signs.cjs` | Does anything printed cover a letter, a number or a note, for every choice, on six instruments, for both hands, and with every view at once? In Node, a minute |
+| `press.cjs` | Is each mark printed in its own ink, where it should be? Does it walk to a new place, and is a route inked only as far as it was played? Seconds, with or without a card |
+| `pens.cjs` | Is each mark as old, as strong and as far on its way as it should be? In Node, a second |
+| `drawn.cjs` | How do the idea pages look with their picture as ink? |
 | `degs.cjs`, `ink.cjs` | How do the Degree colours, the solid home and the printed notes look when they sound? |
 | `page-shot.cjs`, `crop.cjs` | The whole page as a picture, and close-ups side by side. |
 | `race.cjs` | Does one version of the engine trace faster than another? Turn about, so other programs weigh on both. |

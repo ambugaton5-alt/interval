@@ -76,7 +76,7 @@ fn strong(w: Way, tau: f32) -> f32 { return mix(w.a.y, w.a.x, smoothstep(.012, -
 
 // ---- What lies on the paper ----
 struct Out { @location(0) pig: vec4f /* by day how much light it swallows, by night its pigment; how much of it */, @location(1) skin: vec4f /* which way it leans, how wet, how damp the paper is round it */, @location(2) glow: vec4f /* light of its own */ };
-override BODY: f32 = .62; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .46; override SHADE: f32 = 1.15; override GRAIN: f32 = .30; override TIDE: f32 = .75; override FRESH: f32 = .55; override LIT: f32 = .3; override TINTD: f32 = .30; override TINTN: f32 = .21;
+override BODY: f32 = .62; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .46; override SHADE: f32 = 1.15; override GRAIN: f32 = .20; override TIDE: f32 = .75; override FRESH: f32 = .55; override LIT: f32 = .3; override TINTD: f32 = .30; override TINTN: f32 = .21;
 const NONE = Out(vec4f(0.), vec4f(0.), vec4f(0.));
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }
 @fragment fn fsStamp(v: V) -> Out {
@@ -85,7 +85,7 @@ fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95
   let tone = mix(st.tone.rgb, way.b.rgb, way.a.w * select(smoothstep(.2, .8, h.tau), 1., (s.i.z & FAR) != 0u)); let fine = smoothstep(3., 6., .19 * u.ppm); let near = .6 * wave(mm * 1.7) + .42 * wave(mm * 1.7 + 80.) + fine * (.42 * wave(mm * 5.3) + .3 * wave(mm * 9.1 + 40.));
   if ((s.i.z & TINT) != 0u) {      // a wash: its water carries the colour outwards and leaves it at the edge, and what stays settles between the fibres
     let since = max(st.t.x, 0.); let going = since < 1.3; let front = u.soak.z * sqrt(since / 1.1) - distance(mm, u.soak.xy) + pap.z * 2.2; let in_ = select(1., smoothstep(0., 3. + 5. * since, front), going); let wet = select(0., exp(-front * front / 1.2), going); let d = h.d + .16 * wave(mm * .42 + s.t.w * 9.) + .07 * wave(mm * 1.5) + .05 * near - .02 * pap.z;
-    let w = max(px, .05); let c = saturate(.5 - d / w); let line = exp(-sq((d + .13) / max(.12, px * .8))); let T = amount * in_ * c * (.86 + TIDE * line + .20 * exp(min(d, 0.) / 1.6) + .13 * wave(mm * .12 + s.t.w * 5.) + .08 * wave(mm * .37)) * clamp(1. - GRAIN * pap.z, .3, 1.9) * (1. + 1.2 * wet); if (T < .001) { return NONE; }
+    let w = max(px, .05); let c = saturate(.5 - d / w); let line = exp(-sq((d + .13) / max(.12, px * .8))); let T = amount * in_ * c * (.86 + TIDE * line + .20 * exp(min(d, 0.) / 1.6) + .10 * wave(mm * .12 + s.t.w * 5.) + .05 * wave(mm * .37)) * clamp(1. - GRAIN * pap.z, .3, 1.9) * (1. + 1.2 * wet); if (T < .001) { return NONE; }
     if (night) { return Out(vec4f(tone, 1.) * T * TINTN, vec4f(0.), vec4f(0.)); } return Out(vec4f(drinks(tone) * T * TINTD, 0.), vec4f(0.), vec4f(0.));      // by day it is not counted as ink that shines
   }
   let film = smoothstep(-1.6, 1.6, st.p.w - DRINK * sqrt(l.age * 1000.) - 2.7 * pap.z) * l.on; let damp = exp(-l.age / DAMP) * l.on; let dry = 1. - film; let soaked = min(1., sqrt(l.age / 1.6)); let pen = (s.i.z & PRESSED) == 0u && s.i.x != TYPE;

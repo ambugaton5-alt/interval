@@ -77,7 +77,7 @@ function frame_(b, c) {
 }
 // ---- A board: the pieces, the sheet, and the light traced for them so far ----
 function board(st, scene, c = null) {
-  const b = layout(scene, st), night = st.night, { ppm, view, mid } = frame_(b, c), key = JSON.stringify([night, st.hand, st.top, scene.strings, scene.frets, scene.notes, scene.loose, scene.ink, scene.drawn, scene.front, ppm.toFixed(3), view.map(v => v.toFixed(2))]); if (boards.has(key)) { const o = boards.get(key); o.used = ++tick; return o; }
+  const b = layout(scene, st), night = st.night, { ppm, view, mid } = frame_(b, c), key = JSON.stringify([night, st.hand, st.top, scene.strings, scene.frets, scene.notes, scene.loose, scene.ink, scene.drawn, scene.front, scene.seam, ppm.toFixed(3), view.map(v => v.toFixed(2))]); if (boards.has(key)) { const o = boards.get(key); o.used = ++tick; return o; }
   const spare = [...boards.values()].filter(o => o !== cur && o !== prev && o !== next_ && o !== cur?.from && !ahead.includes(o)).sort((p, q) => p.used - q.used); while (boards.size >= KEEP && spare.length) { const o = spare.shift(); boards.delete(o.key); o.free(); }
   const inView = t => t.p[0] > view[0] - 12 && t.p[0] < view[0] + W / ppm + 12; b.pieces = b.pieces.filter(inView); b.printed = b.printed.filter(t => t.p[0] > view[0] + 1 && t.p[0] < view[0] + W / ppm - 1);      // half a printed ring at the edge says the neck goes on, a sliver of one looks like a misprint
   b.all = [...b.pieces, ...b.printed];

@@ -1,0 +1,116 @@
+# The print
+
+Everything flat on the sheet is ink on paper: strings, frets, numbers, names, printed notes, rings, lines, bows, words and tints. This page says what the marks mean, how to ask for one, and where each part of the work is done. The scene itself is described in [SCENE.md](SCENE.md).
+
+See it by itself: start `node dev/render/face/serve.mjs` and open `/ink.html`. Press the views to lay them over one another. *All of them* turns everything on. *Samples* shows every pen, size of type, ink and sign.
+
+## What the marks mean
+
+Colour belongs to the music. What belongs to the instrument or the hand is printed in black (cream by night) or brown.
+
+| Ink | Says |
+| --- | --- |
+| Blue | Home |
+| Orange | The root of the chord |
+| Green | The note that changed, moved or was added |
+| Gold, violet | The first and the second of any pair: first and second inversion, the two blocks of a pentatonic, two ranges |
+| Black | Everything else, and everything about the instrument |
+| Shape and step colours | Tints of boxes, and Steps in color. As they were |
+
+| Sign | Says |
+| --- | --- |
+| Bow with one stroke at its start and two at its end, a name in the gap | How far it is, counted from the one stroke. It runs from the ink of the first note to that of the second |
+| Broken bow | The same note in another octave, in that note's ink |
+| Bow with an arrowhead and +1 | This voice moves, and by how much |
+| Low bow along a string, W or H | A step. A half step is drawn half as long and heavier |
+| Straight line between notes | An edge of a shape. Strokes across it count the inversion: none, one, two |
+| Line with a dot at its start and an arrowhead at its end | A route. Pale until it is played, then inked note by note |
+| Closed line round some notes | One grip |
+| Ring | Stays, is shared, or comes next |
+| Broken ring | The same note in another octave |
+| Two rings | The very same pitch |
+| Tint | These belong together |
+
+Five pens: hair .18, fine .25, line .35, firm .50, bold .70 mm, each about √2 broader than the last. Five sizes of type: small 2.5, text 3, label 3.5, head 5, title 7 mm. Anything on the neck is snapped to the nearest one.
+
+## Everything at once
+
+`together([scene, scene, ...], front)` in `layers.js` makes one scene of several. The one in front keeps its clay and its strength. The others are printed: their notes as rings, their lines paler and finer. Three rules keep it readable (`compose.js`):
+
+1. **Side by side.** Lines that join the same two notes run 1.35 mm apart, whatever the angle.
+2. **Under, not through.** A line is lifted where it would cross a word, a note that is not its own, or any line in front of it.
+3. **Room or nothing.** A word that has no room moves along its line, then a little aside. Behind the front it is left out if there is still no room, and so is a line of which less than half could be seen.
+
+`tools/signs.cjs` checks this for every choice, on six instruments, for both hands, and with twelve views at once.
+
+## Ink anywhere on the sheet
+
+`scene.drawn` is to ink what `scene.loose` is to clay. Places are millimetres on the sheet, `[x, y]`: x from the nut along the neck, y down from the top string, so a picture over the neck has a y below zero. Items:
+
+```js
+scene.drawn = [
+  { t: 'line', id: 'path', at: [[x, y], ...], w: 'firm', tone: 'ink' },                  // straight from point to point
+  { t: 'line', id: 'c', at: [p, c1, c2, q], smooth: true, arrow: true, tone: 'colour' }, // a curve: two to four points, the middle ones pull. arrow: a head at the end
+  { t: 'line', id: 'm', at: [p, c, q], smooth: true, bars: [1, 2], text: 'major 3rd', tone: 'home', tone2: 'colour' },   // a measured bow. tone2: the ink it ends in
+  { t: 'line', id: 'b', at: [p, q], wide: 9, tone: 'first', a: .15 },                    // broader than 1 mm: a band of tint
+  { t: 'lines', id: 'grid', at: [[p, q], [p, q], ...], w: 'hair', a: .4 },               // many lines that are one thing, there at once
+  { t: 'route', id: 'r', at: [...], plan: .3 },                                          // dot, line, arrowhead
+  { t: 'area', id: 'box', at: [...], round: 2, tone: 'second', a: .14 },                 // a tint
+  { t: 'text', id: 'name', p: [x, y], text: 'Mixolydian', size: 'head', face: 'serif', align: 'right', tone: 'ink' },
+  { t: 'ring', id: 'o', p: [x, y], r: 5, kind: 'held' }, { t: 'dot', id: 'd', p, r: .9 }, { t: 'cross', id: 'x', p }, { t: 'grip', id: 'g', at: [...], r: 6 }
+];
+```
+
+Any item may also carry `a` (strength), `dash: [on, off]` in mm, `order` (who is laid first), `layer`, and:
+
+- **`id` lets it move.** Give a new scene the same `id` with other points and the mark walks there, from wherever it is seen at that moment. Without an `id` a change is a new mark and the old one is taken up.
+- **`ends: [[s, f], [s, f]]` lets it glow.** The line takes light while those notes sound. They may be places on the neck or loose pieces. Where a note on the neck is played and then the other, fresh ink runs along the line.
+- **`reach: 0..1` and `plan`** ink a line only so far. The rest stands at strength `plan`.
+
+Ink over loose clay goes under it, in its shadow. A line through the middle of a piece passes beneath; one that only comes near is lifted round it. A change of ink alone costs no light: on a graphics card the picture on show keeps all it has.
+
+**To switch the idea pages over**, `framed()` in `stage.js` adds `drawn: ex.drawn?.(M.idea) ?? []` beside `loose`, and each idea says in `drawn(g)` what it now writes as SVG. `g.back(x)` and `g.up(y)` already turn page pixels into millimetres. Keep the SVG for what is pressed (`.hit`, `.row`), empty and see-through. `tools/drawn.cjs` does this by machine for all three ideas and takes the picture before and after.
+
+## The life of a mark
+
+`pen.js` keeps the time. A mark is laid along its own length, is wet, dries in about a second and a half, takes light from its notes, and is blotted up when it goes. What two pictures share is never laid again. A mark that has a new place walks there. While a progression plays, the bows to the coming chord wait at 42% and are inked as the voices move; the ring of a note that is held is left alone. With reduced motion everything is simply there.
+
+## Who does what
+
+| File | Does |
+| --- | --- |
+| `signs.js` | What each thing a picture asks for looks like: strokes, shapes, type and tints in millimetres. One small function each, in `SIGNS` |
+| `compose.js` | Fits the signs together: who is in front, lanes, room for words, where lines are lifted |
+| `lines.js` | Lengths, points, curves, corners, outlines |
+| `layers.js` | Several pictures as one |
+| `pen.js` | How old each mark is, how strong, how far on its way. Strings, and the paper giving |
+| `press.js`, `ink.wgsl` | Prints the marks with the graphics card, each by its own outline |
+| `plain.js` | Prints the same marks on a canvas, for the plain neck |
+| `stock.wgsl`, `paper.js` | The paper: its fibres, slope and height |
+| `sheet.wgsl` | Lays strings, frets and ink on the paper, under the traced light |
+
+**To add a sign**, write one function in `SIGNS`. Give it a `path` and let compose lift it and set its name, or give finished `prims`. Both necks and every test have it at once.
+
+## How the ink is made to look like ink
+
+By day ink swallows light, and what two strokes swallow adds up where they cross. By night it is pale paint that covers black card. Each stroke is drawn by the distance to its own edge, so it can have:
+
+- **An edge that strays** as ink creeps along the fibres it meets: clean while wet, less so when dry.
+- **A thin dark rim**, where the press or the drying squeezes ink out, and a slightly thinner middle.
+- **Skips** on the highest fibres, more where the pen runs fast, fewer in type.
+- **A pool** where the pen is set down and a smaller one where it lifts.
+- **A shade on the paper beside it**, because light that enters there is lost under the ink.
+- **A shine** while it is wet that goes matte as it sinks in.
+
+The numbers were set against a photograph of a printed card, Piet Mondrian's calling card in the Metropolitan Museum (public domain, about 40 pixels a millimetre), measured the same way as our own picture at the same scale:
+
+| | Card | Ours |
+| --- | --- | --- |
+| Middle of a letter, beside bare paper | 10 to 13% | 10 to 11% |
+| Paper .04 mm from the edge | 79% | 83% |
+| .09 mm | 87% | 88% |
+| .17 mm | 93% | 93% |
+| .34 mm | 97% | 96% |
+| How far the edge strays from its own smooth line | .0089 mm | .0086 mm |
+
+Every one of these can be tried from the address: `?body= mottle= rim= creep= spread= skip= shade= grain= tide= tintd= tintn=` for the marks, `?laid= mott= edge= bite= proud= inkn=` for strings, frets and the whole.

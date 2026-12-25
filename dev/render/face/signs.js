@@ -92,9 +92,10 @@ export function signsOf(b, z = sizes(9)) {
 
 // ---- From signs to things to print ----
 function prims(b, m) {
-  if (m.prims) { if (m.fade < 1) m.prims = m.prims.map(p => p.cut == null ? { ...p, a: (p.a ?? 1) * m.fade } : p); return m; } const out = m.prims = [], a = (m.a ?? 1) * (m.fade ?? 1), l = m.label, L = m.path && lengths(m.path), end = L?.at(-1), T = l || m.arrow ? .92 : 1;
-  if (m.band) { m.len = end; out.push({ k: 'stroke', pts: m.path, w: m.w, a, tint: true }); return m; }
-  if (m.fill) out.push({ k: 'area', rings: [m.path.slice(0, -1)], a: (m.fill === true ? .13 : m.fill) * (m.fade ?? 1) });
+  if (m.prims) { if (m.fade < 1) m.prims = m.prims.map(p => p.cut == null ? { ...p, a: (p.a ?? 1) * (p.k === 'area' ? m.fade ** 2 : m.fade) } : p); return m; }      // tints step back further than lines, because they add up
+  const out = m.prims = [], a = (m.a ?? 1) * (m.fade ?? 1), l = m.label, L = m.path && lengths(m.path), end = L?.at(-1), T = l || m.arrow ? .92 : 1;
+  if (m.band) { m.len = end; out.push({ k: 'stroke', pts: m.path, w: m.w, a: a * (m.fade ?? 1), tint: true }); return m; }
+  if (m.fill) out.push({ k: 'area', rings: [m.path.slice(0, -1)], a: (m.fill === true ? .13 : m.fill) * (m.fade ?? 1) ** 2 });
   if (m.path) {
     m.len = end; const last = m.runs.at(-1)?.[1] ?? 0, tip = m.arrow && m.runs.length;
     for (const [s0, s1] of m.runs) { const z = tip && s1 === last ? Math.max(s0 + .4, s1 - 1.75 * HEADS(m.w) - m.w / 2 + .03) : s1 /* as far as the notch in the arrowhead */, d = m.dash && dashes(z - s0, m.dash), whole = m.closed && s0 < .01 && s1 > end - .01; out.push({ k: 'stroke', pts: whole ? m.path.slice(0, -1) : part(m.path, s0, z, L), closed: whole, w: m.w, dash: d, a, from: s0 / end * T, to: z / end * T, u: [s0 / end, z / end] }); }
@@ -132,6 +133,8 @@ export function fixed(b, pmin, psize, z = sizes(9)) {
   put(1, stroke(X(0), -2.6, X(0), bot, .62)); const mid = (n - 1) / 2 * GAP, off = n < 5 ? .5 * GAP : GAP, clearOf = y => n % 2 ? y + GAP / 2 : y; for (const f of fr.single) dot(f, clearOf(mid)); for (const f of fr.double) { dot(f, clearOf(mid) - off); dot(f, clearOf(mid) + (n % 2 ? 0 : off)); }
   for (let f = 1; f <= fr.count; f++) { const s = fr.single.includes(f) || fr.double.includes(f) || f === fr.capo; word(z.firm(s ? .9 : .84), [X(b.centre(f)), bot + 6.0], f, s ? z.least(3.0) : z.least(2.5), s || z.real < 9 ? 620 : 520); }
   scene.strings.forEach((t, s) => { if (taken(s)) return; const y = row(s) * GAP; prims.push(x === home ? { k: 'box', a: [x - 4, y - 2], b: [x + 4, y + 2], cut: 0, strings: true } : { k: 'box', a: [x + (dir > 0 ? -30 : -4), y - 2], b: [x + (dir > 0 ? 4 : 30), y + 2], cut: 0, strings: true }); word(z.firm(.94), [x - side * 1.55, y], t.name, z.grow(2.9), z.real < 9 ? 620 : 580); word(z.firm(.88), [x + side * 1.95, y], n - s, z.least(2.5), z.real < 9 ? 620 : 540); });
+  // Where the tuning breaks its own pattern, a fine row of dots, if it is asked for (scene.seam). Between strings 3 and 2 of a guitar shapes move by a fret.
+  if (scene.seam) { const step = scene.strings.slice(1).map((t, s) => t.midi - scene.strings[s].midi), usual = step.find(v => step.filter(w => w === v).length > step.length / 2), odd = usual == null ? -1 : step.findIndex(v => v !== usual); if (odd >= 0) { const y = (row(odd) + row(odd + 1)) / 2 * GAP; put(.55, { k: 'stroke', pts: [[X(2.4), y], [X(b.wire(fr.count) - 1), y]], w: .32, dash: [.02, 2.98], under: true }); } }
   if (fr.capo) put(.9, { ...stroke(X(b.wire(fr.capo) - 3.4), -4.2, X(b.wire(fr.capo) - 3.4), (n - 1) * GAP + 4.2, 3.0), flat: false });
   return { prims, boxes, names: [x, shut.map(m => m.s).sort().join('')], away: x === home ? 1e6 : x };
 }
