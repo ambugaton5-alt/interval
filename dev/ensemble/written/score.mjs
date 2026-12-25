@@ -39,7 +39,7 @@ export function timed(file, { beats = null, played = null } = {}) {
   if (per % 4 === 0) { const S = [0, 0], K = [0, 0]; x.notes.forEach((n, i) => { if (n.ch !== 9) return; const v = raw[i] - off - ones[0], r = Math.round(v); if (Math.abs(v - r) > .1) return; if ([38, 40].includes(n.m)) S[mod(r, 2)]++; if ([35, 36].includes(n.m)) K[mod(r, 2)]++; }); if (S[0] > 30 && S[0] > 4 * S[1] && K[1] > 1.6 * K[0]) ones = ones.map(v => v - 1); } // a snare on every one and three means the taps were a beat out
   const near1 = Math.min(...raw) - off, z1 = Math.max(...raw) - off; while (ones[0] > near1 + .2) ones.unshift(ones[0] - per); while (ones.at(-1) + per <= z1) ones.push(ones.at(-1) + per); ones.push(ones.at(-1) + per);
   const bars = []; for (let i = 0; i < ones.length - 1; i++) { const l = ones[i + 1] - ones[i], parts = per === 8 || l > 4 && l % 4 === 0 && per === 4 ? l / 4 : 1; for (let q = 0; q < parts; q++) bars.push([ones[i] - ones[0] + q * l / parts, l / parts]); }
-  const notes = x.notes.map((n, i) => { const v = raw[i] - off, z = where(n.t + n.d) - off, t = hand ? v : near(v); return { ...n, t: t - ones[0], d: Math.max(.05, z - v) }; }).filter(n => n.t > -.2);
+  const notes = x.notes.map((n, i) => { const v = raw[i] - off, z = where(n.t + n.d) - off, t = hand ? v : near(v); return { ...n, t: t - ones[0], d: Math.max(.05, z - v), ...(n.r ? { r: Math.max(.05, where(n.t + n.r) - off - v) } : {}) }; }).filter(n => n.t > -.2);
   return { notes, bars, bpm: hand ? 60 / med(B.slice(1).map((b, i) => b[0] - B[i][0])) : C.bpm(end) * up, played: hand };
 }
 

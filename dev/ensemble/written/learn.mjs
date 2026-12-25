@@ -1,8 +1,7 @@
-// Everything the band learns from people, start to finish. It takes about two minutes, and nothing leaves this computer.
-//   node dev/ensemble/sounds/fetch.mjs --only data-bands,data-written     the scores: private copies, not to be passed on
-//   node dev/ensemble/written/learn.mjs                                   reads them, learns, and writes the band's book
-//   node dev/ensemble/written/learn.mjs --exam                            learns from nine pieces in ten and is asked about the tenth. Writes nothing
-import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+// Everything the band learns from people, start to finish. It takes a few minutes, and nothing leaves this computer.
+//   node dev/ensemble/written/learn.mjs           fetches the scores if they aren't here (private copies, not to be passed on), learns, and writes the band's book
+//   node dev/ensemble/written/learn.mjs --exam    learns from nine pieces in ten and is asked about the tenth. Writes nothing
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pieces } from './corpus.mjs'; import { readBand } from './read.mjs'; import { scenesOf } from './lessons.mjs'; import { train, fit } from './train.mjs'; import { pairs, teach, couples, rank } from './listen.mjs'; import { choices } from './timing.mjs'; import { layouts } from '../../src/ensemble/people/invent.mjs'; import { MOVES } from '../../src/ensemble/people/time.mjs'; import { Taste } from '../../src/ensemble/people/taste.mjs'; import { pack } from '../../src/ensemble/people/book.mjs'; import { BOOK } from './home.mjs';
 export const PLAYERS = ['riff', 'bass', 'line', 'tune'];
 const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -16,6 +15,7 @@ export function learn(S, { exam = false, say = () => {} } = {}) {
   const times = {}; for (const v of Object.keys(MOVES)) { times[v] = fit(choices(S, v), { role: v, h: 12, epochs: 2, hold: tenth, say: exam ? say : () => {} }); say(`${v}: ${times[v].notes} places learned`); } return { scenes: S, tastes, judges, match, times, forms: layouts(S) };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const exam = process.argv.includes('--exam'), t = Date.now(), S = scenes(console.log); if (!S.length) { console.log('There are no scores here yet. Fetch them with: node dev/ensemble/sounds/fetch.mjs --only data-bands,data-written'); process.exit(1); }
+  if (pieces().length < 300) { console.log('Fetching the scores first.'); spawnSync(process.execPath, [fileURLToPath(new URL('../sounds/fetch.mjs', import.meta.url)), '--only', 'data-bands,data-written'], { stdio: 'inherit' }); }
+  const exam = process.argv.includes('--exam'), t = Date.now(), S = scenes(console.log); if (!S.length) { console.log('There are no scores here, so there is nothing to learn from.'); process.exit(1); }
   const x = learn(S, { exam, say: console.log }); if (!exam) { fs.mkdirSync(path.dirname(BOOK), { recursive: true }); fs.writeFileSync(BOOK, pack(x)); console.log(`The band’s book is at ${BOOK} (${(fs.statSync(BOOK).size / 1e6).toFixed(1)} MB), after ${((Date.now() - t) / 1000).toFixed(0)} seconds.`); }
 }

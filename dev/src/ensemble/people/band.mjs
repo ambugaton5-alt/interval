@@ -25,10 +25,10 @@ function seatOf(L, ground) { const h = new Map(); for (const g of together(L)) {
  * Of everything that was written, the one to play. The judge says how much each sounds like a person's phrase, and phrases are drawn in that proportion:
  * always taking its favorite would play the same kind of phrase for ever. What you are practicing counts too: a phrase that says which scale this is goes ahead.
  */
-export function* choosing(W, { ground, key, taste, judge = null, o = {}, want = 1, kinds = [3, 9], home = false, seed = 1 }) {
+export function* choosing(W, { ground, key, taste, judge = null, o = {}, want = 1, kinds = [3, 9], home = false, seed = 1, free = null }) {
   if (!W.length) return null; const S = []; for (const [i, w] of W.entries()) {
     if (i && i % 5 === 0) yield; const h = hear(w.L, { ground, key }), z = w.L.at(-1), g = ground.at(z[0], z[1])?.g, wide = w.L.reduce((a, n, i) => a + (i && Math.abs(n[2] - w.L[i - 1][2]) > 7 ? .9 : 0), 0) / Math.sqrt(w.L.length);
-    S.push({ ...w, h, s: (judge ? judge.score(traits(w.L, taste, { ground, key, ...o })) : -Math.abs(w.dull - .9)) + Math.min(.2, h.tells) * 7 * want - h.mute * 1.6 * want - Math.max(0, kinds[0] - h.kinds) * .8 - Math.max(0, h.kinds - kinds[1]) * .3 - (home && g && !g.tone[mod(z[2] - g.root)] ? .8 : 0) - wide });
+    S.push({ ...w, h, s: (judge ? judge.score(traits(w.L, taste, { ground, key, ...o })) : -Math.abs(w.dull - .9)) + Math.min(.2, h.tells) * 7 * want - h.mute * 1.6 * want - (free == null ? 0 : Math.max(0, h.off - Math.max(.15, free)) * 5) - Math.max(0, kinds[0] - h.kinds) * .8 - Math.max(0, h.kinds - kinds[1]) * .3 - (home && g && !g.tone[mod(z[2] - g.root)] ? .8 : 0) - wide });
   }
   const mx = Math.max(...S.map(x => x.s)), P = S.map(x => Math.exp((x.s - mx) / .7)); let u = rng(seed, 'choose')() * P.reduce((a, b) => a + b, 0); for (let i = 0; i < S.length; i++) if ((u -= P[i]) <= 0) return S[i]; return S.at(-1);
 }
@@ -54,7 +54,7 @@ export function* riffing(scene, to, { taste, judge = null, key, seed, own = 1, l
   // A riff that never leaves its root says nothing about the scale, and the end of every second bar is where players let one move. A new chord is said by its root, by everybody.
   const M = scene.m, still = E.filter(e => e.s).length < E.length * .1, tail = E.map(e => { const b = Math.floor((e.t + .06) / M); return still && b % 2 === 1 && e.t - b * M >= M - (b % 4 === 3 ? 2 : 1.25); }), lands = (e, i) => { const p = E[i - 1]; return !p || to.at(p.t, p.d)?.g !== to.at(e.t, e.d)?.g; }, center = f0 + (stabs ? rise : 2);
   const R = E.map((e, i) => { const g = to.at(e.t, e.d)?.g; return [e.t, e.d, before(like, e.t, g) ?? (g && !stabs && (e.s === 0 && !tail[i] || lands(e, i)) ? floorAt(g) : null), e.v, g && !stabs && !tail[i] ? floorAt(g) : null]; }), links = scheme(E, M, true).map((q, i) => q && tail[i] ? null : q);
-  const W = yield* writing(R, { taste, links, ground: to, meter: M, key, lo: stabs ? Math.max(low, f0 + bot - 1) : low, hi: stabs ? f0 + top + 2 : Math.max(f0 + 9, Math.min(low + 22, f0 + top + 2)), reach: stabs ? 7 : 12, tag: 'h', center, floor: f0, seed, strict, heat: .85, tries, first: stabs ? null : g0.root }), best = yield* choosing(W, { ground: to, key, taste, judge, seed, want, kinds: [3, 7], o: { meter: M, tag: 'h', center, floor: f0 } }); if (!best) return null;
+  const W = yield* writing(R, { taste, links, ground: to, meter: M, key, lo: stabs ? Math.max(low, f0 + bot - 1) : low, hi: stabs ? f0 + top + 2 : Math.max(f0 + 9, Math.min(low + 22, f0 + top + 2)), reach: stabs ? 7 : 12, tag: 'h', center, floor: f0, seed, strict, heat: .85, tries, first: stabs ? null : g0.root }), best = yield* choosing(W, { ground: to, key, taste, judge, seed, want, kinds: [3, 7], free: E.reduce((q, e) => q + (e.s % 2 === 0 && mod(e.s, 7) < 6 ? 0 : Math.min(2, e.d)), 0) / E.reduce((q, e) => q + Math.min(2, e.d), 0), o: { meter: M, tag: 'h', center, floor: f0 } }); if (!best) return null;
   const at = new Map(best.L.map(n => [r12(n[0]), { m: n[2], s: ev.get(r12(n[0]))?.s ?? 0 }]));
   for (const x of [...G, ...B]) { const L = [], base = isGuitar(x.p) ? low : KEYED.includes(x.p.fam) ? 40 : LOW.bass; for (const g of x.g) {
     const [t, d, m, v] = g[0], A = from.at(t, d)?.g, H = to.at(t, d)?.g; if (!A || !H) continue; const w = at.get(r12(t)), s = steps(A, x.seat(A.root), m), here = base + mod(H.root - base), lead = w ? steps(H, low + mod(H.root - low), w.m) : 0; let k = w && s % 7 === w.s % 7 ? lead + Math.round((s - w.s) / 7) * 7 : s === 0 ? 0 : w ? lead + s - w.s : s; if (Math.abs(k) > 11) k = k % 7;
@@ -166,8 +166,16 @@ export function spoken(notes, to, key, low = LOW.gtr) {
   }
   return out;
 }
+const FRONT = { bass: 5, gtr: 4, gtrR: 4, gtr2: 3, keys: 2, gtr3: 1.5, keys2: 1 };
+/** Nobody holds a half step against somebody else for long. Of the two notes the one outside the chord goes, or the one further back, as long as its player has another note to hold. */
+export function eased(notes, to) {
+  const L = notes.filter(n => n[0] !== 'drums').sort((a, b) => a[1] - b[1]), gone = new Set(), hand = new Map(), k = n => n[0] + r12(n[1]), fits = n => { const g = to.at(n[1], n[2])?.g; return !!(g && g.tone[mod(n[3] - g.root)]); }; for (const n of L) hand.set(k(n), (hand.get(k(n)) || 0) + 1);
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length && L[j][1] < L[i][1] + L[i][2]; j++) { const a = L[i], b = L[j]; if (gone.has(a)) break; if (gone.has(b) || a[0].replace('R', '') === b[0].replace('R', '') || Math.abs(a[3] - b[3]) % 12 !== 1 || Math.min(a[1] + a[2], b[1] + b[2]) - b[1] < .6) continue;
+    const A = fits(a), B = fits(b), first = A === B ? FRONT[a[0]] <= FRONT[b[0]] ? a : b : A ? b : a, v = [first, first === a ? b : a].find(n => hand.get(k(n)) > 1 || FRONT[n[0]] < 2 && n === first); if (v) { gone.add(v); hand.set(k(v), hand.get(k(v)) - 1); } }
+  return gone.size ? notes.filter(n => !gone.has(n)) : notes;
+}
 /** Several goes at the same section, and the one the band would keep: phrases most like a person's, and nobody rubbing against anybody for long. */
 export function* takes(scene, o, many = 8) {
-  let best = null; for (let k = 0; k < many; k++) { const r = yield* sectioning(scene, { ...o, seed: (o.seed || 1) + k * 97 }), rub = rubs(r.notes, o.n * scene.m), s = r.score - Math.max(0, rub - .15) * 6; if (!best || s > best.s) best = { ...r, s, rub, take: k }; yield; } if (best && o.own !== 0) best.notes = spoken(best.notes, o.to, o.key, o.low).sort((a, b) => a[1] - b[1]); return best;
+  let best = null; for (let k = 0; k < many; k++) { const r = yield* sectioning(scene, { ...o, seed: (o.seed || 1) + k * 97 }), rub = rubs(r.notes, o.n * scene.m), s = r.score - Math.max(0, rub - .15) * 6; if (!best || s > best.s) best = { ...r, s, rub, take: k }; yield; } if (best) { best.notes = eased(best.notes, o.to); if (o.own !== 0) best.notes = spoken(best.notes, o.to, o.key, o.low).sort((a, b) => a[1] - b[1]); } return best;
 }
 export const keep = finish;
