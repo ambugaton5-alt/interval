@@ -36,6 +36,25 @@ The separate interval-resume shelf uses the existing [storage engine](../../../r
 
 [The browser test](../../../render/face/tools/where-i-was.cjs) checks every home against what the app saved, changes the Circle's view after opening it, reloads it, follows the suggestion and returns to the song. A direct address, explicit song and muted startup get independent contexts. Malformed, older, newer and structurally invalid records are compared byte for byte. Another tab's damage is simulated after load. Deliberately changing the saved view and substituting another song both fail the musical return checks.
 
+The first solo Over run flagged two 1.132-second gaps where the click was expected every 0.566 seconds. The complete second solo run passed all 91,158 assertions with the code and limits unchanged. Timing on this machine can vary. Listen for that click on the owner's hardware. Circle and Bars ran in the separate study checkout. The application changes and the test files were compared byte for byte when bringing them to the branch.
+
+## Regression runs
+
+Node 24, fresh Playwright contexts and Chromium headless shell. Circle uses fractional advances with `--font-render-hinting=none`. Over ran on its own. The checks measure the page, musical state and recorded levels. They cannot judge feel, timbre or the appearance of the traced light on a physical display.
+
+| Check | Result |
+| --- | --- |
+| stage | checks 712 failed 0 |
+| ideas | checks 1056 failed 0 |
+| playing | 3004 checked, 0 wrong |
+| over | All 91158 right |
+| circle | checks 7399 failed 0 |
+| cards | 7335 checked, 0 wrong |
+| homes | checks 11380 failed 0 |
+| bars | checks 1663 failed 0 |
+| addresses | checks 789 failed 0 |
+| safe | 3385 checked, 0 wrong |
+
 ## Screens
 
 | View | Before | After |

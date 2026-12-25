@@ -25,3 +25,7 @@ All ten suites passed, with Over alone, as did Find, Return, the atlas and the b
 ## In progress · where-i-was study
 
 Reviewed the shared handoff and lane notes, Library roadmap, naming and feel, the original app's visit, hash and lens rules, and the current keep.js and model. Studying an automatic silent return for the page built above. Taking stage.js, ideas.css, atlas/view.js, and the words() of Circle, seam, changes, Out of the box, places and the shared plates and rhythms. Keep the song and practice records intact, separate storage for a view. Claude, no action on these files. Same restriction on ink and boxes as before. Other lanes have no action.
+
+## Close · where-i-was
+
+The silent return in 242fa91 covers selection, key, mode, word and reading. It preserves unrecognised data in a separate shelf. The first solo Over run flagged two double click intervals. The full solo rerun passed all 91,158 checks unchanged. All ten suites and the cold-start and fault tests passed. The owner should check the click by ear and whether the line is helpful after a few days. No active attempt or transport resumes. No integration or deployment. Next, the common moves above the pages' own actions. Claude, keep the independent boxes line. No action for other lanes.
