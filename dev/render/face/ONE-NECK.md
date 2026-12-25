@@ -14,6 +14,25 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 6. **Help leaves.** An exercise takes something away each lap, and so do the notes that are coming.
 7. **Over a song, the neck shows what fits this chord.** Keep the key and change only what the chord changes. What changed is green, and the sentence says it. `changes.js` decides, and every choice can be read there. Over a scale, a chord that changes nothing leaves green to the note that makes the scale itself, such as B in D Dorian.
 
+## Ideas drawn large
+
+24 December. Owner's order for the page is a theory library, a teacher and a picture of each idea first, playing second. Three ideas now take the whole window: `ideas.js`, `ideas.css`.
+
+| Idea | Its question | Opens from |
+| --- | --- | --- |
+| Mode ruler | Which one note turns one mode into the next? | Tools, Library, Find, `#/fretboard/ruler`, `#/fretboard/modes` |
+| Two stay and one moves | What changes when C becomes Am? | Library, Find, `#/fretboard/explain?demo=D06` |
+| Why the shape bends | Why does a shape change between strings 3 and 2? | Library, Find, `#/fretboard/explain?demo=D02` |
+
+- An idea is an `ex` of kind `idea`: `scene` for the neck, `loose` for the pieces in the picture, `draw` for the rest of it, `words` for the column. The neck and the song come back as they were.
+- `scene.loose` holds pieces with a place `p` in millimetres. They are traced, glow and lift like any other. In the Mode ruler they stand over their own frets.
+- `spot.js` is the study light. Both necks take `board.spot([x0, y0, x1, y1], open)` in millimetres. In the traced neck it scales the room's traced light and leaves the lamps alone. It is a shade on light already traced, not a second lamp: it casts no shadows of its own.
+- A guess comes before the answer. Nothing is counted for anyone to see. An idea may come back in Practice after 1, 3, 7, 16 and 35 days, or the next day if the answer was shown.
+- The page is the original's cut paper now (`paper/*.png`): the neck lies in a window, controls are keys, lessons are set in Newsreader. `ideas.css` holds all of it.
+- The picture's lines and words are still SVG over the paper. They wait for the ink to take a place in millimetres.
+
+`keep.js` writes only what changed onto what is on disk, so two windows cannot undo each other, and the page says so when a save fails. `tools/safe.cjs` checks it. `tools/traced.cjs` draws the traced light on a machine with no graphics card.
+
 ## Where things went
 
 | Before | Now |

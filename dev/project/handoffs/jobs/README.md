@@ -75,16 +75,28 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 **Done when.** Its own tests still pass, new ones cover the rest, and exercises that make no sense on an instrument are listed. Do not rewrite their words.
 
 ### second-look *report only*
+**Done.** 47 findings on `codex/second-look`. All but two are fixed on `one-neck`: 19 is about the `?strum` page only, and 37 is still open (a scale track cannot start on the second chord of a bar).
 **Why.** Claude wrote the page and tested it, so assume Claude missed something.
 **Do.** Read `ONE-NECK.md`, `OVER.md`, then in full: `stage.js`, `track.js`, `over.js`, `ensemble.js`, `bands.js`, `band.js`, `changes.js`, `bench.js`, `drills.js`, `figures.js`, `reader.js`, `write.js`, `songs.js`. Hunt for real faults: a key, song, tempo or instrument not given back after a lesson, a tool or a track; work that could be lost or overwritten; wrong notes, names or frets; a sound or timer left running when one band takes over from the other; anything that breaks on odd input.
 **Yours.** The report. Rank by harm to the player. Prove each with the smallest Node script that shows it, or the exact lines and steps if it needs a browser.
 **Done when.** Every file is marked read. No proven fault is an honest answer.
 
 ### scale-loops *report only*
+**Done**, on `codex/scale-loops`. The blues roots, the false line about sevenths and the numerals that lost their sharp five are fixed, and its checker is now `dev/render/face/tools/loops-check.mjs`. Still open, for the band session: 886 distinct loops that pull to another home, and lines over a pentatonic that name a note outside its five.
 **Why.** The page offers about 2,100 different loops to practise 15 scales over, and one line that says why each suits its scale. Claude found six scales where that line named the wrong note, on 24 December. A test now holds the names. Nobody has judged the loops.
 **Do.** Load `over.js` the way `tools/scale.cjs` does. For every scale, all 59 styles and all four lengths, in three keys, work out from scratch, without `modes.mjs`: does any chord leave the scale; is every chord and note spelt as a player would; is the line under the chords true; and does the loop rest on its own home, or does it pull to the relative major or minor? Give the reason in chords for each one that pulls away.
 **Yours.** `dev/render/face/tools/loops-check.mjs`, the report.
 **Done when.** Every loop is counted, and the worst twenty are listed with a better loop from the same scale beside each.
+
+### idea-audit *report only*
+Job 11. Grade the 224 ideas in `terms.json` against one standard. The full text is on Owner's list.
+
+### demonstrations
+Job 12. Check D01 to D08 and E01 to E16 note by note. D02 and D06 are already back, in `ideas.js`.
+
+## With other sessions since 24 December
+
+Astra has `dev/render/face/rhythm`, `pictures` and `heard`, and a full audit. Two Claude sessions have the band and music brain, and the living ink (`pen.js`, `sheet.wgsl`, `paper.js`, the printing in `board.js`).
 
 ## Then
 

@@ -31,10 +31,11 @@ Close Interval, then double-click `dev\render\face\One neck.cmd`. Your songs are
 | --- | --- | --- |
 | 1 | Press **Play over** and take D Dorian funk, A blues shuffle, E Phrygian prog metal, F Lydian symphonic prog, A harmonic minor classic metal. Four minutes each | Is the new band good to play over? Which player is too loud? The faders are in **Band**, and a double-click puts one back |
 | 2 | Play the same app song both ways: **Band**, then **Played by** | Whether songs should move to the new band |
-| 3 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
-| 4 | Five exercises in **Practice**, any five | Which stay |
-| 5 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |
-| 6 | **Band**, then save a track as WAV | Finished recordings have never been made from this page with the real library |
+| 3 | Open **Library**, then the three pictures under **See it**. In the Mode ruler press **Darker** down to Dorian, play each one, then turn on **Guess before you see** | Whether the pictures teach, whether they read from your chair, and whether the page is calm |
+| 4 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
+| 5 | Five exercises in **Practice**, any five | Which stay |
+| 6 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |
+| 7 | **Band**, then save a track as WAV | Finished recordings have never been made from this page with the real library |
 
 Say what you hear in plain words. *Bass too loud in funk* is enough to work from.
 
