@@ -79,7 +79,7 @@ fn strong(w: Way, tau: f32) -> f32 { return mix(w.a.y, w.a.x, smoothstep(.012, -
 
 // ---- What lies on the paper ----
 struct Out { @location(0) pig: vec4f /* by day how much light it swallows, by night its pigment; how much of it */, @location(1) skin: vec4f /* which way it leans, how wet, how damp the paper is round it */, @location(2) glow: vec4f /* light of its own */ };
-override BODY: f32 = .62; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .46; override SHADE: f32 = 1.15; override SIFT: f32 = .20; override TIDE: f32 = .75; override FRESH: f32 = .55; override LIT: f32 = .3; override TINTD: f32 = .40; override TINTN: f32 = .21; override FULL: f32 = .18; override TYPED: f32 = .32; override FIRM: f32 = .014;      // FIRM: a dark line on pale paper looks thinner than a pale one on black, so by day it gets this much more on either side, in millimetres
+override BODY: f32 = .62; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .46; override SHADE: f32 = 1.15; override SIFT: f32 = .20; override TIDE: f32 = .75; override FRESH: f32 = .55; override LIT: f32 = .3; override TINTD: f32 = .60; override TINTN: f32 = .21; override FULL: f32 = .18; override TYPED: f32 = .32; override FIRM: f32 = .014;      // FIRM: a dark line on pale paper looks thinner than a pale one on black, so by day it gets this much more on either side, in millimetres
 
 const NONE = Out(vec4f(0.), vec4f(0.), vec4f(0.));
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }
