@@ -107,3 +107,4 @@ details.check{margin:.3em 0 .9em}details summary{cursor:pointer;color:var(--ink)
 .keys{display:grid;grid-template-columns:calc(var(--u)*5.6) 1fr;gap:.15em 1em}.keys b{font-weight:600}
 .fact{margin-top:calc(var(--u)*2);padding-top:calc(var(--u)*.9);border-top:1px solid var(--faint);max-width:56ch}.fact p{font-family:FaceNews,FaceAcc,serif;font-size:1.08em;line-height:1.45;margin-bottom:.5em}
 .barr small .job_{font-size:1.5em;line-height:1;font-weight:650}.barr small span.job_{font-weight:450;color:var(--quiet)}
+.legend{min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:0;line-height:1.5}
