@@ -36,9 +36,9 @@ export function bass(key='C') {
     }
   }
   return p.finish('Which two bass lines would sound identical if you left out the chords?',
-    'The lament bass and the Andalusian cadence share the same four low notes.',[
+    'The first and third. The lament bass and the Andalusian cadence share the same four low notes.',[
       `The Andalusian chords follow that descent, ending on ${p.name('5')} major, which pulls back to ${p.name('1')} minor.`,
-      `In the line cliché, keep the ${p.name('1')} minor triad ringing above the bass and listen for the low note falling by semitones.`
+      `In the line cliché, keep the ${p.name('1')} minor triad above the bass and listen for the low note falling by semitones.`
     ])
 }
 

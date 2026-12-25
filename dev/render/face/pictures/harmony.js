@@ -42,7 +42,7 @@ export function cadences(key = 'C') {
   const home = p.name('1'), minor = p.name('6') + 'm'
   return p.finish(
     'Which two endings make the same upward move on top?',
-    'Perfect and deceptive. Both climb from ' + p.name('7') + ' to ' + home + '.',
+    'The first and fourth, perfect and deceptive. Both climb from ' + p.name('7') + ' to ' + home + '.',
     ['Listen for the bass taking the perfect cadence home to ' + home + ' and the deceptive one to ' + minor + '.',
      'The plagal cadence comes home from ' + p.name('4') + '.',
      'The half cadence stops on ' + p.name('5') + ' and leaves the question open.']

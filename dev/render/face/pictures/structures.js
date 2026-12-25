@@ -62,7 +62,7 @@ export function overtones(key='C'){
     comparisons.push({pair,gap})
   }
   return {...p.finish('Which pair has two strong vibrations so close in speed that they almost line up?',
-    'The fifth. The lower string’s third harmonic almost meets the upper string’s second.',[
+    'The fifth. On ideal strings, the lower string’s third harmonic almost meets the upper string’s second.',[
       'Each tick marks a multiple of a string’s frequency. Follow the tall ticks to compare the rates of vibration.',
       'In the minor second, the strings themselves are close enough in pitch to interact in the ear, but far enough apart to make a rough flutter. The register and the sound of the instrument matter too.'
     ]),comparisons}

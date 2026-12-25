@@ -1,6 +1,7 @@
 // One chord to the next. Three strings run across the paper with time, as they do on the neck underneath, and one faint line is one fret. A string that holds runs straight on; a string that has to move bends. So a change is something you can see the size of, and the hand already knows what to do about it.
 // The picture is asked before it is shown. Then the band comes in and you play one of the three lines through the chords, with less and less on the paper to lean on. And the last chord can be bent: drag one of its strings, and it is called whatever you have made.
 // The chords are the ones that were asked for, sevenths and all, and the notes are found by lead.js. What is said about them is worked out by why.js, never looked up.
+import { sizes } from '../signs.js';
 import * as model from '../model.js'; import { clamp, keyOf, mod, makeKey, show, parse, ascii } from '../kit.js';
 import { roads, lead, moves, low } from './lead.js'; import { says, because, left, far as farOf, and } from './why.js'; import { named, around, room as reach } from './near.js'; import { stepsOf, CHANGES } from './words.js';
 const LOOSE = 15, MOST = 8, r1 = v => Math.round(v * 10) / 10, FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -11,13 +12,13 @@ export const STEPS = [
   ['alone', 'Alone', 'Two rounds with only the chord names, then two with nothing at all.']];
 
 export function changes(P, K) {
-  const { el } = P, { txt, line, tip, piece, key, playKeyOf, swap, head, homes, homeKey, sing, perform, hush, settleOn, songs } = K;
+  const { el } = P, { line, piece, key, playKeyOf, swap, head, homes, homeKey, sing, perform, hush, settleOn, songs } = K;
   return function moves_(o) {
     const st = () => P.state(), inst = () => P.instrument();
     // Chords that hang on the home note are kept as steps above it, so that another home note carries them along.
     const steps = l => l.map(([n, k]) => { const K_ = makeKey(st().tonic, 'major'), pc = mod(K_.tpc + n, 12), sp = K_.degrees.find(d => d.pc === pc)?.sp; return (sp ? ascii(sp).replace('s', '#') : FLATS[pc]) + k; }), PRESET = { vi: [[0, ''], [9, 'm']], iii: [[0, ''], [4, 'm']], i: [[0, ''], [0, 'm']], IV: [[0, ''], [5, '']], V: [[0, ''], [7, '']], loop: [[0, ''], [9, 'm'], [5, ''], [7, '']], turn: [[2, 'm7'], [7, '7'], [0, 'maj7']] };
     const BAR = +(o.meter || '4/4').split('/')[0];
-    let to = o.chords || o.cols ? null : o.to || 'vi', given = (o.cols || (o.chords || []).map(symbol => ({ symbol, beats: BAR }))).slice(0, MOST), form = o.form || null, title = o.title || null, made = null, bend = false, seen = !!o.seen || given.length > 2 || (PRESET[o.to] ?? stepsOf(o.to) ?? []).length > 2, place = 0, at = 0, step = o.step || 'look', bpm = o.tempo || 0, tries = 0, told = '', fresh = false;
+    let to = o.chords || o.cols ? null : o.to || 'vi', given = (o.cols || (o.chords || []).map(symbol => ({ symbol, beats: BAR }))).slice(0, MOST), form = o.form || null, title = o.title || null, made = null, bend = false, seen = !!o.seen || given.length > 2 || (PRESET[o.to] ?? stepsOf(o.to) ?? []).length > 2, place = 0, at = 0, step = o.step || 'look', bpm = o.tempo || 0, tries = 0, told = '';
     let line_ = null, busy = false, now = null, col = -1, round = -1, inked = -1, played = [], said = [], miss = null, ear = null, whole = null, drag = null, near_ = null, back = null; const open = new Set();
     const word = () => CHANGES.find(c => c.terms[0] === to), cols = () => made ? made.map(m => ({ symbol: m.symbol, beats: BAR })) : to ? me.k ??= steps(PRESET[to] ?? stepsOf(to)).map(symbol => ({ symbol, beats: BAR })) : given;
     const forget = () => { me.k = me.c = me.w = me.p = near_ = null; }, fresh_ = () => { seen = cols().length > 2; open.clear(); tries = 0; told = ''; at = 0; forget(); wipe(); };
@@ -63,12 +64,11 @@ export function changes(P, K) {
     const grow = () => { if (N() >= MOST) return; const l = made.at(-1); made.push({ ...l, g: { ...l.g } }); at = N() - 2; me.b = null; told = ''; P.change({}); }, shrink = () => { if (N() < 3) return; made.pop(); at = N() - 2; me.b = null; P.change({}); };
 
     // ---- Sound without the band ----
-    const strum = (c, t = 0, d = 2.2, hot = () => true) => path()[c].f.map((f, i) => ({ s: path()[c].s0 + i, f, t: t + i * .018, d, v: hot(i) ? .86 : .5, i })).filter(n => mine().includes(n.i)), one = c => { const l = strum(c); perform(l, [{ t: 0, do: () => { col = c; hum(c); } }], () => { col = -1; P.redraw(); }); };
-    const hum = c => { if (P.calm()) return; P.pic().querySelectorAll(`.strand[data-c="${c}"]`).forEach(n => { const h = n.cloneNode(); h.setAttribute('class', 'hum_'); h.removeAttribute('pathLength'); n.after(h); h.animate([{ opacity: .34, strokeWidth: '1.05em' }, { opacity: 0, strokeWidth: '.2em' }], { duration: 1100, easing: 'cubic-bezier(.1,.6,.3,1)' }).finished.then(() => h.remove(), () => h.remove()); }); };
-    function hearIt() { const n = N(), gap = n > 2 ? 1.6 : 2, run = n > 2 ? [...path().keys(), 0] : seen ? [0, 1, 0, 1] : [0], p = path(); perform(run.flatMap((c, k) => strum(c, k * gap, gap + .15, i => !k || p[run[k - 1]].m[i] !== p[c].m[i])), run.map((c, k) => ({ t: k * gap, do: () => { col = c; if (seen && c + 1 < n) at = c; P.change({}); hum(c); } })), () => { col = -1; P.change({}); }); }
+    const strum = (c, t = 0, d = 2.2, hot = () => true) => path()[c].f.map((f, i) => ({ s: path()[c].s0 + i, f, t: t + i * .018, d, v: hot(i) ? .86 : .5, i })).filter(n => mine().includes(n.i)), one = c => { const l = strum(c); perform(l, [{ t: 0, do: () => { col = c; P.redraw(); } }], () => { col = -1; P.redraw(); }); };
+    function hearIt() { const n = N(), gap = n > 2 ? 1.6 : 2, run = n > 2 ? [...path().keys(), 0] : seen ? [0, 1, 0, 1] : [0], p = path(); perform(run.flatMap((c, k) => strum(c, k * gap, gap + .15, i => !k || p[run[k - 1]].m[i] !== p[c].m[i])), run.map((c, k) => ({ t: k * gap, do: () => { col = c; if (seen && c + 1 < n) at = c; P.change({}); } })), () => { col = -1; P.change({}); }); }
 
     // ---- The question ----  Every string that is pressed shows where it goes, so there is nothing to lose by guessing.
-    const movers = () => moves(path()[0], path()[1]).filter(m => m.by).map(m => m.i), show_ = right => { settleOn('moves', right); seen = true; fresh = true; told = ''; P.change({}); hearIt(); };
+    const movers = () => moves(path()[0], path()[1]).filter(m => m.by).map(m => m.i), show_ = right => { settleOn('moves', right); seen = true; told = ''; P.change({}); hearIt(); };
     const pick = i => { if (seen || i < 0) return false; const [a, b] = path(), go = movers(); if (open.has(i)) return true; open.add(i); const m = b.m[i] - a.m[i]; if (m) { const rest = go.filter(x => !open.has(x)).length; if (!rest) { show_(!tries); return true; } told = `${a.t[i].name} ${m > 0 ? 'climbs' : 'drops'} ${farOf(m)}. ${rest === 1 ? 'One more.' : 'Two more.'}`; } else { tries++; told = `${a.t[i].name} is in ${b.c.name} too, so it stays.`; } sing(b.s0 + i, b.f[i], .7); P.change({}); return true; };
 
     const romans = () => cols().map(c => c.roman ?? (c.symbol && P.roman(c.symbol)) ?? ''), me = {
@@ -84,7 +84,7 @@ export function changes(P, K) {
       // Time across, one fret to a line upward. Two chords by themselves have the room to stand apart; more of them, or a band, and the paper is ruled by the beat.
       room(g) {
         const { u, k } = g, [a, z] = me.span(), n = N(), r = 4.3 * k, t = starts(), B = beats(), x0 = g.pic.x + 3.1 * u + r * 1.6, w = g.pic.w - 3.1 * u - r * 1.6 - 1.4 * u, lone = n === 2 && step === 'look' && !busy, X = lone ? [.1, .68] : t.map(b => b / B), y0 = g.pic.y + 4.3 * u + 6.2 * k, y1 = g.pic.y + g.pic.h - .9 * u - 6.2 * k, row = Math.min((y1 - y0) / Math.max(1, z - a), 9.5 * k), mid = (y0 + y1) / 2 + row * (z - a) / 2;
-        return { a, z, r, x0, w, row, x: i => x0 + w * X[i], aside: (c, i) => { const h = path()[c], need = 8.7 * k; let s = 0; for (let j = 1; j <= i; j++) { const d = (h.m[j] - h.m[j - 1]) * row; s = d < need && !s ? Math.sqrt(need * need - d * d) : 0; } return s; }, at: b => x0 + w * b / B, y: m => mid - (m - a) * row, end: x0 + w, top: g.pic.y + 1.9 * u, X, lone };
+        return { a, z, r, x0, w, row, width: i => w * Math.min((X[i + 1] ?? 1) - X[i], i ? X[i] - X[i - 1] : 1), x: i => x0 + w * X[i], aside: (c, i) => { const h = path()[c], need = 8.7 * k; let s = 0; for (let j = 1; j <= i; j++) { const d = (h.m[j] - h.m[j - 1]) * row; s = d < need && !s ? Math.sqrt(need * need - d * d) : 0; } return s; }, at: b => x0 + w * b / B, y: m => mid - (m - a) * row, end: x0 + w, top: g.pic.y + 1.9 * u, X, lone };
       },
       loose(g) { me.geo = g; const p = path(), R = me.R = me.room(g); me.at = []; return p.flatMap((h, c) => h.m.map((m, i) => { if (!shows(c, i)) return null; const X = R.x(c) + R.aside(c, i); me.at.push({ c, i, x: X, y: R.y(m), key: keyOf(h.s0 + i, h.f[i]) }); return piece(me.at.length - 1, [g.back(X), g.up(R.y(m))], seen ? role(c, i) : c && open.has(i) && cameTo(c, i) ? role(c, i) : h.t[i].role === 'R' ? 'root' : 'tone', h.t[i].name); }).filter(Boolean)); },
       // A piece of the picture glows with the one it stands for: the page's own plucks from the neck, the band's guitar from the plan it is playing.
@@ -92,31 +92,85 @@ export function changes(P, K) {
         if (busy && now && !now.plan.counting) { const sec = now.beat / beats() * now.plan.length, p = path(), low6 = 6 - inst().n; for (const e of now.plan.events) if (e.inst === 'gtr' && e.k === 'pluck' && e.t <= sec && sec < e.t + e.duration) { const s = e.s - low6, q = keyOf(s, e.n - inst().midi[s]); into[q] = Math.max(into[q] || 0, e.v * Math.exp(-(sec - e.t) / 1.1)); } }
         me.at?.forEach((q, j) => { if (col >= 0 ? q.c !== col : q.c !== at) return; const v = into[q.key]; if (v > (into[keyOf(LOOSE, j)] || 0)) into[keyOf(LOOSE, j)] = v; });
       },
-      draw(g, svg) {
-        me.loose(g); const p = path(), R = me.R, { u } = g, { r, x, y } = R, n = p.length, names = !dark(), rom = romans(), hide = blank(); let s = '';
-        // The ruled lines lie under the clay, so they stop at its edge.
-        s += `<defs><mask id="under1" maskUnits="userSpaceOnUse" x="0" y="0" width="${g.W}" height="${g.H}"><rect width="${g.W}" height="${g.H}" fill="#fff"/>${me.at.map(q => `<circle cx="${r1(q.x)}" cy="${r1(q.y)}" r="${r1(r + .5)}"/>`).join('')}</mask></defs><g mask="url(#under1)">`;
-        for (let m = R.a - 1; m <= R.z + 1; m++) if (y(m) > R.top + 2.4 * u && y(m) < g.pic.y + g.pic.h - .5 * u) s += line(g.pic.x, y(m), g.pic.x + g.pic.w, y(m), 'wire'); s += '</g>';
-        const gaps = R.X.map((v, i) => ((i + 1 < n ? R.X[i + 1] : 1) - v) * R.w), size = Math.min(1.8, ...p.map((h, c) => Math.min(gaps[c], c ? gaps[c - 1] : 1e9) * .92 / P.wide(h.c.name, '500 10px FaceNews') * 10 / u)); if (names) p.forEach((h, c) => { const on = busy || col >= 0 ? c === col : n > 2 && c === at; s += `<g class="nm_${on ? ' on' : ''}">` + `<text x="${r1(x(c))}" y="${r1(R.top)}" class="chord" style="font-size:${r1(size * u)}px">${h.c.name}</text>` + (rom[c] ? txt(x(c), R.top + 1.62 * u, rom[c], 'rom_') : '') + '</g>'; });
-        // The strings. Each is as heavy as it is on the neck, and says which one it is.
-        const W = i => { const j = inst().n - 1 - p[0].s0 - i; return Math.max((slim() ? .72 : 1) * u * (.2 + .048 * j), g.k * (.46 + .09 * j)); }, seg = (d, cls, i, c, more = '') => `<path class="strand ${cls}" data-c="${c}" pathLength="1" style="stroke-width:${r1(W(i))}px" d="${d}" ${more}/>`; const say = [];
-        for (let i = 0; i < 3; i++) {
-          const ours = !seen || mine().includes(i), cl = '', y0 = y(p[0].m[i]), pad = c => shows(c, i) ? r + .1 * u : 0; s += `<g class="str_${ours && seen && step !== 'look' ? ' on' : ''}">${txt(g.pic.x + 1.7 * u, y0, String(inst().n - p[0].s0 - i), 'snum_')}</g>`; if (hide && ours) continue;
-          // A string that belongs to someone else is one thin pencil line, all the way.
-          if (seen && !ours) { let d = `M${r1(g.pic.x + 2.7 * u)} ${r1(y0)}`; for (let c = 0; c < n; c++) { const tail = c === n - 1, xa = x(c), xb = tail ? R.end + 1.4 * u : x(c + 1), b = tail ? R.lone ? null : p[0] : p[c + 1], ya = y(p[c].m[i]), yb = b ? y(b.m[i]) : ya, xm = yb === ya ? xb : xa + (xb - xa) * (R.lone ? .12 : Math.max(.3, 1 - 9 * u / Math.max(1, xb - xa))), h = (xb - xm) * .5; d += `H${r1(xm)}` + (yb === ya ? '' : `C${r1(xm + h)} ${r1(ya)} ${r1(xb - h)} ${r1(yb)} ${r1(xb)} ${r1(yb)}`); } s += `<path class="strand faint_" data-c="-1" style="stroke-width:${r1(W(i))}px" d="${d}"/>`; continue; }
-          s += seg(`M${r1(g.pic.x + 2.7 * u)} ${r1(y0)}H${r1(x(0) + R.aside(0, i) - pad(0))}`, cl, i, -1);
-          for (let c = 0; c < n; c++) { const tail = c === n - 1, ends = tail && R.lone, a = p[c], b = tail ? n > 2 || !R.lone ? p[0] : null : p[c + 1], xa = x(c) + R.aside(c, i) + pad(c), xb = tail ? R.end + 1.4 * u : x(c + 1) + R.aside(c + 1, i) - pad(c + 1), ya = y(a.m[i]); if (!seen && !open.has(i)) { if (!c) s += seg(`M${r1(xa)} ${r1(ya)}H${r1(xa + (xb - xa) * .42)}`, 'soft', i, c); break; } if (bend && tail) { s += seg(`M${r1(xa + 1.6 * u)} ${r1(ya)}H${r1(xb)}`, 'tail_', i, c); break; }
-            const yb = b ? y(b.m[i]) : ya, d = b ? b.m[i] - a.m[i] : 0; if (!d) { s += seg(`M${r1(xa)} ${r1(ya)}H${r1(xb)}`, cl + (tail ? 'tail_' : ''), i, c); continue; } const xm = xa + (xb - xa) * (R.lone ? .12 : Math.max(.3, 1 - 9 * u / Math.max(1, xb - xa))), h = (xb - xm) * .5; s += seg(`M${r1(xa)} ${r1(ya)}H${r1(xm)}`, cl + (tail ? 'tail_' : ''), i, c) + seg(`M${r1(xm)} ${r1(ya)}C${r1(xm + h)} ${r1(ya)} ${r1(xb - h)} ${r1(yb)} ${r1(xb - (pad(c + 1) ? .1 * u : 0))} ${r1(yb)}`, cl + 'go' + (tail ? ' tail_' : ''), i, c) + (!tail && pad(c + 1) ? tip(xb - .1 * u, yb, 0, (slim() ? .42 : .55) * u, 'go tip_') : '');
-            if (R.lone) say.push([xm + (xb - xm) * .27, (ya * .87 + yb * .13) - Math.sign(d) * 1.35 * u, `${d > 0 ? 'up' : 'down'} ${farOf(d)}`]); }
+      drawn(g) {
+        const R = me.room(g), p = path(), n = p.length, { u, k, pic } = g, { x, y, r } = R;
+        const mm = (X, Y) => [g.back(X), g.up(Y)], out = [], type = k * sizes(k).k;
+        const word = (id, X, Y, text, px, more) => out.push({ t: 'text', id, p: mm(X, Y), text, size: px / type, ...more });
+        // One rule per semitone. Ink and loose pieces share the same paper.
+        for (let m = R.a - 1; m <= R.z + 1; m++) if (y(m) > R.top + 2.4 * u && y(m) < pic.y + pic.h - .5 * u)
+          out.push({ t: 'line', id: 'fret' + m, at: [mm(pic.x, y(m)), mm(pic.x + pic.w, y(m))], w: 'hair', a: .22 });
+        if (!dark()) {
+          const rom = romans(), size = Math.min(1.8 * u, ...p.map((h, c) => R.width(c) * .92 / P.wide(h.c.name, '500 10px FaceNews') * 10));
+          p.forEach((h, c) => {
+            const on = busy || col >= 0 ? c === col : n > 2 && c === at;
+            word('chord' + c, x(c), R.top, h.c.name, size, { face: 'serif', weight: on ? 700 : 500 });
+            if (rom[c]) word('roman' + c, x(c), R.top + 1.62 * u, rom[c], u, { weight: 500, a: .68 });
+          });
         }
-        // The last chord can be taken hold of: a small mark beside each of its notes says which way it goes.
-        if (bend) p.at(-1).m.forEach((m, i) => { const [lo, hi] = reach(made.at(-1).g, i, inst(), low(inst(), p[0].s0 + i)), X = x(n - 1) + R.aside(n - 1, i) + r + .85 * u, Y = y(m), h = .3 * u, on = drag?.i === i ? ' on' : ''; if (m < hi) s += `<path class="grab_${on}" d="M${r1(X - h)} ${r1(Y - .42 * u)}L${r1(X)} ${r1(Y - .42 * u - h)}L${r1(X + h)} ${r1(Y - .42 * u)}"/>`; if (m > lo) s += `<path class="grab_${on}" d="M${r1(X - h)} ${r1(Y + .42 * u)}L${r1(X)} ${r1(Y + .42 * u + h)}L${r1(X + h)} ${r1(Y + .42 * u)}"/>`; });
-        s += say.map(l => txt(l[0], l[1], l[2], 'say_')).join(''); if (!seen && open.size < 3) s += txt(x(1), (y(Math.min(...p[0].m)) + y(Math.max(...p[0].m))) / 2, '?', 'what_');
-        // What you played, printed when its round is over: high and low as it sounded, long as it lasted. The newest round is the darkest.
-        if (step !== 'look' && !dark()) { const B = beats(), fold = m => { while (m < R.a - 2) m += 12; while (m > R.z + 2) m -= 12; return m < R.a - 2 ? null : m; }; played.forEach((q, j) => { const rd = Math.floor(q.t / B); if (rd > inked || rd < inked - 2) return; const m = fold(q.m), z = Math.min((rd + 1) * B, played[j + 1]?.t ?? q.t + 1.5, q.t + 3), a = R.at(q.t - rd * B), b = Math.max(a + .5 * u, R.at(z - rd * B) - .25 * u); if (m != null) s += `<path class="yours_" style="opacity:${[.95, .45, .22][inked - rd]}" d="M${r1(a)} ${r1(y(m))}H${r1(b)}"/><circle class="yours_dot" cx="${r1(a)}" cy="${r1(y(m))}" r="${r1(.26 * u)}" style="opacity:${[.95, .45, .22][inked - rd]}"/>`; }); }
-        s += `<g class="now_" style="opacity:0">${line(0, R.top + 2.6 * u, 0, g.pic.y + g.pic.h - .8 * u, 'nowline_')}</g>`;
-        svg.classList.toggle('drawn', fresh); fresh = false; svg.innerHTML = s; if (busy) frame(now);
-        const near = e => { let b = -1, d = Math.max(6.4 * g.k, 1.5 * u); me.at.forEach((q, j) => { const v = Math.hypot(e.clientX - q.x, e.clientY - q.y); if (v < d) { d = v; b = j; } }); return b; }, over = e => e.clientY < R.top + 2.4 * u && e.clientY > g.pic.y ? p.findIndex((_, c) => Math.abs(e.clientX - x(c)) < Math.min(gaps[c], c ? gaps[c - 1] : 1e9) * .5) : -1, label = e => e.clientX < g.pic.x + 3 * u && e.clientX > g.pic.x ? [0, 1, 2].find(i => Math.abs(e.clientY - y(p[0].m[i])) < 1.2 * u) ?? -1 : -1;
+        // Each string follows its own pitches. Give the line the same
+        // addresses as the pieces so a pluck lights the ink between them.
+        const place = (c, i) => [LOOSE, me.at.findIndex(q => q.c === c && q.i === i)];
+        for (let i = 0; i < 3; i++) {
+          const ours = !seen || mine().includes(i), on = ours && seen && step !== 'look';
+          const number = inst().n - p[0].s0 - i, y0 = y(p[0].m[i]);
+          word('string' + i, pic.x + 1.7 * u, y0, String(number), 1.05 * u, { weight: on ? 700 : 600, a: on ? 1 : .68 });
+          if (blank() && ours) continue;
+          const w = ['bold', 'firm', 'line'][i], start = pic.x + 2.7 * u;
+          const pad = r + .1 * u, centre = c => x(c) + (ours ? R.aside(c, i) : 0);
+          const trace = (id, points, extra) => out.push({ t: 'line', id, w, at: points, tone: 'ink', a: ours ? .82 : .17, ...extra });
+          trace('start' + i, [mm(start, y0), mm(centre(0) - (ours ? pad : 0), y0)]);
+          for (let c = 0; c < n; c++) {
+            const tail = c === n - 1, next = tail ? 0 : c + 1, a = p[c], b = tail && (R.lone || bend) ? null : p[next];
+            const xa = centre(c) + (ours ? pad : 0), xb = tail ? R.end + 1.4 * u : centre(next) - (ours ? pad : 0);
+            const ya = y(a.m[i]), by = b ? b.m[i] - a.m[i] : 0, id = c + '.' + i;
+            if (!seen && !open.has(i)) {
+              trace('hold' + id, [mm(xa, ya), mm(xa + (xb - xa) * .42, ya)], { dash: [.12, .55 * u / k], a: .55 });
+              break;
+            }
+            const ends = ours ? [place(c, i), place(b ? next : c, i)] : null;
+            const xm = by ? xa + (xb - xa) * (R.lone ? .12 : Math.max(.3, 1 - 9 * u / Math.max(1, xb - xa))) : xb;
+            trace('hold' + id, [mm(xa + (bend && tail ? 1.6 * u : 0), ya), mm(xm, ya)], { ends, a: !ours ? .17 : tail ? .3 : .82 });
+            if (!by) continue;
+            const yb = y(b.m[i]), h = (xb - xm) / 2;
+            trace('move' + id, [mm(xm, ya), mm(xm + h, ya), mm(xb - h, yb), mm(xb, yb)],
+              { ends, smooth: true, arrow: ours && !tail, tone: ours ? 'colour' : 'ink', a: !ours ? .17 : tail ? .38 : 1 });
+            if (R.lone && ours) word('change' + i, xm + (xb - xm) * .27, ya * .87 + yb * .13 - Math.sign(by) * 1.35 * u,
+              (by > 0 ? 'up ' : 'down ') + farOf(by), 1.06 * u, { tone: 'colour' });
+          }
+        }
+        // Only print an arrow for a direction the hand can reach.
+        if (bend) p.at(-1).m.forEach((m, i) => {
+          const [lo, hi] = reach(made.at(-1).g, i, inst(), low(inst(), p[0].s0 + i));
+          const X = x(n - 1) + R.aside(n - 1, i) + r + .85 * u, h = .3 * u, on = drag?.i === i;
+          for (const dir of [-1, 1]) if (dir < 0 ? m < hi : m > lo) {
+            const Y = y(m) + dir * .42 * u;
+            out.push({ t: 'line', id: 'grab' + i + '.' + dir, at: [mm(X - h, Y), mm(X, Y + dir * h), mm(X + h, Y)], w: on ? 'firm' : 'line', a: on ? 1 : .7 });
+          }
+        });
+        if (!seen && open.size < 3) word('question', open.size ? (x(1) + R.end) / 2 : x(1), (y(Math.min(...p[0].m)) + y(Math.max(...p[0].m))) / 2, '?', (open.size ? 2.3 : 6.5) * u, { face: 'serif', weight: 400, a: .55 });
+        // Gold is your playing. Wait for the end of the round before laying
+        // it down, then keep the two earlier rounds in lighter ink.
+        if (step !== 'look' && !dark()) {
+          const B = beats(), fold = m => { while (m < R.a - 2) m += 12; while (m > R.z + 2) m -= 12; return m < R.a - 2 ? null : m; };
+          played.forEach((q, j) => {
+            const rd = Math.floor(q.t / B), m = fold(q.m);
+            if (m == null || rd > inked || rd < inked - 2) return;
+            const end = Math.min((rd + 1) * B, played[j + 1]?.t ?? q.t + 1.5, q.t + 3);
+            const a = R.at(q.t - rd * B), b = Math.max(a + .5 * u, R.at(end - rd * B) - .25 * u);
+            const first = mm(a, y(m)), style = { tone: 'first', a: [.95, .45, .22][inked - rd] };
+            out.push({ t: 'line', id: 'played' + j, at: [first, mm(b, y(m))], w: 'bold', ...style },
+              { t: 'dot', id: 'pluck' + j, p: first, r: .26 * u / k, ...style });
+          });
+        }
+        return out;
+      },
+      draw(g, svg) {
+        me.loose(g);
+        const p = path(), n = p.length, R = me.R, { x, y } = R, { u } = g;
+        // Only the moving playhead needs a new position every frame.
+        svg.innerHTML = busy ? `<g class="now_" style="opacity:0">${line(0, R.top + 2.6 * u, 0, g.pic.y + g.pic.h - .8 * u, 'nowline_')}</g>` : '';
+        if (busy) frame(now);
+        const near = e => { let b = -1, d = Math.max(6.4 * g.k, 1.5 * u); me.at.forEach((q, j) => { const v = Math.hypot(e.clientX - q.x, e.clientY - q.y); if (v < d) { d = v; b = j; } }); return b; }, over = e => e.clientY < R.top + 2.4 * u && e.clientY > g.pic.y ? p.findIndex((_, c) => Math.abs(e.clientX - x(c)) < R.width(c) * .5) : -1, label = e => e.clientX < g.pic.x + 3 * u && e.clientX > g.pic.x ? [0, 1, 2].find(i => Math.abs(e.clientY - y(p[0].m[i])) < 1.2 * u) ?? -1 : -1;
         svg.onpointerdown = e => {
           const i = label(e); if (i >= 0 && seen && !bend) return only(i); const c = over(e); if (c >= 0) { if (busy) return; if (!seen && c) return; at = c; one(c); return P.change({}); } const j = near(e); if (j < 0) return; const q = me.at[j], h = p[q.c]; if (busy) { sing(h.s0 + q.i, h.f[q.i]); return mark(h.m[q.i]); }
           if (bend && q.c === n - 1) { hush(); drag = { i: q.i, y: e.clientY, m: h.m[q.i], id: e.pointerId }; svg.setPointerCapture(e.pointerId); sing(h.s0 + q.i, h.f[q.i], .75); return; } if (!seen) { if (!q.c) pick(q.i); return; } if (seen && at !== q.c) { at = q.c; P.change({}); } sing(h.s0 + q.i, h.f[q.i]);
