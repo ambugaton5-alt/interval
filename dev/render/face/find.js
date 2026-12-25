@@ -1,0 +1,20 @@
+// Finding things by typing: what a search forgives and what it understands. Pure. stage.js holds the things themselves.
+import { parse, ascii, SCALES } from './kit.js';
+// How many letters apart two words are: one changed, missing, extra, or swapped with its neighbour.
+export function apart(a, b, most = 2) {
+  if (Math.abs(a.length - b.length) > most) return most + 1; let two = [], one = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const row = [i]; let least = i; for (let j = 1; j <= b.length; j++) { const same = a[i - 1] === b[j - 1]; row[j] = Math.min(one[j] + 1, row[j - 1] + 1, one[j - 1] + (same ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], two[j - 2] + 1); least = Math.min(least, row[j]); } if (least > most) return most + 1; two = one; one = row; } return one[b.length];
+}
+export const plain = t => t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').replace(/♯/g, '#').replace(/♭/g, 'b');
+export const words = t => plain(t).split(/[^a-z0-9#°+]+/).filter(w => w.length > 1);
+// The word that was meant, where a word of the search is in nothing. Short words are left alone, because every short word is one letter from another.
+export function meant(q, vocabulary) {
+  let changed = false; const out = plain(q).split(/\s+/).map(w => { if (w.length < 4 || /\d/.test(w)) return w; let best = null; for (const [v, n] of vocabulary) { if (v.startsWith(w)) return w; const cut = v.length > w.length + 1 ? v.slice(0, w.length) : v, d = Math.min(apart(w, v, w.length > 6 ? 2 : 1), v.length > w.length + 2 && w.length > 4 ? apart(w, cut, 1) + .5 : 9); if (d <= (w.length > 6 ? 2 : 1) + (w.length > 4 ? .5 : 0) && (!best || d < best.d || d === best.d && n > best.n)) best = { v, d, n }; } if (!best) return w; changed = true; return best.v; }); return changed ? out.join(' ') : null;
+}
+export const vocabulary = names => { const m = new Map(); for (const n of names) for (const w of words(n)) if (w.length > 3) m.set(w, (m.get(w) || 0) + 1); return m; };
+// 'ii-V-I', 'ii V I' and '2 5 1' are the same thing to ask for.
+const NUM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII']; export const numerals = t => { const p = t.trim().replace(/[–—−]/g, '-').split(/[\s,\-|]+/).filter(Boolean); if (p.length < 2) return null; if (p.every(x => /^[1-7]$/.test(x))) return p.map(x => NUM[x]).join(' '); return p.every(x => /^[b#♭♯]?(i{1,3}|iv|vi{0,2}|I{1,3}|IV|VI{0,2})(maj7|m7b5|7|9|6|°|ø7?|\+|sus4)?$/.test(x)) ? p.join(' ') : null; };
+export const like = (ask, roman) => { const bare = s => s.replace(/♭/g, 'b').replace(/♯/g, '#').replace(/(maj7|m7b5|7|9|6|°7?|ø7?|\+|sus4)(?=\s|,|$)/g, '').replace(/,/g, ' '), case_ = bare(roman).includes(bare(ask)) ? .5 : 0, a = bare(ask).toUpperCase(), r = bare(roman).toUpperCase(); return case_ + (a === r ? 2 : r.startsWith(a + ' ') || (' ' + r + ' ').includes(' ' + a + ' ') ? 1 : -case_); };
+// 'chords in G', 'key of E minor', 'D dorian': a key to turn the neck to.
+export function aKey(t) { const m = /^(?:(?:the )?(chords?|notes?|key|scale)\s+(?:in|of|for)\s+(?:the key of\s+)?)?([a-g])\s*(#|b|♯|♭|sharp|flat)?(?:\s+(.*))?$/i.exec(t.trim()); if (!m || !m[1] && !m[4]) return null; const word = (m[4] || 'major').toLowerCase().trim(), s = SCALES.find(x => x.name.toLowerCase() === word || x.id.toLowerCase() === word.replace(/\s/g, '')) ?? SCALES.find(x => x.name.toLowerCase().startsWith(word) || word === 'min' && x.id === 'minor'), sign = { '#': '#', '♯': '#', sharp: '#', b: 'b', '♭': 'b', flat: 'b' }[(m[3] || '').toLowerCase()] ?? ''; return s ? { tonic: ascii(parse(m[2].toUpperCase() + sign)), scale: s.id, chords: /^chord/i.test(m[1] || '') } : null; }
+// Things people type that are not the name of anything here.
+export const ALIAS = { 'speed up': 'metronome', 'speed trainer': 'metronome', 'click': 'metronome', 'tempo': 'metronome', 'bpm': 'metronome', 'tune': 'tuner', 'tuning': 'tuner', 'caged': 'light', 'follow the light': 'light', 'modes': 'modes', 'wheel': 'circle', 'fifths': 'circle', 'key signature': 'circle' };
