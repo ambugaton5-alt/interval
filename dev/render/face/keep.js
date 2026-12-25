@@ -12,17 +12,82 @@ export function mergeList(was = [], next = [], disk = []) {
 export function mergeMap(was = {}, next = {}, disk = {}) { const out = { ...disk }; for (const k of new Set([...Object.keys(was), ...Object.keys(next)])) if (!same(was[k], next[k])) { if (next[k] === undefined) delete out[k]; else out[k] = next[k]; } return out; }
 const merge = (k, was, next, disk) => keyed(k, next) ? mergeList(was, next, Array.isArray(disk) ? disk : []) : MAPS.has(k) && plain(next) ? mergeMap(was, next, plain(disk) ? disk : {}) : next;
 
+// Only the wrapper identifies a take. The band's form, including the title, survives byte for byte.
+const songsIn = v => new Map([...Object.entries(v.drafts || {}), ...(Array.isArray(v.mine) ? v.mine : []).filter(plain).map(x => ['me:' + x.id, x])]);
+function keepTake(mine, original, item) {
+  if (mine.some(x => x?.takeOf === original && same(x.form, item.form))) return false;
+  let take = 2;
+  while (mine.some(x => x?.id === original + '~' + take)) take++;
+  mine.push({ ...item, id: original + '~' + take, takeOf: original, take });
+  return true;
+}
+
 /** box: the browser's storage. store: the object the page reads, always the same one. keep(part) changes some of it. */
 export function shelf(box, name, tell = () => {}) {
   const read = () => { try { const v = JSON.parse(box.getItem(name)); return plain(v) ? v : {}; } catch { return {}; } }, store = read(); let seen = structuredClone(store), ok = true;
+  // A storage event refreshes the shelf, but the open editor still holds the chart it opened.
+  const opened = songsIn(seen), pending = new Map();
   const write = v => { try { box.setItem(name, JSON.stringify(v)); return true; } catch { return false; } };
+  function refresh(v) {
+    for (const k of Object.keys(store)) if (!(k in v)) delete store[k];
+    Object.assign(store, v); seen = structuredClone(v);
+  }
   function keep(part) {
-    const disk = ok ? read() : { ...read() }, next = { ...disk }; for (const k of Object.keys(ok ? part : { ...part, ...store })) { const mine = k in part ? part[k] : store[k]; if (mine === undefined) delete next[k]; else next[k] = merge(k, seen[k], mine, disk[k]); }
-    const done = write(next); if (done) { for (const k of Object.keys(store)) if (!(k in next)) delete store[k]; Object.assign(store, next); seen = structuredClone(next); } else Object.assign(store, part);      // not saved: this window still has it, and tries again with the next change
+    const disk = read(), next = { ...disk }, input = ok ? part : { ...store, ...part };
+    for (const [k, mine] of Object.entries(input)) {
+      if (k === 'revisions') continue;
+      if (mine === undefined) delete next[k];
+      else next[k] = merge(k, seen[k], mine, disk[k]);
+    }
+    if ('song' in part) opened.set(part.song, songsIn(seen).get(part.song));
+    const edits = new Map();
+    if ('mine' in input || 'drafts' in input) {
+      const before = songsIn(seen), latest = songsIn(disk), after = songsIn(next);
+      for (const id of new Set([...latest.keys(), ...after.keys()])) {
+        const old = latest.get(id), local = after.get(id);
+        // The merge retains the disk object for untouched rows. A local edit can
+        // also arrive at the same chart independently. Advance its base once.
+        if (local === old) continue;
+        if (same(local?.form, old?.form)) { if (local) edits.set(id, { local }); continue; }
+        const was = (opened.has(id) ? opened : before).get(id)?.form;
+        if (old?.form && !same(was, old.form)) keepTake(next.mine ??= [], id, old);
+        if (next.revisions === disk.revisions) next.revisions = { ...disk.revisions };
+        if (local) {
+          const revision = { key: crypto.randomUUID(), from: disk.revisions?.[id]?.key ?? null };
+          next.revisions[id] = revision;
+          edits.set(id, { local, revision });
+        } else {
+          delete next.revisions[id];
+          edits.set(id, null);
+        }
+      }
+    }
+    const done = write(next);
+    if (done) {
+      refresh(next);
+      for (const [id, edit] of edits) {
+        if (!edit) { pending.delete(id); opened.delete(id); continue; }
+        const local = structuredClone(edit.local);
+        opened.set(id, local);
+        if (edit.revision) pending.set(id, { local, revision: edit.revision });
+      }
+    } else Object.assign(store, part);      // keep the unsaved edit here and retry it with the next change
     if (done !== ok) { ok = done; tell(ok); } return done;
   }
-  /** Another window wrote something. Whatever this one could not save yet stays on top. */
-  const heard = () => { if (!ok) return; const v = read(); for (const k of Object.keys(store)) if (!(k in v)) delete store[k]; Object.assign(store, v); seen = structuredClone(v); };
+  // Two processes can both read the old value before either writes. Sibling revisions
+  // share a parent. Recover the displaced version on the browser's storage event.
+  function heard() {
+    if (!ok) return;
+    const v = read(), mine = [...(v.mine || [])], rows = songsIn(v);
+    refresh(v);
+    for (const [id, { local, revision }] of pending) {
+      const other = v.revisions?.[id];
+      if (other?.key === revision.key) continue;
+      pending.delete(id);
+      if (other?.from === revision.from && !same(rows.get(id)?.form, local.form)) keepTake(mine, id, local);
+    }
+    if (mine.length !== (v.mine || []).length) keep({ mine });
+  }
   return { store, keep, heard, safe: () => ok };
 }
 
@@ -33,9 +98,34 @@ export const isTrack = f => plain(f) && plain(f.page) && typeof f.text === 'stri
 const GOOD = { mine: x => plain(x) && x.id != null && isSong(x.form), over: x => plain(x) && /^over:/.test(x.id) && isTrack(x.form), pins: x => plain(x) && typeof x.k === 'string' && x.id != null && typeof x.name === 'string', favs: x => typeof x === 'string' }, WORK = ['mine', 'over', 'pins', 'favs', 'drafts', 'drills'];
 /** Your work is added to what is here. How you like the page set comes from the file. Returns what to keep, and how much could not be read. */
 export function bring(store, data) {
-  if (!plain(data)) throw new Error('not a copy'); const part = {}; let bad = 0, added = 0;
-  for (const k of ['mine', 'over', 'pins', 'favs']) { if (!Array.isArray(data[k])) continue; const good = data[k].filter(x => GOOD[k](x) || (bad++, false)), have = new Set((store[k] || []).map(nameOf)), fresh = good.filter(x => !have.has(nameOf(x))); if (fresh.length) { part[k] = [...(store[k] || []), ...fresh]; added += fresh.length; } }
-  for (const k of ['drafts', 'drills']) if (plain(data[k])) { const good = Object.entries(data[k]).filter(([id, v]) => plain(v) && (k !== 'drafts' || isSong(v.form)) || (bad++, false)).filter(([id]) => !(id in (store[k] || {}))); if (good.length) { part[k] = { ...store[k], ...Object.fromEntries(good) }; added += good.length; } }
+  if (!plain(data)) throw new Error('not a copy'); const part = {}; let bad = 0, added = 0, skipped = 0;
+  const mine = [...(store.mine || [])];
+  const recover = (id, old, x) => {
+    if (!same(old.form, x.form) && keepTake(mine, id, x)) added++;
+    else skipped++;
+  };
+  for (const k of ['mine', 'over', 'pins', 'favs']) {
+    if (!Array.isArray(data[k])) { if (k in data) bad++; continue; }
+    const list = k === 'mine' ? mine : [...(store[k] || [])];
+    for (const x of data[k]) {
+      if (!GOOD[k](x)) { bad++; continue; }
+      const old = list.find(y => nameOf(y) === nameOf(x));
+      if (old === undefined) { list.push(x); added++; }
+      else if (k === 'mine') recover('me:' + x.id, old, x);
+      else skipped++;
+    }
+    if (list.length !== (store[k] || []).length) part[k] = list;
+  }
+  for (const k of ['drafts', 'drills']) {
+    if (!plain(data[k])) { if (k in data) bad++; continue; }
+    for (const [id, v] of Object.entries(data[k])) {
+      if (!plain(v) || k === 'drafts' && !isSong(v.form)) { bad++; continue; }
+      if (!(id in (store[k] || {}))) { (part[k] ??= { ...store[k] })[id] = v; added++; }
+      else if (k === 'drafts' && Object.hasOwn(store[k] || {}, id)) recover(id, store[k][id], v);
+      else skipped++;
+    }
+  }
+  if (mine.length !== (store.mine || []).length) part.mine = mine;
   const LIKE = { count: 'boolean', around: 'string', ahead: 'string', way: 'string', far: 'string', style: 'string', newband: 'boolean', rounds: 'object', climb: 'object', metro: 'object', desk: 'object', input: 'object', fact: 'object' }; for (const [k, t] of Object.entries(LIKE)) if (typeof data[k] === t && data[k] !== null && !Array.isArray(data[k])) part[k] = data[k];
-  if (!added && !Object.keys(part).length && !WORK.some(k => k in data)) throw new Error('not a copy'); return { part, bad, added };
+  if (!added && !Object.keys(part).length && !WORK.some(k => k in data)) throw new Error('not a copy'); return { part, bad, added, skipped };
 }
