@@ -1,6 +1,6 @@
 'use strict';
 // node tools/figures.cjs      every figure in every lesson, on the one neck: the places raised are the places the lesson wrote, on the right instrument, named as the lesson names them. Lists any that cannot be shown, and why.
-const { load } = require('./engines.cjs'), T = require('../../../../content-text.json'), BAD = /undefined|null|NaN|<|&[a-z]+;/; let n = 0, bad = 0, rows = 0, grips = 0; const caught = new Set(), said = new Map(), ok = (y, what, more) => { n++; if (y) return; bad++; caught.add(more[0]); const c = said.get(what) || 0; said.set(what, c + 1); if (c < 4) console.log('  WRONG ' + what + ': ' + JSON.stringify(more).slice(0, 300)); };
+const { load } = require('./engines.cjs'), T = require('../../../../content-text.json'), BAD = /undefined|null|NaN|<|&[a-z]+;/; let n = 0, bad = 0, rows = 0, grips = 0, clicks = 0; const caught = new Set(), said = new Map(), ok = (y, what, more) => { n++; if (y) return; bad++; caught.add(more[0]); const c = said.get(what) || 0; said.set(what, c + 1); if (c < 4) console.log('  WRONG ' + what + ': ' + JSON.stringify(more).slice(0, 300)); };
 
 // An independent reading of the card. Nothing here takes a list of expected
 // notes from the adapter. Compare addresses as well as pitches (unisons).
@@ -127,6 +127,8 @@ function checkSource(x, at, i, sc, api) {
       const p = steps[j];
       return pitch(sc, p) === q.midi && (!q.contact || cell(p) === cell(contact(sc, q.contact.string, q.contact.fret))) && Math.abs(p.t - q.at * beat) < .0001;
     }), 'the entire source score, including accompaniment', [at, i, v.score.length, steps.length]);
+    ok(v.score.every((q, j) => Math.abs(steps[j].d - Math.max(.12, q.length * beat)) < .001), 'every note held as long as it is written', [at, i]); const lv = v.score.map((q, j) => [q.trim, steps[j].v]).filter(q => q[0] != null); ok(lv.every(a => lv.every(b => a[0] <= b[0] || a[1] >= b[1])), 'a louder note is struck harder', [at, i]);
+    { const taps = sc.plays.find(z => z.id === 'ex')?.taps ?? []; ok(taps.length === (v.clicks || []).length && (v.clicks || []).every((c, j) => Math.abs(taps[j].t - c.at * beat) < .001 && taps[j].v > .5 === !!c.accent), 'the written clicks, with their accents', [at, i, taps.length, (v.clicks || []).length]); clicks += taps.length; }
   } else if (x.t === 'lab') {
     const a = (x.versions?.length ? x.versions : [x]).flatMap(z => z.states || [])[i], beat = 60 / (x.bpm || 90);
     const to = ([s, f]) => contact(sc, s, f), written = (a.contacts || a.chord?.contacts || []).map(to);
@@ -254,6 +256,6 @@ async function live(api) {
       ok(sc.notes.every(z => z.midi === sc.strings[z.s].midi + z.f && z.name && !BAD.test(z.name + z.label)), 'every note is named', [at, v.label, sc.notes.map(z => z.name)]); ok(!BAD.test(sc.title + sc.caption), 'words', [at, sc.title, sc.caption]); ok(sc.plays.length && sc.plays[0].steps.every(s => s.s >= 0 && s.s < N && s.f >= 0 && s.f <= sc.frets.count && s.d > 0 && s.t >= 0), 'it can be played', [at, v.label]); steps += sc.plays[0]?.steps.length || 0; checkSource(x, at, i, sc, api);
       if (x.t === 'figure') { const e = T.examples[x.example].variants.find(z => z.id === v.id), by = new Map((e.tones || []).map(t => [t.pc % 12, t.name])); for (const z of sc.notes) if (by.has(z.midi % 12)) ok(z.name === by.get(z.midi % 12).replace(/b/g, '♭').replace(/#/g, '♯').replace('♭♭', '𝄫').replace('♯♯', '𝄪'), 'the lesson’s own name for a note', [at, z.name, by.get(z.midi % 12)]); for (const s of (e.score || []).filter(q => q.contact)) ok(sc.strings[N - s.contact.string].midi + (s.contact.fret || sc.strings[N - s.contact.string].start || 0) === s.midi, 'the pitch the lesson wrote', [at, v.label, s]); } }); }
   faults(api); if (process.argv.includes('live')) await live(api); if (caught.size) console.log('Affected cards', [...caught].join(' '));
-  console.log('grip rows', rows, '| grips', grips);
+  console.log('clicks', clicks, '| grip rows', rows, '| grips', grips);
   console.log(Object.entries(kinds).map(([k, [a, b]]) => `${k} ${a} of ${b}`).join(', '), '| views', views, '| notes played', steps, '| drums', drums); for (const [w, l] of Object.entries(why)) console.log('  not shown, ' + w + ': ' + l.join(', ')); console.log('checks', n, 'failed', bad); process.exit(bad ? 1 : 0);
 })();

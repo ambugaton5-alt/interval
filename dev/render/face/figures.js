@@ -39,6 +39,9 @@ function spelt(views) {
   return views;
 }
 
+// How hard a written note is struck. `trim` is a level and never a length: chords were written at 1.5 over the square root of their notes, single notes at .65, an accent at .9. It had been taken for a length here, which cut every written hold to two thirds and lost the accents.
+const loud = t => t == null ? undefined : Math.min(1, Math.max(.1, t * 1.2));
+
 // An example: written notes in versions. `score` is in seconds, except where it says otherwise.
 function example(e) {
   const seen = new Set(), views = []; for (const v of e.variants) {
@@ -52,15 +55,15 @@ function example(e) {
     const open = tuningFor(rig.inst, rig.tuning).open;
     const bed = [], steps = score.map(x => {
       const t = x.at * beat;
-      if (x.contact) return { t, string: x.contact.string, fret: x.contact.fret, d: Math.max(.12, x.length * beat * (x.trim ?? 1)) };
+      if (x.contact) return { t, string: x.contact.string, fret: x.contact.fret, d: Math.max(.12, x.length * beat), v: loud(x.trim) };
       const end = t + x.length * beat;
       const busy = score.filter(y => y.contact && y.at * beat < end && (y.at + y.length) * beat > t).map(y => y.contact.string);
       for (const p of bed) if (p.t < end && p.t + p.d > t) busy.push(p.string);
-      const note = backing(open, x.midi, new Set(busy), t, x.length * beat, x.trim);
+      const note = backing(open, x.midi, new Set(busy), t, x.length * beat, loud(x.trim));
       bed.push(note);
       return note;
     });
-    views.push({ id, label: say(v.label), words: [say(v.description), lowD ? 'String 6 is tuned down to D for the low note.' : '', v.changed && !say(v.description).includes(say(v.changed)) ? say(v.changed) : ''].filter(Boolean).join(' '), w: { rig, capo: setup.capo || 0, tonic: coll.root || null, scale: coll.scale, root: v.root || null, names: new Map(tones.map(t => [mod(t.pc, 12), t.name])), nums: new Map(tones.map(t => [mod(t.pc, 12), t.degree])), on: places }, steps });
+    views.push({ id, label: say(v.label), words: [say(v.description), lowD ? 'String 6 is tuned down to D for the low note.' : '', v.changed && !say(v.description).includes(say(v.changed)) ? say(v.changed) : ''].filter(Boolean).join(' '), w: { rig, capo: setup.capo || 0, tonic: coll.root || null, scale: coll.scale, root: v.root || null, names: new Map(tones.map(t => [mod(t.pc, 12), t.name])), nums: new Map(tones.map(t => [mod(t.pc, 12), t.degree])), on: places }, steps, taps: (v.clicks || []).map(c => ({ t: c.at * beat, drum: 'click', v: c.accent ? .9 : .4 })) });
   }
   return { title: say(e.title), words: say(e.description), views: spelt(views), bpm: e.bpm || null };
 }
