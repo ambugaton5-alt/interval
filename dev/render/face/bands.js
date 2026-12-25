@@ -12,5 +12,5 @@ export const edit = form => { const was = now, at = was.playing() && was.where()
 export const volume = v => { app.volume(v); ours.volume(v); }, where = a => now.where(a), next = () => now.next(), beats = w => app.turning() ? app.beats(w) : now.beats(w), strings = i => now.strings(i), levels = (a, i) => now.levels(a, i);
 // Exercises, loops from lessons and the drum under a finger are the app's own, whichever band has the song.
 /** A rhythm by itself, on the same clock. The song's band makes room for it. */
-export const round = (plan, bpm) => { if (now !== app) now.stop(); return app.round(plan, bpm); }, turning = app.turning, groove = (s, i) => app.groove(s, i);
+export const round = (plan, bpm, song) => { if (now !== app) now.stop(); return app.round(plan, bpm, song); }, turning = app.turning, under = app.under, groove = (s, i) => app.groove(s, i);
 export const loop = app.loop, styles = app.styles, players = app.players, tap = app.tap, grid = () => now === app ? app.grid() : null, save = (s, kind, bpm) => (mine(s) ? ours : app).save(s, kind, bpm);

@@ -84,10 +84,10 @@ const fromBook = (tun, ch) => memo(`raw:${tk(tun)}:${ch.id}`, () => {
   const fams = (v?.fams ?? []).map(f => ({ id: f.id, title: f.title, grips: f.rows.flatMap(r => r.grips.map(turn).filter(Boolean)) })).filter(f => f.grips.length), k = v?.primary && turn(v.primary)?.k; return { fams, first: k ?? null };
 });
 // Three or fewer notes on strings side by side, every order, each chord tone once, inside five frets. An open string stretches nobody, so beside one the hand may sit a fret further up.
-function close(tun, ch, strings, semis, { rising = true, rootLow = false } = {}) {
+function close(tun, ch, strings, semis, { rising = true, rootLow = false, twice = false } = {}) {
   const spots = strings.map(s => { const out = []; for (let f = low(tun, s); f <= tun.frets; f++) { const i = semis.indexOf(mod(midiAt(tun, s, f) - ch.pc, 12)); if (i >= 0) out.push({ s, f, i, midi: midiAt(tun, s, f) }); } return out; }), out = [];
   const go = (k, ps) => { if (k === strings.length) { const lowest = ps.reduce((a, b) => b.midi < a.midi ? b : a); if (rootLow && lowest.i) return; const frets = Array(tun.n).fill(null); for (const p of ps) frets[p.s] = p.f; const fingers = fingersFor(tun, frets); if (fingers) out.push(grip(tun, ch, frets, fingers)); return; }
-    for (const p of spots[k]) if (!ps.some(q => q.i === p.i || Math.abs(q.f - p.f) > (p.f === low(tun, p.s) || q.f === low(tun, q.s) ? 5 : 4)) && (!rising || !k || p.midi > ps[k - 1].midi)) go(k + 1, [...ps, p]); }; go(0, []);
+    for (const p of spots[k]) if (!ps.some(q => q.i === p.i && !(twice && Math.abs(q.midi - p.midi) > 11) || Math.abs(q.f - p.f) > (p.f === low(tun, p.s) || q.f === low(tun, q.s) ? 5 : 4)) && (!rising || !k || p.midi > ps[k - 1].midi)) go(k + 1, [...ps, p]); }; go(0, []);
   return out.sort((a, b) => a.mid - b.mid || a.lo - b.lo);
 }
 // Three strings side by side, thin end first, named from the tuning itself: the lowest set of drop D is D A D. A short string is never one of them. Where the tuning turns back on itself the pitches need not rise.
@@ -156,7 +156,9 @@ function landing(ctx, g) {
 }
 
 // ---- From one chord to the next ----
-const voicings = (tun, ch, set) => memo(`three:${tk(tun)}:${ch.id}:${set.strings}`, () => close(tun, ch, set.strings, ch.tones.map(t => mod(t.pc - ch.pc, 12)), { rising: set.rising }));
+// Three strings hold three notes. A bigger chord keeps the two that name it, its third and its seventh or whatever was added, with each of the others in turn.
+const threes = ch => { const T = ch.tones.filter(t => !t.guest), up_ = t => mod(t.pc - ch.pc, 12); if (T.length < 4) return [T.map(up_)]; const third = T.find(t => /3$/.test(t.role) && t.role !== '♯9') ?? T.find(t => /^[24]$/.test(t.role)), more = T.find(t => /7$/.test(t.role)) ?? T.find(t => !['R', '5'].includes(t.role) && t !== third), key_ = [third, more].filter(Boolean); return T.filter(t => !key_.includes(t)).map(t => T.filter(x => key_.includes(x) || x === t).map(up_)); };
+const voicings = (tun, ch, set) => memo(`three:${tk(tun)}:${ch.id}:${set.strings}`, () => threes(ch).flatMap(l => close(tun, ch, set.strings, l, { rising: set.rising, twice: l.length < 3 })).sort((a, b) => a.mid - b.mid));
 const guides = (tun, ch, set) => memo(`guide:${tk(tun)}:${ch.id}:${set.strings}`, () => { const a = part(ch, /^♭?3$/), b = part(ch, /^(♭|𝄫)?7$/); return a == null || b == null ? [] : close(tun, ch, set.strings.slice(0, 2), [a, b], { rising: set.rising }); });
 // Each string goes to the nearest place that lets the whole chord land: least total movement, then the nearest hand.
 function smoothest(from, all) { let best = null; for (const to of all) { const cost = from.notes.reduce((c, p, i) => c + Math.abs(to.notes[i].midi - p.midi), 0), far = Math.abs(to.mid - from.mid); if (!best || cost < best.cost || cost === best.cost && far < best.far) best = { to, cost, far }; } return best && { to: best.to, i: all.indexOf(best.to), cost: best.cost, moves: from.notes.map((a, i) => ({ a, b: best.to.notes[i], by: best.to.notes[i].midi - a.midi })) }; }
@@ -170,7 +172,7 @@ function arrive(tun, moves) {
 }
 const goes = (deg, next) => next != null && next !== deg ? next : deg === 3 ? 4 : mod(deg + 3, 7), start5 = all => all.reduce((b, g, i) => Math.abs(g.mid - 5) < Math.abs(all[b].mid - 5) ? i : b, 0);
 function pairOf(ctx, change = ctx.state.change) {      // the two chords this view compares
-  const { state: st, key } = ctx, p = prog(ctx), seven = change === 'guide'; if (p) return [barOf(key, p, st.bar || 0, !seven), barOf(key, p, (st.bar || 0) + 1, !seven)]; return [inKey(key, st.deg, seven), inKey(key, goes(st.deg, st.next), seven)];
+  const { state: st, key } = ctx, p = prog(ctx), seven = change === 'guide', own = !p && st.then && st.symbol && [read(st.symbol), read(st.then)]; if (own && own[0] && own[1]) return own; if (p) return [barOf(key, p, st.bar || 0, !seven), barOf(key, p, (st.bar || 0) + 1, !seven)]; return [inKey(key, st.deg, seven), inKey(key, goes(st.deg, st.next), seven)];
 }
 const lead = (ctx, change = ctx.state.change) => {
   const { state: st, tun } = ctx, sets = setsOf(tun), set = sets[clamp(st.set | 0, 0, sets.length - 1)]; if (!set) return null; const [a, b] = pairOf(ctx, change), find = change === 'guide' ? guides : voicings, all = find(tun, a, set), dest = find(tun, b, set); if (!all.length || !dest.length) return null;
@@ -438,12 +440,12 @@ function first(ctx, p) { const c = { ...ctx, state: { ...ctx.state, prog: p.id, 
 export function settle(ctx) {
   const was = ctx.state, st = { ...was }, c = { ...ctx, state: st }, { tun, key } = ctx, whole_ = (x, n) => Number.isInteger(x) && x >= 0 && x < n; if (!PAGES[st.view]) st.view = 'book';
   if (st.prog != null && !PROGS.some(p => p.id === st.prog && p.scales.includes(key.scale.id))) st.prog = null; const p = PROGS.find(x => x.id === st.prog); st.bar = p ? mod(Number.isInteger(st.bar) ? st.bar : 0, p.bars.length) : 0;
-  if (st.symbol != null) { const ch = read(st.symbol); const t = ch && st.view === 'common' && ['', 'm'].includes(ch.q.id) && twin(key); st.symbol = ch && st.view !== 'common' ? symbolOf(ch) : t ? symbolOf(t) : null; if (t) st.next = null; } if (st.next != null && !whole_(st.next, 7) || st.view === 'common' && st.next === 0 || st.view === 'voices' && st.next === st.deg && !p) st.next = null; if (st.next != null && ONE.includes(st.view) && !p && same(now(c), inKey(key, st.next, st.sevenths))) st.next = null;
+  if (st.then != null) { const t = st.view === 'voices' && st.symbol && !p && read(st.then); st.then = t ? symbolOf(t) : null; } if (st.symbol != null) { const ch = read(st.symbol); const t = ch && st.view === 'common' && ['', 'm'].includes(ch.q.id) && twin(key); st.symbol = ch && st.view !== 'common' ? symbolOf(ch) : t ? symbolOf(t) : null; if (t) st.next = null; } if (st.next != null && !whole_(st.next, 7) || st.view === 'common' && st.next === 0 || st.view === 'voices' && st.next === st.deg && !p) st.next = null; if (st.next != null && ONE.includes(st.view) && !p && same(now(c), inKey(key, st.next, st.sevenths))) st.next = null;
   const held = tidy(tun, st.held); if (JSON.stringify(held) !== JSON.stringify(st.held)) st.held = held; if (!whole_(st.set, Math.max(1, setsOf(tun).length))) st.set = 0; if (!Number.isInteger(st.grip) || st.grip < 0) st.grip = 0; if (!['all', 'same', 'guide'].includes(st.change)) st.change = 'all';
   if (st.view === 'shapes' && st.shape != null) { const all = shapesOf(tun, now(c)); if (!all.some(x => x.id === st.shape)) st.shape = all.length ? near(all, midOf(tun, String(st.shape))).id : null; }
   if (st.view === 'book') { const b = bookOf(tun, now(c)); const has = b => b.fams.some(f => f.id === st.shape); if (has(b) || p && p.bars.some((_b, i) => has(bookOf(tun, barOf(key, p, i))))) st.grip = chosen(c)?.i ?? 0; else { st.shape = null; st.grip = 0; } }      // a family that only some bars of a progression have is still the one asked for when those bars come round
   if (st.view === 'voices') { if (st.change === 'guide' && !guidable(c)) st.change = 'all'; const v = lead(c); st.grip = v ? v.i : 0; } if (st.view === 'common') st.grip = staying(c).i;
-  const fix = {}; for (const k of ['view', 'prog', 'bar', 'symbol', 'next', 'held', 'set', 'grip', 'change', 'shape']) if (JSON.stringify(st[k]) !== JSON.stringify(was[k])) fix[k] = st[k]; return fix;
+  const fix = {}; for (const k of ['view', 'prog', 'bar', 'symbol', 'then', 'next', 'held', 'set', 'grip', 'change', 'shape']) if (JSON.stringify(st[k]) !== JSON.stringify(was[k])) fix[k] = st[k]; return fix;
 }
 // Name a chord: a place joins or leaves, one to a string. Elsewhere, touching a note outside the hand brings the nearest grip that holds it.
 export function touch(ctx, s, f) {
