@@ -50,13 +50,34 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 `tools/menu.cjs` walks every state the old tabs could reach and checks that each of their 333 control values is still in reach.
 
+## Twelve pictures and every rhythm
+
+25 December. Astra's three branches are on the page. Library opens on **Pictures**, by subject. A word's page starts with its picture, and ends with **Where to hear it**.
+
+- `idea-pictures.js` lays Astra's twelve pictures (`pictures/`) on the idea page. The clay, the study light and the neck are the page's own. The question is answered by pressing a piece. The neck shows the chord that is sounding, or the whole phrase when notes come one at a time.
+- `heard/heard.json` is fetched when it is first wanted. `hearIn(e, home)` cuts the passage out with `write.passage`, plays it round, and `home.go` is the way back to the word or the picture. Nineteen words have no passage and show none.
+
+## A rhythm is an arm
+
+Owner chose Astra's rail. It is drawn as the arm that plays it: the strings run along the paper with time, and the picking hand swings through them without stopping. Clay lies where the pick touches. Where it doesn't, the hand passes over the strings. `rhythm/` holds all of it, and [RHYTHM.md](rhythm/RHYTHM.md) says why it is the way it is.
+
+| Where | What it shows |
+| --- | --- |
+| Library, a word, Find | All 43 rhythm words, and three strums every guitarist meets |
+| **Practice**, The picking hand | Six to start with, *Catch it by ear* and *Your own rhythm* among them |
+| A lesson | The same picture, small, for its 24 rhythms. *See it large* opens the page |
+| A song, **Rhythm** above its bars | What the band's chart has the drummer and the strummer play in each section |
+| **Metronome** | The click as a score. *Write a strum over it* starts a rhythm of your own |
+
+Groove's document is the only score. `band.round(plan, bpm)` plays it on the band's own transport, and `band.turning()` says where it is, as heard.
+
 ## The menu
 
 | Place | What is in it |
 | --- | --- |
 | **Play** | The neck, the song under it, and nothing beside it |
-| **Practice** | One change taken from the open song. Then the exercises in three ways through: The whole neck, Solos, Rhythm |
-| **Library** | Lessons, Chords, Words |
+| **Practice** | One change taken from the open song. The picking hand. Then the exercises in three ways through: The whole neck, Solos, Rhythm |
+| **Library** | Pictures, Lessons, Words, Chords |
 | **The song's name** | Songs, Progressions, Write your own, and tracks made over a scale. The open song can be kept, favored or saved as sound and MIDI |
 | **The key** | Turns the neck, and offers to play over it. A song moves only when told to; a track over a scale moves with the neck ([OVER.md](OVER.md)) |
 | **Tools** | Tuner, Metronome, Circle of Fifths, Mode ruler |
@@ -78,6 +99,9 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | `tools/bench.cjs` | The tools, Find, grips, bars and styles, without a page |
 | `tools/playing.cjs` | Every song on the page: the neck prints what fits, bars stand clear of each other, coming notes come on time and leave |
 | `tools/scale.cjs` | Every scale in every style, and a track beside everything else on the page |
+| `tools/rhythm.cjs` | Every rhythm at every step and three window sizes, played on the band's clock with a pretend player, against the band's own score for 96 songs, and 268 passages opened and left |
+| `tools/pictures.cjs` | The twelve pictures in every key and three window sizes, and every press |
+| `rhythm/hand.test.mjs`, `strokes.test.mjs` | The swing under each strum, what is said about your strokes, and strokes heard from strings whose timing is known |
 | `tools/addresses.cjs`, `write.cjs`, `menu.cjs`, `stage.cjs` | Links, edits, the old control values, three window sizes |
 
 `node dev/render/face/serve.mjs --open` opens the page at Interval's own address, in the window profile Interval uses, so that Owner's songs are on the shelf. Close Interval first. `One neck.cmd` does it with a double-click, and [SATURDAY.md](SATURDAY.md) is the first evening on the PC.
