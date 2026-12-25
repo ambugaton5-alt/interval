@@ -37,3 +37,9 @@ export function family(k) { const L = ladder(k); return L.map((q, i) => { const 
 export const steps = (a, b) => mod(b - a + 5) - 5;
 // The strings of an instrument as steps round the circle, low to high: a fourth is one step anticlockwise.
 export const strings = midi => midi.map((m, i) => ({ s: i, at: mod(m * 7), step: i ? steps(mod(midi[i - 1] * 7), mod(m * 7)) : null, by: i ? m - midi[i - 1] : null }));
+// What a chord of a song does, from the numeral it is written with. A dominant seventh on II, III, VI or VII is borrowed from the key it points at, so it pulls, whatever its step would do at home. A ♭II is the pull itself in Phrygian, and a way out anywhere else.
+export function doing(roman, scale) {
+  const m = /^([♭♯]?)([ivIV]+)(.*)$/.exec(String(roman || '').trim()); if (!m) return null; const [, acc, num, rest] = m, n = NUM.indexOf(num.toUpperCase()) + 1, big = num === num.toUpperCase(), seven = big && /^(7|9|11|13)(?!\d)/.test(rest), half = /^[°ø]/.test(rest); if (!n) return null;
+  if (acc === '♯') return half ? 'tension' : null; if (acc === '♭') return seven ? 'tension' : { 2: /phryg/i.test(scale) ? 'tension' : 'away', 3: 'home', 6: 'away', 7: 'tension' }[n] ?? null;
+  if (n > 1 && n !== 4 && n !== 5 && seven || big && [3, 6, 7].includes(n) && !/maj/.test(rest)) return 'tension'; return { 1: 'home', 2: 'away', 3: 'home', 4: 'away', 5: 'tension', 6: 'home', 7: 'tension' }[n];
+}
