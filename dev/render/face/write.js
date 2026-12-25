@@ -1,0 +1,22 @@
+// Writing a song: every change to its bars and sections, and reading one typed as chord names or numerals. Pure: each takes the band's own form of a song and returns a new one, with every bar written out.
+import * as songs from './songs.js'; import { parse, show, mod } from './kit.js';
+const pcOf = s => mod([0, 2, 4, 5, 7, 9, 11][s.letter] + s.acc, 12), id = () => 's' + Math.random().toString(36).slice(2, 9);
+export const plain = form => { const f = structuredClone(form), all = songs.bars(f); f.sections.forEach((x, i) => { x.chords = all[i].map(b => b.map(c => ({ ...c }))); x.bars = x.chords.length; }); return f; };
+const on = act => (form, s, ...a) => { const f = plain(form); act(f, f.sections[s], s, ...a); for (const x of f.sections) x.bars = x.chords.length; return f; };
+// The bar: another after it, gone, split in two, or made one again.
+export const addBar = on((f, x, s, b) => x.chords.splice(b + 1, 0, x.chords[b].slice(-1).map(c => ({ ...c })))), removeBar = on((f, x, s, b) => { if (x.chords.length > 1) x.chords.splice(b, 1); }), split = on((f, x, s, b) => { const c = x.chords[b]; if (c.length < 4) x.chords[b] = c.length === 1 ? [c[0], { ...c[0] }] : c.flatMap(y => [y, { ...y }]).slice(0, 4); }), join = on((f, x, s, b) => { x.chords[b] = [x.chords[b][0]]; });
+export const setChord = on((f, x, s, b, i, c) => { x.chords[b][i] = c; });
+// The section: another like it, gone, earlier or later, a new name, or a fresh one.
+export const copySection = on((f, x, s) => f.sections.splice(s + 1, 0, { ...structuredClone(x), id: id(), name: next(f, x.name) })), removeSection = on((f, x, s) => { if (f.sections.length > 1) f.sections.splice(s, 1); }), moveSection = on((f, x, s, d) => { const to = s + d; if (to < 0 || to >= f.sections.length) return; f.sections.splice(s, 1); f.sections.splice(to, 0, x); }), nameSection = on((f, x, s, name) => { x.name = String(name).trim().slice(0, 32) || x.name; }), newSection = on((f, x, s) => f.sections.splice(s + 1, 0, { ...structuredClone(x), id: id(), name: next(f, 'Part'), chords: Array.from({ length: 4 }, () => [{ root: 0, q: x.chords[0][0].q }]) }));
+const next = (f, name) => { const base = name.replace(/\s+\d+$/, ''), used = new Set(f.sections.map(x => x.name)); for (let i = 2; ; i++) if (!used.has(`${base} ${i}`)) return `${base} ${i}`; };
+export const restyle = (form, style, players) => { const f = plain(form); f.style = style; f.band = { ...f.band, ...players }; return f; };
+
+// 'Verse: G D/F# Em7 C | G D C C' or 'I V6 vi7 IV'. A word is a bar, a comma puts two chords in one, - holds the last. Says which words it could not read.
+const FLAT = { '♭': 'b', '♯': '#' }, KIND = { ...songs.kinds, M7: 'maj7', maj: 'maj', min: 'min', min7: 'm7', '-': 'min', '-7': 'm7', '°': 'dim', '°7': 'dim7', '+': 'aug', 'ø': 'm7b5', 'ø7': 'm7b5', 'm(maj7)': 'mmaj7', mmaj7: 'mmaj7', '7#9': '7#9', '7b9': '7b9', 13: '13', m11: 'm11' };
+export function word(w, home, known = null) {
+  const t = w.replace(/[♭♯]/g, c => FLAT[c]), m = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/.exec(t), h = pcOf(parse(home)); if (m) { const q = KIND[m[2]]; if (q == null || known && !known.has(q)) return null; const root = mod(pcOf(parse(m[1])) - h, 12), bass = m[3] ? mod(pcOf(parse(m[3])) - h, 12) : null; return { root, q, ...(bass != null && bass !== root ? { bass } : {}) }; }
+  const c = songs.chord(t, home); if (!c || !/^[b#]?[ivIV]+/.test(t)) return null; const s = /^([A-G][#b]?)(.*)$/.exec(c.symbol), q = KIND[s[2]]; if (q == null) return null; const bass = c.bass ? mod(pcOf(parse(c.bass)) - h, 12) : null, root = mod(pcOf(parse(s[1])) - h, 12); return { root, q, ...(bass != null && bass !== root ? { bass } : {}) };
+}
+export function typed(text, home, known) {
+  const bad = [], sections = []; let last = { root: 0, q: 'maj' }; for (const line of String(text).split(/\n+/)) { const m = /^\s*([A-Za-z][\w '’-]{1,30})\s*:\s*(.*)$/.exec(line), name = m ? m[1].trim() : null, body = (m ? m[2] : line).trim(); if (!body && !name) continue; const chords = body.split(/[\s|]+/).filter(Boolean).map(w => w.split(',').filter(Boolean).slice(0, 4).map(c => { if (/^[-%]$/.test(c)) return { ...last }; const x = word(c, home, known); if (!x) { bad.push(c); return null; } return last = x; }).filter(Boolean)).filter(b => b.length); if (chords.length) sections.push({ id: id(), name: name || `Part ${sections.length + 1}`, bars: chords.length, chords, energy: 3 }); } if (sections.length === 1 && !/:/.test(text)) sections[0].name = 'Loop'; return { sections, bad };
+}

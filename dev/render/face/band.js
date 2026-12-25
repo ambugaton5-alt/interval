@@ -1,7 +1,7 @@
 // The one door between this page and the app's band. The page asks for a song, a place in it, an edit or a stop, and asks where the music is; nothing else passes.
 // The band itself is the app's own, taken whole out of index.html and changed in nothing. A newer band that answers the same few calls can stand behind this door without the page knowing.
 // The app's saves are read here and never written: whatever the band tries to store under the app's names is held in memory until the page closes.
-import * as sound from './sound.js'; import { keyOf, mod } from './kit.js';
+import * as sound from './sound.js'; import { keyOf, mod, parse, show } from './kit.js';
 export const PARTS = ['iv-store', 'iv-rhythm-hook', 'iv-instruments', 'iv-quality', 'iv-band-engine', 'iv-band', 'fw-amp'];
 let B = null, opening = null, state = 'closed', why = '', song = null, how = {}, lastArr = null, plucks = []; const told = new Set(), tell = () => { for (const f of told) f(); };
 export const on = f => { told.add(f); return () => told.delete(f); }, status = () => state, reason = () => why, ready = () => !!B, playing = () => !!B && state === 'playing', busy = () => state === 'opening' || state === 'loading';
@@ -21,6 +21,12 @@ export const open = () => opening ??= (state = 'opening', load().then(b => { B =
 // ---- Songs, in the band's own form ----
 const sign = t => t.replace('b', '♭').replace(/[#s]$/, '♯');
 export const build = (track, tonic) => B.buildTrackV2Song(track, { keepKey: true, ...(tonic ? { tonic: sign(tonic) } : {}) });
+// A loop with the players its style calls for, in the same form as a song, so that everything that can be done to a song can be done to it.
+export function loop(l) {
+  const [n, d] = l.meter.split('/').map(Number), s = B.loopSong({ tonic: parse(l.tonic), scale: l.scale, tempo: l.tempo, meter: { n, d }, bars: l.bars, title: l.title, style: B.STYLES[l.style] ? l.style : 'pop', beatId: null, players: B.defaultBand(B.STYLES[l.style] ? l.style : 'pop'), ...(l.strum ? { strum: l.strum } : {}), ...(l.part ? { gtrPart: l.part } : {}) }); s.key.tonic = show(parse(l.tonic)); s.sections[0].name = l.name || 'Loop'; for (const [k, on] of Object.entries(l.parts || {})) if (s.band[k]) s.band[k].on = on && s.band[k].on; if (l.neck) s.neck = l.neck; return s;
+}
+export const styles = () => Object.entries(B?.STYLES || {}).map(([id, s]) => ({ id, name: s.name || s.label || id, group: B.STYLE_GENRE?.[id] || '', meters: s.meters }));
+export const players = style => B.defaultBand(style);
 export const yours = () => Object.entries(B?.songs || {}).filter(([, s]) => s?.sections?.length && s.title).map(([id, s]) => ({ id, song: s })).reverse();
 export const shelf = () => { try { const v = JSON.parse(localStorage.getItem('interval.trackBrowser.v1')) || {}; return { favs: v.favs || [], recents: (v.recents || []).map(r => r.id) }; } catch { return { favs: [], recents: [] }; } };
 
@@ -46,6 +52,10 @@ export function where(ahead = 0) {
   let i = -1; const M = arr.marks; if (sec >= arr.length) i = 0; else for (let j = 0; j < M.length && M[j].t <= sec + 1e-4; j++) i = j; if (p.inCountIn && (p.mark == null || i < 0)) return { counting: true, beat: 0, beats: arr.beatsPerBar }; const m = M[Math.max(0, i)], t0 = startOf(arr, m), into = sec >= arr.length ? 0 : sec - t0;
   return { counting: false, section: m.si, bar: m.bi, seg: m.seg, name: m.name, beat: Math.max(0, Math.min(arr.beatsPerBar - 1, Math.floor(into / arr.secPerBeat))), beats: arr.beatsPerBar };
 }
+// The band's own ruler, for anything that must land on its beat: how many beats have been sent since it began, on the sound card's clock, however often the song has come round.
+export function grid() { const T = B?.transport, c = sound.context(), a = T?.arr; if (state !== 'playing' || !a || !c || !B.playing) return null; const total = Math.round(a.length / a.secPerBeat); return { now: c.currentTime, beat: T.cycle * total + (c.currentTime - T.startFrame / T.sr) / a.secPerBeat, spb: a.secPerBeat, total, count: T.cycle === 0 && T.countIn?.length ? T.offsetSec / a.secPerBeat : 0 }; }
+// The song as a sound file and as notes for other programs, through the app's own export.
+export const save = (s, kind) => { hand(s); const spec = { song: s, tempo: s.tempo, source: 'stage' }; return kind === 'midi' ? B.exportMidi(s, spec) : B.exportWav(s, spec); };
 // The chord after this one, and how many seconds until it is heard.
 export function next() { const p = now(); if (!p?.arr?.marks.length || p.inCountIn) return null; const M = p.arr.marks, m = M.find(x => x.t > p.sec + 1e-4), w = m ?? M[0]; return { section: w.si, bar: w.bi, seg: w.seg, in: m ? m.t - p.sec : Math.max(0, p.arr.length - p.sec) }; }
 // The beats between now and so many seconds from now, on the sound card's clock, for a click that keeps the band's time.
@@ -63,4 +73,6 @@ export function strings(inst) {
   const p = now(); if (!p?.arr || p.inCountIn) return []; const out = []; struck(p.arr, inst).forEach((l, s) => { let a = 0, b = l.length; while (a < b) { const m = (a + b) >> 1; if (l[m].t <= p.sec) a = m + 1; else b = m; } let x = l[a - 1]; if (!x) return; let cut = null; if (x.off) { cut = x.t; let j = a - 2; while (j >= 0 && l[j].off) cut = l[j--].t; x = l[j]; if (!x) return; } const t = p.sec - x.t, v = Math.min(1, x.v * 1.15) * Math.exp(-t / x.tau) * (cut == null ? 1 : Math.exp(-(p.sec - cut) / .04)); if (v > .004) out.push({ id: x, s, f: x.f, a: v, t, at: x.t, bend: 0 }); }); return out;
 }
 export function levels(into, inst) { let n = 0; for (const x of strings(inst)) { const k = keyOf(x.s, x.f), v = sound.light(x.a, x.t); if (v > (into[k] || 0)) into[k] = v; n++; } return n; }
+// One drum, now or at a moment on the sound card's clock. False when there is no kit to hit.
+export const tap = (name, at, v) => { if (!B || state === 'opening') return false; try { return B.drumAt(name, at, v) !== false; } catch { return false; } };
 export const raw = () => B;

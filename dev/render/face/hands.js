@@ -3,8 +3,8 @@
 import * as sound from './sound.js'; import * as model from './model.js'; import { makeKey, nameOf, keyOf, clamp } from './kit.js';
 const GATE = 24, HOLD = 140, SLOP = 8, REACH = 12, BEND = 2, GUEST = 2200, AHEAD = .22, SOFT = .34;
 
-// step(±1) moves the page's main stepper, degree(0 to 6) picks a chord of the key, close() shuts whatever is open and says whether it did. soon(set, wait) starts on the picture for the next bar, which is heard in wait seconds, lead() seconds before it is due. struck() hears of every note the player starts, aimed(s, f) of a place pressed on purpose, not strummed over. change(part, how): how is 'follow' when a play turns the neck, which is not the player's own step.
-export function hands({ canvas, face, state, scene, change, say, step = () => {}, degree = () => {}, close = () => false, soon = () => {}, lead = () => 0, struck = () => {}, aimed = () => {}, muted = false }) {
+// step(±1) moves the page's main stepper, degree(0 to 6) picks a chord of the key, close() shuts whatever is open and says whether it did. soon(set, wait) starts on the picture for the next bar, which is heard in wait seconds, lead() seconds before it is due. struck() hears of every note the player starts, aimed(s, f) of a place pressed on purpose, not strummed over. take(s, f, asking) may answer a press in place of the model: true if it does, false if nothing should, undefined to leave it to the model. change(part, how): how is 'follow' when a play turns the neck, which is not the player's own step.
+export function hands({ canvas, face, state, scene, change, say, step = () => {}, degree = () => {}, close = () => false, soon = () => {}, lead = () => 0, struck = () => {}, aimed = () => {}, take = () => undefined, muted = false }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), fingers = new Map(), guests = new Map(), told = new Set(), ear = new Float32Array(512);
   let one = null, two = null, theirs = null, cursor = null, seen = false, goal = null, coast = 0, run = null, resting = 0, inst = null, of = null, bass = null; const out = new Set();
   const it = () => { const s = state(); if (of !== s) { of = s; inst = model.instrument(s); } return inst; }, low = s => Math.max(it().capo || 0, it().starts?.[s] || 0), midi = (s, f) => it().midi[s] + f;
@@ -26,7 +26,7 @@ export function hands({ canvas, face, state, scene, change, say, step = () => {}
   }
   const tell = (s, f, title = '') => { const t = model.speak(state(), scene(), s, f); say(t, false, title ? title + '. ' + t : t); };
   // The words come after the change a press makes, so that they are true of what is on show: 'first note', not what it was before. A new title is spoken with them.
-  const after = (s, f, part) => { const was = scene().title; change(part); tell(s, f, scene().title === was ? '' : scene().title); }, does = (s, f) => !!model.touch(state(), s, f), act = (s, f) => { aimed(s, f); const t = model.touch(state(), s, f); if (t) after(s, f, t); };
+  const after = (s, f, part) => { const was = scene().title; change(part); tell(s, f, scene().title === was ? '' : scene().title); }, does = (s, f) => take(s, f, true) ?? !!model.touch(state(), s, f), act = (s, f) => { aimed(s, f); if (take(s, f) !== undefined) return; const t = model.touch(state(), s, f); if (t) after(s, f, t); };
 
   // ---- One finger ----
   const measure = ({ s, f }) => after(s, f, { tab: 'intervals', measure: [...(state().tab === 'intervals' && state().measure?.length === 1 ? state().measure : []), { s, f }] });
