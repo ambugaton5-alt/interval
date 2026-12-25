@@ -1,0 +1,128 @@
+// Only the selection survives. No transport, audio, callbacks, attempts or
+// borrowed figure. Pass the unborrowed state, even while reading a lesson.
+export function rememberView(piece, state, reading, scroll = 0) {
+  if (piece?.kind !== 'idea') return null;
+  const { id, o = {}, selection: pick = {} } = piece;
+  if (['bars', 'song-rhythm', 'lesson-rhythm'].includes(id)) return null;
+  const v = { v: 1, id, tonic: state.tonic, scale: state.scale, top: Math.max(0, Math.round(scroll)) };
+  const term = id === 'map' ? piece.term : o.term;
+  if (term) v.term = term;
+  if (reading) v.reading = reading;
+  if (pick.seen ?? o.seen) v.seen = true;
+  if (id === 'circle') {
+    v.view = piece.view;
+    v.how = pick.how ?? o.how ?? 'key';
+  } else if (id === 'moves') {
+    v.step = piece.step;
+    if (o.cols || o.chords) v.chords = piece.cols().map(c => c.symbol);
+    else v.to = pick.to ?? o.to ?? 'vi';
+  } else if (id === 'doors') {
+    v.step = piece.step;
+    v.symbol = piece.symbol;
+    if (piece.map) {
+      v.index = piece.map.index;
+      v.dir = piece.map.dir;
+      v.count = pick.count ?? o.count ?? 3;
+    }
+  } else if (id === 'homes' && piece.route) {
+    const { kind, level, own, choices } = piece.route;
+    v.hear = kind + '?level=' + level + (own ? '&only=' + choices.join(',') : '');
+  } else if (id === 'places') {
+    const kind = pick.kind ?? o.route?.kind ?? 'same';
+    v.find = kind === 'same' && o.route?.kind === 'tuning' ? 'tuning' : kind;
+    v.tuning = state.tuning;
+  } else if (id === 'seam') {
+    v.shape = pick.shape ?? o.shape ?? 'fourths';
+    v.tuning = state.tuning;
+  } else if (id.startsWith('r:')) {
+    v.step = pick.step ?? o.step ?? 'strokes';
+  }
+  return v;
+}
+
+const string = v => typeof v === 'string' && v.length > 0 && v.length <= 96;
+const whole = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+const steps = ['look', 'play', 'memory', 'alone'];
+const modes = ['lydian', 'major', 'mixolydian', 'dorian', 'minor', 'phrygian', 'locrian'];
+const presets = ['vi', 'iii', 'i', 'IV', 'V', 'loop', 'turn'];
+
+// A null return means leave the old bytes alone. Use this before *every*
+// write as well as before restoring. Wait for the real atlas to be ready.
+export function restoreView(v, { atlas, clean, place, chordAt }) {
+  if (!atlas || !v || typeof v !== 'object' || Array.isArray(v) || v.v !== 1) return null;
+  const { id, tonic, scale, term, top, reading } = v;
+  if (![id, tonic, scale].every(string) || !whole(top, 0, 1e7)) return null;
+  const st = clean({ tonic, scale });
+  if (st.tonic !== tonic || st.scale !== scale) return null;
+  const bare = id.startsWith('word:');
+  const row = bare ? atlas.forWord(term) : atlas.forPicture(id, v.to);
+  if (!row || (bare ? row.id !== id || row.picture : row.picture?.id !== id)) return null;
+  const o = { tonic, scale };
+  const fields = ['v', 'id', 'tonic', 'scale', 'top', 'reading', 'term', 'seen'];
+  if ('term' in v) {
+    if (!string(term) || !(id === 'map' ? atlas.forWord(term) : row.terms.includes(term))) return null;
+    o.term = term;
+  }
+  const lesson = row.readings.find(r => r.id === reading);
+  if ('reading' in v && (!string(reading) || !lesson)) return null;
+  if ('seen' in v) {
+    if (v.seen !== true) return null;
+    o.seen = true;
+  }
+  const chord = s => string(s) && /^[A-G]/.test(s) && chordAt(s)?.tones?.length;
+  if (id === 'circle') {
+    fields.push('view', 'how');
+    if (!modes.includes(scale) || !['notes', 'chords', 'strings'].includes(v.view) ||
+        !['key', 'home', 'notes'].includes(v.how)) return null;
+    o.view = v.view;
+    o.how = v.how;
+  } else if (id === 'moves') {
+    fields.push('step');
+    if (!steps.includes(v.step)) return null;
+    o.step = v.step;
+    if ('chords' in v) {
+      fields.push('chords');
+      if (!Array.isArray(v.chords) || !whole(v.chords.length, 2, 8) || !v.chords.every(chord)) return null;
+      o.chords = [...v.chords];
+    } else {
+      fields.push('to');
+      if (!string(v.to) || !(presets.includes(v.to) || row.picture.o?.to === v.to)) return null;
+      o.to = v.to;
+    }
+  } else if (id === 'doors') {
+    fields.push('step', 'symbol');
+    if (!steps.includes(v.step) || !chord(v.symbol)) return null;
+    o.step = v.step;
+    o.symbol = v.symbol;
+    if ('index' in v) {
+      fields.push('index', 'dir', 'count');
+      if (!whole(v.index, 0, 24) || ![-1, 1].includes(v.dir) || ![3, 5, 7].includes(v.count)) return null;
+      o.index = v.index;
+      o.dir = v.dir;
+      o.count = v.count;
+    }
+  } else if (id === 'homes' && 'hear' in v) {
+    fields.push('hear');
+    if (!string(v.hear) || !/^(degree|interval|chords)\?level=[1-5](&only=[a-z0-9,]+)?$/.test(v.hear)) return null;
+    const route = place('#/practice/hear-' + v.hear)?.route;
+    if (!route) return null;
+    o.route = route;
+  } else if (id === 'places') {
+    fields.push('find', 'tuning');
+    if (!['name', 'same', 'octave', 'tuning'].includes(v.find) ||
+        !string(v.tuning) || clean({ tuning: v.tuning }).tuning !== v.tuning) return null;
+    o.route = { kind: v.find };
+    o.tuning = v.tuning;
+  } else if (id === 'seam') {
+    fields.push('shape', 'tuning');
+    if (!['fourths', 'octaves'].includes(v.shape) || !['standard', 'allFourths'].includes(v.tuning)) return null;
+    o.shape = v.shape;
+    o.tuning = v.tuning;
+  } else if (id.startsWith('r:')) {
+    fields.push('step');
+    if (!['hand', 'strokes', 'memory', 'alone', 'chop'].includes(v.step)) return null;
+    o.step = v.step;
+  }
+  if (Object.keys(v).some(k => !fields.includes(k))) return null;
+  return { id, o, row, reading: lesson, top };
+}

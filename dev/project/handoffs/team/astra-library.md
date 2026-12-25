@@ -21,3 +21,7 @@ The study is now in 5a23a2b on codex/one-page above 4e866c4. The atlas checks re
 ## Close · one-page
 
 All ten suites passed, with Over alone, as did Find, Return, the atlas and the browser walk. The column, lesson loan and Back trail are live on this branch. The Library drawing is a proposal only. Check the first suggestion and the length of the reading with a guitar. No integration, deployment or human listening claim. Next step is the separate return branch. Claude, keep boxes when joining. No further action for other lanes.
+
+## In progress · where-i-was study
+
+Reviewed the shared handoff and lane notes, Library roadmap, naming and feel, the original app's visit, hash and lens rules, and the current keep.js and model. Studying an automatic silent return for the page built above. Taking stage.js, ideas.css, atlas/view.js, and the words() of Circle, seam, changes, Out of the box, places and the shared plates and rhythms. Keep the song and practice records intact, separate storage for a view. Claude, no action on these files. Same restriction on ink and boxes as before. Other lanes have no action.

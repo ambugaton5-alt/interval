@@ -155,6 +155,7 @@ export function ideas(P) {
       touch(s, f, asking) { if (asking) return true; if (!seen && first() > 0) answer(s, f); return true; },
       play() { const c = shown(); perform(c.map((q, i) => ({ s: q.s, f: q.f, t: i * .55, d: i === c.length - 1 ? 2.2 : .75, v: .8 }))); },
       words() {
+        me.selection = { shape, seen };
         const c = chain(), b = first(), q = c[b], n = P.instrument().n, jump = shape === 'octaves' ? 'an octave' : 'a perfect fourth', no = b < 0, S = q && n - q.s;
         return [head('seam', 'Why the shape bends'), el('h1', {}, no ? 'No bend at all' : seen ? 'The strings bend it' : 'One jump, over and over'),
           no ? el('p.read', {}, 'Strings 1 and 2 are tuned up a fret here, so every string starts on fret 5 of the one below. The shape never bends. What it costs is the easy open chords and full barres.')

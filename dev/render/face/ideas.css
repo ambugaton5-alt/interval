@@ -114,3 +114,6 @@
 .idea.no-picture :is(#pic,#win1) { display: none }
 .leaf .body .tablebox { max-width: 100%; overflow-x: auto }
 #idea .leaf .body h3 { white-space: normal }
+
+#idea .resume { color: var(--quiet); font-size: .93em; line-height: 1.5; margin: .35em 0 .65em; text-wrap: pretty }
+#idea .resume button { display: inline; color: inherit; font-size: inherit; line-height: inherit }

@@ -1,3 +1,4 @@
+import { rememberView, restoreView } from './atlas/view.js';
 import { player as wordPlayer, score as wordScore } from './map/score.js';
 import { buildAtlas } from './atlas/index.js';
 import { column } from './atlas/column.js';
@@ -75,7 +76,9 @@ function change(part, how) {
   scene = build(state); keep({ desk: Object.fromEntries(DESK.map(k => [k, state[k]])) }); draw(how); if (how === 'follow') key_(); paint(how === 'follow' ? .04 : 0); player.changed(tuned); if (scene.title !== before?.title) say(scene.title);
 }
 const back = d => { const [a, b] = d < 0 ? [past, future] : [future, past], x = a.pop(); if (!x) return; b.push({ st: state, id: song?.id, form: song?.form }); const mine = song && x.id === song.id; if (mine && x.form && x.form !== song.form) adopt(x.form); change({ ...x.st, ...(song?.over && !mine ? { tonic: state.tonic, scale: state.scale, tempo: state.tempo, over: null, symbol: null } : {}), leg: state.leg, pos: mine && !band.playing() ? clamp(x.st.pos ?? 0, 0, song.events.length - 1) : state.pos }, 'back'); };
-function lend(from, next, strip) { if (ex) endPiece(); lent ??= { back: state, strip: ui.strip }; lent.from = from; if (strip) ui.strip = strip; change(typeof next === 'function' ? next(state) : next); }
+function lend(from, next, strip) {
+  if (ui.panel?.firstVisit) go('play');
+  if (ex) endPiece(); lent ??= { back: state, strip: ui.strip }; lent.from = from; if (strip) ui.strip = strip; change(typeof next === 'function' ? next(state) : next); }
 function giveBack() { if (!lent) return false; const s = lent.back, lent_ = lent.rig; ui.strip = lent.strip ?? ui.strip; lent = null; change({ ...s, pos: state.pos, ...desk(lent_ ? LOOK : DESK) }, 'back'); backToPanel(); return true; }
 // A loop from a lesson, or two bars taken out of a song, plays like any song and is changed like one. What was open waits, and comes back as it was left.
 function visitSong(track, from, at, home) { if (ex) endPiece(); const v = visit ?? { song, state, lent, strip: ui.strip }; halt(); openSong(track, { visit: true }); visit = { ...v, from, id: track.id, home }; draw(); if (at !== false) start(0); }
@@ -236,7 +239,7 @@ const inKey = (form, tonic) => tonic ? { ...form, key: { ...form.key, tonic: sho
 function openSong(track, { tonic, at = 0, quiet, visit: guest } = {}) {
   if (ex) endPiece(); if (lent?.rig) giveBack();
   const on = going() === 'song' || band.busy(), was = song, draft = guest ? null : draftOf(track.id), given = draft ?? track.form, form = over.wear(given && inKey(given, tonic)), s = shape(form ? songs.fromBand(form, { id: track.id, title: track.title, group: track.genreGroup }) : songs.read(tonic ? { ...track, key: { ...track.key, tonic: show(parse(tonic)).replace('♭', 'b').replace('♯', '#') } } : track), track, form); s.moved = tonic || null; s.drafted = !!draft;
-  const same_ = was?.id === s.id; s.only = same_ && was.only; at = clamp(at, 0, s.events.length - 1); if (!band.playing() || !same_) { player?.stop(); if (!on || !REAL) band.stop(); } song = s; s.next = same_ ? was.form?.next : null; ui.one = null; band.use(form ?? over.wear({})); lent = null; if (!guest) visit = null; if (form?.neck) s.key.scale = model.clean({ scale: form.neck }).scale === form.neck ? form.neck : s.key.scale; ui.strip = 'song'; ui.edit = null; ui.section = s.events[at]?.section || 0; if (!guest) keep({ song: s.id, key: tonic || null, recent: [s.id, ...(store.recent || []).filter(x => x !== s.id)].slice(0, 8) }); if (!same_) state = settle({ ...state, tempo: s.tempo }); state = settle({ ...state, tonic: s.key.tonic, scale: s.key.scale, pos: at }); s.play = perform(s, at); over.order(); if (quiet) return; change({ pos: at }); if (on) { if (same_ && band.playing()) band.edit(whole()); else start(at); }
+  const same_ = was?.id === s.id; s.only = same_ && was.only; at = clamp(at, 0, s.events.length - 1); if (!band.playing() || !same_) { player?.stop(); if (!on || !REAL) band.stop(); } song = s; s.next = same_ ? was.form?.next : null; ui.one = null; band.use(form ?? over.wear({})); lent = null; if (!guest) visit = null; if (form?.neck) s.key.scale = model.clean({ scale: form.neck }).scale === form.neck ? form.neck : s.key.scale; ui.strip = 'song'; ui.edit = null; ui.section = s.events[at]?.section || 0; if (!guest) keep({ song: s.id, key: tonic || null, recent: [s.id, ...(store.recent || []).filter(x => x !== s.id)].slice(0, 8) }); if (!same_) state = settle({ ...state, tempo: s.tempo }); state = settle({ ...state, tonic: s.key.tonic, scale: s.key.scale, pos: at }); s.play = perform(s, at); over.order(); if (quiet) return; if (!guest) rememberSong(); change({ pos: at }); if (on) { if (same_ && band.playing()) band.edit(whole()); else start(at); }
 }
 const whole = () => song.form ??= over.wear(band.build(song.raw, song.moved), song.next);
 const edit = () => { if (ui.edit != null) { ui.edit = null; return draw(); } if (lent) giveBack(); band.open().then(ok => { if (!ok || !song) return; ui.sheet = null; ui.strip = 'song'; ui.edit = state.pos ?? 0; ui.section = song.events[ui.edit].section; draw(); }); };
@@ -249,6 +252,7 @@ function asWritten() { const { raw, id } = song, all = { ...drafts() }; delete a
 // ---- Play and stop ----
 const going = () => ex?.kind === 'idea' ? atlas.playing ? 'ex' : null : ex?.kind === 'drill' ? ex.playing ? 'ex' : null : band.playing() ? 'song' : player?.playing() ?? null;
 function start(pos = state.pos || 0) {
+  if (song && !ex && !visit) rememberSong();
   if (!song) return; const e = song.events[pos] ?? song.events[0]; if (!REAL || band.reason() && !band.ready()) { song.play = perform(song, pos); scene = build(state); player.stop(); return player.play('song'); }
   player.stop(); rhythm.stop(); open_(); const mine = song, turn = ++starts; band.expect(); band.open().then(ok => { if (song !== mine || turn !== starts) return; if (!ok) return start(pos); band.volume(muted ? 0 : state.volume); band.play(whole(), { section: e.section, bar: e.bar, seg: e.i, only: song.only, tempo: state.tempo, countIn: ui.count }).then(on => { if (!on && !band.playing() && band.reason()) { fill($('caption'), type('The band could not start this one. ' + band.reason())); } }); }); bars();
 }
@@ -356,7 +360,9 @@ const rhythm = { on: null, each: null, async play(id, plan, bpm, each, song_) { 
 const knock = (t, loud) => { const c = sound.context(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = loud ? 1500 : 1000; g.gain.setValueAtTime(muted ? 0 : loud ? .2 : .1, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05); o.connect(g).connect(sound.desk() ?? c.destination); o.start(t); o.stop(t + .06); };
 
 // ---- Beside the neck ----
-const go = id => { ui.place = id; open(id === 'play' ? null : { id }); };
+const go = id => {
+  if (id === 'play' && ex?.kind === 'idea') { ui.after = null; closeIdea(); }
+  ui.place = id; open(id === 'play' ? null : { id }); };
 // A shelf is a visit. Keep the actual rows (including the old order of recents)
 // until the visitor returns. Rebuilding from the query alone can move the row.
 function bookmark() {
@@ -439,7 +445,7 @@ const PANELS = {
   },
   reading(panel = ui.panel) {
     const { r, at } = panel, body = el('article', {}, r.summary ? el('p.lede', {}, r.summary) : null), shown_ = panel.made; if (shown_) return [r.title, [shown_]]; panel.made = body; keep({ read: [r.id, ...(store.read || []).filter(x => x !== r.id)].slice(0, 8) });
-    text().then(t => { const b = t.bodies[r.id]; if (!b) throw 0; body.append(...lesson(b, r, { examples: t.examples, catalogue }, page_)); const near = panel === ui.panel && library && nearby(r); if (near) body.append(near); if (at) body.querySelector('#s-' + CSS.escape(at))?.scrollIntoView(); }).catch(e => { if (e) console.error(e); body.append(el('p', {}, 'This lesson could not be fetched.')); }); return [r.title, [body]];
+    text().then(t => { const b = t.bodies[r.id]; if (!b) throw 0; body.append(...lesson(b, r, { examples: t.examples, catalogue }, page_)); const near = panel === ui.panel && library && nearby(r); if (near) body.append(near); if (panel === reading) finishScroll(); if (at) body.querySelector('#s-' + CSS.escape(at))?.scrollIntoView(); }).catch(e => { if (e) console.error(e); body.append(el('p', {}, 'This lesson could not be fetched.')); }); return [r.title, [body]];
   },
   word() { const id = ui.panel.w, w = words_?.t[id]; if (!w) return ['A word', [el('p.q', {}, words_ ? 'That word is not in the glossary.' : 'Fetching the words…')]]; const own = w.X?.[model.instrument(state).family === 'bass' ? 'bass' : state.inst.replace(/\d/, '')], see = [w.g?.see, w.g?.practice].filter(Boolean), readTo = w.g?.read && library?.readings.find(x => x.id === w.g.read), rel = [...(w.b || []), ...(w.r || [])].filter((x, i, a) => words_.t[x] && a.indexOf(x) === i); return [w.n, [el('p.lede', {}, plainOf(w.s)), about(id).length ? seeIt(about(id)) : null, w.x ? el('p', {}, plainOf(w.x)) : null, own ? el('p', {}, plainOf(own)) : null, w.h ? el('div.chips', {}, el('button.chip', { 'data-k': 'hearword', on: () => playNotes(w.h) }, 'Hear it')) : null, inSongs([id], { name: `Back to ${w.n}`, go: () => open({ id: 'word', w: id }) }), see.length || readTo ? [el('h3', {}, 'Go further'), el('ul.list', {}, readTo ? row(readTo.title, 'Lesson', () => open({ id: 'reading', r: readTo })) : null, see.map(([n, a]) => row(n.replace(/^Neck: |^Neck$/, m => m === 'Neck' ? 'See it on the neck' : ''), '', () => goTo(a, { title: w.n }))))] : null, rel.length ? [el('h3', {}, 'Words beside it'), el('div.chips', {}, rel.map(x => el('button.chip', { on: () => open({ id: 'word', w: x }) }, words_.t[x].n)))] : null]]; },
   chord() { const c = book.read(ui.panel.symbol), key = makeKey(state.tonic, state.scale), sym = ui.panel.symbol, grips = []; const st = model.clean({ ...state, pos: null, tab: 'chords', view: 'shapes', symbol: sym, over: null, shape: null, labels: 'notes' }), at = menu.where(st); const from = c.name, now = ui.panel.at ?? 0; const items = at ? at.items.filter(i => !i.off) : [{ set: {}, name: 'This grip' }];
@@ -606,7 +612,7 @@ const clickAt = () => { if (!click.on) return null; const g = band.grid?.(); if 
 // The metronome's settings as a score: what it plays is what the picture shows.
 const clickDoc = () => { const m = click.m, G = IntervalGroove, off = m.gone === 'off', hits = []; for (let b = 0; b < m.beats; b++) for (let k = 0; k < m.split; k++) { const on = k ? off ? (k * 2 === m.split || m.split === 3 && k === 2) : m.on[b] || m.on.every(Boolean) : !off && m.on[b]; if (on) hits.push({ at: G.formatAt(G.F(b * m.split + k, m.split), m.beats), v: k ? off ? .7 : .3 : m.on[b] === 2 ? .95 : .7, marks: k ? off ? [] : ['ghost'] : m.on[b] === 2 ? ['accent'] : [] }); } return { v: 1, name: 'Metronome', meter: { ...G.meterOf(`${m.beats}/${song?.pulse === .5 ? 8 : 4}`), beats: m.beats, groups: null, sub: 0 }, bars: 1, tempo: state.tempo, feel: null, lanes: [{ voice: 'click', div: m.split, hits }], rules: [], src: null }; };
 function clickRail(turn) { const m = rhythmBar(clickDoc(), { night, wide: 470, press: q => { if (Number.isInteger(q.beat)) turn(q.beat); } }), go = () => { if (!m.n.isConnected) return; const b = clickAt(); m.frame(b == null ? null : { beat: b }); requestAnimationFrame(go); }; requestAnimationFrame(go); return m.n; }
-const strumOver = () => { const d = clickDoc(), was = store.rhythm; click(false); showIdea('r:mine', { doc: was && was.meter?.beats === d.meter.beats ? { ...was, tempo: state.tempo } : { ...d, name: 'Your rhythm', lanes: [{ voice: 'strum', div: Math.max(2, click.m.split), hits: [] }, ...d.lanes] }, tool: 'Toggle' }); };
+const strumOver = (o = {}, restore) => { const d = clickDoc(), was = store.rhythm; click(false); showIdea('r:mine', { ...o, doc: was && was.meter?.beats === d.meter.beats ? { ...was, tempo: state.tempo } : { ...d, name: 'Your rhythm', lanes: [{ voice: 'strum', div: Math.max(2, click.m.split), hits: [] }, ...d.lanes] }, tool: 'Toggle' }, undefined, restore); };
 // A note the band's guitarist plays where nothing is printed says its name while it rings. More than three at once is a chord, and the chord is already named.
 let named = 0; const names = new Map(); function sayNotes() {
   const now = performance.now(); if (now - named < 50) return; named = now; if (!band.playing() || ex || ui.one != null || !player) { if (names.size) { names.clear(); player?.name([]); } return; } const key = songKey(song), hot = band.strings(model.instrument(state)).filter(x => !player.written(x.s, x.f) && sound.light(x.a, x.t) > (names.has(keyOf(x.s, x.f)) ? .08 : .2)); for (const [k, n] of names) if (!hot.some(x => keyOf(x.s, x.f) === k) && now - n.at > 280) names.delete(k); if (hot.length < 4) for (const x of hot) if (!names.has(keyOf(x.s, x.f))) names.set(keyOf(x.s, x.f), { s: x.s, f: x.f, text: nameIn(key, x), at: now }); player.name([...names.values()].slice(-3));
@@ -753,18 +759,20 @@ function drawColumn() {
     el('h1', {}, reading.r.title), el('div.body', {}, PANELS.reading(reading)[1])
   ] : [ex.words(), pageColumn.intro(row, term, ex.bare)];
   const body = el('div.leaf', {}, contents);
+  if (!reading) body.querySelector('.what')?.after(secondLook(row) || '');
+  queueMicrotask(rememberPlace);
   if (!reading && parentPage()?.id === 'atlas') body.querySelector('.done')?.replaceWith(nav);
   fill(n, body);
   body.scrollTop = top;
 }
-function showIdea(id, o = {}, from = ex?.id === 'map' ? here() : bookmark()) {
+function showIdea(id, o = {}, from = ex?.id === 'map' ? here() : bookmark(), restore) {
   const piece = atlas.make(id, o);
   if (!piece) return;
   if (from?.piece?.id === 'map') piece.fromMap = from;
   halt(); loan = reading = null;
   ui.after = from; ui.trail = ui.panel = ui.sheet = ui.edit = null;
   ui.place = 'library';
-  const start = piece.begin();
+  const start = { ...piece.begin(), ...restore };
   begin(piece, from?.id === 'atlas' ? { ...start, tonic: o.tonic ?? state.tonic } : start);
   if (leaf()) leaf().scrollTop = 0;
   $('idea').scrollTop = 0;
@@ -826,7 +834,9 @@ const tools = bench({ el, svg, type, night: () => night, state: () => state, sce
 function climb() { const c = store.climb; if (song?.over || !c?.by || state.tempo >= c.to) return; if (++climb.bars % c.every === 0) { change({ tempo: Math.min(c.to, state.tempo + c.by) }, 'back'); if (state.tempo >= c.to) say(`${state.tempo}, the goal`); } } climb.bars = 0;
 
 // ---- Drawing the page ----  While a song plays only what changed is drawn: the words, the bar and the beat.
-function draw(how) { measure(); const big = ex?.kind === 'idea'; root.classList.toggle('idea', big); root.classList.toggle('no-picture', !!ex?.bare); if (big) { bars(); $('panel').hidden = true; ex.draw(M.idea, $('pic')); drawColumn(); return; } root.classList.toggle('playing', !!going()); words(); if (how !== 'follow') { bars(); dial(); } if (!ui.sheet || how !== 'follow') under(); if (how !== 'follow') panel(); beat.n = -1; }
+function draw(how) {
+  if (!ex && how !== 'follow') queueMicrotask(rememberPlace);
+  measure(); const big = ex?.kind === 'idea'; root.classList.toggle('idea', big); root.classList.toggle('no-picture', !!ex?.bare); if (big) { bars(); $('panel').hidden = true; ex.draw(M.idea, $('pic')); drawColumn(); return; } root.classList.toggle('playing', !!going()); words(); if (how !== 'follow') { bars(); dial(); } if (!ui.sheet || how !== 'follow') under(); if (how !== 'follow') panel(); beat.n = -1; }
 function beat() {
   const on = going(); if (!on || !song || ex) { if (on) requestAnimationFrame(beat); return; } const e = chordNow(), w = band.playing() ? band.where() : null; let n;
   if (w?.counting) { n = -1; const d = $('doing'), t = `Counting in: ${w.beat + 1}`; if (d && d.textContent !== t) d.textContent = t; } else if (w) { n = w.beat; if (beat.was) bars(); const d = band.isNew() && $('doing'), t = d && over.doing(); if (t && d.textContent !== t) d.replaceChildren(...type(t)); } else if (on === 'song') { const t0 = beat.t0 ?? performance.now(); n = Math.floor((performance.now() - t0) / (60000 / state.tempo * song.pulse)) + Math.round((e?.i || 0) * (e?.beats || 0)); }
@@ -847,14 +857,15 @@ band.ours.onMove(d => { if (over.is()) reform(over.landed(d), true); }); over.or
 // ---- Begin ----
 const FILES = globalThis.STAGE_FILES ?? { tracks: 'tracks-v2.json', content: 'content.json', text: 'content-text.json', words: 'terms.json', facts: 'facts.json', catalogue: 'band-catalogue.json' };
 await Promise.all([document.fonts.load('500 20px FaceSans'), document.fonts.load('600 20px FaceSans'), document.fonts.load('500 20px FaceNews'), document.fonts.load('600 20px FaceAcc', '♯♭')]).catch(() => {});
-await fetch(FILES.tracks).then(r => r.json()).then(t => { list = t.tracks.map(x => ({ ...x, words_: [x.title, x.subtitle, x.family, x.genreGroup, ...(x.tags || [])].join(' ').toLowerCase() })); }).catch(() => {}); fetch(FILES.content).then(r => r.json()).then(c => { library = c; if (['library', 'find'].includes(ui.panel?.id)) panel(); if (ex?.kind === 'idea') drawColumn(); }).catch(() => {}); fetch(FILES.words).then(r => r.json()).then(w => { words_ = w; if (['word', 'library', 'find'].includes(ui.panel?.id)) panel(); if (ex?.kind === 'idea') drawColumn(); }).catch(() => {}); if (FILES.facts) fetch(FILES.facts).then(r => r.json()).then(f => { facts = f.cards; if (ui.panel?.id === 'find') panel(); }).catch(() => {});
+await fetch(FILES.tracks).then(r => r.json()).then(t => { list = t.tracks.map(x => ({ ...x, words_: [x.title, x.subtitle, x.family, x.genreGroup, ...(x.tags || [])].join(' ').toLowerCase() })); }).catch(() => {}); const loadedBook = fetch(FILES.content).then(r => r.json()).then(c => { library = c; if (['library', 'find'].includes(ui.panel?.id)) panel(); if (ex?.kind === 'idea') drawColumn(); }).catch(() => {}); const loadedWords = fetch(FILES.words).then(r => r.json()).then(w => { words_ = w; if (['word', 'library', 'find'].includes(ui.panel?.id)) panel(); if (ex?.kind === 'idea') drawColumn(); }).catch(() => {}); if (FILES.facts) fetch(FILES.facts).then(r => r.json()).then(f => { facts = f.cards; if (ui.panel?.id === 'find') panel(); }).catch(() => {});
 // A result that offers a loop needs its player. Both requests run in parallel.
 // Failed sound still leaves the catalogue available to read.
-fetch(FILES.catalogue).then(r => r.json()).then(async c => {
+const loadedList = fetch(FILES.catalogue).then(r => r.json()).then(async c => {
   if (REAL) await band.open();
   catalogue = c;
   if (['songs', 'find'].includes(ui.panel?.id)) panel();
 }).catch(() => {});
+const previousSong = typeof store.song === 'string' && store.song;
 sound.use(model.instrument(state)); const want = asked.get('song') ?? store.song, first = list.find(t => t.id === want) ?? over.get(want) ?? list[0]; if (first) openSong(first, { tonic: first.over ? null : store.key, quiet: true });
 if (song) state = settle({ ...state, ...toChord(state, song.events[0], 0), pos: 0 }); scene = build(state); root.classList.toggle('day', !night);
 player = hands({ canvas: $('neck'), face, state: () => state, scene: () => scene, change, say: t => { say(t); if (!t.includes('\n')) { fill($('caption'), type(t)); clearTimeout(say.t); say.t = setTimeout(words, 4200); } }, close: () => false, muted, aimed: (s, f) => { if (ear?.aim_ !== 'tune') ear?.at?.(s, f); }, knock: (d, at, v) => { d !== 'click' && band.tap(d, at, v) || knock(at, v > .5); }, drop: (s, a, b) => !!ex?.drop?.(s, a, b), slips: (s, f) => !!ex?.slips?.(s, f), take: (s, f, asking) => ex ? !!ex.touch?.(s, f, asking) : ui.one != null && !lent && song ? (asking || holdOne(mod(model.instrument(state).midi[s] + f, 12)), true) : undefined, step: along, degree: i => pressDegree(i), soon: (set, wait) => soon(set, wait), lead: () => lead });
@@ -864,10 +875,78 @@ light_.addEventListener('change', () => { if (withPC()) { change(pcNight()); if 
 const seen = b => { if (!b || b.night === night) return; night = b.night; root.classList.toggle('day', !night); };
 board.shown(seen); measure(); draw(); board.start(); paint(); board.listen(loud); document.body.dataset.ready = 'flat'; let calm; addEventListener('resize', () => { clearTimeout(calm); calm = setTimeout(() => { draw(); paint(); }, 120); });
 // The band is fetched once the page is up, so that Play answers at once. One of Owner's own songs can only be opened after that.
-if (REAL) band.open().then(ok => { if (!ok) { bars(); return; } const y = mineOf().find(x => x.id === want), pr = /^pr:(.+)/.exec(want || '')?.[1]; if (y && !going()) openSong(y, { tonic: store.key }); else if (pr && !going()) (catalogue ? Promise.resolve(catalogue) : fetch(FILES.catalogue).then(r => r.json())).then(c => { const p = c.progressions.find(x => x.id === pr); if (p && song?.id !== want && !going()) openLoop(p, store.key, true); }).catch(() => {}); under(); bars(); });
+const loadedSong = REAL && band.open().then(ok => { if (!ok) { bars(); return; } const y = mineOf().find(x => x.id === want), pr = /^pr:(.+)/.exec(want || '')?.[1]; if (y && !going()) openSong(y, { tonic: store.key }); else if (pr && !going()) return (catalogue ? Promise.resolve(catalogue) : fetch(FILES.catalogue).then(r => r.json())).then(c => { const p = c.progressions.find(x => x.id === pr); if (p && song?.id !== want && !going()) return openLoop(p, store.key, true); }).catch(() => {}); under(); bars(); });
 // A browser keeps the sound card asleep until something is pressed. The first press of anything wakes it, and the players of an open track come in then, so that Play answers sooner.
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (REAL && over.is()) sound.clock().resume().then(() => over.is() && band.ours.warm(song.form)).catch(() => {}); }, { once: true, capture: true });
 sound.volume(state.volume); window.stage = { shelves, songBars, takeApart, openSpot, rhythm, linesOf, songLines, chordAt, get words() { return words_; }, hearIn, passages, sheetPage, adopt, keep, whole, over, reform, loopBars, holdOne, get state() { return state; }, get scene() { return scene; }, get song() { return song; }, get player() { return player; }, get ex() { return ex; }, get board() { return board; }, get M() { return M; }, get lent() { return lent; }, ui, change, view, open, sheet, go, menu, model, toggle, startCourse, endPiece, startDrill, showIdea, closeIdea, openTool, atlas, showFigure, visitSong, leave, goTo, get visit() { return visit; }, get catalogue() { return catalogue; }, get glossary() { return words_; }, lend, giveBack, search, pressChord, pressDegree, openSong, get list() { return list; }, get library() { return library; }, band, going, start, halt, edit, swap, asWritten, get past() { return past; } };
+// A separate, versioned shelf. Let keep.js refuse a damaged wrapper. Check
+// the musical selection on every read, including a change in another tab.
+const resumeName = 'interval-resume';
+let resume, written, pendingTop;
+const decodePage = page => restoreView(page, { atlas: shelves(), clean: model.clean, place, chordAt });
+function record() {
+  return shelf({
+    getItem(key) {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return null;
+      const rec = JSON.parse(raw);
+      if (rec?.v !== 1 || Object.keys(rec).length !== 2 || !(rec.page === null || decodePage(rec.page)))
+        throw new Error('Unrecognised page');
+      return raw;
+    },
+    setItem: (key, value) => localStorage.setItem(key, value)
+  }, resumeName);
+}
+function rememberSong() {
+  if (!resume || written === 'null' || unreadable() || resume.unreadable()) return;
+  if (resume.keep({ v: 1, page: null })) written = 'null';
+}
+function rememberPlace() {
+  if (!resume || muted || unreadable() || resume.unreadable() || visit || pendingTop != null) return;
+  if (!ex) {
+    if (!ui.panel && ui.place === 'play' && !lent) rememberSong();
+    return;
+  }
+  const page = rememberView(ex, loan?.state || state, reading?.r.id, position());
+  if (!page || !decodePage(page)) return;
+  const value = JSON.stringify(page);
+  if (value === written) return;
+  if (resume.keep({ v: 1, page })) written = value;
+}
+function secondLook(row) {
+  const next = atlas.due().filter(p => p.id !== row.picture?.id && p.id !== 'r:mine')
+    .sort((a, b) => store.ideas[a.id].due - store.ideas[b.id].due)[0];
+  if (!next && !song) return null;
+  const link = (key, name, on) => el('button.link', { 'data-k': key, on }, name);
+  return el('p.resume', {}, next ? ['Another look at ', link('second', next.name, () => walk(shelves().forPicture(next.id)))] : null,
+    next && song ? ' · ' : null, song ? link('return-song', song.title, () => go('play')) : null);
+}
+function restorePlace() {
+  if (muted || !shelves()) return;
+  resume = record();
+  const saved = resume.store.page;
+  written = JSON.stringify(saved);
+  if (asked.has('song') || /^#\//.test(location.hash) || ex || ui.panel || lent || going()) return;
+  if (saved === null || (saved === undefined && previousSong && !resume.unreadable())) return;
+  const dest = decodePage(saved);
+  if (!dest || unreadable()) return open({ id: 'library', firstVisit: true });
+  const { id, o, reading: lesson, top } = dest;
+  const part = { tonic: o.tonic, scale: o.scale, ...(o.tuning ? { tuning: o.tuning } : {}) };
+  pendingTop = top;
+  if (id === 'r:mine') strumOver(o, part);
+  else showIdea(id, o, null, part);
+  if (lesson) readHere(lesson);
+  else finishScroll();
+}
+function finishScroll() {
+  if (pendingTop == null) return;
+  if (leaf()) leaf().scrollTop = pendingTop;
+  pendingTop = null;
+}
+addEventListener('pagehide', rememberPlace);
+document.addEventListener('visibilitychange', () => { if (document.hidden) rememberPlace(); });
+
+Promise.allSettled([loadedBook, loadedWords, loadedList, loadedSong]).then(restorePlace);
 // An address after the page's own (#/practice/hear-degree) opens there, now or when it is typed in later.
 { const arrive = () => { if (!globalThis.STAGE_HOSTED && /^#\/./.test(location.hash)) goTo(location.hash); }; addEventListener('hashchange', arrive); if (/^#\/./.test(location.hash)) { const t = setInterval(() => { if (library && words_ && catalogue) { clearInterval(t); arrive(); } }, 60); setTimeout(() => clearInterval(t), 15000); } }
 // The light: the same neck, path traced, when there is a graphics card for it. The flat one stays until the first picture has come in, and takes over again if the card drops out.

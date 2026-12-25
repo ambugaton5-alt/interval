@@ -155,6 +155,7 @@ export function places(P, K) {
       },
       play,
       words() {
+        me.selection = { kind };
         const list = options(), label = note(at.midi)
         const tunings = model.controls(P.state()).find(c => c.id === 'tuning').items
         const tuneKey = el('select', { 'data-k': 'places-tuning', 'aria-label': 'Tuning',
