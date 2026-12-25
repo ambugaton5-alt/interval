@@ -30,9 +30,9 @@ export const signature = k => { const n = parent(k); return { n: Math.abs(n), ki
 // ---- Chords ----  A major chord stands at its root on the outer ring, a minor one inside its relative major, the diminished one inside that. seat: ring 0, 1, 2 and the place on the wheel.
 export const chordSeat = (rootP, kind) => ({ ring: kind === 'm' ? 1 : kind === '°' ? 2 : 0, at: seat(kind === 'm' ? rootP - 3 : kind === '°' ? rootP - 5 : rootP) });
 const NUM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-// What a chord does: home rests, away leaves it, tension wants it back. The original's three papers. A ♭II is left without a word: in Phrygian it is the pull, in a cadence it is the way out.
-export const job = (degree, up) => ({ 1: 'home', 2: up === 1 ? null : 'away', 3: 'home', 4: 'away', 5: 'tension', 6: up === 8 ? 'away' : 'home', 7: 'tension' })[degree] ?? null;
-export function family(k) { const L = ladder(k); return L.map((q, i) => { const t = mod(L[(i + 2) % 7].up - q.up), f = mod(L[(i + 4) % 7].up - q.up), kind = f === 6 ? '°' : t === 3 ? 'm' : '', low = L[i].label.replace(/\d/, ''); return { p: q.p, pc: pcOf(q.p), kind, name: q.name + kind, up: q.up, degree: i + 1, roman: (low === '♭' && ![2, 3].includes(i) && k.slot < 4 ? '♭' : '') + (kind ? NUM[i].toLowerCase() + (kind === '°' ? '°' : '') : NUM[i]), job: job(i + 1, q.up), ...chordSeat(q.p, kind) }; }); }
+// What a chord does: home rests, away leaves it, tension wants it back. The original's three papers. A diminished chord pulls, unless it stands on the second step, where it leads to the fifth. A ♭II is the pull in Phrygian and a way out anywhere else. The cards under the neck use the same rule.
+export const job = (degree, up, kind = '', slot = 1) => kind === '°' && degree > 2 ? 'tension' : ({ 1: 'home', 2: up === 1 && slot > 4 ? 'tension' : 'away', 3: 'home', 4: 'away', 5: 'tension', 6: up === 8 ? 'away' : 'home', 7: 'tension' })[degree] ?? null;
+export function family(k) { const L = ladder(k); return L.map((q, i) => { const t = mod(L[(i + 2) % 7].up - q.up), f = mod(L[(i + 4) % 7].up - q.up), kind = f === 6 ? '°' : t === 3 ? 'm' : '', low = L[i].label.replace(/\d/, ''); return { p: q.p, pc: pcOf(q.p), kind, name: q.name + kind, up: q.up, degree: i + 1, roman: (low === '♭' && ![2, 3].includes(i) && k.slot < 4 ? '♭' : '') + (kind ? NUM[i].toLowerCase() + (kind === '°' ? '°' : '') : NUM[i]), job: job(i + 1, q.up, kind, k.slot), ...chordSeat(q.p, kind) }; }); }
 // The shortest way round from one place to another: minus is anticlockwise, the way a fifth falls.
 export const steps = (a, b) => mod(b - a + 5) - 5;
 // The strings of an instrument as steps round the circle, low to high: a fourth is one step anticlockwise.
@@ -41,5 +41,5 @@ export const strings = midi => midi.map((m, i) => ({ s: i, at: mod(m * 7), step:
 export function doing(roman, scale) {
   const m = /^([♭♯]?)([ivIV]+)(.*)$/.exec(String(roman || '').trim()); if (!m) return null; const [, acc, num, rest] = m, n = NUM.indexOf(num.toUpperCase()) + 1, big = num === num.toUpperCase(), seven = big && /^(7|9|11|13)(?!\d)/.test(rest), half = /^[°ø]/.test(rest); if (!n) return null;
   if (acc === '♯') return half ? 'tension' : null; if (acc === '♭') return seven ? 'tension' : { 2: /phryg/i.test(scale) ? 'tension' : 'away', 3: 'home', 6: 'away', 7: 'tension' }[n] ?? null;
-  if (n > 1 && n !== 4 && n !== 5 && seven || big && [3, 6, 7].includes(n) && !/maj/.test(rest)) return 'tension'; return { 1: 'home', 2: 'away', 3: 'home', 4: 'away', 5: 'tension', 6: 'home', 7: 'tension' }[n];
+  if (half && n > 2 || n > 1 && n !== 4 && n !== 5 && seven || big && [3, 6, 7].includes(n) && !/maj/.test(rest)) return 'tension'; return { 1: 'home', 2: 'away', 3: 'home', 4: 'away', 5: 'tension', 6: 'home', 7: 'tension' }[n];
 }
