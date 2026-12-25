@@ -1,11 +1,61 @@
-// The study light: one soft lamp over the place that matters, while the rest of the room goes quieter. Both necks use it, so the plain one and the traced one light the same place. All in millimetres on the paper.
-// area is [x0, y0, x1, y1], or null for an even light. Nothing over the line `open` is shaded. The light walks to its new place, and opens and closes softly.
-export const REST = { day: .48, night: .24, gain: 1.10, soft: 26 };      // what is left of the room outside the light, how much stronger it is within, and how far its edge runs
-export function lantern() {
-  const now = { x: 0, y: 0, w: 60, h: 40, k: 0 }; let to = { ...now };
-  return {
-    now, open: -1e9, get on() { return now.k > .002; },
-    aim(area, open) { this.open = open ?? -1e9; const was = to; to = area ? { x: (area[0] + area[2]) / 2, y: (area[1] + area[3]) / 2, w: Math.abs(area[2] - area[0]) / 2, h: Math.abs(area[3] - area[1]) / 2, k: 1 } : { ...to, k: 0 }; if (now.k < .02 && to.k) Object.assign(now, to, { k: now.k }); return JSON.stringify(was) !== JSON.stringify(to); },
-    step(dt, still) { let moving = false; const a = still ? 1 : 1 - Math.exp(-dt / 120); for (const k in now) { const d = to[k] - now[k]; if (!d) continue; if (Math.abs(d) < (k === 'k' ? .003 : .05)) now[k] = to[k]; else { now[k] += d * a; moving = true; } } return moving; }
+// The study light, held in someone's hand: one lamp over the place that matters, while the room behind it is taken down. Both necks use it, so the plain one and the traced one light the same place at the same moment. Millimetres on the sheet, milliseconds, and nothing here knows what a note is: point.js works out what to light, lamp.wgsl what the light does.
+// A pool is { x, y, w, h, turn }: its middle, half its size, and the angle it lies at.
+export const LAMP = {
+  radius: 24, spread: .62, corner: 15,      // the disc, how far each millimetre of it softens the edge of the pool, and the corners of the shade's opening
+  height: 175, grow: 1.05, tall: 430,       // how high it hangs over a small pool, how much higher for every millimetre a pool is wider than a hand, and never higher than this
+  from: [.52, -.854], slope: 1.0,           // which way it stands from the pool, along the neck and up the page, and how steeply its light comes down (height over distance)
+  tint: [1.045, 1, .90] };                  // a warm lamp beside a window
+// What the room and the eye do while it is up, by day and by night: what is left of the room, how far the eye closes, and how strong the lamp is beside the room's own light on the paper.
+export const ROOM = { day: { left: .60, eye: .84, power: .66, falls: 3.86 }, night: { left: .52, eye: .88, power: .74, falls: 3.61 } };      // falls: the light that reaches the middle of the neck from the traced room, measured with truth() in face.js
+export const EDGE = LAMP.radius * LAMP.spread;      // half the width of the soft edge
+const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), KEYS = ['x', 'y', 'w', 'h', 'turn'];
+
+// ---- Where the lamp hangs for a pool ----
+// The light that reaches a level spot from a level disc over it, as in study.wgsl.
+export const falls = (dx, dy, z, r = LAMP.radius) => { const a2 = dx * dx + dy * dy, r2 = r * r, q = a2 + z * z + r2; return .5 * Math.PI * (1 - (a2 + z * z - r2) / Math.sqrt(q * q - 4 * r2 * a2)); };
+export function hang(p, night, { power, falls: room } = night ? ROOM.night : ROOM.day) {
+  const z = Math.min(LAMP.tall, LAMP.height + LAMP.grow * Math.max(0, Math.max(p.w, p.h * 1.6) - 42)), d = z / LAMP.slope, dx = LAMP.from[0] * d, dy = LAMP.from[1] * d, k = power * room / falls(dx, dy, z), c = Math.min(LAMP.corner, p.w, p.h);
+  return [p.x + dx, p.y + dy, z, LAMP.radius, p.x, p.y, p.w, p.h, c, LAMP.spread, Math.cos(p.turn || 0), Math.sin(p.turn || 0), ...LAMP.tint.map(v => v * k), 1];
+}
+// How much of the lamp a spot on the paper sees, 0 to 1: the same sum as in study.wgsl.
+export function share(p, x, y) { const c = Math.min(LAMP.corner, p.w, p.h), C = Math.cos(p.turn || 0), S = Math.sin(p.turn || 0), u = x - p.x, v = y - p.y, a = Math.abs(u * C + v * S) - p.w + c, b = Math.abs(v * C - u * S) - p.h + c, s = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - c, t = Math.max(-1, Math.min(1, s / EDGE)); return (Math.acos(t) - t * Math.sqrt(1 - t * t)) / Math.PI; }
+
+// ---- How a hand moves it ----
+// Near, it glides: the path an arm takes, which starts and ends without a jerk (Flash and Hogan 1985), and which can be turned at any moment, because it is always begun from where the lamp is, how fast it is going and how its speed is changing. Far, it is dimmed, moved in the dark and opened again, as a stage lamp is.
+class Way { constructor(p) { this.p = p; this.v = this.a = 0; this.c = null; } to(q, T) { const { p, v, a } = this, d = q - p - v * T - a * T * T / 2, dv = -v - a * T, da = -a; this.q = q; this.t = 0; this.T = T; this.c = [p, v, a / 2, (20 * d - 8 * dv * T + da * T * T) / (2 * T ** 3), (-30 * d + 14 * dv * T - 2 * da * T * T) / (2 * T ** 4), (12 * d - 6 * dv * T + da * T * T) / (2 * T ** 5)]; } set(q) { this.p = this.q = q; this.v = this.a = 0; this.c = null; }
+  go(dt) { if (!this.c) return false; const t = this.t += dt, [a, b, c, d, e, f] = this.c; if (t >= this.T) { this.set(this.q); return true; } this.p = a + t * (b + t * (c + t * (d + t * (e + t * f)))); this.v = b + t * (2 * c + t * (3 * d + t * (4 * e + t * 5 * f))); this.a = 2 * c + t * (6 * d + t * (12 * e + t * 20 * f)); return true; } }
+export const PACE = { dim: 130, dark: 30, open: 250, douse: 300, near: 210, far: 150, early: 90 };
+export const near = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) * .95 && Math.abs(a.y - b.y) < (a.h + b.h) * .95;
+// How long a glide takes: longer for a longer way, shorter towards a larger pool, as hands do (Fitts 1954).
+export const glideTime = (a, b) => { const d = Math.hypot(a.x - b.x, a.y - b.y) + .5 * Math.hypot(a.w - b.w, a.h - b.h), W = Math.min(b.w, b.h * 1.5); return PACE.near + PACE.far * Math.log2(1 + d / W); };
+
+// clock() is the moment now leaving the speaker, in seconds. style is for looking at other ways of moving: hand, sweep or cut.
+export function lantern(clock = () => 0) {
+  const way = Object.fromEntries(KEYS.map(k => [k, new Way(0)])), up = new Way(0), now = { x: 0, y: 0, w: 60, h: 40, turn: 0, up: 0, room: 0, eye: 0 }; let to = null, waiting = null, dark = 0, stage = 'rest', off = false;
+  const at = () => Object.fromEntries(KEYS.map(k => [k, way[k].p])), place = p => KEYS.forEach(k => way[k].set(p[k] || 0)), like = (a, b) => a === b || !!a && !!b && KEYS.every(k => Math.abs((a[k] || 0) - (b[k] || 0)) < .05);
+  const time = p => up.p < .03 ? PACE.open * .6 : near(at(), p) && me.style !== 'cut' || me.style === 'sweep' ? glideTime(at(), p) : PACE.dim + PACE.dark + PACE.open * .6;
+  function go(p, hurry = 1) {
+    to = p; if (!p) { stage = 'douse'; up.to(0, PACE.douse); return; } if (me.style === 'cut') { place(p); up.set(1); stage = 'rest'; return; }
+    if (up.p < .03 || stage === 'dark') { if (stage !== 'dark') { place(p); stage = 'open'; up.to(1, PACE.open * hurry); } return; }
+    if (stage !== 'dim' && near(at(), p) || me.style === 'sweep') { const T = glideTime(at(), p) * hurry; for (const k of KEYS) way[k].to(p[k] || 0, T); if (up.q !== 1 || up.p < 1) up.to(1, PACE.open * hurry); stage = 'glide'; return; }
+    if (stage !== 'dim') { stage = 'dim'; me.hurry = hurry; up.to(0, PACE.dim * hurry); }
+  }
+  const me = {
+    now, open: -1e9, style: 'hand', get stage() { return stage; }, get to() { return to; }, get waiting() { return waiting; }, get on() { return now.up > .002 || now.room > .002 || now.eye > .002; }, get lit() { return now.up > .002; },
+    // due: when the thing it is about will be heard. The lamp leaves in time to be there a moment before, and until then stays where it is.
+    aim(p, { open, due } = {}) {
+      if (open !== undefined) me.open = open ?? -1e9; const goal = waiting ? waiting.p : to; if (like(goal, p)) { if (waiting && due != null) waiting.due = due; else if (waiting && due == null) { waiting = null; go(p); return true; } return false; }
+      waiting = null; if (due != null && p && due - clock() > time(p) / 1000 + PACE.early / 1000) { waiting = { p, due }; return true; } const left = due != null ? (due - clock()) * 1000 - 20 : 1e9; go(p, Math.max(.35, Math.min(1, left / Math.max(1, p ? time(p) : 1)))); return true;
+    },
+    step(dt, still) {
+      if (waiting && (waiting.due - clock()) * 1000 <= time(waiting.p) + PACE.early) { const p = waiting.p; waiting = null; go(p); }
+      if (still) { if (to) place(to); up.set(to ? 1 : 0); stage = 'rest'; const was = JSON.stringify(now); Object.assign(now, at(), { up: up.p, room: up.p, eye: up.p }); return !!waiting || was !== JSON.stringify(now); }
+      let moving = !!waiting; if (up.go(dt)) moving = true; for (const k of KEYS) if (way[k].go(dt)) moving = true;
+      if (stage === 'dim' && !up.c) { stage = 'dark'; dark = PACE.dark; } else if (stage === 'dark') { moving = true; dark -= dt; if (dark <= 0) { place(to); stage = 'open'; up.to(1, PACE.open * (me.hurry || 1)); } } else if (!moving) stage = 'rest';
+      Object.assign(now, at(), { up: Math.max(0, Math.min(1, up.p)) });
+      // The room goes down a little behind the lamp and comes back slowly. The eye closes quickly on a new light and opens slowly after it.
+      const want = to ? 1 : 0; for (const [k, shut, open] of [['room', 170, 420], ['eye', 90, 520]]) { const d = want - now[k]; if (!d) continue; if (Math.abs(d) < .002) now[k] = want; else { now[k] += d * (1 - Math.exp(-dt / (d > 0 ? shut : open))); moving = true; } } return moving;
+    }
   };
+  return me;
 }
