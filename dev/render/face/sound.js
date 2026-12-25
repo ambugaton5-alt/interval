@@ -9,7 +9,7 @@ const kindOf = i => /bass/.test(i.family || i.id) ? 'bass' : /banjo/.test(i.fami
 export const context = () => ctx, tap = () => { const d = ctx.createMediaStreamDestination(); last.connect(d); return d.stream; };      // for recording a clip
 
 // One clock for the page. The band plays on it too (band.js), so whichever of them is first makes it.
-export const clock = () => ctx ??= new AudioContext({ latencyHint: 'interactive' });
+export const clock = () => ctx ??= new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 });      // both bands' recordings are kept at 48 kHz, so nothing is converted twice
 export function open(muted) {
   if (out) return Promise.all([opening, ctx.state === 'suspended' ? ctx.resume() : 0]);
   clock(); out = ctx.createGain(); out.gain.value = .8; const c = ctx.createDynamicsCompressor(), l = ctx.createDynamicsCompressor(); c.threshold.value = -12; c.ratio.value = 2.5; c.attack.value = .012; l.threshold.value = -2; l.ratio.value = 20; l.attack.value = .001; l.release.value = .08; last = ctx.createGain(); last.gain.value = .75; out.connect(c).connect(l).connect(last); if (!muted) last.connect(ctx.destination);      // the browser's limiter adds gain of its own: a full strum left it at 1.2, and everything over 1 is distortion

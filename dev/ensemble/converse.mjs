@@ -1,0 +1,14 @@
+// Long conversations with the made-up guitarist. Simulated time; mechanical checks.
+import { DEV, drummers } from './try-band.mjs'; import { parse } from '../src/ensemble/chart.mjs'; import { rehearse } from '../src/ensemble/ensemble.mjs'; import { run } from './live.mjs'; import { wander } from './person.mjs'; import { likeness } from '../src/ensemble/idea.mjs'; import { T } from '../src/ensemble/theory.mjs';
+const KEY = { shuffle: 'A mixolydian', lowriff: 'B phrygian', gallop: 'E minor' };
+export function talkFor(style, { seconds = 180, seed = 1, mode = 'short', chart = null, session = {}, person = {} } = {}) {
+  const [t, bpm, m] = DEV[style] || DEV.shuffle; chart ||= parse(t, { bpm, meter: m, key: KEY[style] || null }); const o = { song: { chart, style, drummers, seconds, loop: true }, mode, seed, ...session }, sc = rehearse({ ...o.song, seed }).next().value.score, bars = sc.tl.bars.length, w = wander(sc, { seed: seed * 7 + 1, bars, ...person }), t0 = performance.now(), s = run(o, w.take, { bars }); return { s, w, ms: performance.now() - t0, bars };
+}
+export function audit(s, w) {
+  const R = s.log.filter(l => l.k === 'reply'), kinds = {}; for (const l of R) kinds[l.chose] = (kinds[l.chose] || 0) + 1; 
+  let worst = 0;
+  const wd = s.out.filter(m => m.k === 'withdraw' && /^reply|^offer/.test(m.tag)), seen = w.take.ev.filter(e => e.k === 'attack'); for (const x of wd) { const e = seen.filter(e => e.seen <= x.at + 1).at(-1); if (e) worst = Math.max(worst, s.secs(x.at - e.seen) * 1000); }
+  const lines = R.filter(l => l.said).map(l => l.said), rep = lines.filter((x, i) => lines.slice(Math.max(0, i - 4), i).includes(x)).length;
+  return { replies: R.length, kinds, silence: kinds.silence || 0, withdrawn: wd.length, worstStep: +worst.toFixed(1), repeated: rep, offers: s.log.filter(l => l.k === 'offer').length, built: s.log.filter(l => l.k === 'built').length, met: s.log.filter(l => l.k === 'catch' && l.result === 'together').length, metAlone: s.log.filter(l => l.k === 'catch' && l.result === 'alone').length, calledOff: s.log.filter(l => /called off/.test(l.result || '')).length, recalls: R.filter(l => l.from).length, ignored: s.ear.ignored };
+}
+if (process.argv[1]?.endsWith('converse.mjs')) { const all = {}; for (const st of (process.argv[2] || Object.keys(DEV).join()).split(',')) for (const seed of [1, 2]) { const { s, w, ms, bars } = talkFor(st, { seconds: +(process.argv[3] || 240), seed, mode: process.argv[4] || 'short' }), a = audit(s, w); for (const k in a.kinds) all[k] = (all[k] || 0) + a.kinds[k]; console.log(st.padEnd(9), seed, bars + ' bars', ms.toFixed(0) + 'ms', JSON.stringify(a)); } const n = Object.values(all).reduce((a, b) => a + b, 0); console.log('\nshare', Object.entries(all).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + Math.round(v / n * 100) + '%').join(' · ')); }

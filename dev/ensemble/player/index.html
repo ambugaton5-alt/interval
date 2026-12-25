@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-folio>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Band · Interval</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/folio.css">
+<link rel="stylesheet" href="player.css">
+</head>
+<body class="iv" data-theme="light">
+<header class="top">
+  <h1 id="title">Band</h1>
+  <p id="facts" class="facts"></p>
+  <div class="transport">
+    <button id="play" class="go" type="button">Play</button>
+    <button id="stop" type="button" disabled>Stop</button>
+    <label class="check"><input id="countin" type="checkbox"> Count-in</label>
+    <label class="slide">Volume <input id="volume" type="range" min="0" max="1.2" step="0.01" value="0.9"></label>
+  </div>
+</header>
+<p id="notice" class="notice" role="status" hidden></p>
+
+<main>
+  <section class="chartside" aria-label="Chart">
+    <div class="now"><strong id="chord">–</strong><span id="next"></span><span id="where" class="where"></span></div>
+    <div id="form" class="form" aria-label="Form"></div>
+    <div id="chart" class="chart"></div>
+    <div id="edit" class="edit" hidden></div>
+    <article id="point" class="point" hidden>
+      <h2>One bar to hear</h2><p id="say"></p><p id="try" class="try"></p>
+      <div class="row"><button type="button" data-hear="alone">Hear the part</button><button type="button" data-hear="together">Hear it in the band</button></div>
+    </article>
+  </section>
+
+  <section class="side">
+    <details class="panel begin">
+      <summary>Begin something new</summary>
+      <div class="grid">
+        <label>From <select id="from"><option value="mood">A mood</option><option value="scale">A scale</option><option value="groove">A groove</option><option value="motif">What I just played</option><option value="melody">What I just played, as the whole tune</option></select></label>
+        <label id="whichwrap"><span id="whichname">Mood</span> <select id="which"></select></label>
+        <label id="tonicwrap">Home note <select id="tonic"></select></label>
+      </div>
+      <div class="row"><button type="button" id="suggest">Show three</button></div>
+      <ul id="ideas" class="ideas"></ul>
+    </details>
+
+    <div class="panel">
+      <h2>Song</h2>
+      <div class="grid">
+        <label>Start from <select id="starts"></select></label>
+        <label>Style <select id="style"></select></label>
+        <label>Key <input id="key" size="12" spellcheck="false" autocomplete="off"></label>
+        <label>Tempo <input id="bpm" type="number" min="30" max="300" step="1"></label>
+        <label>Meter <select id="meter"></select></label>
+        <label>Use it as <select id="mode"></select></label>
+      </div>
+      <label class="wide">Chords <textarea id="text" rows="3" spellcheck="false" autocomplete="off"></textarea></label>
+      <div class="grid two">
+        <label class="slide">Space <input id="space" type="range" min="0" max="1" step="0.05"></label>
+        <label class="slide">Variation <input id="variation" type="range" min="0" max="1" step="0.05"></label>
+      </div>
+      <div class="row"><button type="button" id="another">Another take</button><button type="button" id="undo">Undo</button><button type="button" id="restore">Restore original</button></div>
+      <ul id="remarks" class="remarks"></ul>
+    </div>
+
+    <div class="panel">
+      <h2>Play with the band</h2>
+      <div class="grid">
+        <label>Turns <select id="turns"><option value="short">Short replies</option><option value="twos">Trade twos</option><option value="fours">Trade fours</option><option value="duet">Duet</option><option value="open">Open jam</option></select></label>
+        <label>Answers from <select id="voice"><option value="lead">Guitar</option><option value="keys">Keys</option></select></label>
+      </div>
+      <div class="row"><button type="button" id="listen" aria-pressed="false">Listen</button><label class="check"><input id="full" type="checkbox" checked> Full band responds</label><label class="grow"><span class="sr">Input</span><select id="input"></select></label></div>
+      <div class="level" aria-hidden="true"><i id="level"></i></div>
+      <p id="listenstate" class="quiet">Following the chart. The input is off.</p>
+      <p class="quiet keys">No guitar nearby? Keys <kbd>A</kbd> to <kbd>L</kbd> play the scale and the band hears them.</p>
+      <ol id="talk" class="talk"></ol>
+    </div>
+
+    <div class="panel">
+      <h2>Players</h2>
+      <div id="players" class="players"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Keep it</h2>
+      <div class="row"><button type="button" id="save">Save song</button><button type="button" id="open">Open song</button><button type="button" id="midi">MIDI file</button><button type="button" data-wav="track">WAV track</button><button type="button" data-wav="loop">WAV loop</button></div>
+      <input id="file" type="file" accept=".json" hidden>
+      <p id="saved" class="quiet" role="status"></p>
+    </div>
+  </section>
+</main>
+<script type="module" src="player.mjs"></script>
+</body>
+</html>

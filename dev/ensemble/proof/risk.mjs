@@ -1,0 +1,11 @@
+// The risky idea: when you play something of yours again, the band lands on its last
+// note with you instead of answering after it. It has to know the ending before you
+// play it, so it can be wrong in front of you.
+// It fails if the band lands alone in more than 15% of its attempts, or if it lands
+// with you no more often than a band that never tries. Simulated player and time.
+import fs from 'node:fs'; import { talkFor } from '../converse.mjs'; import { DEV } from '../try-band.mjs';
+const styles = (process.argv[2] || Object.keys(DEV).join()).split(','), seeds = (process.argv[4] || '21,22,23').split(',').map(Number), secs = +(process.argv[3] || 240), rows = {};
+const land = (s, w) => { const long = w.what.filter(x => /^own/.test(x.what) && x.long > 1680 * .8), hit = s.out.filter(m => m.k === 'notes').flatMap(m => m.notes), near = (n, t) => Math.abs(n.f - (s.secs(t) + .12) * 48000) < 48 * 45; let on = 0; for (const x of long) if (hit.some(n => n.ch === 'drums' && n.lane === 'K' && near(n, x.last)) && hit.some(n => n.ch === 'drums' && /^[CO]$/.test(n.lane) && near(n, x.last))) on++; return [on, long.length]; };
+for (const [who, person] of [['keeps coming back to four licks', { habit: .85, twist: 0 }], ['often changes the ending', { habit: .85, twist: .5 }], ['always changes the ending', { habit: .85, twist: 1 }]]) for (const meet of [true, false]) { const T = rows[who + (meet ? ' · on' : ' · off')] = { tries: 0, together: 0, alone: 0, calledOff: 0, landed: 0, ends: 0 }; for (const st of styles) for (const seed of seeds) { const { s, w } = talkFor(st, { seconds: secs, seed, person, session: { meet } }); for (const l of s.log) if (l.k === 'catch' && l.result) { T.tries++; if (l.result === 'together') T.together++; else if (l.result === 'alone') T.alone++; else T.calledOff++; } const [a, b] = land(s, w); T.landed += a; T.ends += b; } }
+for (const [k, v] of Object.entries(rows)) console.log(k.padEnd(48), JSON.stringify(v), v.tries ? `alone ${(v.alone / v.tries * 100).toFixed(0)}% of tries` : '', `· an accent on your long last note ${(v.landed / v.ends * 100).toFixed(0)}%`);
+fs.mkdirSync('dev/ensemble/out/listen', { recursive: true }); fs.writeFileSync('dev/ensemble/out/listen/risk.json', JSON.stringify({ styles, seeds, seconds: secs, rows }, null, 1));

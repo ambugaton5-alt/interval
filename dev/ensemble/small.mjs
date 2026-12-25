@@ -1,0 +1,5 @@
+// What a phone gives up: the same songs through the small instruments and light amps.
+//   node dev/ensemble/small.mjs [styles]        IV_SMALL=1 for the small set
+import { drummers } from './try-band.mjs'; import { STARTS } from './player/starts.mjs'; import { Song } from '../src/ensemble/song.mjs'; import { render, loud, spectrum } from './host.mjs';
+const out = {}; for (const id of (process.argv[2] || 'shuffle,neosoul,swing,waltz,bossa').split(',')) { const s = new Song({ ...STARTS.find(x => x.id === id), seconds: 40 }, { drummers }), x = s.score(), r = await render(s.sheet(), s.events(), x.len / 1680 * 60 / x.bpm + 1, { stems: true }); out[id] = Object.fromEntries(Object.entries(r.stems).filter(([k]) => x.tracks[k]?.length).map(([k, [a, b]]) => [k + ' ' + (s.sheet().ch[k].bank || s.sheet().ch[k].kind), [loud(a, b).lufs, ...Object.values(spectrum(a, b)).map(v => +v.toFixed?.(1) ?? v)]])); out[id].mix = [loud(r.L, r.R).lufs, ...Object.values(spectrum(r.L, r.R))]; }
+console.log(JSON.stringify(out));
