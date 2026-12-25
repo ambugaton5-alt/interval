@@ -92,7 +92,7 @@ The best check so far: move a scene onto its own chords. It should come out as i
 | Second half of a prog riff the same as the first | 50%, as in real ones. It was 79% |
 
 - **Tests:** all pass: `ensemble`, `modes`, `soloist` (the three required, 58), and `people`, `reading`, `band_brain`, `pairs`, `written`, `adapt`, `surprise`, `easier`.
-- **The pages, with the new band on:** `over.cjs` 91,174 right, `scale.cjs` 4,068 right, none wrong. Run them by themselves: beside other work `over.cjs` counts late notes as wrong.
+- **The pages, with the new band on:** `over.cjs` 91,174 right, `scale.cjs` 4,068 right, none wrong. Run them by themselves: beside other work `over.cjs` counts late notes as wrong. In the cloud, set `IV_MADE` to the folder with the book first, or the page plays the old band and the checks say nothing about the new one.
 
 ## For the lesson pages: idea pairs
 
@@ -127,7 +127,8 @@ Not mine to make. For whoever has `dev/render/face`:
 2. **`over.js`, `SHELF`:** add the four new styles, `jazzmetal`, `melodicprog`, `funkmetal`, `heavyblues`. `over.cjs` counts 59 and would then count 63.
 3. **An Easier switch** for a loop: keep the original, load `easier(doc)`, put the original back when it is turned off. Owner asked for this as a beginner.
 4. **`over.js`, the reasons under the chords:** “Every chord is a seventh” is wrong for Plain jazz blues changes, and blues degree names are read from the wrong scale. 1,062 lines in the audit of 24 December.
-5. **What just happened:** the news called `segment` has `winks`: `[{ kind, bar, n, at, words }]`, a list of the surprises coming this time round.
+5. **Part, in the Band panel:** hide it while the new band plays (`song.players()` isn't null). Those parts belong to the old band, and choosing one brings all of the old band back.
+6. **What just happened:** the news called `segment` has `winks`: `[{ kind, bar, n, at, words }]`, a list of the surprises coming this time round.
 
 ## On the PC: the sounds
 
