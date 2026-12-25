@@ -29,9 +29,9 @@ fn clear_(o: vec3f, n: vec3f, rays: i32) -> f32 {
   if (met < 0.) { return 1.; } let skip = max(0., met - .02) / far;
   var all = 1e-6; var got = 0.; for (var i = 0; i < rays; i++) { let e = bit(i, rays); if (!passes(st.desk, o, e)) { continue; } let x = vec3f(e, st.desk.at.z) - o; let l = length(x); let c = max(dot(n, x / l), 0.); if (c <= 0.) { continue; } all += c; if (shoot(o + x * skip, x / l, l).id < 0) { got += c; } } return got / all;
 }
-// The clay's own colour. Light goes in through the coloured glass, wanders in the pale clay and comes out again, so it is coloured twice: more where it is seen aslant and less over the shoulder, where the glass ran thin. The four numbers were fitted to the traced truth (tools/lamp.cjs says how well they do).
+// The clay's own colour. Light goes in through the coloured glass, wanders in the pale clay and comes out again, so it is coloured twice: more where it is seen aslant and less over the shoulder, where the glass ran thin. Where the glass is nearly clear some of it goes round again, and the clay looks brighter still. The numbers were fitted to the traced truth on ivory, orange and green (tools/lamp.cjs says how well they do).
 fn dims(c: f32) -> f32 { return .043 + .957 * pow(1. - c, 5.); }
-fn body(skin: vec3f, glass: f32, seenAt: f32, in_: f32) -> vec3f { let tau = min(-log(max(skin, vec3f(.004))) / .95, vec3f(7.)) * glass; let down = sqrt(1. - (1. - seenAt * seenAt) / (ETA * ETA)); return vec3f(.664, .522, .528) * (1. - dims(seenAt)) * (1. - dims(in_)) / .908 * exp(-tau * (.3 + 2.2 / down)) * mix(.80, 1., smoothstep(.45, .85, seenAt)); }
+fn body(skin: vec3f, glass: f32, seenAt: f32, in_: f32) -> vec3f { let tau = min(-log(max(skin, vec3f(.004))) / .95, vec3f(7.)) * glass; let down = sqrt(1. - (1. - seenAt * seenAt) / (ETA * ETA)); return .405 * exp(-1.93 * tau * pow(down, -1.5)) / (1. - .40 * exp(-6. * tau)) * (1. - dims(seenAt)) / .957 * (1. - dims(in_)) / .957 * mix(.80, 1., smoothstep(.45, .85, seenAt)); }
 // The side of a piece that the lamp shines on throws a little of its colour on the paper at its foot: as much as a wall 2.85 mm high and one piece wide fills of the sky there.
 fn thrown(p: vec2f, id: i32) -> vec3f {
   let k = bodyOf(id); let v = p - k.p; let l = max(length(v), 1e-3); let d = outline(own(p, k), k.shape); if (d > 9.) { return vec3f(0.); } let u_ = v / l; let foot = vec3f(k.p + u_ * 3.9, 1.4 + liftOf(id)); let x = st.desk.at.xyz - foot; let r2 = dot(x, x); let to = x / sqrt(r2); let c = max(dot(u_, to.xy), 0.); if (c <= 0.) { return vec3f(0.); }
@@ -49,9 +49,14 @@ fn onClay(xy: vec2f, cell: f32) -> Seen {
   // The edge between the lit side and the dark one is as soft as the lamp is large.
   let lit = select(max(c, 0.), (c + soft_) * (c + soft_) / (4. * soft_), abs(c) < soft_); let w = select(0., clear_(q, n, i32(st.rays)), lit > 0.);
   let at = own(o.xy, k); let edge = outline(at, k.shape) + k.size; let z = o.z - up; let top = z > 1.6; let ink = select(9., glyph(at, k.label), top); let letter = smoothstep(.06, -.06, ink); let skin = glazeS[k.glaze].skin.rgb;
-  var e = st.desk.light.rgb * small * lit * w * s / PI * body(skin, shell(edge, z, coat, cloud(at, coat).y), max(dot(n, -d), .05), max(c, .05)) * mix(1., .02, letter);
+  // The paper round the piece is lit too and throws light back under its shoulder. On the dark side most of what it sees is its own shadow.
+  let hue = body(skin, shell(edge, z, coat, cloud(at, coat).y), max(dot(n, -d), .05), max(c, .35)); let under = .5 * (1. - n.z) * mix(1., .40, saturate(-dot(n.xy, normalize(l.xy)) / max(length(n.xy), .2))); let back = st.stock.rgb * falls(vec3f(o.xy, 0.)) * under * s;
+  // Close to the letter some of the light that wandered in ends in the ink.
+  let lost = 1. - .40 * exp(-max(ink, 0.) / .65) * f32(top); var e = st.desk.light.rgb * (small * lit * w * s + back) / PI * hue * mix(lost, .006, letter);
   // The lamp itself, mirrored in the glaze: a small round light that slides over the shoulder as the lamp moves.
-  let m = settled(n, at, top, coat, k.label); let r = reflect(d, m); if (r.z > .05) { let hit = q.xy + r.xy * (st.desk.at.z - q.z) / r.z - st.desk.at.xy; let bend = mix(.10, .85, smoothstep(.002, .10, 1. - n.z)); let blur = (st.desk.at.z / r.z) * (2. * bend * cell + mix(.018, .036, letter)); let R2 = st.desk.at.w * st.desk.at.w; let wide = R2 + blur * blur; e += st.desk.light.rgb * dims(max(dot(m, -d), 0.)) * R2 / wide * exp(-pow(dot(hit, hit) / wide, mix(1., 4., R2 / wide))) * s * w; }
+  let m = settled(n, at, top, coat, k.label); let r = reflect(d, m); let sheen = dims(max(dot(m, -d), 0.)); if (r.z > .05) { let hit = q.xy + r.xy * (st.desk.at.z - q.z) / r.z - st.desk.at.xy; let bend = mix(.10, .85, smoothstep(.002, .10, 1. - n.z)); let blur = (st.desk.at.z / r.z) * (2. * bend * cell + mix(.018, .036, letter)); let R2 = st.desk.at.w * st.desk.at.w; let wide = R2 + blur * blur; e += st.desk.light.rgb * sheen * R2 / wide * exp(-pow(dot(hit, hit) / wide, mix(1., 4., R2 / wide))) * s * w; }
+  // Round the rim the glaze is seen so aslant that it mirrors the lit paper at its foot.
+  else if (r.z < -.02) { let foot = vec3f(q.xy - r.xy * q.z / r.z, .004); e += st.desk.light.rgb * st.stock.rgb / PI * sheen * falls(foot) * through(foot) * clear_(foot, vec3f(0., 0., 1.), 5); }
   return Seen(e, 1.);
 }
 @fragment fn fsStudy(@builtin(position) p: vec4f) -> @location(0) vec4f { if (any(p.xy > d.size)) { discard; }

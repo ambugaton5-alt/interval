@@ -1,7 +1,7 @@
 // The study light, held in someone's hand: one lamp over the place that matters, while the room behind it is taken down. Both necks use it, so the plain one and the traced one light the same place at the same moment. Millimetres on the sheet, milliseconds, and nothing here knows what a note is: point.js works out what to light, lamp.wgsl what the light does.
 // A pool is { x, y, w, h, turn }: its middle, half its size, and the angle it lies at.
 export const LAMP = {
-  radius: 24, spread: .62, corner: 15,      // the disc, how far each millimetre of it softens the edge of the pool, and the corners of the shade's opening
+  radius: 20, spread: .5, corner: 14,      // the disc, how far each millimetre of it softens the edge of the pool, and the corners of the shade's opening
   height: 175, grow: 1.05, tall: 430,       // how high it hangs over a small pool, how much higher for every millimetre a pool is wider than a hand, and never higher than this
   from: [.52, -.854], slope: 1.0,           // which way it stands from the pool, along the neck and up the page, and how steeply its light comes down (height over distance)
   tint: [1.045, 1, .90] };                  // a warm lamp beside a window
@@ -28,33 +28,35 @@ export const PACE = { dim: 130, dark: 30, open: 250, douse: 300, near: 210, far:
 export const near = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) * .95 && Math.abs(a.y - b.y) < (a.h + b.h) * .95;
 // How long a glide takes: longer for a longer way, shorter towards a larger pool, as hands do (Fitts 1954).
 export const glideTime = (a, b) => { const d = Math.hypot(a.x - b.x, a.y - b.y) + .5 * Math.hypot(a.w - b.w, a.h - b.h), W = Math.min(b.w, b.h * 1.5); return PACE.near + PACE.far * Math.log2(1 + d / W); };
+// A follow spot that opened wide enough stays where it is while the singer sways. If all that is meant now is in the light already, and the light is not much too wide for it, the lamp is left alone.
+const area = p => (p.w - EDGE * .3) * (p.h - EDGE * .3), holds = (a, b) => !!a && !!b?.on?.length && area(a) < area(b) * 1.8 && b.on.every(q => share(a, q.p[0], q.p[1]) > .93);
 
 // clock() is the moment now leaving the speaker, in seconds. style is for looking at other ways of moving: hand, sweep or cut.
 export function lantern(clock = () => 0) {
-  const way = Object.fromEntries(KEYS.map(k => [k, new Way(0)])), up = new Way(0), now = { x: 0, y: 0, w: 60, h: 40, turn: 0, up: 0, room: 0, eye: 0 }; let to = null, waiting = null, dark = 0, stage = 'rest', off = false;
+  const way = Object.fromEntries(KEYS.map(k => [k, new Way(0)])), up = new Way(0), now = { x: 0, y: 0, w: 60, h: 40, turn: 0, up: 0, room: 0, eye: 0, moving: false }; let to = null, plan = [], dark = 0, stage = 'rest', hurry = 1;
   const at = () => Object.fromEntries(KEYS.map(k => [k, way[k].p])), place = p => KEYS.forEach(k => way[k].set(p[k] || 0)), like = (a, b) => a === b || !!a && !!b && KEYS.every(k => Math.abs((a[k] || 0) - (b[k] || 0)) < .05);
-  const time = p => up.p < .03 ? PACE.open * .6 : near(at(), p) && me.style !== 'cut' || me.style === 'sweep' ? glideTime(at(), p) : PACE.dim + PACE.dark + PACE.open * .6;
-  function go(p, hurry = 1) {
-    to = p; if (!p) { stage = 'douse'; up.to(0, PACE.douse); return; } if (me.style === 'cut') { place(p); up.set(1); stage = 'rest'; return; }
-    if (up.p < .03 || stage === 'dark') { if (stage !== 'dark') { place(p); stage = 'open'; up.to(1, PACE.open * hurry); } return; }
-    if (stage !== 'dim' && near(at(), p) || me.style === 'sweep') { const T = glideTime(at(), p) * hurry; for (const k of KEYS) way[k].to(p[k] || 0, T); if (up.q !== 1 || up.p < 1) up.to(1, PACE.open * hurry); stage = 'glide'; return; }
-    if (stage !== 'dim') { stage = 'dim'; me.hurry = hurry; up.to(0, PACE.dim * hurry); }
+  // How long it takes from here until the new place is lit.
+  const time = p => !p ? PACE.douse : me.style === 'cut' ? 0 : up.p < .03 ? PACE.open * .7 : near(at(), p) || me.style === 'sweep' ? glideTime(at(), p) : PACE.dim + PACE.dark + PACE.open * .7;
+  function go(p, h = 1) {
+    if (like(to, p) || to && p && stage !== 'douse' && holds(to, p)) return false; to = p; hurry = h; if (!p) { stage = 'douse'; up.to(0, PACE.douse); return true; } if (me.style === 'cut') { place(p); up.set(1); stage = 'rest'; return true; }
+    if (stage === 'dark') return true; if (up.p < .03) { place(p); stage = 'open'; up.to(1, PACE.open * h); return true; }
+    if (stage !== 'dim' && near(at(), p) || me.style === 'sweep') { for (const k of KEYS) way[k].to(p[k] || 0, glideTime(at(), p) * h); if (up.q !== 1 || up.p < 1) up.to(1, PACE.open * h); stage = 'glide'; return true; }
+    if (stage !== 'dim') { stage = 'dim'; for (const k of KEYS) way[k].to(way[k].p + way[k].v * PACE.dim * .4, PACE.dim * h); up.to(0, PACE.dim * h); } return true;
   }
+  // Of what is planned, the last thing whose time has come. The lamp leaves early enough to be there a moment before it is heard.
+  function due() { let i = 0; while (i + 1 < plan.length && plan[i + 1].due - clock() <= (time(plan[i + 1].pool) + PACE.early) / 1000) i++; if (!plan.length) return false; const q = plan[i], left = q.due == null || !i ? 1e9 : (q.due - clock()) * 1000 - 20; plan = plan.slice(i); return go(q.pool, Math.max(.35, Math.min(1, left / Math.max(1, time(q.pool))))); }
   const me = {
-    now, open: -1e9, style: 'hand', get stage() { return stage; }, get to() { return to; }, get waiting() { return waiting; }, get on() { return now.up > .002 || now.room > .002 || now.eye > .002; }, get lit() { return now.up > .002; },
-    // due: when the thing it is about will be heard. The lamp leaves in time to be there a moment before, and until then stays where it is.
-    aim(p, { open, due } = {}) {
-      if (open !== undefined) me.open = open ?? -1e9; const goal = waiting ? waiting.p : to; if (like(goal, p)) { if (waiting && due != null) waiting.due = due; else if (waiting && due == null) { waiting = null; go(p); return true; } return false; }
-      waiting = null; if (due != null && p && due - clock() > time(p) / 1000 + PACE.early / 1000) { waiting = { p, due }; return true; } const left = due != null ? (due - clock()) * 1000 - 20 : 1e9; go(p, Math.max(.35, Math.min(1, left / Math.max(1, p ? time(p) : 1)))); return true;
-    },
+    now, open: -1e9, style: 'hand', get stage() { return stage; }, get to() { return to; }, get pending() { return plan.length > 1; }, get on() { return now.up > .002 || now.room > .002 || now.eye > .002; }, get lit() { return now.up > .002; },
+    // pool: where it should be now, or null for no lamp. then: what comes after it, [{ pool, due }], due on the sound clock. open: the line over which the room keeps its light.
+    aim(pool, { open, then = [] } = {}) { const line = open ?? -1e9, moved = line !== me.open; me.open = line; plan = [{ pool, due: null }, ...then]; return due() || moved || plan.length > 1; },
     step(dt, still) {
-      if (waiting && (waiting.due - clock()) * 1000 <= time(waiting.p) + PACE.early) { const p = waiting.p; waiting = null; go(p); }
-      if (still) { if (to) place(to); up.set(to ? 1 : 0); stage = 'rest'; const was = JSON.stringify(now); Object.assign(now, at(), { up: up.p, room: up.p, eye: up.p }); return !!waiting || was !== JSON.stringify(now); }
-      let moving = !!waiting; if (up.go(dt)) moving = true; for (const k of KEYS) if (way[k].go(dt)) moving = true;
-      if (stage === 'dim' && !up.c) { stage = 'dark'; dark = PACE.dark; } else if (stage === 'dark') { moving = true; dark -= dt; if (dark <= 0) { place(to); stage = 'open'; up.to(1, PACE.open * (me.hurry || 1)); } } else if (!moving) stage = 'rest';
-      Object.assign(now, at(), { up: Math.max(0, Math.min(1, up.p)) });
+      if (plan.length > 1) due(); const was = JSON.stringify(now);
+      if (still) { if (to) place(to); up.set(to ? 1 : 0); stage = 'rest'; Object.assign(now, at(), { up: up.p, room: up.p, eye: up.p, moving: false }); return was !== JSON.stringify(now); }
+      let moving = up.go(dt); for (const k of KEYS) if (way[k].go(dt)) moving = true;
+      if (stage === 'dim' && !up.c) { stage = 'dark'; dark = PACE.dark; moving = true; } else if (stage === 'dark') { moving = true; dark -= dt; if (dark <= 0) { place(to); stage = 'open'; up.to(1, PACE.open * hurry); } } else if (!moving) stage = 'rest';
+      Object.assign(now, at(), { up: Math.max(0, Math.min(1, up.p)) }); const travels = moving;
       // The room goes down a little behind the lamp and comes back slowly. The eye closes quickly on a new light and opens slowly after it.
-      const want = to ? 1 : 0; for (const [k, shut, open] of [['room', 170, 420], ['eye', 90, 520]]) { const d = want - now[k]; if (!d) continue; if (Math.abs(d) < .002) now[k] = want; else { now[k] += d * (1 - Math.exp(-dt / (d > 0 ? shut : open))); moving = true; } } return moving;
+      const want = to ? 1 : 0; for (const [k, shut, wide] of [['room', 170, 420], ['eye', 90, 520]]) { const d = want - now[k]; if (!d) continue; if (Math.abs(d) < .002) now[k] = want; else now[k] += d * (1 - Math.exp(-dt / (d > 0 ? shut : wide))); moving = true; } now.moving = travels; return moving;
     }
   };
   return me;

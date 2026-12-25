@@ -1,6 +1,6 @@
 // The engine. Takes a scene (SCENE.md) and shows it: a little tracing every frame, then one cheap pass that adds the room and the sounding pieces together.
 import { layout, outline, glyph, words, glazes, EMBER, keyOf, GAP, tone, STOCK } from './board.js';
-import { signsOf, fixed, sizes, breadths } from './signs.js'; import { press } from './press.js'; import { shadow } from './plain.js'; import { pens } from './pen.js'; import { lantern, hang, ROOM as SCRIM } from './spot.js'; import { heard as soundNow } from './sound.js';
+import { signsOf, fixed, sizes, breadths } from './signs.js'; import { press } from './press.js'; import { shadow } from './plain.js'; import { pens } from './pen.js'; import { lantern, hang, ROOM as SCRIM } from './spot.js'; import { heard as soundNow } from './sound.js'; import { within, hints } from './hold.js';
 import { person, pack, clouds, PIECE } from './kiln.js';
 const q = new URLSearchParams(location.search), canvas = document.getElementById('neck'), el = id => document.getElementById(id), GLOW = 60, LIFT = 24, RAISE = .7;
 const again = async (u, as, n = 4) => { for (let i = 1; ; i++) try { const r = await fetch(u); if (!r.ok) throw Object.assign(new Error(r.status + ' ' + u), { final: true }); return await r[as](); } catch (e) { if (e.final || i === n) throw e; await new Promise(r => setTimeout(r, 250 * i)); } };      // a busy PC now and then drops a file halfway
@@ -68,7 +68,7 @@ function size() {
   canvas.getContext('webgpu').configure({ device: dev, format: fmt, alphaMode: 'opaque' }); tmp = [HF, HF, 'rgba8unorm', HF, HF].map(f => tex(f, tw, th, RW));
   V = { hdr: tex(HF, W, H, RT), s0: tex(HF, W, H, RT), s1: tex(HF, W, H, RT), s2: tex(HF, W, H, RT), turn: tex('r8unorm', 192, 88, CP), desk: [0, 1].map(() => tex(HF, W, H, RT | U.COPY_SRC)), hung: [null, null], mip: Array.from({ length: 7 }, (_, i) => tex(HF, Math.max(1, W >> i + 1), Math.max(1, H >> i + 1), RT)) }; PR.size(W, H);
   V.lens = [P.down, P.up].map(p => dev.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [{ binding: 1, resource: lin }] })); V.down = V.mip.map((m, i) => bind(P.down.getBindGroupLayout(1), [(i ? V.mip[i - 1] : V.hdr).createView()])); V.up = V.mip.map(m => bind(P.up.getBindGroupLayout(1), [m.createView()]));
-  V.d = Object.fromEntries(['room', 'glow', 'lift', 'ink', 'sheet', 'film', 'study'].map(k => [k, bind(P[k].getBindGroupLayout(0), [{ buffer: db }, k === 'sheet' || k === 'film' || k === 'room' ? lin : null, k === 'sheet' || k === 'room' ? { buffer: inkB } : null])])); if (want) set(want.state, want.scene);
+  V.d = Object.fromEntries(['room', 'glow', 'lift', 'ink', 'sheet', 'film', 'study'].map(k => [k, bind(P[k].getBindGroupLayout(0), [{ buffer: db }, k === 'sheet' || k === 'film' || k === 'room' ? lin : null, k === 'sheet' || k === 'room' ? { buffer: inkB } : null])])); if (want) set(want.state, want.raw);
 }
 // Where the camera stands: the frets asked for, as large as the space between the controls allows.
 function frame_(b, c) {
@@ -77,7 +77,7 @@ function frame_(b, c) {
 }
 // ---- A board: the pieces, the sheet, and the light traced for them so far ----
 function board(st, scene, c = null) {
-  const b = layout(scene, st), night = st.night, { ppm, view, mid } = frame_(b, c), key = JSON.stringify([night, st.hand, st.top, scene.strings, scene.frets, scene.notes, scene.loose, scene.ink, scene.drawn, scene.front, scene.seam, ppm.toFixed(3), view.map(v => v.toFixed(2))]); if (boards.has(key)) { const o = boards.get(key); o.used = ++tick; return o; }
+  const b = layout(scene, st), night = st.night; if (scene.raw) b.box = layout(scene.raw, st).box; const { ppm, view, mid } = frame_(b, c), key = JSON.stringify([night, st.hand, st.top, scene.strings, scene.frets, scene.notes, scene.loose, scene.ink, scene.drawn, scene.front, scene.seam, ppm.toFixed(3), view.map(v => v.toFixed(2))]); if (boards.has(key)) { const o = boards.get(key); o.used = ++tick; return o; }
   const spare = [...boards.values()].filter(o => o !== cur && o !== prev && o !== next_ && o !== cur?.from && !ahead.includes(o)).sort((p, q) => p.used - q.used); while (boards.size >= KEEP && spare.length) { const o = spare.shift(); boards.delete(o.key); o.free(); }
   const inView = t => t.p[0] > view[0] - 12 && t.p[0] < view[0] + W / ppm + 12; b.pieces = b.pieces.filter(inView); b.printed = b.printed.filter(t => t.p[0] > view[0] + 1 && t.p[0] < view[0] + W / ppm - 1);      // half a printed ring at the edge says the neck goes on, a sliver of one looks like a misprint
   b.all = [...b.pieces, ...b.printed];
@@ -109,7 +109,7 @@ function board(st, scene, c = null) {
   mask = list = null; return b;
 }
 // Show a scene. The board on show stays until the new one has its first picture, then fades across.
-function set(st, scene, o = {}) { want = { state: st, scene }; if (o.view) { cam = null; grip.on = false; } if (!W || ended) return; next_ = board(st, scene, cam); next_.how = o.how; next_.due = o.due ? clock() + o.due : 0; next_.light(); dim(); if (next_ === cur) { next_ = null; if (!grip.on) grip = { x: 0, y: 0, z: 1, on: false }; } hover = -1; wake(); }
+function set(st, raw, o = {}) { const scene = within(raw); want = { state: st, scene, raw }; if (o.view) { cam = null; grip.on = false; } if (!W || ended) return; next_ = board(st, scene, cam); next_.how = o.how; next_.due = o.due ? clock() + o.due : 0; next_.light(); dim(); if (next_ === cur) { next_ = null; if (!grip.on) grip = { x: 0, y: 0, z: 1, on: false }; } hover = -1; wake(); }
 const lampsOf = b => b.pieces.length * (b.G ** 2 + b.F ** 2) * 8, afford = b => !soft && lampsOf(b) + [...boards.values()].reduce((s, o) => s + (o.glow ? lampsOf(o) : 0), 0) < LAMPS;
 function dim() { let left = LAMPS; const lit = [...boards.values()].filter(b => b.glow && b !== cur && b !== prev && b !== next_).sort((p, q) => ahead.includes(q) - ahead.includes(p) || q.used - p.used); lit.forEach((b, i) => { left -= lampsOf(b); if (left < 0 || i && !ahead.includes(b)) b.dark(); }); }      // the lamps of pictures no longer on show are the first thing to go
 
@@ -211,7 +211,7 @@ function arrive(a, b) {
   for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) t[o] = Math.round(255 * at(b.pmin[0] + (x + .5) / w * b.ps[0], b.pmin[1] + (y + .5) / h * b.ps[1])); Q.writeTexture({ texture: V.turn }, t, { bytesPerRow: w }, [w, h]); return { span: SPAN, soft: .1, at };
 }
 // Marks that come and go while playing: a name, or a ring round a place.
-function overlay(items = marks) { marks = items; if (!cur) return; ink.hint(items, cur, clock()); wake(); }
+function overlay(list = marks) { const items = hints(list); marks = list; if (!cur) return; ink.hint(items, cur, clock()); wake(); }
 let running = false, ended = false, last = 0, asked = 0, inked = false; const heard = new Set(); function wake() { asked = performance.now(); if (!running && !ended && W) { running = true; last = 0; requestAnimationFrame(frame); } }
 function frame(t) {
   if (ended) { running = false; return; }
@@ -223,7 +223,7 @@ function frame(t) {
   if (cur) {
     for (const b of new Set([cur, prev])) b?.h.forEach((h, i) => { const k = b.pieces[i].key, to = b !== cur || !b.lifts[i].have ? 0 : k === held ? -PUSH : k === hover && live[hover] < .02 ? 1 : 0; if (h !== to) { const n = quiet.matches ? to : h + (to - h) * (1 - Math.exp(-dt / (to > 0 ? 38 : 13))); b.h[i] = Math.abs(n - to) < .004 ? to : n; moving = true; } });
     if (prev) { state.swap = Math.min(1, state.swap + dt / (rush ? 45 : landing?.span || 170)); if (state.swap >= 1 && !ink.leaving(prev, clock())) prev = null; moving = true; }
-    { const n = beam.step(dt, quiet.matches); beam.now.moving = n; if (n) moving = true; }
+    if (beam.step(dt, quiet.matches) || beam.pending) moving = true;
     inking = ink.step(clock()); if (inking) moving = true; if (tooth < 1 && paperT !== reliefT) { tooth = Math.min(1, tooth + dt / 300); moving = true; }
   }
   // The eye closes a little when several lamps light up at once, quickly, and opens again slowly.
@@ -265,11 +265,11 @@ async function truth([x, y, w, h], n, desk, told) {
 // The same box as the lamp of every frame has it.
 async function worked([x, y, w, h]) { const i = V.hung.findIndex(q => q?.b === cur); if (i < 0) return null; const bpr = Math.ceil(w * 8 / 256) * 256, m = dev.createBuffer({ size: bpr * h, usage: B.COPY_DST | B.MAP_READ }), e = dev.createCommandEncoder(); e.copyTextureToBuffer({ texture: V.desk[i], origin: [x, y] }, { buffer: m, bytesPerRow: bpr }, [w, h]); Q.submit([e.finish()]); await m.mapAsync(GPUMapMode.READ); const s = new Float16Array(m.getMappedRange()), o = new Float32Array(w * h * 3); for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) for (let c = 0; c < 3; c++) o[(j * w + k) * 3 + c] = s[j * bpr / 2 + k * 4 + c]; m.destroy(); return { w, h, light: o }; }
 export const face = {
-  set, end, overlay, pick, where, drag, settle, wake, live, state, stat, dev, test, probe, truth, worked, hang: () => hang(beam.now, cur.night), cost, compileMs, FULL, FIRST, LOOK, canvas, ready: boot, inset: (o, quiet) => { Object.assign(inset, o); if (want && W && !quiet) set(want.state, want.scene); }, start: size, fit: () => { cam = null; grip.on = false; if (want) set(want.state, want.scene); },
+  set, end, overlay, pick, where, drag, settle, wake, live, state, stat, dev, test, probe, truth, worked, hang: () => hang(beam.now, cur.night), cost, compileMs, FULL, FIRST, LOOK, canvas, ready: boot, inset: (o, quiet) => { Object.assign(inset, o); if (want && W && !quiet) set(want.state, want.raw); }, start: size, fit: () => { cam = null; grip.on = false; if (want) set(want.state, want.raw); },
   strings: f => { ink.hear(f); wake(); }, ink, get paper() { return tooth; },
   // A finger comes down on a place, moves along to another, or lifts. The paper and the piece answer at once, whatever the sound is doing.
   press: (s, f) => { if (s == null || !cur) { held = -1; ink.press(null); return wake(); } held = keyOf(s, f); const on = cur.find(s, f); ink.press(cur.at(s, f), !!on?.solid); wake(); },
-  spot: (pool, o) => { if (beam.aim(pool, o)) wake(); }, beam,
+  spot: (pool, o) => { if (beam.aim(pool, o)) wake(); }, beam, rehold: () => { if (want) set(want.state, want.raw); overlay(); },
   hover: k => { if (k !== hover) { hover = k; wake(); } }, force: m => { state.forced = m; wake(); }, listen: f => { source = f; wake(); }, shown: f => { heard.add(f); return () => heard.delete(f); },
   // Boards to trace in the time left over. Making one costs a moment, so only one is made at a time, and only while nothing is sounding.
   ahead: list => { clearTimeout(face.wait); ahead = []; const go = () => { if (ended || !list.length || !cur || ahead.length >= 4) return; if (next_ || cur.shown < 24 || live.filter(v => v > .02).length > 1) return void (face.wait = setTimeout(go, 250)); const [s, c] = list.shift(); ahead.push(board(s, c, cam)); wake(); face.wait = setTimeout(go, 120); }; if (!q.has('only')) face.wait = setTimeout(go, 400); },

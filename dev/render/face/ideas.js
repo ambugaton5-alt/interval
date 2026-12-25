@@ -101,7 +101,7 @@ export function ideas(P) {
         svg.onpointermove = e => { P.board().hover(near(e) >= 0 ? keyOf(LOOSE, near(e)) : -1); if (!trail || !e.buttons) return; const j = me.rowsAt(g).findIndex(q => Math.abs(e.clientY - q.y) <= q.h / 2); if (j >= 0 && j !== at()) go(j); }; svg.onpointerup = svg.onpointercancel = () => { trail = false; };
         svg.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); go(at() + d); P.pic().querySelector('.row.on')?.focus(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(rowOf(e)); } };
       },
-      spot(g) { if (!me.lit) return null; const { f } = string(), a = g.mm(f + Math.min(me.lit.from, me.lit.to)), z = g.mm(f + Math.max(me.lit.from, me.lit.to)); return [Math.min(a, z) - 9, g.up(g.pic.y + 6), Math.max(a, z) + 9, g.up(g.neck.y + g.neck.h - 10)]; },
+      spot() { if (guess) return { ask: true }; const { s, f } = string(), c = change(); return c.length ? { look: c.flatMap(x => [{ s, f: f + x.to }, { loose: x.k }]), both: true } : null; },      // the note that makes this mode, in the picture and on the neck under it
       touch(s, f, asking) { if (asking) return true; const pc = mod(midi(s, f), 12); if (guess) { answer(pc); return true; } const k = makeKey(P.state().tonic, P.state().scale).degrees.findIndex(d => d.pc === pc); if (k < 0) { const r = rows.find(r => makeKey(P.state().tonic, r.id).degrees.some(d => d.pc === pc)); told = r ? `Not in this one. ${greek(r)} has it.` : 'Not in any of these.'; hot = null; } else { told = who(k); hot = rows[at()].steps[k]; } P.redraw(); return true; },
       // Home held low, the note where it was, the note where it is, and then the whole mode, so the ear gets the change first and the place it lives in second.
       play() { const { s, f } = string(), i = at(), c = change(i)[0], inst = P.instrument(), tonic = makeKey(P.state().tonic, 'major').tpc; let d = null; for (let q = 0; q < s && !d; q++) for (let g = low(q); g < low(q) + 8; g++) if (mod(midi(q, g), 12) === tonic) { d = { s: q, f: g }; break; } if (guess) { guess = null; } const up = [...rows[i].steps, 12];
@@ -146,7 +146,7 @@ export function ideas(P) {
         svg.innerHTML = out; const near = e => { let b = -1, d = 7 * g.k; c.forEach((q, j) => { const w = Math.hypot(e.clientX - q.x, e.clientY - q.y); if (w < d) { d = w; b = j; } }); return b; };
         svg.onpointerdown = e => { const j = near(e); if (j >= 0) sing(c[j].s, c[j].f); }; svg.onpointermove = e => { const j = near(e); P.board().hover(j >= 0 ? keyOf(LOOSE, j) : -1); svg.style.cursor = j >= 0 ? 'pointer' : ''; }; svg.onpointerup = svg.onpointercancel = svg.onkeydown = null;
       },
-      spot(g) { const c = chain(), a = g.mm(1), z = g.mm(Math.max(...c.map(q => q.f)) + 1), rows = c.map(q => g.row(q.s)); return [Math.min(a, z) - 14, Math.min(...rows) - 13, Math.max(a, z) + 10, Math.max(...rows) + 13]; }, spill: true,
+      spot() { const c = chain(), b = first(); return b < 1 ? null : !seen ? { ask: true } : { compare: [[c[b - 1]], [c[b]]] }; }, spill: true,      // the one jump that bends
       touch(s, f, asking) { if (asking) return true; if (!seen && first() > 0) answer(s, f); return true; },
       play() { const c = shown(); perform(c.map((q, i) => ({ s: q.s, f: q.f, t: i * .55, d: i === c.length - 1 ? 2.2 : .75, v: .8 }))); },
       words() {

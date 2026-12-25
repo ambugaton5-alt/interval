@@ -66,7 +66,7 @@ export function more(P, K) {
       },
       // A press sounds the note, brings its moment to the neck, and answers the question if one is open.
       pick(q) { hush(); focus = q.slice; sing(q.s, q.f); if (!seen && it.right) { if (it.right(q)) return reveal(!tries); tries++; told = tries > 1 ? `Not ${q.name} there. Play it through and listen again.` : `Not ${q.name} there. Try another.`; } P.redraw(); },
-      spot(g) { const l = now(), x = l.map(q => g.mm(q.f)), y = l.map(q => g.row(q.s)); return [Math.min(...x) - 21, Math.min(...y) - 12.5, Math.max(...x) + 21, Math.max(...y) + 12.5]; },
+      spot() { return seen ? { shape: now().map(q => ({ s: q.s, f: q.f })) } : { ask: true }; },      // the moment or the phrase that is sounding, once the question has been answered
       touch(s, f, asking) { if (asking) return true; const q = now().find(n => n.s === s && n.f === f); if (q) me.pick(pic().pieces.find(z => z.id === q.id)); return true; },
       play() { const p = pic(); perform(p.pieces.map(q => ({ s: q.s, f: q.f, t: q.t + (p.slices[q.slice].length > 1 ? p.slices[q.slice].findIndex(z => z === q) * .012 : 0), d: q.d + .1, v: { ink: .46, tone: .74, home: .68, change: .86, aim: .84 }[q.role] })), p.slices.map((l, i) => ({ t: l[0].t, do: () => { const was = now().map(q => keyOf(q.s, q.f)).join(); step = i; if (now().map(q => keyOf(q.s, q.f)).join() !== was) P.redraw(); } })), () => { step = -1; P.redraw(); }); },
       words() {
