@@ -28,10 +28,10 @@ export const breadth = (text, size) => [...String(text)].reduce((w, c) => w + (E
 const type = (p, text, size, weight, more) => ({ k: 'type', p, text: String(text), size, weight, ...more });
 // A letter with a smaller one under it, or by itself.
 const lettering = (p, w, weight, from = .25, to = .85) => !w.text ? [] : !w.sub ? [type(p, w.text, w.size, weight, { from, to })] : [type([p[0], p[1] - w.size * .17], w.text, w.size * .74, weight, { from, to }), type([p[0], p[1] + w.size * .36], w.sub, Math.max(1.5, w.size * .46), weight, { from: lerp(from, to, .5), to })];
-// How small type and thin lines grow on a small window. real: page pixels to a millimetre.
+// How small type and thin lines grow on a small window. real: page pixels to a millimetre. seen: from three feet a capital has to be 18 pixels high to be read at a glance, so no word on the neck is printed smaller than that, whatever its size is called.
 export function sizes(real) {
-  const fit = mm => mm * Math.min(1.3, Math.max(1, 14.5 / (mm * real))), grow = mm => mm * Math.min(1.3, Math.max(1, 14.5 / (mm * real), Math.min(1.28, 11.2 / real))), least = mm => Math.max(grow(mm), Math.min(3.9, 11.5 / real)) /* never under 11 px on a phone */, firm = a => real < 9 ? Math.min(1, a * 1.25) : a, stout = mm => Math.max(mm, Math.min(mm * 1.6, 1.7 / real));
-  return { fit, grow, least, firm, stout, real, k: Math.min(1.2, fit(2.2) / 2.2) };
+  const fit = mm => mm * Math.min(1.3, Math.max(1, 14.5 / (mm * real))), grow = mm => mm * Math.min(1.3, Math.max(1, 14.5 / (mm * real), Math.min(1.28, 11.2 / real))), least = mm => Math.max(grow(mm), Math.min(3.9, 11.5 / real)) /* never under 11 px on a phone */, firm = a => real < 9 ? Math.min(1, a * 1.25) : a, seen = mm => Math.max(mm, Math.min(mm * 1.3, 26 / real)), stout = mm => Math.max(mm, Math.min(mm * 1.6, 1.7 / real));
+  return { fit, grow, least, firm, stout, seen, real, k: Math.min(1.2, fit(2.2) / 2.2) };
 }
 
 // ---- Notes and rings ----
@@ -44,7 +44,7 @@ const ring = (p, r, kind) => { const one = R => ({ k: 'shape', p, shape: 0, r: R
 export const cueAt = t => { const out = t.solid && t.ring, d = out ? 8.35 : t.solid ? 6.35 : 5.6, u = out ? 3.1 : t.ring ? 2.45 : 1.6, v = d + 1.25 - u; return [[t.p[0] + v, t.p[1] + u], [t.p[0] + u, t.p[1] + v]]; };      // a ring round a raised root leaves no room beside it, so the line goes outside
 function note(t, z, home) {
   const p = t.p, k = inkOf(t), w = words(t); if (isDot(t)) return { kind: 'dot', tone: t.homeCue || t.name === home ? 'home' : k, len: 2, prims: [{ k: 'shape', p, shape: 0, r: .95, w: 0, cut: .1, strings: true }, { k: 'shape', p, shape: 0, r: .95, w: 0, a: .52 }] };
-  const soon = t.ring === 'next' && t.role === 'passing', small = t.role === 'passing' && !soon, r = small ? 2.7 : 3.95, shape = small || soon ? 0 : t.shape, cut = { k: 'shape', p, shape, r: soon ? 4.4 : r, w: 0, cut: .15, strings: true }; if (small) w.size = z.fit(w.size); if (soon) return { kind: 'note', tone: 'ink', len: 25, prims: [cut, ...lettering(p, { ...w, size: w.size * 1.7 }, 640)] };
+  const soon = t.ring === 'next' && t.role === 'passing', small = t.role === 'passing' && !soon, r = small ? 2.7 : 3.95, shape = small || soon ? 0 : t.shape, cut = { k: 'shape', p, shape, r: soon ? 4.4 : r, w: 0, cut: .15, strings: true }; if (small) w.size = Math.max(z.fit(w.size), Math.min(z.seen(w.size), 3.1)) /* what the small ring has room for */; if (soon) return { kind: 'note', tone: 'ink', len: 25, prims: [cut, ...lettering(p, { ...w, size: w.size * 1.7 }, 640)] };
   const back = t.back ? .8 : 1, a = (small ? .85 : t.dim ? .5 : k === 'ink' ? z.firm(.86) : 1) * back; return { kind: 'note', tone: k, len: 25, prims: [cut, ...(small ? [{ k: 'shape', p, shape: 0, r, w: 0, a: .05, tint: true }] : []), { k: 'shape', p, shape, r, w: z.stout(small ? PEN.hair : shape ? PEN.line : PEN.fine), a }, ...lettering(p, w, k === 'ink' ? 620 : 660).map(q => ({ ...q, a: small ? .85 : t.dim ? .5 : t.back ? .9 : 1 }))] };
 }
 
@@ -89,6 +89,7 @@ export function signsOf(b, z = sizes(9)) {
   for (const m of [...rows(b), ...faults(b)]) raw.push(m);
   for (const t of b.printed) put('n' + [t.p, t.role, t.label, t.sub, t.hue, t.dim, t.ring === 'next'], note(t, z, b.scene.home), { note: t });
   for (const t of b.all) { if (t.ring) put('r' + [t.p, t.solid, t.ring, t.shape], { kind: 'ring', tone: 'ink', len: 30, prims: ring(t.p, ringAt(t), t.ring) }, { note: t, layer: t.far ? 99 : undefined }); if (t.homeCue && t.shape === 2) put('c' + [t.p, t.solid, t.ring, t.shape], { kind: 'cue', tone: 'home', len: 6, prims: [{ k: 'stroke', pts: cueAt(t), w: PEN.bold }] }, { note: t }); }
+  for (const m of raw) if (m.label && !(b.scene.drawn || []).includes(m.item)) m.label = { ...m.label, size: z.seen(m.label.size), least: z.seen(TYPE.small) }; for (const m of raw) if (m.sign) m.sign = { ...m.sign, size: z.seen(TYPE.small) };      // what is drawn at a place of its own on the sheet keeps the size it was given
   return compose(b, raw).map(m => prims(b, m)).filter(m => m.prims.length);
 }
 
