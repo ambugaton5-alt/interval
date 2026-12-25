@@ -1,5 +1,6 @@
 // Where the study light is used, and what it says there. One row for every place in the app, in the order a page is recognised. LIGHT.md prints the same table with the reasons in full, and tools/uses.cjs holds the page to it.
-// Three rules decide the rows. The light says something the clay does not say already. It never gives away an answer: while a question is open there is none. And a page that is for playing is left alone.
+// One sentence runs through it: the light falls on what changes. The note that turns one mode into the next, the jump that bends, the voices that move, what this version of a figure has that the last one had not. Where nothing changes it falls on the one hand that is meant, among everything else the neck prints. Where neither is true there is no lamp.
+// Two rules stand over all of them. While a question is open there is no lamp: it comes up with the answer. And a page that is for playing is left alone.
 import { cast, sheet } from './point.js';
 const solid = n => n.solid && !n.dim, raised = c => c.scene.notes.filter(solid), at = l => l.map(n => ({ s: n.s, f: n.f }));
 // Notes that one hand can hold, on a sheet that shows more than them. Alone on a bare neck, clay needs no light to be found.

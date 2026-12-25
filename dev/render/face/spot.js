@@ -2,7 +2,7 @@
 // A pool is { x, y, w, h, turn }: its middle, half its size, and the angle it lies at.
 export const LAMP = {
   radius: 20, spread: .5, corner: 14,      // the disc, how far each millimetre of it softens the edge of the pool, and the corners of the shade's opening
-  height: 175, grow: 1.05, tall: 430,       // how high it hangs over a small pool, how much higher for every millimetre a pool is wider than a hand, and never higher than this
+  height: 175, grow: 1.7, tall: 580,       // how high it hangs over a small pool, how much higher for every millimetre a pool is wider than a hand, and never higher than this
   from: [.52, -.854], slope: 1.0,           // which way it stands from the pool, along the neck and up the page, and how steeply its light comes down (height over distance)
   tint: [1.045, 1, .90] };                  // a warm lamp beside a window
 // What the room and the eye do while it is up, by day and by night: what is left of the room, how far the eye closes, and how strong the lamp is beside the room's own light on the paper.
