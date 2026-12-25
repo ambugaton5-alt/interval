@@ -38,8 +38,8 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | **Play** | The neck, the song under it, and nothing beside it |
 | **Practice** | One change taken from the open song. Then the exercises in three ways through: The whole neck, Solos, Rhythm |
 | **Library** | Lessons, Chords, Words |
-| **The song's name** | Songs, Progressions, Write your own. The open song can be kept, favored or saved as sound and MIDI |
-| **The key** | Turns the neck. The song moves only when told to |
+| **The song's name** | Songs, Progressions, Write your own, and tracks made over a scale. The open song can be kept, favored or saved as sound and MIDI |
+| **The key** | Turns the neck, and offers to play over it. A song moves only when told to; a track over a scale moves with the neck ([OVER.md](OVER.md)) |
 | **Tools** | Tuner, Metronome, Circle of Fifths, Mode ruler |
 | **Find** | Everything by name. Empty, it holds the pins, which is what Home was for |
 | **Settings** | Your guitar, the neck, sound, your work, keys |
@@ -48,7 +48,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 ## Files
 
-`stage.html`, `stage.css`, `stage.js` the page. `menu.js` the list in Show, pure. `songs.js` songs as chords, pure. `write.js` every edit to a song, and reading typed chords, pure. `loops.js` the 169 progressions and the lessons' play cards, pure. `band.js` the one door to the app's band. `drills.js` the fourteen exercises, over `shape/` (One Shape's own files, unchanged). `follow.js` Follow the light. `figures.js` every lesson figure as something the neck can show, pure. `reader.js` a lesson as this page prints it. `routines.js` the six routines in lessons, with their cues in this page's words. `addresses.js` where each address of the old app opens here, pure. `flat.js` the plain neck. `changes.js` what fits each chord, what changed and what is coming, pure. `bench.js` the tools. `find.js` what a search meant, pure. `listen.js` the guitar.
+`stage.html`, `stage.css`, `stage.js` the page. `menu.js` the list in Show, pure. `songs.js` songs as chords, pure. `write.js` every edit to a song, and reading typed chords, pure. `loops.js` the 169 progressions and the lessons' play cards, pure. `band.js` the one door to the app's band. `drills.js` the fourteen exercises, over `shape/` (One Shape's own files, unchanged). `follow.js` Follow the light. `figures.js` every lesson figure as something the neck can show, pure. `reader.js` a lesson as this page prints it. `routines.js` the six routines in lessons, with their cues in this page's words. `addresses.js` where each address of the old app opens here, pure. `flat.js` the plain neck. `changes.js` what fits each chord, what changed and what is coming, pure. `bench.js` the tools. `find.js` what a search meant, pure. `listen.js` the guitar. `over.js`, `track.js`, `forms.js` playing over a scale; `ensemble.js` the new band behind the same door; `bands.js` which of the two is playing.
 
 | Check | What it holds |
 | --- | --- |
@@ -58,6 +58,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | `tools/changes.cjs` | Every chord of every song, and the textbook cases: what fits, what changed, what is coming |
 | `tools/bench.cjs` | The tools, Find, grips, bars and styles, without a page |
 | `tools/playing.cjs` | Every song on the page: the neck prints what fits, bars stand clear of each other, coming notes come on time and leave |
+| `tools/scale.cjs` | Every scale in every style, and a track beside everything else on the page |
 | `tools/addresses.cjs`, `write.cjs`, `menu.cjs`, `stage.cjs` | Links, edits, the old control values, three window sizes |
 
 `node dev/render/face/serve.mjs --open` opens the page at Interval's own address, in the window profile Interval uses, so that Owner's songs are on the shelf. Close Interval first.
@@ -68,4 +69,4 @@ Owner asked on 24 December for one running list of what needs a session of its o
 
 ## To join it to the app
 
-The [roadmap](../../project/ROADMAP.md#the-order-since-24-december) has the order. The slow work is in [jobs](../../project/handoffs/jobs/README.md). The band and the music brain are still being worked on, so the page asks them for as little as it can: what `band.js` exports is all it knows.
+The [roadmap](../../project/ROADMAP.md#the-order-since-24-december) has the order. The slow work is in [jobs](../../project/handoffs/jobs/README.md). The band and the music brain are still being worked on, so the page asks them for as little as it can: what `band.js` exports is all it knows. The new band (`dev/src/ensemble`) answers the same calls in `ensemble.js`.

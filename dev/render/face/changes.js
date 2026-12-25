@@ -20,7 +20,7 @@ export const fits = (key, symbol, next = null) => kept(ascii(key.tonic), key.sca
 // Which step of a scale a chord tone may be. The sharp five may be read as a flat six, and an altered chord's third as a flat four.
 const STEP = { R: [0], '♭9': [1], 2: [1], 9: [1], '♯9': [1, 2], '♭3': [2], 3: [2, 3], 4: [3], 11: [3], '♯11': [3, 4], '♭5': [4, 3], 5: [4], '♯5': [4, 5], '♭6': [5], 6: [5], 13: [5], '♭13': [5], '♭7': [6], 7: [6], '𝄫7': [6] };
 const kept = once((tonic, scale, symbol, next) => {
-  const key = parent(makeKey(tonic, scale)), c = read(symbol); if (!c) return null; const at = r => c.tones.find(t => t.role === r), both = at('3') && (at('♯9') || at('♭3')), asked = c.tones.filter(t => t !== both), here = key.degrees.map(d => d.pc);
+  const asked_ = makeKey(tonic, scale), c = read(symbol); if (!c) return null; if (asked_.degrees.length < 7) return few(asked_, c); const key = parent(asked_), at = r => c.tones.find(t => t.role === r), both = at('3') && (at('♯9') || at('♭3')), asked = c.tones.filter(t => t !== both), here = key.degrees.map(d => d.pc);
   // A chord inside the key takes the key as it is, begun on the chord's own root.
   const own = new Set(here), inside = asked.every(t => own.has(t.pc)), slides = at('3') && at('♭7') && !own.has(c.pc) && (next == null || mod(next - c.pc, 12) !== 5); let best = null; const seat = (s, t, strict) => { const x = mod(t.pc - c.pc, 12), i = s.steps.indexOf(x), can = t.role === '♭5' && at('♭3') ? [4] : STEP[t.role] ?? [i]; return i >= 0 && (!strict || can.includes(i)); };
   for (const strict of [true, false]) { if (best) break; for (const s of ALL) { if (!asked.every(t => seat(s, t, strict))) continue; const pcs = new Set(s.steps.map(x => mod(c.pc + x, 12))), changed = here.filter(p => !pcs.has(p)).length, cost = changed ? changed + s.cost - (slides && s.id === 'lydianDominant' ? 3 : 0) : 0; if (!best || cost < best.cost - 1e-9) best = { ...s, pcs, changed, cost }; } }
@@ -33,6 +33,12 @@ const kept = once((tonic, scale, symbol, next) => {
   const top = mod(c.pc - best.turn, 12), family = best.family, plain = family === 'major' || best.turn === 0, sameName = (notes.find(n => n.pc === top)?.name ?? '') + ' ' + HOME[family]; return { id: best.id, root: c.pc, chord: c.name, name: `${root.name} ${NAMES[best.id]}`, words: `${root.name} ${scaleWords(best.id)}`, same: plain ? null : sameName, notes, pcs, moved, added: by.add.map(n => n.name), inside: inside && !moved.length && !by.add.length };
 });
 
+// Five or six notes were chosen on purpose, so they stay whatever the chord is. The chord only adds the notes of its own that they lack, and says where its third rubs against theirs.
+function few(key, c) {
+  const own = key.degrees.map(d => ({ pc: d.pc, name: nameOf(key, d.pc), role: c.tones.find(t => t.pc === d.pc)?.role ?? null })), has = new Set(own.map(n => n.pc)), come = c.tones.filter(t => !has.has(t.pc)).map(t => ({ pc: t.pc, name: /𝄪|𝄫/u.test(t.name) ? nameOf(key, t.pc) : t.name, role: t.role })), third = come.find(t => t.role === '3'), under = third && own.find(n => n.pc === mod(third.pc - 1, 12) && !n.role), K = `${show(key.tonic)} ${NAMES[key.scale.id]}`;
+  const notes = [...own, ...come].sort((x, y) => mod(x.pc - c.pc, 12) - mod(y.pc - c.pc, 12)); return { id: key.scale.id, root: c.pc, chord: c.name, name: K, words: `${show(key.tonic)} ${scaleWords(key.scale.id)}`, same: null, few: true, rub: under ? [under.name, third.name] : null, notes, pcs: new Set(notes.map(n => n.pc)), moved: [], added: come.map(n => n.name), inside: !come.length };
+}
+
 // The name to say. A scale few players have heard of goes by the one it is made from: 'D harmonic minor', not 'C♯ altered ♭♭7'.
 const KNOWN = /^(major|minor|dorian|phrygian|lydian|mixolydian|locrian|melodicMinor|harmonicMinor|lydianDominant|phrygianDominant|mixolydianFlat6)$/;
 export const called = f => KNOWN.test(f.id) || !f.same ? f.words : f.same;
@@ -40,7 +46,7 @@ export const called = f => KNOWN.test(f.id) || !f.same ? f.words : f.same;
 // The words. "Everything in G major fits." or "C climbs to C♯. The rest of G major stays."
 const verb = (m, n) => m.by < 0 ? n > 1 ? 'drop' : 'drops' : n > 1 ? 'climb' : 'climbs';
 export function fitWords(key, f, short = false) {
-  if (!f) return ''; const K = `${show(key.tonic)} ${scaleWords(key.scale.id)}`; if (f.inside) return short ? '' : `All of ${K} fits.`; if (f.moved.length > 3) return short ? called(f) : `This one leaves the key: ${called(f)} fits.`; const m = f.moved, down = m.filter(x => x.by < 0), up = m.filter(x => x.by > 0), part = l => l.length ? `${list(l.map(x => x.from.name))} ${verb(l[0], l.length)} to ${list(l.map(x => x.to.name))}` : '';
+  if (!f) return ''; const K = `${show(key.tonic)} ${scaleWords(key.scale.id)}`; if (f.few && f.added.length) { const s = `${list(f.added)} ${f.added.length > 1 ? 'join' : 'joins'} in`; return short ? s + '.' : f.rub ? `${s}. Your ${f.rub[0]} rubs against the ${f.rub[1]}${key.scale.id === 'blues' ? ', and that’s the blues.' : '.'}` : `${s}. All of ${K} stays.`; } if (f.inside) return short ? '' : `All of ${K} fits.`; if (f.moved.length > 3) return short ? called(f) : `This one leaves the key: ${called(f)} fits.`; const m = f.moved, down = m.filter(x => x.by < 0), up = m.filter(x => x.by > 0), part = l => l.length ? `${list(l.map(x => x.from.name))} ${verb(l[0], l.length)} to ${list(l.map(x => x.to.name))}` : '';
   const said = [part(down), part(up)].filter(Boolean).join(', '), more = f.added.length ? (said ? ', and ' : '') + `${list(f.added)} ${f.added.length > 1 ? 'join' : 'joins'} in` : ''; return said || more ? `${said}${more}.${short ? '' : ` The rest of ${K} stays.`}` : `All of ${K} fits.`;
 }
 

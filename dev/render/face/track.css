@@ -1,0 +1,17 @@
+/* Playing over a scale. The same print on the same paper: nothing here has a box, a color or a size of its own. */
+.ways{gap:calc(var(--u)*2.2)}.ways .opt,.which .pick{white-space:nowrap}.opt .arrow,.pick .arrow{vertical-align:-.02em}
+.over{white-space:nowrap}.over svg,.new svg{width:.66em;height:.66em;fill:currentColor;margin-right:.5em}.over:hover{text-decoration:underline;text-underline-offset:.35em}.strip>.top>.over{flex:none}
+.why{align-self:end;max-width:none;line-height:1.4;padding-top:.3em;text-wrap:pretty}.strip:has(>.why){grid-template-rows:auto minmax(0,auto) minmax(0,1fr)}.why{align-self:start}
+/* The mark beside the first column was cut off at the edge of the page. */
+#under{margin-left:-.75em;padding-left:.75em}.sheet .cols{margin-left:-.75em;padding-left:.75em}
+.dense .cols{gap:calc(var(--u)*.9) calc(var(--u)*2.1)}/* In a small window the shelves run off to the right, and the cut-off one says so. */
+@media(max-height:860px){.dense .cols{flex-wrap:nowrap;overflow:auto hidden}}
+.dense .col ul{column-gap:calc(var(--u)*1.6)}
+#doing{display:block;min-width:calc(var(--u)*10);white-space:nowrap}
+.inside{padding:.35em 0 .7em;border-bottom:1px solid var(--faint)}.inside .kin{grid-template-columns:calc(var(--u)*8) minmax(0,1fr);column-gap:1em}.inside .kin>div{gap:.1em 1.1em}
+.body p.note{margin:.5em 0 .8em;font-size:.92em}.deeds{margin-top:calc(var(--u)*1.4)}.which{margin-top:calc(var(--u)*1.4);border-top:1px solid var(--faint)}
+.list button.new>span:first-child{font-weight:550}
+.full{display:none}
+@media(max-width:999px){.brief{display:none}.full{display:inline}.ways{gap:calc(var(--u)*1.4)}.why{display:none}}
+/* On a phone the three lists get a line of their own, and slide. */
+@media(max-width:560px){.strip>.top:has(.ways){flex-wrap:wrap;row-gap:calc(var(--u)*.35)}.strip>.top:has(.ways) .rule{display:none}.strip>.top .ways{order:9;flex:0 0 100%;overflow:auto hidden;scrollbar-width:none;padding-bottom:.2em;margin:0}.strip>.top:has(.ways)>:nth-child(2){margin-right:auto}.strip>.top:has(.over){flex-wrap:wrap;row-gap:calc(var(--u)*.35)}.strip>.top .over{order:-1;flex:0 0 100%}.strip>.top:has(.over)>.rule,.strip>.top:has(.over)>.q{display:none}#doing{min-width:0;max-width:calc(var(--u)*7.6);overflow:hidden;text-overflow:ellipsis}#feet nav:nth-child(2){padding-left:calc(var(--u)*.6);gap:calc(var(--u)*.6)}#feet nav:last-child{gap:calc(var(--u)*.9)}}
