@@ -124,7 +124,20 @@ The full table with reasons is in [LIGHT.md](../../../render/face/LIGHT.md). In 
 
 ## 7 · What was checked
 
-{{SUITES}}
+**New tests.** Each takes `PLANT=` to break one thing on purpose, and each planted fault was caught.
+
+| | Checks | Holds |
+| --- | --- | --- |
+| `point.cjs` | 5,257 | The language on every instrument and tuning, both hands, both ways up. Sentences. Contrast of ink outside the pool |
+| `carry.cjs` | 113,395 | Movement: no jump, nothing lit on the way, there before the sound, still at rest, reduced motion |
+| `uses.cjs` | 1,502 | Every page against the table, in seven ways to string and hold it. No light in any open question, in every key, even when each word of it is pointed at. Off everywhere |
+| `clay.cjs` | 8 | Letters on clay outside the pool, in the finished picture |
+| `lamp.cjs` | {{LAMP}} |
+
+**The suites that were there** give the same results as on the untouched code, with my changes in: `pens`, `signs`, `arcs`, `menu`, `figures`, `write`, `addresses`, `bench`, `changes`, `press`, `ideas`, `stage`, `pictures`, `voices`, `rhythm`, `playing`, `scale` and the unit tests all pass. Two do not, before and after alike:
+
+- `model.cjs`: 28 of 7,482,997, about an address that does not bring back the same view. Not from this branch, and not looked into.
+- `away.cjs`: 1 of 5. It wants 128 passes of light in 90 seconds, which this processor can't do. It should pass on your PC.
 
 **Nobody has seen or measured:** any of it on the RTX 4080. Speed, banding in the soft edge by night, how the moves feel, and whether you find it calm. **One place where I bent the light.** Dark letters on orange, blue and green clay outside the pool fell to about 2.1 to 1 by night. I had only measured ink on paper and found this late, in the ruler's picture. Now clay outside the pool keeps more of the room than the paper does. A real room would not do that. The letters are at 2.5 to 2.9, where in the room's own light they have 2.7 to 3.2, so they were never strong.
 

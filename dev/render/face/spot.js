@@ -1,7 +1,7 @@
 // The study light, held in someone's hand: one lamp over the place that matters, while the room behind it is taken down. Both necks use it, so the plain one and the traced one light the same place at the same moment. Millimetres on the sheet, milliseconds, and nothing here knows what a note is: point.js works out what to light, lamp.wgsl what the light does.
 // A pool is { x, y, w, h, turn }: its middle, half its size, and the angle it lies at.
 export const LAMP = {
-  radius: 20, spread: .5, corner: 14,      // the disc, how far each millimetre of it softens the edge of the pool, and the corners of the shade's opening
+  radius: 20, spread: .5, corner: 12,      // the disc, how far each millimetre of it softens the edge of the pool, and the corners of the shade's opening
   height: 175, grow: 1.7, tall: 580,       // how high it hangs over a small pool, how much higher for every millimetre a pool is wider than a hand, and never higher than this
   from: [.52, -.854], slope: 1.0,           // which way it stands from the pool, along the neck and up the page, and how steeply its light comes down (height over distance)
   tint: [1.045, 1, .90] };                  // a warm lamp beside a window
@@ -17,8 +17,12 @@ export function hang(p, night, { power, falls: room } = night ? ROOM.night : ROO
   const z = Math.min(LAMP.tall, LAMP.height + LAMP.grow * Math.max(0, Math.max(p.w, p.h * 1.6) - 42)), d = z / LAMP.slope, dx = LAMP.from[0] * d, dy = LAMP.from[1] * d, k = power * room / falls(dx, dy, z), c = Math.min(LAMP.corner, p.w, p.h);
   return [p.x + dx, p.y + dy, z, LAMP.radius, p.x, p.y, p.w, p.h, c, LAMP.spread, Math.cos(p.turn || 0), Math.sin(p.turn || 0), ...LAMP.tint.map(v => v * k), 1];
 }
-// How much of the lamp a spot on the paper sees, 0 to 1: the same sum as in study.wgsl.
-export function share(p, x, y) { const c = Math.min(LAMP.corner, p.w, p.h), C = Math.cos(p.turn || 0), S = Math.sin(p.turn || 0), u = x - p.x, v = y - p.y, a = Math.abs(u * C + v * S) - p.w + c, b = Math.abs(v * C - u * S) - p.h + c, s = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - c, t = Math.max(-1, Math.min(1, s / EDGE)); return (Math.acos(t) - t * Math.sqrt(1 - t * t)) / Math.PI; }
+// How much of the lamp a spot on the paper sees, 0 to 1: the same sum as part() in study.wgsl, in eight strips across the disc.
+const STRIPS = Array.from({ length: 8 }, (_, i) => { const t = (i + .5) * Math.PI / 8 - Math.PI / 2; return [Math.sin(t) * EDGE, Math.cos(t)]; });
+export function share(p, x, y) {
+  const k = Math.min(LAMP.corner, p.w, p.h), C = Math.cos(p.turn || 0), S = Math.sin(p.turn || 0), dx = x - p.x, dy = y - p.y, u = dx * C + dy * S, v = dy * C - dx * S, a = Math.abs(u) - p.w + k, b = Math.abs(v) - p.h + k, m = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - k; if (m <= -EDGE) return 1; if (m >= EDGE) return 0; let sum = 0;
+  for (const [s, c] of STRIPS) { const X = Math.abs(u + s); if (X >= p.w) continue; const over = Math.max(X - p.w + k, 0), top = p.h - k + Math.sqrt(Math.max(k * k - over * over, 0)), reach = EDGE * c; sum += Math.max(Math.min(v + reach, top) - Math.max(v - reach, -top), 0) * c; } return sum / (8 * EDGE);
+}
 
 // ---- How a hand moves it ----
 // Near, it glides: the path an arm takes, which starts and ends without a jerk (Flash and Hogan 1985), and which can be turned at any moment, because it is always begun from where the lamp is, how fast it is going and how its speed is changing. Far, it is dimmed, moved in the dark and opened again, as a stage lamp is.
