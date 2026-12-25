@@ -1,7 +1,7 @@
 // The figures in the lessons, for the one neck. A lesson keeps three kinds: an example (written notes, in versions), a lab (states you step through) and a lens (a way of looking at the neck).
 // Each becomes either { views } with something raised in every one of them, or { state } for a lens, which is a choice this page already has in Show. Pure: no page, no sound.
 // Nothing is worked out again here. The lesson's own places, names and words are used, and a figure that cannot be shown truthfully says why instead.
-import * as model from './model.js'; import * as menu from './menu.js'; import { INSTRUMENTS, makeKey, nameOf, degreeOf, parse, ascii, show, mod, tuningFor, once, keyOf } from './kit.js';
+import * as model from './model.js'; import * as menu from './menu.js'; import { read } from './view-chords.js'; import { boxes } from './view-neck.js'; import { F, IL, T, keyWords, INSTRUMENTS, makeKey, nameOf, degreeOf, parse, ascii, show, mod, tuningFor, once, keyOf } from './kit.js';
 const say = t => String(t ?? '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').trim(), cap = t => t && t[0].toUpperCase() + t.slice(1), pcOf = t => { const s = t && parse(t); return s ? mod([0, 2, 4, 5, 7, 9, 11][s.letter] + s.acc, 12) : null; }, uni = t => t && String(t).replace(/([A-G])bb/g, '$1𝄫').replace(/([A-G])b/g, '$1♭').replace(/([A-G])#/g, '$1♯').replace(/^b(\d)/, '♭$1').replace(/^#(\d)/, '♯$1').replace('♭♭', '𝄫').replace('♯♯', '𝄪');
 const SCALE = { minorPentatonic: 'minorPentatonic', majorPentatonic: 'majorPentatonic' }, scaleOf = id => model.clean({ scale: SCALE[id] ?? id }).scale === (SCALE[id] ?? id) ? SCALE[id] ?? id : null;
 // The instrument and tuning a figure was written for, by its open strings.
@@ -16,9 +16,18 @@ export function picture(st, w) {
     out.set(k, { s, f: at, midi, name, degree, role, solid: true, label: how, sub: w.labels === 'both' ? degree : null, finger: null, hue: null, dim: false, homeCue: isRoot && pc === home, ring: null, ...more }); };
   for (const p of w.on || []) put(p); for (const p of w.faint || []) put(p, { solid: false, role: 'passing' }); for (const p of w.held || []) { put(p); out.get(keyOf(n - p[0], p[1] || base.strings[n - p[0]].start || 0)).ring = 'held'; }
   const notes = [...out.values()].filter(x => x.f <= base.frets.count).sort((a, b) => a.s - b.s || a.f - b.f), ink = (w.line || []).map(([s1, f1, s2, f2]) => ({ t: 'line', pts: [[n - s1, f1], [n - s2, f2]], tone: 'ink', w: .42, a: .6 }));
+  for (const cells of w.outlines || []) ink.push({ t: 'grip', cells });
   return { ...base, title: w.title, caption: w.caption || '', notes, ink, key: [], ahead: [], plays: w.steps?.length ? [{ id: 'ex', name: w.title, steps: w.steps.map(x => ({ t: x.t, s: n - x.string, f: x.fret || base.strings[n - x.string].start || 0, d: x.d, v: x.v ?? .72 })) }] : [] };
 }
-const NOTE = /^([A-G][#b]?)(-?\d)$/;
+// An accompaniment event has a pitch but no printed contact. Keep it off
+// the melody strings so it can ring under the next note.
+function backing(open, midi, avoid, t, d, v) {
+  const options = open.map((m, s) => ({ string: open.length - s, fret: midi - m }))
+    .filter(p => p.fret >= 0 && p.fret <= 22).sort((a, b) => a.fret - b.fret);
+  const pos = options.find(p => !avoid.has(p.string)) || options[0];
+  if (!pos) throw new RangeError('Accompaniment pitch outside this neck: ' + midi);
+  return { ...pos, t, d, v };
+}
 
 // A note from outside the key is spelt the way the lesson spells it: as its own sentence has it, or as the chords in its title need it. E7 has a G♯ even in C major.
 const CHORD = /(?<![A-Za-z♯♭])([A-G])([♯♭]?)(maj7|m7|m6|m|7|6)?(?![a-z0-9♯♭])/g;
@@ -33,9 +42,25 @@ function spelt(views) {
 // An example: written notes in versions. `score` is in seconds, except where it says otherwise.
 function example(e) {
   const seen = new Set(), views = []; for (const v of e.variants) {
-    const setup = v.setup || e.setup || {}, rig = rigOf(setup.tuning && [...setup.tuning].reverse()); if (!rig) return { why: `the tuning ${setup.tuning?.join(' ')} is not one the neck has` }; const places = (v.contacts || v.score?.map(x => x.contact) || []).filter(Boolean).map(c => [c.string, c.fret]); if (!places.length) return { why: 'it has no notes on a neck' };
+    const setup = v.setup || e.setup || {}; let rig = rigOf(setup.tuning && [...setup.tuning].reverse()); if (!rig) return { why: `the tuning ${setup.tuning?.join(' ')} is not one the neck has` }; const places = (v.contacts || v.score?.map(x => x.contact) || []).filter(Boolean).map(c => [c.string, c.fret]); if (!places.length) return { why: 'it has no notes on a neck' };
     const beat = v.timeUnit === 'beats' ? 60 / (v.bpm || e.bpm || 90) : 1, coll = v.collection || {}, tones = v.tones || [], id = v.id; if (seen.has(id)) continue; seen.add(id);
-    views.push({ id, label: say(v.label), words: [say(v.description), v.changed && !say(v.description).includes(say(v.changed)) ? say(v.changed) : ''].filter(Boolean).join(' '), w: { rig, capo: setup.capo || 0, tonic: coll.root || null, scale: coll.scale, root: v.root || null, names: new Map(tones.map(t => [mod(t.pc, 12), t.name])), nums: new Map(tones.map(t => [mod(t.pc, 12), t.degree])), on: places }, steps: (v.score || []).filter(x => x.contact).map(x => ({ t: x.at * beat, string: x.contact.string, fret: x.contact.fret, d: Math.max(.12, x.length * beat * (x.trim ?? 1)) })) });
+    // A D2–A2 bed under a melody on strings 3 and 2 needs the low D.
+    // The other five strings, including every written contact, stay put.
+    const score = v.score || [], avoid = new Set(places.map(p => p[0]));
+    const lowD = rig.tuning === 'standard' && !avoid.has(6) && score.some(x => !x.contact && x.midi === 38);
+    if (lowD) rig = { ...rig, tuning: 'dropD' };
+    const open = tuningFor(rig.inst, rig.tuning).open;
+    const bed = [], steps = score.map(x => {
+      const t = x.at * beat;
+      if (x.contact) return { t, string: x.contact.string, fret: x.contact.fret, d: Math.max(.12, x.length * beat * (x.trim ?? 1)) };
+      const end = t + x.length * beat;
+      const busy = score.filter(y => y.contact && y.at * beat < end && (y.at + y.length) * beat > t).map(y => y.contact.string);
+      for (const p of bed) if (p.t < end && p.t + p.d > t) busy.push(p.string);
+      const note = backing(open, x.midi, new Set(busy), t, x.length * beat, x.trim);
+      bed.push(note);
+      return note;
+    });
+    views.push({ id, label: say(v.label), words: [say(v.description), lowD ? 'String 6 is tuned down to D for the low note.' : '', v.changed && !say(v.description).includes(say(v.changed)) ? say(v.changed) : ''].filter(Boolean).join(' '), w: { rig, capo: setup.capo || 0, tonic: coll.root || null, scale: coll.scale, root: v.root || null, names: new Map(tones.map(t => [mod(t.pc, 12), t.name])), nums: new Map(tones.map(t => [mod(t.pc, 12), t.degree])), on: places }, steps });
   }
   return { title: say(e.title), words: say(e.description), views: spelt(views), bpm: e.bpm || null };
 }
@@ -49,24 +74,120 @@ function lab(b) {
     let on = (s.contacts || s.chord?.contacts || []).map(c => c.slice(0, 2)); if (!on.length && s.scale) on = scaleBox({ tonic: tonic || 'C', scale: s.scale }, strings, Math.max(0, nk.from), nk.to, open); if (!on.length && !s.held) return { why: `its state “${say(s.label)}” has no notes on a neck` };
     const keys = new Set(on.map(([a, f]) => keyOf(n - a, f))), was = b.compare === 'first' ? first.keys : b.compare === 'prev' ? prev : null, seq = (s.seq || []).flatMap(x => x.contacts ? x.contacts.map(([string, fret], i) => ({ string, fret, at: (x.at || 0) + i * .03, len: x.len, v: x.v })) : [x]).map(x => Array.isArray(x) ? { string: x[0], fret: x[1], at: x[2], len: x[3], v: x[4] } : { string: x.s ?? x.string, fret: x.f ?? x.fret, at: x.at ?? x.b ?? x.t ?? 0, len: x.len ?? x.d ?? x.dur ?? 1, v: x.v }).filter(x => x.string && x.fret != null);
     const taps = (s.seq || []).filter(x => x.drum).map(x => ({ t: (x.at || 0) * beat, drum: x.drum, v: x.drumVel ?? .5 })); const up = [...on].sort((a, c) => open[n - a[0]] + a[1] - open[n - c[0]] - c[1]), steps = seq.length ? seq.map(x => ({ t: x.at * beat, string: x.string, fret: x.fret, d: Math.max(.15, (x.len || 1) * beat), v: x.v && x.v <= 1 ? x.v : undefined })) : (s.play || b.play) === 'chord' || s.chord ? up.map(([a, f], i) => ({ t: i * .02, string: a, fret: f, d: 2.6 })) : [...up, ...((s.play || b.play) === 'updown' ? [...up].reverse().slice(1) : [])].map(([a, f], i) => ({ t: i * beat / 2, string: a, fret: f, d: beat * .55 }));
-    views.push({ id: s.id || String(views.length), set: set.id ? say(set.label) : null, label: say(s.label), words: [s.listen ? cap(say(b.listenWord || 'Listen for')) + ' ' + say(s.listen) : '', s.changed ? say(s.changed) : ''].filter(Boolean).join(' '), w: { rig, tonic, scale, root: s.root || null, on, held: s.held ? [s.held] : [], faint: (s.ghosts || []).map(g => g.slice(0, 2)), line: s.arrows, was, labels: b.labels }, steps, taps, held: (s.bed || b.bed)?.kind === 'drone' ? String((s.bed || b.bed).notes?.[0] || '').replace(/\d+$/, '') || null : null, bed: (s.bed || b.bed)?.kind === 'drone' ? (s.bed || b.bed).notes || [] : [] });
+    if (s.bass) steps.unshift(backing(open, T.parseNote(s.bass).midi, new Set(on.map(p => p[0])), 0, 2.6, .5));
+    const names = new Map(), nums = new Map();
+    if (s.held && (s.play || b.play) === 'held' && !seq.length) {
+      const [string, fret] = s.held;
+      nums.set(mod(open[n - string] + fret, 12), s.role);
+      for (const i of [0, 2]) steps.push({ string, fret, t: i * beat, d: 2 * beat });
+    }
+    if (s.spell?.includes('♯5')) {
+      const fifth = T.transposeSp(parse(s.root), 4, 8);
+      names.set(T.pcOf(fifth), show(fifth)); nums.set(T.pcOf(fifth), '♯5');
+    }
+    views.push({ id: s.id || String(views.length), set: set.id ? say(set.label) : null, label: say(s.label), words: [s.listen ? cap(say(b.listenWord || 'Listen for')) + ' ' + say(s.listen) : '', s.changed ? say(s.changed) : ''].filter(Boolean).join(' '), w: { rig, tonic, scale, names, nums, root: s.root || null, on, held: s.held ? [s.held] : [], faint: (s.ghosts || []).map(g => g.slice(0, 2)), line: s.arrows, was, labels: b.labels }, steps, taps, held: (s.bed || b.bed)?.kind === 'drone' ? String((s.bed || b.bed).notes?.[0] || '').replace(/\d+$/, '') || null : null, bed: (s.bed || b.bed)?.kind === 'drone' ? (s.bed || b.bed).notes || [] : [] });
     if (!first.keys) first.keys = keys; prev = keys;
   } }
   return { title: say(b.title), words: '', views: spelt(views), bpm: b.bpm || null, through: b.through ? say(b.throughLabel) || 'Play them all' : null, bars: b.barBeats ? b.barBeats * beat : null, ask: b.predict ? { q: say(b.predict.q), a: say(b.predict.a) } : null };
 }
 
-// A lens: a way of looking that Show already has. What it opened is worked out from the same few words.
-function lens(b, about) {
-  const o = b.opts || {}, s = b.setup || {}, rig = { ukulele: { inst: 'ukulele', tuning: 'ukuleleHighG' }, bass: { inst: 'bass', tuning: 'bassStandard' }, banjo: { inst: 'banjo', tuning: 'banjoOpenG' } }[about?.instrument] ?? { inst: 'guitar', tuning: 'standard' }, key = { tonic: ascii(parse(s.tonic || 'A')), scale: scaleOf(s.scale) || 'major' }, start = { ...key, deg: 0, sevenths: false, symbol: null, over: null, shape: null, grip: 0, ...rig, capo: 0, ...(b.anchor ? { ref: { s: b.anchor[0], f: b.anchor[1] } } : {}) }, item = id => menu.ITEMS.find(i => i.id === id).set, IV = ['P4', 'P5', 'P8'];
-  const to = { interval: () => ({ ...item('interval'), iv: o.iv || 'M3' }), home: () => item(o.kind === 'relative' ? 'relative' : 'parallel'), string: () => item('string'), same: () => item('match'), seam: () => IV.includes(o.shape) ? { ...item('every'), iv: o.shape } : item('shift'), voice: () => item('voices'), caged: () => item('shapes'), grow: () => item('triads'), roots: () => item('octaves'), atlas: () => o.layer === 'chord' ? item('shapes') : o.layer === 'root' ? item('octaves') : { ...item(o.layer === 'penta' ? 'penta' : 'scale'), ...(o.view === 'map' ? {} : { tab: 'boxes', sys: 'caged', box: 0, seams: 'links' }) } }[b.lens];
-  if (!to) return { why: `the ${b.lens} lens has no twin in Show` }; const set = { ...start, ...to(), ...(o.labels ? { labels: o.labels } : {}) }; const boxed = b.lens === 'atlas' && o.fam && o.layer !== 'root' && o.view !== 'map' && menu.where(model.clean(set))?.items.find(i => i.name.startsWith(o.fam)); return { title: say(b.title) || menu.chosen(model.clean(set)).as, words: say(b.lead), state: { ...set, ...(boxed ? boxed.set : {}) } };
+// A lens that needs two views or a particular line uses the original lens
+// engine's places and events. An interval fan is not a chain of fourths.
+function fromLens(b, rig, key, tun, project) {
+  const n = tun.n, pair = p => [n - p.s, p.f], title = say(b.title);
+  const view = (opts, label, words) => {
+    const { scene, hear, other } = project(opts), home = opts.flip ? other : key;
+    const labelKey = b.lens === 'home';
+    const notes = scene.notes.filter(p => !p.dim && p.kind !== 'ghost'), faint = scene.notes.filter(p => p.kind === 'ghost');
+    const line = scene.links.filter(l => l.a.s !== l.b.s || l.a.f !== l.b.f).map(l => [...pair(l.a), ...pair(l.b)]);
+    const on = notes.map(pair), names = new Map(notes.filter(p => p.kind === 'chromatic').map(p => [mod(tun.open[p.s] + p.f, 12), p.label]));
+    const w = { rig, tonic: ascii(home.tonic), scale: home.scale.id, on, names, labels: b.labels, faint: faint.map(pair), line };
+    const steps = hear[0].events.map(e => ({ string: n - e.pos.s, fret: e.pos.f, t: e.beat * .55, d: e.dur * .55 }));
+    return { id: label, label: labelKey ? keyWords(home) : label, words, w, steps, held: labelKey ? ascii(home.tonic) : null };
+  };
+  if (b.lens === 'home') {
+    const rel = b.opts.kind === 'relative', words = rel ? 'The frets stay put. Listen for home to move.' : 'Keep the same home. Listen for the sixth to move.';
+    return { title, words, views: [false, true].map(flip => view({ ...b.opts, flip }, String(flip), words)) };
+  }
+  if (b.lens === 'voice') return { title, words: say(b.lead), views: [view({}, 'Guide tones', 'Dm7, G7, Cmaj7. F stays, then falls to E. C falls to B and stays.')] };
+  if (b.lens === 'seam') {
+    const choices = { P4: ['Fourths', 'One string at a time. Move up a fret from G to B.'], P8: ['Octaves', 'Skip a string. Count the frets between each pair.'] };
+    const first = b.opts?.shape || 'P4';
+    return { title: title || 'Across the strings', words: choices[first][1], views: [first, first === 'P4' ? 'P8' : 'P4'].map(shape => view({ shape }, ...choices[shape])) };
+  }
+  if (b.lens === 'caged') {
+    const forms = F.cagedForms({ key, tun }, key.tpc, key.scale.quality).slice(0, 5);
+    const shape = (list, label) => {
+      const on = list.flatMap(g => g.positions.map(pair)), outlines = list.map(g => g.positions.map(p => [p.s, p.f]));
+      const steps = list.flatMap((g, i) => g.positions.map((p, j) => ({ string: n - p.s, fret: p.f, t: i * 1.5 + j * .035, d: 1.4 })));
+      return { id: label, label, words: '', w: { rig, root: ascii(key.tonic), on, outlines }, steps };
+    };
+    return { title, words: 'The diamonds mark the roots. Choose a shape to hear it on its own.', views: [shape(forms, 'All five'), ...forms.map(g => shape([g], g.form + ' shape'))] };
+  }
 }
 
-/** Grips a lesson chose, side by side: 'C:0003,C:5433' is frets from the thickest string, with fingers after a slash. Null where any of them has only a name, because then the chord book draws them. */
+// Keep the live Show controls for the views they can represent. A lesson
+// supplies the whole musical setup, even if a different box was just in use.
+function lens(b, about) {
+  const o = b.opts || {}, s = b.setup || {}, rig = rigOf(null, ({ ukulele: 'ukuleleHighG', bass: 'bassStandard', banjo: 'banjoOpenG' })[about?.instrument] || 'standard');
+  const tonic = ascii(parse(s.tonic || 'A')), scale = scaleOf(s.scale) || 'major', key = makeKey(tonic, scale), tun = tuningFor(rig.inst, rig.tuning);
+  const ref = b.anchor ? { s: b.anchor[0], f: b.anchor[1] } : null, labels = o.labels || b.labels || 'notes';
+  const project = opts => IL.Lenses.apply({ key, tun, fg: F.compact({ key, tun }, Math.max(1, s.fg?.from || 1)), anchor: ref, labels, scope: 'fingering', lens: { id: b.lens, opts } });
+  const fig = fromLens(b, rig, key, tun, project);
+  if (fig) return fig;
+  const item = id => menu.ITEMS.find(i => i.id === id).set;
+  const start = { ...rig, tonic, scale, capo: 0, deg: 0, sevenths: false, symbol: null, over: null, shape: null, grip: 0, ref, labels, boxLabels: labels, box: null, sys: o.sys || 'caged', dir: 'up', measure: null, from: null, to: null };
+  let state = { ...start, ...item('scale') };
+  switch (b.lens) {
+    case 'interval': state = { ...start, ...item('interval'), iv: o.iv || 'M3' }; break;
+    case 'string': state = { ...start, ...item('string'), ref: { s: o.string, f: 0 } }; break;
+    case 'same': state = { ...start, ...item('match'), ref: ref || project(o).hear[0].events[0].pos }; break;
+    case 'roots': state = { ...start, ...item('octaves') }; break;
+    case 'atlas':
+    case 'grow': {
+      const boxes_ = boxes(model.clean(state)), grow = b.lens === 'grow';
+      if (o.view === 'map') { state.seams = 'split'; break; }
+      state.box = boxes_.findIndex(z => grow ? z.from === s.fg.from : z.letter === o.fam);
+      if (state.box < 0) return { why: 'this position does not fit the neck' };
+      state.show = grow ? 'chord' : o.chord != null ? 'roles' : o.layer;
+      state.deg = o.chord ?? 0;
+      if (o.view === 'seams') state.seams = 'overlap';
+      break;
+    }
+    default: return { why: 'this lens has no view on the neck' };
+  }
+  return { title: say(b.title) || menu.chosen(model.clean(state)).as, words: say(b.lead), state };
+}
+
+// A bare list of names belongs to the current chord book. For a list with
+// fixed addresses, keep order and duplicates, including its unqualified grips.
 export function grips(list, title) {
-  const RIG = { 4: ['ukulele', 'ukuleleHighG'], 5: ['banjo', 'banjoOpenG'], 6: ['guitar', 'standard'] }, views = []; for (const g of String(list).split(',').map(x => x.trim()).filter(Boolean)) { const m = /^([A-G][#b]?[^:]*):([^/]+)(?:\/(.+))?$/.exec(g); if (!m) return null; const cut = t => /\./.test(t) ? t.split('.') : [...t], fr = cut(m[2]), rig = RIG[fr.length], n = fr.length; if (!rig) return null; const on = fr.map((f, s) => f === 'x' ? null : [n - s, +f]).filter(Boolean); if (on.some(p => !Number.isFinite(p[1]))) return null;
-    const root = /^[A-G][#b]?/.exec(m[1])[0], open = tuningFor(...rig, 0).open; views.push({ id: g, set: null, label: uni(m[1].replace('m7b5', 'm7♭5')), words: '', count: n, w: { rig: { inst: rig[0], tuning: rig[1] }, tonic: null, scale: /^[A-G][#b]?m(?!aj)/.test(m[1]) ? 'minor' : 'major', root, on, labels: 'notes' }, steps: [...on].sort((a, b) => open[n - a[0]] + a[1] - open[n - b[0]] - b[1]).map(([string, fret], i) => ({ t: i * .02, string, fret, d: 2.6 })), taps: [], held: null, bed: [] }); }
-  return views.length ? { title: title || 'As the lesson holds them', words: '', views: spelt(views), bpm: null } : null;
+  if (!/[:@]/.test(list)) return null;
+  const items = String(list).split(',').map(t => t.trim()).filter(Boolean);
+  const split = t => t.includes('.') ? t.split('.') : [...t], sample = items.find(t => t.includes(':'));
+  const n = sample ? split(sample.split(':')[1].split('/')[0]).length : 6;
+  const tuning = { 4: 'ukuleleHighG', 5: 'banjoOpenG', 6: 'standard' }[n];
+  if (!tuning) return null;
+  const rig = rigOf(null, tuning), tun = tuningFor(rig.inst, tuning), views = [];
+  for (const g of items) {
+    const [sym, spec] = g.split(/[:@]/), ch = read(sym);
+    if (!ch) return null;
+    let fr;
+    if (g.includes(':')) fr = split(spec.split('/')[0]).map(f => f === 'x' ? null : Number(f));
+    else {
+      const book = globalThis.IntervalChords.voicings(ch.c, tun.raw);
+      const grip = spec == null ? book.primary : ['full', 'open'].flatMap(id => book.fams.find(f => f.id === id)?.rows.flatMap(r => r.grips) || [])
+        .find(p => !p.slash && (p.barre?.fret ?? Math.min(...p.frets.filter(f => f > 0))) === +spec);
+      fr = grip?.frets;
+    }
+    if (!fr || fr.length !== n || fr.some(f => f != null && (!Number.isInteger(f) || f < 0 || f > tun.frets))) return null;
+    const on = fr.flatMap((f, s) => f === null ? [] : [[n - s, f]]);
+    const names = new Map(ch.tones.map(t => [t.pc, t.name])), nums = new Map(ch.tones.map(t => [t.pc, t.role]));
+    const label = ch.name + ' · ' + fr.map(f => f ?? 'x').join(fr.some(f => f > 9) ? ' ' : '');
+    const steps = [...on].sort((a, b) => tun.open[n - a[0]] + a[1] - tun.open[n - b[0]] - b[1]).map(([string, fret], i) => ({ t: i * .02, string, fret, d: 2.6 }));
+    views.push({ id: g, label, words: '', count: n, w: { rig, root: sym.match(/^[A-G][#b]?/)[0], names, nums, on, labels: 'notes' }, steps });
+  }
+  return views.length ? { title: title || 'As the lesson holds them', words: '', views, bpm: null } : null;
 }
 
 export function figure(b, examples = {}, about = null) {
