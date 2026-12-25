@@ -31,7 +31,7 @@ Every round you play leaves a row of marks under the strings, up to six. A colum
 - **The delay is taken away first.** Nothing can tell a slow cable from a player who is always late. So the strokes are measured against each other. If everything is more than 140 ms out, it says so.
 - **It says one useful thing**, in words, and offers the spot: two beats around that stroke, a fifth slower, with the numbers they have in the bar. No score is kept. Steady means about 18 ms from round to round, which is what the six recorded players managed.
 - `strokes.js` hears a strum from what is new in the spectrum, after Böck and Widmer's SuperFlux. On made strings whose timing is known it finds 98 to 100% and dates them within about 1 ms of each other. On the app's recorded guitar it finds 43 to 48 of 48, and those recordings begin at slightly different points, so its timing there can't be judged. **It has never heard a real guitar through a real interface.**
-- ↓ and ↑ on the keyboard work the same way.
+- ↓ and ↑ on the keyboard work the same way, and so does a press on the paper while it plays.
 
 ## Files
 
