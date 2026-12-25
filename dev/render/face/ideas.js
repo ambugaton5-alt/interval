@@ -1,6 +1,7 @@
 // Ideas drawn large. One picture over the neck, both cut into the same sheet of paper, and a few words beside them. Every mark in the picture answers to a place on the neck under it.
 // An idea is what the page calls an ex: the neck is given over to it, and given back. It says what the neck shows (scene), which pieces lie in the picture (loose), how the rest of the picture is drawn (draw), and what is said beside it (words).
 // The pieces are the neck's own clay, traced in the same light, so a note that sounds glows in both places at once.
+import { sizes } from './signs.js';
 import * as model from './model.js'; import * as sound from './sound.js'; import * as book from './view-chords.js';
 import { makeKey, show, parse, ascii, mod, clamp, keyOf, SCALES, MODES, FAMILIES, chordsOf } from './kit.js'; import { ruler as modesOf } from './bench.js';
 import { more, PICTURES, RHYTHMS, thumb } from './idea-pictures.js'; import { changes } from './voices/page.js'; import { CHANGES, strands } from './voices/words.js'; import { bars } from './bars/page.js'; import { doors } from './doors/page.js'; import { homes as fork } from './homes/page.js'; import { circle } from './circle/page.js'; import { boxes } from './boxes/page.js'; import { pictures } from './pictures/index.js';
@@ -47,7 +48,6 @@ export function ideas(P) {
   // The picture's letters and lines, in window pixels. Text is set in the page's own faces.
   const txt = (x, y, t, cls = '', more = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}" ${more}>${esc(t)}</text>`, line = (x0, y0, x1, y1, cls = '') => `<path class="${cls}" d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}"/>`;
   const tip = (x, y, a, r, cls) => `<path class="${cls}" d="M${(x - r * Math.cos(a - .5)).toFixed(1)} ${(y - r * Math.sin(a - .5)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(x - r * Math.cos(a + .5)).toFixed(1)} ${(y - r * Math.sin(a + .5)).toFixed(1)}"/>`;
-  const slide = (svg, x0, x1, y, r) => { if (P.calm() || !svg) return; const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), h = [0, 1, 2, 3, 4, 5].map(i => [r * Math.cos(i * Math.PI / 3), r * Math.sin(i * Math.PI / 3)]); p.setAttribute('d', 'M' + h.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z'); p.setAttribute('class', 'ghost'); svg.append(p); p.animate([{ transform: `translate(${x0}px,${y}px)`, opacity: 1 }, { transform: `translate(${x1}px,${y}px)`, opacity: 1, offset: .82 }, { transform: `translate(${x1}px,${y}px)`, opacity: 0 }], { duration: 430, easing: 'cubic-bezier(.35,0,.2,1)' }).finished.then(() => p.remove(), () => p.remove()); };
   const piece = (j, p, role, label, more = {}) => ({ s: LOOSE, f: j, p, role, solid: true, label, name: label, sub: null, hue: null, dim: false, homeCue: false, ring: null, finger: null, midi: 0, degree: '', ...more });
 
   // ---- The Mode ruler ----  One string of the neck, laid out over it seven times. Every number stands over its own fret, so the change from one mode to the next is a thing you can see move.
@@ -69,6 +69,28 @@ export function ideas(P) {
   DOWN.major = () => 'The plain major scale. The 4 drops back and leans down on the 3, and the 7 leans up on home. Two small leans, and the ear knows where it lives.';
   const TELL = { lydian: [3, [0, 1, 6]], major: [6, [0, 4, 3]], mixolydian: [6, [0, 6, 3]], dorian: [5, [0, 3, 6]], minor: [5, [0, 5, 6]], phrygian: [1, [0, 1, 6]], locrian: [4, [0, 1, 4]] };
   function ruler(o) {
+    // The moving hexagon is a temporary mark on the paper, like the name on
+    // the neck during playback. Use the same journey for a press and a cue.
+    let frame = null;
+    function clearSlide() {
+      if (frame == null) return;
+      cancelAnimationFrame(frame); frame = null; P.mark([]);
+    }
+    function slide({from,to}) {
+      clearSlide();
+      if (P.calm()) return;
+      const g = P.geo(), {s,f} = string(), a = g.mm(f+from), b = g.mm(f+to), y = g.up(me.rowsAt(g)[at()].y);
+      let start;
+      const draw = now => {
+        start ??= now;
+        const t = (now-start)/430;
+        if (t>=1 || P.calm()) return clearSlide();
+        const k = Math.min(1,t/.82), x = a+(b-a)*k*k*(3-2*k);
+        P.mark([{ t:'dot', s, f:f+to, kind:'slide'+now, p:[x,y], shape:3, r:4, tone:'colour', a:Math.min(1,(1-t)/.18) }]);
+        frame = requestAnimationFrame(draw);
+      };
+      frame = requestAnimationFrame(draw);
+    }
     let family = 'major', rows = [], way = 1, guess = null, told = '', hot = null, trail = false, moved = null, ghost = null;
     const name = id => id === 'major' ? 'Major' : id === 'minor' ? 'Minor' : [...SCALES, ...MODES].find(s => s[0] === id || s.id === id)?.[1] ?? rows.find(r => r.id === id)?.name ?? id, greek = r => ({ major: 'Ionian', minor: 'Aeolian' }[r.id] ?? r.name);
     const sync = () => { const st = P.state(), fam = FAMILIES.find(f => (f.modes ?? f[2]).includes(st.scale)); family = fam?.id ?? fam?.[0] ?? 'major'; rows = modesOf(family); return Math.max(0, rows.findIndex(r => r.id === st.scale)); }, at = () => rows.findIndex(r => r.id === P.state().scale);
@@ -86,7 +108,7 @@ export function ideas(P) {
     }
     const who = k => { const lab = label(at(), k), has = rows.filter((_, i) => label(i, k) === lab), n = rows.length; return `${spelt(at(), k)} is the ${k ? lab : '1, home'}. ${has.length === n ? 'Every mode here has it.' : has.length === 1 ? `Only ${greek(has[0])} has it.` : family !== 'major' ? `${and(has.map(greek))} have it.` : has[0] === rows[0] ? `${greek(has.at(-1))} and everything brighter have it.` : `${greek(has[0])} and everything darker have it.`}`; };
     const me = {
-      kind: 'idea', id: 'ruler', name: 'Mode ruler', labels: null, total: 1, least: () => string().f + 12, side: u => Math.max(7.4 * u, ...(rows.length ? rows : modesOf('major')).map(r => P.wide(greek(r), `600 ${1.6 * u}px FaceNews, FaceAcc, serif`))) + .3 * u, tall: (k, u) => 7 * Math.max(9.4 * k, 1.95 * u) + 1.5 * u,
+      kind: 'idea', id: 'ruler', stop: clearSlide, end: clearSlide, name: 'Mode ruler', labels: null, total: 1, least: () => string().f + 12, side: u => Math.max(7.4 * u, ...(rows.length ? rows : modesOf('major')).map(r => P.wide(greek(r), `600 ${1.6 * u}px FaceNews, FaceAcc, serif`))) + .3 * u, tall: (k, u) => 7 * Math.max(9.4 * k, 1.95 * u) + 1.5 * u,
       step, begin: () => ({ scale: FAMILIES.some(f => (f.modes ?? f[2]).includes(o.scale)) ? o.scale : 'mixolydian', ...(o.tonic ? { tonic: o.tonic } : {}), tab: 'neck', labels: 'notes' }), fresh() { guess = null; hot = null; told = ''; },
       scene(st) {
         const i = Math.max(0, sync()), sc = model.scene(model.clean({ ...st, tab: 'neck', show: 'scale', box: null, octaves: false, over: null, symbol: null, labels: 'notes', sys: undefined })), c = change(i), key_ = makeKey(st.tonic, rows[i].id), green = new Set(guess ? [] : c.map(x => mod(key_.tpc + x.to, 12))); moved = c; const on = string();
@@ -95,14 +117,40 @@ export function ideas(P) {
       rowsAt(g) { const pad = .75 * g.u, h = (g.pic.h - pad * 2) / rows.length; return rows.map((r, i) => ({ r, i, h, y: g.pic.y + pad + h * (i + .5) })); },
       loose(g) { const i = at(), row = me.rowsAt(g)[i], { s, f } = string(), green = new Set(guess ? [] : change(i).map(c => c.k)); if (!row) return []; return [...rows[i].steps, 12].map((x, j) => { const k = j % 7, home = k === 0; me.under[j] = keyOf(s, f + x); return piece(j, [g.mm(f + x), g.up(row.y)], home ? 'home' : green.has(k) ? 'colour' : 'tone', j === 7 ? '8' : label(i, k), { homeCue: home }); }); },
       under: [], echo(into) { me.under.forEach((k, j) => { const v = into[k]; if (v > into[keyOf(LOOSE, j)]) into[keyOf(LOOSE, j)] = v; }); },
+      drawn(g) {
+        const { f } = string(), list = me.rowsAt(g), i = at(), on = list[i], x = n => g.x(f + n);
+        const { u, k, pic } = g, top = pic.y, end = top + pic.h, scale = k * sizes(k).k, cs = change(i);
+        const mm = (a,b) => [g.back(a),g.up(b)], out = [];
+        out.push({ t:'lines', id:'wires', at:Array.from({length:g.to}, (_,j) => [mm(g.wire(j+1),top),mm(g.wire(j+1),end)]), w:'hair', a:.22 });
+        out.push({ t:'line', id:'nut', at:[mm(g.wire(0),top),mm(g.wire(0),end)], w:'firm', a:.72 });
+        if (hot != null) out.push({ t:'line', id:'lane', at:[mm(x(hot),top),mm(x(hot),end)], wide:10.8, tone:'ink', a:.07 });
+        for (const { r, i:j, y } of list) {
+          const here = j === i, named = here || guess?.i === j, weight = named ? 600 : 400;
+          const size = (here ? 1.6 : 1.32)*u, text = greek(r), width = P.wide(text, weight+' '+size+'px FaceNews, FaceAcc, serif');
+          out.push({ t:'text', id:'mode'+j, p:mm(g.x(0)-g.dir*(6.1*k+.35*u+width/2),y), text, face:'serif', size:size/scale, weight, a:named ? 1 : .72 });
+          if (here || guess && (j-i)*guess.d > 0) continue;
+          for (const [q,n] of [...r.steps,12].entries()) {
+            const bright = !guess && family==='major' && cs.some(c => c.row===j && c.k===q), home = q%7===0;
+            out.push({ t:'text', id:'degree'+(j*8+q), p:mm(x(n),y), text:q===7?'8':label(j,q),
+              tone:bright?'colour':home?'home':'ink', weight:hot===n || bright ? 700 : home ? 680 : 560, size:(hot===n?1.5:1.28)*u/scale });
+          }
+        }
+        if (on) {
+          out.push({ t:'line', id:'string', at:[mm(x(0),on.y),mm(x(12),on.y)], w:'line', a:.8 });
+          if (!guess && family==='major') for (const c of cs) {
+            const y = list[c.row].y, sign = Math.sign(on.y-y), dy = on.y-y;
+            const length = Math.hypot(x(c.to)-x(c.from),dy), r = 4.9*k/length;
+            const a = x(c.from), b = x(c.to);
+            out.push({ t:'line', id:'shift', at:[mm(a,y+sign*.68*u),mm(b+(a-b)*r,on.y-dy*r)], w:'firm', tone:'colour', arrow:true });
+          }
+        }
+        return out;
+      },
       draw(g, svg) {
-        const { s, f } = string(), list = me.rowsAt(g), i = at(), on = list[i], x = n => g.x(f + n), u = g.u, top = g.pic.y, end = top + g.pic.h, r = 4.2 * g.k, cs = change(i), keyed = new Set(guess ? [] : cs.map(c => c.k)); let out = '';
-        for (let n = 0; n <= g.to; n++) out += line(g.wire(n), top, g.wire(n), end, n ? 'wire' : 'nut'); if (hot != null) out += `<rect class="lane" x="${(x(hot) - 5.4 * g.k).toFixed(1)}" y="${top}" width="${(10.8 * g.k).toFixed(1)}" height="${g.pic.h}"/>`;
-        out += list.map(({ r: m, y, h }, j) => { const here = j === i, L = `<rect class="hit" x="${g.pic.x}" y="${(y - h / 2).toFixed(1)}" width="${g.pic.w}" height="${h.toFixed(1)}"/>` + txt(g.x(0) - 6.1 * g.k - .35 * u, y, greek(m), 'mode');
-          return `<g class="row${here ? ' on' : ''}${guess?.i === j ? ' next' : ''}" data-i="${j}" role="button" tabindex="0" aria-pressed="${here}" aria-label="${esc(show(parse(P.state().tonic)) + ' ' + greek(m))}">${L}${here || guess && (j - i) * guess.d > 0 ? '' : [...m.steps, 12].map((n, q) => { const k = q % 7; return txt(x(n), y, q === 7 ? '8' : label(j, k), 'num' + (k ? '' : ' home') + (hot === n ? ' hot' : '') + (!guess && family === 'major' && cs.some(c => c.row === j && c.k === k) ? ' green' : '')); }).join('')}</g>`; }).join('');
-        if (on) { const X = [...rows[i].steps, 12].map(x).sort((a, b) => a - b), gap = r + .7 * g.k; let a = X[0] + gap; for (const p of X) { if (p - gap > a) out += line(a, on.y, p - gap, on.y, 'str'); a = p + gap; }
-          if (!guess && family === 'major') for (const c of cs) { const from = list[c.row], y0 = from.y + (on.y > from.y ? 1 : -1) * .62 * u, y1 = on.y - (on.y > from.y ? 1 : -1) * (r + .32 * u), A = Math.atan2(y1 - y0, x(c.to) - x(c.from)), x1 = x(c.to) - Math.cos(A) * .3 * u, xa = x(c.from) + Math.cos(A) * .2 * u; out += line(xa, y0, x1, y1, 'go') + tip(x1, y1, A, .52 * u, 'go'); } }
-        svg.innerHTML = out; if (ghost && on) { slide(svg, x(ghost.from), x(ghost.to), on.y, r); ghost = null; }
+        const { s,f } = string(), x = n => g.x(f+n), i = at();
+        svg.innerHTML = me.rowsAt(g).map(({r,y,h,i:j}) =>
+          `<g class="row${j===i?' on':''}${guess?.i===j?' next':''}" data-i="${j}" role="button" tabindex="0" aria-pressed="${j===i}" aria-label="${esc(show(parse(P.state().tonic))+' '+greek(r))}"><rect class="hit" x="${g.pic.x}" y="${y-h/2}" width="${g.pic.w}" height="${h}"/></g>`).join('');
+        if (ghost) { slide(ghost); ghost = null; }
         // Press a row to go there. Drag up and down to run through them, hearing the note that moves each time.
         const rowOf = e => +(e.target.closest?.('[data-i]')?.dataset.i ?? -1), near = e => { const row = me.rowsAt(g)[at()]; if (!row || Math.abs(e.clientY - row.y) > row.h / 2) return -1; let b = -1, d = 6 * g.k; [...rows[at()].steps, 12].forEach((n, j) => { const q = Math.abs(e.clientX - x(n)); if (q < d) { d = q; b = j; } }); return b; };
         svg.onpointerdown = e => { const j = near(e); if (j >= 0) { const k = j % 7; if (guess) return answer(makeKey(P.state().tonic, P.state().scale).degrees[k].pc); sing(s, f + [...rows[at()].steps, 12][j]); hot = [...rows[at()].steps, 12][j]; told = who(k); P.redraw(); return; } const i2 = rowOf(e); if (i2 < 0) return; trail = true; go(i2); svg.setPointerCapture?.(e.pointerId); };
@@ -114,14 +162,14 @@ export function ideas(P) {
       // Home held low, the note where it was, the note where it is, and then the whole mode, so the ear gets the change first and the place it lives in second.
       play() { const { s, f } = string(), i = at(), c = change(i)[0], inst = P.instrument(), tonic = makeKey(P.state().tonic, 'major').tpc; let d = null; for (let q = 0; q < s && !d; q++) for (let g = low(q); g < low(q) + 8; g++) if (mod(midi(q, g), 12) === tonic) { d = { s: q, f: g }; break; } if (guess) { guess = null; } const up = [...rows[i].steps, 12];
         perform([...(d ? [{ ...d, t: 0, d: 4.4, v: .5 }, { ...d, t: 4.5, d: 4.6, v: .5 }] : []), { s, f: f + c.from, t: .8, d: 1.5, v: .8 }, { s, f: f + c.to, t: 2.4, d: 1.9, v: .9 }, ...up.map((n, j) => ({ s, f: f + n, t: 4.5 + j * .3, d: j === 7 ? 1.9 : .5, v: j === c.k ? .9 : .62 }))],
-          [{ t: .55, do: () => { me.lit = c; P.light(); P.mark([{ t: 'name', s, f: f + c.from, text: old(i, c), tone: 'colour' }]); } }, { t: 2.38, do: () => { P.mark([]); const g = P.geo(), row = me.rowsAt(g)[i]; slide(P.pic(), g.x(f + c.from), g.x(f + c.to), row.y, 4.2 * g.k); } }, { t: 4.3, do: () => { me.lit = null; P.light(); } }], () => { me.lit = null; P.mark([]); P.light(); }); },
+          [{ t: .55, do: () => { me.lit = c; P.light(); P.mark([{ t: 'name', s, f: f + c.from, text: old(i, c), tone: 'colour' }]); } }, { t: 2.38, do: () => { P.mark([]); slide(c); } }, { t: 4.3, do: () => { me.lit = null; P.light(); } }], () => { me.lit = null; P.mark([]); P.light(); }); },
       words() {
         const i = at(), r = rows[i], cs = change(i), c = cs[0], st = P.state(), key_ = makeKey(st.tonic, r.id), asked = kept('ruler').ask, info = c && { now: spelt(i, c.k), old: old(i, c) }, { s, f } = string(), n = P.instrument().n, chords = chordsOf(key_, false);
         // The three chords players reach for to bring a mode out, and the note that does it. The other families are worked out: whatever holds the green note.
         const T = family === 'major' && TELL[r.id], tell = T ? T[0] : c?.k, holds_ = ch => tell != null && ch.tones.some(t => t.pc === key_.degrees[tell].pc), plain_ = ch => !/°|dim|\+/.test(ch.symbol), three = T ? T[1].map(d => chords[d]) : [chords[0], ...[...chords.slice(1).filter(ch => holds_(ch) && plain_(ch)), ...chords.slice(1).filter(ch => !holds_(ch) && plain_(ch)), ...chords.slice(1)].slice(0, 2)];
         return [head('ruler', 'Mode ruler'), el('h1', {}, homeKey(me), ' ' + greek(r)), homes(me),
           guess ? [el('p.read.ask', {}, `One note ${guess.d > 0 ? 'drops' : 'climbs'} a fret to make ${greek(rows[guess.i])}. Which one? Press it.`), el('div.keys', {}, key('Show me', () => { settleOn('ruler', false); go(guess.i); }), key('Never mind', () => { guess = null; told = ''; P.redraw(); }, {}, '.plain'))]
-            : [el('p.read', {}, family === 'major' ? (way < 0 && UP[r.id] ? UP : DOWN)[r.id](info) : cs.length ? `Set beside ${greek(r.near)}, ${cs.length === 1 ? 'one note is' : word(cs.length).toLowerCase() + ' notes are'} different: ${and(cs.map(x => `${label(i, x.k)} where ${greek(r.near)} has ${makeKey(st.tonic, r.near.id).degrees[x.k].label}`))}.` : 'The scale this family is named for.'),
+            : [el('p.read', {}, family === 'major' ? (way < 0 && UP[r.id] ? UP : DOWN)[r.id](info) : cs.length ? `Set beside ${greek(r.near)}, ${cs.length === 1 ? 'one note is' : (cs.length === 2 ? 'two' : cs.length) + ' notes are'} different: ${and(cs.map(x => `${label(i, x.k)} where ${greek(r.near)} has ${makeKey(st.tonic, r.near.id).degrees[x.k].label}`))}.` : 'The scale this family is named for.'),
               c && family === 'major' ? el('p.shift', {}, el('b', {}, label(c.row, c.k), el('i', {}, '→'), label(i, c.k)), el('span.q', {}, `${info.old}, fret ${f + c.from}`, el('br'), `${info.now}, fret ${f + c.to}`)) : null],
           el('p.told', { role: 'status' }, told), guess ? null : [el('div.keys', {}, key('Brighter', () => step(-1), { 'aria-disabled': String(i === 0), title: 'Up' }, '.up'), key('Darker', () => step(1), { 'aria-disabled': String(i === rows.length - 1), title: 'Down' }, '.down')), el('div.keys', {}, playKey('Hear the note move', me.play)),
             el('div.chordrow', {}, el('h3', {}, 'Three chords that show it'), el('div.cards', {}, three.map((ch, j) => el('button.card_' + (j === 0 ? '.sand' : holds_(ch) ? '.mist' : '.sage'), { 'data-k': 'ic' + j, title: 'Hear it', on: () => P.hear(P.symbolOf(ch)) }, el('b', {}, show(ch.root) + ch.symbol), el('span', {}, (/^[♭♯]/.exec(label(i, ch.deg))?.[0] ?? '') + ch.roman), el('span.q', {}, j === 0 ? 'home' : holds_(ch) ? `has the ${label(i, tell)}` : 'away'), P.grip(P.symbolOf(ch))))))],
@@ -135,7 +183,7 @@ export function ideas(P) {
   function seam(o) {
     let shape = o.shape || 'fourths', seen = !!o.seen, told = '', tries = 0;
     const four = () => P.state().tuning === 'allFourths', open_ = () => { const i = P.instrument(); return Array.from({ length: i.n }, (_, s) => i.midi[s]); }, chain = () => { const M = open_(), by = shape === 'octaves' ? 12 : 5, over = shape === 'octaves' ? 2 : 1, out = [{ s: 0, f: 3, m: M[0] + 3 }]; for (let s = over; s < M.length; s += over) out.push({ s, m: out[0].m + by * out.length, f: out[0].m + by * out.length - M[s] }); return out; };
-    const bend = () => { const M = open_(); return M.findIndex((m, s) => s && m - M[s - 1] !== 5); }, first = () => chain().findIndex(q => q.f !== chain()[0].f + (shape === 'octaves' ? 2 * chain().indexOf(q) : 0)), shown = () => { const c = chain(), b = first(); return seen || b < 0 ? c : c.slice(0, b); }, nameAt = m => show(makeKey('G', 'major').degrees.find(d => d.pc === mod(m, 12))?.sp ?? parse(['C', 'Cs', 'D', 'Eb', 'E', 'F', 'Fs', 'G', 'Ab', 'A', 'Bb', 'B'][mod(m, 12)]));
+    const bend = () => { const M = open_(); return M.findIndex((m, s) => s && m - M[s - 1] !== 5); }, first = () => chain().findIndex((q, i, c) => q.f !== c[0].f + (shape === 'octaves' ? 2 * i : 0)), shown = () => { const c = chain(), b = first(); return seen || b < 0 ? c : c.slice(0, b); }, nameAt = m => show(makeKey('G', 'major').degrees.find(d => d.pc === mod(m, 12))?.sp ?? parse(['C', 'Cs', 'D', 'Eb', 'E', 'F', 'Fs', 'G', 'Ab', 'A', 'Bb', 'B'][mod(m, 12)]));
     const answer = (s, f) => { const q = chain()[first()]; if (s !== q.s) { told = `Press a fret on string ${P.instrument().n - q.s}.`; return P.redraw(); } if (f === q.f) { settleOn('seam', !tries); seen = true; told = ''; P.change({}); return me.play(); } tries++; told = f === q.f - 1 ? `Fret ${f} is where the pattern says. Listen: it lands a half step short.` : `Fret ${f} is ${Math.abs(f - q.f)} frets out. Think how the last few jumps went.`; P.redraw(); };
     const me = {
       kind: 'idea', id: 'seam', name: 'Why the shape bends', labels: null, total: 1, least: () => 12, side: () => 0, tall: (k, u) => 6 * Math.max(9.2 * k, 2.6 * u) + 2.4 * u, fresh() { seen = false; told = ''; tries = 0; },
@@ -144,15 +192,54 @@ export function ideas(P) {
       room(g) { const M = open_(), n = M.length, hi = chain().at(-1).m + 2, lo = M[0] - 1.4, x0 = g.pic.x + 1.2 * g.u, w = g.pic.w - 2.4 * g.u, x = m => g.flip(x0 + (m - lo) / (hi - lo) * w), pad = 1.3 * g.u, h = (g.pic.h - pad * 2) / n, y = s => g.pic.y + pad + h * (g.rowOf(s) + .5); return { M, n, x, y, h, hi }; },
       loose(g) { const { x, y } = me.room(g), b = first(); me.at = shown().map(q => ({ ...q, key: keyOf(q.s, q.f), x: x(q.m), y: y(q.s) })); return me.at.map((q, j) => piece(j, [g.back(q.x), g.up(q.y)], j === 0 ? 'root' : b >= 0 && j >= b ? 'colour' : 'tone', nameAt(q.m))); },
       echo(into) { me.at?.forEach((q, j) => { const v = into[q.key]; if (v > into[keyOf(LOOSE, j)]) into[keyOf(LOOSE, j)] = v; }); },
-      draw(g, svg) {
-        me.loose(g); const { M, n, x, y, h, hi } = me.room(g), u = g.u, r = 4.4 * g.k, c = me.at, odd = bend(); let out = '';
-        for (let s = 0; s < n; s++) { const end = Math.min(M[s] + 13, hi), num = f => !c.some(q => q.s === s && q.f === f); { const p = c.find(q => q.s === s), a = x(M[s]), z = x(end), far = r + .5 * g.k; if (p) { const w = Math.sign(z - a); out += line(a, y(s), p.x - w * far, y(s), 'str') + line(p.x + w * far, y(s), z, y(s), 'str'); } else out += line(a, y(s), z, y(s), 'str'); } for (let f = 0; M[s] + f <= end; f++) { if (num(f)) out += line(x(M[s] + f), y(s) - (f ? .3 : .85) * u, x(M[s] + f), y(s) + (f ? .3 : .85) * u, f ? 'tick' : 'nut'); if (num(f) && f && (f === 3 || f === 5 || f === 7 || f === 4 && s === odd - 1)) out += txt(x(M[s] + f), y(s) + .98 * u, String(f), 'fret' + (s === odd - 1 && f === 4 ? ' green' : '')); }
-          if (s) { const d = M[s] - M[s - 1]; out += line(x(M[s]), y(s) + (y(s - 1) > y(s) ? 1 : -1) * .85 * u, x(M[s]), y(s - 1) - (y(s - 1) > y(s) ? 1 : -1) * .2 * u, 'drop' + (d !== 5 ? ' green' : '')); }
-          out += txt(x(M[s]) - g.dir * .55 * u, y(s), `${n - s}  ${nameAt(M[s])}`, 'open_' + (s === odd && seen ? ' green' : '')); }
-        for (let i = 1; i < c.length; i++) { const a = c[i - 1], b = c[i], L = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; if (L > r * 2.6) out += line(a.x + ux * r * 1.12, a.y + uy * r * 1.12, b.x - ux * r * 1.12, b.y - uy * r * 1.12, 'path_'); }
-        if (!seen && first() > 0) { const q = chain()[first()]; out += txt(x(q.m), y(q.s), '?', 'what_ small'); }
-        svg.innerHTML = out; const near = e => { let b = -1, d = 7 * g.k; c.forEach((q, j) => { const w = Math.hypot(e.clientX - q.x, e.clientY - q.y); if (w < d) { d = w; b = j; } }); return b; };
-        svg.onpointerdown = e => { const j = near(e); if (j >= 0) sing(c[j].s, c[j].f); }; svg.onpointermove = e => { const j = near(e); P.board().hover(j >= 0 ? keyOf(LOOSE, j) : -1); svg.style.cursor = j >= 0 ? 'pointer' : ''; }; svg.onpointerup = svg.onpointercancel = svg.onkeydown = null;
+      drawn(g) {
+        me.loose(g);
+        const { M,n,x,y,hi } = me.room(g), { u,k } = g, c = me.at, odd = bend(), scale = k*sizes(k).k;
+        const mm = (a,b) => [g.back(a),g.up(b)], out = [];
+        for (let s=0; s<n; s++) {
+          const end = Math.min(M[s]+13,hi), a = x(M[s]), row = y(s), ticks = [];
+          out.push({ t:'line', id:'string'+s, at:[mm(a,row),mm(x(end),row)], w:'line', a:.8 });
+          out.push({ t:'line', id:'nut'+s, at:[mm(a,row-.85*u),mm(a,row+.85*u)], w:'firm' });
+          for (let f=1; M[s]+f<=end; f++) {
+            if (c.some(q=>q.s===s && q.f===f)) continue;
+            const px = x(M[s]+f), close = f===4 && s===odd-1;
+            ticks.push([mm(px,row-.3*u),mm(px,row+.3*u)]);
+            if (close || [3,5,7].includes(f)) out.push({ t:'text', id:'fret'+s+'-'+f, p:mm(px,row+u), text:String(f), size:.96*u/scale,
+              weight:close?700:560, tone:close?'colour':'ink', a:close?1:.73 });
+          }
+          out.push({ t:'lines', id:'ticks'+s, at:ticks, w:'fine', a:.56 });
+          if (s) {
+            const dir = Math.sign(y(s-1)-row), change = s===odd;
+            out.push({ t:'line', id:'drop'+s, at:[mm(a,row+dir*.85*u),mm(a,y(s-1)-dir*.2*u)], w:change?'firm':'fine',
+              dash:[.55,1.12], tone:change?'colour':'ink', a:change?1:.55 });
+          }
+          const title = (n-s)+'  '+nameAt(M[s]), w = P.wide(title,'600 '+u+'px FaceSans,FaceAcc');
+          out.push({ t:'text', id:'open'+s, p:mm(a-g.dir*(.55*u+w/2),row), text:title, size:u/scale, weight:600, tone:s===odd && seen?'colour':'ink' });
+        }
+        for (let i=1; i<c.length; i++) {
+          const a = c[i-1], b = c[i];
+          out.push({ t:'line', id:'jump'+i, at:[mm(a.x,a.y),mm(b.x,b.y)], w:'firm', a:.76, ends:[[LOOSE,i-1],[LOOSE,i]] });
+        }
+        if (!seen && first()>0) {
+          // Mark the string to try, without giving away the fret.
+          const {s} = chain()[first()];
+          out.push({ t:'text', id:'ask', p:mm(x(M[s])-g.dir*3.35*u,y(s)), text:'?', size:1.64*u/scale, face:'serif' });
+        }
+        return out;
+      },
+      draw(g,svg) {
+        me.loose(g);
+        const c = me.at, d = 5.5*g.k;
+        svg.innerHTML = c.map(({x,y,m,s,f},j) => `<rect class="hit" role="button" tabindex="0" data-i="${j}" aria-label="${nameAt(m)}, string ${P.instrument().n-s}, fret ${f}" x="${x-d}" y="${y-d}" width="${d*2}" height="${d*2}"/>`).join('');
+        const near = e => { let b = -1, d = 7 * g.k; c.forEach((q, j) => { const w = Math.hypot(e.clientX - q.x, e.clientY - q.y); if (w < d) { d = w; b = j; } }); return b; };
+        svg.onpointerdown = e => { const j = near(e); if (j >= 0) sing(c[j].s, c[j].f); };
+        svg.onpointermove = e => { const j = near(e); P.board().hover(j >= 0 ? keyOf(LOOSE, j) : -1); svg.style.cursor = j>=0 ? 'pointer' : ''; };
+        svg.onpointerup = svg.onpointercancel = null;
+        svg.onkeydown = e => {
+          const q = c[e.target.dataset.i];
+          if (!q || e.key!=='Enter' && e.key!==' ') return;
+          e.preventDefault(); e.stopPropagation(); sing(q.s,q.f);
+        };
       },
       spot(g) { const c = chain(), a = g.mm(1), z = g.mm(Math.max(...c.map(q => q.f)) + 1), rows = c.map(q => g.row(q.s)); return [Math.min(a, z) - 14, Math.min(...rows) - 13, Math.max(a, z) + 10, Math.max(...rows) + 13]; }, spill: true,
       touch(s, f, asking) { if (asking) return true; if (!seen && first() > 0) answer(s, f); return true; },

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twelve pictures on paper</title>
+<style>
+:root{--page:#eee3d2;--paper:#fff9eb;--ink:#342b20;--home:#204d9a;--change:#096249;--aim:#ad4013}
+@media(prefers-color-scheme:dark){:root{--page:#211f1a;--paper:#302b25;--ink:#f5e6ca;--home:#99c3fc;--change:#92d9bb;--aim:#ffaf76}}
+body{color:var(--ink);background:var(--page);font:clamp(16px,1.15vw,24px)/1.35 Georgia,serif;margin:auto;max-width:112em;padding:1em}
+h1,h2{font-weight:normal;margin:.4em 0}
+h1{font-size:1.75em} h2{font-size:1.35em}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:.95em;margin-bottom:2em}
+figure{margin:0} figcaption{padding:.35em}
+svg{background:var(--paper);display:block;width:100%}
+text{dominant-baseline:central;text-anchor:middle;font-size:15px}
+@media(max-width:950px){body{max-width:34em}section{grid-template-columns:1fr}}
+</style>
+<h1>Twelve pictures on paper</h1>
+<p>All in C. Compare the whole sound, the part to follow and a print that lets you read the two together.</p>
+<main></main>
+<script type="module">
+import { pictures } from './index.js'
+const notes = {
+  cadences:['The eight chords','Just the two highest notes of each pair','Compare the same rising step over two different bass notes.'],
+  secondary:['Three stacks','The top voice','Count one fret from F to F♯ and one more to G.'],
+  borrowed:['Three chords','A falling middle voice','Trace the descent below the high C that stays.'],
+  tritone:['Two dominants and home','The two pitches in common','Give the upper notes their jobs on each side of the change.'],
+  guides:['Three shells','Two lines in turn','Watch the seventh of each chord fall to the next third.'],
+  bass:['Every chord tone','The low part on its own','Read the bass under the chords and compare the size of each step.'],
+  pedal:['The three upper voices and the bass','The repeated note','Follow the same low C through three different jobs.'],
+  minors:['Each scale from its home','Only the notes the scales share','Line up matching notes and mark the three that drop by a fret.'],
+  motif:['Three sets of pitches','The shape of each tune','Keep the rhythm in the spacing, then mark the new ending.'],
+  target:['The notes and the chord','The approach to the target','Put the count beneath each pickup so the target lands on one.'],
+  form:['Pairs of notes','The names of the sections','Let each pair rise or fall to show which tune comes back.'],
+  overtones:['Two pairs of pitches','Only the two pairs of frequencies','Find the tall ticks among the other multiples and read the difference in hertz.']
+}
+const tone = t => 'var(--'+(['home','change','aim'].includes(t)?t:'ink')+')'
+function sketch(id,p,v) {
+  const path = (x,y,u,z,t,w=1.6,a=1) => '<path stroke="'+tone(t)+'" stroke-width="'+w+'" opacity="'+a+'" d="M'+x*600+' '+y*204+'L'+u*600+' '+z*204+'"/>'
+  const text = (x,y,s,t,size=15) => '<text x="'+600*x+'" y="'+204*y+'" fill="'+tone(t)+'" style="font-size:'+size+'px">'+s+'</text>'
+  const dot = q => '<circle cx="'+600*q.x+'" cy="'+204*q.y+'" r="11" fill="var(--paper)" stroke="'+tone(q.role)+'" stroke-width="1.6"/>'+text(q.x,q.y,q.name,q.role)
+  const label = l => text(l.x,l.y,l.text,l.role,l.role==='title'?17:14)
+  const stroke = l => path(l.x1,l.y1,l.x2,l.y2,l.role,l.role==='quiet'?1:2,l.role==='quiet'?.45:1)
+  const on = q => p.lines.some(l=> l.role!=='quiet'&&((q.x===l.x1&&q.y===l.y1)||(q.x===l.x2&&q.y===l.y2)))
+  if(!v)return p.labels.filter(l=>l.role==='title'&&(id!=='overtones'||l.x<.3)).map(label).join('')+p.pieces.map(dot).join('')
+  if(v===1) {
+    if(id==='form')return p.labels.map(label).join('')
+    if(id==='overtones')return p.comparisons.map(({pair:[a,b],gap},i)=>path(a.x,a.y-.08,a.x,a.y+.08,'home',3)+path(b.x,b.y-.08,b.x,b.y+.08,'ink',3)+text(.5,.21+i*.49,gap.toFixed(2)+' Hz')).join('')
+    if(id==='minors')return p.pieces.filter(q=>['C','D','F','G'].includes(q.name)).map(dot).join('')
+    if(id==='tritone')return p.pieces.filter(q=>q.role==='tone').map(dot).join('')
+    return p.lines.filter(l=>l.role!=='quiet').map(stroke).join('')+p.pieces.filter(q=>on(q)||q.role==='aim').map(dot).join('')
+  }
+  let extra=''
+  if(id==='cadences') ['+1','Same','−1','+1'].forEach((s,i)=>extra+=text((i+.5)/4,.375,s))
+  if(id==='secondary'||id==='borrowed') [.325,.675].forEach(x=>extra+=text(x,id==='secondary'?.42:.53,id==='secondary'?'+1':'−1','change'))
+  if(id==='guides'||id==='tritone') extra+=text(.31,.59,id==='guides'?'−1':'Same pitch')+text(.65,.37,'−1')
+  if(id==='pedal') ['Root','Fifth','Outside','Root'].forEach((s,i)=>extra+=text(.135+i*.243,.795,s,'home',13))
+  if(id==='motif') ['Start','Two frets up','New ending'].forEach((s,i)=>extra+=text((i+.5)/3,.235,s))
+  if(id==='bass') for(const l of p.lines.filter(l=>l.role==='change')) extra+=text((l.x1+l.x2)/2,(l.y1+l.y2)/2-.085,'−'+Math.round((l.y2-l.y1)/.026),'change',13)
+  if(id==='minors') for(const q of p.pieces.filter(q=>q.role==='change')) extra+=text(q.x,.945,'−1','change')
+  if(id==='form') for(const q of p.pieces)q.y+=(q.id%2?1:-1)*(q.name==='D'&&q.id%2||q.name==='G'&&!(q.id%2)&&q.id<14?.025:-.025)
+  const lines = id==='form'?p.lines.map(l=>{const a=p.pieces.find(q=>q.x===l.x1&&Math.abs(q.y-l.y1)<.04),b=p.pieces.find(q=>q.x===l.x2&&Math.abs(q.y-l.y2)<.04);return a&&b?{...l,y1:a.y,y2:b.y}:l}):p.lines
+  return lines.map(stroke).join('')+p.labels.map(label).join('')+extra+p.pieces.map(dot).join('')
+}
+for (const [id,fn] of Object.entries(pictures)){
+  const heading=document.createElement('h2'),row=document.createElement('section')
+  heading.textContent=fn().title
+  for(let i=0;i<3;i++) {
+    const figure=document.createElement('figure')
+    figure.innerHTML='<svg viewBox="0 0 600 204" role="img" aria-label="'+notes[id][i]+'">'+sketch(id,fn(),i)+'</svg><figcaption>'+(i===2?'<strong>Try this. </strong>':'')+notes[id][i]+'</figcaption>'
+    row.append(figure)
+  }
+  document.querySelector('main').append(heading,row)
+}
+</script>
+</html>

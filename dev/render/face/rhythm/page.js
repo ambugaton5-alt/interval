@@ -2,8 +2,9 @@
 // The pick itself moves the way an arm does: quickest through the strings, still for an instant at each end. An eye can follow that almost as surely as an ear follows a click (Gan and others, Scientific Reports 2015; Iversen and others, Cognition 2015).
 // Four steps with less help each time: the hand alone, then the strokes, then from memory, then without the click. Every round you play leaves a row of marks under the strings, printed once the round is over, so that you listen while you play and look afterwards.
 // The score is always a Groove document. It is played on the band's own clock, through P.rhythm.
+import { print } from './ink.js'
 import * as model from '../model.js'; import { clamp, keyOf } from '../kit.js';
-import { all } from './all.js'; import { layout, edit } from './score.js'; import { fromPulse } from './pulse.js'; import { rhythmPlan } from './play.js'; import { hand, at, path, pushes, plays } from './hand.js'; import { reading, tell, meant } from './mine.js'; import { around, made } from './cut.js';
+import { all } from './all.js'; import { layout, edit } from './score.js'; import { fromPulse } from './pulse.js'; import { rhythmPlan } from './play.js'; import { hand, at, plays } from './hand.js'; import { reading, tell } from './mine.js'; import { around, made } from './cut.js';
 const LOOSE = 15, AMP = 10, PICK = 9.6, ROWS = 6, r1 = v => Math.round(v * 10) / 10, LOW = [40, 45, 50, 55, 59, 64];
 // The words where a stroke gets ahead of the beat show how far.
 const PULLS = new Set(['syncopation', 'anticipation', 'tie', 'dotted-note', 'tresillo']);
@@ -18,7 +19,7 @@ const FEELS = [[0, 'Straight'], [.4, 'A little'], [1, 'Swung'], [1.5, 'Hard']], 
 const fit = (l, room, wide) => l.find(t => wide(t) < room) ?? l.at(-1);
 
 export function rhythms(P, K) {
-  const { el } = P, { txt, line, piece, key, playKeyOf, swap, head, hush, settleOn, songs, and } = K, G = globalThis.IntervalGroove;
+  const { el } = P, { line, piece, key, playKeyOf, swap, head, hush, settleOn, songs, and } = K, G = globalThis.IntervalGroove;
   return function rhythm(o) {
     const ex = o.term && all.find(x => x.id === o.term), song = o.song, id = ex ? 'r:' + ex.id : o.id || 'lesson-rhythm', byEar = id === 'r:ear'; let kind = P.store.earKind || 'eighths', section = o.section || 0, first = byEar ? made(kind) : song ? song.doc(section) : o.block ? fromPulse(o.block, o.state || 0) : o.doc || ex.doc;
     let turn = 0, on = 'one', doc = first, past = [], seen = !byEar && (!!o.seen || !ex), whole = null, yours = false, asked = false, step = o.step || 'strokes', tool = o.tool || null, bpm = 0, chord = 0, busy = false, now = null, bare = byEar, marks = [], round = -1, inked = -1, said = [], told = null, ear = null;
@@ -55,8 +56,8 @@ export function rhythms(P, K) {
     // ---- Time ----  The page calls this on every frame, as heard.
     function frame(q) {
       now = q; const g = me.geo, svg = P.pic(), pick = svg.querySelector('.pick_'), bar = svg.querySelector('.now_'); if (!g || !me.R) return; const M = shape(), beat = q?.plan.counting ? null : q?.beat;
-      if (q && !q.plan.counting && q.plan.round !== round) { const was = bare; round = q.plan.round; bare = bareOn(q.plan.pass); dry(round - 1); const t = turnOf(q.plan.pass), mine_ = byEar && !seen && q.plan.pass % 2 === 1; if (was !== bare || t !== turn || mine_ !== yours) { turn = t; yours = mine_; P.redraw(); } } const dark = !!q && !q.plan.counting && silent(q.plan.pass); if (pick) { pick.style.opacity = dark ? 0 : 1; pose(pick, q); } if (bar) { bar.style.opacity = beat == null || dark ? 0 : 1; if (beat != null) bar.setAttribute('transform', `translate(${r1(me.R.x(Math.min(beat, M.beats) / M.beats))} 0)`); }
-      const n = q && !dark ? Math.floor(q.beat + 1e-3) : -1; if (n !== me.lit) { me.lit = n; svg.querySelectorAll('.count_.beat').forEach((t, i) => t.classList.toggle('on', i === n)); }
+      if (q && !q.plan.counting && q.plan.round !== round) { const was = bare; round = q.plan.round; bare = bareOn(q.plan.pass); const rowsChanged = dry(round - 1); const t = turnOf(q.plan.pass), mine_ = byEar && !seen && q.plan.pass % 2 === 1; if (rowsChanged || was !== bare || t !== turn || mine_ !== yours) { turn = t; yours = mine_; P.redraw(); } } const dark = !!q && !q.plan.counting && silent(q.plan.pass); if (pick) { pick.style.opacity = dark ? 0 : 1; pose(pick, q); } if (bar) { bar.style.opacity = beat == null || dark ? 0 : 1; if (beat != null) bar.setAttribute('transform', `translate(${r1(me.R.x(Math.min(beat, M.beats) / M.beats))} 0)`); }
+      const n = q && !dark ? Math.floor(q.beat + 1e-3) : -1; if (n !== me.lit) { me.lit = n; const cursor = svg.querySelector('.beatHand'), beat = M.counts.find(c => c.beat === n); if (cursor) { cursor.style.opacity = beat ? '1' : '0'; if (beat) cursor.setAttribute('cx', me.R.x(beat.x)); } }
       if (q && !q.plan.counting && M.strum && step !== 'hand') { const sec = (q.beat - (q.plan.startBeat || 0)) * q.plan.secPerBeat, s = grips().strokes.findLast(z => z.t <= sec + .001); if (s && s.i !== chord) { chord = s.i; P.redraw(); } }
     }
     // The pick hangs over the strings before the first stroke, and swings from there.
@@ -66,8 +67,12 @@ export function rhythms(P, K) {
     const mark = b => { if (!now || now.plan.counting && b < now.plan.beatsPerBar - .5) return; const M = shape(), beats = now.plan.counting ? now.plan.beatsPerBar : M.beats; let r = now.plan.round, q = b; if (now.plan.counting) { r = 0; q = b - beats; } while (q < 0) { q += M.beats; r--; } while (q >= M.beats) { q -= M.beats; r++; } if (r < 0 && q < M.beats - .5) return; if (byEar && !seen) { if (q > M.beats - .4) { q -= M.beats; r++; } if (r % 2 !== 1) return; r = (r - 1) / 2; } marks.push({ round: r, b: q }); if (marks.length > 900) marks.splice(0, 300); };
     const tapped = e => { if (!now) return; const late = Math.max(0, performance.now() - (e?.timeStamp || performance.now())) / 1000; mark(now.beat - late / now.plan.secPerBeat); };
     // The marks of a round are printed when it is over. Six rounds stay, the newest nearest the strings.
-    function dry(upto) { if (byEar && !seen) return; if (upto <= inked || upto < 0) return; inked = upto; const n = P.pic().querySelector('.mine_'); if (n) n.innerHTML = rows(); }
-    function rows() { const R = me.R, M = shape(), u = me.geo.u, h = R.rowH, have = [...new Set(marks.filter(m => m.round <= inked && m.round >= 0).map(m => m.round))].slice(-ROWS).reverse(), lag = marks.length > 5 ? reading(marks, M.places.map(s => s.x * M.beats), M.beats, spb()).lag / 1000 / spb() : 0; const at_ = M.places.map(s => s.x * M.beats), says = !busy && told?.place != null ? told.place : -1; if (!have.length) return ''; return at_.map(b => `<path class="guide_" d="M${r1(R.x(b / M.beats))} ${r1(R.mine - .2 * u)}V${r1(R.mine + ROWS * h)}"/>`).join('') + have.map((r, i) => marks.filter(m => m.round === r).map(m => { let b = m.b - lag; if (b < -.4) b += M.beats; const x = R.x(b / M.beats), y = R.mine + i * h, on = says < 0 || meant(b, at_, M.beats, .45)?.i === says; return `<path class="tick_${says >= 0 && on ? ' that_' : ''}" style="opacity:${((1 - i * .12) * (on ? 1 : .42)).toFixed(2)}" d="M${r1(x)} ${r1(y)}v${r1(h * .74)}"/>`; }).join('')).join(''); }
+    function dry(upto) {
+      if (byEar && !seen || upto <= inked || upto < 0) return false;
+      const changed = marks.some(m => m.round > inked && m.round <= upto);
+      inked = upto;
+      return changed;
+    }
     const where = i => { const M = shape(), s = M.places[i], beats = doc.meter.beats, b = s.beat % beats, n0 = Math.floor(b + 1e-6), n = doc.says ? M.counts.find(c => Math.abs(c.beat - n0) < .01)?.text ?? n0 + 1 : n0 + 1, said_ = M.counts.find(c => Math.abs(c.beat - s.beat) < .01)?.text, part = b - n0 < .01 || !said_ || said_ === '·' ? null : said_ === '&' ? 'and' : said_, what = s.hit.dir ? s.hit.dir === 'up' ? 'the upstroke' : 'the downstroke' : 'the stroke'; return `${what} on ${part ? `the “${part}” of ${n}` : n}${doc.bars > 1 ? ` in bar ${Math.floor(s.beat / beats) + 1}` : ''}`; };
     const look = () => { const M = shape(); if (marks.length) { told = tell(reading(marks, M.places.map(s => s.x * M.beats), M.beats, spb()), where); said = told.words; } };
 
@@ -88,24 +93,30 @@ export function rhythms(P, K) {
         if (!busy || !now || now.plan.counting) return; const S = now.plan.secPerBeat, beats = shape().beats, off = silent(now.plan.pass); me.at?.forEach((q, j) => { let dt = (now.beat - q.s.x * beats) * S; if (dt < 0) dt += beats * S; const v = off || dt > 1.4 ? 0 : (q.s.hit.v ?? .7) * Math.exp(-dt / (q.strum ? .34 : .13)), k = keyOf(LOOSE - Math.floor(j / 32), j % 32); if (v > .02) into[k] = Math.max(into[k], v); });
         const sec = (now.beat - (now.plan.startBeat || 0)) * S; for (const e of now.plan.events) if (e.inst === 'gtr' && e.k === 'pluck' && !(e.mute === 1 && step === 'hand') && e.t <= sec && sec < e.t + e.duration) { const k = keyOf(e.s, e.n - LOW[e.s]); into[k] = Math.max(into[k], e.v * Math.exp(-(sec - e.t) / .7) * (e.mute ? .4 : 1)); }
       },
+      drawn(g) {
+        me.loose(g);
+        const { u } = g, { w, M } = me.R, hasStrum = M.strum && me.at.some(q => q.strum);
+        const prompt = fit(byEar && !seen ? busy ? yours ? ['Your turn. Play it back.'] : ['Listen'] : ['What you play is kept out of sight until you ask to see it', 'Yours stays hidden until you ask'] : busy || ear ? ['Your strokes are printed here, one row for each time round', 'Tap here. One row each time round'] : ['Play along, on the guitar, with ↓ and ↑ or by tapping here. Your strokes are printed in this space', 'Start it, then tap here in time'], w, t => P.wide(t, `400 ${1.02 * u}px FaceSans`));
+        return print(g, me.R, me.at, {
+          doc, bare, showPulls: PULLS.has(ex?.id) || song && me.pulls,
+          strokes: hasStrum ? grips().strokes : [], start: hasStrum ? plan0().startBeat || 0 : 0,
+          seconds: hasStrum ? plan0().secPerBeat : 1, amplitude: AMP, rowCount: ROWS,
+          marks, inked, discussed: !busy && told?.place != null ? told.place : -1,
+          period: spb(), prompt, call: byEar && !seen && busy
+        });
+      },
       draw(g, svg) {
-        me.loose(g); const R = me.R, M = R.M, { k, u } = g, { x, x0, w } = R, r = 4.75 * k, cy = R.top - 2.05 * u; let s = '';
-        // The count, with the beats grouped as they are felt.
-        let b0 = 0; for (const n of M.groups) { const a = x(b0 / M.beats), z = x((b0 + n) / M.beats) - .45 * u; s += `<path class="bow_" d="M${r1(a)} ${r1(cy + 1.55 * u)}v${r1(-.5 * u)}H${r1(z)}"/>`; b0 += n; } for (let i = 1; i < doc.bars; i++) { const X = x(i / doc.bars) - Math.min(r + .6 * u, w / M.beats * .24); s += line(X, cy + .9 * u, X, R.end, 'nut'); }
-        const step_ = w * (M.counts.length > 1 ? M.counts[1].x - M.counts[0].x : 1), said_ = M.strum && M.click ? M.click.slots.filter(plays) : [], clicks = said_.length === M.beats && said_.every(c => c.beat % 1 === 0) ? [] : said_; for (const c of M.counts) { const beat = c.beat % 1 === 0; if (!beat && step_ < 1.1 * u) continue; s += txt(x(c.x), cy, c.text, 'count_' + (beat ? ' beat' : '')); } for (const c of clicks) s += `<circle class="clk_" cx="${r1(x(c.x))}" cy="${r1(cy - 1.25 * u)}" r="${r1((c.kind === 'Accent' ? .26 : .17) * u)}"/>`;
-        // A stroke that gets to the next strong beat before the beat does.
-        if (M.strum && (PULLS.has(ex?.id) || song && me.pulls)) for (const p of pushes(M.strum.slots, doc.meter, doc.bars)) { const a = x(p.from.x), z = p.over ? x(1) : x(p.to / M.beats), y = cy - 1.05 * u, h = 1.25 * u; s += `<path class="pull_" d="M${r1(z - .2 * u)} ${r1(y)}C${r1(z - (z - a) * .2)} ${r1(y - h)} ${r1(a + (z - a) * .2)} ${r1(y - h)} ${r1(a + .15 * u)} ${r1(y)}"/><path class="pull_" d="M${r1(a + .2 * u)} ${r1(y - .62 * u)}L${r1(a + .12 * u)} ${r1(y)}L${r1(a + .75 * u)} ${r1(y - .18 * u)}"/>`; }
+        // Only the travelling pick and clock hands move above the ink.
+        me.loose(g);
+        const R = me.R, { M, x, x0, w } = R, { k, u } = g, r = 4.75 * k, cy = R.top - 2.05 * u;
+        const top = M.strum ? M.rest.length ? R.y(0) - 8 * k : null : cy + 1.2 * u;
+        let s = '<circle class="beatHand" fill="currentColor" style="opacity:0" cy="' + r1(cy + .76*u) + '" r="' + r1(.14*u) + '"/>';
+        if (top != null) s += `<g class="now_" style="opacity:0">${line(0, top, 0, R.end, 'nowline_')}</g>`;
         if (M.strum) {
-          const Y = R.line, hits = me.at.filter(q => q.strum), pass = M.cross.filter(c => !(c.slot && hits.length)), strings = (a, z, cls = '') => `<g class="strings_ ${cls}" mask="url(#cl1)">${[0, 1, 2, 3, 4, 5].map(i => `<path style="stroke-width:${((.2 - i * .022) * k).toFixed(2)}" d="M${r1(a)} ${r1(Y + (i - 2.5) * .62 * k)}H${r1(z)}"/>`).join('')}</g>`, hole = (q, rr) => `<circle cx="${r1(q.x)}" cy="${r1(q.y)}" r="${r1(rr)}"/>`; s += `<defs><mask id="cl1" maskUnits="userSpaceOnUse" x="0" y="0" width="${g.W}" height="${g.H}"><rect width="${g.W}" height="${g.H}" fill="#fff"/>${hits.map(q => hole(q, r + 1)).join('')}${pass.map(c => hole({ x: x(c.x / M.beats), y: Y }, 1.55 * k)).join('')}</mask><mask id="cl2" maskUnits="userSpaceOnUse" x="0" y="0" width="${g.W}" height="${g.H}"><rect width="${g.W}" height="${g.H}" fill="#fff"/>${hits.map(q => hole(q, r + 1)).join('')}</mask></defs>`;
-          // How long each stroke rings: to the next one, to a rest, or on through a tie.
-          if (hits.length) { const S = plan0().secPerBeat, s0 = plan0().startBeat || 0; for (const g_ of grips().strokes) { const e = g_.n[0], a = e.t / S + s0, z = Math.min(M.beats, (e.t + e.duration) / S + s0); if (e.mute) continue; s += strings(x(a / M.beats), Math.max(x(a / M.beats) + r, x(z / M.beats) - .25 * u), 'ring_'); } }
-          s += strings(x0 - r * .4, x0 + w) + `<path class="arm_" mask="url(#cl2)" d="${path(M.cross, M.beats, b => clamp(x(b / M.beats), x0 - r * .1 - w * .02, x0 + w), y => Y - y * AMP * k)}"/>` + txt(x0 - r - .9 * u, Y, M.strum.name, 'part_');
-          let was_ = ''; for (const q of M.strum.slots) { const ch = q.hit?.marks?.find(z => z.startsWith('chord:')); if (ch && !bare && ch.slice(6) !== was_) { was_ = ch.slice(6); s += txt(x(q.x), cy + 2.75 * u, was_, 'chord_'); } if (q.hit?.marks?.includes('pickup') && !M.strum.slots[M.strum.slots.indexOf(q) - 1]?.hit?.marks?.includes('pickup')) s += txt(x(q.x), Y + r + 1 * u, 'Pickup', 'chord_'); }
+          const S = PICK * k * 256 / 176;
+          s += `<image class="pick_" href="${new URL(`./pick-${P.state().night ? 'night' : 'day'}.png`, import.meta.url)}" width="${r1(S)}" height="${r1(S)}"/>`;
         }
-        M.rest.forEach((l, i) => { const Y = R.y(i); s += txt(x0 - r - .9 * u, Y, l.name, 'part_'); let a = x0 - r * .2; for (const q of me.at.filter(q => q.l === l).sort((a, b) => a.x - b.x)) { if (q.x - r - a > 1) s += line(a, Y, q.x - r, Y, 'rail_'); a = q.x + r; } if (a < x0 + w) s += line(a, Y, x0 + w, Y, 'rail_'); if (l.voice !== 'click') for (const q of l.slots) if (!q.hit) s += `<circle class="rest_" cx="${r1(x(q.x))}" cy="${r1(Y)}" r="${r1(.15 * u)}"/>`; });
-        // Where yours are printed.
-        const M_ = R.mine + ROWS * R.rowH * .5; s += txt(x0 - r - .9 * u, M_, 'You', 'part_ you_') + `<g class="mine_"></g>` + (!M.strum ? `<g class="now_" style="opacity:0">${line(0, cy + 1.2 * u, 0, R.end, 'nowline_')}</g>` : M.rest.length ? `<g class="now_" style="opacity:0">${line(0, R.y(0) - 8 * k, 0, R.end, 'nowline_')}</g>` : ''); if (M.strum) { const S = PICK * k * 256 / 176; s += `<image class="pick_" href="${new URL(`./pick-${P.state().night ? 'night' : 'day'}.png`, import.meta.url)}" width="${r1(S)}" height="${r1(S)}"/>`; }
-        svg.innerHTML = s; svg.querySelector('.mine_').innerHTML = rows(); if (!marks.some(m => m.round <= inked)) svg.querySelector('.mine_').innerHTML = txt(x0, M_, fit(byEar && !seen ? busy ? yours ? ['Your turn. Play it back.'] : ['Listen'] : ['What you play is kept out of sight until you ask to see it', 'Yours stays hidden until you ask'] : busy || ear ? ['Your strokes are printed here, one row for each time round', 'Tap here. One row each time round'] : ['Play along, on the guitar, with ↓ and ↑ or by tapping here. Your strokes are printed in this space', 'Start it, then tap here in time'], w, t => P.wide(t, `400 ${1.02 * u}px FaceSans`)), 'wait_' + (byEar && !seen && busy ? ' turn_' : '')); me.lit = null; frame(now);
+        svg.innerHTML = s; me.lit = null; frame(now);
         // A press on a stroke plays it. While the rhythm is being changed, a press on any place in it changes that place.
         const all = [M.strum && [M.strum, R.line], ...M.rest.map((l, i) => [l, R.y(i)])].filter(Boolean), hit = e => { let b = null, d = Math.max(r * 1.1, Math.min(1.7 * u, w * .03)); for (const [l, Y] of all) for (const q of l.slots) { const W = Math.hypot(e.clientX - x(q.x), e.clientY - Y); if (W < d) { d = W; b = { l, q }; } } return b; };
         svg.onpointerdown = e => { if (busy && !tool) return tapped(e); const h = hit(e); if (!h) return; if (tool && h.q.editable && M.lanes.indexOf(h.l) < doc.lanes.length) return set(edit(doc, M.lanes.indexOf(h.l), h.q.at, tool)); if (h.l === M.strum && plays(h.q) && !busy) { const n = grips().strokes.reduce((a, b) => Math.abs(b.t / plan0().secPerBeat + (plan0().startBeat || 0) - h.q.x * M.beats) < Math.abs(a.t / plan0().secPerBeat + (plan0().startBeat || 0) - h.q.x * M.beats) ? b : a); K.strike(n.n.map((q, i) => ({ s: q.s, f: q.n - LOW[q.s], t: i * .008, d: 1.6, v: h.q.hit.v }))); if (n.i !== chord) { chord = n.i; P.redraw(); } } };
