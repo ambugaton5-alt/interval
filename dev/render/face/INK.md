@@ -132,11 +132,11 @@ The numbers were set against a photograph of a printed card, Piet Mondrian's cal
 
 | | Card | Ours |
 | --- | --- | --- |
-| Middle of a letter, beside bare paper | 10 to 13% | 10 to 11% |
+| Middle of a stroke, beside bare paper | 10 to 13% | 10 to 11%. In letters 6%: darker than the card on purpose, to be read from three feet |
 | Paper .04 mm from the edge | 79% | 83% |
 | .09 mm | 87% | 88% |
 | .17 mm | 93% | 93% |
 | .34 mm | 97% | 96% |
 | How far the edge strays from its own smooth line | .0089 mm | .0086 mm |
 
-Every one of these can be tried from the address: `?body= seen= paler= typed= firm= mottle= rim= creep= spread= skip= shade= sift= tide= tintd= tintn=` for the marks, `?laid= uneven= edge= bite= proud= inkn=` for strings, frets and the whole.
+Every one of these can be tried from the address: `?body= seen= paler= full= typed= firm= mottle= rim= creep= spread= skip= shade= sift= tide= tintd= tintn=` for the marks, `?laid= uneven= edge= bite= proud= inkn=` for strings, frets and the whole.
