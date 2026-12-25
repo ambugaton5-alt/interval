@@ -81,7 +81,8 @@ export function listen(s,route,draw,down=false) {
   const strings=new Set()
   const notes=tones.map(n=>{
     const options=spots.filter(p=>p.midi===root+n && !strings.has(p.string))
-    const p=options.at(-1)
+    // Four strings can't always give each note its own. The page seats the chord in one hand afterwards.
+    const p=options.at(-1) ?? spots.find(p=>p.midi===root+n)
     strings.add(p.string)
     return p
   }), target=notes.at(-1)

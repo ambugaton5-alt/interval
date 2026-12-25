@@ -70,3 +70,5 @@
 /* Two hard bars (bars/page.js). The picture is printed in the sheet; only what moves with the music lies over it. */
 .where_{margin-top:.1em!important}.three_{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin-top:calc(var(--u)*.7)}.three_ .pkey{padding-inline:.4em;justify-content:center}.three_ .pkey[disabled]{opacity:.42;pointer-events:none}.state_{margin-top:calc(var(--u)*.6)!important;font-size:1em;line-height:1.45;min-height:2.9em}.lab_{margin-top:calc(var(--u)*.9)}
 .ground{margin-top:calc(var(--u)*1)}.ridge{cursor:ew-resize;touch-action:none;border-bottom:1.5px solid var(--rule)}.ridge svg{display:block;width:100%;height:calc(var(--u)*3.2)}.ridge rect{fill:var(--quiet);opacity:.5}.ridge rect.on{fill:var(--root,#c9562f);opacity:1}.ridge path{stroke:var(--rule);stroke-width:1.5;vector-effect:non-scaling-stroke;fill:none}.ridge:focus-visible{outline:2px solid var(--home);outline-offset:3px}#idea .ridge_{margin-top:.45em}
+
+.words .kinds_,#idea .kinds_{margin-top:calc(var(--u)*2.1);font-size:.88em;font-weight:560;color:var(--quiet)}#idea .kinds_+.pick2,#idea .kinds_+.pick2+.pick2{margin-top:calc(var(--u)*.35)}
