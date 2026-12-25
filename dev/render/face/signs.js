@@ -76,12 +76,15 @@ const SIGNS = {
   cross(b, i) { const [x, y] = i.p || b.at(i.s, i.f), d = 1.55, l = (dx, dy, from, to) => ({ k: 'stroke', pts: [[x - dx, y - dy], [x + dx, y + dy]], w: PEN.firm, a: .8, from, to }); return { kind: 'cross', tone: 'ink', len: 6, prims: [{ k: 'shape', p: [x, y], shape: 0, r: 2.7, w: 0, cut: 0, strings: true }, l(d, d, 0, .5), l(-d, d, .5, 1)] }; },
   dot: (b, i) => ({ kind: 'dot', tone: i.tone || 'ink', len: 2, prims: [{ k: 'shape', p: i.p || b.at(i.s, i.f), shape: i.shape || 0, r: i.r ?? .95, w: 0, a: i.a ?? 1 }] }),
   ring(b, i) { const t = i.p ? null : b.find(i.s, i.f); return { kind: 'ring', tone: i.tone || 'ink', len: 30, note: t, prims: ring(i.p || b.at(i.s, i.f), i.r ?? ringAt(t), i.kind) }; },
-  name(b, i) { const p = i.p || b.at(i.s, i.f), t = i.p ? null : b.find(i.s, i.f); return { kind: 'note', tone: i.tone || 'ink', len: 25, prims: [{ k: 'shape', p, shape: 0, r: 3.9, w: 0, cut: t && !t.solid && t.shape ? 1.0 : .4, strings: true }, ...(i.ring === false ? [] : [{ k: 'shape', p, shape: 0, r: 3.9, w: i.soon ? PEN.line : PEN.fine, dash: i.soon ? [1.25, .79] : null }]), type(p, i.text, wide(i.text, 3.36), i.soon ? 560 : 640, { from: .25, to: .85 })] }; }
+  name(b, i) { const p = i.p || b.at(i.s, i.f), t = i.p ? null : b.find(i.s, i.f); return { kind: 'note', tone: i.tone || 'ink', len: 25, prims: [{ k: 'shape', p, shape: 0, r: 3.9, w: 0, cut: t && !t.solid && t.shape ? 1.0 : .4, strings: true }, ...(i.ring === false ? [] : [{ k: 'shape', p, shape: 0, r: 3.9, w: PEN.fine, to: .6 }]), type(p, i.text, wide(i.text, 3.36), 640, { from: .4, to: .95 })], waits: i.soon }; }
 };
 export const isLine = m => m.kind === 'line' || m.kind === 'arc' || m.kind === 'warp';      // laid first, so that notes and words clear them away
-export const signOf = (b, i, z = sizes(9)) => prims(b, { key: i.t + JSON.stringify([i.s, i.f, i.p, i.kind, i.text, i.soon]), item: i, ...SIGNS[i.t](b, i, z) });
+// A mark that comes and goes over the picture. A broken ring there is round a note of the chord that comes, so it is drawn as every coming note is.
+export const signOf = (b, j, z = sizes(9)) => { const i = j.t === 'ring' && j.kind === 'octave' ? { ...j, kind: 'next', waits: true } : j; return prims(b, waiting({ key: i.t + JSON.stringify([i.s, i.f, i.p, i.kind, i.text, i.soon]), item: i, ...SIGNS[i.t](b, i, z) })); };
 
 // ---- Everything printed in a picture ----
+// What is still to come waits for its ink until it is heard: the notes of the next chord, their rings, the arrows that lead to them, and whatever a picture asks for (waits: true).
+const waiting = m => { const t = m.note, a = m.item; m.waits = !!(m.waits || t?.waits || a?.waits || t && t.ring === 'next' && (m.kind === 'ring' || !t.solid) || m.kind === 'arc' && a?.kind === 'voice' && a.arrow && m.rim?.[1]?.ring === 'next'); if (m.waits) m.key += '*'; if (t?.blank || a?.blank) { m.plan = 0; m.key += '0'; } return m; };
 export function signsOf(b, z = sizes(9)) {
   const raw = [], put = (key, m, more) => { if (m) raw.push({ key, ...m, ...more }); }, own = i => ({ item: i, layer: i.layer });
   for (const i of b.scene.ink) if (i.t !== 'arc' && SIGNS[i.t]) put(i.t[0] + JSON.stringify(i), SIGNS[i.t](b, i, z), own(i)); for (const a of b.arcs) put('a' + JSON.stringify([a.a, a.b, a.text, a.tone, a.arrow, a.kind, a.layer]), SIGNS.arc(b, a), own(a));
@@ -90,7 +93,7 @@ export function signsOf(b, z = sizes(9)) {
   for (const t of b.printed) put('n' + [t.p, t.role, t.label, t.sub, t.hue, t.dim, t.ring === 'next'], note(t, z, b.scene.home), { note: t });
   for (const t of b.all) { if (t.ring) put('r' + [t.p, t.solid, t.ring, t.shape], { kind: 'ring', tone: 'ink', len: 30, prims: ring(t.p, ringAt(t), t.ring) }, { note: t, layer: t.far ? 99 : undefined }); if (t.homeCue && t.shape === 2) put('c' + [t.p, t.solid, t.ring, t.shape], { kind: 'cue', tone: 'home', len: 6, prims: [{ k: 'stroke', pts: cueAt(t), w: PEN.bold }] }, { note: t }); }
   for (const m of raw) if (m.label && !(b.scene.drawn || []).includes(m.item)) m.label = { ...m.label, size: z.seen(m.label.size), least: z.seen(TYPE.small) }; for (const m of raw) if (m.sign) m.sign = { ...m.sign, size: z.seen(TYPE.small) };      // what is drawn at a place of its own on the sheet keeps the size it was given
-  return compose(b, raw).map(m => prims(b, m)).filter(m => m.prims.length);
+  raw.forEach(waiting); return compose(b, raw).map(m => prims(b, m)).filter(m => m.prims.length);
 }
 
 // ---- From signs to things to print ----

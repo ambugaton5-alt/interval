@@ -89,7 +89,7 @@ export function line(g, text, size, weight, dy = 0, face = 'FaceSans') {
 export function letter(g, w, weight) { if (!w.text) return; if (!w.sub) return line(g, w.text, w.size, weight); line(g, w.text, w.size * .74, weight, -w.size * .17); line(g, w.sub, Math.max(1.5, w.size * .46), weight, w.size * .36); }
 
 // ---- Printing ----  What is printed, and how: signs.js, and plain.js for the plain neck. press.js prints the same for the traced one.
-export { plate, stamp } from './plain.js'; export { ringAt, FIRST_MARK } from './signs.js';
+export { plate, stamp, inkOver } from './plain.js'; export { ringAt, FIRST_MARK } from './signs.js';
 
 // The same outlines the tracer uses, in millimetres from the middle.
 export function outline(x, y, shape) {

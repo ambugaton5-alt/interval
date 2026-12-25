@@ -1,5 +1,7 @@
 # Living ink · Claude · claude/living-ink, from one-neck 9900541
 
+**In progress · 25 December 2026, 13:45.** On Owner's word: pencil for what has not been played yet, which turns to ink when it is heard, and arrows where the notes of two scales differ (1 and 2 of [the plan](../jobs/living-ink-next.md)). Read: HANDOFF.md, this folder, AGENTS.md. Files: `ink.wgsl`, `sheet.wgsl`, `pen.js`, `press.js`, `signs.js`, `plain.js`, `view-more.js`, and the smallest hook in `flat.js`. Nothing of the page, the clay or the band.
+
 **Finished as far as it goes without Owner's screen · 25 December 2026.** Committed and pushed on `claude/living-ink`. Not merged, not deployed, not seen on a graphics card and not heard.
 
 **What changed.** The print on the traced neck is drawn anew: each mark by its own outline and in its own ink, anywhere on the sheet, able to move, glow and leave. Any number of views can be on at once. New in `dev/render/face`: `signs.js`, `compose.js`, `lines.js`, `layers.js`, `warp.js`, `press.js`, `plain.js`, `ink.wgsl`, `stock.wgsl`, `ink.html`, `INK.md`, and the tests `signs.cjs`, `press.cjs`, `warpline.cjs`, `away.cjs`. Rewritten: `pen.js`, `sheet.wgsl`, the printing half of `board.js`. Seven small hooks in `face.js`, two programs fewer in `show.wgsl`, nothing in `flat.js`, a few ink words in `view-neck.js`, one switch in `model.js` and `menu.js`.

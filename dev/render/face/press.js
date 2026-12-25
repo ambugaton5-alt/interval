@@ -1,7 +1,7 @@
 // The press. Takes marks from signs.js and prints them with the graphics card, each by its own true outline (ink.wgsl), so nothing is ever drawn twice, blurred by a picture of itself or given its neighbour's ink. What it leaves are four pictures of the sheet that sheet.wgsl lays under the light: the pigment, how the surface leans and how wet it is, light of its own, and where strings and frets are kept away.
 // One row of numbers is one stroke, letter, ring or tint. A mark that has moved carries its old place with it, so it can walk to the new one from wherever it was.
 import { line } from './board.js'; import { FIRST_MARK, isLine } from './signs.js';
-const WORDS = 32, STATE = 24, WAY = 8, KIND = { stroke: 0, shape: 1, poly: 2, type: 3, area: 4, box: 5 }, F = { START: 1, END: 2, FLAT: 4, PRESSED: 8, TINT: 16, STRINGS: 32, LINES: 64, FILL: 128, FAR: 1024 }, PAGE = 2048, AIR = .85;      // AIR: millimetres of paper kept round a letter in the atlas
+const WORDS = 32, STATE = 24, WAY = 12, KIND = { stroke: 0, shape: 1, poly: 2, type: 3, area: 4, box: 5 }, F = { START: 1, END: 2, FLAT: 4, PRESSED: 8, TINT: 16, STRINGS: 32, LINES: 64, FILL: 128, FAR: 1024 }, PAGE = 2048, AIR = .85;      // AIR: millimetres of paper kept round a letter in the atlas
 // A number in sixteen bits.
 const F32 = new Float32Array(1), U32 = new Uint32Array(F32.buffer), halved = v => { F32[0] = v; const x = U32[0], e = (x >> 23 & 255) - 112; return x >> 16 & 0x8000 | (e <= 0 ? 0 : e << 10 | x >> 13 & 1023); };
 export function press({ dev, code, lin, rep, wake = () => {} }) {
