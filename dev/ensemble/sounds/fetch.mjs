@@ -37,6 +37,8 @@ export const BATCH = [
   { name: 'data-trios', licence: 'MIT', from: 'https://github.com/HuwCheston/Jazz-Trio-Database', files: [
     { as: 'jazz-trio-database-v02.zip', url: 'https://github.com/HuwCheston/Jazz-Trio-Database/releases/download/v02-zenodo/jazz-trio-database-v02.zip', size: 24051709 }] },
   { name: 'data-bands', licence: 'CC-BY-NC-4.0', from: 'https://github.com/rwc-music/rwc-annotations', repo: 'rwc-music/rwc-annotations', ref: 'main', pick: p => has('01_annotations_preprocessed/MIDI_aligned')(p) || ['LICENSE', 'README.md', 'metadata.csv'].includes(p) },
+  // Whole-band pieces composed for the free game Freedoom, metal and prog among them. Added 25 December 2026 under the same standing approval. Read by dev/ensemble/written.
+  { name: 'data-written', licence: 'BSD-3-Clause', from: 'https://github.com/freedoom/freedoom', repo: 'freedoom/freedoom', ref: 'master', pick: p => has('musics', 'CREDITS-MUSIC', 'COPYING.adoc')(p) },
   { name: 'data-basslines', licence: 'CC-BY-NC-ND-4.0', from: 'https://zenodo.org/records/7544099', files: [
     { as: 'IDMT-SMT-BASS-SINGLE-TRACKS.zip', url: 'https://zenodo.org/api/records/7544099/files/IDMT-SMT-BASS-SINGLE-TRACKS.zip/content', md5: 'c85540c664e8b13badd86880bacf11fa' }] },
 

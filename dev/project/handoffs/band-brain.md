@@ -2,23 +2,65 @@
 
 Branched from `one-neck`. Everything here is in `dev/src/ensemble`, `dev/ensemble` and their tests. Nothing in `dev/render/face`, `dev/corpus` or the built files was touched.
 
-**Owner has judged three pairs, blind, on his phone. The old playing won both that had a winner, and in the third both were bad.** His words, 25 December: “Pair 1 a, pair 2 a, pair 3 both bad. Funk was the best. Everything still needs work.” About the 7/8: “It was mostly compositionally and melodically off.”
+## Read this first: the direction changed on 25 December
 
-So `tell` and `riffs` are off again. What was learned from comparing the parts he heard:
+Owner has heard six blind pairs on his phone. **No new version has won one.** After pairs 4 to 6: “None of those are good enough to even comment on. They don't sound like their purported genres across all instruments and playing. I feel like we're moving in the wrong direction.” Then: “We already had much more promising tracks at one point, before the rework began.” And: “the new funk track is the best thing it's produced so far, and some of the other genres are decent.”
 
-- **A note is noticed when it moves into a silence, not when it is held.** To hold the Dorian note, the keys gave up their stabs for a whole note, and the groove went with them. In the old one the note came as the second of two quick notes in a gap.
+The funk he means is pair 1 A, D Dorian, Dm7 to G7, with `taste: 'old'`.
+
+**Stop inventing parts and sending pairs of them.** My measurements said yes to all six losers. Two questions are with him now, and the answers decide what is built:
+
+1. **Which older tracks did he mean?** He has metal, 7/8 prog and jazz from the app of 6 December, played by that app's own export. The other candidate is the batch of 22 December, full tracks with solos made on his PC, which he called “definitely the least terrible results I've seen so far since starting this”.
+2. **Do parts written by musicians sound right through this band?** He has three: a professional's metal song, a prog piece and a jazz trio. Our instruments and mix, their notes. If yes, the writing is what fails, and the band should play musicians' parts with the brain fitting them to his key, scale and chords. If no, the sound comes first, on his PC.
+
+### What the comparison shows
+
+Counted on 60 professional band pieces (RWC Music Genre) and on our practice loops.
+
+| | Professional | Ours |
+| --- | --- | --- |
+| Moments only one player hits, metal | 36% | 14 to 18%. Progressive metal: 0% |
+| The same, funk | 26% | 42% |
+| Different rhythms in a bar, funk | 4.2 | 4.0 |
+| The same, metal | 3.1 | 3.0. Progressive metal: 1.9 |
+| Players who enter or leave from one four bars to the next, metal | 15% | 0% |
+| The same, funk | 18% | 0% |
+| Players at once with the drummer, metal | 6.9 | 4.0 |
+
+- **Our funk has as much going on as a professional's. Our metal and prog don't.** Everybody hits the same rhythm together.
+- **Nobody ever enters or leaves in our loops**, in most genres. In real ones somebody does all the time, funk included.
+- **The new band can't play a song.** `form.mjs` repeats one progression at different energies. The 61 songs of the 3 December app average five sections and 3.4 different progressions.
+- **The phone clips use the small built-in sounds** (`IV_SOUNDS=none`), not his library. He has never heard this work through his own instruments.
+
+### New: a musician's arrangement in the scale being practiced
+
+`dev/src/ensemble/adapt.mjs` moves a written arrangement into any seven-note scale. Every note keeps its step of the scale, its moment and its strength. A chord the scale can't hold up is swapped for one that does the same job, and if nothing in a stretch says which scale it is, one chord is changed so that something does. `dev/ensemble/written` reads scores and has the band play them.
+
+```
+node dev/ensemble/sounds/fetch.mjs --only data-bands,data-written
+node dev/ensemble/written/play.mjs
+node dev/ensemble/written/play.mjs metal "D dorian"
+```
+
+**On the PC the second line plays the same three pieces through the full library.** That separates the writing from the sound, whatever he answers about the phone versions. The library path has not been run here.
+
+- 12 tests, on a score made up in the test. No licensed music is in the repository, and none may go in.
+- Sources: Freedoom, about 80 band pieces, metal and prog among them (BSD). RWC, 100 pieces in 33 genres by professionals (CC BY-NC 4.0, already approved as `data-bands`).
+- Ready but not sent: eight bars of the metal piece's hook in D minor, then D Dorian. 3 of 284 notes change, all on top of the tune.
+
+### What the first three pairs taught
+
+- **A note is noticed when it moves into a silence, not when it is held.** To hold the Dorian note, the keys gave up their stabs for a whole note, and the groove went with them.
 - **A riff needs a floor.** The old one stays on the chord. The new one changed power chord on nearly every accent and took the bass along.
-- **The funk's parts were written by hand, one fitted to another. The 7/8 had no written parts at all.** Rules can say which notes are allowed. They can't say why anybody would want to hear it again.
-
-Next to that, my measurements were no help. They said both new versions were better.
+- He said of the 7/8: “It was mostly compositionally and melodically off.”
 
 ## Old and new, side by side
 
-`dev/src/ensemble/choices.mjs` lists what is waiting for him. Each is on by default unless it says otherwise. `tell` and `riffs` were judged and lost.
+`dev/src/ensemble/choices.mjs` lists what is waiting for him. Each is on by default unless it says otherwise. `tell`, `riffs` and `book` were judged and lost.
 
 | Choice | New | Before |
 | --- | --- | --- |
-| `book` | **Off until he has heard it.** Heavy and prog parts composed by hand (`written.mjs`): one idea for the whole band | Accents and chords filled in by rule |
+| `book` | **Off. Heard and turned down.** Heavy and prog parts composed by hand (`written.mjs`): one idea for the whole band | Accents and chords filled in by rule |
 | `foot` | A recorded drummer's kick is as firm as he played it (`touch.mjs`) | In 20 styles it was 5 to 12 dB too quiet, because every electronic kit wrote down another number for the same kick |
 | `rest` | A loop is only offered if its chords stay at home | 886 of 20,139 fell into another home |
 | `time` | Jazz solos keep time as people do | Every offbeat on the third of the triplet |
@@ -27,7 +69,7 @@ Next to that, my measurements were no help. They said both new versions were bet
 | `idiom` | Everybody in a genre counts at the same speed | See "Put right" |
 | `wink` | Two or three surprises in three minutes | Sections changed, always in the same order |
 
-- In the page's address: `?band=old`, or `?band=new` for everything he hasn't turned down, the written parts included.
+- In the page's address: `?band=old`, or `?band=new` for everything he hasn't turned down.
 - In a song: `taste: 'old'`, or one at a time, `taste: { riffs: false }`.
 - When he has chosen, set `now`, write the date and his words in `heard`, and take the loser out.
 - `old` is note for note what 24 December played, in all 59 styles. A test holds it to that.
@@ -73,6 +115,7 @@ Found by comparing with recordings of real players (GuitarSet and Groove, both C
 - **Bluegrass:** a full-speed banjo over a half-speed band. (The same.)
 - **Jazz and bossa guitar:** chords sat inside the pianist's right hand. They are now where 1,332 real jazz chords are.
 - **Country, two-step, bluegrass:** the "boom" of boom-chick is one string, not the whole chord.
+- **Doubled guitars:** choosing another sound for the rhythm guitar left one side louder than the other, by up to 4.1 dB in progressive metal. Both sides are equal now.
 
 ## Measured
 
@@ -108,8 +151,9 @@ Not mine to make. For whoever has `dev/render/face`:
 
 ## Next
 
-1. **Three more pairs are out.** Pair 4 is `book` in metal, pair 5 is `book` in 7/8, and pair 6 is a real drummer's own sixteen bars against the typed pattern, in the old metal. Which clip is which is in the chat that made them.
-2. If the written parts win: a book of them. Several ideas a style, because one hook per genre gets old in a day. Start with the styles that have no written parts: `prog`, `math58`, then `lowriff`, `djent`, `thall`. The four new genres still use the rejected riff writer and need parts of their own.
-3. If the drummer wins: whole takes, not loops. Groove has 193 rock takes, 204 minutes, some of them complete arrangements with their own fills and crashes. Eight of the 20 styles that have recorded drummers never use one, because none is near enough in speed.
-4. Then `time`, `talk` and `idiom`, already made. After that `wink`.
-5. On the PC with the full library: tone and levels, starting with the new genres.
+1. **Wait for his two answers.** No new pairs before them.
+2. **If the musicians' parts sound right:** cut the written pieces into sections, choose them by style, meter and speed, and let the brain fit each to the chosen scale and chords. The band then plays riff, verse, chorus and breakdown, live, two bars at a time. Leave the lead guitar out where he is meant to play. Start with metal, prog and modal jazz (RWC Jazz 40 and 41).
+3. **If the 6 December band is the one he remembers:** its songs and its amp settings are the base, with the new theory on top. `IntervalBand.renderSong` in any dated copy of the app plays them exactly.
+4. **If neither sounds right:** tone first, on the PC, with these same three pieces, so that nothing else changes.
+5. Either way the band needs real sections, and players who come and go.
+6. Parked: `time`, `talk`, `idiom`, `wink` and `foot` are on and unheard. The four blends still use the rejected riff writer. Levels of the new genres, on the PC: `node dev/ensemble/calibrate.mjs jazzmetal,melodicprog,funkmetal,heavyblues`.

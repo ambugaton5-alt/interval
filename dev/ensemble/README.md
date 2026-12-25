@@ -52,6 +52,10 @@ How they learned: `brain/README.md`.
 
 Song counts: Chordonomicon by Kantarelis and others, 2024, CC BY-NC 4.0. Only the counts are kept, for private use.
 
+## Written by people
+
+The band can play an arrangement somebody else wrote, in the scale you are practicing: `written/README.md`.
+
 ## Old and new
 
 Changes that nobody has judged by ear yet can each be put back. They are listed in `choices.mjs`. Add `?band=old` to the page's address to hear the band as it was on 24 December 2026, or `?band=new` for everything since. What each one is, and what was measured: `dev/project/handoffs/band-brain.md`.

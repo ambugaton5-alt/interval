@@ -27,3 +27,7 @@ test('the note that makes the mode is on top and held nearly every time a chord 
 test('making the note plain takes nothing from the scale and nothing from the groove', () => {
   for (const style of ['funk', 'swing', 'rock', 'metal', 'bossa', 'folk', 'neosoul']) { const x = loop(style, 'dorian', { taste: { tell: true, wink: false } }).score(), old = loop(style, 'dorian', { taste: 'old' }).score(), S = new Set(x.chart.key.scale.map(s => s.pc)), n = s => (s.tracks.gtr || []).length + (s.tracks.keys || []).length; for (const [w, ns] of Object.entries(x.tracks)) if (w !== 'drums') for (const q of ns) assert.ok(q.m == null || S.has(mod(q.m)), `${style} ${w}`); assert.ok(n(x) > n(old) * .55 && n(x) < n(old) * 1.6, `${style}: ${n(old)} notes became ${n(x)}`); }
 });
+
+test('a doubled guitar is as loud on the left as on the right, whatever sound it is given', () => {
+  for (const id of Object.keys(FAMILY).filter(k => FAMILY[k].gtr?.double)) for (const q of [null, 'METAL', 'CRUNCH', 'LOWB', 'CLEAN']) { const c = new Song({ style: id, key: 'E minor', text: '| E5 | D5 |', sound: q ? { gtr: q } : {} }, { drummers }).sheet().ch; if (c.gtrR) assert.ok(Math.abs(c.gtr.gain - c.gtrR.gain) < 1e-9, `${id} ${q}`); }
+});
