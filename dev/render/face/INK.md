@@ -74,7 +74,7 @@ Ink over loose clay goes under it, in its shadow. A line through the middle of a
 
 ## The life of a mark
 
-`pen.js` keeps the time. A mark is laid along its own length, is wet, dries in about a second and a half, takes light from its notes, and is blotted up when it goes. What two pictures share is never laid again. A mark that has a new place walks there. While a progression plays, the bows to the coming chord wait at 42% and are inked as the voices move; the ring of a note that is held is left alone. With reduced motion everything is simply there.
+`pen.js` keeps the time. A mark is laid along its own length, is wet, dries in about a second and a half, takes light from its notes, and is blotted up when it goes. What two pictures share is never laid again. A mark that has a new place walks there. While a progression plays, the bows to the coming chord wait at 42% and are inked as the voices move; the ring of a note that is held is left alone. A route is inked as far as the last of its notes that was heard. Two of its notes in a row are enough to join it halfway, and its first note begins it again. With reduced motion everything is simply there.
 
 ## Who does what
 

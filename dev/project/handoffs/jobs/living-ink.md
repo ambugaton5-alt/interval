@@ -1,6 +1,6 @@
 # Living ink
 
-Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541. Not merged, not deployed. `main` was not touched.
+Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541. Not merged, not deployed. `main` was not touched. `one-neck` has since moved on to 85aa612. In a throwaway copy the two join without a conflict, and there `pens`, `press`, `signs`, `arcs`, `menu`, `stage` and `ideas` pass as below, and so does the other session’s new `pictures.cjs` (3049 checks, 0 failed).
 
 **The print on the traced neck is drawn anew.** Every line, letter, ring and tint now has its own outline and its own ink, can lie anywhere on the sheet, and can move. Every view can be on at once and still be read.
 
@@ -13,6 +13,8 @@ git worktree add C:\dev\living-ink claude/living-ink
 cd C:\dev\living-ink
 node dev/render/face/serve.mjs
 ```
+
+It prints its address. If port 41760 is taken, give it another: `serve.mjs 41765`.
 
 1. **http://127.0.0.1:41760/ink.html** A page for the ink alone. Press the views to lay them over one another, press one that is on to bring it forward, then press *All of them*. Press a note to hear it and see its lines light up. *Samples* shows every pen, ink, size of type and sign.
 2. On the same page: *None*, *Neighbouring boxes*, *Hear it*. The way through the box is planned pale and inked note by note as you hear it.
@@ -114,7 +116,7 @@ A finished frame on a processor at 1376 × 576, 8.7 pixels a millimetre, middle 
 | Three-note chunks | 328 | 162 | 381 | 355 |
 | Seven views at once | not possible | 279 | not possible | 404 |
 
-A change of picture at 3440 × 1440 holds the page up for 17 to 45 ms here instead of 94 to 168. A picture kept ready needs about 2 MB for its print instead of about 80, and the sheet being printed takes 124 MB once. `softshow.cjs` loses its browser on this machine, with the old code as with the new, so these times come from the same measurement made another way. **What it costs on the RTX 4080, and 60 frames a second with the band playing, only Owner's PC can say.**
+A change of picture at 3440 × 1440 holds the page up for 16 to 64 ms here instead of 110 to 182, the middle of five changes in five views, three times over. Fitting eleven views together takes about 18 ms of that, a single view less than 1. A picture kept ready needs about 2 MB for its print instead of about 80, and the sheet being printed takes 124 MB once. `softshow.cjs` loses its browser on this machine, with the old code as with the new, so these times come from the same measurement made another way. **What it costs on the RTX 4080, and 60 frames a second with the band playing, only Owner's PC can say.**
 
 ## 6 · Hooks in shared files
 
@@ -153,4 +155,4 @@ A change of picture at 3440 × 1440 holds the page up for 17 to 45 ms here inste
 - **The row of dots** between strings 3 and 2: always, or only in its own view? Pictures: [without](living-ink/seam-off.webp), [with](living-ink/seam-on.webp).
 - The idea pages still use SVG until the page session switches them over.
 - `route` and `grip` are ready and no view asks for them yet. Follow the light and the figures in lessons are the first places I would put a route.
-- With twelve views at once a picture takes about 12 ms to compose here. A single view takes 1.
+- With everything on, a chord that changes ink all over the neck may cost a frame or two. `ink.html`, *All of them*, *Hear it* is where it would show.
