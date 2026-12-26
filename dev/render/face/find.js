@@ -78,7 +78,7 @@ export function pictures(t, hit, entries, glossary, onShelf) {
   for (const x of entries) {
     const tool = x.id === 'circle' ? 'circle' : x.id === 'ruler' ? 'modes' : null;
     const term = x.terms.find(id => namesOf(id, glossary).has(q));
-    const ask = onShelf?.(x);
+    const [line, ask] = [onShelf?.(x)].flat();      // the line on the card, which has to be typed whole, and the old question, which can be found by a part
     let score;
     if (q === phrase(x.name)) score = 107;
     else if (term) {
@@ -96,7 +96,7 @@ export function pictures(t, hit, entries, glossary, onShelf) {
         // B7 is a chord, ♭7 is a degree. The plural also names the chord family.
         if (t.trim() === 'B7' || q === 'sevenths') score = 94;
       }
-    } else if (ask && typed === phrase(ask)) score = 105;
+    } else if ([line, ask].some(a => a && typed === phrase(a))) score = 105;
     else {
       const base = x.subject === 'Rhythm' ? 57 : 60;
       score = hit([x.name, x.ask, x.words].join(' '), base);

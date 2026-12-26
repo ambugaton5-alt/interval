@@ -1,4 +1,4 @@
-// Existing v1 records use omission for a question. Never turn a damaged
+// Existing v1 records used omission for a question. They come back fully printed. Never turn a damaged
 // record into a valid one by guessing which of two states to keep.
 import assert from 'node:assert/strict';
 import { rememberView, restoreView } from './view.js';
@@ -18,7 +18,7 @@ for (const bad of [
   { edge: 5 }, { edge: -1 }, { edge: '1' }, { edge: 0.5 }, { edge: 1, seen: true },
   { box: 0 }, { box: 1, seen: false }, { seen: 'yes' }, { v: 0 }
 ]) assert.equal(read(bad), null, JSON.stringify(bad));
-assert.equal(read({}).o.seen, false);
+assert.equal(read({}).o.seen, true);
 assert.equal(read({ seen: true, box: 0 }).o.seen, true);
 for (const [shown, key] of [['none','gap'], ['near','edge'], ['both','box']]) {
   const seen = shown === 'both';
@@ -30,4 +30,4 @@ const changed = rememberView({
   kind: 'idea', id: 'moves', o: { to:'vi' }, selection: { seen:false, to:null },
   step: 'look', cols: () => [{symbol:'G'}, {symbol:'C'}]
 }, state);
-assert.deepEqual(restoreView(changed, env).o, { ...state, seen:false, step:'look', chords:['G','C'] });
+assert.deepEqual(restoreView(changed, env).o, { ...state, seen:true, step:'look', chords:['G','C'] });

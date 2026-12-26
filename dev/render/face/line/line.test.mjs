@@ -121,15 +121,12 @@ const page=open({
   head(){}, playKeyOf(){}, key(){}, words(){}, and:a=>a.join(' and '),
   swap:(name,options,current,act)=>{toggle=act}
 })
-const practice=page({practice:true})
-practice.scene(model.clean({}))
-practice.touch(1,0)
-const words=()=>practice.words().flat(9).join(' ')
-assert.match(words(),/A is the written bass of G\/A/)
-toggle(true)
-practice.touch(0,1)
-assert.match(words(),/F is outside G\/A. Find the third of G\/A/)
-assert.doesNotMatch(words(),/Try landing on/)
+// An old address could ask for the exercise. It opens the finished line now.
+const old=page({practice:true})
+old.scene(model.clean({}))
+assert.ok(old.line().every(a=>a.p),'a note was held back')
+old.touch(1,0)
+assert.match(old.words().flat(9).join(' '),/A is the written bass of G\/A/)
 const demo=page({seen:true})
 demo.scene(model.clean({}))
 demo.play()

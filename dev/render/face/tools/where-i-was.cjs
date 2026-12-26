@@ -93,8 +93,7 @@ async function circle(p) {
     await circle(book);
     await book.close();
     const due = p.locator('#idea [data-k=second]'), back = p.locator('#idea [data-k=return-song]');
-    assert.equal(await due.count(), 1);
-    assert.match(await due.innerText(), /Why the shape bends/i);
+    assert.equal(await due.count(), 0, 'nothing comes back to be asked');
     assert.ok((await back.innerText()).includes(await p.evaluate(() => stage.song.title)));
     await back.click();
     await play(p, song);
@@ -104,11 +103,6 @@ async function circle(p) {
     assert.equal(JSON.parse(await raw(p)).page, null);
     await p.close();
 
-    const review = await visit(saved);
-    await review.click('#idea [data-k=second]');
-    assert.equal(await review.evaluate(() => stage.ex.id), 'seam');
-    await silent(review);
-    await review.close();
     for (const [suffix, id] of [['&mute', song], ['&song=' + encodeURIComponent(other), other]]) {
       const linked = await visit(saved, suffix);
       await play(linked, id);

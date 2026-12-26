@@ -131,8 +131,6 @@ async function words(p) {
   assert.equal(await p.evaluate(() => stage.ex.o.term), 'frequency');
   for (const id of ['#win1', '#win2', '#pic']) assert.ok(await p.locator(id).isVisible(), id);
   const definition = p.locator('#idea .atlas > .read');
-  assert.ok(await definition.isHidden());
-  await p.click('#idea [data-move=show]');
   assert.ok(await definition.isVisible());
   assert.match(await definition.innerText(), /440 Hz/);
   await pinWord(p);
@@ -141,9 +139,6 @@ async function words(p) {
 
   await p.evaluate(() => stage.showIdea('modulation', { tonic: 'D' }));
   assert.ok((await neck(p)).length, 'Modulation needs a note to start on');
-  await p.locator('#idea [data-move=guess]').click();
-  assert.deepEqual(await neck(p), [], 'the guess gives away the pitch');
-  await p.locator('#idea').getByRole('button', { name: 'Show me', exact: true }).click();
   await p.locator('#idea').getByRole('button', { name: 'Tonicisation', exact: true }).first().click();
   assert.deepEqual((await identity(p)).slice(0, 2), ['secondary', 'D']);
   assert.equal(await p.evaluate(() => stage.ui.panel), null);
@@ -220,7 +215,7 @@ async function survey(p) {
     }
     stage.open(null);
     for (const r of stage.library.readings) if (!readings.has(r.id)) errors.push([r.id, 'no Read button']);
-    const ear = ['Where does it end?', 'Which step is it?', 'How far apart?', 'What is in the chord?'];
+    const ear = ['Two endings', 'Steps of the scale', 'Distances', 'Chords'];
     for (const name of [...drills.list.map(x => x.name), 'Follow the light', ...ear]) {
       if (!exercises.has(name)) errors.push([name, 'no Practice button']);
     }

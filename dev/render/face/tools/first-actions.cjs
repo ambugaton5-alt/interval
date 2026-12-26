@@ -20,7 +20,7 @@ async function enter(p, id) {
 }
 async function worked(p, id) {
   assert.equal(await p.evaluate(() => stage.ex.selection.seen), true, id + ' opened hidden');
-  assert.equal(await p.innerText(move('guess')), 'Guess first');
+  assert.equal(await p.locator('#idea [data-move=guess], #idea [data-move=show]').count(), 0, 'no quizzes');
   if (id === 'borrowed') assert.match(await prompt(p), /E down to E♭, then D/);
 }
 async function resume(p, seen) {
@@ -50,27 +50,8 @@ async function cycle(p, id) {
     if (id === 'borrowed') assert.match(await prompt(p), /B down to B♭, then A/);
   }
   await resume(p, true);
-  const lead = await prompt(p);
-  await p.click(move('guess'));
-  assert.notEqual(await prompt(p), lead);
-  if (id === 'borrowed') {
-    const hidden = p.locator('#idea .atlas details .read').first();
-    assert.equal(await p.locator('#idea .atlas > .read').count(), 0, 'definition gives away the answer');
-    assert.equal(await hidden.isVisible(), false);
-    await p.click('#idea .atlas summary');
-    assert.match(await hidden.innerText(), /parallel key/);
-  }
-  if (id === 'borrowed' || id === 'modulation') {
-    assert.equal(await p.evaluate(() => stage.scene.notes.length + stage.board.cur.scene.loose.length), 0);
-    await p.click(move('key'));
-    await p.click('#idea [data-k=ihF]');
-    assert.equal(await p.evaluate(() => stage.state.tonic), 'F');
-  }
-  await resume(p, false);
-  await p.click(move('show'));
-  assert.equal(await p.evaluate(() => stage.ex.selection.seen), true);
   await neutral(p);
-  console.log(id, 'hear, stop, guess, resume and show');
+  console.log(id, 'hear, stop, key and resume');
 }
 async function fret(p) {
   await enter(p, 'boxes');
@@ -90,16 +71,13 @@ async function fret(p) {
   });
   assert.deepEqual(cases, [], 'a shared fret must belong to both shapes');
   await p.evaluate(() => stage.showIdea('boxes', { tonic: 'A', scale: 'minor', term: 'seams', box: 1 }));
-  await p.click('#idea [data-k=bxout]');
-  await resume(p, false);
-  assert.deepEqual(await p.evaluate(() => [stage.ex.shown, stage.ex.front, stage.scene.notes.length]), ['none', 1, 0]);
+  await resume(p, true);
+  assert.equal(await p.evaluate(() => stage.ex.front), 1);
   await p.evaluate(() => stage.showIdea('moves', { tonic: 'G' }));
   assert.match(await prompt(p), /D climbs a whole step to E.*string 2/);
   await p.click('#idea [data-k=imC]');
   assert.equal(await p.locator('#idea h1').innerText(), 'G to C');
-  await p.click(move('guess'));
-  assert.ok(await p.locator(move('show')).isVisible());
-  await resume(p, false);
+  await resume(p, true);
   assert.equal(await p.locator('#idea h1').innerText(), 'G to C');
   await p.evaluate(() => stage.showIdea('doors', {symbol:'Am', scale:'minorPentatonic'}));
   assert.doesNotMatch(await prompt(p), /last two spaces/);
@@ -111,7 +89,7 @@ async function fret(p) {
   assert.match(await prompt(p), /(?:F♯ and C|C and F♯).*E minor/);
   await p.click('[data-k=d7notes]');
   await p.click('[data-k=dopen]');
-  assert.ok(await p.locator(move('show')).isVisible());
+  assert.match(await prompt(p), /ringed notes/, 'the ways out are printed');
   console.log('24 positions, changing a chord and growing Em into seven notes');
 }
 // A second pass from a single Library. A sound key has to work, and the
@@ -141,15 +119,8 @@ async function pressEveryCard(p) {
       if (!await until(() => stage.atlas.playing && label() === 'Stop')) fail('did not start');
       if (label() === 'Stop') find('hear').click();
       if (!await until(() => !stage.atlas.playing && label() === 'Hear it')) fail('did not stop');
-      if (stage.ex.selection?.seen && find('guess')) {
-        questions.push(id);
-        find('guess').click();
-        if (stage.ex.selection.seen || !find('show')) fail('no question');
-        else {
-          find('show').click();
-          if (!stage.ex.selection.seen) fail('answer stayed hidden');
-        }
-      }
+      if (stage.ex.selection?.seen === false || find('guess') || find('show')) fail('a quiz');
+      if (stage.ex.selection?.seen) questions.push(id);
       stage.closeIdea();
       await new Promise(resolve => setTimeout(resolve, 65));
       if (stage.atlas.playing || stage.band.playing()) fail('left playing');
@@ -159,7 +130,7 @@ async function pressEveryCard(p) {
   });
   assert.deepEqual(rows.failures, []);
   assert.ok(rows.count >= 79 && rows.questions.length >= 68);
-  console.log(rows.count, 'pictures played and stopped,', rows.questions.length, 'questions and reveals');
+  console.log(rows.count, 'pictures played and stopped,', rows.questions.length, 'opened with everything printed');
 }
 
 (async () => {
@@ -182,14 +153,13 @@ async function pressEveryCard(p) {
     await run(pressEveryCard);
     await run(async p => {
       await enter(p, 'seam');
-      assert.equal(await p.evaluate(() => stage.ex.selection.seen), false, 'keep the fret question on Pictures');
-      await p.click(move('show'));
+      assert.equal(await p.evaluate(() => stage.ex.selection.seen), true, 'the shift is printed on Pictures');
       await neutral(p);
       await p.evaluate(() => { stage.closeIdea(); stage.open({ id: 'word', w: 'b-string-shift' }); });
       assert.equal(await p.evaluate(() => stage.ex.selection.seen), true, 'show the shift on Words');
       assert.ok(await p.locator('#idea .atlas > p.read').isVisible());
       await resume(p, true);
-      console.log('B-string shift is a question on Pictures and an explanation on Words');
+      console.log('B-string shift is explained on Pictures and on Words');
     });
     await run(fret);
     await run(async p => {
@@ -208,15 +178,9 @@ async function pressEveryCard(p) {
     });
     for (const id of ['borrowed','modulation','moves','boxes','r:odd-metre','r:double-kick']) await run(p => cycle(p,id));
     const cold = async p => { await enter(p,'moves'); await worked(p,'moves'); };
-    await assert.rejects(run(cold,{file:'voices/page.js', from:'seen = o.seen !== false', to:'seen = !!o.seen'}),
+    await assert.rejects(run(cold,{file:'voices/page.js', from:'seen = true, ', to:'seen = false, '}),
       {code:'ERR_ASSERTION', message:/^moves opened hidden/});
-    await assert.rejects(run(async p => {
-      await enter(p,'borrowed');
-      await p.click(move('guess'));
-      await resume(p,false);
-    },{file:'atlas/view.js', from:'tonic, scale, seen: false', to:'tonic, scale'}),
-    {code:'ERR_ASSERTION', message:/^lost the chosen reveal state/});
     assert.deepEqual(errors,[]);
-    console.log('Caught the hidden example and forgotten guess');
+    console.log('Caught the hidden example');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

@@ -47,10 +47,6 @@ export function boxes(P, K) {
     const settle = () => { P.keep({ ideas: { ...P.store.ideas, boxes: { ...P.store.ideas?.boxes, met: true } } }); };
     function go(d) { const n = at() + d; if (busy || !five()[n]) return; hush(); told = ''; slid = null; found = new Set(); wrong = 0; front = n; shown = ask && d > 0 ? 'near' : 'both'; P.change({}); if (shown === 'both') play(); }
     function showIt(right) { const out = shown === 'none'; if (right != null) { settleOn('boxes', right); settle(); } shown = 'both'; found = new Set(); wrong = 0; told = out ? `All ${NUM[box().near.length * 2] ?? box().near.length * 2} were standing next door.` : ''; P.change({}); play(); }
-    // Asked first: the far side of the box in front steps back until it is found, and so does the far side of every box up from here.
-    function guess() { if (busy) return; ask = !ask; hush(); told = ''; found = new Set(); wrong = 0; slid = null; if (shown !== 'none') shown = ask ? 'near' : 'both'; P.change({}); }
-    // The box in front is taken out again, and has to be put back from its neighbours.
-    function takeOut() { if (busy || at() < 1 || at() > five().length - 2) return; hush(); shown = 'none'; set = 'five'; found = new Set(); told = ''; wrong = 0; slid = null; P.change({}); }
     function slide(i, to) { const old = adds[i], sc = B.NAMES[kind][adds.map((a, j) => j === i ? to : a).join()]; if (old === to || !sc) return; hush(); told = ''; adds = adds.map((a, j) => j === i ? to : a); slid = to; P.change({ scale: sc }); const p = box().inner.find(q => q.up === mod(to)) ?? all().flatMap(b => b.inner).find(q => q.up === mod(to)), h = bass(), was = { s: p.s, f: p.f + (old - to) }; perform([{ s: was.s, f: was.f, t: 0, d: .55, v: .72 }, { s: p.s, f: p.f, t: .5, d: 1.9, v: .88 }, ...(h && h.s !== p.s ? [{ s: h.s, f: h.f, t: 0, d: 2.6, v: .42 }] : [])]); }
     // An answer, on the neck or anywhere the same place is drawn.
     function answer(s, f) {
@@ -68,7 +64,7 @@ export function boxes(P, K) {
     function stop(quiet) { if (!busy) return; busy = false; told = ''; P.rhythm.stop(); if (!quiet) P.change({}); }
 
     const me = {
-      kind: 'idea', id: 'boxes', name: 'Five boxes', labels: null, total: 1, spill: true, at: [], get busy() { return busy; }, get view() { return view; }, get shown() { return shown; }, get front() { return at(); }, get five() { return five(); }, get names() { return names(); }, get backingScale() { return set === 'blue' ? (kind === 'minor' ? 'blues' : null) : scale(); }, get set() { return set; }, get adds() { return adds; }, get found() { return found; }, get wrong() { return wrong; }, move: go, slide, answer, takeOut, reveal: showIt, side: () => 0, fits: () => true,
+      kind: 'idea', id: 'boxes', name: 'Five boxes', labels: null, total: 1, spill: true, at: [], get busy() { return busy; }, get view() { return view; }, get shown() { return shown; }, get front() { return at(); }, get five() { return five(); }, get names() { return names(); }, get backingScale() { return set === 'blue' ? (kind === 'minor' ? 'blues' : null) : scale(); }, get set() { return set; }, get adds() { return adds; }, get found() { return found; }, get wrong() { return wrong; }, move: go, slide, answer, reveal: showIt, side: () => 0, fits: () => true,
       least: () => Math.min(inst().frets, slim() ? Math.max(9, box().hi + (shown === 'none' ? 2 : 0)) : Math.max(12, five().at(-1).hi + 1)), tall: (q, u) => Math.max(slim() ? 15 * u : 21 * u, 78 * q + u),
       fresh() { front = null; found = new Set(); told = ''; slid = null; wrong = 0; stop(true); }, stop, end() { stop(true); hush(); },
       get playScale() { return shown === 'both' && set !== 'blue' ? scale() : null; },

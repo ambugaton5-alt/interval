@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import engines from '../tools/engines.cjs'
 import { pictures, keys } from './index.js'
-import { answerId, choices } from './first-questions.js'
+import { answerId } from './first-questions.js'
 import { places } from './far.js'
 
 const { kit, model, 'idea-pictures': { more, PICTURES } } = await engines.load('model','idea-pictures')
@@ -74,14 +74,10 @@ function desk(st,id,tonic) {
   assert.equal(state.tonic,tonic)
   const scene=()=>page.scene(state)
   const light=()=>{const into={}; page.echo(into); return Object.keys(into).filter(k=>into[k]).map(Number)}
-  function press(name) {
-    actions.clear()
-    page.words()
-    assert(actions.has(name),id+' lacks '+name)
-    actions.get(name)()
-  }
-  return {page,clock,scene,light,press,guesses}
+  const offers=()=>{ actions.clear(); page.words(); return [...actions.keys()].filter(k=>/ask|show me|guess/i.test(k)) }
+  return {page,clock,scene,light,offers,guesses}
 }
+const actionsAre=(desk,l)=>assert.deepEqual(desk.offers(),l,'a quiz on the page')
 
 // Single notes share the neck with their own phrase. Chords use just their
 // written strings, even when another grip elsewhere contains the same note.
@@ -152,24 +148,18 @@ function follow(desk,id,p) {
 function inspect(st,nearest,id,p,studio,index) {
   const tonic=p.key.replace('♯','s').replace('♭','b')
   const deskRun=desk(st,id,tonic)
-  const {page,scene,clock,light,press,guesses}=deskRun
+  const {page,scene,clock,light,guesses}=deskRun
   const answer=answerId(id,p)
   const lifted=()=>page.loose(g).filter(q=>q.solid).map(q=>q.f)
   assert.deepEqual(lifted(),[answer],id+' opens on the worked example')
   assert(scene().notes.length)
   assert(!page.busy && !clock.plan)
-  press('Ask again')
-  assert(!page.busy && !clock.plan)
-  const options=targets(page)
-  assert.deepEqual(options.map(q=>q['aria-label']),choices(id,p).map(q=>q.text))
+  // Nothing to press but the music: no question, no choices, no guess kept.
+  actionsAre(deskRun,[])
   page.play()
-  clock.to(.1)
-  hidden(scene().notes,page.loose(g),light())
   if (studio) plant(()=>hidden([],[],[keyOf(15,answer)]))
   const stale=clock.frame
-  const choice=index%options.length
-  options[choice].onclick()
-  assert.deepEqual(guesses,[[id,choices(id,p)[choice].right]])
+
   const visible=targets(page)
   assert.equal(visible.length,p.pieces.length)
   assert.deepEqual(lifted(),[answer])
@@ -218,12 +208,7 @@ function inspect(st,nearest,id,p,studio,index) {
   }
   page.fresh()
   assert.deepEqual(lifted(),[answer])
-  press('Ask again')
-  page.fresh()
-  assert.equal(page.loose(g).length,0)
-  press('Show me')
-  assert.deepEqual(lifted(),[answer])
-  assert.equal(guesses.length,1,'asking for an example recorded a guess')
+  assert.equal(guesses.length,0,'a visit was marked')
   page.stop()
   n.pages++
 }

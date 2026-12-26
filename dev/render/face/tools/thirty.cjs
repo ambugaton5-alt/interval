@@ -50,12 +50,10 @@ async function inspect(page, card) {
   assert.equal(controls[0]?.label, 'Hear it', id);
   for (const c of controls) assert.ok(c.visible, id + ' cropped or covered ' + c.move);
   if (id === 'r:ear') {
-    assert.equal(pieces, 0, 'the ear exercise gives away the rhythm');
-    assert.equal(selection.seen, false);
+    assert.ok(pieces, 'the rhythm is drawn');
   } else if (id !== 'r:mine' && (id.startsWith('r:') || lesson.has(id) || id === 'boxes' || id === 'moves')) {
     assert.equal(selection?.seen, true, id + ' starts hidden');
-    assert.equal(controls[1]?.move, 'guess', id + ' lost the question');
-    assert.ok(!controls.some(c => c.move === 'show'), id + ' already shown');
+    assert.ok(!controls.some(c => ['guess', 'show'].includes(c.move)), id + ' has a quiz');
     if (!id.startsWith('r:')) {
       assert.ok(notes && pieces, id + ' needs both paper and neck');
       assert.match(lead, /\b(play|sing|hum|follow|listen|tap|hold|climb)\b/i, id + ' has no first action');

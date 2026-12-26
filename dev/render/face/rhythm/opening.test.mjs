@@ -1,5 +1,4 @@
-// Drive the page's own callbacks. The browser test checks the shared strip
-// which turns "Ask again" into Guess first and moves Hear it to the front.
+// Drive the page's own callbacks. The browser test checks the shared strip.
 import assert from 'node:assert/strict'
 import { load } from '../tools/engines.cjs'
 import { all } from './all.js'
@@ -28,23 +27,17 @@ function page(o) {
   return { piece, cue, button, press, feedback }
 }
 
-for (const { id, question, answer } of all) {
+for (const { id, answer } of all) {
   const p = page({ term: id })
   assert.equal(p.cue(), answer, id)
   assert.ok(p.button('iplay') && p.button('ststrokes'))
   assert.ok(!p.button('ihad') && !p.button('inot') && !p.button('Show me'))
   assert.equal(p.piece.busy, false)
   assert.deepEqual(p.piece.selection, { seen: true, step: 'strokes' })
-  p.press('Ask again')
-  assert.equal(p.cue(), question)
-  assert.ok(p.button('iplay') && !p.button('ststrokes'))
-  assert.equal(p.piece.selection.seen, false)
-  assert.equal(page({ term: id, seen: false }).cue(), question)
-  p.press('Show me')
-  assert.equal(p.cue(), answer)
+  // No quizzes: nothing to turn over, and an old visit saved mid-question opens the same way.
+  assert.ok(!p.button('Ask again'))
+  assert.equal(page({ term: id, seen: false }).cue(), answer)
   assert.deepEqual(p.feedback, [])
-  p.press('inot')
-  assert.deepEqual(p.feedback, [['r:' + id, false]])
   p.press('stmemory')
   assert.ok(!p.cue() && !p.button('Ask again'))
 }
@@ -85,7 +78,7 @@ assert.match(swing.cue(), examples.swing[0])
 swing.press('ichange')
 assert.ok(!swing.cue() && !swing.button('Ask again'))
 const ear = page({ id: 'r:ear' })
-assert.ok(ear.button('Show me') && !ear.button('Ask again') && !ear.button('ststrokes'))
+assert.ok(!ear.button('Show me') && !ear.button('Ask again') && ear.button('ststrokes'))
 const doc = all[0].doc
 for (const o of [{ id: 'r:mine', doc }, { id: 'lesson-rhythm', doc }, { song: { doc: () => doc, sections: ['A'] } }]) {
   const p = page(o)
@@ -100,4 +93,4 @@ for (const [term, from, to] of [['d-beat', 'snare', 'kick'], ['odd-metre', '1, 3
     assert.throws(() => assert.match(page({ term }).cue(), examples[term][0]), assert.AssertionError)
   } finally { e.answer = old }
 }
-console.log(all.length + ' worked rhythms, guesses, returns, edits, ear and practice routes. Two false cues rejected.')
+console.log(all.length + ' worked rhythms, returns, edits, ear and practice routes. Two false cues rejected.')

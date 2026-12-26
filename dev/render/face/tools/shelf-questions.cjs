@@ -31,11 +31,10 @@ async function check(page, tonic) {
       let expected;
       if (id === 'moves') {
         item.click();
-        expected = 'Which note moves from ' + document.querySelector('#idea h1').textContent + '?';
+        expected = document.querySelector('#idea h1').textContent + ': two notes stay and one moves.';
         stage.closeIdea();
-      } else if (id === 'boxes') expected = 'Where does one box meet the next?';
-      else if (id === 'overtones') expected = 'Which pair of notes sounds smoother?';
-      else expected = pictures[id] ? question(id, pictures[id](key)) : far[id](key).question;
+      } else if (id === 'boxes') expected = 'Each box shares a whole side with the next.';
+      else { item.click(); expected = document.querySelector('#idea .read').textContent; stage.closeIdea(); stage.go('library'); }
       rows.push({ id, name, first, text, expected });
     }
     for (const row of rows) {
@@ -63,8 +62,8 @@ async function check(page, tonic) {
       p.on('pageerror', e => errors.push(e.message));
       if (fault) await p.route('**/pictures/shelf-question.js', async route => {
         const response = await route.fetch(), source = await response.text();
-        const body = fault === 'fixed key' ? source.replace('keys[pcOf(parse(home))]', "'C'")
-          : source.replace('question(id, pictures[id](key))', 'pictures[id](key).question');
+        const body = fault === 'fixed key' ? source.replaceAll('keys[pcOf(parse(home))]', "'C'")
+          : source.replace('opening(id, (pictures[id] ?? far[id])(key))?.[0]', '(pictures[id] ?? far[id])(key).question');
         assert.notEqual(body, source);
         await route.fulfill({ response, body });
       });
@@ -81,7 +80,7 @@ async function check(page, tonic) {
         }
         // The paper spells C sharp as D flat. The two chords keep C sharp.
         const rows = await check(p, 'Cs');
-        assert.match(rows.find(r => r.id === 'modulation').text, /D♭ major/);
+        assert.match(rows.find(r => r.id === 'cadences').text, /[A-G]♭/);
         assert.match(rows.find(r => r.id === 'moves').text, /C♯ to A♯m/);
         for (const [q, id] of [['C becomes Am', 'moves'], ['one box is missing', 'boxes'],
           ['four pairs of notes', 'form'], ['notes sounds smoother', 'overtones']]) {

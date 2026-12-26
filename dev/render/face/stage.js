@@ -635,7 +635,7 @@ function look_(q) {
   const km = /^([a-g])(#|b|♯|♭| sharp| flat)?\s*(.*)$/i.exec(t), sp = km && km[1].toUpperCase() + ({ '#': '#', '♯': '#', ' sharp': '#', b: 'b', '♭': 'b', ' flat': 'b' }[(km[2] || '').toLowerCase()] ?? ''); if (km) { const c = book.read(sp + km[3].replace(/^\s*(major|maj)$/i, '').replace(/^\s*(minor|min)$/i, 'm').replace(/\s+/g, '')); if (c) add(c.name, 'Chord', () => { const s = book.symbolOf(c).replace(/s(?!us)/g, '#'); openChord(s); }, 100); }
   const hit = (s, base) => { const l = s.toLowerCase(), said = w.every(x => l.includes(x)); return said || w.every(x => l.includes(x) || finder.alike(x).some(y => (' ' + l).includes(' ' + y))) ? base + (said && l.startsWith(w[0]) ? 20 : 0) + (said ? 0 : -6) - l.length / 100 : 0; }; out.push(...over.find(t)); for (const i of menu.ITEMS) { const s = hit(i.name + ' ' + i.words, 60); if (s && !menu.closed(state, i)) add(i.name, 'On the neck', () => { view(i); open(null); }, s); } for (const [id, n, d] of TOOLS) { const s = t.toLowerCase() === n.toLowerCase() ? 108 : hit(n + ' ' + d, 62); if (s) add(n, 'Tool', () => openTool(id), s); }
   const shownTerms = new Set();
-  for (const { x, score, tool, term } of finder.pictures(t, hit, [...IDEAS, ...CHANGES], words_, x => shelfQuestion(x, state.tonic))) {
+  for (const { x, score, tool, term } of finder.pictures(t, hit, [...IDEAS, ...CHANGES], words_, x => [shelfLine(x, state.tonic), shelfQuestion(x, state.tonic)])) {
     const row = term && shelves()?.forWord(term);
     const direct = row?.picture === x;
     if (direct) shownTerms.add(term);

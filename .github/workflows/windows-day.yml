@@ -1,7 +1,7 @@
 name: Saturday on Windows
 on:
   push:
-    branches: [codex/windows-day]
+    branches: [codex/windows-day, claude/morning]
 permissions:
   contents: read
 jobs:

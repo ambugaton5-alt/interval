@@ -92,7 +92,7 @@ picture('The four-chord loop', 'I V vi IV', 'vi IV I V');
 picture('Doo-wop, line by line', 'I vi IV V');
 expect('Word', 'Interval', 'Intervals', 'intervals');
 expect('Word', 'Alternate tuning', 'Alternate tunings');
-expect('Word', 'Ground bass', 'La Folia', 'Romanesca');
+expect('Picture', 'Reading the changes', 'La Folia', 'Romanesca');
 expect('Lesson', 'Read the neck, a chord box and TAB', 'read tab');
 expect('Lesson', 'Play your first two chords', 'first chords');
 expect('Tool', 'Tuner', 'tune', 'tuner');
