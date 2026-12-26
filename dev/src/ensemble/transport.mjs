@@ -133,8 +133,8 @@ export class Transport {
   /** Bars the band leaves to you: the last `out` of every `every`. */
   out(leg, f) { const t = this.tick(leg, f) + T / 12, i = leg.ses.score.tl.barAt(Math.max(0, t)).i, { every, out } = this.gaps; return i % every >= every - out; }
   /** Line up another version of the song to take over at a bar line. */
-  queue({ start, at, pass = 0, why, held = null }) {
-    const L = this.leg; let N = this.make({ start, pass }); if (held) N.held = held; if (why !== 'loop' && why !== 'cue' && why !== 'end') { const to = this.same(L, N, start, at); if (to !== start) N = this.make({ start: start = to, pass }); } L.ses.limit = Math.min(L.ses.limit, at); const secs = t => t / T * 60; N.zero = Math.round(L.zero + (secs(at) / L.bpm - secs(start) / N.bpm) * SR); N.from = this.frame(N, start); N.shift = start - at; N.why = why; if (this.fresh && why !== 'loop') N.fresh = true; this.next = N; this.run(N, this.seen); return N;
+  queue({ start, at, pass = 0, why, held = null, back = false }) {
+    const L = this.leg; let N = this.make({ start, pass }); if (held) N.held = held; if (why !== 'loop' && why !== 'cue' && why !== 'end') { const to = this.same(L, N, start, back ? start : at); if (to !== start) N = this.make({ start: start = to, pass }); if (this.staying != null) { const c = N.ses.score.tl.barAt(start).sec; N.held = [c.at, c.end]; } } /* told to stay, they stay, whatever you change meanwhile */ L.ses.limit = Math.min(L.ses.limit, at); const secs = t => t / T * 60; N.zero = Math.round(L.zero + (secs(at) / L.bpm - secs(start) / N.bpm) * SR); N.from = this.frame(N, start); N.shift = start - at; N.why = why; if (this.fresh && why !== 'loop') N.fresh = true; this.next = N; this.run(N, this.seen); return N;
   }
   /** An edit can make the song longer or shorter. Come in on the same bar of the chart, as near as possible to where we are. */
   same(L, N, start, at) {
@@ -156,7 +156,7 @@ export class Transport {
     if (!this.on) { this.post({ k: 'swap' }); this.fresh = false; return; } if (this.next?.begun) { this.again = this.again && this.again !== 'tempo' ? this.again : why; return; } // a version whose first notes are already on their way gets its turn first
     if (this.next) { this.next = null; this.leg.ses.limit = this.win ? this.leg.end : Infinity; } // whatever was lined up is off, and so is the place where it would have cut in
     const L = this.leg, B = L.ses.score.tl.bars, now = this.tick(L, this.seen), room = this.lookahead(L) + (.07 + L.ses.score.tl.barAt(Math.max(0, now)).i * .0015) * L.bpm / 60 * T; const lines = why === 'tempo' && !bars ? B.flatMap(x => Array.from({ length: Math.max(1, Math.round(x.len / T)) }, (_, k) => ({ i: x.i, at: x.at + k * T }))) : B; let b = lines.find(x => x.at >= now + room && (!this.win || x.at >= L.start) && x.at < L.end); if (!b) { const s = this.win?.start ?? (this.range ? B[this.range[0]].at : 0); if (L.loop) this.queue({ start: s, at: L.end, pass: L.pass + 1, why }); else this.run(L, this.seen); return; }
-    L.ses.limit = b.at; this.run(L, this.seen + Math.round((.06 + b.i * .0015) * SR)); this.queue({ start: b.at, at: b.at, pass: L.pass, why });
+    const round = L.held && b.at >= L.held[1] - 1; /* a change in the last bar of a section they stay in comes in where it starts again */ L.ses.limit = b.at; this.run(L, this.seen + Math.round((.06 + b.i * .0015) * SR)); this.queue(round ? { start: L.held[0], at: L.held[1], pass: L.pass + 1, why, back: true } : { start: b.at, at: b.at, pass: L.pass, why });
   }
   /**
    * Go to a section now, the way a band goes when somebody nods: at the next bar line, on the same bar of your chords, so the harmony doesn't stumble. Pressed too late for this bar, it is the next one.

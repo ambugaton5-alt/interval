@@ -22,7 +22,7 @@ export class Live extends EventTarget {
   arrange(cards, done = true) { this.cards = cards; this.emit('cards'); if (done) return this.write({ ...this.written, places: cards }); }
   /** The song as you changed it (song.js). It stands here at once, and the band has it at the next bar line. */
   write(S) { this.written = S; this.cards = S.places; return this.B.edit('set', write(S)); }
-  lift(who, i) { const S = this.face.sections.map((x, k) => ({ ...x, k })).filter(x => x.role !== 'end' && x.role !== 'intro'); return this.B.lift(who, S[i]?.k ?? 0, 2); }
+  lift(who, i) { const S = this.face.sections.map((x, k) => ({ ...x, k })).filter(x => x.role !== 'end' && x.role !== 'intro'); return this.B.lift(who, S[i]?.k ?? 0, 4); }
   load(doc) { this.cards = []; return this.B.load({ stay: true, ...doc }); } midi() { return this.B.midi ? this.B.midi() : this.B.ask('midi'); }
   set(patch) { return this.B.edit('set', patch); } undo() { return this.B.edit('undo'); } tempo(v) { return this.B.edit('setTempo', v); }
   sounds(w) { return Object.entries(this.lists.soundsOf(w)); } parts(w) { return this.lists.parts(this.doc, w); }

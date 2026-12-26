@@ -21,7 +21,7 @@ export const SETTINGS = [
     { id: 'calm', name: 'Movement', pick: [['full', 'Full'], ['less', 'Less']], at: 'full' } ] },
 ];
 /** Keys that work from anywhere, so a cheap pedal can press them. */
-export const KEYS = [['Space', 'Play or stop'], ['1 to 9', 'Go to that section'], ['N', 'Next section'], ['S', 'Stay here, or go on'], ['E', 'Bring it home'], ['L', 'Soloist in or out'], ['M', 'The guitar sits out, so that you can play it'], ['Ctrl Z', 'Take back the last change']];
+export const KEYS = [['Space', 'Play or stop'], ['1 to 9', 'Go to that section'], ['N', 'Next section'], ['S', 'Stay here, or go on'], ['E', 'Bring it home'], ['B', 'Before and after, while you write'], ['L', 'Soloist in or out'], ['M', 'The guitar sits out, so that you can play it'], ['Ctrl Z', 'Take back the last change']];
 const KEY = 'interval.room.v1'; let have = {}; try { have = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* a page that may not keep anything */ }
 const all = SETTINGS.flatMap(g => g.rows), told = new Set();
 export const get = id => have[id] ?? all.find(r => r.id === id)?.at, onSet = f => told.add(f);

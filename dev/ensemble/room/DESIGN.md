@@ -75,7 +75,9 @@ Owner, 26 December: “The intention for the arranger is for me to be able to cr
 | Make it longer or shorter | Pull the line between two chords, by the half beat. Split puts two in a bar |
 | Take a whole progression, or type one | Progressions, Type |
 | Give a part its own chords | “Its own chords”. Until then parts share them, so a change is made once |
-| Write a rhythm | Press a player, pick a brush (palm-muted, power chord, scratch, kick …), press the grid. Up is harder, right is longer. Drums can be painted across |
+| See who lands with whom | Everybody lies under the chords on one timeline. The kick throws a faint column through all of them |
+| Write a rhythm | Press a player and their part opens in place. Pick a brush (palm-muted, power chord, scratch …), press the grid. Up is harder, right is longer. Drums can be painted across. A rhythm that comes round is one rhythm, wherever you touch it |
+| Hear whether it is better | Before, After, or Take turns: once round the chords each, until you press Keep |
 | Write a riff | Choose notes: a ladder of the scale, above the chord or above home. It moves with the chords, or stays |
 | Get a rhythm out of your hands | Tap it in: four clicks, two bars, and it lands on the grid |
 | Not start from nothing | Start from: patterns drawn as pictures. One like it: a sibling of what's there |
@@ -94,11 +96,15 @@ How it is built: the song document is the only copy. `text` holds the chords by 
 
 Measured: your guitar, bass and drums sit within 2.5 dB of the band's own in metal and funk. A strum that never rests is 3 dB louder than the band's guitarist in rock. Playing it softer hardly helps (.4 dB at half the force), because the amp evens it out. Push him back instead.
 
-**Nobody has used it.** What to watch for: whether “home, away, tension” helps or gets in the way, whether up-is-harder is found without being told, and whether the grid is big enough under a thumb.
+**Nobody has used it.** What to watch for: whether “home, away, tension” helps or gets in the way, whether up-is-harder is found without being told, whether the kick's shading is understood, and whether the grid is big enough: 17 pixels a step with a mouse, 13 at least under a thumb. The number of bars you see can be changed.
 
 ### A page that isn't on his computer
 
 `data-play="live" data-light data-book="…"` on the room's element runs the live band anywhere, with the small recordings. The book has to be one that may leave the PC. The phone preview has one learned from Freedoom's scores alone (BSD 3-Clause, 111 pieces). It is thinner than the PC's, and isn't in the repository.
+
+### Before and after
+
+Every change to the chords or to somebody's part leaves the way it was within reach, in the foot, also while a sheet is open. What you go on changing in the same place is still the one trial. Something else starts a new one. Taking turns asks for the other version in the last bar of each round, so it lands as the chords come round. In a browser it landed there every time, in metal and in funk, with nothing late. It is one step of Undo either way.
 
 ## What works, and what doesn't yet
 

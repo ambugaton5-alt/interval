@@ -37,6 +37,32 @@ node dev/render/face/serve.mjs --open
 - `?band=old` in the page's address is the old band everywhere, `?band=new` the new one wherever it has teachers.
 - **Nobody has heard this through the full sample library.** Levels were set with the small sounds on the cloud machine.
 
+## Astra's work, looked through and joined: 26 December, midday
+
+Owner: “audit the updates Astra has produced so far, take what lives up to interval's exacting standards or improves upon what you've created, and cull the rest, seamlessly integrate into your work, then begin engineering these steps”. The steps were seven, and he was told the first two would be the whole band on one timeline, and trying before keeping.
+
+| Astra's | Verdict | Why |
+| --- | --- | --- |
+| `line`, a melody found among the notes the band already plays (`codex/band-leap`) | **In, on for funk and bossa** | He chose it blind in both. In symphonic prog he turned down both sides. Off everywhere else until he hears it. `?band=line` puts it everywhere |
+| `exchange`, solos and answers written from the chart (`codex/band-leap`) | **Out** | The judge told it from real players 99 to 100% of the time (ours: metal .87, prog .66, rock .80, blues .89). In metal 12% of its bars had a rhythm of their own, ours 59%. It would also have run through seven files |
+| Waiting for the clocks to settle before Play | **Out** | Under load it made no difference, and it cost up to half a second at every start. The late start it had seen was real and was ours: a heavy band set the clock and then spent a tenth of a second or two writing. Now it writes first. Metal under load: 7 of 12 starts late before, none of 11 after |
+| Another key goes to the band before the whole song is worked out | In, for the old band's styles | The new band would hold everybody up |
+| Start on a chord inside a bar, go round chosen beats, the drum part for a picture (`codex/pre-pc`, band side) | In, with its tests in `dev/tests/starts.mjs` | Right, and its page needs them |
+| The partner forgets what you played (`BAND-REQUESTS.md`) | **True, mended, unheard** | In eight simulated minutes, six times, it brought back its own ideas 107 times and yours twice. Now yours 39 times of 96 |
+| Latency when an input joins | In | |
+| One held note heard as two, a soft C missed, room sound taken for picks (`hearing-lab.md`) | Believed, **not mended** | It decides whether writing with a guitar works, so it comes first there |
+| `codex/interval-repairs`, the page side of `pre-pc`, `call-answer` and the picture branches | Not looked into | They are the page's. Whoever has it should read them: `interval-repairs` and `pre-pc` both change `stage.js` |
+
+`one-neck` is joined into this branch too, with its rule that a style nobody chose keeps the band it had.
+
+**A fault of ours, found on the way:** told to stay in a section, the band went on to the next one after any change. Mended, with a test that fails on the old code.
+
+**The desk** has the first two of the seven steps: [everybody on one timeline, and before and after](../../ensemble/room/DESIGN.md#the-writing-desk). While you write, the stage is narrower. Nobody has used either.
+
+**Next of the seven:** the sound, and writing with his guitar (both on the PC); then a fingering for everything he writes, a place inside Interval, and more life in the room.
+
+Checked: ensemble, modes and soloist, 58 of 58, and the other band suites; `room/check.cjs` 504 right and none wrong; `over.cjs` and `scale.cjs` pass.
+
 ## The writing desk, later on 26 December
 
 Owner: “The intention for the arranger is for me to be able to create my own chord progressions, backing tracks, and rhythms, like in the previous interval. Research the best intuitive music arranger and design the best, most flexible, powerful, and intuitive version possible.”
@@ -69,7 +95,7 @@ Owner asked for more of the same, and for “an optimized ui interface, menu arc
 
 **For whoever builds the page:** nothing of yours was touched and nothing you import has changed its answers (`over.cjs` and `scale.cjs` pass). Three things would help. (1) Let `room` through beside `practice` in `serve.mjs`, so that the page can open it. (2) Its mixer and arranger can live in your Band panel as they are: `stage.js` and `strip.js` know nothing about the rest of the room. (3) The room has no chart. Yours should open from its song sheet.
 
-**Astra** answered the brief on `codex/band-leap`: a performer who plays one line through the whole band (`line`, off, unheard), and a fix for late notes when the key changes live in the browser. It isn't merged here. It had no books, so it only heard the old band. Next: carry the late-note fix over, then hear `line` with the new band.
+**Astra** answered the brief on `codex/band-leap` (joined since, see above): a performer who plays one line through the whole band (`line`, off, unheard), and a fix for late notes when the key changes live in the browser. It isn't merged here. It had no books, so it only heard the old band. Next: carry the late-note fix over, then hear `line` with the new band.
 
 **Not tried:** the tank on a real graphics card, listening and Follow me in the room with a real guitar, and any of it by Owner's hand.
 
