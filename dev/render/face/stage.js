@@ -372,7 +372,36 @@ const withBand = f => band.open().then(ok => ok ? f() : fill($('caption'), 'The 
 // The chords of a lesson, round and round, slowly, with the band under them and the guitar left to the player. Two of them get two bars each. The neck shows the grips the lesson is about.
 const changes = (set, from, bpm, style = 'folk') => { const home = parse(/^[A-G][#b]?/.exec(set[0])[0]), pc = s => mod([0, 2, 4, 5, 7, 9, 11][s.letter] + s.acc, 12), minor = /^[A-G][#b]?m(?!aj)/.test(set[0]), bars_ = set.slice(0, 8).map(c => songs.numeral(write.word(c, show(home)) ?? { root: mod(pc(parse(/^[A-G][#b]?/.exec(c)[0])) - pc(home), 12), q: 'maj' })); return withBand(() => { visitSong(track({ id: `les:change:${set}`, title: bars_.map(b => songs.chord(b, show(home)).name).join(set.length > 2 ? '  ' : ' to '), name: set.length > 2 ? 'Round and round' : 'Back and forth', tonic: show(home), scale: minor ? 'minor' : 'major', bars: set.length > 2 ? bars_ : [bars_[0], bars_[0], bars_[1], bars_[1]], style, tempo: bpm || 72, meter: '4/4', parts: { gtr: false } }), from); view(menu.ITEMS.find(i => i.id === 'book') ?? menu.ITEMS.find(i => i.id === 'schord')); }); };
 // A rhythm from a lesson, on the band's own drums, or on a plain click where there is no band.
-const rhythm = { on: null, each: null, async play(id, plan, bpm, each, song_) { if (this.on) this.stop(); this.on = id; this.each = each; if (!await band.open()) { this.on = null; fill($('caption'), 'The band could not be loaded here. ' + band.reason()); return false; } if (this.on !== id) return false; band.volume(muted ? 0 : state.volume); const ok = await band.round(plan, bpm, song_); if (this.on !== id) return false; if (!ok) { this.on = null; return false; } const go = () => { if (this.on !== id) return; const q = band.turning(); if (q) { this.at = { ...q, heard: sound.heard() }; this.each?.(q); } else if (band.status() !== 'round') return this.stop(); board.wake(); requestAnimationFrame(go); }; go(); heads(); return true; }, stop() { if (!this.on) return; const each = this.each; this.on = this.each = this.at = null; band.stop(); each?.(null); if (ex?.busy) ex.stop(); heads(); },
+const rhythm = {
+  on: null, each: null,
+  async play(id, plan, bpm, each, song_) {
+    if (this.on) this.stop();
+    // Play and Alone have the same exercise id. Only the newest start may
+    // advance or stop it. A superseded start is not a failure of its successor.
+    const turn = this.turn = {};
+    this.on = id; this.each = each;
+    const ready = await band.open();
+    if (this.turn !== turn) return this.on === id;
+    if (!ready) { this.on = null; fill($('caption'), 'The band could not be loaded here. ' + band.reason()); return false; }
+    band.volume(muted ? 0 : state.volume);
+    const ok = await band.round(plan, bpm, song_);
+    if (this.turn !== turn) return this.on === id;
+    if (!ok) { this.on = null; return false; }
+    const go = () => {
+      if (this.turn !== turn) return;
+      const q = band.turning();
+      if (q) { this.at = { ...q, heard: sound.heard() }; this.each?.(q); }
+      else if (band.status() !== 'round') return this.stop();
+      board.wake(); requestAnimationFrame(go);
+    };
+    go(); heads(); return true;
+  },
+  stop() {
+    if (!this.on) return;
+    const each = this.each;
+    this.turn = this.on = this.each = this.at = null;
+    band.stop(); each?.(null); if (ex?.busy) ex.stop(); heads();
+  },
   /** How many beats into the rhythm it was at a moment of the sound card's clock. */
   beatAt(t) { return this.at ? this.at.beat - (this.at.heard - t) / this.at.plan.secPerBeat : null; } };
 const knock = (t, loud) => { const c = sound.context(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = loud ? 1500 : 1000; g.gain.setValueAtTime(muted ? 0 : loud ? .2 : .1, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05); o.connect(g).connect(sound.desk() ?? c.destination); o.start(t); o.stop(t + .06); };
