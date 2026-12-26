@@ -1,6 +1,9 @@
 # For windows-latest (pwsh). Pipes would change what Node prints and hide
 # encoding and wrapping errors. Read the actual cmd window, including pause.
-if (-not ('IntervalConsole' -as [type])) {
+param([int]$ReadWindow)
+# AttachConsole replaces this process's own console. Read from a separate
+# pwsh so the runner still has working handles to start Git and Chrome.
+if ($ReadWindow) {
     Add-Type -TypeDefinition @'
 using System;
 using System.Text;
@@ -48,6 +51,13 @@ public static class IntervalConsole {
     }
 }
 '@
+    $last = ''
+    while (Get-Process -Id $ReadWindow -ErrorAction SilentlyContinue) {
+        $capture = [IntervalConsole]::Read($ReadWindow)
+        if ($capture -ne $last) { $capture; $last = $capture }
+        Start-Sleep -Milliseconds 350
+    }
+    return
 }
 
 function Invoke-Window {
@@ -59,13 +69,15 @@ function Invoke-Window {
     Write-Host "Opening $($file.Name)"
     # Use the Windows shell association, as Explorer does. No /k or redirected I/O.
     $window = Start-Process -FilePath $file.FullName -WorkingDirectory $file.DirectoryName -PassThru -ErrorAction Stop
+    $reader = Start-Job -FilePath "$PSScriptRoot/console.ps1" -ArgumentList $window.Id
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $screen = ''
     $ready = $null
     try {
         while ($true) {
             if ($window.HasExited) { throw "$($file.Name) closed before it could be read" }
-            $screen = [IntervalConsole]::Read($window.Id)
+            foreach ($capture in (Receive-Job $reader -ErrorAction Stop)) { $screen = $capture }
+            if ($reader.State -ne 'Running') { throw 'Console reader ended early' }
             $words = $screen -replace '\s+', ' '
             $missing = @($Expect | Where-Object { $words -notmatch $_ })
             foreach ($pattern in $Reject + @('[\ufffd\u00c2\u00c3\u00e2\u2500-\u259f]')) {
@@ -90,6 +102,7 @@ function Invoke-Window {
     } finally {
         if (!$window.HasExited) { $window.Kill($true); $window.WaitForExit() }
         $window.Dispose()
+        Remove-Job $reader -Force
         # Keep the transcript local. Publish only the launchers' own status lines.
         foreach ($line in $screen -split '\r?\n') {
             if ($line -match '^(?:[123] of 3 |Ready |NOT YET |Found |Empty |Missing |Check |Off |New |Close |You can open |Leave this window |The page: |Face alone: |The new band |It has |INCOMPLETE |Press any key |Port 41731 |Every recording |This stopped: |The band.s book is at |(?:funk|rock|lowriff|gallop|swing) +ready in )') {
