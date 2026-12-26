@@ -25,3 +25,7 @@ The newer lesson view puts N05 in the active Five boxes article, while FS04 is s
 Following the successful individual exercise and note checks I traced their shared path. Play it borrows band.ours directly, so the ordinary song position can belong to the song left behind. Check notes inside that exercise too. Only the joined checkout needs play-it/page.js, say-it.js and a separate browser check. Use the exercise's active document, position and choices. The existing band and its musical decisions stay unchanged. No work requested of the other lanes.
 
 Check Saturday's Hard bars and Old faithful with the same care. Bring across the note code, the practice check and the local rhythm page setting from say-it. Keep the stage rhythm block intact.
+
+## Joined checks
+
+Play it notes now follow their own new-band transport, preserving both choices and starting at the stored bar. The red check kept the resting original band at bar 1. The corrected run kept the new band on bar 3 of D Dorian, tempo 84 and bass 8. The two practice returns are paused. All eight follow-ups passed. All six neck failures passed their separate recheck. The main sweep still has the two odd clock failures. I retired both temporary workflow definitions. Waiting for the separate old page light run and the lamp comparison. No work for other lanes.
