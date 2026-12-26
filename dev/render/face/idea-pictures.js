@@ -19,7 +19,6 @@ export const PICTURES = [
   { id: 'pedal', studies: plateWords.pedal, subject: 'Harmony', name: 'Pedal point', terms: ['pedal-point', ...plateWords.pedal] },
   { id: 'minors', subject: 'Scales and keys', name: 'Relative and parallel minor', terms: ['relative-key', 'parallel-key', 'natural-minor'] },
   { id: 'motif', studies: plateWords.motif, subject: 'Melody and form', name: 'Motif, sequence, variation', terms: ['motif', 'sequence', 'variation', ...plateWords.motif] },
-  { id: 'target', studies: plateWords.target, subject: 'Melody and form', name: 'Aiming at a note', terms: ['target-note', 'approach-note', 'enclosure', ...plateWords.target] },
   { id: 'form', studies: plateWords.form, subject: 'Melody and form', name: 'Song form', terms: ['song-form', 'aaba', 'aab', 'verse', 'chorus', ...plateWords.form] },
   { id: 'overtones', subject: 'Scales and keys', name: 'Why some notes agree', terms: ['overtone', 'consonance'] }];
 export const RHYTHMS = all.map(x => ({ id: 'r:' + x.id, term: x.id, subject: 'Rhythm', name: x.title.replace(/ \(.*\)$/, ''), full: x.title, ask: x.question, terms: x.terms ?? [x.id] }));

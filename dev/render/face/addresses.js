@@ -42,7 +42,15 @@ export function place(address, catalogue) {
   if (head === 'fretboard' || head === 'neck' || head === 'fb') {
     if (a === 'keys') return { go: 'tool', id: 'circle', ...key(q), ...(q.get('hear') ? { hear: true } : {}) }; if (a === 'tuner') return { go: 'tool', id: 'tuner' }; if (a === 'ruler') return { go: 'idea', id: 'ruler', ...key(q) }; if (a === 'explain' && { D02: 1, D04: 1, D05: 1, D06: 1, D07: 1 }[q.get('demo')]) return { go: 'idea', id: { D02: 'seam', D04: 'doors', D05: 'doors', D06: 'moves', D07: 'homes' }[q.get('demo')] }; if (a === 'name') return view('name'); if (a === 'common' || q.get('cv') === 'common') return view('same'); if (q.get('cv') === 'voices') return view('voices'); if (q.get('layer') === 'root') return view('octaves'); if (a === 'chords') return q.get('chord') ? { go: 'chord', symbol: q.get('chord') } : view('book'); if (a === 'compare') return view('voices'); if (a === 'intervals') return view('interval', q.get('iv') ? { iv: q.get('iv') } : {});
     if (a === 'modes') { const vs = q.get('vs'), hint = /view:(\w+)/.exec(q.get('hint') || '')?.[1]; return (q.get('view') || hint) === 'relative' ? view('relative') : vs ? view('mode', { against: { scale: vs } }) : { go: 'idea', id: 'ruler', ...key(q) }; }
-    if (a === 'boxes') return view('scale', { tab: 'boxes', sys: 'caged', box: 0, seams: q.get('mode') === 'join' ? 'joins' : 'links' }); if (q.get('matches')) return view('match'); if (q.get('route') === 'string') return view('string'); if (a === 'shapes' && q.get('box') !== 'all') return view('scale', { tab: 'boxes', sys: 'caged', box: 0, seams: 'links' }); return view('scale');
+    if (a === 'boxes') return view('scale', { tab: 'boxes', sys: q.get('sys') === 'nps' ? 'nps' : 'caged', box: 0, seams: q.get('mode') === 'join' ? 'joins' : 'links' });
+    if (q.get('matches')) return view('match');
+    if (q.get('route') === 'string') return view('string');
+    if (a === 'shapes') {
+      if (q.get('route') === 'chunks') return view('chunks');
+      if (q.get('route') === 'rects') return view('rects', { box: null });
+      if (q.get('box') !== 'all') return view('scale', { tab: 'boxes', sys: 'caged', box: 0, seams: 'links' });
+    }
+    return view('scale');
   }
   if (head === 'jam') {
     const lib = /^lib:(.+)/.exec(a || q.get('band') || ''), song = /^v2:/.test(a) || /^v2:/.test(q.get('band') || ''), old = { 'four-chord': 'axis', 'vamp-dorian': 'dorianvamp' }[a]; if (song) return { go: 'song', id: a || q.get('band'), ...key(q) }; if (lib && !q.get('bars')) return prog(lib[1]); if (old) return prog(old);

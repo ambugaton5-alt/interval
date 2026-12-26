@@ -15,8 +15,8 @@ export function bars(P, K) {
   const { el } = P, { txt, line, key, playKeyOf, head, sing, perform, hush, piece } = K;
   return function bars_(o) {
     const D = o.data, n = D.n, LEAST = /\/8$/.test(D.metre) ? Math.min(3, D.n - 1) : 2, S = D.arr.secPerBeat, total = D.bars * n, inst = () => P.instrument(), work_ = work(D.strokes, S);
-    let size = o.size || 2, first = o.at ?? ridge(work_, D.bars, n, size).best, E = null, step = o.step || 'look', at = 0, busy = false, now = null, seenView = null, base = 1, marks = [], round = -1, inked = -1, same = 0, said = [], told = null, ear = null, labels = o.labels || 'frets', rounds = 0, over = null;
-    const again = bpm => { E = ease({ a: first * n, z: (first + size) * n, bpm: D.bpm, n, now: bpm, least: LEAST }); at = 0; wipe(); }, wipe = () => { marks = []; round = inked = -1; said = []; told = null; same = 0; };
+    let size = o.size || 2, first = o.at ?? ridge(work_, D.bars, n, size).best, E = null, step = o.step || 'look', at = 0, busy = false, now = null, seenView = null, base = 1, marks = [], round = -1, inked = -1, same = 0, said = [], told = null, ear = null, labels = o.labels || 'frets', played = false, over = null;
+    const again = (bpm, saved) => { E = ease({ a: first * n, z: (first + size) * n, bpm: D.bpm, n, now: bpm, least: LEAST, saved }); at = 0; wipe(); }, wipe = () => { marks = []; round = inked = -1; said = []; told = null; same = 0; };
     const view = () => busy && seenView ? seenView : { win: E.win, bpm: E.bpm };
 
     // ---- What there is to see ----
@@ -55,11 +55,11 @@ export function bars(P, K) {
     };
     function frame(q) {
       now = q; const bar = P.pic().querySelector('.now_'), abs = q && !q.plan.counting ? q.plan.L.from + q.beat : null; if (q && q.plan.view !== seenView) { const was = seenView; seenView = q.plan.view; if (was && (was.win.a !== seenView.win.a || was.win.z !== seenView.win.z || was.bpm !== seenView.bpm)) { marks = []; inked = -1; same = 0; round = q.plan.round; at = 0; P.change({}); return; } }
-      if (bar && me.R) { bar.style.opacity = abs == null || dark() ? 0 : 1; if (abs != null) bar.setAttribute('transform', `translate(${r1(me.R.X(abs))} 0)`); } if (!q || abs == null) return;
-      const v = sight(), was = [round, at, blankWas].join(); if (q.plan.round !== round) { if (round >= 0) { same++; rounds++; } round = q.plan.round; inked = round - 1; } const c = v.spans.findLastIndex(s => s.b <= abs + .02); at = Math.max(0, abs >= v.w.z + 1 ? 0 : c); blankWas = blank() + ':' + dark(); if (was !== [round, at, blankWas].join()) P.redraw();
+      if (bar && me.R) { bar.style.opacity = abs == null || dark() ? 0 : 1; if (abs != null) bar.setAttribute('transform', `translate(${r1(me.R.X(abs))} 0)`); } if (!q || abs == null) return; played = true;
+      const v = sight(), was = [round, at, blankWas].join(); if (q.plan.round !== round) { if (round >= 0) same++; round = q.plan.round; inked = round - 1; } const c = v.spans.findLastIndex(s => s.b <= abs + .02); at = Math.max(0, abs >= v.w.z + 1 ? 0 : c); blankWas = blank() + ':' + dark(); if (was !== [round, at, blankWas].join()) P.redraw();
     }
-    let blankWas = ''; const start = () => { base = 1; used = null; seenView = null; busy = true; rounds = 0; P.rhythm.play('bars', plan, E.bpm, frame, { ...D.form, own: chops ? 2.6 : 1 }).then(ok => { if (!ok && busy) stop(); }); P.redraw(); };
-    function stop(quiet) { if (!busy) return; busy = false; P.rhythm.stop(); now = null; if (marks.length) look(); inked = round; at = 0; seenView = null; if (rounds > 1) keepIt(); if (!quiet) P.redraw(); }
+    let blankWas = ''; const start = () => { base = 1; used = null; seenView = null; busy = true; played = false; P.rhythm.play('bars', plan, E.bpm, frame, { ...D.form, own: chops ? 2.6 : 1 }).then(ok => { if (!ok && busy) stop(); }); P.redraw(); };
+    function stop(quiet) { if (!busy) return; busy = false; P.rhythm.stop(); now = null; if (marks.length) look(); inked = round; at = 0; seenView = null; if (played) keepIt(); if (!quiet) P.redraw(); }
     const ask = what => { const v = sight(E.win), aim = told?.b ?? v.crux?.b ?? E.win.a, ok = what === 'slower' ? E.slower() : what === 'smaller' ? E.smaller(aim) : E.back(); if (!ok) return; marks = []; said = []; told = null; same = 0; at = 0; P.change({}); };
 
     // ---- Yours ----
@@ -67,9 +67,9 @@ export function bars(P, K) {
     function look() { const v = sight(), places = v.list.map(q => q.b - v.w.a), len = v.L.to - v.L.from, l = marks.map(m => ({ round: m.round, b: m.b - v.w.a })); if (!l.length || places.length < 2) return; const rd = [...new Set(l.map(m => m.round))]; if (rd.length < 4) { said = ['A few more times round and I can tell you something.']; return; } const whole = l.filter(m => m.round !== rd.at(-1)), r = reading(whole, places, len, S * D.bpm / view().bpm), t = tell(r, i => `the stroke on ${spot(v.list[i].b)}`); said = t.words; told = t.place == null ? null : { b: v.list[t.place].b }; }
 
     // ---- Left for another day ----
-    const keepIt = () => o.keep?.({ id: D.id, at: first, size, bpm: E.bpm, full: D.bpm, name: called(), step }), into = () => { const b = Math.max(0, first - 2); end(); P.close(); o.into?.(b); };
-    const move = (f, k = size) => { size = clamp(k, 1, Math.min(4, D.bars)); first = clamp(f, 0, D.bars - size); if (busy) stop(true); memo.clear(); again(); P.change({}); }, best = () => ridge(work_, D.bars, n, size).best;
-    again(o.bpm);
+    const keepIt = () => o.keep?.({ id: D.id, at: first, size, win: E.win, bpm: E.bpm, full: D.bpm, name: called(), step }), into = () => { const b = Math.max(0, first - 2); end(); P.close(); o.into?.(b); };
+    const move = (f, k = size) => { if (busy) stop(true); size = clamp(k, 1, Math.min(4, D.bars)); first = clamp(f, 0, D.bars - size); memo.clear(); again(); P.change({}); }, best = () => ridge(work_, D.bars, n, size).best;
+    again(o.bpm, o.win);
 
     const me = {
       kind: 'idea', id: 'bars', name: 'Hard bars', labels: null, total: 1, spill: true, get busy() { return busy; }, get step() { return step; }, get marks() { return marks; }, get said() { return said; }, get ease() { return E; }, get first() { return first; }, get size() { return size; }, sight, plan, mark, ask, move, called, hardest, side: () => 0,
