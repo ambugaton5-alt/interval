@@ -34,3 +34,7 @@ Preserved the earlier rhythm split and larger local counts on joining that work.
 The rear diminished label now uses the same small size as its neighbours at full width. No estimated collisions in 168 combinations. The earlier size failed the regression probe. Using the existing text and pixel checks in both themes, with every earlier threshold intact.
 
 Three steps through Where next landed at Why the shape bends. The measured 5 on that page is 14.9 px. Taking just that drawing in ideas.js. No action for Claude or ink.
+
+## Close
+
+Combined the original split instruction with the legibility and idle pick fixes. The new wide walk had 28 plain and traced pairs by night and 28 by day. Both failed size checks passed on repeat. All are early, with no settled or hardware verdict. See [the report](../jobs/astra-lit-walk.md) for the native timeouts, the panel that hides nine marks and the two harnesses. The temporary workflow is retired. No action for other lanes.

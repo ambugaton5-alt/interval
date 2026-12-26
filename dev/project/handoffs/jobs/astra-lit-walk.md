@@ -1,8 +1,8 @@
-Before sitting down, no. This is a separate readability trial for 3440 × 1440. The fixed copy of one-neck still has its original print.
+Before sitting down, no. This is a separate readability trial for 3440 × 1440. The frozen copy of one-neck still has its original print.
 
 ## Doubts first
 
-An actual cold E Phrygian launch gave **Drawn flat: the light did not arrive** on Chromium with the requested SwiftShader flags. A separate warm-up at 688 × 288 reached eight passes. After resizing, the last reading at 765 seconds still had a 3440-wide canvas with zero passes shown on the new board. Neither is a traced picture at this size. No verdict on glaze, shadows, the changeover to traced light or your graphics card. No changes to the light.
+An actual cold E Phrygian launch gave **Drawn flat: the light did not arrive** on Chromium with the requested SwiftShader flags. A separate warm-up at 688 × 288 reached eight passes. After resizing, the last reading at 765 seconds still had a 3440-wide canvas with zero passes shown on the new board. Neither is a traced picture at this size. The native batch had twelve plain fallbacks, two timeouts and two interrupted launches. I excluded all sixteen. A separate slow-start walk below got 56 early traces. **None reached the renderer’s settled flag.** No verdict on the finished glaze, moving shadows, the live changeover or your graphics card. The light is unchanged.
 
 ## One sentence you would have missed
 
@@ -52,6 +52,14 @@ All eight first-hour scenes passed by night and day. There were 330 measured lab
 For this check, set `SATURDAY=1` and `PORT=41760`. From dev/render/face run `node tools/lit-walk.cjs OUT flat 3440 e-phrygian` with an absolute output path outside the checkout. Repeat with `lit` and then `check`. Other names are in `tools/walk-states.cjs`, plus `ink`. This is separate from the cold launch test above. Public logs contain measurements. No captures were sent to an artifact store.
 
 The first pass over Circle in D major showed the same 44 labels on paper and in light but rejected C♯° at 17.8 px. This was in Chords, a different view from the earlier wheel. The diminished chord now uses the same small size as its neighbours at desk width. The wheel positions are unchanged. `node circle/ring.test.mjs` passed 84 keys and modes and caught ten planted faults. The label check rejected the earlier size.
+
+Three links through Where next ended at Why the shape bends. A 5 there had a 14.9 px capital. The fret numbers and open strings now use the neck’s reading size at full width. A geometry check covered 32 combinations of direction, tuning, theme, question state and the two views, including the question mark’s new clearance.
+
+The [repeat of both failed pairs](https://github.com/ambugaton5-alt/interval/actions/runs/51899953617) passed. Circle had 44 measured labels in each theme and Why the shape bends had 21. Their lowest pixel correlations were 0.807 and 0.798 respectively.
+
+**Final coverage** was 28 states × two themes, or 56 full-width traced and plain pairs. 48 traces showed one pass, eight showed two. All 1,010 measured text boxes agreed in position and ink. This counts the renderer’s text marks, not every letter on the page. The Band panel over the soloist covered nine boxes in each theme. I cannot vouch for the pixels behind the panel. Every other measured box was above 0.70 correlation. The same neck is exposed when the panel closes. The print checks do not show how the software changes pictures during a stroke.
+
+I checked the full plain set visually. The runner compared each traced pair by geometry and pixels. I also opened the E Phrygian night pair here. The letters stayed put while the flat E and B shapes became raised, with grain especially visible on the pale discs. The new sentence about F kept its place just below the caption. No one looked through every final trace by eye. The runner files were disposable.
 
 ## Earlier walk at d00ff268
 
