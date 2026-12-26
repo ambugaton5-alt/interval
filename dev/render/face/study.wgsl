@@ -22,8 +22,10 @@ struct Part { share: f32, aside: vec2f };
 fn part(o: vec3f) -> Part {
   let p = o.xy + (o.xy - st.desk.at.xy) * o.z / (st.desk.at.z - o.z); let r = st.desk.at.w * st.desk.shade.y; let m = mouth(st.desk, p); if (m <= -r) { return Part(1., vec2f(0.)); } if (m >= r) { return Part(0., vec2f(0.)); }
   let q = p - st.desk.pool.xy; let C = st.desk.shade.z; let S = st.desk.shade.w; let u = q.x * C + q.y * S; let v = q.y * C - q.x * S; let k = st.desk.shade.x; var a = 0.; var c = vec2f(0.);
-  for (var i = 0; i < 8; i++) { let t = (f32(i) + .5) * PI / 8. - PI / 2.; let x = u + r * sin(t); let reach = r * cos(t); if (abs(x) >= st.desk.pool.z) { continue; } let over = max(abs(x) - st.desk.pool.z + k, 0.); let top = st.desk.pool.w - k + sqrt(max(k * k - over * over, 0.)); let lo = max(v - reach, -top); let hi = min(v + reach, top); let g = max(hi - lo, 0.) * cos(t); a += g; c += g * vec2f(x - u, (lo + hi) * .5 - v); }
-  if (a < 1e-5) { return Part(0., vec2f(0.)); } c /= a * st.desk.shade.y; return Part(a / (8. * r), vec2f(c.x * C - c.y * S, c.x * S + c.y * C));
+  // The strips share out what the opening leaves of the disc from side to side, so that they narrow at its edge and none is ever switched off whole. That would show as steps.
+  let t0 = asin(clamp((-st.desk.pool.z - u) / r, -1., 1.)); let t1 = asin(clamp((st.desk.pool.z - u) / r, -1., 1.)); let wide = (t1 - t0) / 8.;
+  for (var i = 0; i < 8; i++) { let t = t0 + (f32(i) + .5) * wide; let x = u + r * sin(t); let reach = r * cos(t); let over = max(abs(x) - st.desk.pool.z + k, 0.); let top = st.desk.pool.w - k + sqrt(max(k * k - over * over, 0.)); let lo = max(v - reach, -top); let hi = min(v + reach, top); let g = max(hi - lo, 0.) * cos(t); a += g; c += g * vec2f(x - u, (lo + hi) * .5 - v); }
+  if (a < 1e-5) { return Part(0., vec2f(0.)); } c /= a * st.desk.shade.y; return Part(a * wide / (PI * r), vec2f(c.x * C - c.y * S, c.x * S + c.y * C));
 }
 fn through(o: vec3f) -> f32 { return part(o).share; }
 // Light from a level disc on a level spot under it. The exact sum over the disc.

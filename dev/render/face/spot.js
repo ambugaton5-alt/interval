@@ -17,11 +17,10 @@ export function hang(p, night, { power, falls: room } = night ? ROOM.night : ROO
   const z = Math.min(LAMP.tall, LAMP.height + LAMP.grow * Math.max(0, Math.max(p.w, p.h * 1.6) - 42)), d = z / LAMP.slope, dx = LAMP.from[0] * d, dy = LAMP.from[1] * d, k = power * room / falls(dx, dy, z), c = Math.min(LAMP.corner, p.w, p.h);
   return [p.x + dx, p.y + dy, z, LAMP.radius, p.x, p.y, p.w, p.h, c, LAMP.spread, Math.cos(p.turn || 0), Math.sin(p.turn || 0), ...LAMP.tint.map(v => v * k), 1];
 }
-// How much of the lamp a spot on the paper sees, 0 to 1: the same sum as part() in study.wgsl, in eight strips across the disc.
-const STRIPS = Array.from({ length: 8 }, (_, i) => { const t = (i + .5) * Math.PI / 8 - Math.PI / 2; return [Math.sin(t) * EDGE, Math.cos(t)]; });
+// How much of the lamp a spot on the paper sees, 0 to 1: the same sum as part() in study.wgsl, in eight strips across what the opening leaves of the disc.
 export function share(p, x, y) {
-  const k = Math.min(LAMP.corner, p.w, p.h), C = Math.cos(p.turn || 0), S = Math.sin(p.turn || 0), dx = x - p.x, dy = y - p.y, u = dx * C + dy * S, v = dy * C - dx * S, a = Math.abs(u) - p.w + k, b = Math.abs(v) - p.h + k, m = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - k; if (m <= -EDGE) return 1; if (m >= EDGE) return 0; let sum = 0;
-  for (const [s, c] of STRIPS) { const X = Math.abs(u + s); if (X >= p.w) continue; const over = Math.max(X - p.w + k, 0), top = p.h - k + Math.sqrt(Math.max(k * k - over * over, 0)), reach = EDGE * c; sum += Math.max(Math.min(v + reach, top) - Math.max(v - reach, -top), 0) * c; } return sum / (8 * EDGE);
+  const k = Math.min(LAMP.corner, p.w, p.h), C = Math.cos(p.turn || 0), S = Math.sin(p.turn || 0), dx = x - p.x, dy = y - p.y, u = dx * C + dy * S, v = dy * C - dx * S, a = Math.abs(u) - p.w + k, b = Math.abs(v) - p.h + k, m = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - k; if (m <= -EDGE) return 1; if (m >= EDGE) return 0; const r = EDGE, turn = q => Math.asin(Math.max(-1, Math.min(1, q / r))), t0 = turn(-p.w - u), wide = (turn(p.w - u) - t0) / 8; let sum = 0;
+  for (let i = 0; i < 8; i++) { const t = t0 + (i + .5) * wide, c = Math.cos(t), over = Math.max(Math.abs(u + r * Math.sin(t)) - p.w + k, 0), top = p.h - k + Math.sqrt(Math.max(k * k - over * over, 0)), reach = r * c; sum += Math.max(Math.min(v + reach, top) - Math.max(v - reach, -top), 0) * c; } return sum * wide / (Math.PI * r);
 }
 
 // ---- How a hand moves it ----
