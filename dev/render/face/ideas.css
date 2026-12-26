@@ -128,3 +128,13 @@
 #idea .moves button[aria-checked=true] span::before { background: currentColor }
 #idea .moves .homes { margin-top: .7em }
 #idea .moves button:focus-visible { outline-offset: 2px }
+
+/* Play it. The same ink and type as the idea beside the neck. */
+#idea .it-hand { display: grid; margin: 1em 0; border-top: 1px solid var(--rule) }
+#idea .it-hand button { display: grid; grid-template-columns: 1fr 2fr 1.4fr; align-items: center; text-align: start; padding: .48em 0; border-bottom: 1px solid var(--rule); font-size: 1.08em; text-decoration: none }
+#idea .it-hand strong { font: 550 1.45em FaceNews, FaceAcc, serif }
+#idea .it-band { color: var(--quiet); margin-bottom: .65em }
+@media(min-width:3000px) {
+  #idea:has([data-k=back-it]) :is(.what,.note,.it-band,.pkey,.pick2) { font-size: max(1em,26px) }
+  #idea:has([data-k=back-it]) .keys { flex-wrap: wrap }
+}
