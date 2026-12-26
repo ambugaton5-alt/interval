@@ -44,17 +44,19 @@ If it says **Your saves can't be read**, press that, keep the file, and stop the
 
 Watch the neck while the band plays in 1 and 2 as well. If it stutters, say in which style.
 
-Say what you hear in plain words. *Bass too loud in funk* is enough to work from.
+**Press N whenever something strikes you.** Type a sentence, press Enter, and the band plays on. It keeps the song, the bar and the settings with your words, and **Shift N** copies the lot for you to paste into a chat. Plain words are fine: *bass too loud in funk* is enough to work from.
 
 ## After that, in any order
 
 | Do | What it settles |
 | --- | --- |
 | Open one of your songs, press **Lines** above its bars, then the step called **Play**, and **Listen to me**. Hold one string's line for six rounds. Then **Bend it yourself** | Whether it hears one guitar note under a band, and whether following one string changes how you see the chords |
-| **Practice**, *Where does it end?* Sing the bass you want before you hear both endings. Then *What is in the chord?* | Whether both endings pull |
+| **Practice**, *Two endings*. Hold the note and hear both. Then *Distances* and *Chords*, pressing **Another** | Whether both endings pull |
 | **Tools**, **Circle of Fifths**. Drag the glass round, then **Only home**, then **Only the notes**. Then **Chords**, and **Try it on my song** | Whether the three moves feel like one idea |
 | **Library**, **Five boxes**. Go from box to box, then **Together**, then **Seven**. Then **Walk them with the band** | Whether you see one neck afterward and not five boxes. Whether four bars to a box is a good pace |
-| **Library**, **One chord to the next**, G7 to C. Answer it, watch the lamp come up, then point at *B climbs a half step to C*. In any song press **H** and drag over frets 5 to 8. Esc gives the lamp back | Whether the light helps or only looks good, above all by day |
+| **Library**, **One chord to the next**, G7 to C. See where the lamp falls, then point at *B climbs a half step to C*. In any song press **H** and drag over frets 5 to 8. Esc gives the lamp back | Whether the light helps or only looks good, above all by day |
+| **Library**, **Mode ruler**, Dorian, then **Play it**. Three notes and a band that waits for you | New from Astra: whether going from a picture to playing takes one press and feels natural |
+| **Library**, **Words**, *Perfect fifth*, *Sixth chord*, *Sharp*, *Vamp*. Then twelve pictures in the order Astra would show a guitarist: `dev/project/handoffs/jobs/astra-first-twelve.md` | New from Astra: whether looking a word up tells you what it is at a glance |
 | Open *Show* under the neck, *Same home, other mood*, and set **Your turn** to *Faint* | New since yesterday: the band's phrase leaves out the one note that tells the two scales apart. You play it |
 | *Show*, *Pentatonic alone*, one box, **Your turn**, *From memory*, with **Listen** on | Whether ink that waits for you is a better drill than being shown |
 | While one of those tracks is open: **Band**, **Soloist**, *Trades fours*. Then open the track's name at the top and **Save as sound**. It took two minutes here | Whether the file has the soloist in it. It didn't until tonight |
@@ -72,7 +74,7 @@ The improviser the band session began on Friday evening. It isn't finished.
 
 ## What nobody has checked
 
-Any sound, by ear. The real sample library: levels were balanced with stand-ins. A real guitar into Listen or the tuner. The RTX 4080. Owner's own saves. The three new files to double-click: their work was tested, but on another system, never in Windows.
+Any sound, by ear. The real sample library: levels were balanced with stand-ins. A real guitar into Listen or the tuner. The RTX 4080. Owner's own saves. *Get it*, *Get ready*, *One neck*, a track, the export and both checks did run on a real Windows machine on Saturday morning, one without a graphics card and with practice loops in place of the scores.
 
 ## If something is wrong
 
@@ -82,6 +84,8 @@ Any sound, by ear. The real sample library: levels were balanced with stand-ins.
 - **You want yesterday's band everywhere.** While the page is running, open `http://127.0.0.1:41731/stage.html?band=old` in Chrome. `?band=new` turns on everything, heard or not. Your own songs aren't in that window.
 
 - **You want the page without the new chord charts.** They joined on Saturday morning. `git checkout 7b44762` in `C:\dev\one-neck` is the page before them, and `git checkout one-neck` brings them back.
+
+- **You want the page without Astra's part.** Her pages, Play it, notes on **N**, the bigger print and the end of the quizzes joined last, on Saturday morning. `git checkout b82db65` is the page before them.
 
 ## Two fixes that live elsewhere
 

@@ -203,9 +203,6 @@ async function tone(p) {
 
   await button(p,'Reset example').click()
   await frequency(p)
-  await open(p,'timbre')
-  const plucks=(await read(p)).strings
-  assert.deepEqual(plucks.map(([a,b,c])=>Math.round(100*(c-b)/(c-a))),[33,8])
   await reveal(p,'timbre')
   const {print,waves}=await score(p,'A4 A4')
   assert.deepEqual([print.side0,print.side1,print.hz0,print.hz1],['Neck','Bridge','440 Hz','440 Hz'])

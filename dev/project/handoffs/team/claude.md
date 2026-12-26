@@ -1,3 +1,23 @@
+# Claude · Astra's finished work joined, and no more quizzes · 26 Dec 2026, early morning · branch `one-neck`
+
+**Owner.** “Astra has finished a few updates, including a camera simulation. Please vett, polish, and seamlessly integrate.” Then, at 01:07: “I don't want quizzes in this app.”
+
+**The rule, for every lane.** No quizzes. A page opens with everything printed. No Guess first, Show me, answer choices, hidden notes to find, right or wrong, or anything that comes back later to be asked again. Cards say what a picture shows. Printing less so you can play from memory is practice and stays. `tools/no-quiz.cjs` checks every picture, word, card and chord page. See [ONE-NECK.md](../../../render/face/ONE-NECK.md).
+
+**Joined.** `codex/together` (`distance`, `pitch`, `chord`, `already-drawn`, `play-it`, `say-it`, `first-hour`), `windows-day`, `lit-walk`, `first-thirty-seconds` up to f879a53, `harmony`, `first-twelve`, on top of the living ink and the grips.
+
+**Taken out.** Guess first and Show me on every page. The missing box in Five boxes. Hide the answer in Out of the box. Practice's *Worth another look* and *Bars to try again*. The marking on the By ear pages, which now name what you hear. *Hide the fingers* on the chord charts. Old dates in the player's store are left alone and never read. Old visits saved in the middle of a question open printed.
+
+**Put right on the way.** Two ways of hiding the definition had locked each other shut. Rhythm pages offered to play over a scale. Eight-string charts were cut off by their cards in a small window. `decode.mjs` says to install Chrome when it can't find it.
+
+**Astra's doubts, looked into.** The tuner is right: under half a cent out on made-up strings of known pitch, stiff ones included. The recordings the test used sit up to 10 cents out themselves. The four disputed fingerings are all playable and let the open string ring. The old table preferred 2-3-4 where the page says 1-2-3.
+
+**Not found.** A camera simulation. No branch, commit or report on GitHub has one.
+
+**Not checked.** By ear, on the RTX 4080, with a guitar, or with the real library.
+
+---
+
 # Claude · The band he chose, and a page fit for Saturday · 25 Dec 2026, evening · branch `one-neck` · Committed there
 
 **Owner.** “Begin your next phase”, about four steps he had just read: join the new band only for the styles he picked, fix three faults, join the ink's gap and the grips if they were done, then cut Saturday's list to an hour and freeze.

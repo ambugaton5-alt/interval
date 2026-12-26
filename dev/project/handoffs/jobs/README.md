@@ -24,7 +24,9 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 
 ## Joined on 25 December
 
-All of Astra's branches up to 25 December, 15:00, are on `one-neck` and in use: `rhythm`, `pictures`, `real-music`, `both-takes`, `patient-tuner`, `find-the-answer`, `homes`, `true-figures`, `way-out`, `other-places`, `last-demonstrations`, `find-and-return`, `figure-voices`, `lesson-words-2`, `safe-hands`, `one-page`, `where-i-was`, `printed-ideas`, `same-moves`, `wording-changes`, `theory-map`, `one-sound`, `far-pictures`, `lesson-beats` and `saved-songs`, whose two patches are in. `claude/living-ink` is joined up to `f248e23c`. The reports are here too: `lesson-check-1` to `4`, `lesson-wording`, `second-look` and `scale-loops` beside this page, and the [full audit](../../audit/2026-12-astra-full/START-HERE.md).
+**No quizzes** (Owner, 26 December). Nothing is hidden to be guessed or found, and nothing comes back to be asked. `dev/render/face/tools/no-quiz.cjs` must pass.
+
+Everything of Astra's up to 26 December, 02:02, is on `one-neck` and in use. Before that, all her branches up to 25 December, 15:00: `rhythm`, `pictures`, `real-music`, `both-takes`, `patient-tuner`, `find-the-answer`, `homes`, `true-figures`, `way-out`, `other-places`, `last-demonstrations`, `find-and-return`, `figure-voices`, `lesson-words-2`, `safe-hands`, `one-page`, `where-i-was`, `printed-ideas`, `same-moves`, `wording-changes`, `theory-map`, `one-sound`, `far-pictures`, `lesson-beats` and `saved-songs`, whose two patches are in. `claude/living-ink` is joined up to `f248e23c`. The reports are here too: `lesson-check-1` to `4`, `lesson-wording`, `second-look` and `scale-loops` beside this page, and the [full audit](../../audit/2026-12-astra-full/START-HERE.md).
 
 Joined that evening: `steady-beat`, `pc-day`, `claude/living-ink` up to `f248e23` and `claude/band-brain` up to `4b8eb9a`, for metal and prog only.
 
