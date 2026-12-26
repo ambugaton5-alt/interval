@@ -20,24 +20,33 @@ The lines and letters follow [INK.md](../INK.md), drawn on a canvas because a ro
 
 - **Lines are as fine as on the neck.** Strings from .25 to .53 mm for .75 to 2.4 in the instrument's own widths, frets .17, the nut 1.0. One edge of each stands on a whole pixel, so a hairline is a hairline and not a grey smear.
 - **The neck goes on.** Strings run a little past the last fret and fade, and past the first one too when it is not the nut.
-- **The fibres take ink unevenly.** `clay/take.webp` says how much is missing where, read from the slopes of the same sheet: 5% on the whole, up to a third on the highest ridge, a quarter less of all that by night.
-- **By day type is pressed in.** Light is lost in the paper beside a letter and caught on the far lip of the hollow. **By night it is paint** standing on black card, with a little shade on its far side.
+- **The fibres take ink unevenly**: less on every ridge, on the very ridges you can see, since `clay/take.webp` and the paper are pictures of one sheet and lie the same way. No roller inks evenly either, so it is thinner here and there over a few millimetres.
+- **By day the paper beside a stroke is darker**, because light that enters there is lost under the ink: the amounts INK.md measured for the neck, on every chart however small. A large one also catches some light on the far lip. **By night it is paint** standing on black card.
 - **A string that sounds is a blur** between its two furthest places, wider the further it is from the finger. The page's rule holds: a ring and a letter glow in their own ink, black hardly at all, and the paper never.
 - What is printed is put together once and kept until it changes. The first time a string sounds, the sheet without its strings and the small marks alone are made too, and kept for six seconds after the last sound. A pluck prints nothing. A chart draws only when `light()` brings a change: one that kept itself awake while a string rang went on for ever once it was taken off the page mid-chord, and after a few songs the neck was late to the next bar.
 
-## Two cuts
+## The mark
 
-A chart whose strings stand 44 pixels apart or more has the neck's clay. A smaller one has marks cut for its size, as type has had for five hundred years. That is every card, every small shape and most lessons.
+One mark at every size, since Owner picked the cards out of five sheets on 25 December: *"definitely the best of them"*. The neck keeps its clay. The clay pieces are still here for comparison (`cut: 'clay'`).
 
-**At rest** a small mark is one flat colour with a number on it: no shoulder, no shine, no shadow. It is a wafer of milk glass, not a millimetre thick, under enamel. The number is taller and bolder than on clay. The diamond is drawn a little larger, because diamonds look smaller than they are, with rounder corners to give its number room. A hair of card round each mark keeps the strings off it. The enamel is smooth: the paper's grain is the card's, not the mark's. By night its colours are those of the neck's clay at rest, so that a lamp has somewhere to go. By day the root is the neck's vermilion, darker, to carry a white number.
+**At rest** it is a wafer of milk glass, not a millimetre thick, under flat enamel: one colour with a number on it. The larger the chart, the more you see of its edge; on a card only the colour is left. The diamond is drawn a little larger, because diamonds look smaller than they are. A hair of card round each mark keeps the strings off it. By night its colours are the clay's at rest, so that a lamp has somewhere to go. By day the plain ones are black, and the root is the neck's vermilion, darker, to carry a white number.
 
-**Whole pixels.** `size()` makes the distance between two strings a whole number of pixels and stands the first one in the middle of one. Every gap is as wide as the next, and the same mark looks the same on every string.
+**A bar** is one finger. A root, a home or a new note on it is as large as anywhere else and touches it: a gap left two scraps in F, where a square and a diamond stand side by side. Every plain note has a pinhole, so that the strings can be counted.
 
-**Lit**, it shows what it is made of. `tools/wafer.c.txt` traces the lamp through this very wafer. Through a colour the light comes from the middle and deepens towards the rim. By night ivory does the same. By day the plain ones are black, and black enamel keeps the light in, but for the number, which is a window, and the rim, where enamel always runs thin: Owner's lit rim and letter, with a little ember through the face. A bar has a cell for each string under its enamel. You see none of them until its string sounds; then that string's own disc lights, exactly like a mark that stands alone. The card catches only what leaves the wafer's own side.
+**Lit**, `tools/wafer.c.txt` traces the lamp through this very wafer. Through a colour the light comes from the middle and deepens towards the rim. Black enamel keeps it in, but for the number, which is a window, and the rim, where enamel runs thin: Owner's lit rim and letter. A bar has a cell for each string under its enamel, which nobody sees until that string sounds. What leaves the wafer's side grazes the card and catches the fibres that stand up (`clay/relief.webp`). By night that is laid on stronger than traced (`spill` in `lamps.py.txt`): black card gives back under two parts in a hundred, and the true amount can't be seen.
 
-**Why not smaller clay.** The clay was a photograph of something big. Each design was drawn at 18, 24 and 34 pixels a string and scored with a model of what an eye resolves from three feet (the contrast between any two numbers, through the eye's own filter). The hardest number to read, against clay on the same whole pixels: 2.9 to 3.6 times clearer by day, 1.4 to 1.5 by night. Pale flat chips with dark numbers did as well by night and only 1.6 to 2.4 by day (scored in the round before), because a pale mark on pale card has little to stand on. The four roles stay as far apart as they were. It is a model, and nobody has looked from three feet yet.
+**Whole pixels.** `size()` makes the distance between two strings a whole number of pixels and stands the first one in the middle of one, so every gap is as wide as the next and a mark looks the same on every string.
 
-It goes back to the printed marks of 17 December, which Owner chose, and gives them a body and a lamp.
+**Why not smaller clay.** Each design was scored with a model of what an eye resolves from three feet, at 18, 24 and 34 pixels a string. The hardest number to read: 2.9 to 3.6 times clearer than shrunken clay by day, 1.4 to 1.5 by night. It is a model, and nobody has looked from three feet yet.
+
+## It is played
+
+- **Strings.** Press one, or run across them. Arrows go from string to string and Enter strums. `play()` in `page.js`; the page's own keys step aside while a chart has the focus, as they do for the neck.
+- **A change under your own hand.** *Change it to* walks the fingers there. The slide under it takes them back and forth, and they stay wherever you leave them (`move()`).
+- **Hide the fingers.** Press where each one goes. You hear the place you pressed, right or not, and a finger that belongs there comes down. The neck clears too (`yours: 'all'`), and so do the small shapes, or they would give it away. Nothing is counted.
+- **Light.** A note lights when that very pitch is heard anywhere on the neck. In 82 songs with a guitar in the band that lights two notes or more for 88 chord changes in a hundred. Its own string and fret alone gave 64. Where the guitarist rests, the card stays dark.
+
+What it rests on: a familiar chart leads straight to the hand, upright and not turned (Crump, Logan and Kimbrough 2012); moving pictures help most with movements (Höffler and Leutner 2007), more so at one's own pace (Rey and others 2019); recalling a movement beats being shown it again (Tempel and Frings 2019, finger sequences, not chords).
 
 ## What it says
 
@@ -50,7 +59,7 @@ Nothing on it needs a key of its own.
 | Ring above the nut, in the shape of its note | An open string |
 | Cross | Leave this string out |
 | Number at the side | The fret of the first row, or of the capo |
-| Letters and numbers below | What each string is of the chord. The root is R, as INK_CANON has it, because a 1 on this chart is a finger. A small blue square under R: it is home too |
+| Letters and numbers below | What each string is of the chord. The root is R, as INK_CANON has it, because a 1 on this chart is a finger. A blue line under R: it is home too |
 | Dot on a long piece | A string that finger sounds |
 | Ring round a finger | It is down already. Only on the chord that comes next |
 | Light | This string is sounding, as loud as it is. The same numbers light the neck |
@@ -63,7 +72,7 @@ A finger number is the last writing to go. `fit()` takes the room there is and g
 
 1. On a card with width, the chart stands beside the name. On a narrow one it lies under it, and the numeral moves up beside the name to make room.
 2. What stands under the strings goes when it would be smaller than .69 of the page's unit, which is about 15 pixels at 3440 wide.
-3. A small shape to choose from has no writing at all, and is in the small cut. Its name stands under it.
+3. A small shape to choose from has no writing at all. Its name stands under it.
 4. Where the finger numbers would be too small to read, a card shows only the shape. Where even that would be small, the cards go without grips until **Grips** is pressed.
 
 ## A chord's page
@@ -91,6 +100,6 @@ One grip large, with what the hand does beside it. The others are small. **Chang
 ## Not known yet
 
 - Nobody has looked at it on Owner's screen, or with a guitar.
-- In a song a card lights only for the strings the band's guitarist really plays there. In some songs he holds the chord another way than the card shows it (*Angular ’90s Indie*), and in some he rests (*Late Lunch*), so the card stays dark. The two should agree one day; that is for whoever owns the band's guitar part.
+- Where the guitarist holds a chord another way than the card, the card shows the notes and not his hand. The two should agree one day; that is for whoever owns the band's guitar part.
 - The long piece is not on the neck itself, where a barre is still several pieces.
 - Some power chords in heavy songs are drawn as six-string open grips (G5 as 3 5 0 0 3 3). The chart shows what the Chord book gives.

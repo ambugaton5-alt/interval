@@ -14,7 +14,9 @@
 
 **Fourth round, that night.** Owner asked to hone it further. The barre is fused: a root, home or new note on it is a full-size piece, in both cuts, and a lit string shows its own disc. One ring goes round a whole finger. The string gap is a whole number of pixels. Small marks lost the paper's grain and took the clay's colours. Joined with `one-neck` f150d2a.
 
-**Tested.** On 25 December, on that joined branch, drawn flat in a headless browser, muted: `places` 824 checks and 0 failed, `cards` 7,338 and 0, `playing` 3,004 and 0, `stage` 712 and 0, `ideas` 1,056 and 0. After the second round, and not since: `figures` 26,300 and 0, `voices` 2,195 and 0. `chords` said 4 of 62 million; it reads only engine files that this branch does not touch.
+**Fifth round, that night.** Owner chose the cards' look, then asked for function, legibility, light, cohesion, ink, the diagram and how it is used, with research. One mark at every size now. The chord page's chart is played, a change is dragged, and the fingers can hide. Cards light by pitch. Outside `grips/` this touches `stage.js` (the chord page, `pluckAt`, a chart keeps its own keys), and `model.js` and `yours.js` (`yours: 'all'`, printed nowhere in a menu). Joined with `one-neck` d361336.
+
+**Tested.** On 25 December, on that joined branch, drawn flat in a headless browser, muted: `places` 824 checks and 0 failed, `cards` 7,343 and 0 with five new ones, `playing` 3,004 and 0, `stage` 712 and 0, `ideas` 1,056 and 0, `menu` 5,031 and 0, `waits` 81,194 and 0. After the second round, and not since: `figures` 26,300 and 0, `voices` 2,195 and 0. `chords` said 4 of 62 million; it reads only engine files that this branch does not touch.
 
 **Found and mended.** Until this round a chart taken off the page while its strings rang went on drawing for ever, out of sight. After many songs the neck was late to the next bar, which `places` saw 8 to 14 times. A chart now draws only when `light()` brings a change, and `cards` checks that one that is gone stands still.
 

@@ -7,8 +7,9 @@ function marks(notes) { const on = notes.filter(n => n.solid && !n.dim); for (co
 // Two scales side by side have a picture of their own for it, the gap in view-more.js, wherever one note of the one becomes another in the other.
 export const fits = (state, scene) => state.tab === 'compare' ? !!scene.gap : (state.tab !== 'chords' || !NOT.test(state.view)) && !state.measure && scene.notes.filter(n => n.solid && !n.dim).length > 1;
 export function yours(state, scene) {
-  if (!state.yours || state.tab === 'compare' || !fits(state, scene)) return scene; const blank = state.yours === 'memory', stay = marks(scene.notes), names = [...new Set([...stay].map(n => n.name))].join(' and ');
+  if (!state.yours || state.tab === 'compare' || !fits(state, scene)) return scene; const all = state.yours === 'all', blank = all || state.yours === 'memory', stay = all ? new Set() : marks(scene.notes),      // all: not even home is there. A chord's page asks for it when its chart hides the fingers (grips/)
+     names = [...new Set([...stay].map(n => n.name))].join(' and ');
   const notes = scene.notes.map(n => stay.has(n) || !n.solid || n.dim ? n : { ...n, solid: false, waits: true, ...(blank ? { blank } : {}) }).filter(n => !blank || n.solid || n.waits || n.role === 'home' || n.ring);
   const ink = scene.ink.filter(i => !blank || !['wash', 'area', 'text'].includes(i.t)).map(i => ['line', 'arc', 'grip', 'route'].includes(i.t) ? { ...i, waits: true, ...(blank ? { blank, plan: 0 } : {}) } : i);
-  return { ...scene, notes, ink, key: scene.key.filter(k => !k.role || notes.some(n => n.role === k.role)).map(k => k.role && !near(k) ? { ...k, solid: false } : k), caption: blank ? `Only ${names} is here. Find the rest: each note is printed as you play it.` : 'Your turn. Each note fills with ink as you play it.' };
+  return { ...scene, notes, ink, key: scene.key.filter(k => !k.role || notes.some(n => n.role === k.role)).map(k => k.role && !near(k) ? { ...k, solid: false } : k), caption: all ? 'Nothing is printed. Put the fingers back, here or on the chart.' : blank ? `Only ${names} is here. Find the rest: each note is printed as you play it.` : 'Your turn. Each note fills with ink as you play it.' };
 }
