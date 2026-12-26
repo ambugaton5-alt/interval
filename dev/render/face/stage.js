@@ -79,10 +79,44 @@ const back = d => { const [a, b] = d < 0 ? [past, future] : [future, past], x = 
 function lend(from, next, strip) {
   if (ui.panel?.firstVisit) go('play');
   if (ex) endPiece(); lent ??= { back: state, strip: ui.strip }; lent.from = from; if (strip) ui.strip = strip; change(typeof next === 'function' ? next(state) : next); }
-function giveBack() { if (!lent) return false; const s = lent.back, lent_ = lent.rig; ui.strip = lent.strip ?? ui.strip; lent = null; change({ ...s, pos: state.pos, ...desk(lent_ ? LOOK : DESK) }, 'back'); backToPanel(); return true; }
+function giveBack() {
+  if (!lent) return false;
+  const { back: s, rig, strip } = lent, pos = state.pos;
+  ui.strip = strip ?? ui.strip;
+  lent = null;
+  // The chart carried on while the neck was borrowed. Follow that chord
+  // with the player's own view, including the box they left it in.
+  const live = s.pos !== pos && song?.events[pos] ? toChord(s, song.events[pos], pos) : null;
+  change({ ...s, ...live, pos, ...desk(rig ? LOOK : DESK) }, 'back');
+  backToPanel();
+  return true;
+}
 // A loop from a lesson, or two bars taken out of a song, plays like any song and is changed like one. What was open waits, and comes back as it was left.
-function visitSong(track, from, at, home) { if (ex) endPiece(); const v = visit ?? { song, state, lent, strip: ui.strip }; halt(); openSong(track, { visit: true }); visit = { ...v, from, id: track.id, home }; draw(); if (at !== false) start(0); }
-function leave() { if (!visit) return false; const v = visit; visit = null; halt(); song = v.song; over.hold(); lent = v.lent; ui.strip = v.strip; ui.edit = null; ui.section = song?.events[v.state.pos ?? 0]?.section ?? 0; if (song) song.play = perform(song, v.state.pos ?? 0); change({ ...v.state, ...desk() }, 'back'); v.home?.go(); return true; }
+function visitSong(track, from, at, home) {
+  if (ex) endPiece();
+  // Trying another example replaces the previous example. Keep a passage
+  // underneath them so that leaving the lesson returns to those same bars.
+  const v = visit && !visit.passage ? visit : {
+    song, state, lent, strip: ui.strip, parent: visit,
+    resumeSong: track.id?.startsWith('bars:') ? null : currentSongPlace()
+  };
+  halt(); openSong(track, { visit: true });
+  visit = { ...v, from, id: track.id, home };
+  draw();
+  if (at !== false) start(0);
+}
+function leave() {
+  if (!visit) return false;
+  const v = visit;
+  halt(); visit = v.parent ?? null;
+  song = v.song; over.hold(); lent = v.lent;
+  ui.strip = v.strip; ui.edit = null; ui.section = song?.events[v.state.pos ?? 0]?.section ?? 0;
+  if (song) song.play = perform(song, v.state.pos ?? 0);
+  change({ ...v.state, ...desk() }, 'back');
+  if (v.home) v.home.go();
+  else resumeLookup(v.resumeSong);
+  return true;
+}
 const desk = (own = DESK) => Object.fromEntries(own.map(k => [k, state[k]])), LOOK = DESK.filter(k => !['inst', 'tuning', 'capo'].includes(k));
 const say = text => { const n = $('spoken'); n.textContent = ''; n.textContent = text; };
 
@@ -171,7 +205,18 @@ const mark_ = { from: null, to: null }; function marking(bars_) {
   bars_.addEventListener('pointerdown', e => { if (e.button || ui.edit != null || visit || e.pointerType === 'touch') return; mark_.from = at(e); mark_.to = null; if (mark_.from == null) return; const move = e => { const n = at(e); if (n != null && n !== mark_.to && (n !== mark_.from || mark_.to != null)) { mark_.to = n; paint_(); } }, up = e => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); const [a, b] = [mark_.from, mark_.to]; mark_.from = mark_.to = null; $('under').querySelectorAll('.marked').forEach(n => n.classList.remove('marked')); if (b != null && b !== a) { const stop_ = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', stop_, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop_, true), 60); loopBars(a, b); } }; addEventListener('pointermove', move); addEventListener('pointerup', up); });
   return bars_;
 }
-const loopBars = (a, b) => withBand(() => { if (song.over) { const name = a === b ? `bar ${a + 1}` : `bars ${Math.min(a, b) + 1} to ${Math.max(a, b) + 1}`; return visitSong({ ...song.raw, id: `bars:${song.id}:${a}:${b}`, title: `${song.title}, ${name}`, form: over.some(whole(), a, b), tempo: state.tempo }, `${name} of the track`); } const form = write.some(whole(), ui.section, a, b), name = form.sections[0].name.toLowerCase(); visitSong({ id: `bars:${song.id}:${ui.section}:${a}:${b}`, title: `${song.title}, ${name}`, form: { ...form, title: song.title, tempo: state.tempo }, key: form.key, tempo: state.tempo, genreGroup: song.group }, `${name} of the song`); });
+const loopBars = (a, b) => withBand(() => openBars(a, b, true));
+function openBars(a, b, play) {
+  const section = ui.section, id = song.id, tempo = state.tempo;
+  if (song.over) {
+    const name = a === b ? `bar ${a + 1}` : `bars ${Math.min(a, b) + 1} to ${Math.max(a, b) + 1}`;
+    visitSong({ ...song.raw, id: `bars:${id}:${a}:${b}`, title: `${song.title}, ${name}`, form: over.some(whole(), a, b), tempo }, `${name} of the track`, play);
+  } else {
+    const form = write.some(whole(), section, a, b), name = form.sections[0].name.toLowerCase();
+    visitSong({ id: `bars:${id}:${section}:${a}:${b}`, title: `${song.title}, ${name}`, form: { ...form, title: song.title, tempo }, key: form.key, tempo, genreGroup: song.group }, `${name} of the song`, play);
+  }
+  visit.passage = { section, a, b };
+}
 // Under a chord that leaves the key: the note to change, or the name of its scale when that is shorter to say.
 const turn_ = (pos, tight) => { const f = fitOf(pos)?.fit; if (!f || f.inside) return null; const fresh = [...f.moved.map(m => m.to.name), ...f.added]; return el('span.turn' + (tight ? '.under' : ''), { title: turns.fitWords(songKey(song), f) }, f.moved.length === 1 && !f.added.length && !tight ? f.moved[0].from.name + ' to ' : '', el('b_', {}, fresh.join(' '))); };
 // How much room a bar needs, so that two long chord names in one bar are never printed over each other.
@@ -270,10 +315,10 @@ function asWritten() { const { raw, id } = song, all = { ...drafts() }; delete a
 
 // ---- Play and stop ----
 const going = () => ex?.kind === 'idea' ? atlas.playing ? 'ex' : null : ex?.kind === 'drill' ? ex.playing ? 'ex' : null : band.playing() ? 'song' : player?.playing() ?? null;
-function start(pos = state.pos || 0, performanceBar) {
+function start(pos = state.pos || 0, performanceBar, countIn = ui.count) {
   if (song && !ex && !visit) rememberSong();
   if (!song) return; const e = song.events[pos] ?? song.events[0]; if (!REAL || band.reason() && !band.ready()) { song.play = perform(song, pos); scene = build(state); player.stop(); return player.play('song'); }
-  player.stop(); rhythm.stop(); open_(); const mine = song, turn = ++starts; band.expect(); band.open().then(ok => { if (song !== mine || turn !== starts) return; if (!ok) return start(pos); band.volume(muted ? 0 : state.volume); band.play(whole(), { performanceBar, section: e.section, bar: e.bar, seg: e.i, only: song.only, tempo: state.tempo, countIn: ui.count }).then(on => { if (!on && !band.playing() && band.reason()) { fill($('caption'), type('The band could not start this one. ' + band.reason())); } }); }); bars();
+  player.stop(); rhythm.stop(); open_(); const mine = song, turn = ++starts; band.expect(); band.open().then(ok => { if (song !== mine || turn !== starts) return; if (!ok) return start(pos); band.volume(muted ? 0 : state.volume); band.play(whole(), { performanceBar, section: e.section, bar: e.bar, seg: e.i, only: song.only, tempo: state.tempo, countIn }).then(on => { if (!on && !band.playing() && band.reason()) { fill($('caption'), type('The band could not start this one. ' + band.reason())); } }); }); bars();
 }
 let starts = 0;      // Stop pressed while the band is still on its way is a Stop
 const open_ = () => { const first = !sound.context(); Promise.resolve(sound.open(muted)).catch(() => {}); if (first) sound.volume(state.volume); if (band.ready()) band.volume(muted ? 0 : state.volume); }, halt = () => { starts++; vocabularySound.stop(); rhythm.stop(); atlas.hush(); if (ex?.playing) ex.stop(); band.stop(); player?.stop(); };
@@ -421,8 +466,22 @@ function bookmark() {
     rows: shelf ? [...body.children] : null, query: shelf ? body.querySelector('.find')?.value : undefined,
     focus: document.activeElement };
 }
+// Only the live return path carries permission to restart playback. A page
+// reopened from disk has neither the song object nor this bookmark.
+function currentSongPlace() {
+  if (!song || ex || going() !== 'song') return null;
+  const w = band.where(), pos = w && !w.counting ? song.at(w.section, w.bar, w.seg) : -1;
+  return { song, pos: pos >= 0 ? pos : state.pos ?? 0 };
+}
+function resumeLookup(resumeSong) {
+  if (resumeSong && resumeSong.song === song && !ex && !going() && !band.busy()) {
+    if (state.pos !== resumeSong.pos) change({ pos: resumeSong.pos }, 'back');
+    start(resumeSong.pos, undefined, false);
+  }
+}
 function returnTo(mark) {
   if (!mark) return open(null);
+  if (mark.id === 'play') { open(null); return resumeLookup(mark.resumeSong); }
   if (mark.id === 'atlas') return resumePage(mark);
   if (mark.id === 'idea') { showIdea(mark.idea, mark.o); ui.after = mark.up; return; }
   const { up, top, books, rows, query, focus, resumeSong, ...p } = mark;
@@ -437,7 +496,7 @@ function returnTo(mark) {
   }
   body.scrollTop = top;
   if (body.contains(focus)) focus.focus({ preventScroll: true });
-  if (resumeSong && resumeSong.song === song && !ex && !going()) start(resumeSong.pos);
+  resumeLookup(resumeSong);
 }
 function backToPanel() {
   if (!ui.returnPanel || ui.panel || ex || lent || visit ) return false;
@@ -446,7 +505,7 @@ function backToPanel() {
   return true;
 }
 function dismiss() {
-  if (ui.trail && (ui.panel?.id === 'chord' || ui.panel?.id === 'reading')) {
+  if (ui.panel?.id === 'chord' || ui.panel?.id === 'reading') {
     if (ex) endPiece();
     giveBack();
   }
@@ -462,7 +521,10 @@ function open(p, resume) {
   }
   if (p?.id === 'reading' && (ex?.kind === 'idea' || ['library', 'find'].includes(ui.panel?.id)) && shelves()?.forLesson(p.r.id))
     return openReading(p.r, p.at);
-  if (p && ex?.kind === 'idea') { resume ??= { up: here() }; ui.after = null; endPiece(); }
+  if (p && ex?.kind === 'idea') {
+    resume ??= { up: here(['find', 'library', 'chord', 'reading'].includes(p.id)) };
+    ui.after = null; endPiece();
+  }
   if (ui.panel?.id === 'tuner' && p?.id !== 'tuner') {
     if (ear?.aim_ === 'tune') hark('tune');
     ring(null);
@@ -755,13 +817,14 @@ const leaf = () => $('idea').querySelector('.leaf');
 const position = () => leaf()?.scrollTop || 0;
 
 // Keep the live piece, including local choices such as the Circle's move.
-// Only the active piece owns listeners or sound. Returning never starts it.
+// Only an interrupted song exercise may start again after a lookup.
 // The map also supplies a legacy return address after opening a picture.
 // Prefer its live page when we have it, including the shelf behind the map.
 const parentPage = () => ui.after?.id === 'idea' && ex?.fromMap ? ex.fromMap : ui.after;
-function here() {
+function here(lookup = false) {
   if (ex?.kind !== 'idea') return bookmark();
-  return { id: 'atlas', piece: ex, reading, state: loan?.state || state, top: position(), up: parentPage() };
+  const playing = lookup && ex.busy && ['line', 'moves', 'song-rhythm', 'bars'].includes(ex.id);
+  return { id: 'atlas', piece: ex, reading, state: loan?.state || state, top: position(), up: parentPage(), resumePiece: playing ? song : null };
 }
 function resumePage(mark) {
   halt();
@@ -773,9 +836,10 @@ function resumePage(mark) {
   atlas.adopt(mark.piece);
   begin(mark.piece, { ...mark.state, ...desk(LOOK) });
   if (leaf()) leaf().scrollTop = mark.top;
+  if (mark.resumePiece && mark.resumePiece === song && !mark.piece.busy) mark.piece.play();
 }
 function walk(row, term = row.word, r, at) {
-  const from = here(), st = loan?.state || state, entry = row.picture;
+  const from = here(true) ?? (going() === 'song' ? { id: 'play' } : null), st = loan?.state || state, entry = row.picture;
   const scale = entry?.id === 'ruler' && SCALES.some(s => s.id === term) ? term : st.scale;
   const options = { ...entry?.o, term, tonic: st.tonic, scale };
   showIdea(entry?.id || row.id, options, from);
@@ -920,11 +984,10 @@ function showIdea(id, o = {}, from = ex?.id === 'map' ? here() : bookmark(), res
   // browser moves focus out of a newly hidden search field.
   if ($('panel').contains(document.activeElement)) document.activeElement.blur();
   if (from?.piece?.id === 'map') piece.fromMap = from;
-  // Only a deliberate full-page lookup borrows the band's place in Find.
-  if (from?.id === 'find' && going() === 'song' && song) {
-    const w = band.where(), pos = w && !w.counting ? song.at(w.section, w.bar, w.seg) : -1;
-    from.resumeSong = { song, pos: pos >= 0 ? pos : state.pos ?? 0 };
-  }
+  // The first full page borrows the band's place. Subsequent lookups keep
+  // that live bookmark underneath them until the player returns.
+  if (['find', 'library', 'reading', 'chord', 'word', 'play'].includes(from?.id))
+    from.resumeSong = currentSongPlace();
   halt(); loan = reading = null;
   ui.after = from; ui.trail = ui.panel = ui.sheet = ui.edit = null;
   ui.place = 'library';
@@ -1117,6 +1180,40 @@ function record() {
     setItem: (key, value) => localStorage.setItem(key, value)
   }, resumeName);
 }
+// Keep only coordinates and a view. Rebuild from the current song, never from a stale copy of its music.
+function savePlayPlace() {
+  if (!resume || muted || unreadable() || resume.unreadable() || !song || ex || lent || (visit && !visit.passage)) return;
+  const snapshot = (target, view, strip) => {
+    const { section, bar, i, symbol } = target.events[view.pos ?? 0];
+    return { id: target.id, section, bar, i, symbol, strip, only: !!target.only, view: model.clean(view) };
+  };
+  const current = snapshot(song, state, ui.strip);
+  const parent = visit && snapshot(visit.song, visit.state, visit.strip);
+  if ((parent || current).id !== store.song) return;
+  keep({ playPlace: { v: 1, current, parent, passage: visit?.passage } });
+  if (visit) rememberSong();
+}
+function reopenPlayPlace() {
+  const saved = store.playPlace;
+  if (!song || saved?.v !== 1 || unreadable() || !band.ready()) return;
+  const restore = place => {
+    if (place?.id !== song.id || !place.view || typeof place.view !== 'object') return false;
+    const pos = song.at(place.section, place.bar, place.i);
+    if (pos < 0 || song.events[pos].symbol !== place.symbol) return false;
+    const view = model.clean({ ...place.view, ...desk() });
+    ui.strip = place.strip === 'key' ? 'key' : 'song';
+    song.only = place.only === true;
+    change({ ...view, pos }, 'back');
+    return true;
+  };
+  if (!saved.parent) return restore(saved.current);
+  if (!restore(saved.parent)) return;
+  const { section, a, b } = saved.passage || {};
+  if (![section,a,b].every(Number.isInteger) || !song.sections[section]?.bars[a] || !song.sections[section]?.bars[b]) return;
+  ui.section = section;
+  openBars(a, b, false);
+  if (!restore(saved.current)) leave();
+}
 function rememberSong() {
   if (!resume || written === 'null' || unreadable() || resume.unreadable()) return;
   if (resume.keep({ v: 1, page: null })) written = 'null';
@@ -1143,7 +1240,7 @@ function restorePlace() {
   const saved = resume.store.page;
   written = JSON.stringify(saved);
   if (asked.has('song') || /^#\//.test(location.hash) || ex || ui.panel || lent || going()) return;
-  if (saved === null || (saved === undefined && previousSong && !resume.unreadable())) return;
+  if (saved === null || (saved === undefined && previousSong && !resume.unreadable())) return reopenPlayPlace();
   const dest = decodePage(saved);
   if (!dest || unreadable()) return open({ id: 'library', firstVisit: true });
   reopen(dest);
@@ -1162,7 +1259,7 @@ function finishScroll() {
   pendingTop = null;
 }
 installNotes(stage, () => rememberView(ex, loan?.state || state, reading?.r.id, position()), page => reopen(decodePage(page)));
-addEventListener('pagehide', rememberPlace);
+addEventListener('pagehide', () => { savePlayPlace(); rememberPlace(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) rememberPlace(); });
 
 Promise.allSettled([loadedBook, loadedWords, loadedList, loadedSong]).then(restorePlace);

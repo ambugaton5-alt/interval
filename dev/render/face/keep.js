@@ -62,7 +62,7 @@ export function shelf(box, name, tell = () => {}) {
   const stage = name === 'interval-stage', store = {};
   // The page remembers its last position even during playback. Keep these
   // frequent writes separate so they cannot rewrite a chart or race an edit.
-  const place = name + ':place', navigation = ['song', 'key', 'recent', 'desk'];
+  const place = name + ':place', navigation = ['song', 'key', 'recent', 'desk', 'playPlace'];
   const position = v => Object.fromEntries(navigation.filter(k => Object.hasOwn(v, k)).map(k => [k, v[k]]));
   let blocked = false, retryPlace = false;
   function block(message) {
