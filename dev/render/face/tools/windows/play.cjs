@@ -54,6 +54,20 @@ async function play() {
       await ctx.resume();
       console.log('The sound clock', ctx.state, ctx.sampleRate);
     });
+    if (process.argv.includes('--probe')) {
+      await p.evaluate(async () => {
+        const ctx = (await import('/dev/render/face/sound.js')).clock();
+        const load = async url => {
+          const timeout = new Promise(res=>setTimeout(()=>res('late'),5000));
+          const result = await Promise.race([timeout,ctx.audioWorklet.addModule(url).then(()=>'ok',e=>e.message)]);
+          console.log('Startup module', url, result);
+        };
+        await load('data:text/javascript,void%200');
+        await load('/dev/src/ensemble/dsp/bank.mjs');
+        await load('/dev/src/ensemble/core.mjs');
+        await load('/dev/src/ensemble/live/worklet.mjs');
+      });
+    }
     const key = k => p.keyboard.press(k), pick = k => p.click('[data-k="' + k + '"]');
     await key('/');
     assert(await p.evaluate(() => stage.ui.panel?.id === 'find'), 'First slash did not open Find');
