@@ -60,3 +60,32 @@ test('The band can read every scale backing and there is no written lead', async
     if (scale === 'dorian') assert.equal(s.chart.bars[0].chords[0].sym, 'Dm6')
   }
 })
+
+test('A pair or a turn can steer the very next call while B stays in D Dorian', async () => {
+  const { model, 'call-answer/music': music } = await engines
+  const h = music.hand(model.clean({ tonic: 'D', scale: 'dorian', tempo: 60 }))
+  const contour = line => line.slice(1).map((n, i) => Math.sign(n.m - line[i].m))
+  for (const pitches of [[57, 59], [59, 57], [57, 59, 60], [55, 52, 48], [57, 59, 57], [59, 57, 59], [57, 57]]) {
+    const played = pitches.map((m, i) => ({ m, f: i * 24000 }))
+    for (const again of [false, true]) {
+      const answer = h.call(played, again)
+      assert.deepEqual(contour(answer), contour(played))
+      assert.ok(answer.some(n => n.m % 12 === 11))
+      assert.deepEqual(answer.map(n => n.at), played.map(n => n.f / 48000))
+    }
+  }
+})
+
+test('The internal rest moves with the player, even on the same pitches', async () => {
+  const { model, 'call-answer/music': music } = await engines
+  const h = music.hand(model.clean({ tonic: 'D', scale: 'dorian', tempo: 60 }))
+  const play = times => h.call(times.map((t, j) => ({ m: [57, 59, 60][j], f: t * 48000, len: .3 })))
+  const early = play([0, .5, 2]), late = play([0, 1.5, 2])
+  assert.deepEqual(early.map(n => n.m), late.map(n => n.m))
+  assert.deepEqual(early.map(n => n.at), [0, .5, 2])
+  assert.deepEqual(late.map(n => n.at), [0, 1.5, 2])
+  assert.equal(early[1].length, .3)
+  assert.equal(late[0].length, .3)
+  const double = [0, .055, .5, 2].map((t, i) => ({ f: t * 48000, m: [57, 57, 59, 60][i] }))
+  assert.deepEqual(h.call(double).map(n => n.at), [0, .5, 2])
+})

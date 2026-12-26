@@ -1,0 +1,488 @@
+{
+  "tardyFields": ["lateMsRounded", "channel", "event", "tag"],
+  "alignment": [
+    {
+      "sensitivity": 1,
+      "alignments": 120,
+      "exact": {
+        "up": 75,
+        "down": 67,
+        "silence": 120
+      },
+      "missedE": 48,
+      "doubledE": 0,
+      "doubledA": 20,
+      "silenceAttacks": 0
+    },
+    {
+      "sensitivity": 2.5,
+      "alignments": 120,
+      "exact": {
+        "up": 85,
+        "down": 106,
+        "silence": 120
+      },
+      "missedE": 5,
+      "doubledE": 0,
+      "doubledA": 1,
+      "silenceAttacks": 0
+    }
+  ],
+  "conversation": {
+    "exitCode": 0,
+    "assertion": null,
+    "takes": {
+      "browser": "159.0.8154.112",
+      "trades": [
+        {
+          "heard": [57, 59, 60],
+          "accepted": [57, 59, 60],
+          "reply": [60, 62, 65, 62],
+          "text": "The reply starts on your last note.",
+          "kept": [
+            {
+              "you": 2,
+              "reply": 0
+            }
+          ],
+          "late": 7,
+          "tardy": [
+            [81, "drums", "on", "drums"],
+            [83, "drums", "on", "drums"],
+            [79, "bass", "on", "bass"],
+            [81, "gtr", "on", "gtr"],
+            [78, "gtr", "on", "gtr"],
+            [76, "gtr", "on", "gtr"],
+            [81, "gtr2", "on", "gtr2"]
+          ],
+          "gapMs": 399,
+          "finalSecondRms": 0.10568
+        },
+        {
+          "heard": [55, 52, 48],
+          "accepted": [55, 52, 48],
+          "reply": [55, 52, 53],
+          "text": "Your opening leads to F.",
+          "kept": [
+            {
+              "you": 0,
+              "reply": 0
+            },
+            {
+              "you": 1,
+              "reply": 1
+            }
+          ],
+          "late": 7,
+          "tardy": [
+            [81, "drums", "on", "drums"],
+            [83, "drums", "on", "drums"],
+            [79, "bass", "on", "bass"],
+            [81, "gtr", "on", "gtr"],
+            [78, "gtr", "on", "gtr"],
+            [76, "gtr", "on", "gtr"],
+            [81, "gtr2", "on", "gtr2"]
+          ],
+          "gapMs": 359,
+          "finalSecondRms": 0.09493
+        }
+      ],
+      "more": [62, 59, 55]
+    }
+  },
+  "separate": {
+    "exitCode": 1,
+    "assertion": "down answer 55,52,53 should start near 48",
+    "takes": [
+      {
+        "expected": "up",
+        "input": "up",
+        "browser": "159.0.8154.112",
+        "micLatencyMs": 10,
+        "clockMs": 50,
+        "workerStepMs": 21,
+        "clockStallMs": 106,
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5358,
+        "inputMs": 989,
+        "heard": [57, 59, 60],
+        "attacksMs": [21, 309, 619],
+        "log": [
+          {
+            "heard": ["A3", "B3", "C4"],
+            "chose": "counterphrase",
+            "how": "turned over",
+            "said": "D4 C4 B3"
+          }
+        ],
+        "reply": [62, 60, 59],
+        "offsetsMs": [0, 326, 567],
+        "text": "Your climb comes back as a fall.",
+        "kept": [
+          {
+            "you": 2,
+            "reply": 1
+          },
+          {
+            "you": 1,
+            "reply": 2
+          }
+        ],
+        "bandRms": 0.0956,
+        "finalSecondRms": 0.10023,
+        "peakLead": 0.09783,
+        "micEndToDecisionMs": 311,
+        "decisionToEntranceMs": 353,
+        "entranceToFirstNoteMs": 11,
+        "micEndToFirstNoteMs": 675,
+        "detectorAttackToFirstNoteMs": 1046,
+        "detectorReleaseToFirstNoteMs": 644,
+        "micEndToFirstLeadMeterMs": 677,
+        "late": 7,
+        "tardy": [
+          [27, "drums", "on", "drums"],
+          [29, "drums", "on", "drums"],
+          [24, "bass", "on", "bass"],
+          [26, "gtr", "on", "gtr"],
+          [24, "gtr", "on", "gtr"],
+          [21, "gtr", "on", "gtr"],
+          [26, "gtr2", "on", "gtr2"]
+        ]
+      },
+      {
+        "expected": "down",
+        "input": "down",
+        "browser": "159.0.8154.112",
+        "micLatencyMs": 10,
+        "clockMs": 50,
+        "workerStepMs": 14,
+        "clockStallMs": 89,
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5381,
+        "inputMs": 399,
+        "heard": [55, 52, 48],
+        "attacksMs": [2, 108, 258],
+        "log": [
+          {
+            "heard": ["G3", "E3", "C3"],
+            "chose": "completion",
+            "how": "finishes the thought",
+            "said": "G3 E3 F3"
+          }
+        ],
+        "reply": [55, 52, 53],
+        "offsetsMs": [0, 77, 240],
+        "text": "Your opening leads to F.",
+        "kept": [
+          {
+            "you": 0,
+            "reply": 0
+          },
+          {
+            "you": 1,
+            "reply": 1
+          }
+        ],
+        "bandRms": 0.09627,
+        "finalSecondRms": 0.10019,
+        "peakLead": 0.10743,
+        "micEndToDecisionMs": 307,
+        "decisionToEntranceMs": 272,
+        "entranceToFirstNoteMs": 11,
+        "micEndToFirstNoteMs": 590,
+        "detectorAttackToFirstNoteMs": 732,
+        "detectorReleaseToFirstNoteMs": 554,
+        "micEndToFirstLeadMeterMs": 591,
+        "late": 0,
+        "tardy": []
+      },
+      {
+        "expected": "silence",
+        "input": "silence",
+        "browser": "159.0.8154.112",
+        "micLatencyMs": 10,
+        "clockMs": 50,
+        "workerStepMs": 27,
+        "clockStallMs": 94,
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": null,
+        "inputMs": 0,
+        "heard": [],
+        "attacksMs": [],
+        "log": [],
+        "reply": [],
+        "offsetsMs": [],
+        "text": "",
+        "kept": [],
+        "bandRms": 0.09532,
+        "finalSecondRms": 0.10429,
+        "peakLead": 0,
+        "late": 7,
+        "tardy": [
+          [28, "drums", "on", "drums"],
+          [30, "drums", "on", "drums"],
+          [25, "bass", "on", "bass"],
+          [27, "gtr", "on", "gtr"],
+          [25, "gtr", "on", "gtr"],
+          [22, "gtr", "on", "gtr"],
+          [27, "gtr2", "on", "gtr2"]
+        ]
+      }
+    ]
+  },
+  "swapped": {
+    "exitCode": 1,
+    "assertion": "reply 55,52,53 misses the register of 57,59,60",
+    "takes": [
+      {
+        "expected": "up",
+        "input": "down",
+        "browser": "159.0.8154.112",
+        "micLatencyMs": 10,
+        "clockMs": 50,
+        "workerStepMs": 21,
+        "clockStallMs": 112,
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5365,
+        "inputMs": 399,
+        "heard": [55, 52, 48],
+        "attacksMs": [0, 54, 214],
+        "log": [
+          {
+            "heard": ["G3", "E3", "C3"],
+            "chose": "completion",
+            "how": "finishes the thought",
+            "said": "G3 E3 F3"
+          }
+        ],
+        "reply": [55, 52, 53],
+        "offsetsMs": [0, 77, 240],
+        "text": "Your opening leads to F.",
+        "kept": [
+          {
+            "you": 0,
+            "reply": 0
+          },
+          {
+            "you": 1,
+            "reply": 1
+          }
+        ],
+        "bandRms": 0.09667,
+        "finalSecondRms": 0.10023,
+        "peakLead": 0.07067,
+        "micEndToFirstNoteMs": 606,
+        "detectorAttackToFirstNoteMs": 791,
+        "detectorReleaseToFirstNoteMs": 571,
+        "micEndToFirstLeadMeterMs": 672,
+        "late": 0,
+        "tardy": []
+      },
+      {
+        "expected": "down",
+        "input": "up",
+        "browser": "159.0.8154.112",
+        "micLatencyMs": 10,
+        "clockMs": 50,
+        "workerStepMs": 48,
+        "clockStallMs": 178,
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5339,
+        "inputMs": 989,
+        "heard": [57, 59, 60],
+        "attacksMs": [49, 305, 657],
+        "log": [
+          {
+            "heard": ["A3", "B3", "C4"],
+            "chose": "completion",
+            "how": "finishes the thought",
+            "said": "C4 D4 F4"
+          }
+        ],
+        "reply": [60, 62, 65, 62],
+        "offsetsMs": [0, 249, 498, 494],
+        "text": "The reply starts on your last note.",
+        "kept": [
+          {
+            "you": 2,
+            "reply": 0
+          }
+        ],
+        "bandRms": 0.0978,
+        "finalSecondRms": 0.10461,
+        "peakLead": 0.18679,
+        "micEndToFirstNoteMs": 522,
+        "detectorAttackToFirstNoteMs": 854,
+        "detectorReleaseToFirstNoteMs": 484,
+        "micEndToFirstLeadMeterMs": 604,
+        "late": 7,
+        "tardy": [
+          [156, "drums", "on", "drums"],
+          [158, "drums", "on", "drums"],
+          [153, "bass", "on", "bass"],
+          [155, "gtr", "on", "gtr"],
+          [153, "gtr", "on", "gtr"],
+          [151, "gtr", "on", "gtr"],
+          [155, "gtr2", "on", "gtr2"]
+        ]
+      },
+      {
+        "expected": "silence",
+        "input": "silence",
+        "browser": "159.0.8154.112",
+        "micLatencyMs": 10,
+        "clockMs": 50,
+        "workerStepMs": 22,
+        "clockStallMs": 84,
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": null,
+        "inputMs": 0,
+        "heard": [],
+        "attacksMs": [],
+        "log": [],
+        "reply": [],
+        "offsetsMs": [],
+        "text": "",
+        "kept": [],
+        "bandRms": 0.09615,
+        "finalSecondRms": 0.1037,
+        "peakLead": 0,
+        "late": 0,
+        "tardy": []
+      }
+    ]
+  },
+  "unrecorded": {
+    "exitCode": 1,
+    "assertion": "reply 52,55,59 misses the register of 55,52,48",
+    "takes": [
+      {
+        "expected": "up",
+        "input": "up",
+        "browser": "159.0.8154.112",
+        "micLatencyMs": 10,
+        "clockMs": 50,
+        "workerStepMs": 15,
+        "clockStallMs": 46,
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5363,
+        "inputMs": 989,
+        "heard": [57, 59, 60],
+        "attacksMs": [21, 309, 619],
+        "log": [
+          {
+            "heard": ["A3", "B3", "C4"],
+            "chose": "echo",
+            "how": null,
+            "said": "D4 E4 F4"
+          }
+        ],
+        "reply": [62, 64, 65],
+        "offsetsMs": [0, 326, 567],
+        "text": "The reply lands on F.",
+        "kept": [],
+        "bandRms": 0.09714,
+        "finalSecondRms": 0.10021,
+        "peakLead": 0.22922,
+        "micEndToDecisionMs": 305,
+        "decisionToEntranceMs": 353,
+        "entranceToFirstNoteMs": 11,
+        "micEndToFirstNoteMs": 670,
+        "detectorAttackToFirstNoteMs": 1040,
+        "detectorReleaseToFirstNoteMs": 638,
+        "micEndToFirstLeadMeterMs": 760,
+        "late": 0,
+        "tardy": []
+      },
+      {
+        "expected": "down",
+        "input": "down",
+        "browser": "159.0.8154.112",
+        "micLatencyMs": 10,
+        "clockMs": 50,
+        "workerStepMs": 16,
+        "clockStallMs": 161,
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5362,
+        "inputMs": 379,
+        "heard": [55, 52, 48],
+        "attacksMs": [2, 108, 194],
+        "log": [
+          {
+            "heard": ["G3", "E3", "C3"],
+            "chose": "counterphrase",
+            "how": "turned over",
+            "said": "E3 G3 B3"
+          }
+        ],
+        "reply": [52, 55, 59],
+        "offsetsMs": [0, 77, 154],
+        "text": "Your fall comes back as a climb.",
+        "kept": [
+          {
+            "you": 1,
+            "reply": 0
+          },
+          {
+            "you": 0,
+            "reply": 1
+          }
+        ],
+        "bandRms": 0.09636,
+        "finalSecondRms": 0.10208,
+        "peakLead": 0.11251,
+        "micEndToDecisionMs": 210,
+        "decisionToEntranceMs": 408,
+        "entranceToFirstNoteMs": 11,
+        "micEndToFirstNoteMs": 629,
+        "detectorAttackToFirstNoteMs": 814,
+        "detectorReleaseToFirstNoteMs": 594,
+        "micEndToFirstLeadMeterMs": 640,
+        "late": 0,
+        "tardy": []
+      },
+      {
+        "expected": "silence",
+        "input": "silence",
+        "browser": "159.0.8154.112",
+        "micLatencyMs": 10,
+        "clockMs": 50,
+        "workerStepMs": 17,
+        "clockStallMs": 94,
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": null,
+        "inputMs": 0,
+        "heard": [],
+        "attacksMs": [],
+        "log": [],
+        "reply": [],
+        "offsetsMs": [],
+        "text": "",
+        "kept": [],
+        "bandRms": 0.09518,
+        "finalSecondRms": 0.10018,
+        "peakLead": 0,
+        "late": 0,
+        "tardy": []
+      }
+    ]
+  }
+}

@@ -87,3 +87,23 @@ test('support, stretch and contrast do not invent a repeated pitch', () => {
   assert.deepEqual(explain(contrast, lead(53, 50, 53)),
     { text: 'A different shape lands on F.', kept: [] })
 })
+
+test('a discarded pickup does not steal the timing of the next pitch', async () => {
+  const { accepted } = await import('./reasons.js')
+  const entry = log('A3 B3 C4', 'echo', 'A3 B3 C4')
+  const notes = [57, 61, 59, 60].map((m, i) => ({ m, f: i * 10000 }))
+  assert.deepEqual(accepted(entry, notes).map(n => n.f), [0, 20000, 30000])
+  assert.deepEqual(accepted(entry, notes.slice(2)).map(n => n.f), [undefined, 20000, 30000])
+  const heard = accepted(entry, notes)
+  const reply = times => lead(57, 59, 60).map((n, i) => ({ ...n, f: 70000 + times[i] }))
+  assert.equal(explain(entry, reply([0, 21000, 30000]), heard).text, 'Your notes and rhythm come back.')
+  assert.equal(explain(entry, reply([0, 10000, 30000]), heard).text, 'Your notes come back with a different rhythm.')
+})
+
+test('missing attack times never imply either a new or an identical rhythm', () => {
+  const entry = log('A3 B3', 'echo', 'A3 B3')
+  const picks = [{ m: 57 }, { m: 59, f: 20000 }]
+  const reply = [{ m: 57, f: 40000 }, { m: 59, f: 60000 }]
+  assert.equal(explain(entry, reply, picks).text, 'Your notes come back.')
+  assert.equal(explain({ ...entry, chose: 'stretched' }, reply, picks).text, 'The reply lands on B.')
+})

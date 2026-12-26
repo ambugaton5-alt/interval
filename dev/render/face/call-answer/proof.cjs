@@ -1,6 +1,7 @@
 'use strict'
 // With stage.html served locally and Playwright installed:
 // CHROME=... PORT=41761 NAM_INPUTS=.../nam-wasm/library/inputs node proof.cjs
+// TAKES_DIR=/absolute/new-folder outside Git also saves stereo proof WAVs.
 // Repeat with SHUFFLE=1. Only Chrome's two capture files trade places.
 // Same page, tempo, chart, player goes first, fresh browser for every take.
 const {chromium} = require('playwright')
@@ -9,12 +10,18 @@ const {mkdtempSync, rmSync} = require('node:fs')
 const {join} = require('node:path')
 const {tmpdir} = require('node:os')
 const {fixtures} = require('./fixtures.cjs')
+const takes = require('./takes.cjs')
 
 // A passive tap on the two existing nodes. Measure input end independently
 // of pitch detection and the band's actual output even when nobody plays.
 async function observe() {
   const c = stage.ex.client
   const data = window.take = {maxRaised: 0, heard: [], log: [], tell: [], meters: [], audio: []}
+  const ask = c.ask.bind(c)
+  c.ask = (type, ...args) => {
+    if (type === 'latency') data.latency = args[0].seconds
+    return ask(type, ...args)
+  }
   function neck() {
     data.maxRaised = Math.max(data.maxRaised, stage.scene.notes.filter(n => n.solid).length)
     if (c.playing) requestAnimationFrame(neck)
@@ -61,7 +68,7 @@ async function observe() {
   window.connectProbe = () => c.src.connect(sink, 0, 0)
 }
 
-async function capture(file, lead) {
+async function capture(file, lead, dir, second = 0) {
   const browser = await chromium.launch({executablePath: process.env.CHROME, args: [
     '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
     '--use-file-for-fake-audio-capture=' + file, '--autoplay-policy=no-user-gesture-required'
@@ -69,6 +76,7 @@ async function capture(file, lead) {
   try {
     const page = await browser.newPage({viewport: {width: 3440, height: 1440}})
     const errors = []
+    if (dir && second) await page.addInitScript(takes.masters)
     page.on('pageerror', e => errors.push(e.message))
     await page.addInitScript(() => {
       window.inputs = []
@@ -86,6 +94,10 @@ async function capture(file, lead) {
       stage.goTo('#/practice/call-answer')
     })
     await page.locator('[data-k=you-first]').click()
+    if (dir) {
+      await page.waitForFunction(() => stage.ex?.client?.out, null, {timeout: 90000})
+      await page.evaluate(takes.arm)
+    }
     await page.waitForFunction(() => stage.ex?.client?.playing, null, {timeout: 90000})
     await page.evaluate(observe)
     // Set the same musical entrance on every take. Without a cue, setup
@@ -101,25 +113,48 @@ async function capture(file, lead) {
     await page.waitForFunction(() => stage.ex.client.listening)
     await page.evaluate(() => {
       window.connectProbe()
+      window.tapMic?.()
+      const {ctx} = stage.ex.client
+      take.device = inputs[0].getAudioTracks()[0].getSettings().latency || 0
+      take.output = (ctx.baseLatency || 0) + (ctx.outputLatency || 0)
       take.start = stage.ex.client.ctx.currentTime
     })
     await page.waitForFunction(() => stage.ex.client.ctx.currentTime - take.start > 9.8)
-    const data = await page.evaluate(() => {
+    const snapshot = () => page.evaluate(async () => {
       const {client: c, turn} = stage.ex
       const {you, reply, text, kept, call} = turn
       const caption = document.querySelector('#caption').innerText.trim()
       const row = part => [...document.querySelectorAll('[data-part="' + part + '"] .trade-notes span')]
         .map(el => el.innerText.trim())
       const rings = document.querySelectorAll('.trades .same-note').length
-      return {...take, rings, turn: {you, reply, text, kept, call}, caption, you: row('you'), reply: row('reply'), problems: c.problems,
+      const stats = await c.ask('stats')
+      return {...take, rings, stats, turn: {you, reply, text, kept, call}, caption, you: row('you'), reply: row('reply'), problems: c.problems,
         shared: inputs.length === 1 && inputs[0] === c.stream && c.src.mediaStream === c.stream,
         playing: c.playing, listening: c.listening, sr: c.ctx.sampleRate, off: c.off,
-        zero: c.segs[0].zero, lead: c.segs[0].lead, bpm: c.segs[0].bpm, chord: c.segs[0].bars[0].chords[0].sym}
+        segments: c.segs.length, zero: c.segs[0].zero, lead: c.segs[0].lead, bpm: c.segs[0].bpm, chord: c.segs[0].bars[0].chords[0].sym}
     })
+    const data = await snapshot()
+    const id = require('node:path').basename(file, '.wav')
+    if (second) {
+      await page.waitForFunction(delay => stage.ex.client.ctx.currentTime - take.start > 9.8 + delay, second)
+      data.next = await snapshot()
+      // Listen stays open. Only a deliberate request should end the space.
+      await page.locator('[data-k=band-first]').click()
+      await page.waitForFunction(() => stage.ex.turn.call.length === 0)
+      await page.waitForFunction(() => {
+        const {client, turn, active} = stage.ex
+        return turn.call.length && !active && client.ctx.currentTime - turn.call.at(-1).t > 1.5
+      })
+      data.more = await page.evaluate(() => stage.ex.turn.call)
+    }
     if (process.env.SHOTS) await page.screenshot({path: join(process.env.SHOTS, require('node:path').basename(file, '.wav') + '.jpg'), quality: 95})
     await page.locator('#feet [data-k=play]').click()
     await page.waitForFunction(() => !stage.ex.client.listening && !stage.ex.client.playing)
     assert.ok(await page.evaluate(() => inputs.every(s => s.getTracks().every(t => t.readyState === 'ended'))))
+    if (dir) {
+      await page.waitForTimeout(1000)
+      await takes.save(page, dir, id, second ? {...data.next, more: data.more} : data)
+    }
     return {...data, errors, browser: browser.version()}
   } finally {
     await browser.close()
@@ -145,15 +180,25 @@ function summarize(d) {
   })
   const notes = d.tell.filter(e => e.k === 'reply').flatMap(e => e.notes)
   const replyAt = notes[0]?.f
+  const entry = d.log.find(e => e.said)
+  const frame = tick => d.zero + (d.lead + tick / 1680 * 60 / d.bpm) * 48000
   const meter = d.meters.find(m => m.lead > .001)
   const {late, tardy} = d.meters.reduce((p, m) => m.late >= p.late ? m : p)
-  return {browser: d.browser, shared: d.shared, bpm: d.bpm, chord: d.chord,
+  return {browser: d.browser, micLatencyMs: Math.round(1000*d.device), clockMs: Math.round(1000*d.latency),
+    workerStepMs: Math.round(d.stats.worst), clockStallMs: Math.round(d.stats.stall), shared: d.shared, bpm: d.bpm, chord: d.chord,
     startFromDownbeatMs: first ? ms(first - d.off - 128 - d.zero) - Math.round(d.lead * 1000) : null,
     inputMs: ms(last - first), heard: pitches(heard), attacksMs: attacks.map(f => ms(f - first + d.off + 128)),
     log: d.log.map(l => ({heard: l.heard?.map(n => n.n), chose: l.chose, how: l.how, said: l.said})),
     reply: pitches(notes), offsetsMs: notes.map(n => ms(n.f - replyAt)),
     text: d.turn.text, kept: d.turn.kept, bandRms: rms(d.audio), finalSecondRms: rms(d.audio.slice(-10)),
     peakLead: +Math.max(...d.meters.map(m => m.lead)).toFixed(5),
+    // Written decision, chosen entrance, and actual delivery use different
+    // clocks. Only subtract the first two from a known matching segment.
+    ...(last && notes.length && entry && d.segments === 1 ? {
+      micEndToDecisionMs: ms(frame(entry.t) - end),
+      decisionToEntranceMs: ms(frame(entry.at) - frame(entry.t)),
+      entranceToFirstNoteMs: ms(replyAt - frame(entry.at))
+    } : {}),
     ...(last && notes.length ? {
       micEndToFirstNoteMs: ms(replyAt - end),
       detectorAttackToFirstNoteMs: ms(replyAt - attacks.at(-1)),
@@ -174,6 +219,7 @@ function check(d, s, expected, other) {
   assert.deepEqual(d.errors, [])
   assert.deepEqual(d.problems, [])
   assert.ok(d.playing && d.listening && d.shared, 'one input, band and Listen still on')
+  assert.equal(d.latency, d.output + d.device, 'input clock refreshed when Listen joined')
   assert.equal(d.sr, 48000)
   assert.equal(d.bpm, 92)
   assert.equal(d.chord, 'Dm6')
@@ -224,12 +270,13 @@ async function main() {
   assert.ok(process.env.NAM_INPUTS, 'Set NAM_INPUTS to nam-wasm/library/inputs')
   const dir = mkdtempSync(join(tmpdir(), 'interval-di-'))
   try {
+    const out = takes.destination(process.env.TAKES_DIR)
     const lead = 4.95
     const cases = fixtures(process.env.NAM_INPUTS, dir, {lead})
     const results = []
     for (const [i, expected] of cases.entries()) {
       const input = process.env.SHUFFLE === '1' && i < 2 ? cases[1-i] : expected
-      const data = await capture(input.file, lead)
+      const data = await capture(input.file, lead, out)
       const report = summarize(data)
       console.log(JSON.stringify({expected: expected.id, input: input.id, ...report}))
       results.push([data, report, expected, cases[1-i]])
@@ -243,9 +290,15 @@ async function main() {
       assert.ok(distance(report.reply, expected) < distance(report.reply, other),
         'reply ' + report.reply + ' misses the register of ' + expected.midi)
     }
-    for (const args of results) check(...args)
+    // Run all three checks, including silence, even if one trade failed.
+    const failures = []
+    for (const args of results) {
+      try { check(...args) } catch (e) { failures.push(e) }
+    }
+    if (failures.length) throw new AggregateError(failures, 'Trade checks failed')
   } finally {
     rmSync(dir, {recursive: true, force: true})
   }
 }
-main().catch(e => { console.error(e); process.exitCode = 1 })
+module.exports = {capture, summarize, uniqueRuns, pitches, ms}
+if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1 })

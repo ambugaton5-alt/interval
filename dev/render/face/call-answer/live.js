@@ -2,8 +2,8 @@ import * as sound from '../sound.js'
 import { keyOf } from '../kit.js'
 import { livePartner } from '../ensemble.js'
 import { TROUBLE } from '../listen.js'
-import { input } from './input.js'
-import { explain, midi } from './reasons.js'
+import { input, attach } from './input.js'
+import { explain, accepted } from './reasons.js'
 
 // The client lives across visits. A previous Stop must finish before
 // the next load. A pending permission prompt must never block playback.
@@ -18,6 +18,7 @@ const empty = () => ({ call: [], you: [], reply: [], kept: [], text: '' })
 export function live(page) {
   const { chart, doc, redraw, open, chosen, volume } = page
   let client, playing = false, first = 'band', ready = false, generation = 0, events
+  let lastPhrase = []
   let mic, wants = false, request = 0, problem = '', raf
   let turn = empty(), active = null, pending = [], log, tag, planned = [], voices = []
   let due = false, again = false, switching = false, attacks = new Map()
@@ -34,7 +35,11 @@ export function live(page) {
     if (!playing || !wants) return
     for (const e of facts) {
       if (e.k === 'attack') attacks.set(e.id, e.f)
-      if (e.k === 'release' || e.k === 'never') {
+      if (e.k === 'never' && !log) {
+        turn.you = turn.you.filter(n => n.id !== e.id)
+        refresh()
+      }
+      if (e.k === 'release' || e.k === 'never' || e.k === 'muted') {
         attacks.delete(e.id)
         if (active?.id === e.id) mark(null)
       }
@@ -60,7 +65,7 @@ export function live(page) {
     log = entry
     // The engine can discard a false start, correct a slide, or elect to
     // leave a gap. Show exactly the phrase it accepted when deciding.
-    const you = entry.heard.map((h, j) => ({ m: midi(h.n), f: turn.you[j]?.f ?? j * 16000 }))
+    const you = accepted(entry, turn.you)
     turn = { ...empty(), call: turn.call, you }
     refresh()
   }
@@ -83,7 +88,8 @@ export function live(page) {
     const zero = (seg.zero + client.off) / SR + seg.lead + seg.start / 1680 * beat
     const now = client.ctx.currentTime
     const start = zero + Math.max(0, Math.ceil((now + .12 - zero) / beat)) * beat
-    const notes = page.hand.call(turn.you, again)
+    if (turn.you.length) lastPhrase = turn.you
+    const notes = page.hand.call(lastPhrase, again)
     again = !again
     turn = empty()
     log = null
@@ -115,7 +121,7 @@ export function live(page) {
     while (pending.length && pending[0].f <= frame) {
       const n = pending.shift()
       turn.reply.push(n)
-      Object.assign(turn, explain(log, turn.reply))
+      Object.assign(turn, explain(log, turn.reply, turn.you))
       // A harmony under the final note is part of the sound. Keep
       // the melody on top when there is a double stop.
       if (!log?.said || turn.reply.length <= log.said.split(' ').length) mark(n)
@@ -154,11 +160,7 @@ export function live(page) {
       }, { once: true })
       queue(async () => {
         if (mine !== request) return
-        // Some interfaces insist on stereo. Downmix at the worklet's
-        // input so an automatic choice hears either socket on one stream.
-        client.node.channelCount = 1
-        client.node.channelCountMode = 'explicit'
-        await client.listen(true, { stream: capture.stream })
+        await attach(client, capture)
         if (mine === request) refresh(true)
       }, () => { if (mine === request) disconnect(TROUBLE.NotReadableError) })
     } catch (e) {
@@ -191,6 +193,7 @@ export function live(page) {
     playing = true
     due = first === 'band'
     again = false
+    lastPhrase = []
     turn = empty()
     log = tag = null
     problem = ''
@@ -243,7 +246,7 @@ export function live(page) {
       active = log = tag = null
       pending = []
       due = first === 'band'
-      if (!due) turn = empty()
+      if (!due) { turn = empty(); lastPhrase = [] }
       if (ready && wants) {
         switching = true
         const mine = generation

@@ -69,27 +69,62 @@ export function hand(state) {
     Math.abs(n.s - c.s) <= 1 && Math.abs(n.m - c.m) <= 5)
   const nearby = best(reach.filter(n => n.m !== a.m && n.m !== c.m),
     n => Math.abs(c.m - n.m) + Math.abs(a.m - n.m) + Math.abs(n.f - middle)) ?? a
-  const call = (previous = [], again = false) => {
-    // Reuse spacing and direction from the last phrase only. Simply asking
-    // again never makes the hand travel further or the phrase longer.
-    const notes = again ? [nearby, c, a] : [a, c, a]
-    const beat = 60 / state.tempo
-    const times = [0, again ? .75 : .5, again ? 1.25 : 1.75]
-    for (let j = 1; j < Math.min(previous.length, 6); j++) {
-      const gap = (previous[j].f - previous[j - 1].f) / 48000 / beat
-      times[j] = times[j - 1] + Math.max(.25, Math.min(1, Math.round(gap * 4) / 4))
-      if (j >= notes.length) {
-        const step = previous[j].m - previous[j - 1].m
-        const from = notes.at(-1).m
-        const answer = best(reach.filter(n => n.m !== from || !step),
-          n => Math.abs((n.m - from) - step) + Math.abs(n.f - middle) * .2)
-        notes.push(answer ?? a)
+  // Fit the whole gesture before playing its first note. A greedy choice
+  // can start a climb on the highest fret, with nowhere left to go.
+  function answer(line) {
+    let paths = [{ notes: [], colour: false, cost: 0 }]
+    for (const [j, heard] of line.entries()) {
+      // Only the last pitch and presence of the colour affect later choices.
+      const next = new Map()
+      for (const path of paths) for (const n of reach) {
+        const colour = path.colour || n.m === c.m
+        const id = n.m + '/' + colour
+        let cost = path.cost + Math.abs(n.f - middle) * .1
+        if (j === 0) cost += Math.abs(n.m - heard.m) * .2
+        else {
+          const want = heard.m - line[j - 1].m
+          const step = n.m - path.notes.at(-1).m
+          if (Math.sign(step) !== Math.sign(want)) cost += 20
+          cost += Math.abs(step - want)
+        }
+        if (!next.has(id) || next.get(id).cost > cost)
+          next.set(id, { notes: [...path.notes, n], colour, cost })
       }
+      paths = [...next.values()]
     }
-    if (previous.length === 2) notes.length = 2
-    return notes.map((p, j) => ({ ...p, at: times[j] * beat,
-      length: (j + 1 === notes.length ? 1 : (times[j + 1] - times[j]) * .85) * beat,
-      v: p === c ? .9 : j ? .65 : .76 }))
+    return best(paths.filter(p => p.colour), p => p.cost).notes
+  }
+  const call = (previous = [], again = false) => {
+    // Two reports of one pick mustn't grow the next call. Keep the
+    // original hearing on screen. This only shapes the requested example.
+    const phrase = []
+    for (const n of previous) {
+      const last = phrase.at(-1)
+      if (last && last.m === n.m && n.f - last.f < .08 * 48000) continue
+      phrase.push(n)
+    }
+    const line = phrase.slice(-6)
+    const beat = 60 / state.tempo
+    if (line.length < 2) {
+      const times = [0, again ? .75 : .5, again ? 1.25 : 1.75]
+      return [again ? nearby : a, c, a].map((p, j) => ({ ...p, at: times[j] * beat,
+        length: (j === 2 ? 1 : (times[j + 1] - times[j]) * .85) * beat,
+        v: p === c ? .9 : j ? .65 : .76 }))
+    }
+    // Keep the internal rests as well as the onsets. Let a short pick
+    // end before the next beat even when there's a long gap to fill.
+    let at = 0
+    return answer(line).map((p, j) => {
+      const n = line[j], next = line[j + 1]
+      const gap = next && Number.isFinite(n.f) && Number.isFinite(next.f)
+        ? (next.f - n.f) / 48000 / beat : 1
+      const space = Math.max(.25, Math.min(2, Math.round(gap * 12) / 12))
+      const hold = next ? space * .85 : 1
+      const length = n.len > 0 ? Math.min(hold, Math.max(.2, n.len)) : hold
+      const note = { ...p, at, length: length * beat, v: p.m === c.m ? .9 : j ? .65 : .76 }
+      at += space * beat
+      return note
+    })
   }
   const hint = state.scale === 'dorian' ? 'Hear the ' + name(target) + ' against ' + name(home) + ' minor.' :
     'Listen for ' + name(target) + ' in the call.'

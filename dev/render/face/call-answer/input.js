@@ -37,3 +37,21 @@ export async function input(ctx, chosen = {}) {
     throw e
   }
 }
+
+// Play sets the clock before Listen has an input. Use the original track's
+// latency even when the chosen socket reaches the band through a splitter.
+// The worker receives these messages in order before it accepts any picks.
+export async function attach(client, capture) {
+  const { ctx, node } = client
+  const seconds = (ctx.baseLatency || 0) + (ctx.outputLatency || 0) +
+    (capture.track.getSettings().latency || 0)
+  // Downmix at the worklet so automatic input hears either socket.
+  node.channelCount = 1
+  node.channelCountMode = 'explicit'
+  // Quiet slurs often fall below the default transient gate on a dry DI.
+  // Use the worklet's sensitive setting. Its noise-floor check still applies.
+  await Promise.all([
+    client.ask('latency', { seconds }),
+    client.listen(true, { stream: capture.stream, sensitivity: 2.5 })
+  ])
+}

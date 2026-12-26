@@ -49,7 +49,7 @@ export function conversation({ state, form, event, back, el, open, chosen, volum
       el('span.q', {}, label), el('div.trade-notes', {}, line.map((n, j) => {
         const last = line[j - 1]
         const gap = !last ? 0 : n.t != null ? n.t - last.t : (n.f - last.f) / 48000
-        const space = Math.min(3, Math.max(.2, gap * 3))
+        const space = Number.isFinite(gap) ? Math.min(3, Math.max(.2, gap * 3)) : .2
         const same = kept.some(p => p[side] === j)
         const together = last && n.ch && Math.abs(gap) < .035
         return el('span', { class: [same && 'same-note', together && 'together'].filter(Boolean).join(' '),

@@ -16,3 +16,14 @@ Keep one audible connection easy to follow. A clipped rhythm can survive a chang
 The old [planner](../../../../partner.js#L943-L959) made room around a phrase and the [exchange strip](../../../../partner.js#L4890-L4902) showed who played what. The lick book suggests [starting where the other player stopped](../../../src/partner/lickbook.md#L57), [slowing down after a run](../../../src/partner/lickbook.md#L95) and [carrying rhythm across new notes](../../../src/partner/lickbook.md#L158). Keep those ideas on one neck. Let the [live partner](../../../src/ensemble/partner.mjs#L56-L66) choose the reply, including silence. Describe only the connection the [session](../../../src/ensemble/session.mjs#L108-L118) can account for.
 
 Two separate checks matter here. Swap the calls under the replies. If they fit just as well, the accompaniment may be convincing while the listening is still unproven. Then measure the gap the player hears separately from any note the browser delivered past its scheduled time.
+
+## When the next call starts with your idea
+
+In [Benjamin Givan’s account of Jimmy Smith and Wes Montgomery, §§14–15, example 9](https://mtosmt.org/issues/mto.16.22.3/mto.16.22.3.givan.html), Montgomery fits Smith’s chromatic figure into one scale. You can still follow the descent. Then Smith picks up the guitarist’s version. That second exchange matters here. A guitarist who plays just two notes can give the next call its direction.
+
+[Jon Prince’s listening experiments](https://doi.org/10.1037/a0038010) separate the shape of a line from the steps between notes, its rhythm and its accent pattern. Rhythm had the most influence in the first experiment. With a tempo change and a chordal introduction in the second, the rise and fall mattered most. Those were similarity judgments on transposed melodies. They give us two useful things to try on this page.
+
+- Play up and then play down with the same spacing. Ask for **Another call** each time. In D Dorian, listen for B on the way up and on the way down. The page fits the shape around that B inside one position. If the whole line won’t fit, it can repeat a pitch or shrink an interval.
+- Play the same three notes twice. Leave air after the first note, then after the second. A long interval between attacks can contain a held note or a rest. The new call uses both the pick and the release to keep the difference audible.
+
+The live player still chooses each spontaneous reply. The page can check the notes that sounded against that choice. A shared pitch earns a ring. It takes matching gaps to say that a rhythm came back. If only the landing is clear, name the landing.
