@@ -16,7 +16,7 @@ const WAY = {
   blues: { slide: .20, shift: .10, hammer: .42, dead: .10, shake: .35, fall: .06 }, rock: { slide: .12, shift: .10, hammer: .22, dead: .05, shake: .25, fall: .12 }, alt: { slide: .14, shift: .10, hammer: .14, dead: .03, shake: .18, fall: .12 },
   metal: { slide: .07, shift: .06, hammer: .10, dead: 0, shake: .22, fall: .10 }, funk: { slide: .16, shift: .08, hammer: .45, dead: .30, shake: .15, fall: .10 }, soul: { slide: .24, shift: .14, hammer: .40, dead: .12, shake: .40, fall: .05 }, jazz: { slide: .05, shift: .04, hammer: .10, dead: .10, shake: .12, fall: 0 },
 };
-const NEAR = { shuffle: 'blues', slowblues: 'blues', funk: 'funk', disco: 'funk', afrobeat: 'funk', citypop: 'funk', motown: 'soul', soul68: 'soul', gospel: 'soul', neosoul: 'soul', lofi: 'soul', hiphop: 'soul', reggae: 'soul', ska: 'rock', cumbia: 'rock', grunge: 'alt', indie: 'alt', punk: 'alt', hardcore: 'alt' };
+const NEAR = { jazzmetal: 'soul', funkmetal: 'funk', heavyblues: 'blues', shuffle: 'blues', slowblues: 'blues', funk: 'funk', disco: 'funk', afrobeat: 'funk', citypop: 'funk', motown: 'soul', soul68: 'soul', gospel: 'soul', neosoul: 'soul', lofi: 'soul', hiphop: 'soul', reggae: 'soul', ska: 'rock', cumbia: 'rock', grunge: 'alt', indie: 'alt', punk: 'alt', hardcore: 'alt' };
 /** Null when nobody's fingers are on a string. */
 export const wayOf = s => s.exact || !s.bass || /syn/.test(s.bass.bank) ? null : s.bass.bank === 'upright' ? 'jazz' : NEAR[s.id] || (s.heavy || s.id === 'gallop' || s.id === 'lowriff' || s.id === 'math58' ? 'metal' : 'rock');
 const along = (H, u) => { if (u <= AT[0]) return H[0]; for (let i = 1; i < AT.length; i++) if (u <= AT[i]) return H[i - 1] + (H[i] - H[i - 1]) * (u - AT[i - 1]) / (AT[i] - AT[i - 1]); return H.at(-1); };
@@ -29,7 +29,8 @@ export function bassHands(style, all, a, z, { tl, bpm, seed, sec }) {
     n.hand = 1; const x = N[i + 1], p = N[i - 1] || sorted.filter(q => q.t < a).at(-1), C = tl.at(n.t), bar = tl.bars.find(b => n.t >= b.at && n.t < b.at + b.len) || tl.bars.at(-1), pos = n.t - bar.at, g = rng(seed, 'bass note', n.t), mine = n.by === 'yours', gap = (x ? x.t : z) - n.t;
     if (mine || n.art === 'ghost') return; const beat = pos % T === 0, first = C.t0 === n.t, short = n.art === 'short', d0 = n.d;
     // How long it rings.
-    if (!stop) {
+    if (n.over && !stop) n.d = Math.round(Math.min(T * 1.2, x ? gap : z - n.t + T * .7) * .94); // a note that belongs to the next bar rings into it
+    else if (!stop) {
       let want; if (short) want = gap <= T * .52 ? gap * (.82 + .1 * same(n, 'hold')()) : Math.min(gap, n.d * 1.5);
       else { let u = .2 + .6 * same(n, 'hold')() + (g() - .5) * .1; if (x) u += x.m === n.m ? -.1 : Math.abs(x.m - n.m) <= 2 ? .14 : 0; if (n.tok === 'a') u += .1; const room = Math.max(Math.min(d0, gap), Math.min(gap, C.end - n.t)), s = secs(gap), k = s < .16 ? 0 : s < .28 ? 1 : s < .5 ? 2 : s < 1 ? 3 : 4; want = along(H[k], u) * room; if (d0 < gap * .8) want = Math.max(d0, Math.min(want, d0 * 2.4)); }
       // The finger that plucks next has to land on the string first, and that stops it.

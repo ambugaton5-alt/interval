@@ -1,0 +1,158 @@
+# The band's brain · 25 Dec 2026 · Claude, in the cloud · `claude/band-brain`
+
+Branched from `one-neck`. Everything here is in `dev/src/ensemble`, `dev/ensemble` and their tests. Nothing in `dev/render/face`, `dev/corpus` or the built files was touched.
+
+## Read this first
+
+**There are two bands now, and each style has the one that won it by ear.** One was taught by people: it has read 336 pieces for a whole band by real writers and players, and plays your chords the way they would. The other is the band of 24 December. How the first one works: [`dev/src/ensemble/people/README.md`](../../src/ensemble/people/README.md).
+
+| Style | Who plays | Why, in Owner's words or by his ear |
+| --- | --- | --- |
+| Metal: gallop, metal, power metal, thrash, low riffs, stoner, doom | The new band: a musician's rhythm, notes of its own | Pair 1 threw out the musician's notes. Pair 4 threw out the band's own rhythm |
+| Prog, melodic prog | The new band, rhythm and notes of its own, over a real drummer | Pair 5 |
+| Jazz metal, funk metal | The new band: a fusion or funk rhythm section, and a heavy guitar that plays what the bass plays | **Nobody has heard it.** The riff writer they had before was turned down |
+| Easy grooves: city pop, soul, bossa, ballad and so on | The old band | Pair 6 |
+| Funk | The old band | “the best thing it's produced so far” |
+| Jazz, rock, grunge, punk | The old band | **Waiting for his ears: pairs 9 and 10** |
+| Everything else | The old band | Nobody good to learn from yet |
+
+What he has said, all on 25 December:
+
+- “The December 6 tracks are awful and a huge regression. **The human tracks definitely sound right.**”
+- “Ideally I'd like the overall system to be **more flexible** than just directly playing tweaked musician parts.”
+- “With some **high quality, dynamic sample libraries**, these could be a promising start.” Then: “let's hold off on that and just work on that aspect when my pc is available.”
+
+## Hear it on the PC
+
+```
+git fetch
+git worktree add ../Interval-band claude/band-brain
+cd ../Interval-band
+node dev/ensemble/written/learn.mjs
+node dev/render/face/serve.mjs --open
+```
+
+- The fourth line fetches the scores, learns, and writes the band's book to `G:/interval-band/people/band.bin`. A few minutes, once. **Run it again if you ran it before 25 December, 14:30.** The scores are read differently since then, and the drummers’ fills are in it.
+- `?band=old` in the page's address is the old band everywhere, `?band=new` the new one wherever it has teachers.
+- **Nobody has heard this through the full sample library.** Levels were set with the small sounds on the cloud machine.
+
+## Waiting for his ears
+
+**Pairs 7, 9 and 10.** Metal in D Dorian and rock in A Mixolydian, sent 25 December at 13:07, and swing in G Dorian at 15:18. Pair 10 replaces pair 8, which was made before the jazz scores were read right. The same question each time: which would you rather practice over? The key is outside the repository until he has answered. `people.now` in `choices.mjs` is a list of styles, so each answer is one line.
+
+| Choice | Now | What it is |
+| --- | --- | --- |
+| `people` | Metal and prog | The new band |
+| `beats` | Prog, melodic prog, jazz metal | Riffs with rhythms of the band's own |
+| `guests` | Off | An easy groove put together from several records. Easy grooves went to the old band, so it can go |
+| `gentle` | On, unheard | An easier loop in metal or prog comes from the new band too |
+| `time`, `talk`, `foot`, `idiom`, `wink`, `tunes`, `rest` | On, unheard | From 24 December. See `choices.mjs` |
+| `tell`, `riffs`, `book` | Off | Heard and turned down |
+
+## New since the morning of 25 December
+
+- **Many scores had been read wrong, jazz most of all.** The beats of these recordings were tapped by hand, up to a fifth of a beat out for bars at a time. In 45% of the jazz scenes nobody played the first beat, because it had been cut off. The reading now follows the drummer and the bassist. Besides that, 14 pieces slipped to the next sixteenth or triplet halfway and stayed there, seven had their bar lines a beat out, and nine were counted half as fast as they feel. All of it is put right (`dev/tests/reading.mjs`). **Pairs 1 to 9 were made before this**, so easy grooves deserve another hearing.
+- **Change the key, the scale or a chord and it is the same people playing the same thing, hit for hit.** Only the notes move. Before, another scale brought another band, which buried the one thing a scale change should show. Held in a new field of the song, `chosen`. Another style or “another way” still brings other people.
+- **A loop isn't the same three minutes twice.** The riff comes back every time. The other sections are other music, by the same people or people who play like them, and a drummer who has played the same eight bars before leaves them another way. Jazz has no riff to come back to, so there everybody plays on.
+- **The page's three settings reach the new band.** Energy makes it thinner and softer or fuller and harder. With little room for you it has a tune of its own. Changes says how often there is something new. The riff stays through all of them.
+- **It surprises you now and then**, like the old band did: everybody stops on one and leaves you the bar while the drummer's foot keeps time, bass and drums go on alone, or the whole band plays one line into the next section. Two or three times in three minutes, told to the page as before.
+- **Easier loops in metal and prog are played by the new band too:** somebody's plainest riff, slower, over a drummer who keeps it steady (choice `gentle`). In odd meters they are still the old band's.
+- **Prog goes somewhere.** Eight bars of a riff have an answer and an ending. Its quiet sections are clean, with a broken chord somebody really played, and its drummers have something to say.
+- **Blends that are blends.** In funk metal and jazz metal a heavy guitar joins the bass of a funk or fusion band, an octave up. The clean sections stay with the people it came from.
+- **Odd bars** keep their backbeat in one place and their pickups. **Strums** keep their direction, power chords land as one blow, and basses stay on their neck. **A fifth upside down is the root:** 18 of 54 heavy loops had an accent on the wrong note.
+- **Doom** drags plain riffs down to its own speed. A drummer with brushes plays the ride instead.
+- **It thinks one section ahead.** The longest wait while playing went from 365 to 35 ms.
+- **Idea pairs about scales and time** are played by the new band in its styles. Pairs about chords and hands are the old band's.
+
+## What the listening taught
+
+Measurements said yes to everything he turned down. **What found the faults was reading the notes, bar by bar, beside the score they came from.** Every one of these made real music sound wrong:
+
+- Slap basses lost their octaves off the end of the neck.
+- Half of everything clean guitars strum is choked. All of it rang.
+- Triplet gallops were read as sixteenths, and swung sixteenths were half straightened.
+- Pianos were cut short, because the pedal wasn't read.
+- A pianist's ninth without its root was read as another chord.
+- Tambourine and shaker were left out. They are in a third of the music.
+- 46 scenes opened with the drum fill that belonged at their end.
+- The first beat of nearly half the jazz scenes was missing, and a blues sat a triplet beside the beat for forty bars.
+
+The best check so far: move a scene onto its own chords. It should come out as it went in.
+
+## Measured
+
+| | |
+| --- | --- |
+| Same hits after a change of key, scale or chords | All of them in the new band's styles. In the old band's, 244 of 252 changes; the other 8 are heavy riffs whose chords arrive elsewhere |
+| Notes outside the scale | None |
+| Half steps held between two players | Under .06 to .2 beats in nine loops out of ten |
+| A change while it plays | Worked out in 10 to 90 ms, heard at the next bar line, nothing late |
+| A loop that turns, three times round, six styles | Nothing late, nothing silent for more than a bar. The longest wait is 35 ms |
+| Sections with other music the second time round | About two in three. The riff: note for note the same |
+| First beat of a scene that nobody plays, in jazz | 2 to 5%. It was 39 to 51% |
+| Backbeats left in a bar cut to seven | 95%, and every pickup. It was 90.5% and no pickups |
+| Second half of a prog riff the same as the first | 50%, as in real ones. It was 79% |
+
+- **Tests:** all pass: `ensemble`, `modes`, `soloist` (the three required, 58), and `people`, `reading`, `band_brain`, `pairs`, `written`, `adapt`, `surprise`, `easier`.
+- **The pages, with the new band on:** `over.cjs` 91,174 right, `scale.cjs` 4,068 right, none wrong. Run them by themselves: beside other work `over.cjs` counts late notes as wrong. In the cloud, set `IV_MADE` to the folder with the book first, or the page plays the old band and the checks say nothing about the new one.
+
+## For the lesson pages: idea pairs
+
+The same bars twice with one musical fact changed. Same hits, touch, lengths and recordings.
+
+```js
+import { pair, FACTS } from 'dev/src/ensemble/pairs.mjs';
+const doc = pair('dorian', { tonic: 'E', style: 'ballad' });   // load it like any song
+song.score().pair   // { words, changed, chords, halves, ask, tell, travel }
+band.play({ only: [0, 3] })   // the first half by itself, [4, 7] the second
+pair({ kind: 'chord', key: 'G major', a: '| G | Em |', b: '| G | E7 |', label: ['Em', 'E7'] })   // a fact of your own
+```
+
+23 facts are ready: dorian, harmonic, phrygian, mixolydian, lydian, melodic, spanish, lydianDominant, third, seventh, held, tritone, minorFour, secondary, inversion, leading, shapes, swing, half, push, behind, ghosts, short. Each has a question to ask (`ask`) and an answer (`tell`). `suits(what, style)` says whether a style can show it. A scale that differs by more than one note is refused.
+
+## For somebody still learning: easier loops
+
+```js
+import { easier } from 'dev/src/ensemble/gentle.mjs';
+easier(doc)                  // home and the chord that says the scale, slower, and a band that plays plainly
+easier(doc, { chords: 1 })   // one chord to stand on. 4 keeps the changes it had
+easier(doc, { even: true })  // and four beats in the bar, for the odd meters
+```
+
+All 63 styles, heavy ones too. Metal at 150 becomes 96, in eighths. The older practice page has it: `node dev/ensemble/serve.mjs --open`, then “made easier” at the end of the sentence. **The new page has no button for it yet.**
+
+## Changes the page needs
+
+Not mine to make. For whoever has `dev/render/face`:
+
+1. **`over.js`, `moved`:** add `chosen` to the fields a saved track keeps, and keep it after `take` (other chords). Without it a saved track still plays, but with other people after a reload.
+2. **`over.js`, `SHELF`:** add the four new styles, `jazzmetal`, `melodicprog`, `funkmetal`, `heavyblues`. `over.cjs` counts 59 and would then count 63.
+3. **An Easier switch** for a loop: keep the original, load `easier(doc)`, put the original back when it is turned off. Owner asked for this as a beginner.
+4. **`over.js`, the reasons under the chords:** “Every chord is a seventh” is wrong for Plain jazz blues changes, and blues degree names are read from the wrong scale. 1,062 lines in the audit of 24 December.
+5. **Part, in the Band panel:** hide it while the new band plays (`song.players()` isn't null). Those parts belong to the old band, and choosing one brings all of the old band back.
+6. **What just happened:** the news called `segment` has `winks`: `[{ kind, bar, n, at, words }]`, a list of the surprises coming this time round.
+
+## On the PC: the sounds
+
+He wants large, dynamic sample libraries, and to do that part when his PC is on. From Astra's research (`dev/project/research/tone-and-band.md` on `claude/tone-and-band`) and from what I measured:
+
+- **Every palm mute in the built-in guitar is one recording at one strength.** Left and right used the same recording in 64 of 64 mutes (12 of 64 with the studio set). Fix the choice of take for the right-hand guitar in `dsp/stage.mjs`.
+- Two equalizers in a row cut 8 dB at 320 Hz in the built-in blues tone.
+- The amp captures keep only 4.7 to 11.9 of 18 dB of touch.
+- Free and full-size: Salamander piano, black-and-blue basses, Naked, Virtuosity and Swirly drums, Rhodes (all on GitHub). The dry Strat and Ibanez are on his PC only (IDMT), and never go in Git.
+- Odin III (US$169, no demo) is the paid way out, only if the free ones fail.
+
+## Not good enough yet
+
+- **7/8 near 118 bpm** mostly uses bars cut from four. The pieces really written in seven are at 88, 103 and 140.
+- **Reggae has three pieces to learn from**, blues and jazz waltz two. Folk, country, motown and disco have nobody.
+- Locked parts and listening modes do nothing in the new band's styles. A locked part brings the old band back.
+- Congas, bells and claves in the scores aren't played. The band has no recordings of them on a phone, and he doesn't want stand-ins.
+- Heavy blues still uses the riff writer he turned down. It is in 12/8, which the new band doesn't play yet.
+
+## Next
+
+1. **His answers to pairs 7, 9 and 10.** Set `now`, write the date and his words in `heard`, and take the losers out.
+2. **On the PC:** the sounds above, then one metal, one prog, one jazz and one Dorian loop through them. Set the levels there: `faders.mjs` holds how loud each instrument comes out, measured, and how loud he liked it.
+3. Tone, toward Archetype: Plini. The bass rigs stay.
+4. Easy grooves and jazz again, now that they are read right: today's band against the new one.

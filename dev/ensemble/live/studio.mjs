@@ -7,7 +7,7 @@ const { banksFor } = await import('../host.mjs'), { here, HOME } = await import(
 /** What this song would use from the app's own instruments, for a player whose studio recording isn't on this computer. */
 const plain = song => { const was = desk2.studio; desk2.studio = false; try { return song.sheet({ faders: false }); } finally { desk2.studio = was; } };
 const PLAYER = { drums: 'drums', bass: 'bass', gtr: 'rhythm guitar', gtrR: 'second take', gtr2: 'second guitar', gtr3: 'harmony guitar', keys: 'keys', keys2: 'second keys', lead: 'lead' };
-{ const { Fluent } = await import('../../src/ensemble/fluent/fluent.mjs'), { speakWith } = await import('../../src/ensemble/ensemble.mjs'); speakWith(new Fluent(fs.readFileSync(new URL('../../src/ensemble/fluent/fluent.bin', import.meta.url))), { tunes: false }); }
+{ const { Fluent } = await import('../../src/ensemble/fluent/fluent.mjs'), { speakWith } = await import('../../src/ensemble/ensemble.mjs'); speakWith(new Fluent(fs.readFileSync(new URL('../../src/ensemble/fluent/fluent.bin', import.meta.url))), { tunes: false }); await (await import('../written/home.mjs')).readBook(); }
 export const CHUNK = 2048, SR = 48000; const at = f => new URL(f, import.meta.url), soon = () => new Promise(ok => setImmediate(ok));
 
 /** What changes who is heard, and not what is played. */
@@ -35,6 +35,8 @@ export class Studio {
     this.tr = new Transport({ drummers, post: m => this.post(m), tell: m => this.tell(m) }); this.tr.everyone = true; // the page mutes, so a player who comes back is already playing
     this.clock = setInterval(() => this.pump(), 15); this.clock.unref?.();
   }
+  /** While nobody is listening there is time to think of a tune. Once the band plays, it thinks between the notes instead (Transport.ponder). */
+  muse() { const { tr } = this, song = tr.song, go = () => { if (tr.on || tr.song !== song) return; if (tr.dream(6)) { tr.dreamt = null; return; } if (tr.dreamt && !tr.dreamt.over) setTimeout(go, 1); }; setTimeout(go, 20); }
   close() { clearInterval(this.clock); this.tr.stop(); for (const p of new Set([...Object.values(this.set?.ch || {}), ...Object.values(this.next?.ch || {}), ...this.leaving.map(l => l.p), ...this.idle])) p.leave(); }
 
   // ─── who plays ───────────────────────────────────────────────────────────
@@ -102,8 +104,8 @@ export class Studio {
   async ask(m) {
     const tr = this.tr; switch (m.k) {
       case 'hello': return { able: here, home: HOME, threads: os.availableParallelism?.() || os.cpus().length, names: NAMES, chunk: CHUNK };
-      case 'load': if (tr.on) tr.stop(); tr.load(m.doc); await this.settle(tr.song); return this.face();
-      case 'open': if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); await this.settle(tr.song); return this.face();
+      case 'load': if (tr.on) tr.stop(); tr.load(m.doc); await this.settle(tr.song); this.muse(); return this.face();
+      case 'open': if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); await this.settle(tr.song); this.muse(); return this.face();
       case 'play': { if (tr.on) tr.stop(); if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; this.run++; this.ears = this.f; this.send({ k: 'run', run: this.run, f: this.f }); tr.play(this.f, { bar: m.bar, chart: m.chart, only: m.only }); this.pump(); return { run: this.run }; }
       case 'stop': tr.stop(); return true; case 'save': return tr.song.save(); case 'midi': return toMidi(tr.song.score(), tr.song.events(), { title: tr.song.doc.title }).toString('base64');
       case 'edit': return this.line = (this.line || Promise.resolve()).catch(() => {}).then(() => this.edit(m)); case 'practise': tr.drill = m.drill || null; tr.gaps = m.gaps || null; tr.rounds = 0; return true; case 'watch': tr.watch = !!m.on; return true;

@@ -23,4 +23,4 @@ export async function exportSong(doc, dir, { what = ['track'], name = null, only
   out.audit = audit(score); out.decisive = decisive(score); return out;
 }
 const sample = a => { const o = [0]; for (let i = 0; i < a.length; i += 97) o.push(Math.abs(a[i])); return o.length > 60000 ? [o.reduce((x, y) => Math.max(x, y), 0)] : o; };
-if (process.argv[1]?.endsWith('export.mjs')) { const [, , file, dir = 'dev/ensemble/out/exports', ...what] = process.argv, j = JSON.parse(fs.readFileSync(file)); const r = await exportSong(j.saved || j, dir, { what: what.length ? what : ['track', 'loop', 'midi', 'score'] }); console.log(JSON.stringify({ ...r, audit: undefined, decisive: r.decisive?.say }, null, 1)); }
+if (process.argv[1]?.endsWith('export.mjs')) { await (await import('./written/home.mjs')).readBook(); const [, , file, dir = 'dev/ensemble/out/exports', ...what] = process.argv, j = JSON.parse(fs.readFileSync(file)); const r = await exportSong(j.saved || j, dir, { what: what.length ? what : ['track', 'loop', 'midi', 'score'] }); console.log(JSON.stringify({ ...r, audit: undefined, decisive: r.decisive?.say }, null, 1)); }

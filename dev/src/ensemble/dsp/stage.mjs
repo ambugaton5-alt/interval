@@ -188,7 +188,10 @@ export class Stage {
   }
   voice() { for (const v of this.pool) if (!v.on) return v; let o = this.pool[0]; for (const v of this.pool) if (v.i > o.i) o = v; return o; }
 
+  /** The recording for this hit. `take` names it, for two performances that have to be the same down to the recording. */
+  choose(bank, key, vel) { if (this.take != null && bank) bank.rr.set(key, this.take + (bank.turn || 0)); return choose(bank, key, vel); }
   fire(e, at) {
+    this.take = e.take;
     const s = this.ch[e.ch]; if (!s) { if (e.lane === 'K' && e.k === 'on') this.kickAt = { at, v: e.v }; return; } // a bass player alone in a room still makes way for the kick
     const c = s.c;
     if (e.k === 'gain') { s.want = db(e.db); s.slew = 1 - Math.exp(-1 / ((e.ms || 80) * 0.001 * SR / 3)); return; }
@@ -207,9 +210,9 @@ export class Stage {
   }
 
   hit(s, e, at) {
-    const bank = this.banks[s.c.bank]; let z = choose(bank, e.lane, e.v), b = bank;
-    if (!z && 'UVWIJL'.includes(e.lane)) { b = this.banks['kit:mhand']; z = b && choose(b, e.lane, e.v); }
-    if (!z && this.banks['kit:perc']) { b = this.banks['kit:perc']; z = choose(b, e.lane, e.v); }
+    const bank = this.banks[s.c.bank]; let z = this.choose(bank, e.lane, e.v), b = bank;
+    if (!z && 'UVWIJL'.includes(e.lane)) { b = this.banks['kit:mhand']; z = b && this.choose(b, e.lane, e.v); }
+    if (!z && this.banks['kit:perc']) { b = this.banks['kit:perc']; z = this.choose(b, e.lane, e.v); }
     if (!z) return;
     if ('HPO'.includes(e.lane)) for (const v of this.pool) if (v.on && v.ch === e.ch && v.lane === 'O') { v.wait = 0; v.off(ms(35)); }
     const cym = 'HOPRBC'.includes(e.lane), trim = db((s.c.lanes || {})[e.lane] || 0);
@@ -220,13 +223,13 @@ export class Stage {
   }
   low(s, e, at) {
     const name = s.c.bank === 'pickbass' && e.m < 25 ? 'lowpick' : s.c.bank, bank = this.banks[name] || this.banks[s.c.bank];
-    const more = s.studio && this.banks[s.c.bank + '+'], m = Math.max(23, Math.min(67, e.m)), still = e.art === 'ghost' || !e.leg && e.from == null && !e.bend && !e.vib && e.d < ms(170); let z = more && still && choose(more, (e.art === 'ghost' ? 'ghost' : 'stac') + m, e.v), b2 = z ? more : bank; z ||= choose(bank, String(m), e.v); if (!z) return;
+    const more = s.studio && this.banks[s.c.bank + '+'], m = Math.max(23, Math.min(67, e.m)), still = e.art === 'ghost' || !e.leg && e.from == null && !e.bend && !e.vib && e.d < ms(170); let z = more && still && this.choose(more, (e.art === 'ghost' ? 'ghost' : 'stac') + m, e.v), b2 = z ? more : bank; z ||= this.choose(bank, String(m), e.v); if (!z) return;
     for (const v of this.pool) if (v.on && v.ch === e.ch) v.off(ms(e.leg ? 6 : 9));
     const ghost = e.art === 'ghost', open = [28, 33, 38, 43]; let str = 0; for (let k = 0; k < 4; k++) if (m - open[k] >= 0) str = k; const fret = Math.max(0, m - open[str]);
     const a = s.amp, cut = ghost ? 420 : a.cut[0] + str * a.cut[1] + Math.max(0, 8 - fret) * a.cut[2] + (e.art === 'slap' ? 2600 : 0);
     const g = (s.studio ? (ghost ? .034 * e.v ** .8 : .092 * e.v ** 1.9) : ghost ? .046 : .082 * e.v ** 1.02) / z.rms, up = s.c.bank === 'upright';
     // The string is stopped by a hand, and that can be heard.
-    if (more && e.art !== 'ghost' && !e.quiet && e.d > ms(90)) { const q = choose(more, 'rel' + m, .7); if (q) this.voice().start(more, q, { at: at + e.d, ch: e.ch + ':', tag: e.tag, id: e.id, key: 9, gL: .0085 * (.5 + e.v) / q.rms, semi: m - q.root, hold: ms(260), rel: ms(80), cut: 2600, att: 12 }); }
+    if (more && e.art !== 'ghost' && !e.quiet && e.d > ms(90)) { const q = this.choose(more, 'rel' + m, .7); if (q) this.voice().start(more, q, { at: at + e.d, ch: e.ch + ':', tag: e.tag, id: e.id, key: 9, gL: .0085 * (.5 + e.v) / q.rms, semi: m - q.root, hold: ms(260), rel: ms(80), cut: 2600, att: 12 }); }
     this.voice().start(b2, z, { at, ch: e.ch, tag: e.tag, id: e.id, key: 0, gL: g, semi: m - z.root + (z.tune || 0) / 100, hold: ghost ? Math.min(e.d, ms(60)) : e.d, rel: ms(e.rel ?? a.rel), damp: e.rel || ghost ? 0 : 1, cut: s.studio ? (ghost ? 1800 : 3200 + 5200 * e.v) : cut, att: s.studio && !e.leg ? 10 : e.leg ? 90 : 36, skip: e.leg ? ms(22) : 0, glide: e.from != null ? { cents: (e.from - m) * 100, wait: ms(14), len: ms(e.gms || 62) } : null, bend: this.bends(e), fall: (up ? 1.4 : 2.6) * e.v * 1.7, vib: this.vibs(e) });
   }
   bends(e) { return e.bend ? e.bend.map(([t, c]) => [ms(t), c]) : null; }
@@ -238,15 +241,15 @@ export class Stage {
     if (fretted) {
       let f = m - [40, 45, 50, 55, 59, 64][str], sh = 0;
       if (f < 0) { sh = f; f = 0; } if (f > 22) { sh = f - 22; f = 22; }
-      if (palm && this.banks.chug && str < 4) { z = choose(this.banks.chug, 'pm' + str + ':' + Math.min(15, f), e.v); if (z) bank = this.banks.chug; }
-      if (!z && real && palm) z = choose(this.banks.lead, 'pm' + str + ':' + f, e.v), z && (bank = this.banks.lead);
-      if (!z) z = choose(bank, (palm ? 'pm' : 'open') + str + ':' + f, e.v) || choose(bank, 'open' + str + ':' + f, e.v);
-      if (!z && real) { z = choose(this.banks.lead, 'open' + str + ':' + f, e.v); if (z) bank = this.banks.lead; }
+      if (palm && this.banks.chug && str < 4) { z = this.choose(this.banks.chug, 'pm' + str + ':' + Math.min(15, f), e.v); if (z) bank = this.banks.chug; }
+      if (!z && real && palm) z = this.choose(this.banks.lead, 'pm' + str + ':' + f, e.v), z && (bank = this.banks.lead);
+      if (!z) z = this.choose(bank, (palm ? 'pm' : 'open') + str + ':' + f, e.v) || this.choose(bank, 'open' + str + ':' + f, e.v);
+      if (!z && real) { z = this.choose(this.banks.lead, 'open' + str + ':' + f, e.v); if (z) bank = this.banks.lead; }
       if (z) semi = m - z.root + (z.tune || 0) / 100;
       if (!palm) soft = 1;
     } else {
-      z = choose(bank, m + 's' + str, e.v) || choose(bank, String(m), e.v);
-      if (!z) for (let k = 1; k < 9 && !z; k++) z = choose(bank, (m - k) + 's' + str, e.v) || choose(bank, String(m - k), e.v);
+      z = this.choose(bank, m + 's' + str, e.v) || this.choose(bank, String(m), e.v);
+      if (!z) for (let k = 1; k < 9 && !z; k++) z = this.choose(bank, (m - k) + 's' + str, e.v) || this.choose(bank, String(m - k), e.v);
       if (z) semi = m - z.root + (z.tune || 0) / 100;
     }
     if (!z) return;
@@ -261,12 +264,12 @@ export class Stage {
   }
   key(s, e, at) {
     const c = s.c.bank === 'piano+' ? { ...s.c, bank: 'piano' } : s.c, bank = this.banks[s.c.bank], art = c.bank === 'strings' ? (e.art || 'sus') : '', touch = Math.min(1, e.v * (c.touch || 1)); // how hard the key is struck decides the colour, the mix decides the loudness
-    let z = null, m = e.m; for (let k = 0; k < 13 && !z; k++) z = choose(bank, art + (m - k), touch) || choose(bank, art + (m + k), touch);
+    let z = null, m = e.m; for (let k = 0; k < 13 && !z; k++) z = this.choose(bank, art + (m - k), touch) || this.choose(bank, art + (m + k), touch);
     if (!z) return;
     for (const v of this.pool) if (v.on && v.ch === e.ch && (v.key === m || c.mono)) v.off(ms(c.mono ? 22 : 40));
     const pan = c.bank === 'piano' ? 0 : c.bank === 'ep' ? (m - 62) * 0.006 : 0, base = { piano: .064, ep: .058, strings: .05, sax: .075 }[c.bank] || .06;
     const g = base * e.v ** (c.bank === 'strings' ? 0.7 : 1.15) / z.rms * 10 ** (-(m - 60) * (c.bank === 'piano' ? 0.004 : 0.002));
-    if (s.c.bank === 'piano+' && e.d > ms(60)) { const q = choose(bank, 'rel' + m, .7); if (q) this.voice().start(bank, q, { at: at + e.d, ch: e.ch + ':', tag: e.tag, id: e.id, key: -m, gL: g * 10 ** ((q.gain ?? -37) / 20), gR: g * 10 ** ((q.gain ?? -37) / 20), semi: 0, hold: ms(420), rel: ms(80), att: 12 }); }
+    if (s.c.bank === 'piano+' && e.d > ms(60)) { const q = this.choose(bank, 'rel' + m, .7); if (q) this.voice().start(bank, q, { at: at + e.d, ch: e.ch + ':', tag: e.tag, id: e.id, key: -m, gL: g * 10 ** ((q.gain ?? -37) / 20), gR: g * 10 ** ((q.gain ?? -37) / 20), semi: 0, hold: ms(420), rel: ms(80), att: 12 }); }
     const loop = art === 'sus' ? [ms(900), Math.min(z.len - 400, ms(2150)), ms(220)] : c.bank === 'sax' && z.len > ms(1500) ? [ms(700), Math.min(z.len - 400, ms(1500)), ms(180)] : null;
     this.voice().start(bank, z, { at, ch: e.ch, tag: e.tag, id: e.id, key: m, gL: g * (1 - pan), gR: g * (1 + pan), semi: m - z.root + (z.tune || 0) / 100, hold: e.d, rel: ms(e.rel ?? c.rel ?? (c.bank === 'piano' ? (m > 88 ? 900 : 130 - (m - 60) * 1.1) : c.bank === 'ep' ? 110 : c.bank === 'strings' ? 380 : 90)), damp: e.rel || c.rel || m > 88 ? 0 : c.bank === 'piano' || c.bank === 'ep' ? 2 : 0, cut: c.cut ? c.cut * (0.5 + e.v) : 0, dark: .25, att: c.bank === 'strings' && art === 'sus' ? ms(60) : 14, loop, vib: this.vibs(e), bend: this.bends(e), glide: e.from != null ? { cents: (e.from - m) * 100, wait: 0, len: ms(e.gms || 70) } : null, swell: e.swell ? ms(e.swell) : 0 });
   }
