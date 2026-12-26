@@ -21,9 +21,11 @@ export const PLACES = [
   { id: 'neck', name: 'The neck by itself', is: () => true, says: () => null, why: 'Nobody has said what matters yet.' }
 ];
 // Follow the light: the shape, then the way out of it to the note the next shape hangs on, then where that shape will be. Each lap leaves one of them out, as the exercise itself does.
-const began = new WeakMap(); function course({ ex, state, playing, heard }) {
-  const leg = state.leg || 0, id = leg + (playing ? '>' : ''), was = began.get(ex); if (was?.id !== id) began.set(ex, { id, t: heard }); const t0 = began.get(ex).t, { leg: now, line, next, help } = ex.at(leg), beat = ex.clicks, land = { s: line.end.s, f: line.end.f }, pl = l => l.map(p => ({ s: p.s, f: p.f })); if (!help) return null; if (help === 1) return { look: [land] };
+// The first shape is on the neck before its notes have loaded, however long that takes. So a first lap is timed from the first string that is heard, and the ones after it from the moment the player turns the neck.
+const began = new WeakMap(); function course({ ex, state, playing, heard, sounding }) {
+  const leg = state.leg || 0, id = leg + (playing ? '>' : ''), was = began.get(ex), on = was?.id === (leg ? leg - 1 : ex.total - 1) + '>'; if (was?.id !== id) began.set(ex, { id, t: on ? heard : null }); const lap = began.get(ex); if (lap.t == null && sounding) lap.t = heard; const t0 = lap.t, { leg: now, line, next, help } = ex.at(leg), beat = ex.clicks, land = { s: line.end.s, f: line.end.f }, pl = l => l.map(p => ({ s: p.s, f: p.f })); if (!help) return null; if (help === 1) return { look: [land] };
   const shape = { shape: pl(now.notes) }, out = help === 3 ? { shape: [...pl(line.notes), land] } : { look: [land] }; if (!playing) return { shape: [...pl(now.notes), land] };
+  if (t0 == null) return { ...shape, listen: true };
   return { ...shape, then: [{ ...out, due: t0 + 4 * beat }, { coming: pl(next.notes), due: t0 + 8 * beat }] };
 }
 export const placeOf = c => PLACES.find(p => p.is(c));
@@ -31,5 +33,5 @@ export const placeOf = c => PLACES.find(p => p.is(c));
 // What the board is asked for: where the pool lies now, what comes after it and when, and the line over which the room keeps its light. The page calls this whenever something on the neck has changed.
 export function light(c) {
   const none = { pool: null, then: [], open: null, place: null }; if (c.off || !c.cur) return none; const p = placeOf(c), m = p?.says(c); if (!m) return { ...none, place: p?.id }; const sh = sheet(c.cur), pool = cast(m, sh), open = c.geo && c.ex?.spill && !m.both ? c.geo.up(c.geo.pic.y + c.geo.pic.h + 4) : null;
-  return { pool, then: (m.then || []).map(q => ({ pool: cast(q, sh), due: q.due })), open, place: p.id };
+  return { pool, listen: !!m.listen, then: (m.then || []).map(q => ({ pool: cast(q, sh), due: q.due })), open, place: p.id };
 }

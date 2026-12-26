@@ -1,11 +1,11 @@
 // The study light on the page. aim() in stage.js calls lamp() whenever the neck has changed, with what the page is doing, and hands the answer to the board. Three voices can say where the light goes, and the first that speaks is heard: the player's own hand, the words being pointed at, and the table in uses.js.
 import { light, placeOf } from './uses.js'; import { cast, sheet } from './point.js'; import { meant, listen } from './reads.js'; import { held, inside } from './hold.js';
-let C = null, ear = null, pointed = null, key = null, carry = null, last = null;
+let C = null, ear = null, pointed = null, key = null, carry = null, last = null, waits = 0;
 const off = c => c.store?.lamp === 'off' || typeof matchMedia === 'function' && matchMedia('(forced-colors: active), (prefers-contrast: more)').matches, asking = c => cast({ ask: true }) === null && (placeOf(c)?.says(c)?.ask === true), again = () => C?.again();
 export function lamp(c) {
-  C = { ...c, cur: c.board.next ?? c.board.cur }; if (!key && typeof document !== 'undefined' && document.body) setUp(); const none = { pool: null, then: [], open: null }, sh = C.cur && sheet(C.cur), hand = carry ?? (held.on ? held : null); key?.tell();
+  C = { ...c, cur: c.board.next ?? c.board.cur, sounding: (c.board.live ?? []).some(v => v > .05) }; if (!key && typeof document !== 'undefined' && document.body) setUp(); const none = { pool: null, then: [], open: null }, sh = C.cur && sheet(C.cur), hand = carry ?? (held.on ? held : null); key?.tell();
   if (!sh || off(C)) return none; if (hand && c.ex?.kind !== 'idea') return { ...none, pool: cast({ across: [0, sh.n - 1], from: Math.max(hand.from, sh.from), to: hand.to, wide: true }, sh) };
-  if (pointed && !asking(C)) { const m = meant(pointed, sh, { near: last }), pool = m && cast(m, sh); if (pool) return { ...none, pool, open: line(C) }; } return light(C);
+  if (pointed && !asking(C)) { const m = meant(pointed, sh, { near: last }), pool = m && cast(m, sh); if (pool) return { ...none, pool, open: line(C) }; } const l = light(C); clearTimeout(waits); if (l.listen) waits = setTimeout(again, 30); return l;
 }
 const line = c => c.geo && c.ex?.spill ? c.geo.up(c.geo.pic.y + c.geo.pic.h + 4) : null;
 export const at = () => ({ pointed: pointed && pointed.text.slice(pointed.from, pointed.to), held: held.on ? [held.from, held.to] : null, place: C && placeOf(C)?.id });
