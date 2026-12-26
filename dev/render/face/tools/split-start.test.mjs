@@ -9,7 +9,7 @@ for (const count of [false, true]) {
   player.countIn = count;
   for (const [chart, seg, ticks] of [[0, 1, 2*T], [1, 1, 5*T], [1, 2, 6*T], [1, 0, 4*T], [0, undefined, 0]]) {
     events.length = sound.length = 0;
-    player.play(0, {chart, seg});
+    player.play(0, {chart, seg:process.env.PLANT==='first'?0:seg});
     const start = events.find(m => m.k === 'segment');
     assert.equal(start.start, ticks, 'Transport starts at the selected chord');
     assert.equal(player.leg.ses.begin, ticks);

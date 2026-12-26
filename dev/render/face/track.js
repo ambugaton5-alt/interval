@@ -109,7 +109,10 @@ export function tracks(P) {
   }
 
   /** Whose song is open. An exercise can have the other band for a while, so this asks the song and not the band. */
-  const isNew = () => !!song() && (is() || !!form()?.next || !form() && !!store.newband), hold = () => { if (song()) band.use(form() ?? wear({})); };
+  // Catalogue songs may still be waiting for the band to build their full form.
+  const initial = raw => store.newband && !writtenParts(raw).length ? { next: {} } : {};
+  const isNew = () => !!song() && (is() || !!(form() ?? initial(song().raw)).next);
+  const hold = () => { if (song()) band.use(form() ?? initial(song().raw)); };
   // ---- Writing ----  The bars of a track, in the same words as the bars of a song.
   function builder() {
     const e = song().events[ui.edit], one = song().sections[0].bars[e.bar].length === 1, n = song().sections[0].bars.length, act = (k, name, what, go) => el('button.pick', { 'data-k': k, on: () => { try { const f = over.bar(form(), what, e.bar); set(f); ui.edit = Math.max(0, song().at(0, go, 0)); P.draw(); } catch (x) { P.tell(x.message); } } }, name);
@@ -133,5 +136,5 @@ export function tracks(P) {
   const find = q => { const a = over.ask(q); if (!a) return []; const s = a.style || store.style || over.FIRST[a.scale]; return [{ name: `${over.keyWords(a.tonic, a.scale)}, ${over.styleWords(s)}`, kind: 'Play over it', act: () => { P.open(null); begin(a.tonic, a.scale, a.style || undefined); }, score: a.style ? 120 : 89 }]; };
   /** In the top bar the scale stands beside it already, unless there is no room for that. */
   const name = () => is() ? [el('span.brief', {}, over.styleName(form().style)), el('span.full', {}, song().title)] : null;
-  return { is, isNew, hold, invite, keeping, builder, styleRow, name, begin, here, button, head, why, sheet: id => sheets[id] && (id === 'style' || is()) ? sheets[id]() : null, panel, which, wear, doing, shelf, find, list, get, save, order, rekey, can: over.can, own: over.own, some: over.some, landed: d => over.landed(d, form()), home: over.home, tempo: v => { if (is() && form().bpm !== v) { song().form = over.tempo(form(), v); save(song().id, song().form); } } };
+  return { is, isNew, initial, hold, invite, keeping, builder, styleRow, name, begin, here, button, head, why, sheet: id => sheets[id] && (id === 'style' || is()) ? sheets[id]() : null, panel, which, wear, doing, shelf, find, list, get, save, order, rekey, can: over.can, own: over.own, some: over.some, landed: d => over.landed(d, form()), home: over.home, tempo: v => { if (is() && form().bpm !== v) { song().form = over.tempo(form(), v); save(song().id, song().form); } } };
 }

@@ -12,3 +12,13 @@ module.exports = async test => {
     assert.deepEqual(errors, []);
   } finally { await browser.close() }
 };
+
+// Optional handoff evidence from the same empty browser as the check.
+module.exports.shots = async (page, name) => {
+  if (!process.env.SHOTS) return;
+  for (const [width,height] of [[3440,1440],[1720,900]]) {
+    await page.setViewportSize({width,height});
+    await page.waitForTimeout(600);
+    await page.screenshot({path:process.env.SHOTS+'/'+name+'-'+width+'x'+height+'.jpg',quality:94});
+  }
+};

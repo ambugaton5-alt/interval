@@ -62,6 +62,7 @@ require('./pc-browser.cjs')(async (p,ready) => {
   if (!process.argv.includes('--passages')) {
     await keep(0,4,88);
     const second = await keep(2,6,97);
+    if (process.env.PLANT === 'drop') await p.evaluate(()=>stage.keep({spots:JSON.parse(localStorage.getItem('interval-stage')).spots.slice(0,1)}));
     const pair = await saved();
     assert.equal(pair.length,2,'overlapping windows in the same bars must coexist');
     const updated = await keep(0,4,78);
@@ -85,6 +86,10 @@ require('./pc-browser.cjs')(async (p,ready) => {
   const labels = new Set();
   for (const item of expected) {
     const rows = await practice();
+    if (!labels.size) {
+      await rows.first().scrollIntoViewIfNeeded();
+      await require('./pc-browser.cjs').shots(p,'practice');
+    }
     const row = rows.filter({hasText:new RegExp('\\b'+item.bpm+'\\b')});
     assert.equal(await row.count(),1,'each speed identifies a single saved loop');
     const label = (await row.innerText()).replace(/\s+/g,' ');

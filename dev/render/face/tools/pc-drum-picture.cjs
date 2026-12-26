@@ -16,6 +16,7 @@ require('./pc-browser.cjs')(async p => {
     const m = stage.ex.shape(), kicks = m.lanes.filter(l=>l.voice==='drums.K');
     return kicks.flatMap(l=>l.slots.filter(s=>s.hit && !s.hit.miss).map(s=>s.x*m.beats));
   });
+  if(process.env.PLANT==='kick') drawn.pop();
   assert.ok(expected.length>0);
   assert.equal(drawn.length,expected.length,'every written kick appears');
   assert.ok(drawn.every((b,i)=>Math.abs(expected[i]-b)<.13),'kick on the wrong subdivision');

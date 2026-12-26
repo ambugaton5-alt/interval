@@ -19,11 +19,13 @@ require('./pc-browser.cjs')(async (p, ready) => {
     return JSON.parse(JSON.stringify(item));
   });
   assert.deepEqual(await saved(),first);
+  if (process.env.PLANT==='band') await click('newband');
   assert.deepEqual(await active(),[false,false],'an earlier band preference cannot override the written parts');
   const note = p.locator('[data-k="written-parts"]');
   assert.match(await note.innerText({timeout:3000}), /riff/i);
   assert.match(await note.innerText(), /drum/i);
   assert.match(await note.innerText(), /replac/i);
+  await require('./pc-browser.cjs').shots(p,'written');
   await click('newband');
   assert.deepEqual(await active(),[true,true]);
   await click('pdrums');
@@ -38,6 +40,16 @@ require('./pc-browser.cjs')(async (p, ready) => {
   await p.waitForFunction(()=>stage.song?.id==='me:authored',null,{timeout:10000});
   assert.deepEqual(await active(),[false,false]);
   assert.deepEqual(await saved(),first);
+  const raw = await p.evaluate(()=>{
+    const entry = structuredClone(stage.list.find(t=>t.id==='v2:four-chords-g'));
+    entry.patterns = stage.whole().patterns;
+    entry.sections[0].beat = 'own';
+    stage.openSong(entry);
+    const chosen = stage.band.isNew();
+    stage.open({id:'players'});
+    return [chosen,stage.over.isNew(),stage.band.isNew()];
+  });
+  assert.deepEqual(raw,[false,false,false], 'a native song with its own written drum part also opens on the original band');
   const cases = await p.evaluate(()=>{
     const f=structuredClone(stage.whole());
     delete f.sections[0].riff;
