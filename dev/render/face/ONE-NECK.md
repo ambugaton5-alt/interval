@@ -24,7 +24,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 | One chord to the next | Which notes stay, which move, and why does it work? | Practice, **Lines** over a song, lessons, 23 words, Library, Find, `#/fretboard/explain?demo=D06` |
 | Two hard bars | Which bars are the work, and what is each hand doing in them? | **Hard bars** over a song, Practice ([BARS.md](bars/BARS.md)) |
 | Circle of Fifths | What changes when you go one step round? | Tools, Library, Find, lessons, `#/fretboard/keys` ([CIRCLE.md](circle/CIRCLE.md)). While a song is on over a borrowed scale, or the band plays, it opens in the side column and walks with the song |
-| Five boxes | One box is missing. How do you know it already? | Library, Find, and the words pentatonic, CAGED and hand position ([BOXES.md](boxes/BOXES.md)) |
+| Five boxes | Where does one box meet the next? | Library, Find, and the words pentatonic, CAGED and hand position ([BOXES.md](boxes/BOXES.md)) |
 | Out of the box | How do you leave a box and come back another way? | Library, Find, `#/fretboard/explain?demo=D04` and `D05` (Astra) |
 | Build it before boxing it | Where do the notes of G major come from? | Library, Find, `demo=D03`, `#/practice/lens.E09` (Astra) |
 | A line follows the chords | How can one note tell you the chord has changed? | Library, Find, `demo=D08`, `#/practice/lens.E14` (Astra) |
@@ -87,6 +87,12 @@ A grip stands on the card with what each string is of the chord under it, whenev
 | One note, Jam's Stand sizes, printing, chord partners, the loop drag | One note in Practice. Desk, Music stand and Across the room in Settings. *Take the neck with you* in Tools. *Change it to* on a chord's page. Drag across the bars |
 
 `tools/menu.cjs` walks every state the old tabs could reach and checks that each of their 333 control values is still in reach.
+
+## The first thirty seconds
+
+The twenty illustrated examples, Five boxes, One chord to the next and the named rhythms open silently with something to follow. **Guess first** keeps the question available. **Show me** can skip it without recording a missed answer. A saved question is still a question on reload. Catch it by ear waits for the ear.
+
+The words beside the twenty illustrations come from their scores in `pictures/opening.js`. The shelf reads the question in the opening key through `pictures/shelf-question.js`. See the [cold walk](../../project/handoffs/jobs/astra-first-thirty-seconds.md) for the comparisons and checks.
 
 ## Twelve pictures and every rhythm
 

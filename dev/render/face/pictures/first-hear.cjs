@@ -159,7 +159,11 @@ async function pagePlans({ids,keys}) {
   }
   try {
     for (const id of ids) for (const tonic of keys) {
+      current=null
       stage.showIdea(id,{tonic})
+      if (current || stage.ex.busy || !stage.scene.notes.length) throw Error(id+' needs a quiet example')
+      const opening=press('#idea [data-k=iplay]')
+      document.querySelector('#idea [data-move=guess]').click()
       const question=press('#idea [data-k=iplay]')
       const answer=press('#idea [data-k=iShowme]')
       const solos=[]
@@ -169,7 +173,7 @@ async function pagePlans({ids,keys}) {
         const raised=stage.board.cur.scene.loose.find(n=>n.solid)
         solos.push([i,raised?.midi,events])
       }
-      out.push({id,tonic,question,answer,solos})
+      out.push({id,tonic,opening,question,answer,solos})
       stage.closeIdea()
     }
   } finally {rhythm.play=saved}
@@ -202,6 +206,7 @@ function meter() {
 async function listen({id,volume}) {
   stage.showIdea(id,{tonic:'C'})
   stage.change({volume})
+  document.querySelector('#idea [data-move=guess]').click()
   document.querySelector('#idea [data-k=iShowme]').click()
   const until=performance.now()+40000
   let plan,peak=0,at=0,beat=0,gap=0
@@ -239,8 +244,8 @@ async function browserChecks(pictures) {
     if (!process.argv.includes('--live')) {
       const views=await page.evaluate(pagePlans,{ids,keys})
       let notes=0
-      for (const {id,tonic,question,answer,solos} of views) {
-        for (const plan of [question,answer]) {
+      for (const {id,tonic,opening,question,answer,solos} of views) {
+        for (const plan of [opening,question,answer]) {
           check(plan,written(id,roots[tonic]))
           assert.equal(plan.countIn,0)
           assert.equal(plan.secPerBeat,1)
@@ -259,7 +264,7 @@ async function browserChecks(pictures) {
         }
       }
       assert.deepEqual(errors,[])
-      console.log(views.length*2,'page plans,',notes,'single notes in C')
+      console.log(views.length*3,'page plans,',notes,'single notes in C')
     }
     if (process.argv.includes('--plans')) return
     const quiet=await page.evaluate(listen,{id:'cadences',volume:0})

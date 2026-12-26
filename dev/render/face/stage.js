@@ -1,5 +1,6 @@
 import { rememberView, restoreView } from './atlas/view.js';
 import { player as wordPlayer, score as wordScore } from './map/score.js';
+import { shelfQuestion } from './pictures/shelf-question.js';
 import { buildAtlas } from './atlas/index.js';
 import { column } from './atlas/column.js';
 // Interval around one neck. The neck never leaves; choices about it open under it, things to read open beside it, and the two bars stay put.
@@ -626,7 +627,7 @@ function look_(q) {
   const km = /^([a-g])(#|b|♯|♭| sharp| flat)?\s*(.*)$/i.exec(t), sp = km && km[1].toUpperCase() + ({ '#': '#', '♯': '#', ' sharp': '#', b: 'b', '♭': 'b', ' flat': 'b' }[(km[2] || '').toLowerCase()] ?? ''); if (km) { const c = book.read(sp + km[3].replace(/^\s*(major|maj)$/i, '').replace(/^\s*(minor|min)$/i, 'm').replace(/\s+/g, '')); if (c) add(c.name, 'Chord', () => { const s = book.symbolOf(c).replace(/s(?!us)/g, '#'); openChord(s); }, 100); }
   const hit = (s, base) => { const l = s.toLowerCase(), said = w.every(x => l.includes(x)); return said || w.every(x => l.includes(x) || finder.alike(x).some(y => (' ' + l).includes(' ' + y))) ? base + (said && l.startsWith(w[0]) ? 20 : 0) + (said ? 0 : -6) - l.length / 100 : 0; }; out.push(...over.find(t)); for (const i of menu.ITEMS) { const s = hit(i.name + ' ' + i.words, 60); if (s && !menu.closed(state, i)) add(i.name, 'On the neck', () => { view(i); open(null); }, s); } for (const [id, n, d] of TOOLS) { const s = t.toLowerCase() === n.toLowerCase() ? 108 : hit(n + ' ' + d, 62); if (s) add(n, 'Tool', () => openTool(id), s); }
   const shownTerms = new Set();
-  for (const { x, score, tool, term } of finder.pictures(t, hit, [...IDEAS, ...CHANGES], words_)) {
+  for (const { x, score, tool, term } of finder.pictures(t, hit, [...IDEAS, ...CHANGES], words_, x => shelfQuestion(x, state.tonic))) {
     const row = term && shelves()?.forWord(term);
     const direct = row?.picture === x;
     if (direct) shownTerms.add(term);
@@ -801,7 +802,7 @@ function drawColumn() {
   const contents = reading ? [
     el('div.atlas-nav', {}, nav, pinLink(reading), loan ? el('button.link', { 'data-k': 'atlas-give', on: givePageBack }, 'Return the neck') : row.title),
     el('h1', {}, reading.r.title), el('div.body', {}, PANELS.reading(reading)[1])
-  ] : [ex.words(), pageColumn.intro(row, term, ex.bare)];
+  ] : [ex.words(), pageColumn.intro(row, term, ex.bare, ex.selection?.seen === false)];
   const body = el('div.leaf', {}, contents);
   if (!reading) {
     body.querySelector('.what')?.after(secondLook(row) || '');
@@ -872,9 +873,22 @@ const songBars = (o = {}) => withBand(() => { whole(); const data = song && !son
 // Bars you have worked on come back another day, further apart each time. Only where they are and how fast you left them. How it went is yours to know.
 const SPOT = [1, 3, 7, 16, 35], keepSpot = s => { const l = store.spots || [], was = l.find(x => x.id === s.id && x.at === s.at && x.size === s.size), now = Date.now(), fresh = !was || was.due <= now, n = was ? fresh ? Math.min(SPOT.length - 1, was.n + 1) : was.n : 0; keep({ spots: [{ ...s, n, met: now, due: fresh ? now + SPOT[n] * 864e5 : was.due }, ...l.filter(x => x !== was)].slice(0, 24) }); }, openSpot = (s, due) => { const t = [...list, ...mineOf()].find(x => x.id === s.id); if (!t) return fill($('caption'), 'That song isn’t on the shelf any more.'); if (song?.id !== t.id || visit) openSong(t); songBars({ at: s.at, size: s.size, bpm: s.bpm, step: due ? 'alone' : 'play' }); };
 const songRhythm = () => withBand(() => { const form = whole(), s = song, first = i => s.events.find(e => e.section === i), none = i => ({ v: 1, name: 'Beat', meter: IntervalGroove.meterOf(form.meter || '4/4'), bars: 1, tempo: state.tempo, feel: null, lanes: [{ voice: 'click', div: 1, hits: Array.from({ length: IntervalGroove.meterOf(form.meter || '4/4').beats }, (_, b) => ({ at: `1.${b + 1}`, v: b ? .7 : .95, marks: b ? [] : ['accent'] })) }], rules: [] }), doc = i => { const d = band.groove(form, i); return d.lanes.length ? { ...d, tempo: state.tempo } : none(i); }, at = ui.section; showIdea('song-rhythm', { section: at, song: { title: s.title, sections: s.sections.map(x => x.name), doc, grip: i => { const l = strumOf(first(i)?.symbol ?? 'C').map(n => ({ s: n.s, f: n.f, n: model.instrument(state).midi[n.s] + n.f })).sort((a, b) => a.s - b.s); return l.length ? { name: first(i).name, notes: l } : null; }, note: i => band.groove(form, i).lanes.length ? null : 'Nobody drums or strums here, so this is only the beat.' } }); });
-const seeIt = (l, small) => el('div.seeit' + (small ? '.small' : ''), {}, l.map(x => el('button.card_', { 'data-k': 'see' + x.id, on: () => seeOne(x) }, el('span.pic_', { html: atlas.thumb(x) }), el('b', {}, x.name), el('span.q', {}, x.ask)))), seeOne = x => x.id === 'r:mine' ? strumOver() : showIdea(x.id, x.id === 'ruler' ? { tonic: state.tonic, scale: state.scale } : { tonic: state.tonic, ...x.o });
+const seeIt = (l, small) => el('div.seeit' + (small ? '.small' : ''), {}, l.map(x => el('button.card_', { 'data-k': 'see' + x.id, on: () => seeOne(x) }, el('span.pic_', { html: atlas.thumb(x) }), el('b', {}, x.name), el('span.q', {}, shelfQuestion(x, state.tonic))))), seeOne = x => x.id === 'r:mine' ? strumOver() : showIdea(x.id, x.id === 'ruler' ? { tonic: state.tonic, scale: state.scale } : { tonic: state.tonic, ...x.o });
 // Every picture, by subject. The rhythms are many and small, so they are a list of their own.
-function pictureShelf() { const box = el('div'), show_ = q => { const w = q.toLowerCase().split(/\s+/).filter(Boolean), ok = x => w.every(y => `${finder.textOf(x, words_)} ${x.subject}`.toLowerCase().includes(y)), any = SUBJECTS.map(s => [s, IDEAS.filter(x => x.subject === s && ok(x))]).filter(([, l]) => l.length); fill(box, any.map(([s, l]) => el('section', {}, el('h3', {}, s), seeIt(l, s === 'Rhythm'))), any.length ? null : el('p.q', {}, 'No picture by that name.')); }; show_(''); return [findBox('Search the pictures', '', show_), box]; }
+function pictureShelf() {
+  const box = el('div'), show_ = q => {
+    const w = finder.plain(q).split(/\s+/).filter(Boolean);
+    const ok = x => {
+      if (!w.length) return true;
+      const text = finder.plain(`${finder.textOf(x, words_)} ${x.subject} ${shelfQuestion(x, state.tonic)}`);
+      return w.every(y => text.includes(y));
+    };
+    const any = SUBJECTS.map(s => [s, IDEAS.filter(x => x.subject === s && ok(x))]).filter(([, l]) => l.length);
+    fill(box, any.map(([s, l]) => el('section', {}, el('h3', {}, s), seeIt(l, s === 'Rhythm'))), any.length ? null : el('p.q', {}, 'No picture by that name.'));
+  };
+  show_('');
+  return [findBox('Search the pictures', '', show_), box];
+}
 
 const tools = bench({ el, svg, type, night: () => night, state: () => state, scene: () => scene, change, playing: () => band.playing(), again: () => panel(),
   hear, chord: symbol => { if (!band.playing()) lend('the Circle of Fifths', onNeck(symbol)); hear(symbol); }, home: (i, minor) => { if (over.is() && lent) giveBack(); const T = ['C', 'G', 'D', 'A', 'E', 'B', 'Fs', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'A', 'E', 'B', 'Fs', 'Cs', 'Gs', 'Ds', 'Bb', 'F', 'C', 'G', 'D'][i + (minor ? 12 : 0)], keeps = (makeKey('C', state.scale).scale.quality === 'min') === !!minor; if (over.is()) { over.rekey(T, keeps ? state.scale : minor ? 'minor' : 'major'); return panel(); } lend('the Circle of Fifths', { tonic: T, scale: minor ? 'minor' : 'major', over: null, symbol: null, deg: 0 }, 'key'); panel(); },

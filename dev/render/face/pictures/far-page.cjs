@@ -85,6 +85,12 @@ async function inspect({day,first,sample}) {
     require(marks.length===1+2*optionCount&&marks.every(m=>/^(question|option[0-2]|rule[0-2])$/.test(m.id)),'stray mark')
     require(marks.filter(m=>m.id.startsWith('option')).every(m=>m.tone===(first?'ink':'home')&&m.weight===500),'unequal ink')
   }
+  function worked(scene,id,p,busy) {
+    require(!busy,'sound before a request')
+    require(scene.loose.length===p.pieces.length && scene.notes.length,'missing example')
+    const focus=scene.loose.filter(n=>n.solid)
+    require(focus.length===1 && focus[0].f===answerId(id,p),'wrong opening note')
+  }
   function plant(fn){try{fn()}catch{result.faults++;return}throw Error('missed a fault')}
   let optionCount
   function turn(entry,tonic){
@@ -93,11 +99,21 @@ async function inspect({day,first,sample}) {
     const rig=()=>[stage.state.inst,stage.state.tuning,stage.state.capo,stage.state.hand].join()
     const before=rig()
     stage.showIdea(id,{tonic})
-    const sc=stage.board.cur.scene, p=far[id](tonic.replace('s','♯').replace('b','♭'))
+    const p=far[id](tonic.replace('s','♯').replace('b','♭'))
     require(stage.ex.id===id,'wrong idea')
     require(before===rig(),'changed the instrument')
+    const start=stage.board.cur.scene
+    worked(start,id,p,stage.ex.busy)
+    plant(()=>worked({...start,notes:[]},id,p,false))
+    plant(()=>worked(start,id,p,true))
+    const lead=column.querySelector('p.read').textContent
+    require(lead && !lead.includes('?') && !lead.includes('undefined'),'missing musical cue')
+    read()
+    column.querySelector('[data-move=guess]').click()
+    const sc=stage.board.cur.scene
     optionCount=choices(id,p).length
     hidden(sc,sc.drawn,column.innerText,p)
+    require(!column.innerText.includes(lead),'cue gave away the answer')
     require(pic.querySelectorAll('rect.hit').length===optionCount,'wrong choices')
     read()
     plant(()=>hidden(sc,sc.drawn,column.innerText+p.answer,p))
@@ -106,6 +122,7 @@ async function inspect({day,first,sample}) {
     column.querySelector('[data-k=iShowme]').click()
     stage.ex.stop()
     const open=stage.board.cur.scene
+    require(column.innerText.includes(p.answer),'missing answer after Show me')
     require(open.loose.length===p.pieces.length,'missing piece')
     const q=open.loose.filter(n=>n.solid)
     require(q.length===1,'wrong number raised')
