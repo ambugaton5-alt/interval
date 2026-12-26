@@ -12,10 +12,12 @@ Colour belongs to the music. What belongs to the instrument or the hand is print
 | --- | --- |
 | Blue | Home |
 | Orange | The root of the chord |
-| Green | The note that changed, moved or was added |
-| Gold, violet | The first and the second of any pair: first and second inversion, the two blocks of a pentatonic, two ranges |
+| Green, and a hexagon | The note that changed, moved or was added. Nothing else |
+| Gold 2, teal 3, red 4, sky 5, violet 6, pink 7 | The note's step of the scale, wherever a picture picks it out: *Steps in color*, a colour note, the edge of a triad, an interval, a measured distance. A third is teal everywhere. A picture that has nothing to say about a step prints it in black |
+| Soft inks, greyed | An area: a box, a block, a range. Never a note |
 | Black | Everything else, and everything about the instrument |
-| Shape and step colours | Tints of boxes, and Steps in color. As they were |
+
+**Why these.** Steps that rest (3 and 5, with home) are cool, steps that pull (2, 4, 7) are warm, and 6 lies between. So a colour note also shows at a glance whether it wants to move. The six step colours are far apart by day and by night: no two inks for notes are nearer than 15.5 by CIEDE2000, where about 2 can just be seen side by side, and small marks need far more. An area never comes within 9 of a note's ink. Home, root and the changed note have a shape of their own as well, a square, a diamond and a hexagon, so they can be told apart without colour. `tools/inks.cjs` measures all of it.
 
 | Sign | Says |
 | --- | --- |
@@ -125,16 +127,17 @@ A picture made of halves says so: `keeps`, one string for the whole exercise, an
 
 ## Whose light
 
-Owner's rule, 25 December: light comes from the pieces of clay, from the ink, or from the light over the desk. **Paper never glows.**
+Owner's rule, 25 December: light comes from the pieces of clay, from the ink, or from the light over the desk. **Paper never glows.** What you see round a lit mark is that mark's light, falling on the card.
 
-- The ink of a printed note gives off light while its note sounds, in its own colour. So do its name, its dot, and a line between two notes that sound. A line gives off the light of what it is printed in, not of the notes at its ends: black never glows blue. There is no lamp under the sheet any more.
-- Flat ink cannot light flat paper. A little light is scattered by the fibres it touches and is gone .1 mm away.
-- By day the light is kept low. Light in the ink makes it paler, and on pale paper a played note would then be harder to read than one that waits.
-- Black has no light of its own colour. By day black ink glows like anything black that is hot, a dark ember, and stays dark enough to read. The cream of night glows cream.
+- The ink of a printed note gives off light while its note sounds, in its own colour. So do its name, its dot, and a line between two notes that sound. A line gives off the light of what it is printed in, not of the notes at its ends: black never glows blue.
+- **Lit ink lights the card round it.** It stands a little proud, as enamel does (`PROUD` in face.js, .28 mm), so its side looks out over the paper. A small piece of it h high lights level paper r away by h / (r² + h²)^1.5. All lit ink shines on all the paper: a ring lights its own inside, and two lines light what lies between them. `casting()` in face.js gathers that in eight ever wider blurs weighed by the same law, and `thrown()` in show.wgsl lays it on the card and on the print. It costs nothing while no ink is lit.
+- **It comes in low**, so a fibre that leans towards the light is bright and one that leans away is dark. From which side it comes is worked out along with how much. Inside a ring it comes from all round and evens out.
+- **A lit mark is shown darker than it is, what it throws is not.** A lamp is many times brighter than the paper beside it. An eye sees both, a screen cannot. So the mark itself is held back, as a photographer holds back a lamp when printing (`THROW` for ink, `FACE` in show.wgsl for clay). By day the room is so much brighter that the lamp adds little, so there the two are nearly level.
+- Black has no light of its own colour. Lit, it gives off what the lamp in the ivory clay does.
 - It is dimmest at the rim, where it has to come up through more ink. No shade of the study light falls on it.
 - A place with nothing printed on it gives off nothing. The string swings, and the name is printed.
 
-`tools/press.cjs` measures this: the colour of the light, and that none comes from bare paper.
+`tools/press.cjs` measures this: the colour of the light, and that bare paper gives off none.
 
 ## Who does what
 

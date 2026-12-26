@@ -25,7 +25,7 @@ struct Glaze { skin: vec4f, warm: vec4f, low: vec4f, heart: vec4f };         // 
 @group(1) @binding(1) var auxT: texture_storage_2d<rgba16float, read_write>;   // mean first-hit colour, share of clay
 @group(1) @binding(2) var momT: texture_storage_2d<r32float, read_write>;      // mean squared luminance
 @group(1) @binding(3) var dirT: texture_storage_2d<rgba16float, read_write>;   // where the light on the bare sheet comes from: its slant (light times the slope towards it), how much of the window the spot can see, how much of the light is the window's
-const PI = 3.14159265; const ETA = 1.52; const KEEP = .908; const TOP = 2.85; const LENS = .034; const CUT = .14; const SS = 4.5; override COAT: f32 = .21; override SLIP: f32 = 1.1; const ROOF = 3.8; const FURNACE = 1u; const GLYPH = 8.; override INLAY: f32 = .17; override BASE: f32 = 0.; override LONGEST: i32 = 1000; override FOOT: f32 = 0.;      // TOP: height. LENS: the face falls away like a very shallow lens. How wide and deep the shoulder rolls is each piece's own. CUT: a hair-wide flat round the top edge. SS: how open the pale clay is, per mm. COAT: the depth of the glass, SLIP: of the colour under it
+const PI = 3.14159265; const ETA = 1.52; const KEEP = .908; const TOP = 2.85; const LENS = .034; const CUT = .14; const SS = 4.5; override COAT: f32 = .21; override SLIP: f32 = 1.1; const ROOF = 3.8; const FURNACE = 1u; const GLYPH = 8.; override INLAY: f32 = .17; override BASE: f32 = 0.; override LONGEST: i32 = 1000; override FOOT: f32 = 4.;      // TOP: height. LENS: the face falls away like a very shallow lens. How wide and deep the shoulder rolls is each piece's own. CUT: a hair-wide flat round the top edge. SS: how open the pale clay is, per mm. COAT: the depth of the glass, SLIP: of the colour under it
 
 var<private> rng: u32; var<private> px0: u32; var<private> dim: u32; var<private> idx: u32;
 fn hash(a: u32) -> u32 { var x = a; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; return x ^ (x >> 16u); }
@@ -108,7 +108,7 @@ fn seen(o: vec3f, d: vec3f) -> Ray {    // the lamp, found by chance
 }
 // What a ray that leaves the page meets: the wall it reaches from the desk, looked up in the photograph. Someone leans over the page, and the lamp's shade has a back.
 // A black card hung round the lens, as a product photographer would, so the glaze over the letters mirrors black instead of pale ceiling.
-override CARD: f32 = 420.; override HOLE: f32 = .12; override HOLEN: f32 = .25;      // by night the room is dark enough for the glaze to show a little of it even there
+override CARD: f32 = 420.; override HOLE: f32 = .12; override HOLEN: f32 = .16;      // by night the room is dark enough for the glaze to show a little of it even there
 fn carded(o: vec3f, d: vec3f) -> f32 { if (CARD <= 0. || d.z < .3) { return 1.; } let p = (o.xy + d.xy * (EYE - o.z) / d.z - u.mid - vec2f(0., LEAN)) * 1000. / EYE; return mix(select(HOLE, HOLEN, u.night == 1u), 1., smoothstep(CARD * .8, CARD * 1.2, length(p))); }
 fn room(o: vec3f, d: vec3f) -> vec3f { return carded(o, d) * bare(o, d); }
 fn bare(o: vec3f, d: vec3f) -> vec3f {
@@ -221,7 +221,7 @@ fn stroll() -> bool {
 // The whole wall of a sounding piece glows, not only its foot: deepest at the bottom and gone where the shoulder turns to the sky.
 override WALL: f32 = 0.; override WALLD: f32 = .04;
 fn wallight(p: vec3f, d: vec3f, z: f32) -> vec3f { let c = dot(normalAt(p, k, lift), -d); if (c <= .01) { return vec3f(0); } let c3 = max(vec3f(.02), glazes[k.glaze].low.rgb); return c3 * (1. - fres(c, ETA)) * REACH * WALL * select(WALLD, 1., u.night == 1u) * u.power * (1. - smoothstep(1.3, 2.75, z)); }
-override STEM: f32 = 1.2; override CAUST: f32 = 6.; override HAZE: f32 = .5; override RIPPLE: f32 = .20; override FOOTD: f32 = .06; override TINT: f32 = .16;
+override STEM: f32 = 1.2; override CAUST: f32 = 6.; override HAZE: f32 = .5; override RIPPLE: f32 = .20; override FOOTD: f32 = .09; override TINT: f32 = .16;
 fn footlight(p: vec3f, d: vec3f, z: f32) -> vec3f {
   let q = own(p.xy, k); var n = normalAt(p, k, lift); let w = atan2(q.y, q.x) * 4.05 + pieces[u.lit].coat.seed * 7.; let r1 = noise(vec2f(w * 1.1, z * .8), 91u) + .5 * noise(vec2f(w * 2.7, z * 1.4), 97u); n = normalize(n + RIPPLE * r1 * vec3f(-n.y, n.x, 0.));
   let c = dot(n, -d); if (c <= .01) { return vec3f(0); } let r = refract(d, n, 1. / ETA); let v = own(r.xy + k.p, k); let l = max(length(v), 1e-4); let b = abs(q.x * v.y - q.y * v.x) / l; let t = max(0., -dot(q, v) / l) / l; let up = z + r.z * t;

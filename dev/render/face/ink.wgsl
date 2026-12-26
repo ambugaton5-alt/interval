@@ -15,7 +15,7 @@ struct Way { a: vec4f /* how strong it is, how strong where it still waits, how 
 @group(1) @binding(3) var<storage, read> edges: array<vec4f>;
 const STROKE = 0u; const SHAPE = 1u; const POLY = 2u; const TYPE = 3u; const AREA = 4u; const BOX = 5u;
 const START = 1u; const END = 2u; const FLAT = 4u; const PRESSED = 8u; const TINT = 16u; const STRINGS = 32u; const LINES = 64u; const FILL = 128u; const FAR = 1024u;      // and in bits 8 and 9 which shape it is: circle, square, diamond, hexagon
-const REACH = .55;      // how far beyond its edge a mark still shades the paper, and lights it
+const REACH = .55;      // how far beyond its edge a mark still shades the paper
 
 struct V { @builtin(position) p: vec4f, @location(0) @interpolate(flat) k: u32 };
 @vertex fn vsStamp(@builtin(vertex_index) n: u32, @builtin(instance_index) k: u32) -> V {
@@ -84,9 +84,6 @@ override SUNK: f32 = 3.4;      // how much deeper an impression without ink look
 struct Out { @location(0) pig: vec4f /* by day how much light it swallows, by night its pigment; how much of it */, @location(1) skin: vec4f /* which way it leans, how wet, how damp the paper is round it */, @location(2) glow: vec4f /* light of its own */ };
 override BODY: f32 = .62; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .46; override SHADE: f32 = 1.15; override SIFT: f32 = .20; override TIDE: f32 = .75; override FRESH: f32 = .55; override TINTD: f32 = .60; override TINTN: f32 = .21; override FULL: f32 = .18; override TYPED: f32 = .32; override FIRM: f32 = .014;      // FIRM: a dark line on pale paper looks thinner than a pale one on black, so by day it gets this much more on either side, in millimetres
 
-// Ink stands a tenth of a millimetre proud, and that low wall is all the paper beside it can see. For a wall of height H that gives off light evenly, a spot of level paper o away gets half of 1 - o / sqrt(o o + H H) of its light. So it is bright right beside the ink and almost gone a millimetre off.
-override PROUD: f32 = .16;
-fn spill(o: f32) -> f32 { return .5 * (1. - o / sqrt(o * o + PROUD * PROUD)) * smoothstep(REACH, REACH * .6, o); }
 const NONE = Out(vec4f(0.), vec4f(0.), vec4f(0.));
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }
 @fragment fn fsStamp(v: V) -> Out {
@@ -110,7 +107,7 @@ fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95
   let o = max(d, 0.); let edge = select(1., saturate(h.h * 7.), h.h < 8.); let lost = SHADE * amount * edge * (.30 * exp(-o / .075) + .045 * exp(-o / .25)) * vec3f(1.12, 1., .92) * (1. - .8 * c) * smoothstep(REACH, REACH - .2, h.d);
   // Type is pressed in and the paper rolls over into it; by night the ink stands proud.
   let turn = vec2f(gx, gy); let g = select(turn / max(length(turn), 1e-6), h.g, s.i.x == STROKE); var lean = -g * exp(-sq(h.d / .14)) * 4.; if (h.h < 8.) { lean += g * exp(-sq((h.y + h.h) / .14)) * 4.; } let empty = way.c.z * (1. - inkedAt(way, h.tau)) * step(.001, way.a.y); lean *= st.tone.w * amount; if (empty > .001) { var wall = -g * exp(-sq(h.d / .24)); if (h.h < 8.) { wall += g * exp(-sq((h.y + h.h) / .24)); } lean = mix(lean, wall * select(4., -4., night) * SUNK * st.tone.w * l.on * s.d.w, empty); }      // by night ink stands proud, but an impression is sunk by night as well
-  var out = Out(vec4f(0.), vec4f(lean, film * c * whole, damp * max(c, exp(-o / .2)) * whole), vec4f(lamp * hot * l.on * whole * strong(way, h.tau) * s.d.w * select(1., select(0., .5, night), type_) * (c * mix(.55, 1.15, saturate(-d / .11)) + (1. - c) * edge * spill(o) * stockOf(night)), 0.));      // the ink gives off light in its own colour, most where the film is even and least at the rim, where it has to come up through more of it. What it throws on the paper beside it is worked out, not drawn. A letter stays dark by day and is held back by night, so that it can be read in the middle of its own ring
+  var out = Out(vec4f(0.), vec4f(lean, film * c * whole, damp * max(c, exp(-o / .2)) * whole), vec4f(lamp * hot * l.on * whole * strong(way, h.tau) * s.d.w * select(1., select(0., .5, night), type_) * c * mix(.55, 1.15, saturate(-d / .11)), 0.));      // the ink gives off light in its own colour, most where the film is even and least at the rim, where it has to come up through more of it. What it throws on the paper round it is worked out from this, in show.wgsl. A letter stays dark by day and is held back by night, so that it can be read in the middle of its own ring
   if (night) { out.pig = vec4f(ink, 1.) * T; } else { out.pig = vec4f(drinks(ink) * T + lost, T); } return out;
 }
 // Paper kept clear round a mark, so that what lies under it never touches it: strings and frets, or other lines, or both.

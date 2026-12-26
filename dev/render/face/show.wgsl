@@ -32,10 +32,18 @@ fn mirror(mm: vec2f, n: vec3f, rough: f32, sees: f32) -> vec3f {
 // The study light. The room is shaded everywhere but in one soft box, and there it is a little stronger and warmer. Over the line `open` there is no shade at all: a picture laid above the neck keeps its light. The lamps inside the pieces are not touched, so a note that sounds in the shade still glows.
 fn study(px: vec2f) -> vec3f { if (d.beam.x < .001 || d.view.y + px.y / d.ppm < d.open) { return vec3f(1.); } let r = min(14., min(d.spot.z, d.spot.w)); let q = abs(d.view + px / d.ppm - d.spot.xy) - d.spot.zw + r; let o = length(max(q, vec2f(0.))) + min(max(q.x, q.y), 0.) - r; let t = 1. - smoothstep(-.35 * d.beam.w, d.beam.w, o);
   return mix(vec3f(1.), mix(vec3f(d.beam.y) * vec3f(.97, .99, 1.04), d.beam.z * vec3f(1.02, 1., .955), t), d.beam.x); }
+@group(1) @binding(12) var castT: texture_2d<f32>;
+// It comes in low, so a fibre that leans towards it catches far more of it than one that leans away.
+fn thrown(px: vec2f, tilt: vec2f) -> vec3f {
+  let s = 1. / d.size; let k = max(1.5, .05 * d.ppm); let c = textureSampleLevel(castT, lin, px * s, 0.).rgb; let y = lumi(c); if (y < 1e-5) { return vec3f(0.); }
+  let from_ = vec2f(textureSampleLevel(castT, lin, (px + vec2f(k, 0.)) * s, 0.).a - textureSampleLevel(castT, lin, (px - vec2f(k, 0.)) * s, 0.).a, textureSampleLevel(castT, lin, (px + vec2f(0., k)) * s, 0.).a - textureSampleLevel(castT, lin, (px - vec2f(0., k)) * s, 0.).a) * d.ppm / (2. * k);
+  return c * clamp(1. + dot(tilt, from_) / y, .1, 3.5);
+}
+fn lumi(c: vec3f) -> f32 { return dot(c, vec3f(.2126, .7152, .0722)); }
 @fragment fn fsRoom(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = vec2i(p.xy); let S = goes(turnR, p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, S); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, S); if (clay > .995) { return vec4f(light * study(p.xy), 1.); }
   let dir = mix(textureLoad(dirA, q, 0), textureLoad(dirB, q, 0), S); let s = textureLoad(sheet0, q, 0); let b = textureLoad(sheet1, q, 0); let lean = clamp(1. + dot(b.xy, dir.xy), .25, 2.2); let mm = d.view + p.xy / d.ppm;
-  return vec4f(study(p.xy) * (light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * mirror(mm, normalize(vec3f(b.xy, 1.)), b.z, dir.z / max(1. - clay, .05))) + (1. - clay) * textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5), 1.);      // what the ink gives off is its own light: no shade falls on it, and it goes no further than ink can throw it
+  return vec4f(study(p.xy) * (light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * mirror(mm, normalize(vec3f(b.xy, 1.)), b.z, dir.z / max(1. - clay, .05))) + (1. - clay) * (textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5) + thrown(p.xy, b.xy) * stockOf(d.night > .5) * s.rgb), 1.);      // what the ink gives off, and what that throws on the paper and the print round it, is its own light: no shade of the study light falls on it
 }
 
 struct Q { @builtin(position) p: vec4f, @location(0) @interpolate(flat) org: vec2f, @location(1) @interpolate(flat) w: f32, @location(2) @interpolate(flat) layer: u32, @location(3) @interpolate(flat) ember: f32 };
@@ -57,13 +65,21 @@ fn lampOn(px: vec2f, to: vec2f) -> vec3f {
   let low = normalize(vec3f(e * o, RISE)); let h = normalize(low + vec3f(0., 0., 1.)); let a = max(b.z * b.z, .02); let c = max(dot(normalize(vec3f(b.xy, 1.)), h), 0.); let k = c * c * (a * a - 1.) + 1.; let glint = s.a * .05 * a * a / (k * k) / max(low.z, .15) / 4.;
   return s.rgb * lean + min(glint, 1.5) / select(.449, .0194 * STOCKN, d.night > .5);
 }
-override HOLD: f32 = 9.; override GIVE: f32 = .22;      // 9: the face and what it throws are one light and keep their true ratio
+override FACE: f32 = 1.5; override FACED: f32 = 1.; override HOLD: f32 = 9.; override GIVE: f32 = .22;      // 9: the face and what it throws are one light and keep their true ratio
 @fragment fn fsGlow(q: Q) -> @location(0) vec4f {
-  let clay = textureLoad(roomT, vec2i(q.p.xy), 0).w; let own = clay * (1. - smoothstep(5.2, 6.2, length(q.p.xy - q.org - .5 * d.tile.x) / d.ppm)); let w = q.w * mix(1., min(q.w, HOLD + GIVE * max(q.w - HOLD, 0.)) / max(q.w, 1e-4), own);
+  let clay = textureLoad(roomT, vec2i(q.p.xy), 0).w; let own = clay * (1. - smoothstep(5.2, 6.2, length(q.p.xy - q.org - .5 * d.tile.x) / d.ppm)); let w = q.w * mix(select(FACED, FACE, d.night > .5), min(q.w, HOLD + GIVE * max(q.w - HOLD, 0.)) / max(q.w, 1e-4), own);
   let light = textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb; var on = vec3f(1.); if (clay < .995) { on = mix(lampOn(q.p.xy, (q.org + .5 * d.tile.x - q.p.xy) / d.ppm), vec3f(1.), smoothstep(.35, .95, clay)); }      // a sliver of clay in a pixel must not turn the light on dark paper into light on white
   return vec4f(light * on * w * pow(vec3f(max(q.w, .01)), q.ember * vec3f(-.090, .055, .42)), 0.);
 }
 @fragment fn fsLift(q: Q) -> @location(0) vec4f { let at = vec2i(q.p.xy); let was = textureLoad(roomT, at, 0).rgb; return vec4f(max((textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb - was) * q.w, -.35 * was - step(0., q.w) * 9.) * mix(textureLoad(sheetA, at, 0).rgb, vec3f(1.), textureLoad(clayL, at, 0).w) * study(q.p.xy), q.w); }      // the last number tells the film how far this piece is lifted; a piece that is pressed runs the same way backwards, a little
+
+// ---- What lit ink throws on the paper ----  Ink stands proud, as enamel does, so its side looks out over the paper. A small piece of it that stands h high shines on level paper r away with h / (r r + h h)^1.5: strong close by, and an eighth twice as far off.
+// Every lit spot shines on every other, so the light is gathered in a pyramid of ever wider blurs, weighed in face.js (casting) to follow that law. Nothing is drawn round a mark: a ring lights its own inside, two lines side by side light the paper between them.
+// The fourth number is the same light weighed by 1 / sqrt(r r + h h): its slope is how much of the light comes in from the side, and from which side. Light from all round cancels out, as it does inside a ring.
+fn four(uv: vec2f, k: f32) -> vec4f { let s = k / vec2f(textureDimensions(src)); var o = textureSampleLevel(src, lin, uv, 0.) * 2.; for (var i = 0; i < 4; i++) { o += textureSampleLevel(src, lin, uv + (vec2f(f32(i & 1), f32(i >> 1u)) * 2. - 1.) * s, 0.) * 1.5; } return o / 8.; }
+@fragment fn fsSeed(@builtin(position) p: vec4f) -> @location(0) vec4f { let c = four(p.xy * 2. / vec2f(textureDimensions(src)), .5).rgb; return vec4f(c, lumi(c)); }
+@fragment fn fsWide(@builtin(position) p: vec4f) -> @location(0) vec4f { return four(p.xy * 2. / vec2f(textureDimensions(src)), 1.); }
+@fragment fn fsCast(@builtin(position) p: vec4f) -> @location(0) vec4f { return four(p.xy * .5 / vec2f(textureDimensions(src)), .75); }
 
 override HALO: f32 = .95;
 // Light spreads a little inside any lens or eye. Down and up a small pyramid.
