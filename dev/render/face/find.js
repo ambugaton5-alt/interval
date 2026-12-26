@@ -83,6 +83,18 @@ export function pictures(t, hit, entries, glossary) {
     else if (term) {
       const about = entries.filter(p => p.terms.includes(term));
       score = preferredPicture(term, about) === x ? 106 : 94;
+      // The first chord lessons and a named chord take precedence over
+      // their new pictures. The canonical term IDs still lead to those pictures.
+      if (x.id === 'chord' && /^(barre|open) chords?$/.test(plain(t).trim())) score = 94;
+      if (x.id === 'distance') {
+        // The plural names the whole subject. Keep the Word link for it.
+        if (q === 'intervals') {
+          out.push({ x, score: 89, tool });
+          continue;
+        }
+        // B7 is a chord, ♭7 is a degree. The plural also names the chord family.
+        if (t.trim() === 'B7' || q === 'sevenths') score = 94;
+      }
     } else {
       const base = x.subject === 'Rhythm' ? 57 : 60;
       score = hit([x.name, x.ask, x.words].join(' '), base);

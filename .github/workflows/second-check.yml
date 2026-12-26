@@ -1,4 +1,4 @@
-name: Second copy with the new light
+name: Recheck both readers and the joined page
 on:
   push:
     branches: [codex/together]
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [shelf0, shelf100, shelf200, shelf300, shelf400, first, ideas, words, neck, pictures, clock, hearing, return, map, hand, tuners, band, over, copies]
+        group: [stage, wide, places, playing, find, figures]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +37,7 @@ jobs:
             args:[...(opts?.args||[]),'--disable-audio-output']});
           module.exports=pw;
           JS
-          if [[ "${{ matrix.group }}" == neck ]]; then git fetch --depth=1 origin 97a2038bd2351233768183107917061d19853d4f; fi
+          if [[ "${{ matrix.group }}" == find ]]; then git fetch --depth=1 origin 97a2038bd2351233768183107917061d19853d4f; fi
       - name: Run page checks
         working-directory: dev/render/face
         shell: bash
@@ -50,151 +50,22 @@ jobs:
             env "$@" > "$RUNNER_TEMP/last.log" 2>&1
             result=$?
             log="$RUNNER_TEMP/last.log"
-            case "$*" in
-              "node tools/ideas.cjs") grep -Eq '^checks [1-9][0-9]* failed 0$' "$log" || result=1 ;;
-              "node tools/odd-clock.cjs") grep -Eq '^30 runs, 630 clicks, 0 clock reversals,' "$log" || result=1 ;;
-              "node tools/odd-clock.cjs 1 load") grep -Eq '^1 runs, 21 clicks, 0 clock reversals,' "$log" || result=1 ;;
-            esac
-            grep -E '^(checks [0-9]+ failed [0-9]+$|[0-9]+ runs, [0-9]+ clicks,|[0-9]+ of [0-9]+ with a picture,|Total [0-9]+ opened and played|Planted faults caught: [0-9]+$|Playing through N and Enter, bar [0-9]+ performance bar [0-9]+ bass [0-9]+ peak [0-9.]+$)' "$log" | tail -5 | cut -c1-160
+            grep -E '^(checks [0-9]+ failed [0-9]+$|[0-9]+ checked, [0-9]+ wrong$|[0-9]+ player queries led with their expected page$|[0-9]+ queries checked overall,|[0-9]+ checks, [0-9]+ failed)' "$log" | tail -5 | cut -c1-130
             if [[ $result != 0 ]]; then
-              grep -Eo '(discontinuous recorder|missing samples|output samples|Timed out waiting|Cannot read properties of [a-z]+|Failed to fetch dynamically imported module|no Read button|wrong definition|picture missing from Library|word missing from Library|no Practice button|wrong next page|wrong lesson|Expected values|Choose a destination|<anonymous>:[0-9]+:[0-9]+|TimeoutError|TypeError|ReferenceError|AssertionError|SyntaxError|[a-zA-Z0-9_.-]+[.][cm]?js:[0-9]+:[0-9]+)' "$log" | tail -6
+              grep -Eo '(TimeoutError|TypeError|ReferenceError|AssertionError|SyntaxError|[a-zA-Z0-9_.-]+[.][cm]?js:[0-9]+:[0-9]+|Failed to load resource|404 \(Not Found\)|page error|console:|one note at a time|wheel goes|off is off|gone once|shown for [0-9]+ ms|no errors on the page|a lesson fits|no dead links|reading moves)' "$log" | tail -14
             fi
             echo "Result $result $*"
             if [[ $result != 0 ]]; then status=1; fi
           }
-          if [[ "$group" != band && "$group" != over ]]; then
-            export PORT=41760
-            node serve.mjs "$PORT" > "$RUNNER_TEMP/server.log" 2>&1 &
-            sleep 2
-          fi
+          export PORT=41760
+          node serve.mjs "$PORT" > "$RUNNER_TEMP/server.log" 2>&1 &
+          sleep 2
           case "$group" in
-            neck)
-              run node tools/stage.cjs
-              run node tools/stage.cjs 3440 1440
-              run node tools/places.cjs
-              run node tools/cards.cjs 41760
-              run node tools/playing.cjs 41760
-              run node tools/scale.cjs 41760
-              run node tools/figures.cjs live
-              run node tools/find.cjs
-              ;;
-            ideas)
-              run node tools/ideas.cjs
-              run node tools/one-page.cjs
-              run node tools/where-i-was.cjs
-              run node tools/same-moves.cjs
-              run node tools/inventory.cjs
-              run node tools/return.cjs
-              run node tools/bars.cjs
-              ;;
-            pictures)
-              run node tools/boxes.cjs
-              run node tools/circle.cjs
-              run node tools/homes.cjs
-              run node tools/voices.cjs
-              run node tools/rhythm.cjs
-              run node tools/ruler-ink.cjs
-              ;;
-            hearing)
-              run node tools/doors.cjs
-              run node tools/doors-hands.cjs
-              run node tools/doors-audio.cjs
-              run node tools/doors-audio.cjs --details
-              run node tools/listen-hands.cjs
-              run node tools/tuner.cjs
-              run node tools/steady-beat.cjs
-              ;;
-            clock)
-              run node tools/odd-clock.cjs
-              run node tools/odd-clock.cjs 1 load
-              run node tools/odd-clock.cjs 1 plant
-              ;;
-            return)
-              run node tools/pictures.cjs
-              run node tools/passage-check.cjs
-              run node tools/takes-page.cjs
-              run node tools/saves/roundtrip.cjs
-              run node build/pages.cjs
-              run node build/press.cjs
-              run node homes/browser.cjs
-              ;;
-            words)
-              run node line/hear.cjs
-              run node map/page.cjs
-              run node map/sound.cjs
-              run node map/walk.cjs
-              run node pictures/far-page.cjs
-              run node pictures/far-hear.cjs
-              run node pictures/far-walk.cjs
-              ;;
-            map)
-              run node pictures/first-hear.cjs
-              run node pictures/first-walk.cjs
-              run node places/page.cjs
-              run node places/routes.cjs
-              run node places/sound.cjs
-              run node voices/ink.cjs
-              run node atlas/count.mjs --open
-              run node atlas/word-walk.cjs harmonic-minor melodic-minor phrygian-dominant
-              ;;
-            hand)
-              run node chord/page.test.cjs
-              run node chord/listen.test.cjs
-              run node distance/page.test.cjs
-              run node distance/hear.test.cjs
-              run node pitch/page.test.cjs
-              run node pitch/hear.test.cjs
-              run node pitch/listen.test.cjs
-              ;;
-            first)
-              run node tools/play-it.cjs
-              run node tools/first-hour.cjs
-              run node tools/say-it.cjs
-              run VAMP=1 node tools/play-it.cjs
-              ;;
-            tuners)
-              run NIGHT=1 node tools/tuner.cjs
-              run WIDE=1 node tools/tuner.cjs
-              run NIGHT=1 WIDE=1 node tools/tuner.cjs
-              ;;
-            band)
-              run node tools/band.cjs
-              run node tools/safe.cjs
-              ;;
-            over)
-              run node tools/over.cjs
-              ;;
-            shelf0)
-              run PART=songs CASES=100 FIRST=0 node tools/saves.cjs
-              run PART=tracks CASES=100 FIRST=0 node tools/saves.cjs
-              run PART=next CASES=100 FIRST=0 node tools/saves.cjs
-              ;;
-            shelf100)
-              run PART=songs CASES=100 FIRST=100 node tools/saves.cjs
-              run PART=tracks CASES=100 FIRST=100 node tools/saves.cjs
-              run PART=next CASES=100 FIRST=100 node tools/saves.cjs
-              ;;
-            shelf200)
-              run PART=songs CASES=100 FIRST=200 node tools/saves.cjs
-              run PART=tracks CASES=100 FIRST=200 node tools/saves.cjs
-              run PART=next CASES=100 FIRST=200 node tools/saves.cjs
-              ;;
-            shelf300)
-              run PART=songs CASES=100 FIRST=300 node tools/saves.cjs
-              run PART=tracks CASES=100 FIRST=300 node tools/saves.cjs
-              run PART=next CASES=100 FIRST=300 node tools/saves.cjs
-              ;;
-            shelf400)
-              run PART=songs CASES=100 FIRST=400 node tools/saves.cjs
-              run PART=tracks CASES=100 FIRST=400 node tools/saves.cjs
-              run PART=next CASES=100 FIRST=400 node tools/saves.cjs
-              ;;
-            copies)
-              run PART=copies node tools/saves.cjs
-              run PART=damage node tools/saves.cjs
-              run PART=windows node tools/saves.cjs
-              run PART=track-windows node tools/saves.cjs
-              run PART=risks node tools/saves.cjs
-              ;;
+            stage) run node tools/stage.cjs ;;
+            wide) run node tools/stage.cjs 3440 1440 ;;
+            places) run node tools/places.cjs ;;
+            playing) run node tools/playing.cjs 41760 ;;
+            figures) run node tools/figures.cjs live ;;
+            find) run node tools/find.cjs ;;
           esac
           exit "$status"

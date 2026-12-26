@@ -76,8 +76,8 @@ rhythm('Old faithful', 'island strum', 'ghost strum');
 rhythm('Double kick', 'double bass pedal');
 rhythm('3-3-2', 'tresillo');
 rhythm('Groove', 'in the pocket');
-expect('Lesson', 'Play your first barre chord', 'barre chords', 'Barre chord');
-expect('Lesson', 'Play your first two chords', 'Open chord');
+expect('Lesson', 'Play your first barre chord', 'barre chords', 'Barre chord', 'barre chord');
+expect('Lesson', 'Play your first two chords', 'Open chord', 'open chord', 'open chords');
 expect('Lesson', 'Name the notes on the two low strings', 'Fretboard');
 expect('Lesson', 'Improvise your first phrase', 'Improvisation');
 expect('Tool', 'Tuner', 'Tuning');
@@ -90,7 +90,7 @@ picture('One note, two homes', 'Home notes');
 picture('One sound, several places', 'Octaves');
 picture('The four-chord loop', 'I V vi IV', 'vi IV I V');
 picture('Doo-wop, line by line', 'I vi IV V');
-expect('Word', 'Interval', 'Intervals');
+expect('Word', 'Interval', 'Intervals', 'intervals');
 expect('Word', 'Alternate tuning', 'Alternate tunings');
 expect('Word', 'Ground bass', 'La Folia', 'Romanesca');
 expect('Lesson', 'Read the neck, a chord box and TAB', 'read tab');
@@ -111,6 +111,16 @@ async function check(browser) {
   assert(wants.size >= 60);
   for (const [i, [q, wanted]] of [...wants].entries()) assert.deepEqual(hits[i], wanted, q);
   console.log(wants.size, 'player queries led with their expected page');
+  // These glossary phrases now also have a picture. Capitalisation must
+  // never decide whether the player gets the lesson. Check BOTH destinations.
+  for (const [q, name] of [['barre chord','Inside a chord'],['barre chords','Inside a chord'],
+    ['open chord','Inside a chord'],['open chords','Inside a chord'],['intervals','Two ways to count']]) {
+    for (const spelling of [q, q[0].toUpperCase() + q.slice(1)]) {
+      const hits = await page.evaluate(t => stage.search(t).map(x => [x.name, x.kind]), spelling);
+      assert.deepEqual(hits[0], wants.get(q), spelling);
+      assert.deepEqual(hits.find(x => x[1] === 'Picture'), [name,'Picture'], spelling);
+    }
+  }
 
   // Keep every query from the old comparison, including near misses. Give each
   // exact title and glossary name an independent destination instead of

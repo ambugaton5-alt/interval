@@ -13,3 +13,9 @@ The remote advanced from fdaf0d1 to 7b44762 during the first suite. Claude's Spo
 ## Test paths in progress
 
 The integrated ideas module imports the backing from the repository tree. Root-relative imports in tools/one-page.cjs and tools/find.cjs bypass the document's actual module graph. Use the same absolute paths as stage. Keep the map/walk.cjs bare fifth assertion in a fresh unregistered profile. Require the exact new page, word and Back in the joined app. Do not relax timing thresholds or edit the protected code. No requests for other lanes.
+
+## Find after joining
+
+The full Find audit found six changed destinations after the new term registrations, including B7 becoming a degree and a barre chord losing its beginner lesson. Resolve the collisions in find.js alone. Keep the original search assertions and all picture registrations. No change to lessons or other owners' files.
+
+The newer lesson view puts N05 in the active Five boxes article, while FS04 is still in the standalone reader. Check both destinations explicitly in tools/figures.cjs. Look for the failing console request and any affected standalone reading buttons. Scope includes the page's own head and exact reader checks if confirmed. No changes to artwork, engines or cards.

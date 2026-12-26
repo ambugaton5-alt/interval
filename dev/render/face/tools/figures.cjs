@@ -303,20 +303,26 @@ async function live(api) {
     const page = await browser.newPage({ viewport: { width: 1720, height: 900 } });
     page.on('pageerror', e => ok(false, 'browser error', ['live', e.message]));
     await page.goto('http://127.0.0.1:' + (process.env.PORT || 41760) + '/stage.html?flat&day');
-    await page.waitForFunction(() => window.stage?.library && stage.catalogue);
+    // A fresh profile opens Library after the catalogue and glossary load.
+    await page.waitForFunction(() => window.stage?.library && stage.catalogue && stage.glossary && stage.ui.panel?.id === 'library');
     const K = api.kit, key = K.makeKey('C', 'major'), tun = K.tuningFor('guitar', 'standard');
     const shapes = K.F.cagedForms({ key, tun }, 0, 'maj');
-    for (const [id, index] of [['N05', 5], ['FS04', 12]]) {
+    // N05 opens beside Five boxes. After leaving that picture, FS04 opens in the standalone reader.
+    for (const [id, index, reader, views] of [['N05', 5, '#idea', [0, 1, 2, 3, 4]], ['FS04', 12, '#panel', ['v']]]) {
       await page.evaluate(id => {
         if (stage.ex) stage.endPiece();
         if (stage.lent) stage.giveBack();
         stage.open({ id: 'reading', r: stage.library.readings.find(r => r.id === id) });
       }, id);
-      const buttons = page.locator('#panel [data-g^="' + id + '.' + index + ':"]');
+      const prefix = id + '.' + index + ':';
+      const buttons = page.locator(reader + ' article button[data-g^="' + prefix + '"]');
       await buttons.first().waitFor();
+      const keys = await buttons.evaluateAll(list => list.map(b => b.dataset.g));
+      ok(keys.length === views.length && views.every((v, i) => keys[i] === prefix + v), 'all figure buttons in order', [id, keys]);
       const labels = await buttons.locator('span').allTextContents();
       if (id === 'N05') ok(labels.length === 5 && new Set(labels).size === 5, 'five different buttons', [id, labels]);
-      for (let i = 0; i < await buttons.count(); i++) {
+      for (let i = 0; i < views.length; i++) {
+        await buttons.nth(i).waitFor();
         const result = await buttons.nth(i).evaluate(async (button, id) => {
           const sound = await import('/dev/render/face/sound.js');
           await sound.open(false);
