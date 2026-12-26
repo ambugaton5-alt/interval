@@ -8,8 +8,6 @@ $tree = Join-Path (Split-Path $root) 'one-neck'
 $drive = Join-Path $env:RUNNER_TEMP 'Test drive'
 $face = 'dev/render/face'
 
-# A shallow Actions checkout starts with only the job branch.
-git fetch --depth=1 origin one-neck:refs/remotes/origin/one-neck
 # SATURDAY.md, Get it. Keep the directory with a space in its name.
 git fetch origin one-neck
 git worktree add "$tree" one-neck

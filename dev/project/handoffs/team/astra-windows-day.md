@@ -11,3 +11,7 @@ The temporary scores now use G:/practice sets. A scores-only directory at the sa
 ## Close
 
 Windows run 51896698291 passed both installations, checks, Chrome playback and exports. Kept the window probes and dropped the separate diagnosis job. Details and limits in [the report](../jobs/astra-windows-day.md). No follow-up for other lanes. The frozen copy still needs Esc before slash on a first visit.
+
+## Follow-up and close
+
+The remote moved to 7b44762 during a repeat of both installs. The runner tried to create the shallow tracking ref twice and rejected its second fetch. Initialise it once in workflow setup. Keep both sets of Get it commands exactly as before. No action for other lanes.

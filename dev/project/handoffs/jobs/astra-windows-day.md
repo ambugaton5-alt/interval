@@ -36,3 +36,5 @@ Chrome's clock advanced, but even an empty audio module stalled under Playwright
 | Time the neck | INCOMPLETE, no hardware graphics card | INCOMPLETE, no hardware graphics card |
 
 Both launchers kept “Leave this window open while you play. Close it to stop.” The setup, check and timing windows all kept “Press any key to continue . . .” on screen. Chrome produced the files inside a throwaway session. No Windows save dialog or physical double-click by a person was tested. The temporary audio startup probe has served its purpose and is out of the workflow.
+
+One more [repeat](https://github.com/ambugaton5-alt/interval/actions/runs/51897939495) caught a problem with my setup. The remote advanced to 7b44762 between installs. A second depth-one fetch rejected the update before the no-G check. The workflow now initialises the missing tracking reference once. Each installation still does the ordinary fetch, worktree add and pull from Saturday. Both then test this job's changes on fdaf0d1.
