@@ -10,6 +10,15 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
+      - name: Start the Windows audio services on the hosted VM
+        shell: pwsh
+        run: |
+          foreach ($service in 'AudioEndpointBuilder','Audiosrv') {
+            Get-Service $service | Select-Object Name,Status,StartType
+            if ((Get-Service $service).StartType -eq 'Disabled') { Set-Service $service -StartupType Manual }
+            Start-Service $service
+            Get-Service $service | Select-Object Name,Status
+          }
       - uses: actions/checkout@v4
         with:
           path: Guitar desk/Interval
@@ -34,6 +43,15 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
+      - name: Start the Windows audio services on the hosted VM
+        shell: pwsh
+        run: |
+          foreach ($service in 'AudioEndpointBuilder','Audiosrv') {
+            Get-Service $service | Select-Object Name,Status,StartType
+            if ((Get-Service $service).StartType -eq 'Disabled') { Set-Service $service -StartupType Manual }
+            Start-Service $service
+            Get-Service $service | Select-Object Name,Status
+          }
       - uses: actions/checkout@v4
         with:
           persist-credentials: false

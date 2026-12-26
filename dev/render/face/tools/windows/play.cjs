@@ -7,7 +7,7 @@ async function play() {
   const { fromMidi } = await import('../../../../src/ensemble/midi.mjs');
   const executablePath = chrome();
   assert(executablePath);
-  const browser = await chromium.launch({ executablePath, headless: false, args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ executablePath, headless: false, args: ['--use-fake-device-for-media-stream', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required'] });
   try {
     const p = await browser.newPage({ viewport: { width: 3440, height: 1440 } });
     const errors = [];
@@ -56,16 +56,17 @@ async function play() {
     });
     if (process.argv.includes('--probe')) {
       await p.evaluate(async () => {
-        const ctx = (await import('/dev/render/face/sound.js')).clock();
-        const load = async url => {
-          const timeout = new Promise(res=>setTimeout(()=>res('late'),5000));
-          const result = await Promise.race([timeout,ctx.audioWorklet.addModule(url).then(()=>'ok',e=>e.message)]);
-          console.log('Startup module', url, result);
-        };
-        await load('data:text/javascript,void%200');
-        await load('/dev/src/ensemble/dsp/bank.mjs');
-        await load('/dev/src/ensemble/core.mjs');
-        await load('/dev/src/ensemble/live/worklet.mjs');
+        const checks = [
+          new OfflineAudioContext(2, 48000, 48000),
+          new AudioContext({sampleRate:48000}),
+          new AudioContext({sampleRate:48000,sinkId:{type:'none'}}),
+          (await import('/dev/render/face/sound.js')).clock()
+        ];
+        await Promise.all(checks.map(async (ctx,i) => {
+          const timeout = new Promise(res=>setTimeout(()=>res('late'),4000));
+          const result = await Promise.race([timeout,ctx.audioWorklet.addModule('data:text/javascript,void%200').then(()=>'ok',e=>e.message)]);
+          console.log('Startup module', i, ctx.state,ctx.currentTime, result);
+        }));
       });
     }
     const key = k => p.keyboard.press(k), pick = k => p.click('[data-k="' + k + '"]');
