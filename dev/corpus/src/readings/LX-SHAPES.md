@@ -150,8 +150,6 @@ On the [note map](#/fretboard/shapes?box=all&seams=links&from=library), a dot sh
 
 ## Try it {#try-it}
 
-Open [the neck](#/fretboard/shapes?from=library) in your own key and choose **Home notes** in **Show**. Before you look at the neck: in the E shape, how many roots does your hand cover, and which strings are they on?
-
-?? Three: on the low E string, the D string and the high E string. The low and high E roots sit at the same fret, two octaves apart. Once you know where they are, the rest of the shape has somewhere to hang.
+Open [the neck](#/fretboard/shapes?from=library) in your own key and choose **Home notes** in **Show**. In the E shape, play the roots on strings 6, 4 and 1. Listen for the octave between each pair. The two outside strings give you a lovely shortcut. Two octaves apart, and both roots sit at the same fret.
 
 The five shapes are really one chord in five places, and [CAGED is one chord in five places](#/library/LX-CAGED) shows how they link end to end. On the second guitar path, [The box next door](#/library/N03) and [Five boxes, one scale](#/library/N04) take the pentatonic shapes one at a time.

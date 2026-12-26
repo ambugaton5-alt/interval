@@ -39,6 +39,8 @@ Most heavy drumming is one of five beats: the rock beat, the skank beat, the D-b
 
 ## Follow the snare {#follow-the-snare}
 
+Try **Blast beat**, then **Half-time**. Hold a low E through each. The snare fits eight hits into the first bar and just one into the second. Your string has exactly as long to ring.
+
 ```iv-lab
 {
   "kind": "pulse",
@@ -50,10 +52,6 @@ Most heavy drumming is one of five beats: the rock beat, the skank beat, the D-b
   "max": 640,
   "tempoWord": "Sixteenths",
   "stateLabel": "Beat",
-  "predict": {
-    "q": "All five run at the same speed on the same grid. Which will feel fastest, and which slowest?",
-    "a": "The blast beat feels fastest and half-time slowest, and the snare changed the most: eight hits a bar in the blast, one in half-time."
-  },
   "states": [
     {
       "id": "rock",
@@ -308,8 +306,6 @@ The D-beat is named after the English band Discharge, whose drummer Terry “Tez
 
 ## Try it elsewhere {#try-it-elsewhere}
 
-A band plays a skank beat at 200 bpm, then a blast beat at the same tempo. How many snare hits are there in one bar of each?
-
-?? Four in the skank beat, one on each off-beat eighth. Eight in the blast beat, one on every other sixteenth.
+Pick steady eighth notes on a muted string over **Skank beat**. Every other stroke lands with the snare, four in a bar. Keep your hand going at the same speed over **Blast beat**. Now all eight strokes land with the kick, and the snare slips into every gap.
 
 [Riffs that drift](#/library/HX-POLY) looks at what happens when the kick and the guitars loop a pattern that is not four beats long.

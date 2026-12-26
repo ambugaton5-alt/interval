@@ -46,7 +46,7 @@ That’s why the usual shortcut, “play C major but start on D”, has baffled 
 
 ## The experiment that settles it {#the-experiment-that-settles-it}
 
-Below, the same eight notes, D up to D, play twice: once with a C humming underneath, once with a D. The frets are identical and only the drone changes. Guess, before you press **Over a C drone**, whether it will sound like the same scale twice.
+Play **Over a C drone**, then **Over a D drone**. Both lines climb from D to D. Hum the last D and listen to what’s underneath it. Over C it hangs there, a step above home. Over D it’s home. Your fingers get the evening off for that change.
 
 ```iv-lab
 {
@@ -65,10 +65,6 @@ Below, the same eight notes, D up to D, play twice: once with a C humming undern
   "labels": "degrees",
   "bpm": 84,
   "legend": false,
-  "predict": {
-    "q": "Before you press anything: will the two versions sound like the same scale?",
-    "a": "Over C, the line sounds like C major that started and stopped in an odd place: it ends hanging, leaning down toward C. Over D, the same notes settle. That settled, slightly wistful minor is D Dorian."
-  },
   "states": [
     {
       "id": "c",
@@ -338,6 +334,8 @@ So you don’t need seven formulas. You need two scales you already know, major 
 
 Locrian is the awkward relative. Its 5th is flattened, so the chord on its home note is diminished and never quite feels settled. You’ll meet it far more as a colour over a single chord than as a key anyone lives in.
 
+Try another key on the **Mode ruler**. The letters change, but the steps stay in their columns. Follow the 6 from Dorian down to Aeolian. In D that’s B down to B♭. In A it’s F♯ down to F. Either way, one fret does it.
+
 ```iv-lab
 {
   "kind": "rule",
@@ -352,10 +350,6 @@ Locrian is the awkward relative. Its 5th is flattened, so the chord on its home 
     "parallel",
     "relative"
   ],
-  "predict": {
-    "q": "Slide the tape to another key. Do the marked degrees move to different columns?",
-    "a": "They don’t. The rungs of the ladder are degrees, not notes: ♯4 to 4, 7 to ♭7, 3 to ♭3, 6 to ♭6, 2 to ♭2, 5 to ♭5. Only the letters behind the windows change."
-  },
   "listen": "each row down: one note drops a semitone, and the mode gets a shade darker.",
   "alt": "The seven major-scale modes on D, brightest first, aligned by semitone. Each row has one note lowered compared with the row above."
 }
@@ -405,8 +399,6 @@ A Dorian vamp is usually just two chords, the minor i and a major IV: Dm and G i
 
 ## Try it elsewhere {#try-it-elsewhere}
 
-A friend loops A minor to D major and back. Which mode fits, and which note do you lean on to make it obvious?
-
-?? A Dorian. D major (D–F♯–A) carries F♯, the natural 6 of A, which natural minor would flatten to F. Lean on F♯ over the Am chord and the Dorian colour comes through.
+Play Am, D and Am again. Pick out F♯ in the D chord and keep humming it as Am comes back. That note’s the 3rd of D and the natural 6 of A. There’s A Dorian, still ringing even after the D chord has gone.
 
 If one moved note turns a scale into a mode, what happens when you take notes away instead? [The pentatonic is a skeleton](#/library/LX-PENTA) starts from the five notes most minor modes share.
