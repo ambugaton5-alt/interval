@@ -1,4 +1,4 @@
-# Grips · Claude · claude/grips, joined with one-neck 4cf18f2
+# Grips · Claude · claude/grips, joined with one-neck 7b44762
 
 **Finished as far as it goes without Owner's screen · 25 December 2026.** A design for the chord fingering charts, working in the page. Not merged, not deployed, not seen on a graphics card, not heard through real speakers and not played with a guitar.
 
@@ -18,7 +18,9 @@
 
 **Sixth round, that night.** Owner asked for the strings' proportions, the ink and above all the nut, the lights, and the motion. All of it is in `grips/chart.js`, `page.js` and `tools/lamps.py.txt`; GRIPS.md has *The ink*, *The mark* and *How it moves*. A new chart takes about 7 ms to print at card size and 25 at the size of a chord's page, on two cores without a graphics card; lit it costs about 1.2 ms a frame.
 
-**Tested.** On 25 December, joined with `one-neck` fdaf0d1, drawn flat in a headless browser, muted: `places` 824 checks and 0 failed, `cards` 7,343 and 0, `playing` 3,004 and 0, `stage` 712 and 0, `ideas` 1,056 and 0. After the fifth round, and not since: `menu` 5,031 and 0, `waits` 81,194 and 0. After the second: `figures` 26,300 and 0, `voices` 2,195 and 0. `chords` said 4 of 62 million; it reads only engine files that this branch does not touch.
+**Seventh round, that night.** Owner asked for lit marks that are bright, legible and physically right. The first answer kept every ratio of a wafer lying on its card, and Owner found it neither bright nor in touch with the paper. Now the wafer stands off the card and its back is the lamp: `grips/pool.js` works out the light on the paper, fibre by fibre, and a canvas laid over the print (`.grip_pool`, a colour dodge) brightens paper and ink by it. `tools/lamps.py.txt` is rewritten; `clay/relief.webp` is gone. GRIPS.md, *Lit*, has the numbers and what is chosen. A lit card costs about 3 ms a frame where it cost 1.2, on two cores without a graphics card. `tools/cards.cjs` now measures lit numbers by day and night. The neck's own `tools/clay.cjs` and these charts' tool had one name: the charts' is `tools/grips-clay.cjs`.
+
+**Tested.** @@ drawn flat in a headless browser, muted: `places` 824 checks and 0 failed, `cards` 7,343 and 0, `playing` 3,004 and 0, `stage` 712 and 0, `ideas` 1,056 and 0. After the fifth round, and not since: `menu` 5,031 and 0, `waits` 81,194 and 0. After the second: `figures` 26,300 and 0, `voices` 2,195 and 0. `chords` said 4 of 62 million; it reads only engine files that this branch does not touch.
 
 **Found and mended.** Until this round a chart taken off the page while its strings rang went on drawing for ever, out of sight. After many songs the neck was late to the next bar, which `places` saw 8 to 14 times. A chart now draws only when `light()` brings a change, and `cards` checks that one that is gone stands still.
 

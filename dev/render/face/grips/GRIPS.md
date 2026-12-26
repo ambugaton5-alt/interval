@@ -22,7 +22,7 @@ The lines and letters follow [INK.md](../INK.md), drawn on a canvas because a ro
 - **The neck goes on.** Strings run a little past the last fret and fade, and past the first one too when it is not the nut.
 - **It is worked out pixel by pixel** (`press()`), from the very sheet you see it on. The film is thinner on every ridge. Its edge strays about a hundredth of a millimetre along the fibres, as measured for the neck. It follows the tooth of the card, so the light over the desk finds its slopes. **A broad solid takes ink well along its edge and poorly in its middle**, where ridges come through as grains of paper; printers call it salt. Only the nut is broad enough. Ten times as much of all this looks like crayon: it was tried.
 - **By day the paper beside a stroke is darker**, because light that enters there is lost under the ink: the amounts INK.md measured for the neck, on every chart however small. A large one also catches some light on the far lip. **By night it is paint** standing on black card.
-- **A string that sounds** is seen where it spends its time: most at its two edges, where it turns, least between them. It swings wider the further it is from the finger, a thick one wider than a thin one, and rests sooner than its note. The page's rule holds: a ring and a letter glow in their own ink, black hardly at all, and the paper never.
+- **A string that sounds** is seen where it spends its time: most at its two edges, where it turns, least between them. It swings wider the further it is from the finger, a thick one wider than a thin one, and rests sooner than its note. The page's rule holds: a ring and a letter glow in their own ink, black hardly at all. The paper has no light of its own; it shows only what a lit mark throws on it.
 - What is printed is put together once and kept until it changes. The first time a string sounds, the sheet without its strings and the small marks alone are made too, and kept for six seconds after the last sound. A pluck prints nothing. A chart draws only when `light()` brings a change: one that kept itself awake while a string rang went on for ever once it was taken off the page mid-chord, and after a few songs the neck was late to the next bar.
 
 ## The mark
@@ -33,7 +33,20 @@ One mark at every size, since Owner picked the cards out of five sheets on 25 De
 
 **A bar** is one finger. A root, a home or a new note on it is as large as anywhere else and touches it: a gap left two scraps in F, where a square and a diamond stand side by side. Every plain note has a pinhole, so that the strings can be counted.
 
-**Lit**, `tools/wafer.c.txt` traces the lamp through this very wafer. Through a colour the light comes from the middle and deepens towards the rim. Black enamel keeps it in, but for the number, which is a window, and the rim, where enamel runs thin: Owner's lit rim and letter. A bar has a cell for each string under its enamel, which nobody sees until that string sounds. A lamp turned low is redder than one turned up, so a note goes out through amber. The lamps follow the sound within 7 ms and go out over about 40, so that nothing blinks. By night the marks rest a little darker than the clay, to leave the lamp room: a note at a sixth of full loudness stands 5 to 8 from rest (ΔE, over the mark at card size) where it stood 2 to 3, and one at half loudness 10 to 14 where it stood 6 to 8. What leaves the wafer's side grazes the card and catches the fibres that stand up (`clay/relief.webp`). By night that is laid on stronger than traced (`spill` in `lamps.py.txt`): black card gives back under two parts in a hundred, and the true amount can't be seen.
+**Lit**, `tools/wafer.c.txt` traces the lamp through this very wafer. Through a colour the light comes from the middle and deepens towards the rim. Black enamel keeps it in, but for the number, which is a window, and the rim, where enamel runs thin: Owner's lit rim and letter. A bar has a cell for each string under its enamel, which nobody sees until that string sounds. A lamp turned low is redder than one turned up, by the neck's own rule (`show.wgsl`), so a note goes out through amber. The lamps follow the sound within 7 ms and go out over about 40, so that nothing blinks.
+
+There is **one lamp** behind every colour, and nothing is made brighter by itself. It is 14 times as bright as white card in the room by night and 12 times by day, as a dashboard is turned up in the sun. The rest follows:
+
+- *The face.* A screen stops at white. Above .62 a colour is held back, by night mostly light by light, as film does it, so that the middle of a hot orange turns golden and its rim stays red.
+- *The card* (`pool.js`). The wafer stands two millimetres above it and its back is the lamp, as in lettering lit from behind. How much light each spot of the card gets, and from which side, is the plain sum for a flat lamp facing a sheet, worked out once for each shape. Every fibre is a small slope, so the light rakes them, more the further out. The paper and the ink then show their own colour times the light on them: a pale string near a lamp shines, a nut takes the colour of the note beside it, black ink stays black. Two lamps add up.
+- *The halo by night* is what a lamp scatters in your eye, by the CIE's general glare equation (146:2002), and only for the light the screen can't show, because the rest scatters by itself. It is worked out for a card seen from 36 inches, and a larger chart gets less of it.
+- *By day* the number is a window and shows the lamp bare. Every coat is thin at its lip. The coats are as dense as the number needs: green light reads brightest, so green is the densest.
+
+A lit number keeps at least 5.3 to 1 by night and 3.3 to 1 by day; `tools/cards.cjs` holds it to 3. The day's floor is white on red, which can't go much higher without a duller red. A note at a sixth of full loudness stands 13 to 20 from rest (ΔE, over the mark at card size) by night and 10 to 14 by day; at half loudness 24 to 34 and 14 to 20.
+
+What is chosen, not measured: how high the wafer stands, how strong the lamp is, how steep the fibres are, and how loudness becomes strength. Left out: light that goes from the card back up, and from one mark to the next.
+
+A first try had the wafer lying flat on the card, with the little light that leaves its side. That was right for that object and looked dead. Owner saw it at once.
 
 **Whole pixels.** `size()` makes the distance between two strings a whole number of pixels and stands the first one in the middle of one, so every gap is as wide as the next and a mark looks the same on every string.
 
@@ -91,6 +104,7 @@ One grip large, with what the hand does beside it. The others are small. **Chang
 | `chart.js` | Draws one chart, lights it, walks it to another |
 | `page.js` | What `stage.js` asks for: which grip, what is new in it, how large, what is sounding |
 | `grips.css` | The window, and how charts stand on cards and on a chord's page |
+| `pool.js` | What a lit mark throws on the paper and the ink |
 | `clay/` | The pieces by day and by night, unlit and at four loudnesses, the long piece, the same notes as they lie in it, a square of the bare sheet, how its fibres take ink, and the lamps of the small marks |
 | `tools/grips-clay.cjs`, `tools/grips-clay.py.txt` | Trace them again after a change to a glaze, the light or the paper, and cut them out |
 | `tools/wafer.sh` | Trace the lamps of the small marks again after a change to their outlines, sizes or colours (`wafer-shapes.cjs`, `wafer.c.txt`, `lamps.py.txt`) |

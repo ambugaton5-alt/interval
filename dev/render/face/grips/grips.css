@@ -2,7 +2,7 @@
 :root{--grip-sheet:#1e1c19 url(clay/paper-night.webp);--grip-edge:inset 0 1.4px 2.4px rgb(4 3 2/.72),inset 1.2px 0 2px rgb(4 3 2/.58),inset 0 0 1.5px rgb(4 3 2/.3)}
 :root.day{--grip-sheet:#c9c4bc url(clay/paper-day.webp);--grip-edge:inset 0 1px 1.6px rgb(16 13 10/.44),inset 1px 0 1.6px rgb(16 13 10/.36),inset 0 0 1.5px rgb(16 13 10/.16)}
 .grip{display:block;position:relative;isolation:isolate;border-radius:8px;background:var(--grip-sheet);background-size:calc(var(--g)*6.96)}
-.grip canvas{position:absolute;top:0;left:0;right:0;margin:0 auto}.grip_glow{mix-blend-mode:plus-lighter;pointer-events:none}
+.grip canvas{position:absolute;top:0;left:0;right:0;margin:0 auto}.grip_glow{mix-blend-mode:plus-lighter;pointer-events:none}.grip_pool{border-radius:inherit;mix-blend-mode:color-dodge;pointer-events:none}.grip_pool[hidden]{display:none}
 .grip::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--grip-edge);pointer-events:none}
 
 /* On a card: beside the name where there is width, under it where there is not. */

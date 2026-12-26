@@ -1,5 +1,5 @@
 // A thin wafer of milk glass lying on card, a lamp let into the card under it, looked at from straight above.
-// Kept as text, since nothing here builds it: cp tools/wafer.c.txt wafer.c; cc -O3 -march=native -ffast-math -fopenmp wafer.c -o wafer -lm; ./wafer SHAPE.sdf OUT.f32 SPP TOP LAMP   TOP 0: the enamel lets light by, 1: it swallows it. LAMP: its radius in mm, 2.7 and 3.5
+// Kept as text, since nothing here builds it: cp tools/wafer.c.txt wafer.c; cc -O3 -march=native -ffast-math -fopenmp wafer.c -o wafer -lm; ./wafer SHAPE.sdf OUT.f32 SPP TOP LAMP   TOP 0: the enamel lets light by, 1: it swallows it. LAMP: its radius in mm, 3.4: wide enough to light the edge, and still hottest in the middle. Black has the same white ground under it as every other enamel, so TOP is 0 for all
 // Out, for each pixel (162 x 162, 9 a millimetre), red green blue: over the wafer the light that reaches its face from inside; beside it the light that falls on the card.
 #include <stdio.h>
 #include <stdlib.h>
