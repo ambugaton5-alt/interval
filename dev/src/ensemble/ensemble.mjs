@@ -1,5 +1,6 @@
 // The band. Everyone brings several ways to play the next two bars; the band
 // settles on a set that works together, and remembers what it actually played.
+import { yours } from './own.mjs';
 import { T, mod, low, rng, scaleFor } from './theory.mjs';
 import { FAMILY, styleOf } from './styles.mjs';
 import { plan } from './form.mjs';
@@ -24,8 +25,8 @@ export const CAST = ['drums', 'bass', 'gtr', 'gtr2', 'keys', 'keys2', 'lead'];
 
 /** Lay the chart along the form as one line of time. */
 export function timeline(chart, sections, { loop = false, ending = true } = {}) {
-  const bars = []; let at = 0;
-  const push = (s, ci, n, chords, m, extra = {}) => { bars.push({ i: bars.length, n, ci, at, len: m.len, m, sec: s, chords, ...extra }); at += m.len; };
+  const bars = [], part = { n: {}, k: [] }; let at = 0; chart.bars.forEach((b, i) => { part.k[i] = b.sec + ':' + (part.n[b.sec] = (part.n[b.sec] ?? -1) + 1); });
+  const push = (s, ci, n, chords, m, extra = {}) => { bars.push({ i: bars.length, n, ci, at, len: m.len, m, sec: s, chords, k: part.k[ci], ...extra }); at += m.len; };
   for (const s of sections) { s.from = bars.length; s.at = at; s.bars.forEach((ci, n) => push(s, ci, n, chart.bars[ci].chords, chart.bars[ci].m)); s.n = s.bars.length; s.end = at; }
   if (!loop && ending) {
     const all = chart.bars.flatMap(b => b.chords), home = all.find(c => !c.c.nc && c.c.root === chart.key.pc) || all.find(c => !c.c.nc) || all[0], m = chart.bars.at(-1).m;
@@ -58,7 +59,7 @@ export function playersOf(o) {
 export function compose(o) { const g = rehearse(o); let r = g.next(); while (!r.done) r = g.next(null); return r.value; }
 
 /** The same work two bars at a time. Between steps the band can hear what happened. */
-export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false, taste: asked = null, point = null, ease = 0, first = null } = {}) {
+export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false, taste: asked = null, point = null, ease = 0, first = null, rhythms = {} } = {}) {
   const { taste, named, plain, style, C, secs, tl } = laidOut({ chart, style: sid, taste: asked, ease, loop, seconds, blocks, pace, form, controls, insert, locks, ending }), key = chart.key, R = (...k) => rng(seed, ...k), team = typeof crew === 'string' ? CREWS[crew] : crew;
   const heavy = !!style.heavy || ['chug', 'riff'].includes(style.gtr?.type) || ['grunge', 'rock'].includes(style.id), hs = style.hook;
   const has = w => w === 'drums' ? true : w === 'lead' ? hs?.by === 'lead' || !!melody : w === 'gtr2' ? !!style.gtr2 || hs?.by === 'gtr2' : !!style[w];
@@ -78,13 +79,14 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
   };
 
   const score = { version: 1, taste, stay, crew: team, pass, chart, style: style.id, styleObj: style, bpm: chart.bpm, seed, controls: C, approach, loop, sections: secs, tl, tracks, hook, said: memory.said, ledger, len: tl.len }, grid = chart.m.comp ? 3 : style.grid;
+  const mine = (sec, a, z, twice) => yours(tracks, sec, a, z, { tl, key, style, seed, bpm: chart.bpm, stay, taste, rhythms, twice }); // what you wrote yourself takes the place of what they would have played
   const enterAt = w => { const x = style.enter?.[w]; return x && secs[0].role === 'intro' ? tl.bars[secs[0].from + Math.round(secs[0].n * x)]?.at ?? 0 : 0; };
   // A tune that goes on for eight bars takes a second to write. A band that is already playing takes what is ready, and leaves word of what it would like (`wants`).
   const sentence = sec => { if (!fluent || !tunes && !taste.tunes) return null; const o = { fluent, hook, sec, tl, chart, style: plain, key, seed, bpm: chart.bpm, way: hs.by.startsWith('keys') ? 'folk' : SPEAKS[style.id] || 'folk', space: C.space, strict: stay }, L = themeLine({ ...o, said: memory.said, ready: !tunes }); if (!L && !tunes) (score.wants ||= []).push(o); return L; };
   const winks = taste.wink && loop && !point && !melody && !Object.keys(locks).length ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease }) : []; score.winks = winks;
   // A band that has learned this kind of music from people plays it their way. The old way stays for everything nobody has taught it.
   const people = keep ? keep.score.casting || null : playersOf({ chart, style: sid, seed, taste: asked, ease, loop, seconds, blocks, pace, form, controls, insert, locks, ending, tune: withHook, fixed, handed, melody, point, hook: given, first }); // after an edit it is still the same people
-  if (people) { const st = { ...style, gtr: { ...style.gtr, double: style.gtr?.double && !people.chairs.gtrR } }; score.casting = people; score.winks = taste.wink && loop && !point ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease, only: PEOPLE(people.loud, ease) }) : []; yield* performing({ score, C: people, secs, tl, key, stay, cast, keep, point, pass, own: people.loud ? holds(taste.beats, named.id) && !ease ? 2 : 1 : 0, settle: (sec, a, z) => { sitOut(tracks, sec, a, z); settleHands(st, tracks, a, z, tl); }, yours: people.loud && holds(taste.hears, named.id) ? { join: (w, ns, h) => together(w, ns, h, style).map(n => n.by || w === 'drums' ? n : { ...n, by: 'people' }), find: sec => { const it = ['lift', 'open2', 'return', 'peak', 'break'].includes(sec.role) ? pickOne(score.heard?.(sec), style) : null, H = it ? unison(it, sec, style, tl, key) : []; if (H.length) ledger.push({ kind: 'unison', sec: sec.i, role: sec.role, from: it.id, heard: it.bar, way: 'unison', bars: H.map(h => tl.barAt(h.a).i), said: it.notes.map(n => ({ t: n.t, d: n.d, m: n.m })) }); return H; } } : null, minds: holds(taste.hears, named.id) }); for (const w of Object.keys(tracks)) tracks[w].sort((a, b) => a.t - b.t || (a.m || 0) - (b.m || 0)); score.cost = 0; return score; }
+  if (people) { const st = { ...style, gtr: { ...style.gtr, double: style.gtr?.double && !people.chairs.gtrR } }; score.casting = people; score.winks = taste.wink && loop && !point ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease, only: PEOPLE(people.loud, ease) }) : []; yield* performing({ score, C: people, secs, tl, key, stay, cast, keep, point, pass, own: people.loud ? holds(taste.beats, named.id) && !ease ? 2 : 1 : 0, settle: (sec, a, z) => { mine(sec, a, z, !!people.chairs.gtrR); sitOut(tracks, sec, a, z); settleHands(st, tracks, a, z, tl); }, yours: people.loud && holds(taste.hears, named.id) ? { join: (w, ns, h) => together(w, ns, h, style).map(n => n.by || w === 'drums' ? n : { ...n, by: 'people' }), find: sec => { const it = ['lift', 'open2', 'return', 'peak', 'break'].includes(sec.role) ? pickOne(score.heard?.(sec), style) : null, H = it ? unison(it, sec, style, tl, key) : []; if (H.length) ledger.push({ kind: 'unison', sec: sec.i, role: sec.role, from: it.id, heard: it.bar, way: 'unison', bars: H.map(h => tl.barAt(h.a).i), said: it.notes.map(n => ({ t: n.t, d: n.d, m: n.m })) }); return H; } } : null, minds: holds(taste.hears, named.id) }); for (const w of Object.keys(tracks)) tracks[w].sort((a, b) => a.t - b.t || (a.m || 0) - (b.m || 0)); score.cost = 0; return score; }
   // In another key, another scale or over other chords, everybody keeps the part and the rhythm they had (`first.score`), so that what you hear change is the music and not the band.
   const had = !keep && first?.score && !first.score.people ? first.score : null;
   for (const sec of secs) {
@@ -167,7 +169,7 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
       memory.cell ||= {}; for (const [w, c] of Object.entries(d.pick)) memory.cell[w] = c.cell || parts[w].id;
       memory.turn ||= {}; for (const w of Object.keys(d.pick)) memory.turn[w] = d.pick[w].busy?.length ? 0 : (memory.turn[w] ?? 2) + 1;
       ledger.push({ kind: 'bars', sec: sec.i, bar: bars[0].i, extra: Object.entries(d.pick).filter(([, c]) => c.busy?.length).map(([w, c]) => ({ who: w, what: c.id, from: c.busy[0].a, to: c.busy[0].b })), talk: d.log, cost: d.cost, rounds: d.rounds });
-      sitOut(tracks, sec, bars[0].at, bars.at(-1).at + bars.at(-1).len);
+      mine(sec, bars[0].at, bars.at(-1).at + bars.at(-1).len, false); sitOut(tracks, sec, bars[0].at, bars.at(-1).at + bars.at(-1).len);
       settleHands(style, tracks, bars[0].at, bars.at(-1).at + bars.at(-1).len, tl, { tl, bpm: chart.bpm, seed: score.seed, sec });
     }
   }

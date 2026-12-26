@@ -24,7 +24,7 @@ export function parse(text, { key = null, meter: sig = '4/4', group = null, bpm 
     const toks = body.split(/\s+/).filter(Boolean); let cells;
     if (toks[0] === '%') { if (!prev) throw Error('The chart starts with a repeat sign but nothing to repeat.'); cells = prev.map(c => ({ ...c })); }
     else {
-      const slots = toks.length, counted = toks.includes('.') || toks.includes('/'), pos = M.pulses; cells = [];
+      const slots = toks.length, counted = toks.includes('.') || toks.includes('/'), pos = counted && slots === M.pulses.length * 2 ? halves(M) : M.pulses; /* twice as many places as beats: chords may change between them */ cells = [];
       if (!slots) continue;
       if (counted && slots !== pos.length) throw Error(`Bar ${bars.length + 1} counts ${slots} beats in ${M.sig}, which has ${pos.length}.`);
       toks.forEach((t, i) => { if (t === '.' || t === '/') return; const at = counted ? pos[i] : slots === 1 ? 0 : slots <= pos.length ? pos[Math.floor(i * pos.length / slots)] : Math.round(i * M.len / slots); cells.push({ t: at, sym: t }); });
@@ -36,6 +36,8 @@ export function parse(text, { key = null, meter: sig = '4/4', group = null, bpm 
   if (!bars.length) throw Error('There are no bars in that chart.');
   return finish({ title, bpm, bars, pickup, key: key ? parseKey(key) : findKey(bars.flatMap(b => b.chords.map(c => c.c))) });
 }
+/** The beats and the places halfway between them. */
+export const halves = M => M.pulses.flatMap((p, i) => [p, Math.round((p + (M.pulses[i + 1] ?? M.len)) / 2)]);
 export function finish(ch) {
   let at = 0; ch.bars.forEach((b, i) => { b.i = i; b.at = at; b.len = b.m.len; at += b.len; }); ch.len = at; ch.m = ch.bars[0].m; return ch;
 }
@@ -46,5 +48,5 @@ export function transpose(ch, to) {
 }
 export function replaceChord(ch, bar, slot, sym) { const c = chord(sym); return finish({ ...ch, bars: ch.bars.map((b, i) => i !== bar ? b : { ...b, chords: b.chords.map((x, k) => k !== slot ? x : { ...x, sym, c }) }) }); }
 export const chordAt = (bar, t) => { let r = bar.chords[0]; for (const c of bar.chords) if (c.t <= t) r = c; return r; };
-export const show = ch => { let s = '', sec = ch.bars.every(b => b.sec === 'A') ? 'A' : null, sig = null; for (const b of ch.bars) { if (b.sec !== sec) { s += (s ? ' ' : '') + '[' + b.sec + '] '; sec = b.sec; } s += '| ' + (b.m.sig !== (sig || ch.m.sig) ? '(' + b.m.sig + ') ' : ''); sig = b.m.sig; const P = b.m.pulses; if (b.chords.length === 1) s += b.chords[0].sym + ' '; else s += P.map(p => b.chords.find(c => c.t === p)?.sym || '.').join(' ') + ' '; } return s + '|'; };
+export const show = ch => { let s = '', sec = ch.bars.every(b => b.sec === 'A') ? 'A' : null, sig = null; for (const b of ch.bars) { if (b.sec !== sec) { s += (s ? ' ' : '') + '[' + b.sec + '] '; sec = b.sec; } s += '| ' + (b.m.sig !== (sig || ch.m.sig) ? '(' + b.m.sig + ') ' : ''); sig = b.m.sig; const P = b.m.pulses; if (b.chords.length === 1) s += b.chords[0].sym + ' '; else s += (b.chords.every(c => P.includes(c.t)) ? P : halves(b.m)).map(p => b.chords.find(c => c.t === p)?.sym || '.').join(' ') + ' '; } return s + '|'; };
 export { parseNote };

@@ -18,7 +18,7 @@ export function likes(style, { ease = 0, meter = '4/4' } = {}) {
 /** The surprises of one time through. */
 export function plot(secs, tl, { style, seed = 1, pass = 0, vary = .5, ease = 0, only = null }) {
   const can = only || likes(style, { ease, meter: tl.bars[0].m.sig }); if (!can.length || vary < .05) return []; const r = rng(seed, 'surprise', style.id, pass), out = [], odds = (.14 + .5 * Math.min(1, vary)) * (ease ? .6 : 1); let last = null, free = pass ? 4 : 8;
-  const S = secs.filter(s => !['intro', 'end', 'stop', 'break'].includes(s.role) && s.n >= 8), put = s => {
+  const S = secs.filter(s => !['intro', 'end', 'stop', 'break'].includes(s.role) && !s.play && s.n >= 8), put = s => {
     const moves = new Set(tl.changes.filter(c => c.t < tl.bars[s.from + s.n - 1].at + 1 && c.end > tl.bars[s.from + s.n / 2 | 0].at).map(c => c.c.root)).size > 1, L = can.filter(k => k !== last && (k !== 'pedal' || moves) && (k !== 'push' || tl.bars[s.from + 4])); if (!L.length) return;
     const kind = L[Math.floor(r() * L.length)], half = s.n >> 2 << 1, [k, n] = { stop: [s.n - 1, 1], unison: [s.n - 1, 1], three: [s.n - 2, 2], push: [half, 0], duo: [s.n - 4, 4], drop: [s.n - 4, 4], pedal: [half, s.n - half] }[kind], b = tl.bars[s.from + k], e = tl.bars[s.from + k + Math.max(1, n) - 1]; if (!b || tl.bars.slice(s.from + k, s.from + k + Math.max(1, n)).some(x => x.chords.some(c => c.c.nc))) return;
     out.push({ kind, sec: s.i, bar: s.from + k, n, a: b.at, z: n ? e.at + e.len : b.at, words: WORDS[kind], pick: r() }); last = kind; free = s.from + s.n + 8; };

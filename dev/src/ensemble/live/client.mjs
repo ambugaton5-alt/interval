@@ -7,7 +7,7 @@ export const phone = () => { const q = new URLSearchParams(location.search); ret
 /** Add ?band=old to the page's address to hear the band as it was before the choices in choices.mjs, and ?band=new for all of them. */
 const word = () => { try { const v = new URLSearchParams(location.search).get('band'); return v === 'old' || v === 'new' ? v : null; } catch { return null; } }; if (word()) ask(word());
 export class Band extends EventTarget {
-  constructor({ ctx = null, root = ROOT, full = false, small = false, packs = small ? false : 'dev/ensemble/out/packs' } = {}) { super(); Object.assign(this, { ctx, root, full, small, packs, have: new Map(), wait: new Map(), n: 0, playing: false, listening: false, seg: null, times: {}, problems: [] }); }
+  constructor({ ctx = null, root = ROOT, full = false, small = false, book = null, packs = small ? false : 'dev/ensemble/out/packs' } = {}) { super(); Object.assign(this, { ctx, root, full, small, book, packs, have: new Map(), wait: new Map(), n: 0, playing: false, listening: false, seg: null, times: {}, problems: [] }); }
   emit(k, detail) { this.dispatchEvent(new CustomEvent(k, { detail })); }
   async start() { return this.ready ||= this.boot(); }
   async boot() {
@@ -15,7 +15,7 @@ export class Band extends EventTarget {
     const line = new MessageChannel(); this.brain = new Worker(here('./brain.mjs'), { type: 'module' }); this.brain.onmessage = e => this.fromBrain(e.data); this.brain.onerror = e => this.problem('Planning stopped: ' + e.message);
     const [, grooves] = await Promise.all([c.audioWorklet.addModule(here('./worklet.mjs')), fetch(here('../drummers.json')).then(r => r.ok ? r.json() : null).catch(() => null), this.get('rig/nam-engine.wasm', 'bytes').then(b => this.wasm = b), this.ir()]); if (!grooves) this.problem('The played drum grooves didn’t load. The written ones are in use.');
     this.node = new AudioWorkletNode(c, 'interval-ensemble', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] }); this.node.port.onmessage = e => this.fromNode(e.data); this.node.onprocessorerror = () => { this.problem('The sound stopped unexpectedly.'); this.playing = false; this.emit('state'); };
-    this.out = c.createGain(); this.node.connect(this.out).connect(c.destination); this.node.port.postMessage({ k: 'brain', port: line.port1 }, [line.port1]); this.node.port.postMessage({ k: 'amps', wasm: this.wasm }); this.node.port.postMessage({ k: 'room', ir: this.room }); await this.ask('start', { port: line.port2, drummers: grooves }, [line.port2]); this.times.boot = performance.now() - t0; return this;
+    this.out = c.createGain(); this.node.connect(this.out).connect(c.destination); this.node.port.postMessage({ k: 'brain', port: line.port1 }, [line.port1]); this.node.port.postMessage({ k: 'amps', wasm: this.wasm }); this.node.port.postMessage({ k: 'room', ir: this.room }); await this.ask('start', { port: line.port2, drummers: grooves, ...(this.book ? { book: this.book } : {}) }, [line.port2]); this.times.boot = performance.now() - t0; return this;
   }
   problem(text) { this.problems.push(text); this.emit('problem', text); }
   async get(path, as = 'json') {
@@ -60,6 +60,8 @@ export class Band extends EventTarget {
   stands(s) { for (const w of ['drums', 'bass', 'gtr', 'gtr2', 'keys', 'keys2', 'lead', 'you']) { const o = s.doc?.desk?.[w]; if (o || this.stood?.has(w)) this.desk(w, o?.db || 0, o?.pan || 0); if (o) (this.stood ||= new Set()).add(w); } }
   /** While it plays: nod at a section, stay in it, or bring the song home. */
   cue(to, how) { return this.ask('cue', { to, how }); } hold(on = true) { return this.ask('stay', { on }); } finish() { return this.ask('finish'); }
+  /** What somebody plays in a section now, as a rhythm to change and give back in a song's `form` and `rhythms`. */
+  lift(who, section, bars = 2) { return this.ask('lift', { who, section, bars }); }
   async stop() { await this.ask('stop'); this.playing = false; this.emit('state'); this.stock(); }
   /** One change at a time, in the order they were asked for. */
   edit(verb, ...args) { const p = (this.line || Promise.resolve()).then(() => this.change(verb, ...args)); this.line = p.catch(() => {}); return p; }

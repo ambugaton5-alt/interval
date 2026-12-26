@@ -91,8 +91,8 @@ export class Transport {
   }
   /** An edit can make the song longer or shorter. Come in on the same bar of the chart, as near as possible to where we are. */
   same(L, N, start, at) {
-    const A = L.ses.score.tl, B = N.ses.score.tl, i = A.bars.findLastIndex(b => b.at <= at + 1), a = at >= L.end - 1 ? null : A.bars[i], inside = a ? at - a.at : 0, here = B.bars.find(b => start >= b.at && start < b.at + b.len); if (!a || here && start < N.end && (here.ci === a.ci || !B.bars.some(b => b.ci === a.ci))) return start < N.end ? start : 0;
-    const pick = B.bars.filter(b => b.at < N.end && (b.ci === a.ci || !B.bars.some(x => x.ci === a.ci))).sort((x, y) => Math.abs(x.at - at) - Math.abs(y.at - at))[0]; return pick ? pick.at + Math.min(inside, pick.len - T) : 0;
+    const A = L.ses.score.tl, B = N.ses.score.tl, i = A.bars.findLastIndex(b => b.at <= at + 1), a = at >= L.end - 1 ? null : A.bars[i], inside = a ? at - a.at : 0, here = B.bars.find(b => start >= b.at && start < b.at + b.len), is = b => b.k === a.k; /* the same bar of the same part, wherever it is now */ if (!a || here && start < N.end && (is(here) && here.sec.i === a.sec.i || !a.sec.of && (is(here) || !B.bars.some(is)))) return start < N.end ? start : 0;
+    const pick = B.bars.filter(b => b.at < N.end && (is(b) || !B.bars.some(is))).sort((x, y) => (a.sec.of ? (x.sec.i !== a.sec.i) - (y.sec.i !== a.sec.i) : 0) || Math.abs(x.at - at) - Math.abs(y.at - at))[0]; return pick ? pick.at + Math.min(inside, pick.len - T) : 0;
   }
   take(N, frame) {
     const L = this.leg, s = N.ses; s.adopt(L.ses, N.shift); this.leg = N; this.next = null; if (N.fresh) { N.fresh = this.fresh = false; } const kept = N.why === 'tempo'; if (!kept && L.ring) { const off = L.ring.filter(r => r[0] > N.from + 2400 && r[4] < N.from - 200).map(([, ch, id, m]) => ({ f: Math.max(N.from, frame + 1440), ch, k: 'off', id, m, rel: 70 })); if (off.length && N.why !== 'loop') this.post({ k: 'post', list: off }); }
@@ -118,7 +118,7 @@ export class Transport {
    */
   cue(to, { stay = this.staying != null, whole = false } = {}) {
     if (!this.on) return null; const L = this.leg, tl = L.ses.score.tl, B = tl.bars, S = L.ses.score.sections, now = this.tick(L, this.seen), here = tl.barAt(Math.max(0, now)), i = typeof to === 'number' ? to : S.map((s, k) => [k, s.role]).filter(x => x[1] === to).sort((a, b) => ((a[0] - here.sec.i + S.length) % S.length || S.length) - ((b[0] - here.sec.i + S.length) % S.length || S.length))[0]?.[0], sec = S[i]; if (!sec || sec.role === 'end') return null; if (this.next?.begun) return { late: true, section: i };
-    if (this.next) { this.next = null; L.ses.limit = Infinity; } this.frozen = null; const room = this.lookahead(L) + (.07 + here.i * .0015) * L.bpm / 60 * T, ok = b => b.at >= now + room && b.at < L.end && (!whole || b.ci === 0), at = B.find(ok)?.at ?? L.end, ci = at >= L.end ? 0 : tl.barAt(at).ci, own = B.filter(b => b.sec.i === i), start = (own.find(b => b.ci === ci) || own[0]).at; this.staying = stay ? i : null;
+    if (this.next) { this.next = null; L.ses.limit = Infinity; } this.frozen = null; const room = this.lookahead(L) + (.07 + here.i * .0015) * L.bpm / 60 * T, ok = b => b.at >= now + room && b.at < L.end && (!whole || b.ci === b.sec.bars[0]), at = B.find(ok)?.at ?? L.end, ci = at >= L.end ? 0 : tl.barAt(at).ci, own = B.filter(b => b.sec.i === i), start = (own.find(b => b.ci === ci) || own[0]).at; this.staying = stay ? i : null;
     L.ses.limit = at; this.run(L, this.seen + Math.round(.07 * SR)); const N = this.queue({ start, at, pass: L.pass, why: 'cue', held: stay ? [own[0].at, own.at(-1).at + own.at(-1).len] : null }); return { section: i, at: N.from, bar: tl.barAt(Math.min(at, L.end - 1)).i, late: false };
   }
   /** Stay in the section that is playing, or go on with the song. */
@@ -126,7 +126,7 @@ export class Transport {
   /** Bring it home: the band plays the last chord together where the chart comes round, and stops. */
   finish() {
     if (!this.on || this.ending) return null; const s = this.song.twin(); s.set({ loop: false, ending: true }, 'the end'); this.frozen = s; const L = this.leg; if (this.next?.begun) { this.frozen = null; return null; } if (this.next) { this.next = null; L.ses.limit = Infinity; }
-    const P = this.make({}), end = P.ses.score.sections.find(x => x.role === 'end'), B = L.ses.score.tl.bars, now = this.tick(L, this.seen), room = this.lookahead(L) + .1 * L.bpm / 60 * T, at = B.find(b => b.at >= now + room && b.at < L.end && b.ci === 0)?.at ?? L.end; if (!end) { this.frozen = null; return null; } this.staying = null; this.ending = true; L.ses.limit = at; this.run(L, this.seen + Math.round(.07 * SR)); const N = this.queue({ start: end.at, at, pass: L.pass, why: 'end' }); this.frozen = null; return { at: N.from };
+    const P = this.make({}), end = P.ses.score.sections.find(x => x.role === 'end'), B = L.ses.score.tl.bars, now = this.tick(L, this.seen), room = this.lookahead(L) + .1 * L.bpm / 60 * T, at = B.find(b => b.at >= now + room && b.at < L.end && b.ci === b.sec.bars[0])?.at ?? L.end; if (!end) { this.frozen = null; return null; } this.staying = null; this.ending = true; L.ses.limit = at; this.run(L, this.seen + Math.round(.07 * SR)); const N = this.queue({ start: end.at, at, pass: L.pass, why: 'end' }); this.frozen = null; return { at: N.from };
   }
   setMode(mode, full = this.full) { this.mode = mode; this.full = full; const s = this.leg?.ses; if (!s) return; if (mode === 'off') s.withdraw('listening is off'); if (s.mode === 'off') { s.ear.phrase = []; s.lastOffer = s.now; } s.mode = mode; s.full = full; }
   setInstrument(w) { this.instrument = w; if (this.leg) this.leg.ses.partner.instrument = w; }

@@ -14,13 +14,14 @@ import { Fluent } from '../fluent/fluent.mjs'; import { speakWith } from '../ens
 const home = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(globalThis.location?.hostname || ''), book = (what, use) => home ? fetch('/dev/ensemble/live/' + what).then(r => r.status === 200 ? r.arrayBuffer() : null).then(b => { if (b?.byteLength) use(b); }).catch(() => {}) : null, people = () => book('people', b => learnFrom(open(b))), solos = () => book('solos', b => listenTo(openSolos(b)));
 /** The soloist's language is a file of its own. Without it the band simply has no soloist. */
 const speak = () => fetch(new URL('../fluent/fluent.bin', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) speakWith(new Fluent(b), { tunes: false }); }).catch(() => {});
-const learn = () => Promise.all([speak(), people(), solos()]);
+/** A page can name a book of its own: one that may leave this computer, because everything in it is openly licensed. */
+const learn = own => Promise.all([speak(), own ? fetch(own).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b?.byteLength) learnFrom(open(b)); }).catch(() => {}) : people(), own ? null : solos()]);
 let learned = null, port = null, tr = null, ear = new Hearing(), careful = null, frame = 0, worst = 0, stall = 0, drummers = null, heardAt = 0; const say = (m, t) => postMessage(m, t || []);
 
 /** What the page needs to draw, and the one bar worth hearing. */
 const sketchOf = song => ({ ...song.face(), decisive: decisive(song.score()) });
 const TODO = {
-  start: async m => { learned = learn(); drummers = m.drummers; port = m.port; port.onmessage = e => hear(e.data); tr = new Transport({ drummers, post: x => port.postMessage(x), tell }); },
+  start: async m => { learned = learn(m.book); drummers = m.drummers; port = m.port; port.onmessage = e => hear(e.data); tr = new Transport({ drummers, post: x => port.postMessage(x), tell }); },
   bank: m => { const s = m.small && BANKS[m.name].small || BANKS[m.name], parts = m.parts.map(p => { const L = align(p.L, m.meta.mark, m.meta.sr || 44100), R = p.R ? align(p.R, m.meta.mark, m.meta.sr || 44100) : undefined; return R ? { L, R } : { L }; }), b = pack(m.meta, parts, { ...s, name: m.name }); say({ k: 'done', id: m.id, value: b }, [b.L.buffer, ...(b.R ? [b.R.buffer] : [])]); return SENT; },
   load: async m => { await learned; const was = tr.on; if (was) tr.stop(); tr.load(m.doc); if (m.first) tr.song.first = m.first; const it = sketchOf(tr.song); idle(); return it; }, made: m => machine(m.made),
   open: m => { if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); return sketchOf(tr.song); }, save: () => tr.song.save(),
@@ -28,6 +29,8 @@ const TODO = {
   /** Any of the song's own verbs: setChord, setKey, lock, tell, extend, undo … */
   edit: m => busy = busy.catch(() => {}).then(() => edit(m)),
   /** While it plays: go to a section, stay in it, or bring the song home. Each answers with where it will land. */
+  /** What somebody plays in a section now, as a rhythm that can be changed (own.mjs). */
+  lift: m => tr.song.lift(m.who, m.section, m.bars),
   cue: m => tr.cue(m.to, m.how || {}), stay: m => tr.stay(m.on !== false), finish: () => tr.finish(),
   adopt: m => { tr.frozen = null; if (m.drop) tr.song.undo(); else { tr.fresh = true; tr.adopt(m.why); } return sketchOf(tr.song); },
   mode: m => { tr.setMode(m.mode, m.full); if (m.instrument) tr.setInstrument(m.instrument); return true; }, latency: m => { tr.latency = Math.round(m.seconds * SR); return true; }, inject: m => { tr.hear(m.facts.map(f => ({ ...f, f: f.f + (m.now ? frame : 0), seen: (f.seen ?? f.f) + (m.now ? frame : 0) }))); return true; },
