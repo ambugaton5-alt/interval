@@ -21,7 +21,7 @@ fn goes(t: texture_2d<f32>, px: vec2f) -> f32 { if (d.swap >= 1.) { return 1.; }
 fn schlick(c: f32, f0: f32) -> f32 { return f0 + (1. - f0) * pow(1. - saturate(c), 5.); }
 fn ggxD(c: f32, a: f32) -> f32 { let k = c * c * (a * a - 1.) + 1.; return a * a / (3.14159265 * k * k); }
 // The window and the room, mirrored in ink. The window is a wide light, so the lobe is widened by its size.
-override GLOSS: f32 = 1.; override ENVK: f32 = .24; override GLOWD: f32 = .10; override GLOWN: f32 = .16;
+override GLOSS: f32 = 1.; override ENVK: f32 = .24; override GLOWD: f32 = 1.; override GLOWN: f32 = 1.;
 fn mirror(mm: vec2f, n: vec3f, rough: f32, sees: f32) -> vec3f {
   let o = vec3f(mm, 0.); let v = normalize(i.eye.xyz - o); let to = i.lamp.xyz - o; let far2 = dot(to, to); let l = to / sqrt(far2); let wn = normalize(vec3f(-to.xy, 0.)); let omega = 4. * i.lamp.w * i.lampE.w * max(0., dot(-l, wn)) / far2;
   let a = rough * rough; let w = min(1., a + .5 * sqrt(omega / 3.14)); let h = normalize(l + v); let nv = max(dot(n, v), .05); let nl = max(dot(n, l), 0.); let f0 = mix(.040, .012, smoothstep(.4, .6, rough));
@@ -77,18 +77,6 @@ override HOLD: f32 = 9.; override GIVE: f32 = .22;      // 9: the face and what 
   return vec4f(light * on * w * pow(vec3f(max(q.w, .01)), q.ember * vec3f(-.090, .055, .42)), 0.);
 }
 @fragment fn fsLift(q: Q) -> @location(0) vec4f { let at = vec2i(q.p.xy); let was = textureLoad(roomT, at, 0).rgb; return vec4f(max((textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb - was) * q.w, -.35 * was - step(0., q.w) * 9.) * mix(textureLoad(sheetA, at, 0).rgb, vec3f(1.), textureLoad(clayL, at, 0).w) * left(q.p.xy), q.w); }      // the last number tells the film how far this piece is lifted; a piece that is pressed runs the same way backwards, a little
-
-// A printed note has no piece to light, so its lamp lies under the sheet: brightest in the middle, soft past the ring. By day the paper lets it through and the ink stands dark against it. By night the paper is nearly black and the pale ink glows.
-override UNDER: f32 = 1.; override FORM: f32 = .13; const TINT = array<vec3f, 4>(vec3f(1., .70, .36), vec3f(.36, .62, 1.15), vec3f(1.2, .34, .07), vec3f(.22, 1., .40));
-@vertex fn vsInk(@builtin(vertex_index) i: u32, @location(0) a: vec4f) -> Q { let s = vec2f(18. * d.ppm); return Q(quad(i, a.xy - s * .5, s), a.xy, a.z, u32(a.w), 0.); }
-@fragment fn fsInk(q: Q) -> @location(0) vec4f {
-  let s = textureLoad(sheetA, vec2i(q.p.xy), 0); let c = s.rgb * vec3f(.0206, .0192, .0176) * STOCKN; let k = smoothstep(.05, .95, s.a); let v = (q.p.xy - q.org) / d.ppm; let w = abs(select(v, vec2f(v.x + v.y, v.x - v.y) * .7071068, q.layer == 2u)); let sq = w - 2.4;
-  var r = length(v); if (q.layer == 1u || q.layer == 2u) { r = length(max(sq, vec2f(0))) + min(max(sq.x, sq.y), 0.) + 2.79; } if (q.layer == 3u) { r = max(abs(v.y), abs(v.x) * .8660254 + abs(v.y) * .5) * 1.06; } if (q.layer == 4u) { r = length(v) + 2.2; }
-  let mm = d.view + q.p.xy / d.ppm; let thin = clamp(1. - FORM * textureLoad(sheetB, vec2i(q.p.xy), 0).w - .09 * wave(mm * .42 + 17.) - .06 * wave(mm * 1.1 + 5.), .4, 1.7);      // held up to a light, paper shows how unevenly its fibres lie
-  let spot = (exp(-r * r / 13.) + .16 * exp(-r / 2.2)) * mix(thin, 1., k); let t = TINT[select(q.layer, 0u, q.layer > 3u)] * spot * q.w * UNDER * (1. - smoothstep(7.5, 9., length(v)));
-  if (d.night < .5) { return vec4f(mix(t, vec3f(dot(t, vec3f(.3, .5, .2))), .25) * 1.9 * (1. - .97 * k), 0.); }
-  return vec4f(t * (.10 + 3.2 * k) + c / max(max(c.r, c.g), max(c.b, .02)) * k * spot * q.w * UNDER * 1.6, 0.);
-}
 
 override HALO: f32 = .95;
 // Light spreads a little inside any lens or eye. Down and up a small pyramid.

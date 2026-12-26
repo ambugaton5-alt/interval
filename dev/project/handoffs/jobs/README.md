@@ -24,11 +24,13 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 
 ## Joined on 25 December
 
-`rhythm`, `pictures` and `real-music` by Astra are on `one-neck` and in use. `lesson-wording` is read and its changes are not made yet: see `wording-changes` below. `codex/full-audit` and `claude/living-ink` are pushed by their own sessions and are not merged.
+All of Astra's branches up to 25 December, 15:00, are on `one-neck` and in use: `rhythm`, `pictures`, `real-music`, `both-takes`, `patient-tuner`, `find-the-answer`, `homes`, `true-figures`, `way-out`, `other-places`, `last-demonstrations`, `find-and-return`, `figure-voices`, `lesson-words-2`, `safe-hands`, `one-page`, `where-i-was`, `printed-ideas`, `same-moves`, `wording-changes`, `theory-map`, `one-sound`, `far-pictures`, `lesson-beats` and `saved-songs`, whose two patches are in. `claude/living-ink` is joined up to `f248e23c`. The reports are here too: `lesson-check-1` to `4`, `lesson-wording`, `second-look` and `scale-loops` beside this page, and the [full audit](../../audit/2026-12-astra-full/START-HERE.md).
+
+Not joined, because they are not finished: `claude/spotlight` (its own note says in progress, and it starts from the page as it was this morning, so six files clash) and `claude/band-brain` (three pairs wait for Owner's ears). `claude/tone-and-band` is research for a listening test that has not been held.
 
 ### wording-changes
 **Why.** `lesson-wording` found 294 sentences whose shortest true wording is known, and 63 it wasn't sure of.
-**Do.** On a branch from the newest `one-neck`, make the 294 changes in the corpus source with the toolkit (`node dev/corpus/cli.mjs`), and nothing else. Four groups have moved since the report was written. A set of chords in a lesson now has *Practice the changes* and *See what moves*, a song has **Lines** above its bars, and *Two stay and one moves* is called *One chord to the next*. Sentences about rhythm figures, the metronome's beats and the old strum, keep-time and hear-rhythm exercises should be checked against the page as it is now. Leave the 63 alone and list them with a picture of what is there.
+**Do.** On a branch from the newest `one-neck`, make the 294 changes in the corpus source with the toolkit (`node dev/corpus/cli.mjs`), and nothing else. Four groups have moved since the report was written. A set of chords in a lesson now has *Practice the changes* and *See what moves*, a song has **Rhythm**, **Lines** and **Hard bars** above its bars, and *Two stay and one moves* is called *One chord to the next*. Sentences about rhythm figures, the metronome's beats and the old strum, keep-time and hear-rhythm exercises should be checked against the page as it is now. Leave the 63 alone and list them with a picture of what is there.
 **Yours.** `dev/corpus/src/readings` for the lessons named in the report, the built files the toolkit makes, the report.
 **Done when.** `node dev/tests/corpus_preservation.mjs` passes, `dev/render/face/tools/addresses.cjs` passes, and the diff holds only those sentences.
 

@@ -24,14 +24,41 @@ Colour belongs to the music. What belongs to the instrument or the hand is print
 | Bow with an arrowhead and +1 | This voice moves, and by how much |
 | Low bow along a string, W or H | A step. A half step is drawn half as long and heavier |
 | Straight line between notes | An edge of a shape. Strokes across it count the inversion: none, one, two |
-| Line with a dot at its start and an arrowhead at its end | A route. Pale until it is played, then inked note by note |
+| Line with a dot at its start and an arrowhead at its end | A route. It waits, and is inked note by note |
 | Closed line round some notes | One grip |
+| Pale and sunk into the card | Not played yet. It takes full ink when it is heard |
+| Broken line along the neck, brown | The warp line: what crosses it moves over. See below |
 | Ring | Stays, is shared, or comes next |
 | Broken ring | The same note in another octave |
 | Two rings | The very same pitch |
 | Tint | These belong together |
 
 Five pens: hair .18, fine .25, line .35, firm .50, bold .70 mm, each about √2 broader than the last. Five sizes of type: small 2.5, text 3, label 3.5, head 5, title 7 mm. Anything on the neck is snapped to the nearest one.
+
+## The warp line
+
+Strings stand a fourth apart nearly everywhere, so a shape can cross from one to the next and stay as it is. Where they do not, everything that crosses moves over. Between strings 3 and 2 of a guitar that is one fret. The line lies in that gap on every picture, unless it is switched off. `warp.js` draws it and works out from the tuning where it belongs.
+
+| Part | Says |
+| --- | --- |
+| Broken line, one for each fret | Here shapes move, and by how much. Drop D has a second one, double, between strings 6 and 5. A bass in fourths has none |
+| The number beside the names of the strings | How far, on the way to the thin strings: +1 is one fret towards the body. **Press it to take the line off or lay it again** |
+| An arrow on the line | Under every shape in front that crosses: from the fret where a hand would expect the note to the fret where it is. The outline of a block shows it as a step |
+| The same arrow while you play | Inked as a tune goes over the line, either way, and taken up .8 s later |
+
+The switch is also in Show and in Settings, and on `ink.html`. A scene says `warp: false` when the line has been switched off, and `warp: 2` when the picture is about nothing else: then the line is stronger, the distance between each two strings stands beside their names, and here and there a fret is drawn stepping over by as much as shapes do.
+
+Under the picture of an idea (`scene.loose`) there is no line and no number unless the scene says `warp: true`: *Why the shape bends* asks where it is, and must not have the answer printed below the question.
+
+Octaves are broken too, but those are bows from note to note, in short dashes and in the ink of their note. This is straight, in long dashes, brown, and runs the whole neck.
+
+## Read from three feet
+
+Owner sits about three feet from a screen 3440 pixels wide. That sets three rules.
+
+- **No word is too small.** A capital is at least 18 pixels high: on a 34-inch screen about 16 minutes of arc from there, the least that reads at a glance. `seen()` in `signs.js` raises any word on the neck that would be smaller. What is drawn at a place of its own (`scene.drawn`) keeps the size it was given.
+- **Everything stands out from the paper.** As WCAG counts contrast (1 is none at all): letters in front at least 4.5 (the root's orange 4.3), letters further back at least 4, lines in front 3.5 and behind 2.4. `tools/press.cjs` reads this from the print itself, by day and by night, with eight views at once.
+- **By day what steps back steps back less.** On pale paper a thin film is washed out sooner than on black, so by day a strength `a` counts as 1 − (1 − a)^1.8, and for a pale ink such as gold 1 − (1 − a)^2.9. Coloured letters get a fuller film than lines, a line is .03 mm broader, and a light ink such as the yellow or pink of Steps in color is deepened until it can be read (`tone()` in `board.js`).
 
 ## Everything at once
 
@@ -55,7 +82,7 @@ scene.drawn = [
   { t: 'line', id: 'm', at: [p, c, q], smooth: true, bars: [1, 2], text: 'major 3rd', tone: 'home', tone2: 'colour' },   // a measured bow. tone2: the ink it ends in
   { t: 'line', id: 'b', at: [p, q], wide: 9, tone: 'first', a: .15 },                    // broader than 1 mm: a band of tint
   { t: 'lines', id: 'grid', at: [[p, q], [p, q], ...], w: 'hair', a: .4 },               // many lines that are one thing, there at once
-  { t: 'route', id: 'r', at: [...], plan: .3 },                                          // dot, line, arrowhead
+  { t: 'route', id: 'r', at: [...] },                                                    // dot, line, arrowhead
   { t: 'area', id: 'box', at: [...], round: 2, tone: 'second', a: .14 },                 // a tint
   { t: 'text', id: 'name', p: [x, y], text: 'Mixolydian', size: 'head', face: 'serif', align: 'right', tone: 'ink' },
   { t: 'ring', id: 'o', p: [x, y], r: 5, kind: 'held' }, { t: 'dot', id: 'd', p, r: .9 }, { t: 'cross', id: 'x', p }, { t: 'grip', id: 'g', at: [...], r: 6 }
@@ -65,8 +92,8 @@ scene.drawn = [
 Any item may also carry `a` (strength), `dash: [on, off]` in mm, `order` (who is laid first), `layer`, and:
 
 - **`id` lets it move.** Give a new scene the same `id` with other points and the mark walks there, from wherever it is seen at that moment. Without an `id` a change is a new mark and the old one is taken up.
-- **`ends: [[s, f], [s, f]]` lets it glow.** The line takes light while those notes sound. They may be places on the neck or loose pieces. Where a note on the neck is played and then the other, fresh ink runs along the line.
-- **`reach: 0..1` and `plan`** ink a line only so far. The rest stands at strength `plan`.
+- **`ends: [[s, f], [s, f]]` lets it glow.** Its ink gives off light while those notes sound. They may be places on the neck or loose pieces. Where a note on the neck is played and then the other, fresh ink runs along the line.
+- **`reach: 0..1`** inks a line only so far. With `plan: 1` the rest waits, with `plan: 0` it is not there yet.
 
 Ink over loose clay goes under it, in its shadow. A line through the middle of a piece passes beneath; one that only comes near is lifted round it. A change of ink alone costs no light: on a graphics card the picture on show keeps all it has.
 
@@ -74,7 +101,40 @@ Ink over loose clay goes under it, in its shadow. A line through the middle of a
 
 ## The life of a mark
 
-`pen.js` keeps the time. A mark is laid along its own length, is wet, dries in about a second and a half, takes light from its notes, and is blotted up when it goes. What two pictures share is never laid again. A mark that has a new place walks there. While a progression plays, the bows to the coming chord wait at 42% and are inked as the voices move; the ring of a note that is held is left alone. A route is inked as far as the last of its notes that was heard. Two of its notes in a row are enough to join it halfway, and its first note begins it again. With reduced motion everything is simply there.
+`pen.js` keeps the time. A mark is laid along its own length, is wet, dries in about a second and a half, and is blotted up when it goes. What two pictures share is never laid again. A mark that has a new place walks there. The ring of a note that is held is left alone. With reduced motion everything is simply there.
+
+## What waits
+
+The print is the map. **What comes next is there too, but it waits:** the plate has been pressed into the card with next to no ink on it, so it is pale and sunk. When its note is heard, full ink runs into it: round the ring, across the letter, along the arrow. `waits.js` decides, for both necks.
+
+| Waits | Is inked |
+| --- | --- |
+| A note of the next chord (`ring: 'next'`), its ring and the arrow that leads to it | When the voice arrives. The arrow also needs the note it starts from. When that note sounds again, all three wait once more |
+| A route | As far as the last of its notes that was heard. Two in a row are enough to join it halfway |
+| Any note, line, ring, bow or word with `waits: true` | A note by itself. A line by the last of its notes. The outline round a block by the last note inside it |
+
+`blank: true` beside `waits` prints nothing at all until then, not even a gap in the strings. Heard means from the page, from a press, or from a guitar that is listened to: a microphone hears a pitch and not a string, so every place with that pitch is inked.
+
+Owner turned down pencil for this on 25 December. It stays ink.
+
+**Your turn** (`yours.js`, on the last line of Show) does this to any picture with two notes or more. *Faint*: only home stands in clay and the rest waits. *From memory*: only home is printed. It has no clock and counts nothing. A note that is not in the picture gets its name for a moment and leaves no mark.
+
+**The gap** (`gap()` in `view-more.js`) is Your turn for two scales with the same home. Both play home, a neighbor, the note that differs, the neighbor, home, and that one note is left out. Home rings on under it. In the first half a line runs to the gap. In the second an arrow shows where the note has gone, and by how much. Each fills when it is played. *Play with the gap* goes round until it is stopped, and *Hear it whole* plays all five notes. Without either, it waits as long as you like.
+
+A picture made of halves says so: `keeps`, one string for the whole exercise, and `half`, 0 or 1. What was inked in the first half is still inked in the second. Back at the first, everything waits again. `round` names the two notes the exercise starts with: played one after the other, they start it again, with no clock.
+
+## Whose light
+
+Owner's rule, 25 December: light comes from the pieces of clay, from the ink, or from the light over the desk. **Paper never glows.**
+
+- The ink of a printed note gives off light while its note sounds, in its own colour. So do its name, its dot, and a line between two notes that sound. A line gives off the light of what it is printed in, not of the notes at its ends: black never glows blue. There is no lamp under the sheet any more.
+- Flat ink cannot light flat paper. A little light is scattered by the fibres it touches and is gone .1 mm away.
+- By day the light is kept low. Light in the ink makes it paler, and on pale paper a played note would then be harder to read than one that waits.
+- Black has no light of its own colour. By day black ink glows like anything black that is hot, a dark ember, and stays dark enough to read. The cream of night glows cream.
+- It is dimmest at the rim, where it has to come up through more ink. No shade of the study light falls on it.
+- A place with nothing printed on it gives off nothing. The string swings, and the name is printed.
+
+`tools/press.cjs` measures this: the colour of the light, and that none comes from bare paper.
 
 ## Who does what
 
@@ -82,6 +142,9 @@ Ink over loose clay goes under it, in its shadow. A line through the middle of a
 | --- | --- |
 | `signs.js` | What each thing a picture asks for looks like: strokes, shapes, type and tints in millimetres. One small function each, in `SIGNS` |
 | `compose.js` | Fits the signs together: who is in front, lanes, room for words, where lines are lifted |
+| `warp.js` | Where shapes move over: the line, its number, its arrows and its switch |
+| `waits.js` | What waits for its ink, and which note gives it |
+| `yours.js` | Your turn: any picture with only home set down |
 | `lines.js` | Lengths, points, curves, corners, outlines |
 | `layers.js` | Several pictures as one |
 | `pen.js` | How old each mark is, how strong, how far on its way. Strings, and the paper giving |
@@ -107,11 +170,11 @@ The numbers were set against a photograph of a printed card, Piet Mondrian's cal
 
 | | Card | Ours |
 | --- | --- | --- |
-| Middle of a letter, beside bare paper | 10 to 13% | 10 to 11% |
+| Middle of a stroke, beside bare paper | 10 to 13% | 10 to 11%. In letters 6%: darker than the card on purpose, to be read from three feet |
 | Paper .04 mm from the edge | 79% | 83% |
 | .09 mm | 87% | 88% |
 | .17 mm | 93% | 93% |
 | .34 mm | 97% | 96% |
 | How far the edge strays from its own smooth line | .0089 mm | .0086 mm |
 
-Every one of these can be tried from the address: `?body= mottle= rim= creep= spread= skip= shade= sift= tide= tintd= tintn=` for the marks, `?laid= uneven= edge= bite= proud= inkn=` for strings, frets and the whole.
+Every one of these can be tried from the address: `?body= seen= paler= full= typed= firm= mottle= rim= creep= spread= skip= shade= sift= tide= tintd= tintn=` for the marks, `?laid= uneven= edge= bite= proud= inkn=` for strings, frets and the whole.

@@ -1,6 +1,6 @@
 /* Ideas drawn large. The page's paper is laid over the lit sheet with two windows cut in it: the picture above, the neck below. The keys, cards and cut edges are the original app's own baked paper (paper/*.png, dev/design/CUT_PAPER.md). */
-:root{--mat:linear-gradient(118deg,#322e29,#2a2622 55%,#221f1b);--tooth:url(../../../paper/tooth-night.png);--b-key:url(../../../paper/key-night.png);--b-lift:url(../../../paper/key-lift-night.png);--b-card:url(../../../paper/card-night.png);--b-window:url(../../../paper/window-night.png);--key:#3a352f;--sand:#4a4130;--sage:#33443a;--mist:#33404f;--plain:#37322c;--green:#7fd098;--pencil:#f0c35a;--rule:#d8cdb833}
-:root.day{--mat:linear-gradient(118deg,#f0ede6,#e5e1d9 55%,#d8d3ca);--tooth:url(../../../paper/tooth-day.png);--b-key:url(../../../paper/key-day.png);--b-lift:url(../../../paper/key-lift-day.png);--b-card:url(../../../paper/card-day.png);--b-window:url(../../../paper/window-day.png);--key:#fcfaf5;--sand:#ecdeba;--sage:#c9dcc1;--mist:#c5d4e4;--plain:#f4f1ea;--green:#0a5c3b;--pencil:#b07908;--rule:#25201c2e}
+:root{--mat:linear-gradient(118deg,#322e29,#2a2622 55%,#221f1b);--tooth:url(../../../paper/tooth-night.png);--b-key:url(../../../paper/key-night.png);--b-lift:url(../../../paper/key-lift-night.png);--b-card:url(../../../paper/card-night.png);--b-window:url(../../../paper/window-night.png);--key:#3a352f;--sand:#4a4130;--sage:#33443a;--mist:#33404f;--plain:#37322c;--green:#7fd098;--pencil:#f0c35a;--rule:#d8cdb833;--do-home:#cda85c;--do-away:#7fb48c;--do-tension:#8fb0e6}
+:root.day{--mat:linear-gradient(118deg,#f0ede6,#e5e1d9 55%,#d8d3ca);--tooth:url(../../../paper/tooth-day.png);--b-key:url(../../../paper/key-day.png);--b-lift:url(../../../paper/key-lift-day.png);--b-card:url(../../../paper/card-day.png);--b-window:url(../../../paper/window-day.png);--key:#fcfaf5;--sand:#ecdeba;--sage:#c9dcc1;--mist:#c5d4e4;--plain:#f4f1ea;--green:#0a5c3b;--pencil:#b07908;--rule:#25201c2e;--do-home:#94701a;--do-away:#3c7a4c;--do-tension:#3a6bb0}
 #win1,#pic,#idea{display:none}.idea #win1,.idea #pic{display:block}.idea #idea{display:flex}.idea #say,.idea #dial,.idea #under,.idea #feet{display:none}.idea #bar{background:none;border-color:var(--rule)}
 #mat{position:fixed;inset:0;z-index:1;background:var(--mat);animation:in .22s ease-out}#mat::before{content:"";position:absolute;inset:0;background:var(--tooth) 0 0/240px;mix-blend-mode:soft-light;opacity:.8}
 .win{position:fixed;z-index:2;pointer-events:none;border:0 solid transparent;border-image:var(--b-window) 34 fill/17px}
@@ -66,3 +66,65 @@
 #pic .strand.faint_{stroke:var(--ink);opacity:.17}#pic .strand.tail_{opacity:.3}#pic .strand.go.tail_{opacity:.38}#pic .strand.faint_.tail_{opacity:.1}#pic .strand.go.faint_{stroke:var(--green);opacity:.26}#pic .hum_{stroke:var(--ink);opacity:0;pointer-events:none}#pic .hum_[class*=go]{stroke:var(--green)}
 #pic path.yours_{stroke:var(--pencil);stroke-width:calc(var(--u)*.24)}#pic .yours_dot{fill:var(--pencil)}#pic .strand{stroke-linecap:butt}#pic .grab_{stroke:var(--quiet);stroke-width:calc(var(--u)*.13)}#pic .grab_.on{stroke:var(--ink);stroke-width:calc(var(--u)*.2)}#pic .tip_{stroke-width:calc(var(--u)*.3)}@media(max-width:999px){#pic .tip_{stroke-width:calc(var(--u)*.22)}}
 .why_{margin-top:calc(var(--u)*.45);color:var(--quiet)}#idea h3.pair_{font:500 calc(var(--u)*1.5)/1.1 FaceNews,FaceAcc,serif;margin:0 0 calc(var(--u)*.35)}
+
+/* Two hard bars (bars/page.js). The picture is printed in the sheet; only what moves with the music lies over it. */
+.where_{margin-top:.1em!important}.three_{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin-top:calc(var(--u)*.7)}.three_ .pkey{padding-inline:.4em;justify-content:center}.three_ .pkey[disabled]{opacity:.42;pointer-events:none}.state_{margin-top:calc(var(--u)*.6)!important;font-size:1em;line-height:1.45;min-height:2.9em}.lab_{margin-top:calc(var(--u)*.9)}
+.ground{margin-top:calc(var(--u)*1)}.ridge{cursor:ew-resize;touch-action:none;border-bottom:1.5px solid var(--rule)}.ridge svg{display:block;width:100%;height:calc(var(--u)*3.2)}.ridge rect{fill:var(--quiet);opacity:.5}.ridge rect.on{fill:var(--root,#c9562f);opacity:1}.ridge path{stroke:var(--rule);stroke-width:1.5;vector-effect:non-scaling-stroke;fill:none}.ridge:focus-visible{outline:2px solid var(--home);outline-offset:3px}#idea .ridge_{margin-top:.45em}
+
+.words .kinds_,#idea .kinds_{margin-top:calc(var(--u)*2.1);font-size:.88em;font-weight:560;color:var(--quiet)}#idea .kinds_+.pick2,#idea .kinds_+.pick2+.pick2{margin-top:calc(var(--u)*.35)}
+.glass_{position:fixed;left:0;top:0;z-index:3;pointer-events:none;aspect-ratio:1;will-change:transform}.glass_ canvas,.glass_ i{position:absolute;display:block;inset:-45%;width:190%;height:190%}.glass_ i{-webkit-backdrop-filter:url(#glass-optics);backdrop-filter:url(#glass-optics);clip-path:circle(26.6%)}@media print,(forced-colors:active){.glass_{display:none}}#pic circle.hit{outline:0;cursor:pointer;touch-action:none}#pic circle.hit:focus-visible{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 5}
+#idea .pick2+.read{margin-top:calc(var(--u)*.7)}
+/* A chord on its card. */
+.cards_ .bars{gap:calc(var(--u)*.75) calc(var(--u)*.7);padding:calc(var(--u)*.15) calc(var(--u)*.7) calc(var(--u)*1.2) calc(var(--u)*.35);margin:0 calc(var(--u)*-.7) 0 calc(var(--u)*-.35)}.cards_ .barr{border:0;padding:0;gap:calc(var(--u)*.55)}.cards_ .barr button{flex:1 1 auto;position:relative;isolation:isolate;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-content:start;column-gap:.5em;min-height:calc(var(--u)*4.5);padding:calc(var(--u)*.55) calc(var(--u)*.8) calc(var(--u)*.75);border-radius:11px;background:var(--plain);text-align:left;transition:transform .09s ease-out,background .16s}
+.cards_ .barr button::before{content:"";position:absolute;inset:0;border:0 solid transparent;border-image:var(--b-key) 52/26px/14px;pointer-events:none}.cards_ .barr button:hover{transform:translateY(-1px)}.cards_ .barr button:active{transform:translateY(1px)}
+.cards_ .barr b{grid-column:1/-1;font-size:1.8em;line-height:1.15}.cards_ .barr small{grid-column:1;grid-row:2;font:500 1.04em/1.35 FaceNews,FaceAcc,serif}.cards_ .barr .do_{grid-column:2;grid-row:2;align-self:baseline;font:600 .78em/1.75 FaceSans;letter-spacing:.015em;color:var(--quiet);white-space:nowrap;overflow:hidden}.cards_ .barr small .turn{font-family:FaceSans,FaceAcc;font-size:.76em}
+.cards_ .barr button:has([data-do=home]){--do:var(--do-home)}.cards_ .barr button:has([data-do=away]){--do:var(--do-away)}.cards_ .barr button:has([data-do=tension]){--do:var(--do-tension)}.cards_ .barr button::after{content:"";position:absolute;left:calc(var(--u)*.8);bottom:calc(var(--u)*.38);width:calc(var(--u)*1.9);height:3px;border-radius:2px;background:var(--do,transparent);transition:width .22s ease-out}
+.cards_ .barr .again{background:none}.cards_ .barr .again::before{opacity:.34}.cards_ .barr .again::after{opacity:.5}
+.cards_ .barr .on{background:var(--key)}.cards_ .barr .on::before{border-image:var(--b-lift) 76/38px/26px}.cards_ .barr .on::after{width:calc(100% - var(--u)*1.6)}:root:not(.day) .cards_ .barr .on{background:radial-gradient(120% 150% at 22% -10%,#5a5145,#443d35 58%,#3c362f)}.day .cards_ .barr .on{background:linear-gradient(160deg,#fffefb,#fbf8f1)}
+.cards_ .barr.now::before{display:none}.cards_ .barr .beats{left:calc(var(--u)*.8);right:calc(var(--u)*.8);top:calc(var(--u)*.22);z-index:1}.cards_ .barr .beats i{height:2.5px;border-radius:2px}.cards_ .barr.marked{background:none}.cards_ .barr.marked button{outline:2px solid var(--ink);outline-offset:-2px}
+.cards_ svg.grip_{margin:0;grid-column:1/-1;justify-self:end;color:var(--ink)}.wide_ svg.grip_{grid-column:2;grid-row:1/4}.wide_ .barr b{grid-column:1;font-size:2.25em}.wide_ .barr small{font-size:1.2em}.wide_ .barr .do_{font-size:.88em}.wide_ .barr button{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(calc(var(--u)*1.6),1fr)}.wide_ .barr .do_{grid-column:1;grid-row:3}.grips_ .barr button{min-height:calc(var(--u)*7.4)}.grips_:not(.wide_) .barr button{min-height:calc(var(--u)*9.9)}
+.grip_ .g{stroke:currentColor;stroke-width:.8;opacity:.42;fill:none}.grip_ .nut{stroke:currentColor;stroke-width:2.6}.grip_ .open{fill:none;stroke-width:1.2}.grip_ .no{stroke:currentColor;stroke-width:1;opacity:.5}.grip_ text{font:600 9.1px FaceSans,FaceAcc;text-anchor:middle;fill:var(--quiet)}.grip_ .r{fill:var(--root)}.grip_ .at{font-size:9px;fill:var(--ink)}
+.cards_ .barr button:nth-last-of-type(n+2),.cards_ .barr button~button{padding-inline:calc(var(--u)*.55)}.cards_ .barr button:nth-last-of-type(n+2)::after,.cards_ .barr button~button::after{left:calc(var(--u)*.55)}.cards_ .barr button:nth-last-of-type(n+2).on::after,.cards_ .barr button~button.on::after{width:calc(100% - var(--u)*1.1)}
+#under:has(.cards_){padding-right:12px;margin-right:-12px}
+/* The original's icons, beside their words. Ink only: a colour always means something about the music here. */
+.ico{display:inline-block;width:1.22em;height:1.22em;margin:0 .5em 0 0;vertical-align:-.27em;flex:none;opacity:.82;transition:opacity .15s}.ico .face{fill:none}button:hover>.ico,[aria-pressed=true]>.ico{opacity:1}#bar .tab[aria-pressed=true] .face{fill:currentColor}#bar .tab[aria-pressed=true] .cut{stroke:var(--paper)}#bar .ico{width:1.12em;height:1.12em;vertical-align:-.2em;margin-right:.45em}.strip .ico{width:1.14em;height:1.14em;vertical-align:-.22em;margin-right:.42em}.list .ico{width:1.4em;height:1.4em;vertical-align:-.36em;margin-right:.75em;opacity:.7}
+@media(max-width:999px){#bar .ico,.strip .ico,#feet .ico{display:none}}
+.secs button{padding-bottom:.3em}
+
+/* The paper continues below the picture's own controls. */
+#idea>.leaf { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; padding-right: .6em; padding-bottom: 1.2em }
+.leaf .body { padding: 0; overflow: visible; width: 100%; color: inherit }
+.leaf article { line-height: 1.5; overflow-wrap: anywhere }
+.leaf article>p { font: 400 1.15em/1.5 FaceNews,FaceAcc,serif; margin-bottom: .8em }
+.atlas { border-top: 1px solid var(--rule); margin-top: 1.35em; padding-top: 1.15em }
+.atlas>.read { font-size: 1.14em; line-height: 1.45 }
+.atlas section, .atlas-next { clear: both }
+.atlas section { margin-top: 1.1em }
+.atlas .route { width: 100%; text-align: left; display: block; line-height: 1.4; padding: .46em 0; border-bottom: 1px solid var(--faint); white-space: normal }
+.atlas .route:hover { text-decoration: underline; text-underline-offset: .2em }
+.atlas.bare { padding-top: 0; border: 0; margin-top: .8em }
+.atlas .page-pin { float: right }
+.atlas .more, .atlas .page-pin, .atlas .sound-word { margin-top: .65em; color: var(--quiet); font-size: .94em }
+.atlas .more p { margin: .5em 0; color: var(--ink) }
+.atlas-next { margin-top: 1.7em; border-top: 1px solid var(--rule) }
+.atlas-next .route { color: var(--quiet) }
+.atlas-next .route:first-of-type { font-weight: 600; color: var(--ink) }
+.atlas-next .route span { display: block; font-weight: 450; font-size: .94em; margin: .15em 0 }
+.atlas-nav { display: flex; align-items: baseline; justify-content: space-between; background: var(--paper); line-height: 1.6; z-index: 1; position: sticky; top: 0; padding-bottom: .4em }
+.idea.no-picture :is(#pic,#win1) { display: none }
+.leaf .body .tablebox { max-width: 100%; overflow-x: auto }
+#idea .leaf .body h3 { white-space: normal }
+
+#idea .resume { color: var(--quiet); font-size: .93em; line-height: 1.5; margin: .35em 0 .65em; text-wrap: pretty }
+#idea .resume button { display: inline; color: inherit; font-size: inherit; line-height: inherit }
+
+/* The action immediately below the question. The ink belongs to the music. */
+#idea .moves { margin: .95em 0 1.1em }
+#idea .moves .keys { gap: .65em; flex-wrap: wrap; margin-top: 0 }
+#idea .moves .pkey { padding-inline: .74em; min-height: 2.6em; flex: 1 1 auto }
+#idea .moves .more_ { gap: .4em 1.25em; margin-top: .6em; font-size: 1em }
+#idea .moves button[aria-checked=true] { box-shadow: inset 0 0 0 2px currentColor }
+#idea .moves button[role=switch] span::before { content: ''; border: 1px solid currentColor; display: inline-block; margin-right: .46em; width: .53em; height: .53em; border-radius: 50%; vertical-align: .06em }
+#idea .moves button[aria-checked=true] span::before { background: currentColor }
+#idea .moves .homes { margin-top: .7em }
+#idea .moves button:focus-visible { outline-offset: 2px }

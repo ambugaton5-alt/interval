@@ -10,6 +10,7 @@ const hand = c => { const l = raised(c), f = l.filter(n => n.f).map(n => n.f), o
 // c is what the page lends: ex (what the neck is given over to), lent (what has borrowed it), ui, state, scene (what is on it), playing, heard (the moment now leaving the speaker)
 export const PLACES = [
   { id: 'question', name: 'Any open question', says: () => ({ ask: true }), why: 'The lamp comes up with the answer, never before it.', is: c => c.ex?.kind === 'drill' && (c.ex.open || c.ex.s?.tell && !c.ex.told) },
+  { id: 'yours', name: 'Your turn', says: () => ({ ask: true }), why: 'What waits for its ink waits for you. A light on it would be the answer.', is: c => !c.ex && c.state.tab !== 'compare' && !!c.state.yours },
   { id: 'idea', name: 'The pages that draw an idea large', is: c => c.ex?.kind === 'idea' && !!c.geo, says: c => c.ex.spot(c.geo) ?? null, why: 'Each says its own, in spot(). The rows under this one print them.' },
   { id: 'light', name: 'Follow the light', is: c => c.ex?.kind === 'light', says: c => course(c), why: 'It leads the hand to the next shape, and closes a little each lap until nothing is lit.' },
   { id: 'drill', name: 'The exercises in Practice', is: c => c.ex?.kind === 'drill', says: () => null, why: 'The neck shows one hand’s notes and nothing else. There is nothing to pick out.' },

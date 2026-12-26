@@ -23,7 +23,7 @@ asks:
   - how do I use the circle of fifths on guitar
 ---
 
-Pick strings 6, 5, 4 and 3 at fret 5, one at a time. **A, D, G, C.** Now press **Play** and stay at fret 5 for one more string.
+Pick strings 6, 5, 4 and 3 at fret 5, one at a time. **A, D, G, C.** Now press **Stay at fret 5** and stay at fret 5 for one more string.
 
 ```iv-lab
 {
@@ -64,7 +64,7 @@ Those five notes, A, D, G, C, F, are five neighbours on the **circle of fifths**
 
 Find **A** on the outer ring and go anticlockwise: D, G, C, F. Same names, same order.
 
-[[tool circle id=fifths-wheel scene=4 key=C mode=major title="A, D, G, C, F" prompt="Anticlockwise from A on the outer ring. Tap a letter to make it home and hear its major chord."]]
+[[tool circle id=fifths-wheel scene=4 key=C mode=major title="A, D, G, C, F" prompt="Anticlockwise from A on the outer ring. Tap a letter on the outer ring to hear its major chord, then make it home."]]
 
 Why is it a circle of fifths when your strings climb in fourths? Because both roads reach the same name. From C, go up a fourth and you get F. Go down a fifth and you get F again, an octave lower. The wheel cares about names. Your strings care how high.
 
@@ -74,7 +74,7 @@ So crossing to the next thinner string is one step anticlockwise, and crossing b
 
 The wheel gives you names, and a name isn’t a chord yet. Tap A on the wheel and you hear A major. Plenty of songs want A minor there. The song decides.
 
-Press **Play along**. Your part is one note a bar: A, D, G, C, straight across at fret 5. Then choose **A first** and play exactly the same thing.
+Press **Play**. Your part is one note a bar: A, D, G, C, straight across at fret 5. Then choose **A first** and play exactly the same thing.
 
 [[tool play key=C mode=major tempo=72 name="Same roots, two songs" style=ballad grips=no vars="Am first: vi ii V I | A first: VI ii V I"]]
 
@@ -90,7 +90,7 @@ If you lose your place, let the band come round to **C**, the last bar. A is nex
 
 ## Start somewhere else {#start-somewhere-else}
 
-The line works from any fret. Tap a note on string 6 below and the line redraws from there. Each thinner string is one step anticlockwise, and from string 3 to string 2 the line moves up a fret.
+Press **Fourths** to hear the line from G. Then try the same steps on your instrument from another fret on string 6.
 
 ```iv-lens
 {

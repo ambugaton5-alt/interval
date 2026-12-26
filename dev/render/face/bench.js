@@ -75,12 +75,12 @@ export function bench(page) {
   }
 
   // ---- The tuner ----  The scale lies as the neck does: flat to the left, sharp to the right. Built once, then only its hand moves.
-  let dial = null; const done = new Set(); let tuned = '';
+  let dial = null;
   function tuner() {
-    const h = page.ear(), listening = page.listening(), S = page.scene().strings, name = `${page.tuning()} tuning`; if (tuned !== name) { tuned = name; done.clear(); } const mark = c => `<path d="M${100 + place(c)} ${c ? Math.abs(c) === 50 ? 24 : 26 : 20}V34" class="tick"/>${c % 50 && Math.abs(c) !== 25 ? '' : `<text x="${100 + place(c)}" y="43" font-size="5">${c > 0 ? '+' + c : c < 0 ? '−' + -c : '0'}</text>`}`;
+    const h = page.ear(), listening = page.listening(), S = page.scene().strings, name = `${page.tuning()} tuning`; const mark = c => `<path d="M${100 + place(c)} ${c ? Math.abs(c) === 50 ? 24 : 26 : 20}V34" class="tick"/>${c % 50 && Math.abs(c) !== 25 ? '' : `<text x="${100 + place(c)}" y="43" font-size="5">${c > 0 ? '+' + c : c < 0 ? '−' + -c : '0'}</text>`}`;
     const scale = svg('0 0 200 46', `<rect x="${100 + place(-3)}" y="18" width="${2 * place(3)}" height="18" rx="1.5" class="notch"/><path d="M8 34H192" class="tick"/>${[-50, -25, -10, 0, 10, 25, 50].map(mark).join('')}<g class="hand"><path d="${globalThis.IntervalMarks.path('circle', 6.2)}"/></g>`, 'gauge'), big = el('p.big', {}, ''), cents = el('span.num'), tell = el('p.tell', {}, ''), pegs = el('div.pegs', {}, S.map((x, i) => el('button.peg', { 'data-k': 'peg' + i, title: 'Hear it', on: () => page.string(i) }, el('b', {}, x.name), el('i'))));
     dial = { scale, big, cents, tell, pegs, hand: scale.querySelector('.hand'), from: el('div') }; input(); if (h?.string && listening) reading(h); else waiting();
-    return ['Tuner', [el('div.reads', {}, big, cents), scale, tell, chips(chip('tune', listening ? 'Stop listening' : 'Start listening', () => page.listen(), listening), chip('ring', page.ringing() == null ? 'Keep a string ringing' : 'Stop ringing', () => page.ring(), page.ringing() != null)), el('h3', {}, name), pegs, el('p.q', {}, 'Come up to the note. A string brought down can slip: go below it, then climb.'), dial.from, rowset('Concert A', el('span.set', {}, el('button.pm', { 'aria-label': 'Lower', 'data-k': 'a-', on: () => { page.setA4(Math.max(415, page.a4() - 1)); page.again(); } }, '−'), el('span.num', {}, page.a4() + ' Hz'), el('button.pm', { 'aria-label': 'Higher', 'data-k': 'a+', on: () => { page.setA4(Math.min(466, page.a4() + 1)); page.again(); } }, '+'))), el('p.q.s', { style: 'margin-top:1em' }, 'It hears your guitar while this is open, and keeps nothing.')]];
+    return ['Tuner', [el('div.reads', {}, big, cents), scale, tell, chips(chip('tune', listening ? 'Stop listening' : 'Start listening', () => page.listen(), listening), chip('ring', page.ringing() == null ? 'Keep a string ringing' : 'Stop ringing', () => page.ring(), page.ringing() != null)), el('h3', {}, name), pegs, el('p.q', {}, 'The octave harmonic lies halfway along the vibrating string.'), dial.from, rowset('Concert A', el('span.set', {}, el('button.pm', { 'aria-label': 'Lower', 'data-k': 'a-', on: () => { page.setA4(Math.max(415, page.a4() - 1)); page.again(); } }, '−'), el('span.num', {}, page.a4() + ' Hz'), el('button.pm', { 'aria-label': 'Higher', 'data-k': 'a+', on: () => { page.setA4(Math.min(466, page.a4() + 1)); page.again(); } }, '+'))), el('p.q.s', { style: 'margin-top:1em' }, 'It hears your guitar while this is open, and keeps nothing.')]];
   }
   // Where the guitar comes in. An audio interface is found by itself, and so is the socket the guitar is in; either can be chosen by hand, and the choice is remembered.
   function input() {
@@ -88,10 +88,27 @@ export function bench(page) {
     const list = el('select.style_', { 'aria-label': 'Input', 'data-k': 'input' }, w.inputs.map(d => el('option', { value: d.id, selected: d.id === w.id }, d.label))); list.addEventListener('keydown', e => e.stopPropagation()); list.addEventListener('change', () => { const d = w.inputs.find(x => x.id === list.value); page.setInput({ id: d.id, label: d.label, channel: null }); });
     dial.from.replaceChildren(...[rowset('Input', w.inputs.length > 1 ? list : el('span', {}, w.label)), w.of > 1 ? rowset('Socket', pick('ch', 'The loudest', c.channel == null, () => { page.setInput({ channel: null }); input(); }), Array.from({ length: w.of }, (_, i) => pick('ch' + i, String(i + 1) + (c.channel == null && w.channel === i ? ', now' : ''), c.channel === i, () => { page.setInput({ channel: i }); input(); }))) : null, w.note ? el('p.q', {}, w.note) : null].filter(Boolean));
   }
-  // Between notes it asks for the next string that has not been tuned, thickest first, so that all of them get their turn.
-  function waiting() { const S = page.scene().strings, listening = page.listening(), held_ = page.ringing(), i = held_ ?? S.findIndex((_, k) => !done.has(k)); dial.big.classList.toggle('wait', held_ == null); dial.big.replaceChildren(...type(S[i < 0 ? 0 : i].name)); [...dial.pegs.children].forEach((p, k) => { p.classList.toggle('now', k === held_); p.classList.toggle('done', done.has(k)); }); dial.tell.replaceChildren(...type(held_ != null ? 'Match your string to this one, up from below, until the beating stops.' : !listening ? 'Listen with the microphone, or press a string and match it by ear.' : i < 0 ? 'All in tune. Play something.' : `Pluck string ${S.length - i}${i ? '' : ', the thickest'}.`)); }
+  // Silence comes once. The tick follows only the current settled note.
+  function waiting() {
+    const held = page.ringing(), listen = page.listening();
+    dial.hand.classList.remove('live', 'home'); dial.hand.style.transform = ''; dial.cents.textContent = '';
+    dial.big.classList.toggle('wait', held == null);
+    // A blank glyph preserves the baseline and keeps the controls still.
+    dial.big.replaceChildren(...type(held == null && listen ? '\u00a0' : page.scene().strings[held ?? 0].name));
+    [...dial.pegs.children].forEach((p, i) => { p.classList.toggle('now', i === held); p.classList.remove('done'); });
+    dial.tell.replaceChildren(...type(held != null ? 'Match your string to this one, up from below, until the beating stops.' : listen ? '' : 'Listen with the microphone, or press a string and match it by ear.'));
+  }
   function reading(h) {
-    const s = h?.string; if (!dial) return; if (!s) { if (!h && dial.last && performance.now() - dial.last > 1600) { dial.last = 0; dial.hand.classList.remove('live'); dial.cents.textContent = ''; waiting(); } return; } dial.last = performance.now(); dial.big.classList.remove('wait'); const c = Math.round(s.off * 100), key = s.s; dial.big.replaceChildren(...type(s.name)); dial.cents.textContent = h.tuned ? '' : (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c); dial.hand.style.transform = `translateX(${100 + place(c)}px)`; dial.hand.classList.add('live'); dial.hand.classList.toggle('home', !!h.tuned); dial.tell.replaceChildren(...type(h.tuned ? 'In tune.' : Math.abs(c) > 50 ? h.said : c < 0 ? 'Tighten: it is low.' : 'Loosen past it, then climb back.')); if (h.tuned) done.add(key); [...dial.pegs.children].forEach((p, i) => { p.classList.toggle('now', i === key); p.classList.toggle('done', done.has(i)); });
+    if (!dial) return;
+    const s = h?.string;
+    if (!s || !h.words) return waiting();
+    const c = Math.round(s.off * 100);
+    dial.big.classList.remove('wait'); dial.big.replaceChildren(...type(s.name));
+    dial.cents.textContent = h.tuned ? '' : (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c);
+    dial.hand.style.transform = `translateX(${100 + place(c)}px)`; dial.hand.classList.add('live'); dial.hand.classList.toggle('home', !!h.tuned);
+    const advice = h.tuned ? 'In tune.' : !c ? '' : Math.abs(c) > 50 ? h.said : c < 0 ? 'Tighten: it is low.' : 'Loosen past it, then climb back.';
+    dial.tell.replaceChildren(...type((s.harmonic ? `String ${s.n} harmonic. ` : '') + advice));
+    [...dial.pegs.children].forEach((p, i) => { p.classList.toggle('now', i === s.s); p.classList.toggle('done', i === s.s && h.tuned); });
   }
   return { tuner, metronome, circle, modes, cadence: () => cadence(), moved, reading, input, forget: () => { held = null; showing = null; clearTimeout(cadence.t); } };
 }

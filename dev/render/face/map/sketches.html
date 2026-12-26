@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three ways to read a perfect fifth</title>
+<style>
+@font-face{font-family:News;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+body{margin:2vw;background:#f5eee1;color:#302820;font:17px system-ui}body.dark{background:#221e1b;color:#f8ebd2}
+main{max-width:1000px;margin:auto}button{color:inherit;background:transparent;border:1px solid;border-radius:6px;padding:.5em .8em;margin:.2em;font:inherit}
+button[aria-pressed=true]{background:#896225;color:white}svg{width:100%;height:auto}
+text{font-family:News,Georgia,serif;fill:currentColor;text-anchor:middle;font-size:24px}
+.h{font:600 17px system-ui;letter-spacing:1px;opacity:.76}.n{font-size:44px}
+path{fill:none;stroke:currentColor;opacity:.5;stroke-width:1.8}
+circle{fill:#cfa44c;stroke:#936529;stroke-width:2}
+p{max-width:42em;line-height:1.45}article{border-block:1px solid #9878;margin:1em 0}
+</style>
+<main><nav><button>List</button><button>Orbit</button><button>Branches</button><button id="theme">Night</button></nav>
+<article><svg viewBox="0 0 960 446" role="img" aria-label="A perfect fifth and its neighbours"></svg></article>
+<p id="why"></p>
+<p>Count C, D, E, F, G. Five letters, but seven frets on one string. Keep the C and take the G down a fret. Which count changes?</p></main>
+<script>
+const groups=[['Built on','Fifth','Interval quality'],['Opens','Power chord','Circle of fifths','Root and fifth'],['Beside it','Octave','Tritone']]
+const label=(x,y,t,c='')=>'<text class="'+c+'" x="'+x+'" y="'+y+'">'+t+'</text>'
+const line=d=>'<path d="'+d+'"/>'
+const dot=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="21"/>'
+const row=(group,x,y)=>group.map((t,i)=>label(x,y+i*53,t,i?'':'h')).join('')
+const f='Perfect fifth'
+const sketches=[
+  [()=>dot(330,70)+label(490,84,f,'n')+line('M60 135H900')+groups.map((g,i)=>row(g,166+310*i,200)).join(''),'Three short lists fit the most words. A move to Power chord replaces the entire entry. The eye has to find the fifth again.'],
+  [()=>dot(480,180)+label(480,252,f,'n')+groups.map((g,i)=>g.map((t,j)=>{
+    const a=i*2.094-2.61+.47*j,x=480+365*Math.cos(a),y=220+186*Math.sin(a)
+    return label(x,y,t,j?'':'h')+(j?line('M'+(480+156*Math.cos(a))+' '+(220+70*Math.sin(a))+' L'+(480+258*Math.cos(a))+' '+(220+147*Math.sin(a))):'')
+  }).join('')).join(''),'A fan keeps each neighbour close. A long name takes room from the next spoke. The direction of a link depends on reading the heading.'],
+  [()=>dot(480,171)+label(480,245,f,'n')+row(groups[0],143,90)+row(groups[1],820,64)+line('M257 135 C310 135 299 171 454 171M257 188 C309 188 299 171 454 171M506 171 C628 171 635 109 700 109M506 171 H700 M506 171 C628 171 635 214 700 214')+label(480,334,'Beside it','h')+label(325,390,'Octave')+label(635,390,'Tritone')+line('M130 329H391M569 329H830'),'Read across from a fifth to a perfect fifth to a power chord. Below, a tritone is a neighbour. Nothing says you have to study it first.']
+]
+const buttons=document.querySelectorAll('button')
+function show(n){document.querySelector('svg').innerHTML=sketches[n][0]();document.querySelector('#why').textContent=sketches[n][1];buttons.forEach((b,i)=>{if(i<3)b.setAttribute('aria-pressed',String(n===i))})}
+buttons.forEach((b,i)=>b.onclick=()=>i<3?show(i):b.textContent=document.body.classList.toggle('dark')?'Day':'Night')
+show(2)
+</script></html>
