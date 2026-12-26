@@ -2,6 +2,10 @@
 
 ## Doubts first
 
+- A player can now answer with pitches the band session has never heard. The session remembers its guitar proposal. A later recall may therefore bring back a different melody. Keep explicit recalls with the session for now. The page estimates unsent attack spacing, checks actual harmony as the packets arrive and can change the remaining notes. [Exact requests for the band](../../../render/face/call-answer/BAND-REQUESTS.md#what-the-session-cannot-yet-hear-back) include remembering the sounding prefix and sending the intended timings early.
+- Selected live takes passed. In a rejected electric piano run the listener missed the last C. The reply arrived 91 ms before the guitar stopped and a later attack was 3 ms late. Other attempts doubled or split input, added a pitch, failed recorder continuity or clipped the capture mix. The listener and the clock still need work. None of those recordings was repaired or substituted for a passing check.
+- The human data covers single lines, guitar movements and aggregate observations of jazz pianists and horns. It does not identify an ideal response to a particular beginner or supply separate trained pianists and saxophonists for every genre. The choice of a clear link and distinct endings came from Owner. The weights, touch and balance are listening trials.
+
 - The band still chooses spontaneous melodies and entrances for its lead guitar. The other musicians play the intended melody in range, with their own touch. The band can remember a different octave. The page has to pair a decision with guitar attacks in order, and sometimes a note arrives before its explanation. [The band requests](../../../render/face/call-answer/BAND-REQUESTS.md#let-the-chosen-musician-shape-the-idea) cover composition, identification, timing and a separate channel.
 - The comparisons are selected passing takes. Different runs missed the last C of the rise or heard just C of the descent. One recording failed the continuity check and another overlapped the second input at the first snapshot. That happened under parallel load. Cause unknown. Keep the checks. Alto slurs join separately recorded notes. A real player may want different joins or more air. The amount of piano harmony, horn vibrato and extra level over heavy guitars remains a listening choice.
 
@@ -16,6 +20,41 @@
 - My provisional choice is to keep the opening rhythm easy to hear and let the ending change. I asked once. The live musician can also invert, continue, recall, contrast or leave the gap empty. The chooser belongs to the band.
 
 ## What ran
+
+### Writing the answer for the player
+
+The grand, electric piano and alto now decide between different pitches on the same accepted turn. Keep a note from the guitarist where the instrument and scale allow. Choose different chord destinations, except when the change leaves only one safe note. Another call can use these choices within one hand. A first demonstration, silent turn, single input pitch, held support and explicit recall remain unchanged. The musician's decision and the original session proposal are separate. [Musical choices, measurements, data licences and papers](../../../render/face/call-answer/musicians/PLAYING.md) cover the details. No shared hooks or band changes.
+
+From the root I ran `node dev/render/face/call-answer/musicians/profile.mjs --check` and used the local server on 41761. With Chrome 159.0.8154.112, Playwright and the same pinned dry input directory as below, I ran the following in `dev/render/face/call-answer`. Each recording used a fresh directory outside Git.
+
+```sh
+node --test *.test.cjs *.test.mjs musicians/*.test.mjs
+node musicians/catalogue.mjs
+node walk.cjs
+node sound-check.cjs
+node conversation.cjs
+node interruption.cjs
+MUSICIAN=piano node players.cjs
+MUSICIAN=sax node players.cjs
+MUSICIAN=ep node players.cjs
+MUSICIAN=piano SHUFFLE=1 node players.cjs
+MUSICIAN=sax SHUFFLE=1 node players.cjs
+```
+
+- All 51 tests passed. Holding out each of six guitarists improved movement prediction in every fold, 0.191 bits per transition overall across 7,921 observations. The network is the existing read-only model. No training on player data.
+- The first chart sweep exposed a sample rounding error on chord boundaries. A half-frame tolerance fixed it. A lower piano note left the ruler in 68 cases. Both keyboard voices now respect its notes, and captions use the ruler's spelling. The final synthetic sweep checked all 3,030 changes of symbol across 96 charts, three musicians each, with full and split delivery. All landed on chord tones. Piano and alto ended on different pitch classes in 3,028 cases. Twice A was the only shared note under a sustain. Across 1,188 scale answers in D, F♯ and B♭, turning the learned model on changed 192 lines. Both passes kept their melody in scale and ended on chord tones. The catalogue result measures constraints on a fixed input.
+- The walk passed including refusal, return, unplugged playing, Find and Stop during load. One song reported nine late events. The switch check passed on the same band, including all amps and the Dorian B. The default guitarist traded with gaps of 646 and 597 ms. On interruption C played and D was withdrawn. Acknowledgement came 24 ms after the returning input. The new reply followed the input by 851 ms. No late notes on those two runs. The older separate guitar register check below remains open.
+- The live check replays unmodified packets through the original player and checks the exact session pitches. It also checks the new melody against the musician's own decision and a second computation outside Chrome, the exact source pitch, landing, ruler, timing, rings, caption, microphone and absence of guitar doubling. Both shuffled controls failed. The shuffled piano heard G E C first instead of A B C. In the shuffled alto run the first snapshot had already entered the second input. A separate silent Chrome microphone with the alto selected showed zero pitches, decisions, deliveries, raised notes and partner output, with the band audible.
+
+| Selected uncut Chrome take | First answer | Second answer | Gaps in ms | Late backing attacks | Late partner attacks |
+| --- | --- | --- | --- | --- | --- |
+| Grand | A B F | G B D | 637, 358 | 7 at 142–149 ms | 0 |
+| Alto | C B A B | G B | 484, 653 | 7 at 40–47 ms | 0 |
+| Electric | C B D | E D F | 386, 496 | none | 0 |
+
+All three used Slide Lead and Hammer Lead in one D Dorian funk session per player. Measured from the last microphone sample over −60 dBFS to the first such sample at the player output. This includes the musical pause and excludes hardware. WAV sample data matched the capture after adding credits.
+
+For the controlled comparison I also captured one microphone, backing and set of transport packets per style in Chrome. The old solo channel was silent. I replayed those packets with the app's musicians in a Chrome offline audio context over the same guitar and band. Swing used a ii–V–I at 108 bpm. Progressive metal used Dm6 at 120. The exact melody attack frames agreed across all players. The earlier piano and alto shared both melodies. The three new players reached different pitch classes on all four turns. The ten mixes measured −21.6 to −21.3 LUFS. The listening room played, switched, sought, jumped to either phrase and restarted at widths 390 and 1450 with no external requests. All 13 recordings, captures and the comparison page stay outside Git.
 
 ### Choosing a partner
 
@@ -227,6 +266,8 @@ node tools/first-actions.cjs
 Please inspect occasional late backing pickups at [transport.mjs lines 8 and 32](../../../src/ensemble/transport.mjs#L32) with [live/brain.mjs line 27](../../../src/ensemble/live/brain.mjs#L27) and the late-event record at [dsp/stage.mjs line 163](../../../src/ensemble/dsp/stage.mjs#L163). Check repeated and missing quick attacks in [both.mjs lines 43–49 and 59–60](../../../src/ensemble/both.mjs#L43-L60) using the same DI files. These are observations and places to investigate. Neither band tree was edited.
 
 ## What nobody has seen or heard here
+
+No human has judged the new melodies here. The real guitar performances reached a browser input. No one has tried these decisions through a physical rig, checked how the reply feels to play back from a chair or vetted the swing and metal choices by ear. The same-packet comparisons isolate the writing. Live decisions can differ. No merge or deployment.
 
 No human comparison of these players in a room, through a physical guitar interface or against a live pianist or saxophonist. The matched studies cover swing and progressive metal and the microphone takes cover funk. The catalogue checks test playable events. Musical judgement across every style is still open.
 

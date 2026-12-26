@@ -136,5 +136,5 @@ export function hand(state) {
     blues: 'Listen for the blue note, ' + note + '.'
   })[state.scale] || 'Listen for ' + note + ' in the call.'
   const changed = feature[state.scale] || over.own(state.scale).length || state.scale === 'blues'
-  return { name, guitar: i.family === 'guitar', title: keyWords(k), hint, call, place, target, home, changed, reach }
+  return { name, scale: new Set(k.byPc.keys()), guitar: i.family === 'guitar', title: keyWords(k), hint, call, place, target, home, changed, reach }
 }

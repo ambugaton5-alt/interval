@@ -42,6 +42,21 @@ function sentence(entry, call, line, complete, you, played) {
   const end = complete && line.at(-1) != null ? names.at(-1) : null
   const landing = end ? 'The reply lands on ' + end + '.' :
     complete ? 'The reply starts on ' + names[0] + '.' : ''
+  if (entry.musician) {
+    if (!end || !call.length) return ''
+    const start = names[0]
+    const delta = Math.abs(line.at(-1) - line.at(-2))
+    if (line[0] === call.at(-1) && line[0] !== line.at(-1))
+      return 'Your last ' + start + ' leads to ' + end + '.'
+    if (line[0] === call[0] && line[1] === call[1] && line.length > 2)
+      return 'Your opening leads to ' + end + '.'
+    if (call.includes(line[0]) && line.at(-1) === line[0])
+      return 'The line comes back to your ' + start + '.'
+    if (call.includes(line[0])) return 'Your ' + start + ' leads to ' + end + '.'
+    if (rhythm(you || [],played)) return 'Your rhythm lands on ' + end + '.'
+    if (delta === 1) return 'A half step leads to ' + end + '.'
+    return landing
+  }
   if (chose === 'contrast' && end) return 'A different shape lands on ' + end + '.'
   if (line.length < 2 || call.length < 2) return landing
   // Session spells its operation even on a partial echo. Check the part

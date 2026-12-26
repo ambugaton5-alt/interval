@@ -21,13 +21,24 @@ async function main() {
   const dir = mkdtempSync(join(tmpdir(), 'interval-players-'))
   try {
     const [up, down] = fixtures(process.env.NAM_INPUTS, dir, {lead, tail: 20})
-    const file = join(dir, 'conversation.wav'), wave = readFileSync(up.file)
+    // Negative control swaps only the microphone, keeping the original
+    // expected phrases, timing, decisions and assertions.
+    const [a,b] = process.env.SHUFFLE === '1' ? [down,up] : [up,down]
+    const file = join(dir, 'conversation.wav'), wave = readFileSync(a.file)
     const at = 44 + 2 * Math.round(lead * 48000)
-    readFileSync(down.file).copy(wave, at + 2 * Math.round(gap * 48000), at)
+    readFileSync(b.file).copy(wave, at + 2 * Math.round(gap * 48000), at)
     writeFileSync(file, wave)
     const d = await capture(file, lead, out, gap, follow, who)
     const { midi } = await import('./reasons.js')
-    const { register } = await import('./musicians/part.js')
+    const { register, part } = await import('./musicians/part.js')
+    const { writer } = await import('./musicians/answer.js')
+    const { Fluent } = await import('../../../src/ensemble/fluent/fluent.mjs')
+    const model = new Fluent(readFileSync(join(__dirname, '../../../src/ensemble/fluent/fluent.bin')))
+    const client = { segs: [] }
+    const conditions = { instrument: who, style: 'funk', key: 'D dorian', model, target: 11,
+      scale: new Set([2,4,5,7,9,11,0]) }
+    const bench = w => part(client,who,{ play: n => n.t },'funk',w)
+    const reference = bench(), musician = bench(writer(conditions))
     const second = { ...d.next }
     for (const k of ['audio','log','meters','tell']) second[k] = second[k].slice(d[k].length)
     const turns = [d, second].map(x => {
@@ -36,7 +47,7 @@ async function main() {
       const end = x.audio.at(-1).last
       const start = x.audio.find(w => w.entrance)?.entrance
       const time = n => n.f + x.off + 128
-      return { heard: pitches(x.turn.you), melody: x.log.map(l => l.said), notes: pitches(notes),
+      return { heard: pitches(x.turn.you), melody: x.log.map(l => l.said), answer: x.decision?.said, notes: pitches(notes),
         text: x.turn.text, peak: Math.max(...x.audio.map(w => w.peak || 0)),
         guitar: Math.max(...x.meters.map(m => m.lead)), delay: ms(start - end),
         scheduled: notes.length && ms(time(notes[0]) - end),
@@ -54,7 +65,26 @@ async function main() {
       assert.ok(t.peak > .005 && t.peak < .95 && t.guitar < 1e-6)
       assert.ok(t.delay > 0 && t.scheduled > 0 && Math.abs(t.delay - t.scheduled) < 90)
       assert.ok(x.turn.reply.every(n => n.ch === who))
-      assert.deepEqual(t.notes, register(x.log[0].said.split(' ').map(midi), who))
+      // Check both contracts. Feed the untouched session packets back
+      // through the original player, then replay the independent musician
+      // from the same packets and weights in Node, outside the browser.
+      assert.ok(x.decision.learned)
+      assert.equal(x.decision.basis, x.log[0].said)
+      assert.deepEqual(x.decision.heard, x.log[0].heard)
+      client.segs = [x.segment]
+      client.off = x.off
+      const replay = player => pitches(x.tell.filter(e => e.k === 'reply').flatMap(e => player.reply(e,x.log[0])))
+      const original = replay(reference)
+      assert.deepEqual(original, register(x.log[0].said.split(' ').map(midi), who))
+      assert.equal(t.notes.length, original.length)
+      assert.deepEqual(t.notes, register(x.decision.said.split(' ').map(midi), who))
+      assert.deepEqual(t.notes, replay(musician))
+      assert.notDeepEqual(t.notes, original)
+      assert.ok(t.heard.includes(t.notes[0]))
+      assert.ok(t.notes.every(m => conditions.scale.has(m % 12)))
+      assert.ok([2,5,9,11].includes(t.notes.at(-1) % 12))
+      assert.ok(t.lateMs.every(ms => ms === 0))
+      for (const m of t.notes) musician.heard(m)
       assert.ok(t.text && x.caption === t.text)
       assert.equal(x.rings, 2 * x.turn.kept.length)
       assert.ok(x.audio.slice(-6).every(w => w.rms > .001 && w.peak < .001), 'room after the reply')

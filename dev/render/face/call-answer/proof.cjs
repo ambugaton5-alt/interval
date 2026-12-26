@@ -140,7 +140,7 @@ async function capture(file, lead, dir, second = 0, follow, musician) {
         .map(el => el.innerText.trim())
       const rings = document.querySelectorAll('.trades .same-note').length
       const stats = await c.ask('stats')
-      return {...take, rings, stats, turn: {you, reply, text, kept, call}, caption, you: row('you'), reply: row('reply'), problems: c.problems,
+      return {...take, decision: stage.ex.decision, segment: stage.ex.decision && c.segs.at(-1), rings, stats, turn: {you, reply, text, kept, call}, caption, you: row('you'), reply: row('reply'), problems: c.problems,
         shared: inputs.length === 1 && inputs[0] === c.stream && c.src.mediaStream === c.stream,
         playing: c.playing, listening: c.listening, sr: c.ctx.sampleRate, off: c.off,
         segments: c.segs.length, zero: c.segs[0].zero, lead: c.segs[0].lead, bpm: c.segs[0].bpm, chord: c.segs[0].bars[0].chords[0].sym}

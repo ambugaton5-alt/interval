@@ -1,6 +1,12 @@
 # What Call and answer needs from the band
 
-Source lines refer to one-neck 2317ba1. These changes belong to the band lane. The page asks the session for short trades on the lead channel. The session chooses every spontaneous reply and entrance. For a grand, electric piano or alto the page silences that guitar and plays the chosen line through the selected recordings. Rhythm keys keep their own part.
+Source lines refer to one-neck 2317ba1. These changes belong to the band lane. The page asks the session for short trades on the lead channel. The session decides whether to answer, the entrance, a proposed line and the attack frames. For a grand, electric piano or alto the page silences that guitar and lets the selected musician [compose inside the turn](musicians/PLAYING.md). Rhythm keys keep their own part.
+
+## What the session cannot yet hear back
+
+1. At [session.mjs 60–72](../../../src/ensemble/session.mjs#L60-L72) and [116–117](../../../src/ensemble/session.mjs#L116-L117) the session still remembers its proposed guitar pitches. Please accept the realised melody per turn and attack ID, including changes of octave, with an acknowledgement of what actually sounded. On interruption remember only the confirmed prefix, without the piano's lower fingers. Use those pitches for future recalls and freshness. Test a C-major-seven turn in which the proposal ends on E and the alto lands on B. Replay and recall must agree with the audible B. If only the first note sounds, keep the current rule for discarding incomplete material.
+2. At [session.mjs 110–117](../../../src/ensemble/session.mjs#L110-L117), [171](../../../src/ensemble/session.mjs#L171) and [transport.mjs 75–79](../../../src/ensemble/transport.mjs#L75-L79), send the intended melody attack offsets and lengths in ticks with the decision, separate from the playable packets. The page currently estimates future spacing and rechecks the chord when a packet lands. Keep authority to play or cancel with the packet. Include any swing mapping and a stable turn tag. Check simultaneous and one-at-a-time delivery over a change inside a bar.
+3. For missed ends of slides, trace [both.mjs 43–60](../../../src/ensemble/both.mjs#L43-L60), [ear.mjs 20–31](../../../src/ensemble/ear.mjs#L20-L31) and [session.mjs 97–112](../../../src/ensemble/session.mjs#L97-L112) against Slide Lead. In one rejected take the listener accepted only A B and the reply started 91 ms before the final C had died away. Compare the final pitch candidate, accepted note IDs, release and decision frames, including which worker step sent them. Record intended and actual backing attacks in one clock as below. Do not defer all replies by a fixed amount.
 
 ## Let the chosen musician shape the idea
 

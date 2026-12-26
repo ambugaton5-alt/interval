@@ -1,7 +1,8 @@
-import { harmonyAt } from '../develop.js'
+import { performedChord } from '../develop.js'
 import { midi } from '../reasons.js'
 import { keys } from './keys.js'
 import { alto } from './alto.js'
+import { closure, contour, inflection, position, tradition, weight } from './human.js'
 
 export const musicians = [
   ['guitar', 'Guitarist'], ['piano', 'Pianist · grand'],
@@ -40,14 +41,17 @@ function accents(source, i) {
   return Math.max(-.18, Math.min(.18, (source[i].v - mean) * .9))
 }
 
-export function score(notes, { instrument, source, beat, style, chordAt, call, total, from = 0, before = null }) {
+export function score(notes, { instrument, source, beat, style, chordAt, call, total, from = 0, before = null, scale }) {
   const line = notes.map((n, j) => ({ ...n, v: Math.min(.98, Math.max(.32, n.v + accents(source, from + j))) }))
+  let inner = before?.inner
   return line.map((note, j) => {
     const index = from + j
-    const context = { instrument, beat, style, source, index, total, call,
+    const context = { instrument, scale, beat, style, source, index, total, call,
       last: index === total - 1, previous: line[j-1] || before, next: line[j+1] || null,
       chord: chordAt(note.t), nextChord: chordAt(note.t + note.length + .1) }
+    if (note.answer) note.inner = inner
     const events = instrument === 'sax' ? [alto(note, context)] : keys(note, context)
+    if (note.answer && events[1]) inner = note.inner = events[1].m
     return { note, events }
   })
 }
@@ -56,13 +60,13 @@ const SR = 48000
 
 // Keep a player's fingers or breath continuous even though the transport
 // hands over only a few notes at a time. No event is made from a log alone.
-export function part(client, instrument, sound, style) {
-  let current, before, index = 0, pitches = []
+export function part(client, instrument, sound, style, writer) {
+  let current, before, index = 0, pitches = [], basis, plan
   function play(notes, tag, source, call) {
     const seg = client.segs.at(-1), beat = 60 / seg.bpm
     const zero = (seg.zero + client.off + 128) / SR + seg.lead
-    const chordAt = t => harmonyAt(seg, (t - zero) * 1680 / beat)
-    const groups = score(notes, { instrument, beat, style, chordAt, source, call,
+    const chordAt = t => performedChord(seg, (t - zero) / beat)
+    const groups = score(notes, { instrument, scale: writer?.scale, beat, style, chordAt, source, call,
       total: call ? notes.length : pitches.length, from: call ? 0 : index, before: call ? null : before })
     return groups.map(({ note, events }) => {
       const t = sound.play(events[0], tag)
@@ -77,6 +81,17 @@ export function part(client, instrument, sound, style) {
   return {
     ...sound,
     get pitches() { return pitches },
+    get decision() { return plan?.decision },
+    heard(m) { writer?.heard(m) },
+    forget() {
+      writer?.clear()
+      plan = before = current = null
+      basis = pitches = []
+      index = 0
+    },
+    invitation(notes, idea, hand) {
+      return writer?.invitation(notes, idea, hand, client.segs.at(-1), client.off)
+    },
     call(notes, source) {
       const voiced = register(notes.map(n => n.m), instrument)
       return play(notes.map((n,i) => {
@@ -90,13 +105,36 @@ export function part(client, instrument, sound, style) {
         before = null
         current = batch.tag
         index = 0
-        pitches = register(melody(entry), instrument)
+        basis = pitches = register(melody(entry), instrument)
+        plan = null
       }
-      const source = entry?.heard || []
-      const line = batch.notes.slice(0, Math.max(0, pitches.length - index)).map((n, i) => ({
-        m: pitches[index+i], t: (n.f + client.off + 128) / SR,
-        length: n.d / SR, v: index + i === 0 ? .76 : index + i === pitches.length - 1 ? .72 : .66
-      }))
+      const source = entry?.heard || [], seg = client.segs.at(-1)
+      if (writer && basis.length) {
+        plan = writer.next(entry,basis,batch,index,seg)
+        if (plan) pitches = plan.line
+      }
+      const beat = 60 / seg.bpm, genre = tradition(style)
+      const line = batch.notes.slice(0, Math.max(0, pitches.length - index)).map((n, j) => {
+        const i = index+j, first = !i, last = i === pitches.length-1
+        const note = { m: pitches[i], t: (n.f + client.off + 128) / SR,
+          length: n.d / SR, v: first ? .76 : last ? .72 : .66 }
+        if (!plan) return note
+        const q = position(((n.f-seg.zero)/SR-seg.lead)/beat)
+        const horn = instrument === 'sax'
+        const leap = first ? 0 : Math.abs(note.m-pitches[i-1])
+        if (last) note.length = Math.min(note.length, beat*closure(genre,source,horn))
+        if (horn) {
+          note.v += inflection({first, leap, q, beats: note.length/beat}) + contour(pitches,i)
+        } else {
+          const pulse = weight(style,q)
+          note.v += .1*(pulse-.55)
+          if (!last && (instrument === 'ep' || genre === 'funk' || genre === 'prog'))
+            note.length *= instrument === 'ep' ? .62 + .23*pulse : .82 + .14*pulse
+          note.answer = true
+          note.offbeat = q % 24 >= 10
+        }
+        return note
+      })
       return play(line, batch.tag, source, false)
     }
   }

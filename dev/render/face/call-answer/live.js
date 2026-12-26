@@ -8,6 +8,8 @@ import { input, attach } from './input.js'
 import { explain, accepted } from './reasons.js'
 import { musicians, part } from './musicians/part.js'
 import { recordings, sampler } from './musicians/samples.js'
+import { study } from './musicians/human.js'
+import { writer } from './musicians/answer.js'
 
 // The client lives across visits. A previous Stop must finish before
 // the next load. A pending permission prompt must never block playback.
@@ -151,7 +153,9 @@ export function live(page) {
     pending = []
     due = false
     const line = notes.map(n => ({ ...n, t: start + n.at }))
-    planned = player ? player.call(line, idea.line) : line
+    const answer = player?.invitation(line, idea, page.hand)
+    if (answer) hint = answer.hint
+    planned = player ? player.call(answer?.line || line, idea.line) : line
     if (player) return refresh()
     const batch = planned
     voices = []
@@ -177,7 +181,8 @@ export function live(page) {
     while (pending.length && pending[0].f <= frame) {
       const n = pending.shift()
       turn.reply.push(n)
-      Object.assign(turn, explain(log, turn.reply, turn.you, player?.pitches))
+      player?.heard(n.m)
+      Object.assign(turn, explain(player?.decision || log, turn.reply, turn.you, player?.pitches))
       // A harmony under the final note is part of the sound. Keep
       // the melody on top when there is a double stop.
       if (!log?.said || turn.reply.length <= log.said.split(' ').length) mark(n)
@@ -194,6 +199,7 @@ export function live(page) {
     mic?.close()
     mic = null
     attacks.clear()
+    player?.forget()
     // A new input starts its pick IDs at one again.
     if (!log && turn.you.length) turn = { ...empty(), call: turn.call }
     memory.clear()
@@ -262,13 +268,20 @@ export function live(page) {
       client.tellNode('gain', { ch: 'lead', db: guitar ? 0 : -Infinity, ms: guitar ? 30 : .001 })
     ])
   }
-  async function seat(which, bank, mine) {
+  async function prepare(which) {
+    const [bank, model] = await Promise.all([recordings(client, which), study()])
+    return { bank, model }
+  }
+  async function seat(which, data, mine) {
     const guitar = which === 'guitar'
     await setLead(guitar)
     if (mine !== generation) return
     player?.close()
     player = guitar ? null : part(client, which,
-      sampler(client, which, bank, doc.fader?.lead, doc.style), doc.style)
+      sampler(client, which, data.bank, doc.fader?.lead, doc.style), doc.style,
+      writer({ instrument: which, style: doc.style, key: doc.key, meter: doc.meter, model: data.model,
+        name: page.song ? null : page.hand.name, scale: page.song ? null : page.hand.scale,
+        target: !page.song && page.hand.changed ? page.hand.target : null }))
     partner = chosenPartner = which
   }
   function changePartner(which) {
@@ -284,7 +297,7 @@ export function live(page) {
     refresh(true)
     // The current player can finish a phrase while the recordings load.
     // Loading must not hold up Stop or a microphone change.
-    const bank = which === 'guitar' ? Promise.resolve() : recordings(client, which)
+    const bank = which === 'guitar' ? Promise.resolve() : prepare(which)
     bank.then(data => queue(async () => {
       if (mine !== generation) return
       switching = true
@@ -336,7 +349,7 @@ export function live(page) {
       if (mine !== generation) return
       const tempo = doc.bpm
       const [,,bank] = await Promise.all([client.load(doc), sound.ready(page.hand.reach),
-        partner === 'guitar' ? null : recordings(client, partner)])
+        partner === 'guitar' ? null : prepare(partner)])
       if (mine !== generation) return
       await seat(partner, bank, mine)
       if (mine !== generation) return
@@ -357,6 +370,7 @@ export function live(page) {
   return {
     get partner() { return partner }, get joining() { return joining },
     get partnerOutput() { return player?.out },
+    get decision() { return player?.decision },
     changePartner,
     get tone() { return tone },
     get busy() { return !!(changing || switching || joining || playing && !ready) },
@@ -411,7 +425,7 @@ export function live(page) {
       due = first === 'band'
       previousTag = null
       posted.clear()
-      if (!due) { turn = empty(); memory.clear(); hint = '' }
+      if (!due) { turn = empty(); memory.clear(); player?.forget(); hint = '' }
       if (ready && wants) {
         switching = true
         const mine = generation

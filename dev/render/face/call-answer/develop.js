@@ -77,6 +77,12 @@ export function harmonyAt(seg, tick) {
   return b.chords.findLast(c => c.t <= tick - b.at + .001)?.sym ?? null
 }
 
+// A performed onset was rounded to a whole audio frame. Give a chord
+// boundary the same half-frame tolerance, including on a loop.
+export function performedChord(seg, beat) {
+  return harmonyAt(seg, (beat + .5 / 48000 * seg.bpm / 60) * 1680)
+}
+
 // Choose an ending, then leave it alone. A common tone earns its place
 // by lasting into a real chord change, even if the key does not change.
 
