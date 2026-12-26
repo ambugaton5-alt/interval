@@ -105,6 +105,8 @@ function soundChecks(base, list, env = process.env, drive = 'G:/', free = freeGB
   lines.push(existing ? 'Found    ' + band + '. The band keeps prepared sounds here.'
     : stat(disk)?.isDirectory() && !stat(band) ? 'New      ' + band + '. The band will make it on first use.'
     : absent(band));
+  lines.push(stat(join(band, 'people/band.bin'))?.size ? 'Ready    The new band has its book, so it plays metal and prog.'
+    : 'Missing  The new band has no book, so metal and prog are played the old way. Double-click Get ready.');
 
   const dirs = [path.resolve(base, env.IV_DECODED || 'C:/dev/Interval/dev/sound-lab/out/session-players/decoded'),
     join(base, 'dev/ensemble/out/decoded')];
@@ -117,7 +119,7 @@ function soundChecks(base, list, env = process.env, drive = 'G:/', free = freeGB
 
   dirs.forEach((dir, i) => lines.push((counts[i] ? 'Found    ' : 'Empty    ') + counts[i] + '/' + list.length + ' decoded parts in ' + dir));
   if (broken.length) lines.push('Check    ' + broken.length + ' incomplete parts. Restore the file or stereo pair starting with ' + broken[0] + '.');
-  if (missing.length) lines.push('Missing  ' + missing.length + ' decoded parts. From the top folder run node dev/ensemble/decode.mjs.');
+  if (missing.length) lines.push('Missing  ' + missing.length + ' decoded parts. Double-click Get ready, or from the top folder run node dev/ensemble/decode.mjs.');
   if (!missing.length && !broken.length) lines.push('Ready    All decoded parts are present. Either folder can supply a part.');
   return lines;
 }

@@ -16,7 +16,7 @@ If `C:\dev\one-neck` is there already, skip the `worktree` line.
 
 ## Get ready, once
 
-Double-click `dev\render\face\Get ready.cmd`. It prepares the recordings, teaches the new band and tries five styles, silently. Allow it a quarter of an hour the first time. At the end it says what is ready and what isn't. If something isn't, copy what the window says and carry on: the page opens all the same.
+Double-click `dev\render\face\Get ready.cmd`. It prepares the recordings, teaches the new band and tries five styles, silently. It took four minutes on a slower computer than yours, with the downloads already there. At the end it says what is ready and what isn't. If something isn't, copy what the window says and carry on: the page opens all the same. `Check this PC.cmd` looks without changing anything, whenever you wonder.
 
 It matters for one reason. **Without its book the new band can't play, and metal and prog quietly go back to the old one.** The black window behind the page says which it is.
 
@@ -36,7 +36,9 @@ If it says **Your saves can't be read**, press that, keep the file, and stop the
 | 4 | **Practice**, *Old faithful*, **Show me**. Guitar plugged in, press **Listen to me**, and go through **Hand**, **Strokes**, **Memory** and **Alone** | Does it hear your strokes, and is what it says about them true? |
 | 5 | Open a song you know and press **Hard bars** above its bars. **Hear it**, then **Play**. **Slower** and **Smaller** when it goes wrong, **Put it back** when it goes right | Are they the hard bars? Can you read both hands at speed? |
 
-Watch the neck while the band plays in 1 and 2. If it stutters, say in which style.
+**On your way out:** close the page and double-click `Time the neck.cmd` in the same folder. It takes under five minutes and wants the PC to itself, so go and get a coffee. Its first line says whether the neck holds 60 frames a second with the band playing. Every decision about the light waits for that line.
+
+Watch the neck while the band plays in 1 and 2 as well. If it stutters, say in which style.
 
 Say what you hear in plain words. *Bass too loud in funk* is enough to work from.
 
@@ -74,7 +76,7 @@ Also not here: the redrawn chord grips, and the improviser the band session bega
 
 ## What nobody has checked
 
-Any sound, by ear. The real sample library: levels were balanced with stand-ins. A real guitar into Listen or the tuner. The RTX 4080. Owner's own saves. `Get ready.cmd` on Windows itself: it was run piece by piece on another system.
+Any sound, by ear. The real sample library: levels were balanced with stand-ins. A real guitar into Listen or the tuner. The RTX 4080. Owner's own saves. The three new files to double-click: their work was tested, but on another system, never in Windows.
 
 ## If something is wrong
 
