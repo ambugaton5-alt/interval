@@ -8,9 +8,9 @@
 
 **Evidence.** [The report](../jobs/spotlight.md), with pictures, clips, numbers and what nobody has seen.
 
-**Risks.** Speed on a real card is unknown. On clay the lamp is about a tenth off the truth. `stage.js`, `ideas.js` and Practice are being worked on in another session: my change to `stage.js` is one import and the body of `aim()`.
+**Risks.** `one-neck` is at f150d2a now and clashes with this in six files, about 130 lines: `ONE-NECK.md`, `face.js`, `flat.js`, `idea-pictures.js`, `show.wgsl`, `stage.js`. Seven newer idea pages (`bars`, `boxes`, `circle`, `doors`, `homes`, `map`, `places`) still return a box from `spot(g)`, which here means no light. Each needs a meaning, and `{ ask: true }` while its question is open. Speed on a real card is unknown. On clay the lamp is about a tenth off the truth. `stage.js`, `ideas.js` and Practice are being worked on in another session: my change to `stage.js` is one import and the body of `aim()`.
 
-**Next.** Owner runs `Time the light.cmd` and says whether the light is calm enough, above all by day.
+**Next.** The join, by whoever Owner asks, with `tools/uses.cjs` widened to the seven pages. Owner runs `Time the light.cmd` and says whether the light is calm enough, above all by day.
 
 **Requests.**
 - *Whoever has `stage.js`*: a row *Study light: Auto, Off* in Settings, `keep({ lamp: 'off' })` or `'auto'`, and H in the list of keys.

@@ -6,6 +6,8 @@ Claude, 25 December 2026. Branch `claude/spotlight`, from `one-neck` at 32a0b79 
 
 Nobody has seen it on your card, and nobody has timed it. `Time the light.cmd` does that.
 
+**`one-neck` has moved on, and this no longer joins it by itself.** It was at 32a0b79 when I started and is at f150d2a now. Six files clash, about 130 lines in all: `ONE-NECK.md`, `face.js`, `flat.js`, `idea-pictures.js`, `show.wgsl` and `stage.js`. Seven idea pages have come since (`bars`, `boxes`, `circle`, `doors`, `homes`, `map`, `places`) that still ask for the old box. Here such a box gives no light at all, so nothing would break, but each needs its meaning written, and its question looked at, before the light is right there. None of my tests has seen them. I have not joined anything: you said not to. For Saturday this is a second folder beside `one-neck`, not a part of it.
+
 ## Look at this first
 
 ```
