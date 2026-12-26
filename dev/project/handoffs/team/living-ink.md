@@ -1,5 +1,27 @@
 # Living ink · Claude · claude/living-ink, from one-neck 9900541
 
+**Joined with `one-neck` · 26 December 2026, on Owner's word.** The light, the colours and the neck stand beside the study lamp. The eight clashes were two additions side by side each time. The last `one-neck` without this is 7b44762. The lamp was looked at over lit pieces, by night and by day: the pool, the pieces' own light and lit ink add up, and none washes the others out.
+
+**And with the grips (e17210d)**, which landed while the first join was being tested. One clash, in `model.js`, two additions. After it: `cards` 7347, `grips.test` and `touch.test`, `press`, `model`, `menu`, `stage`, `ideas`, `voices`, `signs` and `inks` pass, and the whole page was looked at in the plain drawing. For the grips session: `GRIPS.md` says the large neck draws its strings about 2.1 to 1. It is 3.3 to 1 now (`gauge()` in board.js).
+
+**Evidence on the joined tree, before the grips.** `press` 33, `pens` 33, `inks` 256, `signs` nothing covered, `warpline` 1970, `waits` 81194, `model` 7639383, `menu` 5031, `more` 163373222, `stage` 712, `ideas` 1056, `away` 5, `voices` 2195, `pictures` no issues, `point` 5307, `clay` 8, none failed. `lamp` 18, none wrong, with 8 paths a pixel, not its usual 512, which did not end here in 25 minutes. Its clay by night is off by 48% on the whole at that few paths, and by the same on 7b44762 without this work. Not run: `bars`, `homes`, `places`, `over`.
+
+**Added and pushed · 25 December 2026, late evening.** On Owner's word: the light, the colours and the neck itself. What and why: [the report](../jobs/living-ink.md), `INK.md` under *What the marks mean*, *The neck itself* and *Whose light*.
+
+**Hooks in files that are not mine, for the clay and spotlight session.** Owner asked for the light directly, so these are small edits in your files. Keep them when you join `claude/spotlight`:
+- `trace.wgsl`: `FOOT` 0 to 4, `FOOTD` .06 to .09, `GLIM` 11 to 4, `PANE` .5 to .35, `NIGHT` 1.22 to 1.8, new `GLINTN` 2.6 and `HOLEN` .16.
+- `show.wgsl`: `lampOn` (`GRAZE`, `RISE`); in `fsGlow` new `FACE` 1.5 and `FACED` 1: how much more a lamp throws than its own face shows; new `fsSeed`, `fsWide`, `fsCast`, `inkThrows` and `lumi`, and a term for them in `fsRoom` with `castT` at binding 12.
+- `face.js`: `LOOK.lamp`, `V.cast`, `V.cs`, `casting()` called before the room is drawn, `PROUD`, `THROW`; pipelines `seed`, `wide`, `cast` with the blend `share`; the names of the new settings an address can set.
+- `board.js`: the glazes of steps 2 to 7 (`CLAY`), so clay and ink agree.
+
+**For the page session.** `model.js` has a new setting `marks` (`dots`, `blocks`; `mk` in an address, kept like `spacing`), and `menu.js` lists it under The neck. Colour notes have the role `degree` with a hue, no longer `colour`: green is only what changed. **The chord cards still print tension in blue and away in green, against the neck.** Owner is asked.
+
+**Evidence.** `press` 33, `pens` 33, `inks` 256 (new), `signs` nothing covered, `arcs` clean, `warpline` 1970, `waits` 81194, `model` 7639383, `menu` 5031, `more` 163373222, `stage` 712, `ideas` 1056, `away` 5, `voices` 2195, `pictures` no issues. Not run: `bars`, `homes`, `places`, `over`. `pictures` ran before the neck was changed, the rest after.
+
+**When you join it.** `one-neck` at 7b44762 has the study lamp, so this clashes with it in eight places: `README.md` 1, `trace.wgsl` 2, `show.wgsl` 1, `face.js` 4. All are two additions side by side, none a disagreement. Run `python3 join-one-neck.py.txt` ([it](../jobs/living-ink/join-one-neck.py.txt)) in `dev/render/face` after `git merge` stops, and they are settled; `castT` then stands at binding 14. Tried in a throwaway copy: the picture is the same by night and by day, and `press` 33, `model` 7639383, `menu` 5031, `stage` 712, `ideas` 1056, `inks` 256 and `signs` pass there. The lamp over the desk has not been looked at together with lit pieces.
+
+**Risks.** Never seen on Owner's screen or timed on the RTX. Lit ink adds sixteen small passes a frame while it is lit. The foot was there before, so it should cost what it did.
+
 **Added and pushed · 25 December 2026, 16:50.** On Owner's word: **the gap**. Two scales with the same home play the same five notes, and the one that differs is left out for the player. It is what *Your turn* does on the Compare tab. [Picture](../jobs/living-ink-next/gap.webp), [the plan](../jobs/living-ink-next.md), and `INK.md` under *Your turn*. Changed: `view-more.js`, `yours.js`, `waits.js`, `pen.js`, `flat.js`, `model.js`. New fields `which` and `side`, in addresses `gp` and `gd`. Nothing of the page or of `hands.js`.
 
 **Two things of mine put right on the way.** A line printed in black lit up blue or green from the notes at its ends; now ink gives off its own colour only. By day a played note was harder to read than one still waiting; now it is not. On the plain neck, ink no longer runs over the pieces, and a voice that starts over waits again.

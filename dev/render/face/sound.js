@@ -54,6 +54,10 @@ export async function play(key, s, f, midi, when = 0, vel = .8, seconds = 0) {
   for (const v of voices) if (v.s === s && v.end > t) stop(v, t); b.start(t); const v = { key, s, f, midi, t, g, b, vel, env: c.env, base: n.rate, rate: n.rate, at: t, pos: 0, decay: set.decay || 0, end: t + c.buf.duration / n.rate }; voices.push(v); b.onended = () => { v.end = Math.min(v.end, ctx.currentTime); }; if (seconds) stop(v, t + seconds); return v;
 }
 export function stop(v, at = ctx.currentTime) { if (v.cut && v.cut <= at) return; if (v.t > at) { try { v.b.stop(); } catch {} v.cut = at; v.end = 0; return; } v.g.gain.cancelScheduledValues(at); v.g.gain.setTargetAtTime(0, at, .03); try { v.b.stop(at + .24); } catch {} v.end = Math.min(v.end, at + .24); v.cut = at; }
+// A hand laid on some strings: what rings there stops, in a moment if that is asked for.
+export function hush(strings, wait = 0) { if (!ctx) return; const at = ctx.currentTime + wait; for (const v of voices) if (strings.includes(v.s) && v.t <= at && v.end > at) stop(v, at); }
+// Notes that were asked for and have not sounded yet.
+export function drop(strings) { if (!ctx) return; const at = ctx.currentTime; for (const v of voices) if (strings.includes(v.s) && v.t > at + .002) stop(v, at); }
 export function silence(at = ctx?.currentTime) { era++; for (const v of voices) if (v.end > at) { if (v.t > at) { try { v.b.stop(); } catch {} v.end = 0; } else stop(v, at); } }
 // Push a sounding string sharp, or slide it: the same note goes on, and move() hands its light to the next place.
 export function bend(v, semitones, glide = .012) { const t = ctx.currentTime, r = v.base * 2 ** (semitones / 12); v.pos += Math.max(0, t - v.at) * v.rate; v.at = Math.max(t, v.t); v.rate = r; v.b.playbackRate.setTargetAtTime(r, t, glide); if (v.end > t) { const end = t + Math.max(.05, v.b.buffer.duration - v.pos) / r + .1; v.end = v.cut ? Math.min(v.end, end) : end; } }      // slid down, a recording runs slower and so lasts longer

@@ -1,0 +1,32 @@
+# The light of ink that sounds, for the marks of grips/chart.js. From this folder: python3 - SHAPES grips/clay < tools/lamps.py.txt   Needs numpy, Pillow and scipy. SHAPES is what tools/mark-shapes.sh leaves.
+# A mark is flat ink and its face is the lamp. A tile is 18 mm at 9 pixels a millimetre. Rows: four strengths. Columns, four each (a plain note, the root, home, a new note): the face; and by night what scatters in the eye. What is kept is only what is added to the mark at rest. What falls on the paper is not here: pool.js works it out.
+# Nothing is made brighter by itself: K says how strong the ink glows at full beside white card in the room's light, the same for every ink.
+import sys, numpy as np; from PIL import Image; from scipy.signal import fftconvolve
+D,OUT=sys.argv[1:3]; P=162; LEV=(.1,.25,.5,.85); Y=np.array([.2126,.7152,.0722]); up=lambda v: np.where(v<=.0031308,v*12.92,1.055*np.maximum(v,1e-9)**(1/2.4)-.055); sm=lambda a,b,x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+def sdf(s): return np.fromfile(f'{D}/{s}.sdf','float32').reshape(324,324).reshape(162,2,162,2).mean((1,3))
+# What glows reddens as it dims: the neck's own rule (show.wgsl), from Planck's law through the eye's curves, 2800 K at full.
+lamp=lambda l: l*np.array([1,.90,.74])*np.array([l**-.090,l**.055,l**.42])
+# A screen can show no more than white. Above HOLD a colour is held back, in part as a whole, so that it stays that colour, and in part each of its three lights by itself, as in film and in the eye, which turns a hot orange golden and not pink.
+soft=lambda v,H: np.where(v<H,v,H+(1-H)*(1-np.exp(-(v-H)/(1.6*(1-H)))))
+def shown(v,mix):
+    m=np.maximum(v.max(-1,keepdims=True),1e-6); HOLD=.62; return v*soft(m,HOLD)/m*(1-mix)+soft(v,HOLD)*mix
+# Light scatters in the eye. How much of what falls on it from a point turns up at an angle a (degrees) beside it: the CIE's general glare equation (146:2002), for an eye of 35. A card is seen from 36 inches with 33 pixels to a string on his screen, so a millimetre of it is .052 of a degree. On a larger chart the same spot is a wider angle away and gets less, in proportion: chart.js sees to that. What the screen does show scatters in the real eye; what is added here is only for the light it can't show.
+DEG=.0521; yy,xx=np.mgrid[-P:P+1,-P:P+1]; a=np.maximum(np.hypot(xx,yy)/9*DEG,.1); PSF=(10/a**3+(5/a**2+.05/a)*(1+(35/62.5)**4)+.00125)*(DEG/9*np.pi/180)**2*(np.hypot(xx,yy)>0)
+# rest: the neck's own inks (board.js). by: the colour each gives off. Black has no colour of its own: it glows as anything black does that is hot.
+FILM=.955; lin=lambda v: np.where(v<=.04045,v/12.92,((v+.055)/1.055)**2.4)      # how much of the card the film covers, as the canvas counts it
+MODE={'night':dict(rest=[[.624,.552,.423],[1,.195,.098],[.266,.456,.888],[.180,.640,.340]],by=[[1,.92,.78],[1,.17,.022],[.10,.34,1],[.07,.85,.26]],card=[.0165,.0154,.0141],K=14,mix=.36),
+      'day':dict(rest=[[.0085,.0070,.0058],[.325,.0245,.0042],[.0045,.0215,.1650],[.0060,.0940,.0360]],by=[[1,.66,.27],[1,.115,.012],[.07,.27,1],[.05,.72,.18]],card=[.478,.446,.399],K=12,mix=.45)}
+SHAPE=['circle','diamond','square','hex']; edge=1-sm(4.6,8.9,np.hypot((np.arange(P)+.5)/9-9,((np.arange(P)+.5)/9-9)[:,None]))[...,None]
+for mode,m in MODE.items():
+    A=np.zeros((P*4,P*8,4)); card=np.array(m['card'])
+    for r in range(4):
+        d=sdf(SHAPE[r]); inn=np.clip(.5-d*9,0,1)[...,None]; rest=lin(up(np.array(m['rest'][r]))*FILM+up(card)*(1-FILM)); face=(.22+.78*sm(-.1,2.2,-d))[...,None]; C=np.array(m['by'][r])      # dimmest at the rim, where it has to come up through more ink (INK.md)
+        for j,l in enumerate(LEV):
+            on=rest+m['K']*lamp(l)*C*face; see=shown(on,m['mix']); parts=[(0,(up(see)-up(rest))*inn)]
+            if mode=='night': veil=np.dstack([fftconvolve((np.maximum(0,on-see)*inn)[...,c],PSF,mode='same') for c in range(3)])*edge; parts.append((4,(up(np.minimum(1,card+veil))-up(card))*(1-inn)))
+            for part,g in parts: g=np.maximum(0,g); g[g<.0025]=0; a_=g.max(2,keepdims=True); A[j*P:(j+1)*P,(r+part)*P:(r+part+1)*P]=np.dstack([np.where(a_>0,g/np.maximum(a_,1e-4),0),a_])
+        mid=lambda l: (shown(rest+m['K']*lamp(l)*C*face,m['mix'])[P//2-9:P//2+9,P//2-9:P//2+9].mean((0,1))@Y); f=lambda p,q: (max(p,q)+.05)/(min(p,q)+.05); lo,hi=1e-5,1.
+        for _ in range(40):
+            v=(lo*hi)**.5; lo,hi=(v,hi) if mid(v)<.18 else (lo,v)
+        print(mode,SHAPE[r],'number at rest %.1f to 1'%f(rest@Y,card@Y),'lit',*('%.1f'%f(mid(l),.0072) for l in LEV),'turns at',round(hi**(1/.68),4))
+    Image.fromarray(np.uint8(np.round(np.clip(A,0,1)*255)),'RGBA').save(f'{OUT}/lamp-{mode}.webp',quality=94,method=6,exact=True)
