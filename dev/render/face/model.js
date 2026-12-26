@@ -46,7 +46,11 @@ export function clean(partial) {
   st.ref = stop(tun, o.ref); st.held = stops(tun, o.held, 12); st.measure = Array.isArray(o.measure) ? stops(tun, o.measure, 2) : null; if (Array.isArray(o.custom)) { const c = [...new Set(o.custom.filter(x => Number.isInteger(x) && x >= 0 && x < 12))].sort((a, b) => a - b); if (c.length) st.custom = c; }
   st.against = ['parallel', 'relative'].includes(o.against) ? o.against : o.against && typeof o.against === 'object' && ONE.scale.includes(o.against.scale) ? { tonic: readable(o.against.tonic ?? st.tonic, o.against.scale), scale: o.against.scale } : 'parallel';
   if (st.from != null || st.to != null) { const a = st.from ?? 0, b = Math.min(st.to ?? tun.frets, tun.frets); if (b - a < 3) st.from = st.to = null; else if (st.to != null) st.to = b; }
-  let s = st; const own = s.tab === 'neck' || s.tab === 'boxes'; if (own && o.near && typeof o.near === 'object') s.box = neck.nearBox(s, o.near); for (let i = 0; i < 5; i++) { const fix = VIEWS[s.tab].settle(context(s)); if (!fix || !Object.keys(fix).length) break; s = { ...s, ...fix }; } return s;
+  let s = st; const own = s.tab === 'neck' || s.tab === 'boxes'; if (own && o.near && typeof o.near === 'object') s.box = neck.nearBox(s, o.near); for (let i = 0; i < 5; i++) { const fix = VIEWS[s.tab].settle(context(s)); if (!fix || !Object.keys(fix).length) break; s = { ...s, ...fix }; }
+  // The three buttons use existing views. Only remember a deliberate choice on the plain neck.
+  if (s.tab === 'neck' && s.sys === 'caged' && !s.route && !s.custom && !s.triads && !s.match && !s.shift && !s.yours &&
+      !s.octaves && !s.deg && !s.over && !s.sevenths && [3, 5, 7].includes(o.layer) && ({ 3: 'chord', 5: 'penta', 7: 'scale' })[o.layer] === s.show) s.layer = o.layer;
+  return s;
 }
 
 // ---- The scene ----

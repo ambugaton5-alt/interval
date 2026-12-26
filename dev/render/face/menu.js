@@ -1,6 +1,7 @@
 // What the player can ask the neck for, in one list. The five tabs, their three controls called Show and their loose switches become one question, sorted by how many things are being looked at.
 // Pure. model.js still answers everything: a choice here is only a change to its state, and any control of its own that has no place in these lists is handed back by rest(), so nothing it can do is out of reach (tools/menu.cjs).
 import * as model from './model.js';
+import { core, makeKey } from './kit.js';
 
 // near is where the hand was, so that a box is found again. Every choice on the neck starts from the same bare neck, and adds one thing.
 const BARE = { octaves: false, triads: false, match: false, shift: false, route: null, custom: null, seams: 'none' }, neck = set => ({ tab: 'neck', ...BARE, ...set }), chords = set => ({ tab: 'chords', prog: null, bar: 0, ...set }), two = set => ({ tab: 'intervals', measure: null, ...set });
@@ -51,7 +52,35 @@ export const chosen = state => ITEMS.find(i => i.is(state)) ?? ITEMS.find(i => i
 export function choose(state, item, hand = null) {
   const set = { ...item.set }, sym = state.tab === 'chords' ? state.symbol : state.over; if (typeof set.against === 'object') set.against = { tonic: state.tonic, ...set.against, ...(state.scale === set.against.scale ? { scale: 'dorian' } : {}) };
   if (set.tab === 'neck') Object.assign(set, { over: item.follows ? sym : null, box: 'box' in set ? set.box : state.tab === 'neck' ? state.box : null }); if (set.tab === 'chords') Object.assign(set, { over: null, symbol: item.id === 'common' ? null : sym }); if (item.box && set.box == null && !hand) set.box = 0;
-  if (set.tab === 'neck' && hand && (state.box != null || item.box)) Object.assign(set, { box: 0, near: { from: hand.from } }); return model.clean({ ...state, ...set });
+  if (set.tab === 'neck' && hand && (state.box != null || item.box)) Object.assign(set, { box: 0, near: { from: hand.from } }); return model.clean({ ...state, ...set, layer: null });
+}
+
+// Add notes to the home chord without changing hand. Offer five only when those
+// five are in the scale and the chord is the same major or minor triad.
+const sizes = { 3: 'chord', 5: 'penta', 7: 'scale' };
+const canLayer = plain({ sys: 'caged', show: id => ['schord', 'chord', 'spenta', 'penta', 'scale'].includes(id) });
+export function layers(state) {
+  if (state.yours || !canLayer(state)) return [];
+  const key = makeKey(state.tonic, state.scale), d = key.degrees;
+  if (d.length !== 7 || ![3, 4].includes(d[2].step) || d[4].step !== 7) return [];
+  return core(key).two ? [3, 5, 7] : [3, 7];
+}
+export function layer(state, n) {
+  if (!layers(state).includes(n)) return null;
+  const view = choose(state, ITEMS.find(i => i.id === sizes[n]));
+  return model.clean({ ...view, deg: 0, sevenths: false, over: null, symbol: null, layer: n });
+}
+
+// Keep the selected view's title and sounds. Each visible note takes its mark
+// from the same full picture, even before the notes beside it come in.
+export function layerScene(state) {
+  if (!state.layer || !layers(state).includes(state.layer)) return null;
+  const view = model.scene(state), full = model.scene(model.clean({ ...state, show: 'roles' }));
+  const shown = new Set(view.notes.map(n => n.midi % 12));
+  const notes = full.notes.filter(n => shown.has(n.midi % 12)), roles = new Set(notes.map(n => n.role));
+  const key = full.key.filter(k => !k.role || roles.has(k.role) || notes.some(n => n.ring === k.role));
+  const frameNotes = full.notes.map(n => n.role === 'rest' ? n : { ...n, solid: true });
+  return { ...view, notes, key, frameNotes, frets: full.frets, caption: state.layer === 7 ? full.caption : view.caption };
 }
 // Why a choice cannot be made in this key or tuning, or null. The model's own reason where it gives one.
 export function closed(state, item) {
