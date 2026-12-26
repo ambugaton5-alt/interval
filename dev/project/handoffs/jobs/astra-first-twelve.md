@@ -1,33 +1,39 @@
+Before sitting down, no. Keep Saturday's five things. Use this list when you want to follow a sound into the Library.
+
 # The first twelve
 
 ## Doubts first
 
-I would start with the eighteenth picture. It gives you a string, a fret and a reason to move. I would take my own Five boxes off the first visit. It opens with “you already know it” and asks for twelve places before you have played five notes. The best place to start on that page is **Show me**.
+The frozen shelf has 79 distinct pictures. The four comparisons below came from an earlier cold walk of that shelf. Its successor changed round restart, a test and a handoff. The pictures in the comparison did not change. No one has played this order with a guitar or judged it by ear. Fret positions assume a six-string guitar in standard tuning. The thick E is string 6.
 
-I judged what you can do with a guitar within a few seconds of opening each picture. I could see the invitations, read the answers and check where the notes land. No one played or heard this sequence. This is my proposed order for someone who likes scales, metal, prog and jazz. I asked about starting with a riff or a chord change instead. The order is a recommendation. No shelf has moved.
+I would cut the quiz from the first view of my own Out of the box. The three open strings are already a chord. Let the player find that out before asking what is missing. I would also move pulse from ninth in my earlier sequence to first. A muted stroke gives both hands something to do before they need note names.
 
-## Start here
+## Where the order comes from
 
-Numbers after each title are positions on the original shelf. One pick stroke, one held note or one choice is enough to move on.
+[Kim Perlak at Berklee](https://online.berklee.edu/courses/guitar-for-beginners) starts with bass lines, introduces strumming and power chords in lesson two, then a pentatonic pattern and improvising before the more formal theory work. [Chelsea Green](https://press.rebus.community/sightreadingforguitar/) puts simple rhythms and open strings together. That's why the first move here is audible even with the left hand resting on the strings.
 
-| Order | Picture | What carries over to your hand |
-| --- | --- | --- |
-| 1 | **Build it before boxing it** · 18 | Pick the open third string. Go two frets to A, two more to B. Now “whole step” has a distance. |
-| 2 | **One sound, several places** · 02 | Keep that B on string 3, fret 4. Match the B the picture gives you on string 4, fret 9. Same sound in a second place. |
-| 3 | **Why the shape bends** · 05 | Now cross more strings. Stack fourths at fret 3. On string 2 move to fret 4. Switch to All fourths to see why. |
-| 4 | **One chord to the next** · 09 | Use that second string. Leave G and B ringing and move D up two frets to E. You made G into Em by moving one finger. |
-| 5 | **Out of the box** · 04 | Keep the Em you just made. Press **Show five** and add A or D to E, G and B. Make a tiny answer that finishes on E. |
-| 6 | **A line follows the chords** · 26 | Take B from that handful. When Em gives way to C, try C one fret up. A change of chord has given your line somewhere to go. |
-| 7 | **One note, two homes** · 10 | Now hold still over a change. Choose **I’ll play it**, hold F♯ on string 4 at fret 4 and sing the last note before the page plays it. |
-| 8 | **Mode ruler** · 22 | Keep G as home and press **Darker** twice from Ionian. Hear F♯ become F, then B become B♭. Try G, B♭ and E over G Dorian. |
-| 9 | **Accent** · 59 | Keep one of those notes. Pick eight even strokes and lean on strokes 1, 4 and 7 in bar two. The phrase changes with one pitch. |
-| 10 | **3-3-2** · 71 | Keep the same three accents and let the other five strokes miss the strings. Count the shortest gap across the repeat. There are still eight eighths. |
-| 11 | **Odd metre** · 44 | Take one eighth away. Play the printed groups of 2 + 2 + 3 and feel how much sooner the first hit comes around. |
-| 12 | **Breakdown** · 76 | Keep listening for groups, back in four. Mute the strings and match the five kicks. Leave the snare on 3 alone. Now the right hand has a riff. |
+[Thaddeus Hogarth's Berklee course](https://www.coursera.org/learn/guitar) puts two chords before formal note reading, single-string scale work before triad construction and pentatonic soloing later. The teachers disagree about where scales belong. They give the hands a sound to recognise early. Here the G string leads into a small E minor chord, the same finger change becomes a jazz line, then the right hand takes over for prog and metal. The order and the guitar examples are my own.
+
+## Open in this order
+
+Search the titles under Library, Pictures. Numbers in parentheses refer to the original shelf. If a question covers the drawing, use **Show me**. There's no need to answer it first.
+
+| | Picture | Play now | Why it follows |
+|---|---|---|---|
+| 1 | **Beat** (34) | Rest the fretting hand lightly across the strings. Pick four soft downstrokes with the click. Let the upstrokes miss. | One sound makes it easy to hear where the beat falls. |
+| 2 | **Build it before boxing it** (18) | Keep that pulse. Pick string 3 open, then at frets 2 and 4. Hear G, A, B. | The right hand keeps its job while a whole step becomes a distance. |
+| 3 | **One sound, several places** (02) | Hold the B at fret 4. Match it with open string 2, then with fret 9 on string 4. | The last pitch stays still while the hand moves. |
+| 4 | **Out of the box** (04) | Sound strings 3, 2 and 1 open, G, B and E. Let them ring together. Press **Show five** and slip A into that line. | Open B is already inside E minor. A adds a new way to get there. |
+| 5 | **One chord to the next** (09) | Pick strings 4, 3 and 2 open for G. Fret just string 4 at 2 for Em. Hold G and B through both. | You can get back to the same Em by moving one note of G. |
+| 6 | **A line follows the chords** (26) | When Em goes to C, take open string 2 up to fret 1. Play B, then C. | The moving chord tone can be the whole melody. |
+| 7 | **Swing** (60) | Repeat B on a downstroke and C on the upstroke. Keep the downstroke steady and let C arrive later. | The two notes are familiar enough to hear the effect of changing their spacing. |
+| 8 | **Accent** (59) | Go back to even spacing. Mute the strings and lean on strokes 1, 4 and 7 of eight, as in the second bar. | Now it is the weight of a stroke that changes the phrase. |
+| 9 | **3-3-2** (71) | Keep those three accents. Let the other strokes pass over the strings. Count **ONE two three · ONE two three · ONE two**. | Leaving space makes the three groups audible. |
+| 10 | **Odd metre** (44) | Keep the short pulses even. Regroup as **ONE two · ONE two · ONE two three**, then come round again. | Both the grouping and the length changed. The next downbeat arrives one eighth earlier. |
+| 11 | **Breakdown** (76) | Go back to four beats. Let the palm touch the low E near the bridge. Match the five kick hits, leaving the snare on 3 alone. | The groups can sound uneven even when the bar has four beats. |
+| 12 | **Mode ruler** (22) | Choose E. In Aeolian play open low E, fret 2, open E. Go one step **Darker** to Phrygian. Try fret 1 instead of 2. | One fret gives the low-string rhythm its Phrygian colour. Take it to **E phrygian prog metal** in Find. |
 
 ![The second bar of Accent, the three remaining strokes, seven eighths and a five-hit breakdown](astra-first-twelve/weight.jpg)
-
-If there are only five minutes, go straight from 18 to 02 and back. Can you move the last note of your little line onto another string without changing its sound?
 
 ## What I would change
 
@@ -54,22 +60,22 @@ Of the first 31 cards, **20 put a question and choices above an unmarked neck**.
 
 ### Cut repeated rhythm cards and fix the practice part
 
-- **34 Beat, 51 Eighth note, 62 Straight eighths.** All three open on the same eight down and up strokes. Keep one. Let the player tap four, say the ands, then play all eight. Keep the vocabulary searchable.
+- **34 Beat, 51 Eighth note, 62 Straight eighths.** All three use the same eight positions. Beat makes the upstrokes lighter. Eighth note drops the click lane. Straight eighths brings it back at a higher tempo. Keep one entrance with those three choices. Let the player tap four, say the ands, then play all eight. Keep the vocabulary searchable.
 - **60 Swing + 61 Shuffle.** Compare them with straight eighths at the same speed. The pictured upstrokes in both examples arrive two thirds of the way through the beat. Their counts, weighting and starting speeds differ. Let the player change one of those things at a time. This example cannot define the whole feel of jazz swing.
 - **67 Half-time and double-time.** The two bars show ordinary time and half-time. Add a third bar with the snare on each “and”, or cut “and double-time” from the title.
 - **44 Odd metre.** It says “Nobody counts to seven” beside the numbers 1 to 7. Leave the seven positions in place and count **1 2 · 1 2 · 1 2 3** beneath them.
 
 ![The three sets of straight eighths, the two late upstrokes and the missing third feel in Half-time and double-time](astra-first-twelve/time.jpg)
 
-- **73 D-beat and 75 Double kick.** Each asks about the kick. The [guitar part builder](../../../render/face/rhythm/page.js#L27) takes the snare first on a drums-only chart. In [Double kick](../../../render/face/rhythm/examples.js#L265) that leaves the guitarist playing twice against sixteen kicks. At first, let me pick every other kick slowly, then try the ones between. Keep 76 as the model for joining guitar and drums.
+- **73 D-beat and 75 Double kick.** Each asks about the kick. Outside Strokes, the [guitar part builder](../../../render/face/rhythm/page.js#L27) takes the snare first on a drums-only chart. In [Double kick](../../../render/face/rhythm/examples.js#L265) that leaves the guitarist playing twice against sixteen kicks. At first, let me pick every other kick slowly, then try the ones between. Keep 76 as the model for joining guitar and drums.
 - **01 Theory map, 35 Tempo and 36 Metronome.** Cut from the first shelf. Keep the map as an index and Tempo inside Metronome. Put a quiet bar within reach there. 37 Gap click gives the foot something to prove.
 - **My Play it trial.** On its separate branch, outside this inventory, the same D, F and B can belong to Dorian and melodic minor. “The bright sixth that makes it Dorian” oversells what three notes can tell you. Ask for one audible comparison over Dm7, B against B♭, before adding a second set of instructions. Four empty bars might feel like the band broke. That needs a real player.
 
 ## How I checked
 
-At d361336, the Library rendered **79 distinct pictures**. There was one map, four about the neck, twelve about harmony, eight about scales and keys, five about melody and form, and 49 about rhythm. The two pictures on the separate distance branch belong to the light walk. They did not appear in this Library.
+On the earlier branch at d361336, the Library rendered **79 distinct pictures**. There was one map, four about the neck, twelve about harmony, eight about scales and keys, five about melody and form, and 49 about rhythm. The separate pitch and distance work is outside this inventory.
 
-I started `node dev/render/face/serve.mjs 41858` in the checkout. In a disposable folder with Playwright I ran `node cold.cjs`, then `python3 sheet.py` and `python3 verify.py`. Cold means a new Chromium context with empty local and session storage for every card. The browser binary and local server stayed up. At 1500 × 800, muted, reduced motion, plain drawing, I opened Library, checked the whole list against the first list and clicked the actual card. For each opening I kept the first screen and the visible controls before touching an answer. I looked at all ten numbered contact sheets. The two lower pictures in the arrival comparison come from a separate return visit with Show me. The statements about the guitar part also use the source. No personal song, microphone, audio recording or save was used.
+The earlier walk started `node dev/render/face/serve.mjs 41858` in the checkout. In a disposable folder with Playwright I ran `node cold.cjs`, then `python3 sheet.py` and `python3 verify.py`. Cold means a new Chromium context with empty local and session storage for every card. The browser binary and local server stayed up. At 1500 × 800, muted, reduced motion, plain drawing, I opened Library, checked the whole list against the first list and clicked the actual card. For each opening I kept the first screen and the visible controls before touching an answer. I looked at all ten numbered contact sheets. The two lower pictures in the arrival comparison come from a separate return visit with Show me. The statements about the guitar part also use the source. No personal song, microphone, audio recording or save was used.
 
 ```
 79 cards
@@ -79,3 +85,6 @@ finished 79 failed []
 ```
 
 The checks rejected a reused profile, a different picture, an empty answer panel, a zero-width panel, zero buttons, a missing instrument scene and a page error. The raw captures and scripts stayed outside Git. The four figures here are static excerpts. No lesson, drawing or ordering changed.
+
+
+On fdaf0d1 I compared the changes since that walk, inspected the four image pairs again and checked the teaching outlines linked above. I did not rerun all 79 cold openings. The report check printed `12 rows in order, 4 readable comparisons, 3 teaching sources, 4 planted faults rejected`. The faults were a repeated position, a missing picture, a wrong shelf ID and stripped source links.
