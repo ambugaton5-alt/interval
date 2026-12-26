@@ -18,6 +18,20 @@ function players(doc, modern, part) {
 }
 function snapshot(s, fps, view) {
   const time = new Date().toISOString(), {band, state, ex, ui, song} = s;
+  const context = {v:1, time, address:location.href, volume:state.volume, fps,
+    drawing:document.body.dataset.ready, view:s.model.clean(state)};
+  if (ex?.id === 'improvise') {
+    const practice = ex.practice, {doc} = practice, backing = band.ours;
+    const playing = backing.playing(), at = playing && backing.where();
+    const pos = playing && backing.raw().position(), bar = (at?.bar ?? 0)+1;
+    return structuredClone({...context, practice, id:ex.id, page:ex.name, form:null,
+      title:s.scene.title, style:doc.style, tonic:state.tonic, scale:state.scale,
+      tempo:pos?.seg?.bpm || doc.bpm, seed:doc.seed, band:'new', playing,
+      sectionName:bar > 8 ? 'Alone' : bar > 4 ? 'By ear' : at?.name,
+      bar, beat:(at?.beat ?? 0)+1, performanceBar:pos?.bar, counting:!!at?.counting,
+      book:playing ? !!backing.forms().face?.learned : null,
+      studio:backing.ready() ? backing.studio() : null, ...players(doc,true)});
+  }
   const drill = ex?.kind === 'drill' ? {id:ex.id, turn:ex.turn, k:ex.k, pick:ex.pick,
     pair:ex.pair, bars:ex.bars, open:ex.open} : null;
   const playing = band.playing(), modern = !drill && band.isNew(), heard = playing && band.where();
@@ -38,7 +52,7 @@ function snapshot(s, fps, view) {
   const panel = ['players','tuner','tools','practice','library'].includes(ui.panel?.id) ? ui.panel.id : null;
   const mix = players(doc, modern, part);
   return structuredClone({
-    v:1, time, page, address:location.href, panel, idea, bars, drill,
+    ...context, page, panel, idea, bars, drill,
     title:drill ? ex.name : song?.title, id:drill ? ex.id : song?.id,
     style:doc?.style, tonic:drill ? ex.key.replace(/m$/, '') : state.tonic,
     scale:drill ? (ex.x.minor ? 'minor' : 'major') : state.scale, tempo:performance?.seg?.bpm || bpm,
@@ -47,10 +61,10 @@ function snapshot(s, fps, view) {
     seed:doc && (doc.seed ?? 1), playing, counting:!!heard?.counting,
     band:modern ? 'new' : 'original', book:active ? !!active.learned : null,
     studio:modern && band.ours.ready() ? band.ours.studio() : null, ...mix,
-    soloist:doc?.soloist, volume:state.volume, fps, drawing:document.body.dataset.ready,
+    soloist:doc?.soloist,
     // Only this PC sees the original arrangement. Returning is a visit,
     // even for an evicted scale track or a renamed personal song.
-    form, only:!drill && song?.only, speed:state.tempo, view:s.model.clean(state)
+    form, only:!drill && song?.only, speed:state.tempo
   });
 }
 function describe(n) {
@@ -83,6 +97,15 @@ async function recall(s,n,restore) {
   const track = n.form && {id: 'note:'+crypto.randomUUID(), title:n.title, form:n.form};
   s.halt();
   s.go('play');
+  if (n.practice) {
+    const {tonic, scale, practice:{change, faster}} = n;
+    const {inst, tuning, capo} = n.view;
+    s.change({inst,tuning,capo},'back');
+    s.showIdea('improvise',{tonic,scale,change,faster,from:'Play'},null);
+    if (s.ex?.id !== 'improvise') throw Error();
+    if (n.playing) await s.ex.playFromNote(n);
+    return;
+  }
   if (n.drill) {
     // Drills start at the beginning. Leave the saved bar in view, paused,
     // without ever looking it up on the song waiting behind the exercise.

@@ -19,3 +19,9 @@ The integrated ideas module imports the backing from the repository tree. Root-r
 The full Find audit found six changed destinations after the new term registrations, including B7 becoming a degree and a barre chord losing its beginner lesson. Resolve the collisions in find.js alone. Keep the original search assertions and all picture registrations. No change to lessons or other owners' files.
 
 The newer lesson view puts N05 in the active Five boxes article, while FS04 is still in the standalone reader. Check both destinations explicitly in tools/figures.cjs. Look for the failing console request and any affected standalone reading buttons. Scope includes the page's own head and exact reader checks if confirmed. No changes to artwork, engines or cards.
+
+## Exercise notes in the second copy
+
+Following the successful individual exercise and note checks I traced their shared path. Play it borrows band.ours directly, so the ordinary song position can belong to the song left behind. Check notes inside that exercise too. Only the joined checkout needs play-it/page.js, say-it.js and a separate browser check. Use the exercise's active document, position and choices. The existing band and its musical decisions stay unchanged. No work requested of the other lanes.
+
+Check Saturday's Hard bars and Old faithful with the same care. Bring across the note code, the practice check and the local rhythm page setting from say-it. Keep the stage rhythm block intact.

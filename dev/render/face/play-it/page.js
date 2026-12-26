@@ -3,6 +3,7 @@ import * as model from '../model.js';
 import { keyOf, keyWords, makeKey } from '../kit.js';
 import { position, view, colour } from './hand.js';
 import { makeBacking, plan } from './band.js';
+import { tempo } from '../over.js';
 
 export function playIt(P, K, o) {
   const {el, backing: band} = P;
@@ -13,7 +14,8 @@ export function playIt(P, K, o) {
   const vamp = makeBacking(o.tonic,o.scale);
   // The chart may use the other spelling of home. Keep the ruler's name here.
   const chord = vamp.text.split('|')[1].trim().replace(/^[A-G][b#]?/,home).replace(/b/g,'♭').replace(/#/g,'♯');
-  let change = false, faster = false, turn = 0, second = false, busy = false, loading = false;
+  let change = canChange && o.change === true, faster = o.faster === true;
+  let turn = 0, second = false, busy = false, loading = false;
   let ticket = 0, frame, mic, listening = false, request = 0, message = '';
   const pressed = new Set();
   function mark(n) {
@@ -88,7 +90,9 @@ export function playIt(P, K, o) {
     message = typeof why === 'string' ? why : '';
     if (!leaving) P.redraw();
   }
-  async function play() {
+  const backing = () => change ? makeBacking(o.tonic,o.scale,true) : vamp;
+  const play = () => start();
+  async function start(mark) {
     if (busy) return stop();
     const mine = ++ticket;
     busy = loading = true;
@@ -96,9 +100,11 @@ export function playIt(P, K, o) {
     P.playing();
     try {
       P.startBand();
-      const doc = change ? makeBacking(o.tonic,o.scale,true) : vamp;
+      const doc = backing();
       band.round(plan(faster));
-      const ok = await band.play(doc,{countIn:true});
+      const ok = mark
+        ? await band.play(tempo(doc,mark.tempo),{bar:mark.bar-1, countIn:mark.counting})
+        : await band.play(doc,{countIn:true});
       if (mine !== ticket) return;
       if (!ok) return stop('The band could not start. You can still try the notes on the neck.');
       loading = false;
@@ -148,6 +154,9 @@ export function playIt(P, K, o) {
     // Undo belongs to the song behind this borrowed page.
     undo(){}, press:k=>/^[1-7mM\[\]]$/.test(k),
     loose:()=>[], spot:()=>null, draw:()=>{}, words, play, stop, touch,
+    // This page owns its backing even when the song behind it uses the other band.
+    get practice(){return {change, faster, doc:busy && !loading ? band.forms().doc : backing()};},
+    playFromNote:start,
     get busy(){return busy;},
     // Only direct presses or a confident pitch from the input may ink a waiting note.
     handLevels(into) {
