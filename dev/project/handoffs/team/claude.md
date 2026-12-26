@@ -2,11 +2,11 @@
 
 **Owner.** “Astra has finished a few updates, including a camera simulation. Please vett, polish, and seamlessly integrate.” Then, at 01:07: “I don't want quizzes in this app.”
 
-**The rule, for every lane.** No quizzes. A page opens with everything printed. No Guess first, Show me, answer choices, or any question that comes back later to be asked again. Cards say what a picture shows. At 04:25 Owner narrowed it: a quiz is an explicit question with a hidden answer. Playing from memory is welcome, so Your turn stays, and Hide the fingers and Bars to try again, which this session had taken out, are back. `tools/no-quiz.cjs` checks every picture, word, card and chord page. See [ONE-NECK.md](../../../render/face/ONE-NECK.md).
+**The rule, for every lane.** No quizzes. A page opens with everything printed. No Guess first, Show me, answer choices, or any question that comes back later to be asked again. Cards say what a picture shows. At 04:25 Owner narrowed it: a quiz is an explicit question with a hidden answer. Playing from memory is welcome, so Your turn stays, and Hide the fingers and Bars to try again, which this session had taken out, are back. So is Take it out in Five boxes, at 04:35. `tools/no-quiz.cjs` checks every picture, word, card and chord page. See [ONE-NECK.md](../../../render/face/ONE-NECK.md).
 
 **Joined.** `codex/together` (`distance`, `pitch`, `chord`, `already-drawn`, `play-it`, `say-it`, `first-hour`), `windows-day`, `lit-walk`, `first-thirty-seconds` up to f879a53, `harmony`, `first-twelve`, on top of the living ink and the grips.
 
-**Taken out.** Guess first and Show me on every page. The missing box in Five boxes. Hide the answer in Out of the box. Practice's *Worth another look*. The marking on the By ear pages, which now name what you hear. Old dates in the player's store are left alone and never read. Old visits saved in the middle of a question open printed.
+**Taken out.** Guess first and Show me on every page. Hide the answer in Out of the box. Practice's *Worth another look*. The marking on the By ear pages, which now name what you hear. Old dates in the player's store are left alone and never read. Old visits saved in the middle of a question open printed.
 
 **Put right on the way.** Two ways of hiding the definition had locked each other shut. Rhythm pages offered to play over a scale. Eight-string charts were cut off by their cards in a small window. `decode.mjs` says to install Chrome when it can't find it.
 
