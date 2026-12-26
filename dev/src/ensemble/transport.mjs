@@ -4,15 +4,51 @@
 import { T, homeName, parseKey } from './theory.mjs'; import { nextMode } from './modes.mjs';
 import { Song, resumed } from './song.mjs'; import { fluent, rehearse } from './ensemble.mjs';
 import { Session, STEP } from './session.mjs';
-import { unwarp } from './feel.mjs'; import { heard } from './leads/player.mjs'; import { overhearing } from './leads/reply.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { holds } from './choices.mjs';
+import { unwarp } from './feel.mjs'; import { heard } from './leads/player.mjs'; import { overhearing } from './leads/reply.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { holds } from './choices.mjs'; import { countedBeats } from './chart.mjs';
 const SR = 48000, LEAD = .12, PREP = .03;
 
 /** Where practice goes next. Up a fourth is how players usually go round the keys. Darker and brighter keep the home note and change the scale around it, one note at a time. */
 export function nextKey(key, D) { const step = { fourths: 5, up: 1, tones: 2, down: 11 }[D.key] ?? (D.key === 'any' ? 1 + Math.floor((D.dice || Math.random)() * 11) : 5), way = { darker: 1, brighter: -1 }[D.key], mode = way ? nextMode(key.mode, way) : key.mode; return `${homeName(way ? key.pc : key.pc + step, mode)} ${mode}`; }
 
+// Windows span written bars, which can have different metres.
+function passage(bars, { a, z }) {
+  const tick = beat => {
+    for (const b of bars) {
+      const n = countedBeats(b.m);
+      if (beat <= n) return b.at + beat * b.len / n;
+      beat -= n;
+    }
+    throw Error('No such passage.');
+  };
+  if (!Number.isInteger(a) || !Number.isInteger(z) || a < 0 || a >= z) throw Error('No such passage.');
+  return { start: tick(a), end: tick(z) };
+}
+
 export class Transport {
   constructor({ drummers = null, post = () => {}, tell = () => {}, horizon = .15 } = {}) { Object.assign(this, { drummers, post, tell, horizon, mode: 'off', full: true, instrument: 'lead', on: false, leg: null, next: null, n: 0, latency: 0, heardAny: 0, range: null, seen: 0, countIn: false, drill: null, gaps: null, watch: false, rounds: 0, staying: null, ending: false }); }
   load(doc) { this.song = doc instanceof Song ? doc : new Song(resumed(doc, this.song?.doc), { drummers: this.drummers }); return this; }
+
+  // The same written events used for playback and export. Read without
+  // loading a different song onto the live transport or cutting off a note.
+  drumBars({ doc, at = 0 }) {
+    const song = doc ? new Song(doc, { drummers: this.drummers }) : this.song;
+    const { tl, tracks } = song.score(), rows = [];
+    const start = tl.bars[at]?.at ?? 0;
+    // A written bar may appear in several choruses. Prefer the current pass.
+    const played = new Map();
+    for (const b of tl.bars) {
+      const first = played.get(b.ci);
+      if (!first || (first.at < start && b.at >= start)) played.set(b.ci, b);
+    }
+    for (const i of played.keys()) rows[i] = [];
+    if (song.silent().includes('drums')) return rows;
+    for (const { t, lane, v } of tracks.drums ?? []) {
+      const b = tl.barAt(Math.max(0,t));
+      if (b.i === played.get(b.ci)?.i && t < b.at + b.len)
+        rows[b.ci].push({ beat: Math.max(0, t - b.at) / T, lane, v });
+    }
+    return rows;
+  }
 
   /** Where the ears are, in written time, for a frame of audio. */
   tick(leg, frame) { return ((frame - leg.zero) / SR - LEAD) * leg.bpm / 60 * T; }
@@ -25,13 +61,24 @@ export class Transport {
     // With a soloist, the band plays the performance that was worked out with them. While that isn't ready, the band plays on its own.
     const given = s.doc.pair ? s.score() : s.doc.soloist && mode === 'off' && fluent && s.made?.solo ? pass && this.take2?.doc === s.doc && this.take2.pass === pass && this.take2.score || s.made : null;
     const ses = new Session({ given, song: o, seed: o.seed, mode, band: this.full, horizon: this.horizon, instrument: this.instrument, start, id: ++this.n * 1e6 }), B = ses.score.tl.bars, r = this.range; let end = ses.score.len; if (r && B[r[1] - 1]) end = B[r[1] - 1].at + B[r[1] - 1].len;
-    return { ses, pass, start, end, bpm: ses.bpm, zero: 0, loop: s.doc.loop || !!r };
+    if (this.win) ses.limit = end = Math.min(end, this.win.end);
+    return { ses, pass, start, end, bpm: ses.bpm, zero: 0, loop: s.doc.loop || !!r || !!this.win };
   }
-  play(frame, { bar = null, chart = null, only = null } = {}) { // chart: a bar of the written chart to start on. only: the first and last of them, to go round and round
-    this.stop(); this.frozen = null; this.rounds = 0; const at = this.song; if (chart != null || only) { const B = this.song.score().tl.bars, i = c => Math.max(0, B.findIndex(b => b.ci === c)); if (only) { const a = i(only[0]); this.range = [a, a + only[1] - only[0] + 1]; } bar ??= i(chart ?? only[0]); } bar ??= this.range?.[0] ?? 0; let start = 0; if (bar) { const p = this.make({}), b = p.ses.score.tl.bars[bar]; if (!b) throw Error(`There is no bar ${bar + 1}.`); start = b.at; }
-    const leg = this.make({ start, mode: this.mode }); if (this.now) frame = Math.max(frame, this.now()); let lead = PREP; if (this.countIn) lead += this.count(leg, frame, start); leg.zero = frame + Math.round((lead - start / T * 60 / leg.bpm) * SR); this.leg = leg; this.on = true; this.segment(leg, at); this.advance(frame); return this;
+  play(frame, { bar = null, chart = null, seg = 0, only = null, win = null } = {}) { // chart: a bar of the written chart to start on. only: the first and last of them, to go round and round
+    this.stop();
+    // A passage is measured in beats of the supplied chart. Its end is exclusive.
+    this.win = win ? passage(this.song.chart.bars, win) : null;
+    this.frozen = null; this.rounds = 0; const at = this.song; if (chart != null || only) { const B = this.song.score().tl.bars, i = c => Math.max(0, B.findIndex(b => b.ci === c)); if (only) { const a = i(only[0]); this.range = [a, a + only[1] - only[0] + 1]; } bar ??= i(chart ?? only[0]); } bar ??= this.range?.[0] ?? 0; let start = 0;
+    if (bar || seg) {
+      const b = this.make({}).ses.score.tl.bars[bar];
+      if (!b) throw Error(`There is no bar ${bar + 1}.`);
+      // A segment indexes the written chord. The time between changes need not be even.
+      start = b.at + (b.chords[seg]?.t ?? 0);
+    }
+    if (this.win && (start < this.win.start || start >= this.win.end)) start = this.win.start;
+    const leg = this.make({ start, mode: this.mode }); leg.zero = frame + Math.round((PREP - start / T * 60 / leg.bpm) * SR); this.seen = frame; const early = [...leg.ses.advance(leg.ses.now + STEP + 1)]; leg.ses.out.length = 0; this.foresee(leg); /* the opening is written, and the first look ahead taken, before the clock starts. A heavy band takes a tenth of a second over each */ if (this.now) frame = Math.max(frame, this.now()); let lead = PREP; if (this.countIn) lead += this.count(leg, frame, start); leg.zero = frame + Math.round((lead - start / T * 60 / leg.bpm) * SR); this.leg = leg; this.on = true; this.segment(leg, at); for (const m of early) this.send(leg, m); this.advance(frame); return this;
   }
-  count(leg, frame, start) { const m = leg.ses.score.tl.barAt(start).m, n = m.beats || 4, beat = 60 / leg.bpm; this.post({ k: 'post', list: Array.from({ length: n }, (_, i) => ({ f: frame + Math.round((PREP + LEAD + i * beat) * SR), ch: 'drums', k: 'on', id: 9e8 + i, tag: 'count', lane: 'X', v: i ? .5 : .7, d: 4800 })) }); return n * beat; }
+  count(leg, frame, start) { const m = leg.ses.score.tl.barAt(start).m, n = countedBeats(m), beat = m.len / T / n * 60 / leg.bpm; this.post({ k: 'post', list: Array.from({ length: n }, (_, i) => ({ f: frame + Math.round((PREP + LEAD + i * beat) * SR), ch: 'drums', k: 'on', id: 9e8 + i, tag: 'count', lane: 'X', v: i ? .5 : .7, d: 4800 })) }); return n * beat; }
   stop() { if (!this.on) return; this.on = false; this.leg = this.next = this.again = null; this.fresh = this.ending = false; this.staying = null; this.post({ k: 'stop' }); this.tell({ k: 'stopped' }); }
 
   /** The soloist thinks while the band plays: first about this chart, if it has just changed, then about what to play the next time round. A few milliseconds at a time. */
@@ -65,7 +112,7 @@ export class Transport {
     if (!this.on) return; this.seen = frame; if (this.drill && !this.next) this.practise(this.leg, frame); const L = this.leg, N = this.next; this.run(L, frame); this.ponder(L); this.foresee(L); this.study(L);
     if (N) { this.run(N, frame); if (frame >= N.from) this.take(N, frame); }
     else if (L.held && this.tick(L, frame) > L.held[1] - this.lookahead(L) && this.tick(L, frame) < L.held[1] + T) { L.ses.limit = L.held[1]; this.queue({ start: L.held[0], pass: L.pass + 1, at: L.held[1], why: 'loop', held: L.held }); }
-    else if (L.loop && this.tick(L, frame) > L.end - this.lookahead(L)) { const s = this.range ? L.ses.score.tl.bars[this.range[0]].at : 0; this.queue({ start: s, pass: L.pass + 1, at: L.end, why: 'loop' }); }
+    else if (L.loop && this.tick(L, frame) > L.end - this.lookahead(L)) { const s = this.win?.start ?? (this.range ? L.ses.score.tl.bars[this.range[0]].at : 0); this.queue({ start: s, pass: L.pass + 1, at: L.end, why: 'loop' }); }
     else if (!L.loop && this.tick(L, frame) > L.end + T * 60 / 60 * 1.2 * L.bpm / 60) { this.on = this.ending = false; this.leg = this.staying = null; this.tell({ k: 'ended', frame }); }
   }
   /** Every so many times through the chart the band moves on by itself: a little faster, or into the next key. It happens in the last bar, so the change lands where the chart starts again. */
@@ -78,7 +125,7 @@ export class Transport {
   lookahead(L) { return L.ses.hz + L.bpm / 60 * T * .35; }
   run(leg, frame) { const to = this.tick(leg, frame); if (to < Math.floor(leg.ses.now / STEP + 1 + 1e-6) * STEP && !leg.ses.inbox.some(e => (e.seen ?? e.t) <= to)) return; for (const m of leg.ses.advance(to)) this.send(leg, m); leg.ses.out.length = 0; }
   send(leg, m) {
-    if (m.k === 'notes') { const quiet = this.everyone ? [] : this.song.silent(), list = []; for (const n of m.notes) { if (quiet.includes(n.ch) && m.who === 'band') continue; if (this.gaps && m.who === 'band' && this.out(leg, n.f + leg.zero)) continue; n.f += leg.zero; n.at = m.at; list.push(n); leg.ring ||= []; if (n.ch !== 'drums') leg.ring.push([n.f + n.d, n.ch, n.id, n.m, n.f]); } if (leg.ring?.length > 400) leg.ring = leg.ring.filter(r => r[0] > this.seen); if (list.length) leg.begun = true; this.post({ k: 'post', list, ...(leg.fresh ? { fresh: true, from: leg.from } : {}) }); if (this.watch) this.show(list); if (this.watch === 'all') this.tell({ k: 'played', who: m.who, notes: list.filter(n => n.k === 'on').map(n => ({ f: n.f, d: n.d, ch: n.ch, m: n.m ?? null, lane: n.lane || null, v: n.v, art: n.art || null, bend: n.bend, vib: n.vib, leg: n.leg, from: n.from, gms: n.gms, swell: n.swell })) }); if (m.who === 'partner') this.tell({ k: 'reply', tag: m.tag, notes: list.map(n => ({ m: n.m, f: n.f, d: n.d, ch: n.ch })) }); }
+    if (m.k === 'notes') { const quiet = this.everyone ? [] : this.song.silent(), list = []; for (const n of m.notes) { if (quiet.includes(n.ch) && m.who === 'band') continue; if (this.gaps && m.who === 'band' && this.out(leg, n.f + leg.zero)) continue; n.f += leg.zero; if (this.win) { const z = this.frame(leg, leg.end); n.f = Math.max(n.f, this.frame(leg, leg.start)); if (n.f >= z) continue; if (n.d != null) n.d = Math.min(n.d, z - n.f); } /* a chosen passage ends where it ends, for the notes that lean too */ n.at = m.at; list.push(n); leg.ring ||= []; if (n.ch !== 'drums') leg.ring.push([n.f + n.d, n.ch, n.id, n.m, n.f]); } if (leg.ring?.length > 400) leg.ring = leg.ring.filter(r => r[0] > this.seen); if (list.length) leg.begun = true; this.post({ k: 'post', list, ...(leg.fresh ? { fresh: true, from: leg.from } : {}) }); if (this.watch) this.show(list); if (this.watch === 'all') this.tell({ k: 'played', who: m.who, notes: list.filter(n => n.k === 'on').map(n => ({ f: n.f, d: n.d, ch: n.ch, m: n.m ?? null, lane: n.lane || null, v: n.v, art: n.art || null, bend: n.bend, vib: n.vib, leg: n.leg, from: n.from, gms: n.gms, swell: n.swell })) }); if (m.who === 'partner') this.tell({ k: 'reply', tag: m.tag, notes: list.map(n => ({ m: n.m, f: n.f, d: n.d, ch: n.ch })) }); }
     else if (m.k === 'withdraw') { this.post({ k: 'cancel', tag: m.tag, rel: 45, heard: this.heardAny }); this.tell({ k: 'withdraw', why: m.why, tag: m.tag }); }
   }
   /** For a page that lights a neck: what the guitarist and the soloist strike, a moment before it is heard. */
@@ -91,14 +138,14 @@ export class Transport {
   }
   /** An edit can make the song longer or shorter. Come in on the same bar of the chart, as near as possible to where we are. */
   same(L, N, start, at) {
-    const A = L.ses.score.tl, B = N.ses.score.tl, i = A.bars.findLastIndex(b => b.at <= at + 1), a = at >= L.end - 1 ? null : A.bars[i], inside = a ? at - a.at : 0, here = B.bars.find(b => start >= b.at && start < b.at + b.len); if (!a || here && start < N.end && (here.ci === a.ci || !B.bars.some(b => b.ci === a.ci))) return start < N.end ? start : 0;
-    const pick = B.bars.filter(b => b.at < N.end && (b.ci === a.ci || !B.bars.some(x => x.ci === a.ci))).sort((x, y) => Math.abs(x.at - at) - Math.abs(y.at - at))[0]; return pick ? pick.at + Math.min(inside, pick.len - T) : 0;
+    const A = L.ses.score.tl, B = N.ses.score.tl, i = A.bars.findLastIndex(b => b.at <= at + 1), a = at >= L.end - 1 ? null : A.bars[i], inside = a ? at - a.at : 0, here = B.bars.find(b => start >= b.at && start < b.at + b.len), is = b => b.k === a.k; /* the same bar of the same part, wherever it is now */ if (!a || here && start < N.end && (is(here) && here.sec.i === a.sec.i || !a.sec.of && (is(here) || !B.bars.some(is)))) return start < N.end ? start : 0;
+    const pick = B.bars.filter(b => b.at < N.end && (is(b) || !B.bars.some(is))).sort((x, y) => (a.sec.of ? (x.sec.i !== a.sec.i) - (y.sec.i !== a.sec.i) : 0) || Math.abs(x.at - at) - Math.abs(y.at - at))[0]; return pick ? pick.at + Math.min(inside, pick.len - T) : 0;
   }
   take(N, frame) {
     const L = this.leg, s = N.ses; s.adopt(L.ses, N.shift); this.leg = N; this.next = null; if (N.fresh) { N.fresh = this.fresh = false; } const kept = N.why === 'tempo'; if (!kept && L.ring) { const off = L.ring.filter(r => r[0] > N.from + 2400 && r[4] < N.from - 200).map(([, ch, id, m]) => ({ f: Math.max(N.from, frame + 1440), ch, k: 'off', id, m, rel: 70 })); if (off.length && N.why !== 'loop') this.post({ k: 'post', list: off }); }
     this.segment(N); if (N.why !== 'loop') this.tell({ k: 'changed', why: N.why, frame: N.from }); if (this.again) { const w = this.again; this.again = null; this.adopt(w); }
   }
-  segment(leg) { const tl = leg.ses.score.tl; this.tell({ k: 'segment', winks: (leg.ses.score.winks || []).map(({ kind, bar, n, a, words }) => ({ kind, bar, n, at: a, words })), solo: leg.ses.score.solo?.spans || null, zero: leg.zero, lead: LEAD, bpm: leg.bpm, start: leg.start, end: leg.end, pass: leg.pass, len: tl.len, bars: tl.bars.map(b => ({ at: b.at, len: b.len, ci: b.ci, n: b.n, s: b.sec.i, beats: b.m.beats, chords: b.chords.map(c => ({ t: c.t, sym: c.sym })) })), sections: leg.ses.score.sections.map(s => ({ label: s.label, role: s.role, from: s.from, n: s.n, you: s.you })) }); }
+  segment(leg) { const tl = leg.ses.score.tl; this.tell({ k: 'segment', winks: (leg.ses.score.winks || []).map(({ kind, bar, n, a, words }) => ({ kind, bar, n, at: a, words })), solo: leg.ses.score.solo?.spans || null, zero: leg.zero, lead: LEAD, bpm: leg.bpm, start: leg.start, end: leg.end, repeat: this.win?.start, pass: leg.pass, len: tl.len, bars: tl.bars.map(b => ({ at: b.at, len: b.len, ci: b.ci, n: b.n, s: b.sec.i, beats: countedBeats(b.m), chords: b.chords.map(c => ({ t: c.t, sym: c.sym })) })), sections: leg.ses.score.sections.map(s => ({ label: s.label, role: s.role, from: s.from, n: s.n, you: s.you })) }); }
 
   /** Change the song. If it is playing, the change waits for a bar line. */
   change(fn, why = 'edit') {
@@ -107,8 +154,8 @@ export class Transport {
   /** Bring the song as it now stands into the performance, at the next bar line, or the next beat when only the speed has changed. */
   adopt(why = 'edit', bars = false) {
     if (!this.on) { this.post({ k: 'swap' }); this.fresh = false; return; } if (this.next?.begun) { this.again = this.again && this.again !== 'tempo' ? this.again : why; return; } // a version whose first notes are already on their way gets its turn first
-    if (this.next) { this.next = null; this.leg.ses.limit = Infinity; } // whatever was lined up is off, and so is the place where it would have cut in
-    const L = this.leg, B = L.ses.score.tl.bars, now = this.tick(L, this.seen), room = this.lookahead(L) + (.07 + L.ses.score.tl.barAt(Math.max(0, now)).i * .0015) * L.bpm / 60 * T; const lines = why === 'tempo' && !bars ? B.flatMap(x => Array.from({ length: Math.max(1, Math.round(x.len / T)) }, (_, k) => ({ i: x.i, at: x.at + k * T }))) : B; let b = lines.find(x => x.at >= now + room && x.at < L.end); if (!b) { const s = this.range ? B[this.range[0]].at : 0; if (L.loop) this.queue({ start: s, at: L.end, pass: L.pass + 1, why }); else this.run(L, this.seen); return; }
+    if (this.next) { this.next = null; this.leg.ses.limit = this.win ? this.leg.end : Infinity; } // whatever was lined up is off, and so is the place where it would have cut in
+    const L = this.leg, B = L.ses.score.tl.bars, now = this.tick(L, this.seen), room = this.lookahead(L) + (.07 + L.ses.score.tl.barAt(Math.max(0, now)).i * .0015) * L.bpm / 60 * T; const lines = why === 'tempo' && !bars ? B.flatMap(x => Array.from({ length: Math.max(1, Math.round(x.len / T)) }, (_, k) => ({ i: x.i, at: x.at + k * T }))) : B; let b = lines.find(x => x.at >= now + room && (!this.win || x.at >= L.start) && x.at < L.end); if (!b) { const s = this.win?.start ?? (this.range ? B[this.range[0]].at : 0); if (L.loop) this.queue({ start: s, at: L.end, pass: L.pass + 1, why }); else this.run(L, this.seen); return; }
     L.ses.limit = b.at; this.run(L, this.seen + Math.round((.06 + b.i * .0015) * SR)); this.queue({ start: b.at, at: b.at, pass: L.pass, why });
   }
   /**
@@ -118,7 +165,7 @@ export class Transport {
    */
   cue(to, { stay = this.staying != null, whole = false } = {}) {
     if (!this.on) return null; const L = this.leg, tl = L.ses.score.tl, B = tl.bars, S = L.ses.score.sections, now = this.tick(L, this.seen), here = tl.barAt(Math.max(0, now)), i = typeof to === 'number' ? to : S.map((s, k) => [k, s.role]).filter(x => x[1] === to).sort((a, b) => ((a[0] - here.sec.i + S.length) % S.length || S.length) - ((b[0] - here.sec.i + S.length) % S.length || S.length))[0]?.[0], sec = S[i]; if (!sec || sec.role === 'end') return null; if (this.next?.begun) return { late: true, section: i };
-    if (this.next) { this.next = null; L.ses.limit = Infinity; } this.frozen = null; const room = this.lookahead(L) + (.07 + here.i * .0015) * L.bpm / 60 * T, ok = b => b.at >= now + room && b.at < L.end && (!whole || b.ci === 0), at = B.find(ok)?.at ?? L.end, ci = at >= L.end ? 0 : tl.barAt(at).ci, own = B.filter(b => b.sec.i === i), start = (own.find(b => b.ci === ci) || own[0]).at; this.staying = stay ? i : null;
+    if (this.next) { this.next = null; L.ses.limit = Infinity; } this.frozen = null; const room = this.lookahead(L) + (.07 + here.i * .0015) * L.bpm / 60 * T, ok = b => b.at >= now + room && b.at < L.end && (!whole || b.ci === b.sec.bars[0]), at = B.find(ok)?.at ?? L.end, ci = at >= L.end ? 0 : tl.barAt(at).ci, own = B.filter(b => b.sec.i === i), start = (own.find(b => b.ci === ci) || own[0]).at; this.staying = stay ? i : null;
     L.ses.limit = at; this.run(L, this.seen + Math.round(.07 * SR)); const N = this.queue({ start, at, pass: L.pass, why: 'cue', held: stay ? [own[0].at, own.at(-1).at + own.at(-1).len] : null }); return { section: i, at: N.from, bar: tl.barAt(Math.min(at, L.end - 1)).i, late: false };
   }
   /** Stay in the section that is playing, or go on with the song. */
@@ -126,7 +173,7 @@ export class Transport {
   /** Bring it home: the band plays the last chord together where the chart comes round, and stops. */
   finish() {
     if (!this.on || this.ending) return null; const s = this.song.twin(); s.set({ loop: false, ending: true }, 'the end'); this.frozen = s; const L = this.leg; if (this.next?.begun) { this.frozen = null; return null; } if (this.next) { this.next = null; L.ses.limit = Infinity; }
-    const P = this.make({}), end = P.ses.score.sections.find(x => x.role === 'end'), B = L.ses.score.tl.bars, now = this.tick(L, this.seen), room = this.lookahead(L) + .1 * L.bpm / 60 * T, at = B.find(b => b.at >= now + room && b.at < L.end && b.ci === 0)?.at ?? L.end; if (!end) { this.frozen = null; return null; } this.staying = null; this.ending = true; L.ses.limit = at; this.run(L, this.seen + Math.round(.07 * SR)); const N = this.queue({ start: end.at, at, pass: L.pass, why: 'end' }); this.frozen = null; return { at: N.from };
+    const P = this.make({}), end = P.ses.score.sections.find(x => x.role === 'end'), B = L.ses.score.tl.bars, now = this.tick(L, this.seen), room = this.lookahead(L) + .1 * L.bpm / 60 * T, at = B.find(b => b.at >= now + room && b.at < L.end && b.ci === b.sec.bars[0])?.at ?? L.end; if (!end) { this.frozen = null; return null; } this.staying = null; this.ending = true; L.ses.limit = at; this.run(L, this.seen + Math.round(.07 * SR)); const N = this.queue({ start: end.at, at, pass: L.pass, why: 'end' }); this.frozen = null; return { at: N.from };
   }
   setMode(mode, full = this.full) { this.mode = mode; this.full = full; const s = this.leg?.ses; if (!s) return; if (mode === 'off') s.withdraw('listening is off'); if (s.mode === 'off') { s.ear.phrase = []; s.lastOffer = s.now; } s.mode = mode; s.full = full; }
   setInstrument(w) { this.instrument = w; if (this.leg) this.leg.ses.partner.instrument = w; }

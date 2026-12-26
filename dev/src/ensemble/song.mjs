@@ -12,13 +12,13 @@ import { sheetFor, desk2 } from './mix.mjs';
 import { strip, sing } from './players.mjs';
 import { recolour, carry, ABOUT } from './modes.mjs';
 import { pairScore, firstHalf } from './pairs.mjs';
-import { tasteOf, holds } from './choices.mjs'; import { native } from './idiom.mjs'; import { plainly } from './gentle.mjs';
+import { sound as sane, written, lift } from './own.mjs'; import { tasteOf, holds } from './choices.mjs'; import { native } from './idiom.mjs'; import { plainly } from './gentle.mjs';
 
 export const VERSION = 1;
 const START = {
   v: VERSION, title: '', text: '', key: null, meter: '4/4', group: null, bpm: 0, style: 'rock', seed: 1,
   controls: { space: .5, variation: .5, energy: .5 }, crew: null, cast: {}, quiet: {}, yours: null, direct: {}, sound: {},
-  locks: {}, fixed: [], handed: [], beat: null, fill: null, hook: null, melody: null, clash: {}, insert: [], form: null, edits: [],
+  locks: {}, fixed: [], handed: [], beat: null, fill: null, hook: null, melody: null, clash: {}, insert: [], form: null, rhythms: {}, edits: [],
   loop: false, ending: true, tune: true, soloist: null, seconds: 110, blocks: null, pace: null, exact: false, approach: 'talk', stay: false, level: {}, fader: {}, desk: {}, taste: null, pair: null, ease: 0, chosen: null,
 };
 /** What decides who plays: another style, count or seed brings other people. Another key, scale, tempo or chord doesn't. */
@@ -67,7 +67,7 @@ export class Song {
     const d = this.doc, pick = k => d[k];
     return {
       chart: this.chart, style: this.style, ending: d.ending && !d.loop, insert: d.insert.length ? d.insert : null, drummers: this.drummers,
-      ...Object.fromEntries(['seed', 'controls', 'approach', 'loop', 'seconds', 'blocks', 'pace', 'form', 'hook', 'melody', 'cast', 'locks', 'fixed', 'handed', 'crew', 'direct', 'clash', 'tune', 'stay', 'taste', 'ease'].map(k => [k, pick(k)])), ...(c => c ? { first: c, seed: c.seed } : {})(this.chosenFor()), ...extra,
+      ...Object.fromEntries(['seed', 'controls', 'approach', 'loop', 'seconds', 'blocks', 'pace', 'form', 'hook', 'melody', 'cast', 'locks', 'fixed', 'handed', 'crew', 'direct', 'clash', 'tune', 'stay', 'taste', 'ease', 'rhythms'].map(k => [k, pick(k)])), ...(c => c ? { first: c, seed: c.seed } : {})(this.chosenFor()), ...extra,
     };
   }
   /** Each chord edit is replayed on the performance before it, so only its neighbors move. */
@@ -79,7 +79,7 @@ export class Song {
   }
   /** The band as it was written, with a soloist in front of it. The solo is remembered, so a new tempo, sound or part doesn't make them start thinking again. */
   *joined(s, spans, doc, take) {
-    const key = JSON.stringify([doc.text, doc.key, doc.meter, doc.group, doc.style, doc.seed, doc.stay, doc.soloist, doc.controls.space, doc.tune ? s.hook : 0, spans, take, tasteOf(doc.taste)]), had = this.solos.get(key), x = { ...s, tracks: { ...s.tracks }, band: s, take };
+    const key = JSON.stringify([doc.text, doc.key, doc.meter, doc.group, doc.style, doc.seed, doc.stay, doc.soloist, doc.controls.space, doc.tune ? s.hook : 0, spans, take, tasteOf(doc.taste, doc.style)]), had = this.solos.get(key), x = { ...s, tracks: { ...s.tracks }, band: s, take };
     if (had) { x.tracks.lead = had.lead; x.solo = had.solo; if (doc.soloist === 'whole') support(x, spans.map(([a, z]) => ({ a, z })), had.solo.said, had.solo.notes); return x; }
     yield* improvising(x, { sing, fluent, seed: (doc.seed + take * 7919) % 1e6, spans, theme: doc.tune ? s.hook : null, strict: !!doc.stay, follow: doc.soloist === 'whole', tries: 18 }); this.solos.set(key, { lead: x.tracks.lead, solo: x.solo }); if (this.solos.size > 12) this.solos.delete(this.solos.keys().next().value); return x;
   }
@@ -113,9 +113,9 @@ export class Song {
     return { ...s, ch: Object.fromEntries(Object.entries(s.ch).map(([n, c]) => [n, move(n) ? { ...c, gain: (c.gain || 0) + move(n) } : c])) };
   }
   /** Whether every note has several recordings, and which side of a doubled guitar somebody is on (dsp/takes.mjs). */
-  hands(s) { const d = this.doc; if (d.pair || !holds(tasteOf(d.taste).takes, d.style)) return s; /* the two halves of an idea pair are the same down to the recording */ return { ...s, ch: Object.fromEntries(Object.entries(s.ch).map(([n, c]) => [n, { ...c, takes: true, ...(s.ch.gtrR && (n === 'gtr' || n === 'gtrR') ? { side: n === 'gtr' ? 0 : 1 } : {}) }])) }; }
+  hands(s) { const d = this.doc; if (d.pair || !holds(tasteOf(d.taste, d.style).takes, d.style)) return s; /* the two halves of an idea pair are the same down to the recording */ return { ...s, ch: Object.fromEntries(Object.entries(s.ch).map(([n, c]) => [n, { ...c, takes: true, ...(s.ch.gtrR && (n === 'gtr' || n === 'gtrR') ? { side: n === 'gtr' ? 0 : 1 } : {}) }])) }; }
   instruments() {
-    const d = this.doc, own = styleOf(d.style), known = tasteOf(d.taste).idiom ? native(own) : own, st = d.ease ? plainly(known) : known, who = this.players(), s = sheetFor(st, d.sound, who && sounds(who, st)); if (who) { const was = desk2.studio; let plain = s; if (was) { desk2.studio = false; try { plain = sheetFor(st, d.sound, sounds(who, st)); } finally { desk2.studio = was; } } return { ...s, ch: balanced(who, s.ch, plain.ch) }; } if (!d.stay || d.tune || !s.ch.gtr2) return s;
+    const d = this.doc, own = styleOf(d.style), known = tasteOf(d.taste, d.style).idiom ? native(own) : own, st = d.ease ? plainly(known) : known, who = this.players(), more = who && sounds(who, st), base = sheetFor(st, d.sound, more), extra = Object.fromEntries(written(d.form).filter(w => !base.ch[w]).map(w => [w, { drums: 'rock', bass: 'finger', keys: 'piano', keys2: 'syn:pad' }[w] || (st.heavy ? 'METAL' : 'CLEAN')])), s = Object.keys(extra).length ? sheetFor(st, d.sound, { ...more, ...extra }) : base; const add = x => ({ ...x, ch: { ...x.ch, ...Object.fromEntries(Object.keys(extra).filter(w => s.ch[w]).map(w => [w, s.ch[w]])) } }); if (who) { const was = desk2.studio; let plain = s; if (was) { desk2.studio = false; try { plain = sheetFor(st, d.sound, sounds(who, st)); } finally { desk2.studio = was; } } return add({ ...s, ch: balanced(who, s.ch, plain.ch) }); } if (!d.stay || d.tune || !s.ch.gtr2) return s;
     // The second guitar was set to carry a tune. When the lead is you, it steps back and to the side.
     const g = s.ch.gtr2, back = holdsOne(st) ? 6.5 : 4, side = g.pan < 0 ? -1 : 1; return { ...s, ch: { ...s.ch, gtr2: { ...g, gain: (g.gain || 0) - back, pan: side * Math.max(.5, Math.abs(g.pan || 0)), room: Math.min(.8, (g.room ?? .4) * 1.25) } } };
   }
@@ -203,6 +203,8 @@ export class Song {
   take(who) { return this.set({ yours: who }, who ? `you play the ${NAME[who]} part` : 'the band has every part'); }
   /** These notes are yours. The chords leave them out in those bars: [{ bar, m }], counted along the form. */
   hand(list) { const B = this.score().tl.bars; for (const h of list) if (!B[h.bar]) throw Error(`There is no bar ${h.bar + 1}.`); return this.set({ handed: list }, list.length ? 'some of the notes are yours' : 'the band has every note'); }
+  /** What somebody plays in a section, as a rhythm to change (own.mjs). */
+  lift(who, section, bars) { return lift(this.score(), who, section, bars); }
   mute(who, on = true) { return this.set({ quiet: { ...this.doc.quiet, [who]: on } }, `${NAME[who]} ${on ? 'muted' : 'back'}`); }
   /** Louder or quieter than the mix has them, in decibels. */
   setFader(who, db) { const v = Math.max(-24, Math.min(9, +db || 0)), f = { ...this.doc.fader }; if (v) f[who] = v; else delete f[who]; return this.set({ fader: f }, `${NAME[who]} ${v ? (v > 0 ? 'up' : 'down') + ' ' + Math.abs(v) + ' dB' : 'back in the mix'}`); }
@@ -215,7 +217,7 @@ export class Song {
     return this.set({ insert: [...this.doc.insert, { after: section, times, role: S.role === 'open' ? 'open2' : S.role }] }, `${S.label} again`);
   }
   check() {
-    const d = this.doc, st = styleOf(d.style); this.chart;
+    const d = this.doc, st = styleOf(d.style); this.chart; if (d.rhythms) for (const k in d.rhythms) d.rhythms[k] = sane(d.rhythms[k], k);
     if (!(d.bpm >= 30 && d.bpm <= 300)) throw Error(`${d.bpm} BPM is outside 30 to 300.`);
     for (const [name, cell] of [['beat', d.beat], ['fill', d.fill]]) {
       if (!cell) continue; const L = new Set();
@@ -236,7 +238,7 @@ export class Song {
     return out;
   }
   /** What a page needs to draw. Never the band's private plans. */
-  face() { const s = this.score(); return { doc: this.doc, chart: this.chart.bars.map(b => b.chords.map(c => ({ sym: c.sym, t: c.t, d: c.d }))), key: this.chart.key.name, meter: this.chart.m.sig, beats: this.chart.m.beats, notes: this.notes, bars: s.tl.bars.length, sections: s.sections.map(x => ({ label: !this.doc.tune && !this.doc.melody && PLAIN[x.role] || x.label, role: x.role, from: x.from, n: x.n, you: x.you })), players: Object.keys(s.tracks).filter(k => s.tracks[k].length && !['gtrR', 'gtr3'].includes(k)), changes: this.past.map(p => p.why), sheet: this.sheet(), style: this.style.name, seconds: s.len / 1680 * 60 / s.bpm, ...(s.pair ? { pair: { ...s.pair, moved: undefined } } : {}) }; }
+  face() { const s = this.score(); return { doc: this.doc, chart: this.chart.bars.map(b => b.chords.map(c => ({ sym: c.sym, t: c.t, d: c.d }))), key: this.chart.key.name, meter: this.chart.m.sig, beats: this.chart.m.beats, notes: this.notes, bars: s.tl.bars.length, sections: s.sections.map(x => ({ label: !this.doc.tune && !this.doc.melody && PLAIN[x.role] || x.label, role: x.role, from: x.from, n: x.n, you: x.you })), players: Object.keys(s.tracks).filter(k => s.tracks[k].length && !['gtrR', 'gtr3'].includes(k)), changes: this.past.map(p => p.why), sheet: this.sheet(), style: this.style.name, seconds: s.len / 1680 * 60 / s.bpm, learned: !!this.players(), ...(s.pair ? { pair: { ...s.pair, moved: undefined } } : {}) }; }
   save() { return JSON.stringify({ app: 'Interval ensemble', saved: this.doc, first: this.first }); }
   static open(text, o) {
     let j = null; try { j = JSON.parse(text); } catch { /* handled below */ }

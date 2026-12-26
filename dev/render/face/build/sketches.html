@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where do the notes of G major come from?</title>
+<style>
+body{background:#ebe4d6;color:#362f29;max-width:780px;margin:3em auto;padding:0 1em;font:17px/1.4 system-ui}
+h1,h2,text{font:500 1.9em Georgia,serif}h2{font-size:1.5em;margin:1.5em 0 0}p{margin:.4em 0}
+button{border:1px solid;background:#fffbf0;border-radius:.3em;color:inherit;font:inherit;padding:.4em .8em}
+svg{width:100%;background:#f9f4e8;border-radius:8px;margin:1em 0}text{font-size:22px;fill:currentColor;text-anchor:middle}
+line,path{stroke:currentColor;fill:none;stroke-width:2}.muted{opacity:.32}.home{color:#355699}.next{color:#256447}.caption{font:16px system-ui}
+</style>
+<h1>Where do the notes of G major come from?</h1>
+<p>G on string 3. Go up two frets for a whole step, one for a half step.</p>
+<button id="first">Start again</button> <button id="add">Next note</button> <button id="finish">Across strings</button>
+<h2>Fold the scale</h2><p>Keep the notes still. Watch the frets change underneath.</p><svg viewBox="0 0 720 240"></svg>
+<h2>Steps</h2><p>Climb two little steps or one. Find the two shortest climbs.</p><svg viewBox="0 0 720 240"></svg>
+<h2>Two rows</h2><p>Read each pair from top to bottom. Where would you change strings?</p><svg viewBox="0 0 720 240"></svg>
+<script>
+const frets=[0,2,4,5,7,9,11,12], names='G A B C D E F♯ G'.split(' '), fold=[0,2,4,5,3,5,2,3]
+const word=(x,y,t,c='')=>`<text class="${c}" x="${x}" y="${y}">${t}</text>`
+const rule=(x,y,u,v,c='')=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" class="${c}"/>`
+const sheets=document.querySelectorAll('svg')
+let n=8
+function print(){
+ const rail=i=>106+47*i
+ let a=word(50,90,'String 3','caption')+rule(106,85,670,85,'muted'),b='',c=word(60,88,'String 3','caption')
+ for(let j=0;j<=12;j++)a+=rule(rail(j),79,rail(j),91)
+ for(let i=0;i<=Math.min(7,n);i++){
+   let f=frets[i], x=rail(f), u=128+76*i,y=198-13*f, s=i<4?3:i<6?2:1, colour=i%7===0?'home':i===n?'next':''
+   a+=word(x,64,names[i],colour)+word(x,115,f,'caption')
+   if(i)a+=word((x+rail(frets[i-1]))/2,32,f-frets[i-1]===1?'½':'1','caption')
+   b+=word(u,y-14,names[i],colour)+rule(u-18,y,u+18,y)
+   if(i)b+=rule(u-58,198-13*frets[i-1],u-18,y)
+   c+=word(u,50,names[i],colour)+word(u,90,f)
+   if(n===8){
+     const h=148+(3-s)*30
+     a+=rule(x,121,x,h-12,'muted')+word(x,h+5,fold[i],'caption')
+     if([0,4,6].includes(i))a+=word(50,h+5,'String '+s,'caption')
+     b+=word(u,y+23,s+' / '+fold[i],'caption')
+     c+=rule(u,102,u,136,'muted')+word(u,165,fold[i])+word(u,198,'Str. '+s,'caption')
+   }
+ }
+ if(n===8)c+=word(60,165,'Fret','caption')
+ ;[a,b,c].forEach((v,i)=>sheets[i].innerHTML=v)
+}
+first.onclick=()=>{n=0;print()};add.onclick=()=>{n=Math.min(8,n+1);print()};finish.onclick=()=>{n=8;print()};print()
+</script></html>

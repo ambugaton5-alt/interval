@@ -20,7 +20,7 @@
     moods: { name: 'One fret, two moods', keep: 'rest', line: 'The smallest big change on the guitar.', key: 'A', bpm: 80, slow: 66, feel: 'soft', stages: [
       { bars: ['D 2-3-2 @3', 'Dm 2-3-1 @3', 'A 2-2-0 @3', 'A 2-2-0 @3'], ask: 'The top of a D chord. Then one note slips. Which string is it on, and how far does it fall?', tell: 'String 1, a fret at a time: 2, 1, open. That first fret is all that separates D from D minor. The Beatles do it in “In My Life”.' },
       { ask: 'Strings 3, 2 and 1. D to Dm drops string 1 a fret, though two fingers swap to do it. For A, string 1 rings open and string 2 drops a fret.' },
-      { open: 'A 2-2-0 @3', find: 'Am', bars: ['D 2-3-2 @3', 'Dm 2-3-1 @3', 'A 2-2-0 @3', 'Am 2-1-0 @3'], ask: 'Here’s A. Lower one note by one fret and it becomes A minor. Which one? Drag it on the neck and see.', tell: 'That’s the one: the piece marked 3. In D it sat on string 1, in A it’s on string 2. It sets the mood of every major and minor chord.' },
+      { open: 'A 2-2-0 @3', find: 'Am', bars: ['D 2-3-2 @3', 'Dm 2-3-1 @3', 'A 2-2-0 @3', 'Am 2-1-0 @3'], ask: 'Here’s A. Lower the C♯ on string 2 by one fret and it becomes A minor. Drag it on the neck and see.', tell: 'That’s the one: the piece marked 3. In D it sat on string 1, in A it’s on string 2. It sets the mood of every major and minor chord.' },
       { shown: 'all', swap: ['D 2-3-2 @3', 'Dm 2-3-1 @3', 'A 2-2-0 @3', 'Am 2-1-0 @3', 'G 4-3-3 @3', 'E 1-0-0 @3', 'Em 0-0-0 @3', 'C 0-1-0 @3'], ask: 'Eight little chords, none past fret 4. Tap a bar to change it, and give one chord both its moods, side by side.' } ] },
 
     small: { name: 'The hand that stays', keep: 'hand', line: 'Four chords and barely a move.', key: 'G', bpm: 84, slow: 63, feel: 'soft', stages: [

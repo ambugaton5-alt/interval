@@ -1,0 +1,42 @@
+"""Decode the captured speaker mix only. Frequency is the strongest local
+spectral peak within a band, not a transcription or a listening judgment."""
+from pathlib import Path
+import subprocess
+import numpy as np
+
+take = Path(__file__).with_name("images") / "endings.webm"
+sr = 48000
+pcm = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(take),
+                              "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"])
+x = np.frombuffer(pcm, np.float32)
+peak = abs(x).max()
+print(f"{len(x)/sr:.2f} s decoded · mono peak {peak:.4f} · RMS {np.sqrt(np.mean(x*x)):.4f}")
+assert .02 < peak < 1
+# Split on at least 80 ms below -48 dBFS. Opus timestamps can include
+# additional quiet time between separate presses.
+rms = np.sqrt((x[:len(x)//960*960].reshape(-1,960)**2).mean(axis=1))
+active = np.where(rms > .004)[0]
+starts = active[np.r_[True, np.diff(active)>4]]*.02
+assert len(starts)==4, starts
+
+def check(start, t, bass, top):
+    i = round(sr*(start+t))
+    chunk = x[i:i+24000]
+    assert len(chunk)==24000
+    y = abs(np.fft.rfft(chunk*np.hanning(len(chunk)), 4*sr))
+    def find(lo, hi):
+        k = np.argmax(y[4*lo:4*hi])+4*lo
+        assert y[k] > 30
+        return k/4
+    b,p = find(40,90), find(235,275)
+    assert abs(p-top)<1 and abs(b-bass)<1, (b,p)
+    print(f"{start+t:5.2f} s · bass {b:5.2f} Hz · upper {p:6.2f} Hz")
+
+for i,start in enumerate(starts):
+    check(start, .44, 73.42, 246.94)
+    check(start, 1.5, 49, 246.94)
+    check(start, 2.51, 73.42 if i<2 else 65.41, 246.94 if i!=3 else 261.63)
+    if i==1:
+        check(start, 3.96, 65.41, 246.94)
+    if i==3:
+        check(start, 3.15, 65.41, 261.63)

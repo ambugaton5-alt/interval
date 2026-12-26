@@ -3,8 +3,8 @@
 import * as sound from './sound.js'; import * as model from './model.js'; import { makeKey, nameOf, keyOf, clamp } from './kit.js';
 const GATE = 24, HOLD = 140, SLOP = 8, REACH = 12, BEND = 2, GUEST = 2200, AHEAD = .22, SOFT = .34;
 
-// step(±1) moves the page's main stepper, degree(0 to 6) picks a chord of the key, close() shuts whatever is open and says whether it did. soon(set, wait) starts on the picture for the next bar, which is heard in wait seconds, lead() seconds before it is due. struck() hears of every note the player starts, aimed(s, f) of a place pressed on purpose, not strummed over. drop(s, from, to) hears where a slide along a string ended, and says whether it was a move. take(s, f, asking) may answer a press in place of the model: true if it does, false if nothing should, undefined to leave it to the model. change(part, how): how is 'follow' when a play turns the neck, which is not the player's own step.
-export function hands({ canvas, face, state, scene, change, say, step = () => {}, degree = () => {}, close = () => false, soon = () => {}, lead = () => 0, struck = () => {}, aimed = () => {}, take = () => undefined, drop = () => false, knock = () => {}, muted = false }) {
+// step(±1) moves the page's main stepper, degree(0 to 6) picks a chord of the key, close() shuts whatever is open and says whether it did. soon(set, wait) starts on the picture for the next bar, which is heard in wait seconds, lead() seconds before it is due. struck() hears of every note the player starts, aimed(s, f) of a place pressed on purpose, not strummed over. drop(s, from, to) hears where a slide along a string ended, and says whether it was a move. slips(s, f) says a piece there moves at once with the pointer, with no need to hold it first. take(s, f, asking) may answer a press in place of the model: true if it does, false if nothing should, undefined to leave it to the model. change(part, how): how is 'follow' when a play turns the neck, which is not the player's own step.
+export function hands({ canvas, face, state, scene, change, say, step = () => {}, degree = () => {}, close = () => false, soon = () => {}, lead = () => 0, struck = () => {}, aimed = () => {}, take = () => undefined, drop = () => false, slips = () => false, knock = () => {}, muted = false }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), fingers = new Map(), guests = new Map(), told = new Set(), ear = new Float32Array(512);
   let one = null, two = null, theirs = null, cursor = null, seen = false, goal = null, coast = 0, run = null, resting = 0, inst = null, of = null, bass = null, coming = [], sounding = []; const out = new Set(), at_ = l => l.map(p => p.s * 32 + p.f + p.text).join();
   const it = () => { const s = state(); if (of !== s) { of = s; inst = model.instrument(s); } return inst; }, low = s => Math.max(it().capo || 0, it().starts?.[s] || 0), midi = (s, f) => it().midi[s] + f;
@@ -14,8 +14,28 @@ export function hands({ canvas, face, state, scene, change, say, step = () => {}
   const open = () => { const first = !sound.context(); Promise.resolve(sound.open(muted)).catch(() => {}); if (first) sound.volume(state().volume); };
   // Everything the player or a play has started, so that it can be damped while the home note goes on.
   const ours = v => { const now = sound.context().currentTime; for (const o of out) if (o.end < now) out.delete(o); if (v) out.add(v); return v; }, damp = () => { for (const v of out) sound.stop(v); out.clear(); face.wake(); };
-  const ink = () => face.overlay([...coming.map(p => written(p.s, p.f) ? { t: 'ring', s: p.s, f: p.f, kind: 'octave' } : { t: 'name', s: p.s, f: p.f, text: p.text, soon: true }), ...sounding.filter(p => !written(p.s, p.f) && !coming.some(c => c.s === p.s && c.f === p.f)).map(p => ({ t: 'name', s: p.s, f: p.f, text: p.text })), ...(theirs ? [...theirs.others.map(p => ({ t: 'ring', s: p.s, f: p.f, kind: 'same' })), ...theirs.on.filter(p => !written(p.s, p.f)).map(p => ({ t: 'name', s: p.s, f: p.f, text: theirs.name ?? nameOf(makeKey(state().tonic, state().scale), midi(p.s, p.f)) }))] : []), ...[...guests.values()].map(g => ({ t: 'name', s: g.s, f: g.f, text: g.text })), ...(goal ? [{ t: 'ring', ...goal, kind: 'next' }] : []), ...(seen && cursor ? [{ t: 'ring', ...cursor, kind: 'selected' }] : [])]);
+  const ink = () => face.overlay([...coming.map(p => written(p.s, p.f) ? { t: 'ring', s: p.s, f: p.f, kind: 'octave' } : { t: 'name', s: p.s, f: p.f, text: p.text, soon: true }), ...sounding.filter(p => !written(p.s, p.f) && !coming.some(c => c.s === p.s && c.f === p.f)).map(p => ({ t: 'name', s: p.s, f: p.f, text: p.text })), ...heardInk(), ...[...guests.values()].map(g => ({ t: 'name', s: g.s, f: g.f, text: g.text })), ...(goal ? [{ t: 'ring', ...goal, kind: 'next' }] : []), ...(seen && cursor ? [{ t: 'ring', ...cursor, kind: 'selected' }] : [])]);
   const written = (s, f) => { const n = noteAt(s, f); return !!n && !!(n.solid || n.label); };
+  function heardInk() {
+    if (!theirs) return [];
+    const { on, others, name } = theirs;
+    const marks = others.map(({ s, f }) => ({ t: 'ring', s, f, kind: 'same', r: written(s, f) ? undefined : 3 }));
+    for (const { s, f } of on) {
+      const known = written(s, f);
+      if (!known) marks.push({ t: 'name', s, f, ring: !others.length, text: name ?? nameOf(makeKey(state().tonic, state().scale), midi(s, f)) });
+      if (others.length) marks.push({ t: 'ring', s, f, kind: 'selected', r: known ? undefined : 5 });
+    }
+    return marks;
+  }
+  const samePlaces = (a, b) => a === b || (a?.length === b?.length && a.every((p, i) => p.s === b[i].s && p.f === b[i].f));
+  function follow(h) {
+    // A bend, vibrato or a second attack in the same place needs no fresh ink.
+    const first = h?.on[0], others = first?.others ?? h?.others;
+    if (h?.name === theirs?.name && samePlaces(h?.on, theirs?.on) && samePlaces(others, theirs?.others)) return;
+    theirs = h && { ...h, others };
+    ink();
+    if (first?.hint) say(first.hint);
+  }
   // A place with nothing written on it shows its name while it sounds.
   function guest(s, f) {
     if (written(s, f)) return; guests.set(keyOf(s, f), { s, f, text: nameOf(makeKey(state().tonic, state().scale), midi(s, f)), until: performance.now() + GUEST }); ink(); clearTimeout(guest.t); guest.t = setTimeout(sweep, 200);
@@ -68,7 +88,7 @@ export function hands({ canvas, face, state, scene, change, say, step = () => {}
     const dx = x - p.x, dy = y - p.y, along = Math.abs(dx), across = Math.abs(dy); p.far = Math.max(p.far, Math.hypot(dx, dy));
     if (p.mode === 'tap' || p.mode === 'caught') {
       const go = (mode, f) => { clearTimeout(p.gate); clearTimeout(p.held_); p.mode = mode; if (mode === 'pan' || mode === 'strum') face.press(); f?.(); };
-      if (!p.voice && along > 6 && along > across * 1.15) go('pan'); else if (p.far > SLOP) {
+      if (p.at && p.mode === 'tap' && along > 6 && along > across * 1.15 && slips(p.at.s, p.at.f)) go('slide', () => start(p)); else if (!p.voice && along > 6 && along > across * 1.15) go('pan'); else if (p.far > SLOP) {
         if (p.mode === 'caught') { if (along >= across) go('pan'); else return; }
         else if (p.at && (p.held || t - p.t >= HOLD)) go(along >= across ? 'slide' : 'bend', () => start(p)); else if (across > along) go('strum', () => { const g = p.at && grip(); if (g && g.get(p.at.s) !== p.at.f) { choke(p); const f = g.get(p.at.s); p.voice = f == null ? null : strike(p.at.s, f); } else start(p); const ys = rows(), up = dy > 0 === ys[0] > ys.at(-1); p.voice?.then(v => { if (v) v.up = up; }); }); else go('pan', () => choke(p));
       } else return; if (p.mode === 'pan') { p.lx = x; p.lt = t; canvas.style.cursor = 'grabbing'; }
@@ -136,7 +156,7 @@ export function hands({ canvas, face, state, scene, change, say, step = () => {}
   const report = () => { for (const f of told) f(run?.id ?? null); };
   // After the page changes. The play's own turns of the neck go by. The same notes at another tempo, or with other labels, carry on from where they are. Different notes stop, and so does taking the neck to another bar.
   function changed(tuned) {
-    hold(tuned); if (tuned) { guests.clear(); goal = null; out.clear(); if (cursor) { cursor.s = clamp(cursor.s, 0, it().n - 1); cursor.f = clamp(cursor.f, low(cursor.s), it().frets); } } else for (const [k, g] of guests) { if (written(g.s, g.f)) guests.delete(k); else g.text = nameOf(makeKey(state().tonic, state().scale), midi(g.s, g.f)); } ink(); if (!run || run.led) return;
+    hold(tuned); if (tuned) { theirs = null; guests.clear(); goal = null; out.clear(); if (cursor) { cursor.s = clamp(cursor.s, 0, it().n - 1); cursor.f = clamp(cursor.f, low(cursor.s), it().frets); } } else for (const [k, g] of guests) { if (written(g.s, g.f)) guests.delete(k); else g.text = nameOf(makeKey(state().tonic, state().scale), midi(g.s, g.f)); } ink(); if (!run || run.led) return;
     const mine = run.at != null && held(run.follow[(run.k - 1) % run.follow.length].set) !== run.at, p = scene().plays.find(x => x.id === run.id), next = p && sorted(p); if (tuned || mine || !next || next.length !== run.steps.length || next.some((x, i) => x.s !== run.steps[i].s || x.f !== run.steps[i].f)) return stop();
     const due = nth(run.steps, run.i, run.loop), then = nth(next, run.i, p.loop); if (run.t0 != null && due && then) { const now = sound.context().currentTime, wait = Math.max(0, run.t0 + due.t - now); run.t0 = now + wait * run.bpm / (p.bpm || run.bpm) - then.t; } run.bpm = p.bpm || run.bpm; run.steps = next; run.taps = beats(p); run.follow = p.follow || []; run.loop = p.loop || 0;
   }
@@ -149,5 +169,5 @@ export function hands({ canvas, face, state, scene, change, say, step = () => {}
   }
   // Leaving the page stops it all, and the switch says so. Nothing starts again by itself when the player comes back.
   const hush = () => { stop(); if (state().drone) change({ drone: false }); hold(); if (sound.context()) sound.silence(); }; document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); }); addEventListener('pagehide', hush);
-  return { play, stop, damp, playing: () => run?.id ?? null, leading: () => !!run?.follow.length, on: f => { told.add(f); return () => told.delete(f); }, changed, get held() { return bass && { s: bass.s, f: bass.f }; }, follow: h => { theirs = h; ink(); }, hint: l => { if (at_(l) !== at_(coming)) { coming = l; ink(); } }, name: l => { if (at_(l) !== at_(sounding)) { sounding = l; ink(); } }, written, get cursor() { return seen ? cursor : null; }, get mode() { return one?.mode ?? null; } };
+  return { play, stop, damp, playing: () => run?.id ?? null, leading: () => !!run?.follow.length, on: f => { told.add(f); return () => told.delete(f); }, changed, get held() { return bass && { s: bass.s, f: bass.f }; }, follow, hint: l => { if (at_(l) !== at_(coming)) { coming = l; ink(); } }, name: l => { if (at_(l) !== at_(sounding)) { sounding = l; ink(); } }, written, get cursor() { return seen ? cursor : null; }, get mode() { return one?.mode ?? null; } };
 }

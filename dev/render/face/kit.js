@@ -51,3 +51,5 @@ export const chordOf = (key, deg, sevenths = false) => {
 export const chordsOf = (key, sevenths) => ROMAN.map((_, d) => chordOf(key, d, sevenths));
 // Is the scale its five-note core plus exactly two colour notes? Only then can the core be marked inside it.
 export function core(key) { const steps = key.scale.quality === 'min' ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9], pcs = new Set(steps.map(s => mod(key.tpc + s, 12))), two = [...pcs].every(p => key.has(p)) && key.degrees.length === pcs.size + 2; return { pcs, two }; }
+// Which of the seven step colours goes with 3, ♭3, ♯4 or a 9th.
+export const hueOf = degree => { const n = +(/\d+/.exec(degree)?.[0] ?? 0); return Math.max(2, (n - 1) % 7 + 1); };

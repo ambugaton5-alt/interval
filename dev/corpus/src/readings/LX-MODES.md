@@ -46,7 +46,7 @@ That’s why the usual shortcut, “play C major but start on D”, has baffled 
 
 ## The experiment that settles it {#the-experiment-that-settles-it}
 
-Below, the same eight notes, D up to D, play twice: once with a C humming underneath, once with a D. The frets are identical and only the drone changes. Guess, before you press Play, whether it will sound like the same scale twice.
+Below, the same eight notes, D up to D, play twice: once with a C humming underneath, once with a D. The frets are identical and only the drone changes. Guess, before you press **Over a C drone**, whether it will sound like the same scale twice.
 
 ```iv-lab
 {
@@ -258,7 +258,7 @@ Start from D natural minor, also called **Aeolian**. Raise one note, B♭ to B, 
           "scale": "dorian",
           "changed": "B♭ (♭6) is now B (6).",
           "stayed": "D is home; the other six notes haven’t moved.",
-          "listen": "the B. Still minor, but the weight lifts. Try <strong>Hear B♭ → B</strong> and the whole difference arrives in two notes."
+          "listen": "the B. Still minor, but the weight lifts. Press <strong>Aeolian</strong>, then <strong>Dorian</strong>, and listen for B♭ rising to B."
         },
         {
           "id": "phrygian",
@@ -377,8 +377,8 @@ A Dorian vamp is usually just two chords, the minor i and a major IV: Dm and G i
   "fam": "diatonic",
   "m": 2,
   "view": "relative",
-  "listen": "the same seven letters in every row. Only the blue home marker moves, and every number is measured from it. Tap one window and read that note’s seven different jobs.",
-  "alt": "The relative view: C major’s seven notes, with each of its seven modes starting one note higher, D Dorian selected."
+  "listen": "the two homes. Press Hear D Dorian, then Hear C major.",
+  "alt": "D Dorian beside C major, with the same notes and different homes."
 }
 ```
 
@@ -397,7 +397,7 @@ A Dorian vamp is usually just two chords, the minor i and a major IV: Dm and G i
     }
   },
   "title": "Same frets, another home",
-  "lead": "The commonest pair, C major and A minor, in one hand position. Turn on <em>Show the other home</em> and watch what moves: only the squares and the numbers.",
+  "lead": "The commonest pair, C major and A minor, in one hand position. Choose A and Natural minor in Key to see the same notes with A as home.",
   "practise": "E15",
   "caption": "C major and A minor at frets 7 to 10: identical notes, with home moved from C to A."
 }

@@ -9550,7 +9550,7 @@ The fifth string stays open on every chord, so its G rings over C and D as well.
 
 ## Keep the roll going {#keep-the-roll-going}
 
-Hear **G, C, G, D, G · one roll each**: the forward roll from last time, not changed at all, while the left hand moves to a new chord each bar. The right hand is a machine; the left hand chooses the notes it lands on.
+Hear **G, C, G, D, G · four rolls and a strum**. Play the forward roll once on each of the first four chords, then strum the last G. The right hand is a machine; the left hand chooses the notes it lands on.
 
 1. Play the roll on G until it runs by itself.
 2. Make the C shape *during the last two notes* of the G bar, so it's ready for beat 1.

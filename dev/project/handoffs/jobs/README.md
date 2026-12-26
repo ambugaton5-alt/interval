@@ -22,6 +22,24 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 
 `old-addresses`, `lesson-figures` and `lesson-loops` are built: `addresses.js`, `figures.js` and `loops.js`, each with its test in `dev/render/face/tools/`. If one is already under way, finish it as a report that checks Claude's version, and change nothing.
 
+## Joined on 25 December
+
+**No quizzes** (Owner, 26 December). That means explicit questions with hidden answers. Playing from memory (Your turn, Hide the fingers, Take it out, Bars to try again) is welcome. `dev/render/face/tools/no-quiz.cjs` must pass.
+
+Everything of Astra's up to 26 December, 02:02, is on `one-neck` and in use. Before that, all her branches up to 25 December, 15:00: `rhythm`, `pictures`, `real-music`, `both-takes`, `patient-tuner`, `find-the-answer`, `homes`, `true-figures`, `way-out`, `other-places`, `last-demonstrations`, `find-and-return`, `figure-voices`, `lesson-words-2`, `safe-hands`, `one-page`, `where-i-was`, `printed-ideas`, `same-moves`, `wording-changes`, `theory-map`, `one-sound`, `far-pictures`, `lesson-beats` and `saved-songs`, whose two patches are in. `claude/living-ink` is joined up to `f248e23c`. The reports are here too: `lesson-check-1` to `4`, `lesson-wording`, `second-look` and `scale-loops` beside this page, and the [full audit](../../audit/2026-12-astra-full/START-HERE.md).
+
+Joined that evening: `steady-beat`, `pc-day`, `claude/living-ink` up to `f248e23` and `claude/band-brain` up to `4b8eb9a`, for metal and prog only.
+
+`claude/spotlight` came last, late that evening, on Owner's word ([its report](spotlight.md)). `one-neck` without it is fdaf0d1.
+
+Not joined: `already-drawn`, `chord` and `distance` (finished, next in line), `claude/grips` (being redrawn) and the improviser on `claude/band-brain` (unheard). `claude/tone-and-band` is research for a listening test that has not been held.
+
+### wording-changes
+**Why.** `lesson-wording` found 294 sentences whose shortest true wording is known, and 63 it wasn't sure of.
+**Do.** On a branch from the newest `one-neck`, make the 294 changes in the corpus source with the toolkit (`node dev/corpus/cli.mjs`), and nothing else. Four groups have moved since the report was written. A set of chords in a lesson now has *Practice the changes* and *See what moves*, a song has **Rhythm**, **Lines** and **Hard bars** above its bars, and *Two stay and one moves* is called *One chord to the next*. Sentences about rhythm figures, the metronome's beats and the old strum, keep-time and hear-rhythm exercises should be checked against the page as it is now. Leave the 63 alone and list them with a picture of what is there.
+**Yours.** `dev/corpus/src/readings` for the lessons named in the report, the built files the toolkit makes, the report.
+**Done when.** `node dev/tests/corpus_preservation.mjs` passes, `dev/render/face/tools/addresses.cjs` passes, and the diff holds only those sentences.
+
 ## First
 
 ### lesson-wording *report only*
@@ -75,16 +93,28 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 **Done when.** Its own tests still pass, new ones cover the rest, and exercises that make no sense on an instrument are listed. Do not rewrite their words.
 
 ### second-look *report only*
+**Done.** 47 findings on `codex/second-look`. All but two are fixed on `one-neck`: 19 is about the `?strum` page only, and 37 is still open (a scale track cannot start on the second chord of a bar).
 **Why.** Claude wrote the page and tested it, so assume Claude missed something.
 **Do.** Read `ONE-NECK.md`, `OVER.md`, then in full: `stage.js`, `track.js`, `over.js`, `ensemble.js`, `bands.js`, `band.js`, `changes.js`, `bench.js`, `drills.js`, `figures.js`, `reader.js`, `write.js`, `songs.js`. Hunt for real faults: a key, song, tempo or instrument not given back after a lesson, a tool or a track; work that could be lost or overwritten; wrong notes, names or frets; a sound or timer left running when one band takes over from the other; anything that breaks on odd input.
 **Yours.** The report. Rank by harm to the player. Prove each with the smallest Node script that shows it, or the exact lines and steps if it needs a browser.
 **Done when.** Every file is marked read. No proven fault is an honest answer.
 
 ### scale-loops *report only*
+**Done**, on `codex/scale-loops`. The blues roots, the false line about sevenths and the numerals that lost their sharp five are fixed, and its checker is now `dev/render/face/tools/loops-check.mjs`. Still open, for the band session: 886 distinct loops that pull to another home, and lines over a pentatonic that name a note outside its five.
 **Why.** The page offers about 2,100 different loops to practise 15 scales over, and one line that says why each suits its scale. Claude found six scales where that line named the wrong note, on 24 December. A test now holds the names. Nobody has judged the loops.
 **Do.** Load `over.js` the way `tools/scale.cjs` does. For every scale, all 59 styles and all four lengths, in three keys, work out from scratch, without `modes.mjs`: does any chord leave the scale; is every chord and note spelt as a player would; is the line under the chords true; and does the loop rest on its own home, or does it pull to the relative major or minor? Give the reason in chords for each one that pulls away.
 **Yours.** `dev/render/face/tools/loops-check.mjs`, the report.
 **Done when.** Every loop is counted, and the worst twenty are listed with a better loop from the same scale beside each.
+
+### idea-audit *report only*
+Job 11. Grade the 224 ideas in `terms.json` against one standard. The full text is on Owner's list.
+
+### demonstrations
+Job 12. Check D01 to D08 and E01 to E16 note by note. D02 and D06 are already back, in `ideas.js`.
+
+## With other sessions since 24 December
+
+Astra has `dev/render/face/rhythm`, `pictures` and `heard`, and a full audit. Two Claude sessions have the band and music brain, and the living ink (`pen.js`, `sheet.wgsl`, `paper.js`, the printing in `board.js`).
 
 ## Then
 

@@ -37,6 +37,24 @@ node dev/render/face/serve.mjs --open
 - `?band=old` in the page's address is the old band everywhere, `?band=new` the new one wherever it has teachers.
 - **Nobody has heard this through the full sample library.** Levels were set with the small sounds on the cloud machine.
 
+## The writing desk, later on 26 December
+
+Owner: “The intention for the arranger is for me to be able to create my own chord progressions, backing tracks, and rhythms, like in the previous interval. Research the best intuitive music arranger and design the best, most flexible, powerful, and intuitive version possible.”
+
+He was right. The band room only rearranged what the band wrote. Its Write page now writes: [how it works, where it's from, what's missing](../../ensemble/room/DESIGN.md#the-writing-desk).
+
+- **Chords, part by part.** What usually comes next in the style, borrowed chords with the note they bring, progressions, typing, splitting, and lengths down to the half beat. A part shares its chords or has its own.
+- **Beats, rhythms and riffs for any player,** on a grid that opens with what the band is playing now. Touch it and it's yours. Tap it in, start from a pattern, or ask for one like it. Riffs have notes, as steps above the chord or above home, so they follow the changes.
+- **Bass and kick can lock to what you wrote.** Everybody you didn't write for goes on by themselves.
+- **In the engine:** `own.mjs` (plays it), `write.mjs` (what follows what), `rhythms` in the song, and `of`, `play` and `round` in a part. `Band.lift(who, section, bars)` gives a player's part as something you can edit. Old songs are unchanged.
+- **The preview on his phone has the live band now,** so it can write there too. It uses the small recordings and a book learned from Freedoom's scores alone (BSD 3-Clause), because the real books must not leave his PC. Metal, rock, prog and the like sound thinner there, and the soloist is the older one. It ran in the artifact viewer's own frame with nothing late. **It hasn't been tried on a real phone.** If the live band can't start, it falls back to the recorded metal loop.
+- **Tried and dropped:** playing a full strum softer so that it isn't louder than the band. Half the force is .4 dB, because the amp evens it out.
+- **Nobody has used it or heard it.** Missing: tempo and meter that change from part to part, a MIDI file away from the PC, and your own playing turned into a rhythm.
+
+**For whoever builds the page:** `chart.mjs` takes chords on the half beat now, and a bar carries `k`, the part it belongs to. Nothing you import changed its shape. The desk can be opened from your page as it stands ([mounting it](../../ensemble/room/DESIGN.md#mounting-it-in-the-new-page)).
+
+Checked: the three required files 58 of 58, the other band suites 124 of 124, `room/check.cjs` 495 right and none wrong, `over.cjs` passes, `scale.cjs` 4,068 checked and none wrong.
+
 ## The morning of 26 December
 
 Owner asked for more of the same, and for “an optimized ui interface, menu architecture, and settings suite for the band and improviser, as well as the user arranger”, and the visualizer “ported over, or at least a plan”.
@@ -223,7 +241,7 @@ He wants large, dynamic sample libraries, and to do that part when his PC is on.
 
 ## Next
 
-1. **His answers to pairs 13 and 14.** Set `now`, write the date and his words in `heard`, and take the losers out.
+1. **What he says about the writing desk,** and his answers to pairs 15 and 16. Set `now`, write the date and his words in `heard`, and take the losers out.
 2. **One model of the whole band:** cut the learned songs into bars with every part in them, train a small one here, and see whether it gets steadily better with size and with songs. If it does, train it on the PC's RTX 4080. If it doesn't, drop it.
 3. **On the PC:** the sounds above, then one metal, one prog, one jazz and one Dorian loop through them. Set the levels there: `faders.mjs` holds how loud each instrument comes out, measured, and how loud he liked it.
 4. Tone, toward Archetype: Plini. The bass rigs stay.

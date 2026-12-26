@@ -1,6 +1,8 @@
 import './shim-on.mjs';
-import '../../../../rig/nam-worklet.js';
-import '../../../../listen-worklet.js';
+// Each script must run under this shim even when the app has already
+// registered its own processor in the same AudioWorkletGlobalScope.
+import '../../../../rig/nam-worklet.js?ensemble';
+import '../../../../listen-worklet.js?ensemble';
 import './shim-off.mjs';
 import { Core } from '../core.mjs';
 import { index, SR } from '../dsp/bank.mjs';

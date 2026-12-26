@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Two lines and a change of pulse</title>
+<style>
+body{background:#292721;color:#f5ead1;font:18px Georgia;margin:3%}main{display:grid;grid-template-columns:1fr 1fr;gap:1.5em}svg{background:#e8dfcd;color:#242019;border-radius:9px;width:100%}p{margin:.45em 0}
+</style>
+<h1>What carries on when something changes?</h1>
+<main></main>
+<script>
+const line=(a,b,col='#413a34',w=2)=>'<path d="M'+a+'L'+b+'" stroke="'+col+'" stroke-width="'+w+'"/>'
+const dot=([x,y],c,r=8)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#242019">'+t+'</text>'
+const blue='#2953a6',green='#087453',gold='#995600',purp='#633196'
+const run=(points,c)=>points.map((p,i)=>i?line(points[i-1],p,c,2.3):'').join('')+points.map(p=>dot(p,c)).join('')
+const pts=(n,f)=>Array.from({length:n},(_,i)=>f(i))
+const sketch=(title,ink)=>document.querySelector('main').insertAdjacentHTML('beforeend','<article><svg viewBox="0 0 550 185">'+ink+'</svg><p>'+title+'</p></article>')
+const hi=[[45,65],[155,40],[265,65],[375,78],[485,65]],lo=[[45,120],[155,148],[265,135],[375,120],[485,136]]
+sketch('A · Counterpoint. Trace one line while the other moves.',run(hi,blue)+run(lo,green)+label(263,26,'Two lines'))
+sketch('A · Metric modulation. Keep one row level through the turn.',label(128,31,'3 beats')+label(400,31,'4 beats')+line([276,20],[276,160])+run(pts(3,i=>[36+80*i,68]),gold)+run(pts(8,i=>[36+60*i,120]),purp))
+sketch('B · Name the gap at each moment.',hi.map((a,i)=>line(a,lo[i])+dot(a,blue)+dot(lo[i],green)+label(a[0],24,['6th','8ve','6th','3rd','6th'][i])).join(''))
+sketch('B · Compare the lengths like a ruler.',[3,4].map((n,j)=>pts(n,i=>line([40+460*i/n,55+70*j],[40+460*(i+1)/n-7,55+70*j],j?purp:gold,12)).join('')).join('')+label(270,94,'The same length of time'))
+sketch('C · Let one part answer a short call.',run(hi.slice(0,3),blue)+run(lo.slice(2),green)+label(120,108,'Call')+label(430,84,'Answer'))
+const circle=(n,r,c)=>pts(n,i=>dot([275+r*Math.cos(2*Math.PI*i/n),92+r*Math.sin(2*Math.PI*i/n)],c)).join('')
+sketch('C · Divide a wheel into three and four.',circle(12,75,gold)+circle(4,46,purp)+label(275,98,'4'))
+</script>
