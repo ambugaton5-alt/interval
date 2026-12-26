@@ -457,7 +457,7 @@ function open(p, resume) {
   ui.panel = p; ui.sheet = null; if (p) ui.returnPanel = null;
   if (resume?.rows) p.rows = resume.rows;
   draw(); paint();
-  if (p) ($('panel').querySelector('.find') ?? $('panel').querySelector('button'))?.focus({ preventScroll: true });
+  if (p && !p.firstVisit) ($('panel').querySelector('.find') ?? $('panel').querySelector('button'))?.focus({ preventScroll: true });
 }
 
 const row = (name, small, act, cls = '') => el('li', {}, el('button' + cls, { on: act }, el('span', {}, name), small ? el('span.q.s', {}, small) : null)), findBox = (label, value, on) => { const i = el('input.find', { type: 'search', placeholder: label, 'aria-label': label, value, autocomplete: 'off', spellcheck: 'false' }); i.addEventListener('input', () => on(i.value)); return i; };

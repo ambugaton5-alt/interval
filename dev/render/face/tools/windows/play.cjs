@@ -13,14 +13,19 @@ async function play() {
     const errors = [];
     p.on('pageerror', e => errors.push(e.name));
     await p.goto('http://127.0.0.1:41731/stage.html');
-    await p.waitForFunction(() => window.stage?.library && stage.band.ready());
+    await p.waitForFunction(() => window.stage?.library && stage.band.ready() && stage.ui.panel?.firstVisit);
     const key = k => p.keyboard.press(k), pick = k => p.click('[data-k="' + k + '"]');
     await key('/');
+    assert(await p.evaluate(() => stage.ui.panel?.id === 'find'), 'First slash did not open Find');
     await p.keyboard.type('E phrygian prog metal');
     await key('Enter');
+    console.log('First slash opened Find. Enter pressed.');
     const playing = () => p.waitForFunction(() => stage.band.playing() && stage.band.beats(.15), null, { timeout: 120000 });
     await playing();
     assert(await p.evaluate(() => stage.state.tonic === 'E' && stage.state.scale === 'phrygian' && stage.song.form.style === 'lowriff'));
+    const learned = await p.evaluate(() => stage.band.ours.forms().face.learned);
+    assert.equal(learned, !!process.env.IV_WRITTEN, 'Wrong players for this drive');
+    console.log('Players from the book:', learned);
     const peak = await p.evaluate(async () => {
       const b = stage.band.ours.raw(), a = b.ctx.createAnalyser(), data = new Float32Array(a.fftSize);
       b.out.connect(a);
@@ -37,7 +42,9 @@ async function play() {
     console.log('Chrome', browser.version(), 'E Phrygian prog metal, peak', peak.toFixed(3));
     if (!await p.locator('[data-k=solotrade]').isVisible()) await key('b');
     await pick('solotrade');
+    console.log("Asked the soloist to trade fours.");
     await p.waitForFunction(() => stage.song.form.soloist === 'trade' && stage.band.ours.moment()?.turn === 'them', null, { timeout: 90000 });
+    await key('Escape');
     await key('Space');
     await p.waitForFunction(() => !stage.band.playing());
     await pick('song');

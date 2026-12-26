@@ -16,6 +16,12 @@ const styles = ['lowriff', 'gallop', 'rock', 'funk', 'swing'];
 for (let seed = 1; seed <= 300; seed++) {
   const [doc] = sketch('groove', { style: styles[seed % styles.length], seed });
   const song = new Song({ ...doc, blocks: 1, ending: false });
-  fs.writeFileSync(path.join(dir, 'd_' + seed + '.mid'), toMidi(song.score(), song.events()));
+  // The default guitar MIDI channel is GM clean. Use Interval's distortion
+  // channel for metal so the learner finds heavy riffs and can cast lowriff.
+  const events = song.events();
+  if (['lowriff', 'gallop'].includes(doc.style)) {
+    for (const event of events) if (event.ch === 'gtr') event.ch = 'gtr3';
+  }
+  fs.writeFileSync(path.join(dir, 'd_' + seed + '.mid'), toMidi(song.score(), events));
 }
 assert.equal(pieces().length, 300, 'Stop before the learner could fetch anything');
