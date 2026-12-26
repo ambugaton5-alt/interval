@@ -1,0 +1,275 @@
+$ node tools/next-start.cjs stroke both
+stroke off cold 1 0 pre -Infinity dBFS, onset 2 ms, scheduled gtr
+stroke off warm 1 1 pre -146 dBFS, onset 2 ms, scheduled gtr
+stroke off warm 1 2 pre -109.8 dBFS, onset 2 ms, scheduled gtr
+stroke off cold 2 0 pre -Infinity dBFS, onset 2 ms, scheduled gtr
+stroke off warm 2 1 pre -165.4 dBFS, onset 2 ms, scheduled gtr
+stroke off warm 2 2 pre -98.6 dBFS, onset 2 ms, scheduled gtr
+stroke in cold 1 0 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+stroke in warm 1 1 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+stroke in warm 1 2 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+stroke in cold 2 0 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+stroke in warm 2 1 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+stroke in warm 2 2 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+both off cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled click+gtr
+both off warm 1 1 pre -93.9 dBFS, onset 1 ms, scheduled click+gtr
+both off warm 1 2 pre -80.1 dBFS, onset 1 ms, scheduled click+gtr
+both off cold 2 0 pre -Infinity dBFS, onset 1 ms, scheduled click+gtr
+both off warm 2 1 pre -91 dBFS, onset 1 ms, scheduled click+gtr
+both off warm 2 2 pre -109.1 dBFS, onset 1 ms, scheduled click+gtr
+both in cold 1 0 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+both in warm 1 1 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+both in warm 1 2 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+both in cold 2 0 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+both in warm 2 1 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+both in warm 2 2 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+24 starts, 0 early signals above -65 dBFS
+
+$ REST=500 node tools/next-start.cjs band click
+band off cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled drums+gtr+keys
+band off warm 1 1 pre -89.5 dBFS, onset 1 ms, scheduled drums+gtr+keys
+band off warm 1 2 pre -85.2 dBFS, onset 1 ms, scheduled drums+gtr+keys
+band off cold 2 0 pre -Infinity dBFS, onset 1 ms, scheduled drums+gtr+keys
+band off warm 2 1 pre -73.8 dBFS, onset 1 ms, scheduled drums+gtr+keys
+{
+  first: -63,
+  pre: -73.8,
+  pre10: -78,
+  bandPre: -73.8,
+  post: -2.3,
+  bandPost: -2.3,
+  onset: 1,
+  early: 0,
+  clicks: 0,
+  parts: [ 'drums', 'gtr', 'keys' ],
+  lead: 110,
+  sources: 0,
+  bins: [
+    -80.4, -82.8,   -83, -76.1, -83.2, -80.2, -79.5, -82.1,
+    -84.4, -85.9, -85.9, -86.2, -82.2, -82.1,   -84, -80.3,
+    -82.1, -81.9, -86.3, -83.9, -82.1, -84.5, -79.8, -84.8,
+    -85.8, -79.3, -80.7, -83.1, -80.1, -83.1, -82.1, -81.3,
+    -84.8, -89.5, -81.2, -82.6, -82.6, -82.3, -85.2, -86.5,
+    -83.1, -17.7,  -9.9, -12.8,  -6.4,  -4.8, -13.3,  -4.9,
+     -3.8, -10.1, -15.7,    -7,  -9.9,   -15, -16.2, -21.6,
+    -20.7, -17.7, -16.2,    -6,  -6.2, -16.3,  -8.6, -11.5,
+    -13.4, -17.1, -14.5, -13.7,  -9.6, -11.7,    -8, -18.3,
+    -16.9, -17.2, -17.7, -23.4, -16.4, -16.4, -16.6,    -8
+  ],
+  repeats: []
+}
+band off warm 2 2 pre -89.6 dBFS, onset 1 ms, scheduled drums+gtr+keys
+band in cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled drums+gtr+keys
+band in warm 1 1 pre -224.2 dBFS, onset 1 ms, scheduled drums+gtr+keys
+band in warm 1 2 pre -210.3 dBFS, onset 1 ms, scheduled drums+gtr+keys
+{
+  first: -62.2,
+  pre: -210.3,
+  pre10: -213.1,
+  bandPre: -210.3,
+  post: -1.8,
+  bandPost: -1.8,
+  onset: 1,
+  early: 0,
+  clicks: 4,
+  parts: [ 'drums', 'gtr', 'keys' ],
+  lead: 110,
+  sources: 0,
+  bins: [
+    -217.9, -215.8, -216.8, -214.4, -211.8, -213.7, -213.9,
+    -214.3, -219.5, -224.5, -218.1, -224.9, -217.1, -213.5,
+    -214.8, -216.1,   -213, -216.6, -220.4, -220.8, -223.4,
+    -220.9,   -218, -215.7, -214.1, -216.4, -213.1, -216.4,
+    -221.3, -218.7, -222.6, -221.4, -217.7, -215.8, -215.6,
+    -215.6,   -217, -217.3, -219.7,   -223, -220.4,  -17.4,
+      -9.4,  -13.3,   -4.9,     -5,  -12.9,   -3.7,   -4.7,
+     -13.7,  -12.6,   -7.3,  -11.5,  -16.2,  -17.7,  -21.6,
+     -17.3,  -15.6,     -8,     -8,    -11,  -10.7,  -12.4,
+     -17.8,  -14.1,  -14.6,  -17.7,  -11.5,   -8.7,    -13,
+     -11.1,  -14.1,    -20,  -16.9,  -17.7,  -14.8,  -10.2,
+       -10,  -10.3,   -9.1
+  ],
+  repeats: []
+}
+band in cold 2 0 pre -Infinity dBFS, onset 1 ms, scheduled drums+gtr+keys
+band in warm 2 1 pre -198.4 dBFS, onset 1 ms, scheduled drums+gtr+keys
+band in warm 2 2 pre -205.6 dBFS, onset 1 ms, scheduled drums+gtr+keys
+{
+  first: -60.5,
+  pre: -205.6,
+  pre10: -207.6,
+  bandPre: -205.6,
+  post: -1.7,
+  bandPost: -1.7,
+  onset: 1,
+  early: 0,
+  clicks: 4,
+  parts: [ 'drums', 'gtr', 'keys' ],
+  lead: 110,
+  sources: 0,
+  bins: [
+    -207.6, -209.7, -208.8, -210.1,   -213, -211.1, -218.4,
+    -218.8, -216.7, -214.2, -211.4, -210.2, -209.9, -213.3,
+    -213.4, -212.6, -217.7, -219.3, -215.9, -216.3, -214.2,
+      -213, -211.1,   -214, -214.8, -213.4, -210.9, -213.5,
+    -213.4,   -218, -215.5, -211.2, -213.4, -212.7, -213.7,
+    -213.4,   -211, -214.1, -215.9, -215.4, -219.8,  -17.8,
+      -9.5,  -13.1,   -4.9,     -5,  -12.8,   -3.7,   -4.6,
+       -13,  -12.5,   -7.1,  -11.4,  -15.9,  -17.4,  -20.5,
+     -17.3,  -15.2,     -8,   -7.8,  -10.9,  -10.5,  -12.3,
+     -17.6,  -14.1,  -14.3,  -17.7,  -11.4,   -8.6,    -13,
+       -11,    -14,  -19.8,  -16.5,  -17.5,  -14.7,    -10,
+       -10,  -10.2,   -8.9
+  ],
+  repeats: []
+}
+click off cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled click
+click off warm 1 1 pre -Infinity dBFS, onset 1 ms, scheduled click
+click off warm 1 2 pre -Infinity dBFS, onset 1 ms, scheduled click
+click off cold 2 0 pre -Infinity dBFS, onset 1 ms, scheduled click
+click off warm 2 1 pre -Infinity dBFS, onset 1 ms, scheduled click
+click off warm 2 2 pre -Infinity dBFS, onset 1 ms, scheduled click
+click in cold 1 0 pre -80.4 dBFS, onset 1 ms, scheduled click
+click in warm 1 1 pre -80.4 dBFS, onset 1 ms, scheduled click
+click in warm 1 2 pre -80.4 dBFS, onset 1 ms, scheduled click
+click in cold 2 0 pre -80.4 dBFS, onset 1 ms, scheduled click
+click in warm 2 1 pre -80.4 dBFS, onset 1 ms, scheduled click
+click in warm 2 2 pre -80.4 dBFS, onset 1 ms, scheduled click
+24 starts, 3 early signals above -65 dBFS
+AssertionError [ERR_ASSERTION]: unexpected sound before the scheduled beat
+
+3 !== 0
+
+    at tools/next-start.cjs:204:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+$ COLD=1 WARM=1 node tools/next-start.cjs band
+band off cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled drums+gtr+keys
+band off warm 1 1 pre -165.9 dBFS, onset 1 ms, scheduled drums+gtr+keys
+band in cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled drums+gtr+keys
+band in warm 1 1 pre -312.2 dBFS, onset 1 ms, scheduled drums+gtr+keys
+Peak dBFS before first event / beat / last 10 ms / band before beat -144 -165.9 -168.8 -165.9
+Minimum scheduling lead 99 ms
+4 starts, 0 early signals above -65 dBFS
+
+$ BUSY=1 COLD=1 WARM=1 node tools/next-start.cjs both stroke
+both off cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled click+gtr
+both off warm 1 1 pre -128.3 dBFS, onset 1 ms, scheduled click+gtr
+both in cold 1 0 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+both in warm 1 1 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+stroke off cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled gtr
+stroke off warm 1 1 pre -130.7 dBFS, onset 2 ms, scheduled gtr
+stroke in cold 1 0 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+Stale currentFrame [ms from beat] [ -2016 ]
+stroke in warm 1 1 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+Peak dBFS before first event / beat / last 10 ms / band before beat -84.3 -80.4 -128.3 -80.4
+Minimum scheduling lead 10 ms
+8 starts, 0 early signals above -65 dBFS
+
+$ COLD=1 WARM=1 node tools/next-start.cjs
+stroke off cold 1 0 pre -Infinity dBFS, onset 2 ms, scheduled gtr
+stroke off warm 1 1 pre -85.9 dBFS, onset 2 ms, scheduled gtr
+stroke in cold 1 0 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+stroke in warm 1 1 pre -80.4 dBFS, onset 2 ms, scheduled gtr
+click off cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled click
+click off warm 1 1 pre -Infinity dBFS, onset 1 ms, scheduled click
+click in cold 1 0 pre -80.4 dBFS, onset 1 ms, scheduled click
+click in warm 1 1 pre -80.4 dBFS, onset 1 ms, scheduled click
+both off cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled click+gtr
+both off warm 1 1 pre -87.4 dBFS, onset 1 ms, scheduled click+gtr
+both in cold 1 0 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+both in warm 1 1 pre -80.4 dBFS, onset 1 ms, scheduled click+gtr
+band off cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled drums+gtr+keys
+band off warm 1 1 pre -160 dBFS, onset 1 ms, scheduled drums+gtr+keys
+band in cold 1 0 pre -Infinity dBFS, onset 1 ms, scheduled drums+gtr+keys
+band in warm 1 1 pre -282.3 dBFS, onset 1 ms, scheduled drums+gtr+keys
+Peak dBFS before first event / beat / last 10 ms / band before beat -80.7 -80.4 -87.4 -80.4
+Minimum scheduling lead 110 ms
+16 starts, 0 early signals above -65 dBFS
+
+$ COLD=1 WARM=0 PLANT=early node tools/next-start.cjs stroke
+stroke off cold 1 0 pre -34.8 dBFS, onset -14 ms, scheduled gtr
+{
+  first: -34.8,
+  pre: -34.8,
+  pre10: -34.8,
+  bandPre: -34.8,
+  post: -9.1,
+  bandPost: -9.1,
+  onset: -14,
+  early: 0,
+  clicks: 0,
+  parts: [ 'gtr' ],
+  lead: 110,
+  sources: 0,
+  bins: [
+    -Infinity, -Infinity, -Infinity, -Infinity, -Infinity, -Infinity,
+    -Infinity, -Infinity, -Infinity, -Infinity, -Infinity, -Infinity,
+    -Infinity, -Infinity, -Infinity, -Infinity, -Infinity, -Infinity,
+    -Infinity, -Infinity, -Infinity, -Infinity, -Infinity, -Infinity,
+    -Infinity, -Infinity,     -46.4,     -52.7,     -44.3,     -38.8,
+        -44.4,     -37.9,     -36.3,     -43.7,     -37.3,     -40.6,
+    -Infinity, -Infinity, -Infinity, -Infinity, -Infinity,     -78.8,
+        -58.5,     -46.4,     -52.7,     -44.3,     -38.8,     -44.4,
+        -37.9,     -36.3,     -43.7,     -37.3,     -40.6,     -48.9,
+        -60.2,     -44.6,     -41.2,     -39.4,       -47,     -41.5,
+        -42.9,       -50,     -53.7,     -50.9,     -46.6,       -43,
+        -38.7,       -39,     -40.1,     -38.4,     -23.8,     -31.3,
+        -25.7,     -25.6,     -33.1,     -23.8,     -27.4,     -25.3,
+        -22.6,       -20
+  ],
+  repeats: []
+}
+stroke in cold 1 0 pre -34.8 dBFS, onset -14 ms, scheduled gtr
+{
+  first: -Infinity,
+  pre: -34.8,
+  pre10: -34.8,
+  bandPre: -34.8,
+  post: -9.1,
+  bandPost: -9.1,
+  onset: -14,
+  early: 0,
+  clicks: 4,
+  parts: [ 'gtr' ],
+  lead: 110,
+  sources: 0,
+  bins: [
+        -90.6,     -88.4,       -86,     -88.4,     -86.7,  -87.8,
+        -89.1,     -90.6,     -91.7,       -94,       -94,  -92.3,
+        -90.9,     -92.6,     -92.5,     -92.5,     -91.9,  -93.2,
+        -91.9,     -96.4,     -96.9,     -98.8,    -100.7, -101.8,
+       -107.7,    -104.9,     -46.4,     -52.7,     -44.3,  -38.8,
+        -44.4,     -37.9,     -36.3,     -43.7,     -37.3,  -40.6,
+    -Infinity, -Infinity, -Infinity, -Infinity, -Infinity,  -78.8,
+        -58.5,     -46.4,     -52.7,     -44.3,     -38.8,  -44.4,
+        -37.9,     -36.3,     -43.7,     -37.3,     -40.6,  -48.9,
+        -60.2,     -44.6,     -41.2,     -39.4,       -47,  -41.5,
+        -42.9,       -50,     -53.7,     -50.9,     -46.6,    -43,
+        -38.7,       -39,     -40.1,     -38.4,     -23.8,  -31.3,
+        -25.7,     -25.6,     -33.1,     -23.8,     -27.4,  -25.3,
+        -22.6,       -20
+  ],
+  repeats: []
+}
+Peak dBFS before first event / beat / last 10 ms / band before beat -34.8 -34.8 -34.8 -34.8
+Minimum scheduling lead 110 ms
+2 starts, 2 early signals above -65 dBFS
+AssertionError [ERR_ASSERTION]: unexpected sound before the scheduled beat
+
+2 !== 0
+
+    at tools/next-start.cjs:214:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
