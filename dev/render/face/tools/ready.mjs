@@ -19,24 +19,21 @@ console.log('1 of 3 - Preparing the recordings in Chrome');
 const files = run('decode.mjs');
 if (files) console.log(files.at(-1));
 
-console.log('2 of 3 - The band\'s book');
+console.log("2 of 3 - The band's book. Missing sets need Git and internet access.");
 const drive = path.parse(path.resolve(BOOK)).root;
 let book = !process.argv.includes('--again') && await readBook();
 if (book) console.log('It has its book.');
 else if (process.platform === 'win32' && !fs.existsSync(drive)) {
   console.log('Connect the ' + drive.slice(0, 2) + ' drive and run Get ready again to teach the band.');
 } else {
-  console.log('Learning from the scores. Missing sets need Git and internet access.');
   const result = run('written/learn.mjs');
   book = !!result && await readBook();
-  if (book) console.log('The book is ready.');
 }
 console.log('3 of 3 - Trying five styles');
 const results = run('live/check.mjs');
 if (results) for (const line of results) {
   console.log(line.replace(/ Share of one core each: .+?\. (Room to spare\.|Close\.|Too heavy for this computer\.)$/, ' $1'));
 }
-console.log('----------------------------------------');
 console.log(files ? 'Ready    The recordings are ready.' : 'NOT YET  Some recordings could not be prepared. Saved tracks may fail.');
 console.log(book ? 'Ready    Metal and prog are played by the new band.' : 'NOT YET  No book. Metal and prog are played the old way.');
 console.log(results ? 'Ready    The band was tried in five styles.' : 'NOT YET  The band could not be tried.');

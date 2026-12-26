@@ -10,5 +10,4 @@ if errorlevel 1 (
   exit /b 1
 )
 node "%~dp0tools\ready.mjs"
-echo.
 pause

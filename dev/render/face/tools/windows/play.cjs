@@ -7,7 +7,7 @@ async function play() {
   const { fromMidi } = await import('../../../../src/ensemble/midi.mjs');
   const executablePath = chrome();
   assert(executablePath);
-  const browser = await chromium.launch({ executablePath, args: ['--mute-audio'] });
+  const browser = await chromium.launch({ executablePath, args: ['--mute-audio', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required'] });
   try {
     const p = await browser.newPage({ viewport: { width: 3440, height: 1440 } });
     const errors = [];
@@ -21,7 +21,14 @@ async function play() {
     await key('Enter');
     console.log('First slash opened Find. Enter pressed.');
     const playing = () => p.waitForFunction(() => stage.band.playing() && stage.band.beats(.15), null, { timeout: 120000 });
-    await playing();
+    try { await playing(); }
+    catch (e) {
+      console.log('Playback failure', await p.evaluate(() => ({
+        panel:stage.ui.panel?.id, style:stage.song.form?.style, state:stage.band.ours.status(),
+        clock:stage.band.ours.raw()?.ctx?.currentTime, playing:stage.band.playing()
+      })), errors);
+      throw e;
+    }
     assert(await p.evaluate(() => stage.state.tonic === 'E' && stage.state.scale === 'phrygian' && stage.song.form.style === 'lowriff'));
     const learned = await p.evaluate(() => stage.band.ours.forms().face.learned);
     assert.equal(learned, !!process.env.IV_WRITTEN, 'Wrong players for this drive');
@@ -57,9 +64,11 @@ async function play() {
     const midi = await download('midi');
     lead(midi);
     assert.throws(() => lead(Buffer.from(midi.toString('latin1').replace('Lead', 'Lost'), 'latin1')), /Missing soloist/);
-    const sent = p.waitForRequest(r => r.url().includes('/dev/ensemble/render?'));
-    const wav = await download('wav');
-    assert.equal((await sent).postDataJSON().saved.soloist, 'trade');
+    const sent = p.waitForResponse(r => r.url().includes('/dev/ensemble/render?'), {timeout:420000});
+    const [wav] = await Promise.all([download('wav'), sent.then(r => {
+      assert.equal(r.status(),200,'WAV render failed');
+      assert.equal(r.request().postDataJSON().saved.soloist, 'trade');
+    })]);
     assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
     assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
     assert(wav.length > 1000000 && wav.readUInt32LE(4) + 8 === wav.length);

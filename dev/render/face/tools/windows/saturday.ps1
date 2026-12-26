@@ -45,11 +45,14 @@ try {
     }
     Invoke-Window "$face/Get ready.cmd" $ready -Reject @('Fetching the scores first','Error:','could not be prepared')
     Invoke-Window "$face/Check this PC.cmd" $check -TimeoutSec 60
-    Invoke-Window "$face/One neck.cmd" $live -TimeoutSec 90 -WhileOpen {
-        node "$face/tools/windows/play.cjs"
-        if ($LASTEXITCODE) { throw 'Playback or export failed' }
+    try {
+        Invoke-Window "$face/One neck.cmd" $live -TimeoutSec 90 -WhileOpen {
+            node "$face/tools/windows/play.cjs"
+            if ($LASTEXITCODE) { throw 'Playback or export failed' }
+        }
+    } finally {
+        Invoke-Window "$face/Time the neck.cmd" @('No hardware graphics card in Chrome') -Reject @('held 60','dropped below 60','Run Light Test') -TimeoutSec 320
     }
-    Invoke-Window "$face/Time the neck.cmd" @('No hardware graphics card in Chrome') -Reject @('held 60','dropped below 60','Run Light Test') -TimeoutSec 320
 } finally {
     Set-Location $root
     if ($WithDrive -and (Test-Path G:\)) { subst G: /D }
