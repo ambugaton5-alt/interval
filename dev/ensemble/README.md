@@ -1,6 +1,6 @@
 # Ensemble
 
-A music engine for Interval that writes, plays and listens. It lives beside the current Jam band and changes nothing in it. To remove it, delete `dev/ensemble/`, `dev/src/ensemble/` and its tests: `ensemble.mjs`, `modes.mjs`, `soloist.mjs`, `band_brain.mjs`, `pairs.mjs`, `riffs.mjs`, `talk.mjs`, `tunes.mjs`, `blends.mjs`, `easier.mjs`, `idiom.mjs`, `surprise.mjs`, `studio_live.mjs`, `practice_page.cjs` and `tab_read.mjs` in `dev/tests/`.
+A music engine for Interval that writes, plays and listens. It lives beside the current Jam band and changes nothing in it. To remove it, delete `dev/ensemble/`, `dev/src/ensemble/` and its tests: `ensemble.mjs`, `modes.mjs`, `soloist.mjs`, `band_brain.mjs`, `pairs.mjs`, `riffs.mjs`, `talk.mjs`, `tunes.mjs`, `blends.mjs`, `easier.mjs`, `idiom.mjs`, `surprise.mjs`, `studio_live.mjs`, `conduct.mjs`, `practice_page.cjs` and `tab_read.mjs` in `dev/tests/`.
 
 ## Try it
 
@@ -18,6 +18,8 @@ It opens the backing tracks. Leave out `--open` to only start it.
 | `http://127.0.0.1:41745/dev/ensemble/player/` | Playing with the band: chart, mood, melody, groove, listening modes, export |
 | `http://127.0.0.1:41745/?ensemble` | Interval itself, with the new band behind Jam's own controls. Without `?ensemble` Jam is untouched |
 | `http://127.0.0.1:41745/dev/ensemble/out/listen/` | The listening page |
+
+**The band room** is a page of its own: `node dev/ensemble/room/serve.mjs`, then `http://127.0.0.1:41762/`. You push the players around a stage, arrange the song as cards and see the notes as ink. [What it is and why](room/DESIGN.md).
 
 Add `?light` for the phone recordings on a computer, `?best` for the full ones on a phone.
 

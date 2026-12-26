@@ -37,6 +37,24 @@ node dev/render/face/serve.mjs --open
 - `?band=old` in the page's address is the old band everywhere, `?band=new` the new one wherever it has teachers.
 - **Nobody has heard this through the full sample library.** Levels were set with the small sounds on the cloud machine.
 
+## The morning of 26 December
+
+Owner asked for more of the same, and for “an optimized ui interface, menu architecture, and settings suite for the band and improviser, as well as the user arranger”, and the visualizer “ported over, or at least a plan”.
+
+- **The band room**, a page of its own in `dev/ensemble/room`: [what it is, why, what works and what doesn't](../../ensemble/room/DESIGN.md). `node dev/ensemble/room/serve.mjs`, then `http://127.0.0.1:41762/`. The players are clay on a paper stage: nearer is louder, over the edge is out. The song is a row of cards. The notes are ink in a tank of water, on WebGPU, with a flat version for phones. He has a private preview with two recorded loops.
+- **Why 13 was bad and 14 good.** The same engine, other teachers. 13's main sections were learned from sung verses with the singer gone: the snare in odd places, holes, everybody on one idea. The new measure `alone` (a beat to count from, something always moving, more than one idea) gives 14 .84 and 13 .72 and .69, and knows no style. In nine heavy styles 34 of 324 loops had a main section as hollow as 13's. With `whole` none has, and they draw on as many different teachers as before.
+- **The guitars were 4 to 6 dB under the drums**, and the left one 2 dB under the right. In heavy styles they are up 2.6 dB now, the drums down .6 and the bass .4 (`people/faders.mjs`). Every heavy loop changes by that much.
+- **You can conduct it.** `Band.cue(section, { stay, whole })`, `hold(on)`, `finish()`: on the next bar, chords in place, nothing late in metal, funk, swing and reggae.
+- **Your own arrangement.** `form` takes `{ role, bars, e, out: ['gtr'], name }` beside the plain names. A section is as long and as strong as you say, and leaves out whom you send off.
+- **A mixer that asks nobody to play again.** `Band.desk(who, dB, pan)` is heard at once, `edit('setDesk', who, { db, pan })` keeps it in the song. It works in the studio band on the PC too.
+- `watch: 'all'` tells the page every note of every player as it sounds, not only yours.
+
+**For whoever builds the page:** nothing of yours was touched and nothing you import has changed its answers (`over.cjs` and `scale.cjs` pass). Three things would help. (1) Let `room` through beside `practice` in `serve.mjs`, so that the page can open it. (2) Its mixer and arranger can live in your Band panel as they are: `stage.js` and `strip.js` know nothing about the rest of the room. (3) The room has no chart. Yours should open from its song sheet.
+
+**Astra** answered the brief on `codex/band-leap`: a performer who plays one line through the whole band (`line`, off, unheard), and a fix for late notes when the key changes live in the browser. It isn't merged here. It had no books, so it only heard the old band. Next: carry the late-note fix over, then hear `line` with the new band.
+
+**Not tried:** the tank on a real graphics card, listening and Follow me in the room with a real guitar, and any of it by Owner's hand.
+
 ## Since the night of 26 December
 
 Owner: “Pair 10 tie, 11 b, 12 b. The realism and instrument sound are the things holding it back the most.” Then: “I'm aiming for engineering breakthroughs, not just a narrow single genre riff contest.”
@@ -64,15 +82,18 @@ Owner: “Pair 10 tie, 11 b, 12 b. The realism and instrument sound are the thin
 
 ## Waiting for his ears
 
-**Pair 13**, sent 25 December: which band would you rather practice over? Metal in E minor, with and without the known bands as teachers (`bands`). **Pair 14**, sent 26 December: which guitars sound more like people? The same metal loop, note for note (`takes`). The keys are outside the repository.
+**Pair 13: “both quite bad”. Pair 14: “both good and hard to tell apart, partly because the guitar was so quiet.”** So `bands` and `takes` stay off, `takes` is tried again with louder guitars, and the guitars were too quiet (below).
+
+Sent 26 December, morning: **Pair 15**, which band would you rather practice over? Pair 13's loop, with and without `whole`. **Pair 16**, which guitars sound more like people playing? A gallop, with and without `takes`. The guitars are up in all four. The keys are outside the repository. Then Astra's `line`, which nobody has heard.
 
 | Choice | Now | What it is |
 | --- | --- | --- |
 | `people` | Metal, prog, rock, swing | The new band |
 | `leads`, `own` | On | The new soloist, with notes of its own. Chosen in metal and prog |
 | `hears` | On, unheard | The new band follows you, section by section |
-| `takes` | Off, unheard | Several recordings for every note |
-| `bands` | Off, unheard | Metal, prog and rock learn from songs by known bands too |
+| `whole` | On, unheard | Performances that stand up without a singer come before sung verses |
+| `takes` | Off. A tie while the guitars were too quiet | Several recordings for every note |
+| `bands` | Off. Both quite bad | Metal, prog and rock learn from songs by known bands too |
 | `beats` | Prog, melodic prog, jazz metal | Riffs with rhythms of the band's own |
 | `guests` | Off | An easy groove put together from several records. Easy grooves went to the old band, so it can go |
 | `gentle` | On, unheard | An easier loop in metal or prog comes from the new band too |
