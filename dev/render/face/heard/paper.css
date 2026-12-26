@@ -1,6 +1,6 @@
 @font-face{font-family:Interval;src:url(/fonts/interval-sans-normal-4d357f0851.woff);font-weight:100 1000}
-:root{--ink:#25221f;--quiet:#5f594f;--rule:#211a122c;--card:#fbfaf6;--key:url(/paper/key-day.png);--lift:url(/paper/key-lift-day.png);--shadow:url(/paper/card-day.png);--tooth:url(/paper/tooth-day.png);--sheet:url(/paper/folio/sheet-day.webp);--base:#efece6;--sand:#e8dec6;--sage:#d2ddcf;--mist:#cdd8e3;color-scheme:light}
-:root.night{--ink:#eeeae1;--quiet:#c0b9ac;--rule:#ebe4d430;--card:#1a1a18;--key:url(/paper/bp-key-night.png);--lift:url(/paper/bp-key-lift-night.png);--shadow:url(/paper/bp-card-night.png);--tooth:url(/paper/bp-tooth-night.png);--sheet:url(/paper/folio/sheet-night.webp);--base:#121211;--sand:#3b3529;--sage:#2f3a31;--mist:#2d3643;color-scheme:dark}
+:root{--ink:#25221f;--quiet:#5f594f;--rule:#211a122c;--card:#fbfaf6;--key:url(/paper/key-day.png);--lift:url(/paper/key-lift-day.png);--shadow:url(/paper/card-day.png);--tooth:url(/paper/tooth-day.png);--sheet:url(/paper/folio/sheet-day.webp);--base:#efece6;--p-home:#abbacf;--p-away:#d4c9da;--p-tension:#d8b5bb;color-scheme:light}
+:root.night{--ink:#eeeae1;--quiet:#c0b9ac;--rule:#ebe4d430;--card:#1a1a18;--key:url(/paper/bp-key-night.png);--lift:url(/paper/bp-key-lift-night.png);--shadow:url(/paper/bp-card-night.png);--tooth:url(/paper/bp-tooth-night.png);--sheet:url(/paper/folio/sheet-night.webp);--base:#121211;--p-home:#25354b;--p-away:#4b3d54;--p-tension:#502d37;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--base) var(--sheet) center/512px;font:480 clamp(19px,2.35vh,36px)/1.4 Interval,sans-serif}
 header,#bar,strong,label,form{display:flex;gap:1em;align-items:center}
@@ -38,9 +38,9 @@ small{position:absolute;top:0;left:.18em;font-size:.85em}
 .chord b,.chord span{display:block;font-weight:650;white-space:nowrap}
 .chord b{font-size:1.42em}
 .chord span{margin-top:.23em;color:var(--quiet);font-weight:520}
-.sand{background-color:var(--sand)}
-.sage{background-color:var(--sage)}
-.mist{background-color:var(--mist)}
+.for_home{background-color:var(--p-home)}
+.for_away{background-color:var(--p-away)}
+.for_tension{background-color:var(--p-tension)}
 #chart.dense{gap:.46em .32em;margin:1em 0}
 .dense .cell{padding-top:1.15em}
 .dense .chord{padding:.2em .1em}
@@ -64,3 +64,4 @@ main:has(.dense) #bar{margin-bottom:1.15em}
 .dense .chord b{display:block;width:100%}
 .dense .chord{grid-template-columns:minmax(0,1fr)}
 #range{white-space:pre-wrap}
+.chord:is(.for_home,.for_away,.for_tension) span{color:var(--ink);opacity:1}

@@ -4,7 +4,7 @@
 // ring.js works out the music and glass.js is the original's own glass. The lines and words are printed in the paper.
 import * as model from '../model.js'; import * as sound from '../sound.js'; import { clamp, keyOf, show, parse, scaleWords } from '../kit.js'; import { seat as seatOf, step as stepOf } from '../bench.js';
 import * as R from './ring.js'; import { lens, touchdown } from './glass.js';
-const LOOSE = 15, VIEWS = [['notes', 'Notes'], ['chords', 'Chords'], ['strings', 'Strings']], HOW = [['key', 'The key'], ['home', 'Only home'], ['notes', 'Only the notes']], JOB = { home: 'Home', away: 'Away', tension: 'Tension' }, INKS = { home: 'sand', away: 'sage', tension: 'mist' }, TIMES = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'], ORD = ['', 'one place', 'two places', 'three places', 'four places', 'five places', 'six places'];
+const LOOSE = 15, VIEWS = [['notes', 'Notes'], ['chords', 'Chords'], ['strings', 'Strings']], HOW = [['key', 'The key'], ['home', 'Only home'], ['notes', 'Only the notes']], JOB = { home: 'Home', away: 'Away', tension: 'Tension' }, INKS = { home: 'home', away: 'hue:6', tension: 'hue:7' }, TIMES = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'], ORD = ['', 'one place', 'two places', 'three places', 'four places', 'five places', 'six places'];
 const list = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`, plain = t => t.replace(/♯/g, '#').replace(/♭/g, 'b'), symbolOf = c => plain(c.name).replace('°', 'dim');
 
 export function circle(P, K) {

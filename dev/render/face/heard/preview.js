@@ -19,13 +19,13 @@ for(const [id,name] of Object.entries(topics)){
   for(const item of missing.filter(t=>t.topic===id)) put(section,'p',item.idea)
 }
 
-// Function stock follows CUT_PAPER. A chord outside this vocabulary stays
+// Function stock is the page's (ideas.css): blue home, violet away, pink tension. A chord outside this vocabulary stays
 // on neutral stock. The numeral always carries the exact written detail.
 function stock(numeral){
   const degree=numeral.match(/^[♯♭]?[iIvV]+/)[0]
-  if(['I','i','iii','vi','♭III'].includes(degree)) return 'sand'
-  if(['ii','IV','iv','♭VI'].includes(degree)) return 'sage'
-  if(['V','vii','♭VII'].includes(degree)) return 'mist'
+  if(['I','i','iii','vi','♭III'].includes(degree)) return 'for_home'
+  if(['ii','IV','iv','♭VI'].includes(degree)) return 'for_away'
+  if(['V','vii','♭VII'].includes(degree)) return 'for_tension'
   return ''
 }
 function address(e){

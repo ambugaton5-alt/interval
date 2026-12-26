@@ -1,5 +1,9 @@
 # Living ink · Claude · claude/living-ink, from one-neck 9900541
 
+**One colour scheme for chords and neck · 26 December 2026, on Owner's word.** Home blue, away violet, tension pink, the whole card softly dyed. Why: `INK.md`, *What a chord does*. Pictures: [cards](../jobs/living-ink/cards.webp), [circle](../jobs/living-ink/cards-circle.webp). `sand`, `sage` and `mist` are gone from the new page: `for_home`, `for_away`, `for_tension` and `--p-…` take their place.
+
+**Hooks in files that are not mine.** Page session: `ideas.css` (the three papers, `--do-*`, a block at the end, the pressed key), `ideas.js` (the ruler's three chords: *has the 6* is plain now), `circle/page.js` (`INKS`), `voices/page.js` (cards without a tint). Astra: `heard/paper.css`, `heard/preview.js`. `CUT_PAPER.md` still has the old three papers, for the app that is installed now. Nothing was changed there.
+
 **Joined with `one-neck` · 26 December 2026, on Owner's word.** The light, the colours and the neck stand beside the study lamp. The eight clashes were two additions side by side each time. The last `one-neck` without this is 7b44762. The lamp was looked at over lit pieces, by night and by day: the pool, the pieces' own light and lit ink add up, and none washes the others out.
 
 **And with the grips (e17210d)**, which landed while the first join was being tested. One clash, in `model.js`, two additions. After it: `cards` 7347, `grips.test` and `touch.test`, `press`, `model`, `menu`, `stage`, `ideas`, `voices`, `signs` and `inks` pass, and the whole page was looked at in the plain drawing. For the grips session: `GRIPS.md` says the large neck draws its strings about 2.1 to 1. It is 3.3 to 1 now (`gauge()` in board.js).

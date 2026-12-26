@@ -20,5 +20,12 @@ function apart([L1, a1, b1], [L2, a2, b2]) {      // CIEDE2000
     console.log(`${when}: the two note inks nearest to each other are ${near[1]} and ${near[2]}, ${near[0].toFixed(1)} apart`);
     const g = B.glazes(night), G = ['ivory', 'root', 'home', 'colour', 'step 2', 'step 3', 'step 4', 'step 5', 'step 6', 'step 7'].map((n, i) => [n, [...g.slice(i * 16, i * 16 + 3)]]); let n2 = [99]; G.forEach(([a, x], i) => { ok(`a dark letter can be read on ${a} ${when}`, (Y(x) * .8 + .05) / .062 >= 4.2, a); G.slice(i + 1).forEach(([b, y]) => { const d = apart(lab(x.map(v => v * .8)), lab(y.map(v => v * .8))); if (d < n2[0]) n2 = [d, a, b]; ok(`clay ${a} and ${b} are far enough apart ${when}`, d >= 14.5, d.toFixed(1)); }); }); console.log(`  and of the clays ${n2[1]} and ${n2[2]}, ${n2[0].toFixed(1)}`);
   }
+  // The papers of the chord cards: home, away, tension, at rest and while the chord plays. Read from the page's own styles.
+  const css = require('fs').readFileSync(path.join(__dirname, '..', 'ideas.css'), 'utf8'), lin = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), J = ['home', 'away', 'tension'], says = (a, b) => (Math.max(Y(a), Y(b)) + .05) / (Math.min(Y(a), Y(b)) + .05);
+  for (const [i, when, ink, plain] of [[0, 'by night', '#d8cdb8', '#37322c'], [1, 'by day', '#25201c', '#f4f1ea']]) for (const on of ['', '-on']) {
+    const p = J.map(j => lin([...css.matchAll(new RegExp(`--p-${j}${on}:(#[0-9a-f]{6})`, 'g'))][i][1])), bar = J.map(j => lin([...css.matchAll(new RegExp(`--do-${j}:(#[0-9a-f]{6})`, 'g'))][i][1])), part = [[0, 1], [0, 2], [1, 2]].map(([a, b]) => apart(lab(p[a]), lab(p[b])));
+    ok(`the three papers part ${when}${on}`, Math.min(...part) >= 9.5, part.map(x => x.toFixed(1))); ok(`home and away differ in lightness ${when}${on}`, lab(p[1])[0] - lab(p[0])[0] >= 4, (lab(p[1])[0] - lab(p[0])[0]).toFixed(1));
+    J.forEach((j, k) => { ok(`words on ${j} ${when}${on}`, says(p[k], lin(ink)) >= 4.5, says(p[k], lin(ink)).toFixed(1)); ok(`the bar on ${j} ${when}${on}`, says(p[k], bar[k]) >= 3, says(p[k], bar[k]).toFixed(1)); ok(`${j} is not plain paper ${when}${on}`, apart(lab(p[k]), lab(lin(plain))) >= 12); });
+  }
   console.log(right + ' right, ' + wrong + ' wrong'); process.exitCode = wrong ? 1 : 0;
 })();

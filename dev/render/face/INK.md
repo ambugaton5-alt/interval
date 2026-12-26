@@ -37,6 +37,17 @@ Colour belongs to the music. What belongs to the instrument or the hand is print
 
 Five pens: hair .18, fine .25, line .35, firm .50, bold .70 mm, each about √2 broader than the last. Five sizes of type: small 2.5, text 3, label 3.5, head 5, title 7 mm. Anything on the neck is snapped to the nearest one.
 
+## What a chord does
+
+Home, away and tension have the inks of notes 1, 6 and 7: **blue, violet, pink**. In a major key they are usually the notes that give the chord its work. Every IV and ii has the 6 in it, every V and vii° the 7, which wants to climb home. The colours warm as the pull grows. Owner chose them on 26 December.
+
+- **On a card the whole paper says it**, softly dyed (`--p-home`, `--p-away`, `--p-tension` in ideas.css). On the neck strong colour is a note and soft colour an area, so the cards are soft too. The chord that plays is cut from a deeper sheet, lifted. The same chord again is only a trace of it.
+- The bar along the foot is in the full ink. Words are plain ink, and the chart lies in plain paper, so that roots and home stay clear.
+- Blue and violet are near each other, above all for colour-blind eyes. So the papers also differ in lightness, violet the lightest, and the word is always there.
+- The circle of fifths prints its sectors and lines in the three inks, the Mode ruler and *Where to hear it* use the same papers. **A soft paper means what a chord does and nothing else:** *One chord to the next* no longer tints its cards by distance, and a pressed key has a line under it, not a green face.
+
+`tools/inks.cjs` holds the papers apart from each other, from plain paper, and readable.
+
 ## The neck itself
 
 Everything about the instrument is ink too: no string, fret, nut or inlay is an object.
