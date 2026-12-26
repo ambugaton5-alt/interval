@@ -12,9 +12,11 @@
 
 **Third round, the same evening.** Owner asked for a clearer, simpler mark at small sizes, with photoreal light. Charts under 44 pixels a string now have their own cut: a flat enamel wafer whose lamp is traced for it. GRIPS.md, *Two cuts*. A card at 1366 wide now has its finger numbers too.
 
-**Tested.** On 25 December, drawn flat in a headless browser, muted, on the joined branch. After the third round: `cards` 7,337 checked and 0 wrong, `playing` 3,004 and 0, `stage` 712 and 0, `ideas` 1,056 and 0. After the second: `figures` 26,300 and 0, `voices` 2,195 and 0. `chords` says 4 of 62 million; it reads only engine files that this branch does not touch.
+**Fourth round, that night.** Owner asked to hone it further. The barre is fused: a root, home or new note on it is a full-size piece, in both cuts, and a lit string shows its own disc. One ring goes round a whole finger. The string gap is a whole number of pixels. Small marks lost the paper's grain and took the clay's colours. Joined with `one-neck` f150d2a.
 
-**Open: `places` fails 8 of 824.** In exercises, one look in many (every 30 ms) finds the neck still on the bar before the one that is heard. It was 12 to 14 before charts gave back the memory they don't use. The page of this morning (97a2038) had none. 4cf18f2 without this branch has not been measured to the end, so the cause may be here or there. Exercises run by themselves, without the 139 lessons first, are on time in both.
+**Tested.** On 25 December, on that joined branch, drawn flat in a headless browser, muted: `places` 824 checks and 0 failed, `cards` 7,338 and 0, `playing` 3,004 and 0, `stage` 712 and 0, `ideas` 1,056 and 0. After the second round, and not since: `figures` 26,300 and 0, `voices` 2,195 and 0. `chords` said 4 of 62 million; it reads only engine files that this branch does not touch.
+
+**Found and mended.** Until this round a chart taken off the page while its strings rang went on drawing for ever, out of sight. After many songs the neck was late to the next bar, which `places` saw 8 to 14 times. A chart now draws only when `light()` brings a change, and `cards` checks that one that is gone stands still.
 
 **Risks.** A lit chart takes about .9 ms a frame to redraw on two processor cores with no graphics card; only the chart being heard lights. Not timed on the RTX 4080. The clay is traced at 9 pixels a millimetre, so a chart larger than about 90 pixels a string looks soft.
 
