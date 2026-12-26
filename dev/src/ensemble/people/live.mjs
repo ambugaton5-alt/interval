@@ -1,8 +1,8 @@
 // Where the band that learned from people meets the rest of the app: your chart, the form of the song, the stage and the clock.
-import { T, mod, low as lowOf } from '../theory.mjs'; import { cast, chairs, playing, nextTime, baseOf, leavesBy, drummed, PART } from './song.mjs'; import { TEACHERS } from './pick.mjs'; import { ahead } from './fit.mjs'; import { toTracks, onNeck } from './hands.mjs'; import { loads, set } from './faders.mjs'; import { everybody } from '../surprise.mjs';
+import { T, mod, low as lowOf } from '../theory.mjs'; import { cast, chairs, playing, nextTime, baseOf, leavesBy, drummed, PART } from './song.mjs'; import { TEACHERS } from './pick.mjs'; import { ahead } from './fit.mjs'; import { toTracks, onNeck } from './hands.mjs'; import { loads, set } from './faders.mjs'; import { everybody } from '../surprise.mjs'; import { haveBook } from '../choices.mjs';
 let book = null; const casts = new Map(), kept = new Map(), hold = (M, k, v, most) => { M.delete(k); M.set(k, v); while (M.size > most) M.delete(M.keys().next().value); return v; };
 /** What this computer's band has learned (book.mjs). Without a book it plays the way it did before. */
-export const learnFrom = b => { book = b; casts.clear(); kept.clear(); };
+export const learnFrom = b => { book = b; haveBook(b); casts.clear(); kept.clear(); };
 export const learned = () => !!book;
 /** A piece much further from what was asked for than this has nothing to teach about it. */
 const FAR = 2.9;

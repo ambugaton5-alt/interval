@@ -1,7 +1,7 @@
 // Magenta Groove MIDI Dataset v1.0.0 (Google LLC, CC BY 4.0) → short phrases.
 // Every hit keeps its slot (1/12 beat), its touch and the drummer's own offset in ms.
-import fs from 'node:fs'; import path from 'node:path';
-const G = '%USERPROFILE%/.cache/interval-gpu/groove-midi/groove-v1.0.0/groove';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+const G = path.join(os.homedir(), '.cache/interval-gpu/groove-midi/groove-v1.0.0/groove').replaceAll('\\', '/');
 const LANE = { 35: 'K', 36: 'K', 38: 'S', 40: 'S', 37: 'X', 42: 'H', 22: 'H', 44: 'P', 46: 'O', 26: 'O', 51: 'R', 59: 'R', 53: 'B', 49: 'C', 57: 'C', 55: 'C', 52: 'C', 48: 'T', 50: 'T', 45: 'M', 47: 'M', 41: 'F', 43: 'F' };
 const BUCKET = [[/shuffle$/, 'shuffle'], [/^blues/, 'shuffle'], [/purdie/, 'purdie'], [/neworleans\/(funk|secondline)/, 'nola'], [/^funk|jazz\/funk/, 'funk'], [/motown/, 'motown'], [/^soul/, 'soul'], [/^hiphop/, 'hiphop'], [/^gospel/, 'gospel'], [/jazz\/(swing|fast|mediumfast)|^jazz$/, 'swing'], [/fusion|linear/, 'fusion'], [/bossa/, 'bossa'], [/samba$/, 'samba'], [/songo|^latin$|rhumba|afrocuban$|ijexa|calypso/, 'latin'], [/baiao|maracatu|frevo|sambareggae/, 'baiao'], [/bembe/, 'bembe'], [/afrobeat|highlife/, 'afrobeat'], [/reggaeton/, 'reggaeton'], [/^reggae/, 'reggae'], [/country/, 'country'], [/rockabilly/, 'rockabilly'], [/disco/, 'disco'], [/breakbeat/, 'breakbeat'], [/punk/, 'punk'], [/halftime/, 'halftime'], [/indie/, 'indie'], [/prog/, 'prog'], [/folk|pop\/soft/, 'softpop'], [/^pop/, 'pop'], [/^rock/, 'rock']];
 function midi(f) {

@@ -2,6 +2,7 @@
 // A song says so with `taste`: 'old', 'new', or { tell: true, riffs: false }. Left out, it goes by `now` below, or by what the page asked for (?band=old, ?band=new).
 // When Owner has chosen: set `now` to the winner, write the date and his words in `heard`, and take the loser out of the engine.
 // `now` can also be a list of styles, when one kind of music went one way and another went the other.
+// A style Owner hasn't given to the new band (`people.now`) keeps the band it had, note for note: nothing unheard reaches it by the back door. `rest` is the one exception, because it is about right and wrong and not about taste: a loop that falls into another key isn't in the scale it is offered for. Ask for ?band=new to hear the lot.
 /** Metal and prog: everything built on a riff. Rock, grunge and punk have teachers too, and wait for his ears with the old band. */
 export const HEAVY = ['gallop', 'metal', 'powermetal', 'thrash', 'lowriff', 'stoner', 'doom', 'prog', 'melodicprog', 'jazzmetal', 'funkmetal'];
 export const CHOICES = {
@@ -28,7 +29,11 @@ const read = t => t == null ? null : t === 'old' ? flat(false) : t === 'new' ? f
 export const ask = t => { asked = read(t); word = t; };
 /** The song on its way to the players, saying what the page asked for. The players may be in another program, which can't see the address bar. */
 export const wear = doc => word == null || doc.taste != null ? doc : { ...doc, taste: word };
-/** Everything a song goes by, with nothing left open. */
-export function tasteOf(t = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); return Object.fromEntries(NAMES.map(k => { const v = own?.[k] ?? asked?.[k] ?? CHOICES[k].now; return [k, Array.isArray(v) ? v : !!v]; })); }
+/** Whether this computer has the band's book. Without it nobody new can play, so nothing else of theirs should turn up alone. */
+let taught = false; export const haveBook = v => { taught = !!v; };
+/** Does this style belong to the new band on this computer? A song that doesn't say its style is asked about in general. */
+const theirs = style => style == null || taught && holds(CHOICES.people.now, style);
+/** Everything a song goes by, with nothing left open. `style` is the song's: what nobody has asked for only holds where Owner chose the new band. */
+export function tasteOf(t = null, style = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); return Object.fromEntries(NAMES.map(k => { const v = own?.[k] ?? asked?.[k] ?? (k === 'rest' || theirs(style) ? CHOICES[k].now : false); return [k, Array.isArray(v) ? v : !!v]; })); }
 /** Does a choice hold for this style? */
 export const holds = (v, style) => Array.isArray(v) ? v.includes(style) : !!v;
