@@ -9,6 +9,9 @@ import { picture, neck, place, targets } from './picture.js';
 const steps = ['look', 'play', 'memory', 'alone'];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const pos = (p) => keyOf(p.s, p.f);
+// A crossing is the shared fret and the way we arrive there. The order
+// of the suggested paths can change when the instrument or grip changes.
+const crossing = r => r && [r.notes[1].s, r.notes[1].f, r.kind];
 const next = (l, p) => l[(l.indexOf(p) + 1) % l.length];
 const range = (b) => b.lo + '–' + b.hi;
 const strum = (l) => [...l].sort((a, b) => a.s - b.s).map((p, i) => ({ ...p, v: 0.6, t: i * 0.027, d: 2.9 }));
@@ -41,7 +44,7 @@ export function doors(P, K) {
       slide = null;
     let step = o.step ?? 'look',
       count = o.count ?? 3,
-      phase = step !== 'look' ? 'out' : 'grow',
+      phase = o.phase ?? (step !== 'look' ? 'out' : 'grow'),
       chooser = '',
       first = null,
       side = 1;
@@ -93,6 +96,12 @@ export function doors(P, K) {
       count = Math.min(count, m.order.length);
     }
     reset(o.index, o.dir);
+    if (m && o.out) {
+      const route = a => a && m.routes.find(r => r.kind === a[2] && r.notes[1].s === a[0] && r.notes[1].f === a[1]);
+      const out = route(o.out);
+      if (out && phase === 'ask') pickFirst(out);
+      else if (out && phase === 'out') choose(out, route(o.back));
+    }
     const repaint = () => P.redraw();
     const silence = () => {
       K.hush();
@@ -149,6 +158,10 @@ export function doors(P, K) {
       first = null;
       repaint();
     }
+    function pickFirst(r) {
+      first = r;
+      answer = r.notes[1].name + ' belongs to both. Where else could you cross on the way back?';
+    }
     function select(p) {
       if (busy) return;
       if (phase === 'grow') {
@@ -178,8 +191,7 @@ export function doors(P, K) {
         if (same(pair.out.notes[1], p)) answer = 'That’s the way out. Pick a different ring to come back.';
         else return reveal(pair.out, r);
       } else if (!first) {
-        first = r;
-        answer = p.name + ' belongs to both. Where else could you cross on the way back?';
+        pickFirst(r);
       } else if (same(first.notes[1], p)) answer = 'Keep that one for the way out. Try a different place.';
       else return reveal(first, r);
       repaint();
@@ -386,7 +398,8 @@ export function doors(P, K) {
       return menu;
     }
     function words() {
-      me.selection = { count };
+      me.selection = { count, phase, out: crossing(phase === 'out' ? pair?.out : first),
+        back: phase === 'out' ? crossing(pair?.back) : null };
       const top = [
         K.head('picture', 'Out of the box'),
         el('h1', {}, start.chord?.name ?? start.symbol),

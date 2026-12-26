@@ -26,7 +26,7 @@ export function question(id,p) {
     case 'motif': return 'Which repeat takes every note up two frets?'
     case 'target': return 'Which notes lead to the last high '+name(0)+', in order?'
     case 'form': return 'What form do the first four pairs of notes suggest?'
-    case 'overtones': return 'Which interval has two low harmonics less than 2 Hz apart?'
+    case 'overtones': return 'Which pair of notes sounds smoother?'
   }
 }
 
@@ -34,6 +34,8 @@ export function choices(id,p) {
   const q = p.pieces[answerId(id,p)], name = i => p.pieces[i].name
   function options(...texts) {
     const list = texts.map((text,i) => ({text,right:i===0}))
+    // These two choices name moments in time. Keep them in playing order.
+    if (id==='motif' || id==='overtones') return list
     const n = (q.midi+q.id)%list.length
     return [...list.slice(n),...list.slice(0,n)]
   }
@@ -46,9 +48,9 @@ export function choices(id,p) {
     case 'bass': return options('1 and 3','1 and 2','2 and 3')
     case 'pedal': return options(name(10)+' major',name(0)+' major',name(5)+' major')
     case 'minors': return options(q.name+' minor',name(16)+' minor')
-    case 'motif': return options('Sequence','Variation')
+    case 'motif': return options('First repeat','Second repeat')
     case 'target': return options(q.name+' then '+name(10),name(10)+' then '+q.name)
     case 'form': return options('AABA','AABB','ABAB')
-    case 'overtones': return options('Perfect fifth','Minor second')
+    case 'overtones': return options('First pair','Second pair')
   }
 }

@@ -11,7 +11,6 @@ const onPaper = once((id, key) => pictures[id]
 
 export function shelfQuestion(x, tonic) {
   const { id, o, ask } = x, home = o?.tonic ?? tonic;
-  if (id === 'overtones') return 'Which pair of notes sounds smoother?';
   if (id === 'moves' && !o?.to) {
     // One chord to the next opens on I to vi, even from a different mode.
     const { degrees } = makeKey(home, 'major');
