@@ -10,7 +10,7 @@
 
 **Second round, the same evening.** Owner asked for a finer ink and a better barre. The ink now follows `INK.md` and a barre is one long piece with its notes set into it; GRIPS.md says how, under *The idea* and *The ink*. A chart that was put away and came back had stopped lighting. It lights again.
 
-**Third round, the same evening.** Owner asked for a clearer, simpler mark at small sizes, with photoreal light. Charts under 44 pixels a string now have their own cut: a flat enamel wafer whose lamp is traced for it. GRIPS.md, *Two cuts*. A card at 1366 wide now has its finger numbers too.
+**Third round, the same evening.** Owner asked for a clearer, simpler mark at small sizes, with photoreal light. Charts under 44 pixels a string now have their own cut: a flat enamel wafer whose lamp is traced for it. GRIPS.md, *The mark*. A card at 1366 wide now has its finger numbers too.
 
 **Fourth round, that night.** Owner asked to hone it further. The barre is fused: a root, home or new note on it is a full-size piece, in both cuts, and a lit string shows its own disc. One ring goes round a whole finger. The string gap is a whole number of pixels. Small marks lost the paper's grain and took the clay's colours. Joined with `one-neck` f150d2a.
 
