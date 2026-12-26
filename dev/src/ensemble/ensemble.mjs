@@ -50,7 +50,7 @@ function laidOut({ chart, style: sid = 'rock', taste: asked = null, ease = 0, lo
 }
 /** Who plays this song when the band goes by what it learned from people, without writing a note of it: the desk has to know who is coming. Nothing when it plays the old way. */
 export function playersOf(o) {
-  const taste = tasteOf(o.taste), sid = typeof o.style === 'string' ? o.style : o.style?.id; if (!learned() || !holds(taste.people, sid) || o.ease && !holds(taste.gentle, sid)) return null; const F = o.first, chart = F?.chart || o.chart, x = laidOut({ ...o, chart }), C = casting({ ...o, chart, seed: F?.seed ?? o.seed, style: x.named, secs: x.secs, tl: x.tl, controls: x.C, tune: o.tune ?? true, given: o.hook, bpm: o.pace || chart.bpm, own: holds(taste.beats, sid) && !o.ease ? 2 : 1, mix: holds(taste.guests, sid) });
+  const taste = tasteOf(o.taste), sid = typeof o.style === 'string' ? o.style : o.style?.id; if (!learned() || !holds(taste.people, sid) || o.ease && !holds(taste.gentle, sid)) return null; const F = o.first, chart = F?.chart || o.chart, x = laidOut({ ...o, chart }), C = casting({ ...o, chart, seed: F?.seed ?? o.seed, style: x.named, secs: x.secs, tl: x.tl, controls: x.C, tune: o.tune ?? true, given: o.hook, bpm: o.pace || chart.bpm, own: holds(taste.beats, sid) && !o.ease ? 2 : 1, mix: holds(taste.guests, sid), known: holds(taste.bands, sid) });
   return C && F ? { ...C, first: { tl: x.tl, secs: x.secs, key: chart.key } } : C; // `first`: the chart they were chosen for, when the song has moved on since
 }
 
