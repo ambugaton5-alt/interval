@@ -17,6 +17,6 @@ export class StudioBand extends Band {
   async open(text) { await this.start(); const s = await this.ask('open', { text }); this.quiet(s); this.song = s; this.emit('song', s); return s; }
   async begin(o) { await this.line; if (this.ctx.state !== 'running') await this.ctx.resume(); this.segs = []; await this.ask('play', o); this.playing = true; this.emit('state'); }
   async stop() { await this.ask('stop'); this.playing = false; this.emit('state'); }
-  async change(verb, ...args) { const s = await this.ask('edit', { verb, args }); this.quiet(s); this.song = s; this.emit('song', s); return s; }
+  async changeFor(request, verb, ...args) { const s = await this.ask('edit', { verb, args, request }); this.quiet(s); this.song = s; this.emit('song', s); return s; }
   async midi() { const b = atob(await this.ask('midi')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 }

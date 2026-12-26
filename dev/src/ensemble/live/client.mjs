@@ -28,7 +28,12 @@ export class Band extends EventTarget {
   fromNode(m) { if (m.k === 'ok') return this.settle(m); if (m.k === 'error') { if (m.id != null && this.wait.has(m.id)) return this.settle(m); return this.problem(m.error); } if (m.k === 'meter') { this.off = m.at - m.frame; this.frame = m.frame; this.late = m.late; this.tardy = m.tardy; this.emit('meter', m); } }
   fromBrain(m) {
     if (m.k === 'done') return this.settle(m); if (m.k === 'log') return this.emit('log', m.entry); if (m.k === 'heard') return this.emit('heard', m.facts); if (m.k === 'level') return this.emit('level', m.rms);
-    const t = m.m; if (t.k === 'segment') { this.segs = [...(this.segs || []).slice(-2), t]; } else if (t.k === 'ended' || t.k === 'stopped') { this.playing = false; this.emit('state'); } else if (t.k === 'error') { this.playing = false; this.problem(t.error); this.emit('state'); } this.emit('tell', t);
+    const t = m.m; if (t.k === 'segment') { // Studio may have buffered several short loops. Retain the audible segment.
+      const segs = this.segs ||= [], heard = (this.ctx.currentTime - .5) * SR - this.off;
+      const from = s => s.zero + (s.start / 1680 * 60 / s.bpm + s.lead) * SR;
+      segs.push(t);
+      while (segs.length > 3 && (from(segs[1]) <= heard || segs.length > 64)) segs.shift();
+    } else if (t.k === 'ended' || t.k === 'stopped') { this.playing = false; this.emit('state'); } else if (t.k === 'error') { this.playing = false; this.problem(t.error); this.emit('state'); } this.emit('tell', t);
   }
 
   /** Bring in only the instruments this song uses. */
@@ -56,9 +61,14 @@ export class Band extends EventTarget {
   async begin(o) { await this.line; if (this.ctx.state !== 'running') await this.ctx.resume(); await this.tellNode('warm'); const c = this.ctx; await this.ask('latency', { seconds: (c.baseLatency || 0) + (c.outputLatency || 0) + (this.inLat || 0) }); this.segs = []; await this.ask('play', o); this.playing = true; this.emit('state'); }
   async stop() { await this.ask('stop'); this.playing = false; this.emit('state'); this.stock(); }
   /** One change at a time, in the order they were asked for. */
-  edit(verb, ...args) { const p = (this.line || Promise.resolve()).then(() => this.change(verb, ...args)); this.line = p.catch(() => {}); return p; }
-  async change(verb, ...args) {
-    let s = await this.ask('edit', { verb, args }); if (s.hold) { try { await this.sounds(s.sheet, true); } catch (e) { await this.ask('adopt', { drop: true }); throw e; } s = { ...s, ...await this.ask('adopt', { why: s.hold }) }; } else if (JSON.stringify(s.sheet) !== this.sheet) await this.sounds(s.sheet); this.song = s; this.emit('song', s); return s; }
+  edit(verb, ...args) { return this.editFor(undefined, verb, ...args); }
+  editFor(request, verb, ...args) {
+    const p = (this.line || Promise.resolve()).then(() => this.changeFor(request, verb, ...args));
+    this.line = p.catch(() => {}); return p;
+  }
+  change(verb, ...args) { return this.changeFor(undefined, verb, ...args); }
+  async changeFor(request, verb, ...args) {
+    let s = await this.ask('edit', { verb, args, request }); if (s.hold) { try { await this.sounds(s.sheet, true); } catch (e) { await this.ask('adopt', { drop: true }); throw e; } s = { ...s, ...await this.ask('adopt', { why: s.hold, request }) }; } else if (JSON.stringify(s.sheet) !== this.sheet) await this.sounds(s.sheet); this.song = s; this.emit('song', s); return s; }
   mode(mode, full = true, instrument = null) { return this.ask('mode', { mode, full, instrument }); }
 
   /** Where the ears are now, for drawing. */

@@ -67,6 +67,19 @@ function counted(plan) {
   return { ...plan, countIn: intro, length: plan.length + intro, events: clicks.concat(events), marks };
 }
 
+// The scheduler can be a loop ahead of the speakers. Associate each
+// immutable plan with the form and speed used to build it.
+const played = new WeakMap();
+let serial = 0, request = null;
+const requested = () => ({id:++serial,form:song,bpm:how.tempo || song.tempo});
+export function landing() {
+  if (!playing() || !request) return null;
+  const p = now(), heard = played.get(p?.arr);
+  if (!heard) return null;
+  const queued = played.get(B.transport.arr) === request;
+  const pending = heard !== request ? { ...request, loop: queued, seconds: queued ? p.arr.length - p.sec : null } : null;
+  return { ...heard, pending };
+}
 async function playPassage(mine) {
   await Promise.allSettled([B.ensureSounds(song.band, 9000), how.countIn && B.ensureSounds({ drums: { on: true, kit: 'click' } }, 6000),
     B.getEngine() === 'v2' && B.ensureBandV2()]);
@@ -76,18 +89,38 @@ async function playPassage(mine) {
     if (current !== song || bpm !== (how.tempo || song.tempo)) {
       current = song; bpm = how.tempo || song.tempo; clip = passage(song, bpm, how.win);
     }
-    return !cycle && how.countIn ? counted(clip) : clip;
+    const result = !cycle && how.countIn ? counted(clip) : clip;
+    played.set(result,request);
+    return result;
   };
   return await B.transport.play(B.buildSong(song, { tempo: bpm }), { from: 0, loop: true, plan, alive: () => mine === turn }) !== false;
 }
 let turn = 0;
 export async function play(s, h = {}) {
-  const mine = ++turn; if (!await open()) return false; if (mine !== turn) return false; if (B.playing) B.stop(); song = s; how = h; hand(s); state = 'loading'; tell(); const bpm = how.tempo; let ok = false; try { ok = how.win ? await playPassage(mine) : await B.playSong(spec()); } catch (e) { why = e.message; console.info('The band could not play: ' + e.message); } if (mine !== turn) return false; state = ok ? 'playing' : 'ready'; tell(); if (ok && (song !== s || how.tempo !== bpm)) edit(song); return ok;      // what was changed while the players were coming in
+  const mine = ++turn; if (!await open()) return false; if (mine !== turn) return false; if (B.playing) B.stop(); song = s; how = h; request = requested(); hand(s); state = 'loading'; tell(); const bpm = how.tempo; let ok = false; try { ok = how.win ? await playPassage(mine) : await B.playSong(spec()); } catch (e) { why = e.message; console.info('The band could not play: ' + e.message); } if (mine !== turn) return false;
+  if (ok && !how.win && B.transport.arr) played.set(B.transport.arr,request);
+  state = ok ? 'playing' : 'ready'; tell(); if (ok && (song !== s || how.tempo !== bpm)) edit(song); return ok;      // what was changed while the players were coming in
 }
 export function stop() { turn++; if (!B) return; if (state !== 'ready') { state = 'ready'; B.stop(); tell(); } }
 // A change to the song that is playing. It goes on from the same place, and is heard when its bar comes round.
-export function edit(s) { song = s; if (state !== 'playing') return; hand(s); if (!how.win) B.updateLoop({ song: s, tempo: how.tempo || s.tempo }); }
-export function tempo(v) { how.tempo = v; if (state === 'playing' && !how.win) B.updateLoop({ tempo: v }); }
+function update(patch) {
+  if (!song || (state !== 'loading' && !playing())) return;
+  if (request?.form === song && request.bpm === (how.tempo || song.tempo) && state === 'playing' && how.win) return;
+  request = requested();
+  if (playing() && !how.win) {
+    const before = B.transport.arr;
+    if (before && !played.has(before)) played.set(before, { form: song, bpm: Math.round(60/before.secPerBeat) });
+    B.updateLoop(patch);
+    if (B.transport.arr && B.transport.arr !== before) played.set(B.transport.arr,request);
+  }
+  return request.id;
+}
+export function edit(s) {
+  song = s;
+  if (playing()) hand(s);
+  return update({ song:s, tempo:how.tempo || s.tempo });
+}
+export function tempo(v) { how.tempo = v; return update({ tempo:v }); }
 export const volume = v => B?.setVolume(v);
 // What the band would play for this song, as it plays it here. For the tests.
 export const score = s => { hand(s); return B.mods.arranger.arrange(B.buildSong(s, { tempo: s.tempo }), { ending: false, realtime: true, engine: 'v2' }); };

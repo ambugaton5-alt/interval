@@ -27,7 +27,7 @@ const TODO = {
   play: m => { worst = stall = 0; if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; tr.now = () => frame + Math.round((performance.now() - heardAt) * SR / 1000); tr.play(tr.now(), m); return true; }, stop: () => { tr.stop(); return true; },
   /** Any of the song's own verbs: setChord, setKey, lock, tell, extend, undo … */
   edit: m => busy = busy.catch(() => {}).then(() => edit(m)),
-  adopt: m => { tr.frozen = null; if (m.drop) tr.song.undo(); else { tr.fresh = true; tr.adopt(m.why); } return sketchOf(tr.song); },
+  adopt: m => { tr.frozen = null; if (m.drop) tr.song.undo(); else { tr.fresh = true; tr.adopt(m.why, false, m.request); } return sketchOf(tr.song); },
   mode: m => { tr.setMode(m.mode, m.full); if (m.instrument) tr.setInstrument(m.instrument); return true; }, latency: m => { tr.latency = Math.round(m.seconds * SR); return true; }, inject: m => { tr.hear(m.facts.map(f => ({ ...f, f: f.f + (m.now ? frame : 0), seen: (f.seen ?? f.f) + (m.now ? frame : 0) }))); return true; },
   /** The careful ear, fetched the first time somebody listens. Without it the quick ear does the whole job. */
   careful: async m => { careful = await Careful.make({ wasm: m.wasm, numbers: m.numbers }); return true; },
@@ -44,7 +44,7 @@ const SENT = Symbol('sent'); let busy = Promise.resolve();
 async function edit(m) {
   const t0 = performance.now(), before = tr.song.doc, was = tr.on ? JSON.stringify(tr.song.sheet()) : null, old = tr.on ? tr.song.twin() : null; tr.song[m.verb](...m.args); tr.frozen = old; const changed = tr.song.doc !== before; if (['mute', 'take', 'undo', 'restore'].includes(m.verb)) { const q = tr.song.silent(); for (const ch of Object.keys(tr.song.sheet().ch)) port.postMessage({ k: 'mute', ch, on: q.includes(ch) }); }
   const why = m.verb === 'setTempo' ? 'tempo' : m.verb; await ready(tr.song); if (was && tr.on && JSON.stringify(tr.song.sheet()) !== was) return { ...sketchOf(tr.song), took: performance.now() - t0, changed, hold: why }; // other instruments: they are fetched first
-  tr.frozen = null; if (changed && !['mute', 'take'].includes(m.verb)) tr.adopt(why); await rest(); return { ...sketchOf(tr.song), took: performance.now() - t0, changed };
+  tr.frozen = null; if (changed && !['mute', 'take'].includes(m.verb)) tr.adopt(why, false, m.request); await rest(); return { ...sketchOf(tr.song), took: performance.now() - t0, changed };
 }
 /** While nobody is listening yet there is time to think of a tune. Once the band plays it thinks between the notes instead (Transport.ponder). */
 async function idle() { const song = tr.song; await rest(); while (!tr.on && tr.song === song) { if (tr.dream(8)) { tr.dreamt = null; return; } if (tr.dreamt?.over || !tr.dreamt) return; await rest(); } }

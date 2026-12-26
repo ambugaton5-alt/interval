@@ -99,7 +99,7 @@ export class Studio {
   async settle(song) { await this.ready(song); if (Object.keys(song.doc.sound).length) await this.even(song); if (this.set && this.needs(song) === this.set.sheet) return false; const s = await this.cast(song); if (this.tr.on) { if (this.next) this.rest(Object.values(this.next.ch).filter(p => !Object.values(this.set.ch).includes(p) && !Object.values(s.ch).includes(p))); this.next = s; } else { const old = this.set; this.set = s; this.rest(Object.values(old?.ch || {}).filter(p => !Object.values(s.ch).includes(p))); } return true; }
   async edit(m) {
     const tr = this.tr, before = tr.song.doc, old = tr.on ? tr.song.twin() : null, first = !tr.song.past.length; void first; tr.song[m.verb](...m.args); tr.frozen = old; const changed = tr.song.doc !== before, why = m.verb === 'setTempo' ? 'tempo' : m.verb; let fresh = false;
-    try { fresh = changed && !SAME.includes(m.verb) ? await this.settle(tr.song) : false; } catch (e) { tr.song.undo(); tr.frozen = null; throw e; } tr.frozen = null; if (changed && !SAME.includes(m.verb)) { if (fresh && tr.on) tr.fresh = true; tr.adopt(why); } return this.face();
+    try { fresh = changed && !SAME.includes(m.verb) ? await this.settle(tr.song) : false; } catch (e) { tr.song.undo(); tr.frozen = null; throw e; } tr.frozen = null; if (changed && !SAME.includes(m.verb)) { if (fresh && tr.on) tr.fresh = true; tr.adopt(why, false, m.request); } return this.face();
   }
   async ask(m) {
     const tr = this.tr; switch (m.k) {
