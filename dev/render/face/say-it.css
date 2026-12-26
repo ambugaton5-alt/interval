@@ -1,0 +1,17 @@
+#say-it {
+  position:fixed; inset:auto 0 2vh; width:min(94vw,50em); margin:auto; padding:.7em 1em;
+  max-height:29vh; background:var(--sheet); color:var(--ink); border:1px solid var(--faint);
+  font-size:clamp(17px,calc(var(--u)*1.22),32px)
+}
+#say-it::backdrop { background:transparent }
+#say-it form { display:flex; align-items:baseline; gap:1em; flex-wrap:wrap }
+#say-it input, #say-it textarea {
+  flex:1 1 12em; min-width:0; color:inherit; background:transparent; font:inherit;
+  border:0; border-bottom:1px solid var(--quiet); padding:.25em 0; outline-offset:.15em
+}
+#say-it input::placeholder, #say-it span { color:var(--quiet) }
+#say-it button { font-size:inherit; text-align:left; white-space:normal; overflow-wrap:anywhere }
+#say-it button:hover { text-decoration:underline }
+#say-it .entries button { display:block; width:100%; padding:.55em 0; border-bottom:1px solid var(--faint) }
+#say-it span { display:block; font-size:.9em }
+#say-it textarea { width:100%; height:5em }
