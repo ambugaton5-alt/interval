@@ -24,7 +24,7 @@ const TODO = {
   bank: m => { const s = m.small && BANKS[m.name].small || BANKS[m.name], parts = m.parts.map(p => { const L = align(p.L, m.meta.mark, m.meta.sr || 44100), R = p.R ? align(p.R, m.meta.mark, m.meta.sr || 44100) : undefined; return R ? { L, R } : { L }; }), b = pack(m.meta, parts, { ...s, name: m.name }); say({ k: 'done', id: m.id, value: b }, [b.L.buffer, ...(b.R ? [b.R.buffer] : [])]); return SENT; },
   load: async m => { await learned; const was = tr.on; if (was) tr.stop(); tr.load(m.doc); if (m.first) tr.song.first = m.first; const it = sketchOf(tr.song); idle(); return it; }, made: m => machine(m.made),
   open: m => { if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); return sketchOf(tr.song); }, save: () => tr.song.save(),
-  play: m => { worst = stall = 0; if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; tr.now = () => frame + Math.round((performance.now() - heardAt) * SR / 1000); tr.play(tr.now(), { bar: m.bar, chart: m.chart, only: m.only }); return true; }, stop: () => { tr.stop(); return true; },
+  play: m => { worst = stall = 0; if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; tr.now = () => frame + Math.round((performance.now() - heardAt) * SR / 1000); tr.play(tr.now(), { bar: m.bar, chart: m.chart, seg: m.seg, only: m.only }); return true; }, stop: () => { tr.stop(); return true; },
   /** Any of the song's own verbs: setChord, setKey, lock, tell, extend, undo … */
   edit: m => busy = busy.catch(() => {}).then(() => edit(m)),
   adopt: m => { tr.frozen = null; if (m.drop) tr.song.undo(); else { tr.fresh = true; tr.adopt(m.why); } return sketchOf(tr.song); },

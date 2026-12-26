@@ -27,8 +27,14 @@ export class Transport {
     const ses = new Session({ given, song: o, seed: o.seed, mode, band: this.full, horizon: this.horizon, instrument: this.instrument, start, id: ++this.n * 1e6 }), B = ses.score.tl.bars, r = this.range; let end = ses.score.len; if (r && B[r[1] - 1]) end = B[r[1] - 1].at + B[r[1] - 1].len;
     return { ses, pass, start, end, bpm: ses.bpm, zero: 0, loop: s.doc.loop || !!r };
   }
-  play(frame, { bar = null, chart = null, only = null } = {}) { // chart: a bar of the written chart to start on. only: the first and last of them, to go round and round
-    this.stop(); this.frozen = null; this.rounds = 0; const at = this.song; if (chart != null || only) { const B = this.song.score().tl.bars, i = c => Math.max(0, B.findIndex(b => b.ci === c)); if (only) { const a = i(only[0]); this.range = [a, a + only[1] - only[0] + 1]; } bar ??= i(chart ?? only[0]); } bar ??= this.range?.[0] ?? 0; let start = 0; if (bar) { const p = this.make({}), b = p.ses.score.tl.bars[bar]; if (!b) throw Error(`There is no bar ${bar + 1}.`); start = b.at; }
+  play(frame, { bar = null, chart = null, seg = 0, only = null } = {}) { // chart: a bar of the written chart to start on. only: the first and last of them, to go round and round
+    this.stop(); this.frozen = null; this.rounds = 0; const at = this.song; if (chart != null || only) { const B = this.song.score().tl.bars, i = c => Math.max(0, B.findIndex(b => b.ci === c)); if (only) { const a = i(only[0]); this.range = [a, a + only[1] - only[0] + 1]; } bar ??= i(chart ?? only[0]); } bar ??= this.range?.[0] ?? 0; let start = 0;
+    if (bar || seg) {
+      const b = this.make({}).ses.score.tl.bars[bar];
+      if (!b) throw Error(`There is no bar ${bar + 1}.`);
+      // A segment indexes the written chord. The time between changes need not be even.
+      start = b.at + (b.chords[seg]?.t ?? 0);
+    }
     const leg = this.make({ start, mode: this.mode }); if (this.now) frame = Math.max(frame, this.now()); let lead = PREP; if (this.countIn) lead += this.count(leg, frame, start); leg.zero = frame + Math.round((lead - start / T * 60 / leg.bpm) * SR); this.leg = leg; this.on = true; this.segment(leg, at); this.advance(frame); return this;
   }
   count(leg, frame, start) { const m = leg.ses.score.tl.barAt(start).m, n = m.beats || 4, beat = 60 / leg.bpm; this.post({ k: 'post', list: Array.from({ length: n }, (_, i) => ({ f: frame + Math.round((PREP + LEAD + i * beat) * SR), ch: 'drums', k: 'on', id: 9e8 + i, tag: 'count', lane: 'X', v: i ? .5 : .7, d: 4800 })) }); return n * beat; }
