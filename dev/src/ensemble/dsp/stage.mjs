@@ -283,6 +283,9 @@ export class Stage {
   // Mute without a click and without touching anyone else's timing.
   mute(ch, on, t = 60) { const s = this.ch[ch]; if (s) { s.want = on ? 0 : 1; s.slew = 1 - Math.exp(-1 / (t * 0.001 * SR / 3)); } }
 
+  /** Where somebody stands on your stage: louder or quieter than the mix has them, and further left or right. It is heard at once, and a muted player stays muted. */
+  lift(ch, dB = 0, pan = 0, t = 40) { const s = this.ch[ch]; if (!s) return; s.liftTo = db(dB); s.leanTo = Math.max(-1, Math.min(1, pan || 0)); s.lifted ??= t <= 1 ? s.liftTo : 1; s.lean ??= t <= 1 ? s.leanTo : 0; s.move = 1 - Math.exp(-1 / (t * .001 * SR / 3)); }
+
   process(outL, outR, tap = null) { this.play(tap); this.desk(outL, outR, tap); }
   /** Everybody's own sound, added up three ways: straight, for the first echoes, and for the room. */
   play(tap = null) {
@@ -330,11 +333,11 @@ export class Stage {
       s.eq[0].run(L); if (kind === 'bass' || kind === 'gtr') R.set(L); else s.eq[1].run(R);
       if (s.comp) s.comp.run(L, R);
       if (s.hold) s.hold.run(L, R);
-      const wide = s.width, dr = kind === 'drums'; let pk = 0;
+      const wide = s.width, dr = kind === 'drums'; let pk = 0; if (s.liftTo != null) { const k = 1 - (1 - s.move) ** BLOCK; s.was = s.lifted; s.lifted += (s.liftTo - s.lifted) * k; s.lean += (s.leanTo - s.lean) * k; s.bl = Math.cos((s.lean + 1) * Math.PI / 4) * Math.SQRT2; s.br = Math.sin((s.lean + 1) * Math.PI / 4) * Math.SQRT2; }
       for (let i = 0; i < BLOCK; i++) {
         s.g += (s.want - s.g) * s.slew;
-        const g = s.gain * s.g, m = .5 * (L[i] + R[i]), d = .5 * (L[i] - R[i]) * wide;
-        const l = (m + d) * g * s.pl, r = (m - d) * g * s.pr;
+        const g = s.gain * s.g * (s.liftTo != null ? s.was + (s.lifted - s.was) * i / BLOCK : 1), m = .5 * (L[i] + R[i]), d = .5 * (L[i] - R[i]) * wide;
+        const l = (m + d) * g * s.pl * (s.bl ?? 1), r = (m - d) * g * s.pr * (s.br ?? 1);
         L[i] = l; R[i] = r; sL[i] += l; sR[i] += r; eL[i] += l * s.er; eR[i] += r * s.er;
         if (dr) { rL[i] += b[2][i] * g * s.send; rR[i] += b[3][i] * g * s.send; } else { rL[i] += l * s.send; rR[i] += r * s.send; }
         const a = Math.abs(l); if (a > pk) pk = a;

@@ -27,6 +27,8 @@ const TODO = {
   play: m => { worst = stall = 0; if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; tr.now = () => frame + Math.round((performance.now() - heardAt) * SR / 1000); tr.play(tr.now(), { bar: m.bar, chart: m.chart, only: m.only }); return true; }, stop: () => { tr.stop(); return true; },
   /** Any of the song's own verbs: setChord, setKey, lock, tell, extend, undo … */
   edit: m => busy = busy.catch(() => {}).then(() => edit(m)),
+  /** While it plays: go to a section, stay in it, or bring the song home. Each answers with where it will land. */
+  cue: m => tr.cue(m.to, m.how || {}), stay: m => tr.stay(m.on !== false), finish: () => tr.finish(),
   adopt: m => { tr.frozen = null; if (m.drop) tr.song.undo(); else { tr.fresh = true; tr.adopt(m.why); } return sketchOf(tr.song); },
   mode: m => { tr.setMode(m.mode, m.full); if (m.instrument) tr.setInstrument(m.instrument); return true; }, latency: m => { tr.latency = Math.round(m.seconds * SR); return true; }, inject: m => { tr.hear(m.facts.map(f => ({ ...f, f: f.f + (m.now ? frame : 0), seen: (f.seen ?? f.f) + (m.now ? frame : 0) }))); return true; },
   /** The careful ear, fetched the first time somebody listens. Without it the quick ear does the whole job. */
@@ -35,7 +37,7 @@ const TODO = {
   harmonise: m => harmonise(m.melody, m.options), alternatives: m => alternatives(tr.song.chart, m.bar, m.slot, m.melody), treatments: m => treatments(m.sym, m.midi, tr.song.chart.key), explain: () => decisive(tr.song.score()), because: m => because(tr.song.score(), m.bar, m.who), audit: () => audit(tr.song.score()), modes: () => ({ MODES, NAME }),
   midi: () => toMidi(tr.song.score(), tr.song.events(), { title: tr.song.doc.title }), events: m => ({ events: tr.song.events(m.options), seconds: tr.song.score().len / 1680 * 60 / tr.song.score().bpm, sheet: tr.song.sheet() }),
   /** Practice help: drill = { every, faster, top, key }, gaps = { every, out }. Leave one out to turn it off. */
-  practise: m => { tr.drill = m.drill || null; tr.gaps = m.gaps || null; tr.rounds = 0; return true; }, watch: m => { tr.watch = !!m.on; return true; },
+  practise: m => { tr.drill = m.drill || null; tr.gaps = m.gaps || null; tr.rounds = 0; return true; }, watch: m => { tr.watch = m.on === 'all' ? 'all' : !!m.on; return true; },
   log: m => (tr.leg?.ses.log || []).slice(m.from || 0), stats: () => ({ worst, stall, on: tr.on, frame }),
 };
 const SENT = Symbol('sent'); let busy = Promise.resolve();
@@ -43,7 +45,7 @@ const SENT = Symbol('sent'); let busy = Promise.resolve();
 async function edit(m) {
   const t0 = performance.now(), before = tr.song.doc, was = tr.on ? JSON.stringify(tr.song.sheet()) : null, old = tr.on ? tr.song.twin() : null; tr.song[m.verb](...m.args); tr.frozen = old; const changed = tr.song.doc !== before; if (['mute', 'take', 'undo', 'restore'].includes(m.verb)) { const q = tr.song.silent(); for (const ch of Object.keys(tr.song.sheet().ch)) port.postMessage({ k: 'mute', ch, on: q.includes(ch) }); }
   const why = m.verb === 'setTempo' ? 'tempo' : m.verb; await ready(tr.song); if (was && tr.on && JSON.stringify(tr.song.sheet()) !== was) return { ...sketchOf(tr.song), took: performance.now() - t0, changed, hold: why }; // other instruments: they are fetched first
-  tr.frozen = null; if (changed && !['mute', 'take'].includes(m.verb)) tr.adopt(why); await rest(); return { ...sketchOf(tr.song), took: performance.now() - t0, changed };
+  tr.frozen = null; if (changed && !['mute', 'take', 'setDesk'].includes(m.verb)) tr.adopt(why); await rest(); return { ...sketchOf(tr.song), took: performance.now() - t0, changed };
 }
 /** While nobody is listening yet there is time to think of a tune. Once the band plays it thinks between the notes instead (Transport.ponder). */
 async function idle() { const song = tr.song; await rest(); while (!tr.on && tr.song === song) { if (tr.dream(8)) { tr.dreamt = null; return; } if (tr.dreamt?.over || !tr.dreamt) return; await rest(); } }

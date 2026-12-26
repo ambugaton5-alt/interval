@@ -21,9 +21,9 @@ class Desk extends AudioWorkletProcessor {
     else if (m.k === 'make') { const D = this.desks.get(m.id); if (D) { D.make = db(m.db); D.loud = new Loud(6); D.after = 40; } } // eased in below
     else if (m.k === 'run') { this.run = m.run; this.f = m.f; this.q.clear(); this.on = true; this.hold = true; this.end = 1; }
     else if (m.k === 'hush') { this.on = false; this.q.clear(); this.end = 0; }
-    else if (m.k === 'mute') { const c = this.fader(m.ch); c.want = m.on ? 0 : 1; } else if (m.k === 'gain') this.fader(m.ch).lift = db(m.db);
+    else if (m.k === 'mute') { const c = this.fader(m.ch); c.want = m.on ? 0 : 1; } else if (m.k === 'gain') { const c = this.fader(m.ch); c.lift = db(m.db); c.lean = Math.max(-1, Math.min(1, m.pan || 0)); }
   }
-  fader(n) { return this.face[n] ||= { g: 1, want: 1, lift: 1 }; }
+  fader(n) { return this.face[n] ||= { g: 1, want: 1, lift: 1, lean: 0, at: 0 }; }
   take(buf) { const u = new Uint32Array(buf, 0, 4), run = u[0]; if (run !== this.run) return; const f = u[1] * 0x80000000 + u[2], n = u[3], h = new Uint32Array(buf, 16, n * 2), x = new Float32Array(buf, 16 + n * 8), P = []; let at = 0; for (let i = 0; i < n; i++) { const wide = h[2 * i + 1] >> 8; P.push({ desk: h[2 * i], name: this.names[h[2 * i + 1] & 255], wide, x: x.subarray(at, at += wide * this.chunk) }); } if (f + this.chunk <= this.f) return; this.q.set(f, P); }
   process(_, outputs) {
     const [L, R] = outputs[0], here = Math.floor(this.f / this.chunk) * this.chunk, base = this.q.size ? this.start(here) : null; L.fill(0); R?.fill(0);
@@ -34,8 +34,8 @@ class Desk extends AudioWorkletProcessor {
     for (const [id, D] of this.desks) {
       for (const b of [D.s, D.e, D.r]) { b[0].fill(0); b[1].fill(0); } let used = false;
       if (P) for (const c of P.list) {
-        if (c.desk !== id) continue; used = true; const o = D.ch[c.name] || { er: .3, room: .4 }, s = this.fader(c.name), N = this.chunk, p = P.at, l = c.x, k = 1 - Math.exp(-1 / (.012 * sampleRate)); let g = s.g; const t = s.want * s.lift;
-        for (let i = 0; i < BLOCK; i++) { g += (t - g) * k; const a = l[p + i] * g, b = l[N + p + i] * g; D.s[0][i] += a; D.s[1][i] += b; D.e[0][i] += a * o.er; D.e[1][i] += b * o.er; if (c.wide > 2) { D.r[0][i] += l[2 * N + p + i] * g; D.r[1][i] += l[3 * N + p + i] * g; } else { D.r[0][i] += a * o.room; D.r[1][i] += b * o.room; } } s.next = g;
+        if (c.desk !== id) continue; used = true; const o = D.ch[c.name] || { er: .3, room: .4 }, s = this.fader(c.name), N = this.chunk, p = P.at, l = c.x, k = 1 - Math.exp(-1 / (.012 * sampleRate)); let g = s.g; const t = s.want * s.lift, was = s.at; s.at += (s.lean - s.at) * .12; const wl = Math.cos((was + 1) * Math.PI / 4) * Math.SQRT2, wr = Math.sin((was + 1) * Math.PI / 4) * Math.SQRT2;
+        for (let i = 0; i < BLOCK; i++) { g += (t - g) * k; const a = l[p + i] * g * wl, b = l[N + p + i] * g * wr; D.s[0][i] += a; D.s[1][i] += b; D.e[0][i] += a * o.er; D.e[1][i] += b * o.er; if (c.wide > 2) { D.r[0][i] += l[2 * N + p + i] * g; D.r[1][i] += l[3 * N + p + i] * g; } else { D.r[0][i] += a * o.room; D.r[1][i] += b * o.room; } } s.next = g;
       }
       D.idle = used ? 0 : D.idle + 1; if (D.idle > sampleRate * 3 / BLOCK) { if (this.desks.size > 1 && id !== last) this.desks.delete(id); continue; }
       D.early.run(D.e[0], D.e[1], D.s[0], D.s[1]); D.room?.run(D.r[0], D.r[1], D.s[0], D.s[1], D.wet); D.master.gain += (D.flat * D.make - D.master.gain) * Math.min(1, BLOCK / (2.5 * sampleRate)); D.master.run(D.s[0], D.s[1]); if (D.loud && used && level && id === last) { D.loud.run(D.s[0], D.s[1]); if (D.loud.seconds >= D.after) { const { lufs, seconds } = D.loud; D.loud = null; this.wire?.postMessage({ k: 'level', id, lufs, seconds }); } } for (let i = 0; i < BLOCK; i++) { L[i] += D.s[0][i]; if (R) R[i] += D.s[1][i]; }

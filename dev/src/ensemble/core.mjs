@@ -9,8 +9,10 @@ export class Core {
   constructor({ send = () => {}, makeEar = null } = {}) { Object.assign(this, { send, makeEar, stage: null, old: null, frame: 0, ear: null, earAt: 0, k: 0, lag: [], peak: 0, clip: 0, quiet: 0 }); }
   /** With `wait`, the new instruments stand by, and take over at the bar line the planner names. */
   load({ banks, amps = {}, ir = null, sheet, wait = false }) {
-    const s = new Stage({ banks, amps, ir, sheet }); s.frame = this.frame; if (wait && this.sounding) { this.next = s; this.from = Infinity; this.muted?.forEach(ch => s.mute(ch, true, 1)); return s; } this.next = null; if (this.stage && this.sounding) { this.old = this.stage; this.old.stop(90); this.oldLeft = SR * 1.6; } this.stage = s; this.muted?.forEach(ch => s.mute(ch, true, 1)); return s;
+    const s = new Stage({ banks, amps, ir, sheet }); s.frame = this.frame; if (wait && this.sounding) { this.next = s; this.from = Infinity; this.stand(s); return s; } this.next = null; if (this.stage && this.sounding) { this.old = this.stage; this.old.stop(90); this.oldLeft = SR * 1.6; } this.stage = s; this.stand(s); return s;
   }
+  /** Everybody on a new stage starts where you had put them. */
+  stand(s) { this.muted?.forEach(ch => s.mute(ch, true, 1)); this.lifts?.forEach(([dB, pan], ch) => s.lift(ch, dB, pan, 1)); }
   swap() { if (!this.next) return; this.old = this.stage; this.old.stop(160); this.oldLeft = SR * 1.6; this.stage = this.next; this.stage.frame = this.frame; this.next = null; }
   message(m) {
     const s = this.stage; if (m.k === 'listen') { this.ear = m.on && this.makeEar ? this.makeEar(m.sensitivity) : null; this.earAt = this.frame; this.pass = m.on && m.careful ? new Float32Array(1024) : null; this.passed = 0; return; } if (!s) return;
@@ -19,7 +21,7 @@ export class Core {
     else if (m.k === 'cancel') { const r = s.cancel(m), q = this.next?.cancel(m); if (q) for (const k in q) if (typeof q[k] === 'number' && typeof r[k] === 'number') r[k] += q[k]; this.send({ k: 'cancelled', tag: m.tag, frame: this.frame, heard: m.heard, ...r }); }
     else if (m.k === 'stop') { s.stop(90); this.old?.stop(90); this.sounding = false; if (this.next) { this.next.stop(1); this.swap(); } }
     else if (m.k === 'mute') { this.muted ||= new Set(); m.on ? this.muted.add(m.ch) : this.muted.delete(m.ch); s.mute(m.ch, m.on); this.next?.mute(m.ch, m.on, 1); }
-    else if (m.k === 'gain') s.post([{ f: this.frame, k: 'gain', ch: m.ch, db: m.db, ms: m.ms || 60 }]);
+    else if (m.k === 'gain') { (this.lifts ||= new Map()).set(m.ch, [m.db || 0, m.pan || 0]); s.lift(m.ch, m.db || 0, m.pan || 0); this.next?.lift(m.ch, m.db || 0, m.pan || 0, 1); }
   }
   block(input, L, R) {
     if (this.ear && input) { const ev = this.ear.pushBlock(input); for (const e of ev) if (e.type !== 'frame' || (++this.k & 1) === 0) this.send({ k: 'heard', e: { ...e, chroma: undefined }, zero: this.earAt }); }

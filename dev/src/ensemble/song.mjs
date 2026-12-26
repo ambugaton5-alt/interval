@@ -19,7 +19,7 @@ const START = {
   v: VERSION, title: '', text: '', key: null, meter: '4/4', group: null, bpm: 0, style: 'rock', seed: 1,
   controls: { space: .5, variation: .5, energy: .5 }, crew: null, cast: {}, quiet: {}, yours: null, direct: {}, sound: {},
   locks: {}, fixed: [], handed: [], beat: null, fill: null, hook: null, melody: null, clash: {}, insert: [], form: null, edits: [],
-  loop: false, ending: true, tune: true, soloist: null, seconds: 110, blocks: null, pace: null, exact: false, approach: 'talk', stay: false, level: {}, fader: {}, taste: null, pair: null, ease: 0, chosen: null,
+  loop: false, ending: true, tune: true, soloist: null, seconds: 110, blocks: null, pace: null, exact: false, approach: 'talk', stay: false, level: {}, fader: {}, desk: {}, taste: null, pair: null, ease: 0, chosen: null,
 };
 /** What decides who plays: another style, count or seed brings other people. Another key, scale, tempo or chord doesn't. */
 const sameBand = d => [d.style, d.seed, d.meter, d.group || ''].join('|');
@@ -206,6 +206,8 @@ export class Song {
   mute(who, on = true) { return this.set({ quiet: { ...this.doc.quiet, [who]: on } }, `${NAME[who]} ${on ? 'muted' : 'back'}`); }
   /** Louder or quieter than the mix has them, in decibels. */
   setFader(who, db) { const v = Math.max(-24, Math.min(9, +db || 0)), f = { ...this.doc.fader }; if (v) f[who] = v; else delete f[who]; return this.set({ fader: f }, `${NAME[who]} ${v ? (v > 0 ? 'up' : 'down') + ' ' + Math.abs(v) + ' dB' : 'back in the mix'}`); }
+  /** Where somebody stands on your stage: { db, pan }. It moves with your hand and never makes the band think again, so it isn't in the sheet. */
+  setDesk(who, { db = 0, pan = 0 } = {}) { const v = Math.round(Math.max(-24, Math.min(9, +db || 0)) * 10) / 10, p = Math.round(Math.max(-1, Math.min(1, +pan || 0)) * 100) / 100, f = { ...this.doc.desk }; if (v || p) f[who] = { db: v, pan: p }; else delete f[who]; return this.set({ desk: f }, `${NAME[who]} moved`); }
   leave(who, out = true) { return this.set({ cast: { ...this.doc.cast, [who]: !out } }, `${NAME[who]} ${out ? 'out' : 'in'}`); }
   tell(who, what) { const r = { more: .5, less: -.5, plain: -3, free: 0 }[what]; if (r == null) throw Error('Ask for more, less, plain or free.'); return this.set({ direct: { ...this.doc.direct, [who]: r } }, `${NAME[who]}: ${what}`); }
   extend(section, times = 1) {

@@ -11,7 +11,7 @@ const PLAYER = { drums: 'drums', bass: 'bass', gtr: 'rhythm guitar', gtrR: 'seco
 export const CHUNK = 2048, SR = 48000; const at = f => new URL(f, import.meta.url), soon = () => new Promise(ok => setImmediate(ok));
 
 /** What changes who is heard, and not what is played. */
-const SAME = ['mute', 'take', 'setFader'];
+const SAME = ['mute', 'take', 'setFader', 'setDesk'];
 /** The recordings, read once for everybody. The ones used longest ago are let go when they pass 1.5 GB together: from disk they are back in about a second. */
 const library = {
   w: null, n: 0, wait: new Map(), kept: new Map(), most: 1.5e9, open() { if (this.w) return this.w; this.w = new Worker(at('./library.mjs')); this.w.on('message', m => { const p = this.wait.get(m.id); this.wait.delete(m.id); if (!this.wait.size) this.w.unref(); m.error ? p.no(Error(m.error)) : p.ok(m.bank); }); return this.w; },
@@ -108,7 +108,8 @@ export class Studio {
       case 'open': if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); await this.settle(tr.song); this.muse(); return this.face();
       case 'play': { if (tr.on) tr.stop(); if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; this.run++; this.ears = this.f; this.send({ k: 'run', run: this.run, f: this.f }); tr.play(this.f, { bar: m.bar, chart: m.chart, only: m.only }); this.pump(); return { run: this.run }; }
       case 'stop': tr.stop(); return true; case 'save': return tr.song.save(); case 'midi': return toMidi(tr.song.score(), tr.song.events(), { title: tr.song.doc.title }).toString('base64');
-      case 'edit': return this.line = (this.line || Promise.resolve()).catch(() => {}).then(() => this.edit(m)); case 'practise': tr.drill = m.drill || null; tr.gaps = m.gaps || null; tr.rounds = 0; return true; case 'watch': tr.watch = !!m.on; return true;
+      case 'edit': return this.line = (this.line || Promise.resolve()).catch(() => {}).then(() => this.edit(m)); case 'practise': tr.drill = m.drill || null; tr.gaps = m.gaps || null; tr.rounds = 0; return true; case 'watch': tr.watch = m.on === 'all' ? 'all' : !!m.on; return true;
+      case 'cue': return tr.cue(m.to, m.how || {}); case 'stay': return tr.stay(m.on !== false); case 'finish': return tr.finish();
       case 'load?': return Object.fromEntries(Object.entries(this.set?.ch || {}).map(([n, p]) => [n, +p.load.toFixed(3)])); default: throw Error('The band doesn’t know how to “' + m.k + '”.');
     }
   }

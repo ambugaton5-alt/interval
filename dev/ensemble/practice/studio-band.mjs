@@ -12,7 +12,8 @@ export class StudioBand extends Band {
     this.hello = await this.ask('hello'); this.node.port.postMessage({ k: 'hello', chunk: this.hello.chunk, names: this.hello.names }); return this;
   }
   ask(k, o = {}) { const id = ++this.n; return new Promise((ok, no) => { this.wait.set(id, { ok, no }); this.brain.postMessage({ k, id, ...o }); }); }
-  quiet(s) { const q = s.silent || []; for (const ch of this.hello.names) this.node.port.postMessage({ k: 'mute', ch, on: q.includes(ch) || ch === 'gtr3' && q.includes('gtr2') }); const f = s.doc.fader || {}; for (const ch of this.hello.names) this.node.port.postMessage({ k: 'gain', ch, db: f[ch === 'gtrR' ? 'gtr' : ch === 'gtr3' ? 'gtr2' : ch] || 0 }); }
+  quiet(s) { const q = s.silent || []; for (const ch of this.hello.names) this.node.port.postMessage({ k: 'mute', ch, on: q.includes(ch) || ch === 'gtr3' && q.includes('gtr2') }); const f = this.fades = s.doc.fader || {}, D = s.doc.desk || {}; for (const ch of this.hello.names) { const w = ch === 'gtrR' ? 'gtr' : ch === 'gtr3' ? 'gtr2' : ch; this.node.port.postMessage({ k: 'gain', ch, db: (f[w] || 0) + (D[w]?.db || 0), pan: D[w]?.pan || 0 }); } }
+  desk(who, db = 0, pan = 0) { super.desk(who, db + (this.fades?.[who] || 0), pan); }
   async load(doc) { await this.start(); const s = await this.ask('load', { doc: wear(doc) }); this.quiet(s); this.song = s; this.emit('song', s); return s; }
   async open(text) { await this.start(); const s = await this.ask('open', { text }); this.quiet(s); this.song = s; this.emit('song', s); return s; }
   async begin(o) { await this.line; if (this.ctx.state !== 'running') await this.ctx.resume(); this.segs = []; await this.ask('play', o); this.playing = true; this.emit('state'); }

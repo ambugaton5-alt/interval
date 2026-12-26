@@ -49,16 +49,22 @@ export class Band extends EventTarget {
       const packed = await this.ask('bank', { name, meta, parts, small: this.small }, parts.flatMap(p => p.R ? [p.L.buffer, p.R.buffer] : [p.L.buffer])); await this.tellNode('bank', { name, bank: packed }, [packed.L.buffer, ...(packed.R ? [packed.R.buffer] : [])]);
     });
   }
-  async load(doc, o = {}) { await this.start(); const t0 = performance.now(), s = await this.ask('load', { doc: wear(doc), ...o }); await this.sounds(s.sheet); this.song = s; this.times.load = performance.now() - t0; this.emit('song', s); this.stock(); return s; }
+  async load(doc, o = {}) { await this.start(); const t0 = performance.now(), s = await this.ask('load', { doc: wear(doc), ...o }); await this.sounds(s.sheet); this.song = s; this.times.load = performance.now() - t0; this.stands(s); this.emit('song', s); this.stock(); return s; }
   async open(text) { await this.start(); const s = await this.ask('open', { text }); await this.sounds(s.sheet); this.song = s; this.emit('song', s); return s; }
   save() { return this.ask('save'); }
   async play(o = {}) { this.starting = true; try { return await this.begin(o); } finally { this.starting = false; } }
   async begin(o) { await this.line; if (this.ctx.state !== 'running') await this.ctx.resume(); await this.tellNode('warm'); const c = this.ctx; await this.ask('latency', { seconds: (c.baseLatency || 0) + (c.outputLatency || 0) + (this.inLat || 0) }); this.segs = []; await this.ask('play', o); this.playing = true; this.emit('state'); }
+  /** Move somebody on the stage while they play. Heard within a few hundredths of a second. Say it again with edit('setDesk', …) to keep it in the song. */
+  desk(who, db = 0, pan = 0) { for (const ch of who === 'gtr' ? ['gtr', 'gtrR'] : who === 'gtr2' ? ['gtr2', 'gtr3'] : [who]) this.node?.port.postMessage({ k: 'gain', ch, db, pan }); }
+  /** Where everybody stands in this song. */
+  stands(s) { for (const w of ['drums', 'bass', 'gtr', 'gtr2', 'keys', 'keys2', 'lead', 'you']) { const o = s.doc?.desk?.[w]; if (o || this.stood?.has(w)) this.desk(w, o?.db || 0, o?.pan || 0); if (o) (this.stood ||= new Set()).add(w); } }
+  /** While it plays: nod at a section, stay in it, or bring the song home. */
+  cue(to, how) { return this.ask('cue', { to, how }); } hold(on = true) { return this.ask('stay', { on }); } finish() { return this.ask('finish'); }
   async stop() { await this.ask('stop'); this.playing = false; this.emit('state'); this.stock(); }
   /** One change at a time, in the order they were asked for. */
   edit(verb, ...args) { const p = (this.line || Promise.resolve()).then(() => this.change(verb, ...args)); this.line = p.catch(() => {}); return p; }
   async change(verb, ...args) {
-    let s = await this.ask('edit', { verb, args }); if (s.hold) { try { await this.sounds(s.sheet, true); } catch (e) { await this.ask('adopt', { drop: true }); throw e; } s = { ...s, ...await this.ask('adopt', { why: s.hold }) }; } else if (JSON.stringify(s.sheet) !== this.sheet) await this.sounds(s.sheet); this.song = s; this.emit('song', s); return s; }
+    let s = await this.ask('edit', { verb, args }); if (s.hold) { try { await this.sounds(s.sheet, true); } catch (e) { await this.ask('adopt', { drop: true }); throw e; } s = { ...s, ...await this.ask('adopt', { why: s.hold }) }; } else if (JSON.stringify(s.sheet) !== this.sheet) await this.sounds(s.sheet); this.song = s; this.stands(s); this.emit('song', s); return s; }
   mode(mode, full = true, instrument = null) { return this.ask('mode', { mode, full, instrument }); }
 
   /** Where the ears are now, for drawing. */
