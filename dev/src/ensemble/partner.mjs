@@ -2,7 +2,7 @@
 // nothing, and can explain why the one it chose belongs to this call.
 import { T, mod, guides, rng } from './theory.mjs';
 import { abstract, realise, move, likeness, kin, cell } from './idea.mjs';
-import { sing, strip } from './players.mjs';
+import { sing, strip } from './players.mjs'; import { answers } from './leads/reply.mjs';
 
 const mean = (L, f) => L.length ? L.reduce((s, x) => s + f(x), 0) / L.length : 0, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -33,6 +33,9 @@ export class Memory {
 export class Partner {
   constructor({ score, seed, style, key, range = [50, 81], instrument = 'lead' }) { Object.assign(this, { score, seed, style, key, range, instrument, memory: new Memory(), said: [], n: 0, run: 0 }); }
 
+  /** Phrases overheard in real solos, once somebody has looked them up: `overhearing` in leads/reply.mjs. */
+  overheard = null;
+
   /**
    * Think of answers to a call. `win` is the room: from the first slot we could
    * enter to the place the player is likely to want back.
@@ -59,6 +62,10 @@ export class Partner {
       const two = H.notes.slice(-2), d = two[1].t - two[0].t; put('completion', { how: 'finishes the thought', notes: [{ t: 0, d: Math.min(d, U * 2) * .9, a: .66, iv: 0 }, { t: Math.max(U, Math.min(d, T)), d: T * 1.5, a: .86, iv: -Math.sign(two[1].iv || 1) * 2 }] }, { land: ['3', 'b3', 'b7', '7'] });
       put('completion', { how: 'finishes the thought', notes: [...H.notes.slice(0, 2), { ...H.notes.at(-1), t: H.notes[1].t + Math.max(U, H.notes[1].t), d: T * 1.4, iv: Math.abs(H.notes[1].iv) > 2 ? -Math.sign(H.notes[1].iv) * 1 : 2 }] });
     }
+    // What people went on to say after a phrase like this one.
+    if (this.overheard && Q.length > 2) for (const A of answers(this.overheard, call.filter(n => n.m != null), win, { score: this.score, strict: !!this.score.stay, range: this.range, r, near: top })) {
+      const l = A.notes.at(-1), B = bars(l.t), pos = l.t - B.at; A.notes.forEach(n => { n.a = clamp(n.a * .5 + loud * .5, .35, .95); }); A.notes.cost = A.cost; out.push(this.judge({ kind: 'answer', notes: A.notes, how: A.how, of: A.of, slot: (pos % T === 0 ? 1 : .35) + (pos === 0 ? .25 : 0) - (A.notes[0].t - win.start) / T * .16, start: A.notes[0].t, instrument: this.instrument, punch }, { Q, H, win, at, next, bars, loud, short, r, said, before, g0 }));
+    }
     const own = this.style.hook.cells.map(c => strip(c).slice(0, g * 4)).filter(c => /[xX]/.test(c)); for (let k = 0; k < 2; k++) { const x = cell(r.pick(own), U); if (x.notes.length > 1) { const hi = r.chance(.5) ? 1 : -1; put('contrast', { how: 'a different shape', notes: x.notes.map((n, i) => ({ ...n, iv: i ? hi * [2, 3, -2, 2, -3, 2, 1][i % 7] : 0 })) }, { shift: hi * -3, keep: .4 }); } }
     for (const it of this.memory.items) if (this.memory.n - it.last >= 2 && it.face > .5) put('recall', { ...it.idea, how: 'from bar ' + (it.first + 1) }, { from: it, start: it.notes[0].m, keep: .75, instrument: this.recallOn || this.instrument });
     if (room >= T) { const c0 = C(win.start), c = c0.nc ? null : guides(c0).map(d => c0.tones.find(t => t.deg === d)); if (c?.length) put('support', { how: 'two held notes', notes: [{ t: 0, d: Math.min(room - T, T * 2), a: .5, iv: 0 }] }, { start: top > 69 ? top - 9 : top + 5 }); }
@@ -70,13 +77,14 @@ export class Partner {
     const N = c.notes, l = N.at(-1), ch = at(l.t), deg = ch.c.nc ? null : ch.c.tones.find(t => t.pc === mod(l.m))?.deg, P = {};
     P.landing = deg ? (guides(ch.c).includes(deg) ? .5 : deg === '1' ? .3 : .34) : -.35; P.place = (c.slot || 0) * .24; P.fit = -N.cost * .34;
     const like = Q.length > 1 ? likeness(Q, N) : 0; P.belongs = Q.length > 1 ? .55 * Math.exp(-(((like - .66) / .3) ** 2)) : .1; // related, not copied
-    P.near = -Math.max(0, Math.abs(N[0].m - (Q.at(-1)?.m ?? N[0].m)) - 5) * .05; P.leaves = clamp((win.end - (l.t + l.d)) / T, 0, 1.5) * .12; P.length = -Math.max(0, N.length - Math.max(4, Q.length + 1)) * .09 - Math.max(0, Math.min(3, Q.length) - N.length) * .16;
+    P.near = -Math.max(0, Math.abs(N[0].m - (Q.at(-1)?.m ?? N[0].m)) - 5) * .05; P.leaves = clamp((win.end - (l.t + l.d)) / T, 0, 1.5) * .12; P.length = -(c.kind === 'answer' ? 0 : Math.max(0, N.length - Math.max(4, Q.length + 1)) * .09) - Math.max(0, Math.min(3, Q.length) - N.length) * .16;
     const turn = Q.length && at(Q.at(-1).t).c !== ch.c; const old = said?.has(mod(l.m)); P.change = deg && turn && !before.pcs?.has(mod(l.m)) ? (old ? .1 : .34) : deg && !old ? .12 : 0; // the note the new chord brought, if you have not said it already
     P.pulse = Q.length && mod(c.start, T) === mod(Math.round(g0 / 140) * 140, T) ? .08 : 0; { const iv = N.length > 1 ? Math.abs(l.m - N.at(-2).m) : 2; P.arrive = iv === 0 ? -.2 : iv <= 2 ? .1 : iv <= 5 ? .06 : 0; }
-    const again = this.said.slice(-4).map(s => likeness(s.notes, N) * (s.notes.map(n => n.m % 12).join() === N.map(n => n.m % 12).join() ? 1.25 : .8)); P.fresh = -Math.max(0, ...again, 0) * .5; P.kind = { echo: .03, counterphrase: .04, stretched: -.05, completion: 0, contrast: -.18, recall: -.14, support: -.24 }[c.kind] || 0;
+    const again = this.said.slice(-4).map(s => likeness(s.notes, N) * (s.notes.map(n => n.m % 12).join() === N.map(n => n.m % 12).join() ? 1.25 : .8)); P.fresh = -Math.max(0, ...again, 0) * .5; P.kind = { answer: .1, echo: .03, counterphrase: .04, stretched: -.05, completion: 0, contrast: -.18, recall: -.14, support: -.24 }[c.kind] || 0;
     const kinds = this.said.slice(-3).map(s => s.kind); P.turns = -kinds.filter(k => k === c.kind).length * .16; if (c.from) { P.memory = (c.from.face - .5) * .5 + Math.min(.3, c.from.times * .12) + (c.from.used ? -.35 * c.from.used : .12) + (this.memory.n - c.from.last >= 4 ? .1 : 0); }
     if (c.kind === 'recall') { const i = this.said.map(s => s.kind).lastIndexOf('recall'), ago = i < 0 ? 99 : this.said.length - i; P.rare = ago <= 5 ? -.7 + ago * .08 : this.n < 4 ? -.4 : 0; } // a memory brought back every time is a habit
     if (c.punch) P.answer = l.a > .7 ? .08 : 0; P.taste = r() * .24;
+    if (this.overheard) { const room = (win.end - win.start) / T; if (room >= 6) P.fills = .55 * Math.min(1, (l.t + l.d - win.start) / T / (room * .62)); } // four bars are given to somebody to be used
     c.like = like; c.land = deg; c.v = +Object.values(P).reduce((a, b) => a + b, 0).toFixed(3); c.parts = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, +v.toFixed(2)])); return c;
   }
 

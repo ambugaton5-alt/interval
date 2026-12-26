@@ -4,7 +4,7 @@
 import { T, homeName, parseKey } from './theory.mjs'; import { nextMode } from './modes.mjs';
 import { Song, resumed } from './song.mjs'; import { fluent, rehearse } from './ensemble.mjs';
 import { Session, STEP } from './session.mjs';
-import { unwarp } from './feel.mjs';
+import { unwarp } from './feel.mjs'; import { heard } from './leads/player.mjs'; import { overhearing } from './leads/reply.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { holds } from './choices.mjs';
 const SR = 48000, LEAD = .12, PREP = .03;
 
 /** Where practice goes next. Up a fourth is how players usually go round the keys. Darker and brighter keep the home note and change the scale around it, one note at a time. */
@@ -50,6 +50,11 @@ export class Transport {
     let A = this.ahead; if (A?.doc !== s.doc || A.pass < L.pass) A = scout(L.pass); if (A.pass === L.pass && L.loop && here >= last - 1 && (!A.gen || A.at > last) && now > L.start + (L.end - L.start) / 2) A = scout(L.pass + 1);
     const far = A.pass === L.pass ? Math.min(last, here + 1) : first, t = performance.now(); while (A.gen && A.at <= far && performance.now() - t < 3) { const r = A.gen.next(null); if (r.done) A.gen = null; else A.at = r.value.sec.i; }
   }
+  /** A partner who answers you has listened to how people answer each other. It goes through their phrases while the band plays, before you have said much. */
+  study(L) {
+    const S = L.ses, b = heard(), P = S.partner; if (this.mode === 'off' || !b || !P || P.overheard || !holds(S.score.taste?.leads, S.score.styleObj.id)) return; const way = SPEAKS[S.score.styleObj.id] || 'rock', G = this.studies?.way === way && this.studies.book === b ? this.studies : this.studies = { way, book: b, gen: overhearing(b, way) }; if (G.done) { P.overheard = G.done; return; }
+    const t = performance.now(); while (performance.now() - t < 3) { const r = G.gen.next(); if (r.done) { P.overheard = G.done = r.value; return; } }
+  }
   /** Think about the longer tunes for a few milliseconds. True once they are ready and nobody has heard them yet. */
   dream(ms = 8) {
     const s = this.song; if (!s || !fluent || s.doc.pair || !s.doc.tune) return false; if (this.dreamt?.doc !== s.doc) { if (!s.made) return false; this.dreamt = { doc: s.doc, gen: s.dream() }; } const D = this.dreamt; if (D.ready) return true; if (D.over) return false; const t = performance.now();
@@ -57,7 +62,7 @@ export class Transport {
   }
   /** Called with the audio clock, many times a second. */
   advance(frame) {
-    if (!this.on) return; this.seen = frame; if (this.drill && !this.next) this.practise(this.leg, frame); const L = this.leg, N = this.next; this.run(L, frame); this.ponder(L); this.foresee(L);
+    if (!this.on) return; this.seen = frame; if (this.drill && !this.next) this.practise(this.leg, frame); const L = this.leg, N = this.next; this.run(L, frame); this.ponder(L); this.foresee(L); this.study(L);
     if (N) { this.run(N, frame); if (frame >= N.from) this.take(N, frame); }
     else if (L.loop && this.tick(L, frame) > L.end - this.lookahead(L)) { const s = this.range ? L.ses.score.tl.bars[this.range[0]].at : 0; this.queue({ start: s, pass: L.pass + 1, at: L.end, why: 'loop' }); }
     else if (!L.loop && this.tick(L, frame) > L.end + T * 60 / 60 * 1.2 * L.bpm / 60) { this.on = false; this.leg = null; this.tell({ k: 'ended', frame }); }

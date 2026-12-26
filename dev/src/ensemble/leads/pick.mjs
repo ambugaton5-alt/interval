@@ -13,7 +13,7 @@ export const HEARD = {
   neo: { 'guitarset funk guitar': 1, 'guitarset jazz guitar': .8, 'guitarset folk guitar': .7, 'rwc funk other': .6, 'rwc fusion guitar': .7, 'weimar fusion other': .5, 'rwc pop guitar': .4 },
   jazz: { 'weimar jazz other': 1, 'weimar jazz guitar': 1.1, 'guitarset jazz guitar': .8, 'rwc jazz other': .6, 'rwc jazz guitar': .7 },
   latin: { 'weimar latin other': 1, 'guitarset latin guitar': 1, 'rwc latin guitar': .9, 'rwc latin other': .75, 'guitarset jazz guitar': .4 },
-  fusion: { 'rwc fusion guitar': 1, 'weimar fusion other': .95, 'rwc fusion other': .55, 'rwc metal guitar': .75, 'freedoom prog guitar': .55, 'rwc rock guitar': .45, 'weimar latin other': .5, 'weimar jazz other': .3 },
+  fusion: { 'rwc fusion guitar': 1, 'rwc metal guitar': .95, 'weimar fusion guitar': 1, 'weimar fusion other': .6, 'freedoom prog guitar': .85, 'rwc rock guitar': .6, 'rwc fusion other': .5, 'freedoom metal guitar': .5, 'weimar latin guitar': .6 }, // jazz metal is its own thing, not a saxophone in front of a metal band
   folk: { 'guitarset folk guitar': 1, 'rwc folk guitar': .9, 'rwc folk other': .45, 'guitarset latin guitar': .4, 'rwc pop guitar': .4 },
 };
 const HAND = new Set(['heavy', 'clean', 'acoustic', 'g']);
