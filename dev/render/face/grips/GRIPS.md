@@ -18,11 +18,11 @@ It was first a thin rod through whole pieces. That read as beads on a stick: sev
 
 The lines and letters follow [INK.md](../INK.md), drawn on a canvas because a row of cards is sixteen of them at once.
 
-- **Lines are as fine as on the neck.** Strings from .25 to .53 mm for .75 to 2.4 in the instrument's own widths, frets .17, the nut 1.0. One edge of each stands on a whole pixel, so a hairline is a hairline and not a grey smear.
+- **The strings are in proportion.** A set of tens runs from .010 to .046 of an inch, 4.6 to 1. The neck itself steps from .75 to 2.4, about 3.2 to 1, *so that the high ones stay visible and the low ones never turn into bars*. The charts squeezed that to 2.1 to 1. Now they keep the neck's steps whole: .25 mm for the thinnest, .81 for the thickest. A string stands in the middle of its pixel, so that a hair more shows on both sides. Frets are .17, the nut 1.45.
 - **The neck goes on.** Strings run a little past the last fret and fade, and past the first one too when it is not the nut.
-- **The fibres take ink unevenly**: less on every ridge, on the very ridges you can see, since `clay/take.webp` and the paper are pictures of one sheet and lie the same way. No roller inks evenly either, so it is thinner here and there over a few millimetres.
+- **It is worked out pixel by pixel** (`press()`), from the very sheet you see it on. The film is thinner on every ridge. Its edge strays about a hundredth of a millimetre along the fibres, as measured for the neck. It follows the tooth of the card, so the light over the desk finds its slopes. **A broad solid takes ink well along its edge and poorly in its middle**, where ridges come through as grains of paper; printers call it salt. Only the nut is broad enough. Ten times as much of all this looks like crayon: it was tried.
 - **By day the paper beside a stroke is darker**, because light that enters there is lost under the ink: the amounts INK.md measured for the neck, on every chart however small. A large one also catches some light on the far lip. **By night it is paint** standing on black card.
-- **A string that sounds is a blur** between its two furthest places, wider the further it is from the finger. The page's rule holds: a ring and a letter glow in their own ink, black hardly at all, and the paper never.
+- **A string that sounds** is seen where it spends its time: most at its two edges, where it turns, least between them. It swings wider the further it is from the finger, a thick one wider than a thin one, and rests sooner than its note. The page's rule holds: a ring and a letter glow in their own ink, black hardly at all, and the paper never.
 - What is printed is put together once and kept until it changes. The first time a string sounds, the sheet without its strings and the small marks alone are made too, and kept for six seconds after the last sound. A pluck prints nothing. A chart draws only when `light()` brings a change: one that kept itself awake while a string rang went on for ever once it was taken off the page mid-chord, and after a few songs the neck was late to the next bar.
 
 ## The mark
@@ -33,11 +33,11 @@ One mark at every size, since Owner picked the cards out of five sheets on 25 De
 
 **A bar** is one finger. A root, a home or a new note on it is as large as anywhere else and touches it: a gap left two scraps in F, where a square and a diamond stand side by side. Every plain note has a pinhole, so that the strings can be counted.
 
-**Lit**, `tools/wafer.c.txt` traces the lamp through this very wafer. Through a colour the light comes from the middle and deepens towards the rim. Black enamel keeps it in, but for the number, which is a window, and the rim, where enamel runs thin: Owner's lit rim and letter. A bar has a cell for each string under its enamel, which nobody sees until that string sounds. What leaves the wafer's side grazes the card and catches the fibres that stand up (`clay/relief.webp`). By night that is laid on stronger than traced (`spill` in `lamps.py.txt`): black card gives back under two parts in a hundred, and the true amount can't be seen.
+**Lit**, `tools/wafer.c.txt` traces the lamp through this very wafer. Through a colour the light comes from the middle and deepens towards the rim. Black enamel keeps it in, but for the number, which is a window, and the rim, where enamel runs thin: Owner's lit rim and letter. A bar has a cell for each string under its enamel, which nobody sees until that string sounds. A lamp turned low is redder than one turned up, so a note goes out through amber. The lamps follow the sound within 7 ms and go out over about 40, so that nothing blinks. By night the marks rest a little darker than the clay, to leave the lamp room: a note at a sixth of full loudness stands 5 to 8 from rest (ΔE, over the mark at card size) where it stood 2 to 3, and one at half loudness 10 to 14 where it stood 6 to 8. What leaves the wafer's side grazes the card and catches the fibres that stand up (`clay/relief.webp`). By night that is laid on stronger than traced (`spill` in `lamps.py.txt`): black card gives back under two parts in a hundred, and the true amount can't be seen.
 
 **Whole pixels.** `size()` makes the distance between two strings a whole number of pixels and stands the first one in the middle of one, so every gap is as wide as the next and a mark looks the same on every string.
 
-**Why not smaller clay.** Each design was scored with a model of what an eye resolves from three feet, at 18, 24 and 34 pixels a string. The hardest number to read: 2.9 to 3.6 times clearer than shrunken clay by day, 1.4 to 1.5 by night. It is a model, and nobody has looked from three feet yet.
+**Why not smaller clay.** Each design was scored with a model of what an eye resolves from three feet, at 18, 24 and 34 pixels a string. The hardest number to read: 2.9 to 3.6 times clearer than shrunken clay by day, 1.3 to 1.4 by night (1.4 to 1.5 before the marks were darkened to give the lamps room). It is a model, and nobody has looked from three feet yet.
 
 ## It is played
 
@@ -47,6 +47,10 @@ One mark at every size, since Owner picked the cards out of five sheets on 25 De
 - **Light.** A note lights when that very pitch is heard anywhere on the neck. In 82 songs with a guitar in the band that lights two notes or more for 88 chord changes in a hundred. Its own string and fret alone gave 64. Where the guitarist rests, the card stays dark.
 
 What it rests on: a familiar chart leads straight to the hand, upright and not turned (Crump, Logan and Kimbrough 2012); moving pictures help most with movements (Höffler and Leutner 2007), more so at one's own pace (Rey and others 2019); recalling a movement beats being shown it again (Tempel and Frings 2019, finger sequences, not chords).
+
+## How it moves
+
+A finger comes off the strings, is carried over with the least jerk (the curve a reaching hand follows), and comes down. All of them land together and give a little as they touch. One that slides never leaves its string, one that stays never moves. A longer way takes longer: 440 to 780 ms. The neck goes by underneath: frets, dots and nut move, the strings stand still, and the writing changes over when the old is gone. A finger that hides lifts off, one that is put back comes down, one that is pressed gives. With reduced motion everything is simply there.
 
 ## What it says
 

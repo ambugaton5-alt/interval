@@ -8,19 +8,20 @@ def field(s,t):
     for m,r in ((inn,1.3),(1-inn,1.6)):
         w=np.maximum(G(m,r),1e-4); out.append(np.dstack([G(a[...,c]*m,r)/w for c in range(3)]))
     return out                      # over the face, and on the card
-WARM=np.array([1,.86,.66]); knee=lambda x: np.where(x<.66,x,.66+.34*(1-np.exp(-(x-.66)/.34)))
+# A lamp turned low is redder than one turned up, so a note goes out through amber.
+warm=lambda l: np.array([1,.70,.40])*(1-t_(l))+np.array([1,.90,.74])*t_(l); t_=lambda l: float(np.clip((l-.05)/.55,0,1))**.7; knee=lambda x: np.where(x<.66,x,.66+.34*(1-np.exp(-(x-.66)/.34)))
 # The colour of each mark at rest, as chart.js prints it, what its enamel lets by, and the card.
-MODE={'night':dict(rest=[[.60,.485,.335],[.90,.130,.036],[.12,.29,.79],[.05,.38,.155]],by=[[.98,.86,.66],[1,.17,.030],[.11,.34,1],[.08,.80,.26]],card=[.0165,.0154,.0141],k=3.0,each=(.75,1.25,.9,.8),spill=44,black=False),
-      'day':dict(rest=[[.0085,.007,.0058],[.62,.046,.010],[.0085,.055,.36],[.005,.15,.05]],by=[None,[1,.115,.020],[.035,.20,1],[.035,.74,.19]],card=[.478,.446,.399],k=2.7,each=(1,1.15,1,.85),spill=7,black=True)}
+MODE={'night':dict(rest=[[.52,.42,.29],[.80,.112,.030],[.10,.25,.70],[.042,.33,.135]],by=[[1,.90,.72],[1,.27,.050],[.16,.42,1],[.10,.84,.30]],card=[.0165,.0154,.0141],k=3.5,each=(1.0,1.35,1.05,1.0),spill=62,black=False),
+      'day':dict(rest=[[.0085,.007,.0058],[.62,.046,.010],[.0085,.055,.36],[.005,.15,.05]],by=[None,[1,.17,.028],[.05,.26,1],[.05,.80,.22]],card=[.478,.446,.399],k=2.7,each=(1,1.15,1,.85),spill=7,black=True)}
 SHAPE=['circle','diamond','square','hex']; sm=lambda a,b,x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 for mode,m in MODE.items():
     A=np.zeros((P*4,P*8,4))
     for r in range(4):
         s=SHAPE[r]; black=m['black'] and r==0; face,card=field(s,1 if black else 0); d=sdf(s); inn=np.clip(.5-d*9,0,1)[...,None]; rest=np.broadcast_to(np.array(m['rest'][r]),(P,P,3))
-        thick=((.10 if black else .45)+(.90 if black else .55)*sm(0,.62,-d))[...,None]              # enamel runs thin over an edge
+        thick=((.10 if black else .26)+(.90 if black else .74)*sm(0,.62,-d))[...,None]              # enamel runs thin over an edge
         T=np.exp(-thick*np.array([3.2,4.5,6.8])) if black else np.array(m['by'][r])**thick
         for j,l in enumerate(LEV):
-            e=l**.85*m['k']*m['each'][r]; on=face*WARM*T*e*(1+(4.2 if black else 0)*sm(0,.8,.8+d)[...,None]); now=up(knee(rest+on))-up(knee(rest)); c=np.array(m['card']); spill=up(knee(c+card*WARM*c*e*(8 if black else m['spill'])*(np.array(m['by'][r])**.35 if m['by'][r] else 1)))-up(c)
+            e=l**.85*m['k']*m['each'][r]; on=face*warm(l)*T*e*(1+(4.2 if black else 0)*sm(0,.8,.8+d)[...,None]); now=up(knee(rest+on))-up(knee(rest)); c=np.array(m['card']); spill=up(knee(c+card*warm(l)*c*e*(8 if black else m['spill'])*(np.array(m['by'][r])**.35 if m['by'][r] else 1)))-up(c)
             for part,g in ((0,now*inn),(4,spill*(1-inn))):
                 g=np.maximum(0,g); g[g<.004]=0; a=g.max(2,keepdims=True); A[j*P:(j+1)*P,(r+part)*P:(r+part+1)*P]=np.dstack([np.where(a>0,g/np.maximum(a,1e-4),0),a])
     Image.fromarray(np.uint8(np.round(np.clip(A,0,1)*255)),'RGBA').save(f'{OUT}/lamp-{mode}.webp',quality=92,method=6,exact=True)
