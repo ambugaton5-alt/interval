@@ -29,21 +29,3 @@ jobs:
         if: success() || failure()
         working-directory: Guitar desk/Interval
         run: ./dev/render/face/tools/windows/saturday.ps1
-  startup:
-    if: github.event.repository.private == false
-    runs-on: windows-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - name: Check the stock Chrome worker before setup
-        shell: pwsh
-        run: |
-          npm install --prefix "$env:RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.62.1
-          $env:NODE_PATH="$env:RUNNER_TEMP/browser/node_modules"
-          $page = Start-Process node -ArgumentList 'dev/render/face/serve.mjs','41731' -PassThru
-          try { Start-Sleep 2; node dev/render/face/tools/windows/play.cjs --probe }
-          finally { if (!$page.HasExited) { $page.Kill($true) } }

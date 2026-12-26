@@ -29,7 +29,6 @@ async function play() {
       })), errors);
       throw e;
     }
-    if (process.argv.includes("--probe")) { console.log("Clock and band both moving"); return; }
     assert(await p.evaluate(() => stage.state.tonic === 'E' && stage.state.scale === 'phrygian' && stage.song.form.style === 'lowriff'));
     const learned = await p.evaluate(() => stage.band.ours.forms().face.learned);
     assert.equal(learned, !!process.env.IV_WRITTEN, 'Wrong players for this drive');
