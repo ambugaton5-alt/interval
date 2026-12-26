@@ -1,22 +1,24 @@
 # Spotlight
 
-Claude, 25 December 2026. Branch `claude/spotlight`, from `one-neck` at 32a0b79 joined with `claude/living-ink` at f9af4c2 (they joined without a conflict). Not merged, not deployed. `main` was not touched.
+Claude, 25 December 2026. Written on `claude/spotlight`, and since joined into `one-neck` on Owner's word. Not deployed. `main` was not touched. To go back: `one-neck` was at f150d2a before this, and the light by itself at 0d02958.
 
-**The study light is a lamp now.** It has a size, a height and a shade. It throws shadows, shines in the glaze and rakes the paper. It is carried from place to place, near ones in the light and far ones in the dark. Every page asks for it in one language, and one sentence decides where it goes: *the light falls on what changes*. In five of the fourteen places you listed, and in eight of the twelve pictures, the right answer turned out to be no light at all.
+**The study light is a lamp now.** It has a size, a height and a shade. It throws shadows, shines in the glaze and rakes the paper. It is carried from place to place, near ones in the light and far ones in the dark. Every page asks for it in one language, and one sentence decides where it goes: *the light falls on what changes*. In five of the fourteen places you listed, and in half of the twelve pictures, the right answer turned out to be no light at all.
 
 Nobody has seen it on your card, and nobody has timed it. `Time the light.cmd` does that.
 
-**`one-neck` has moved on, and this no longer joins it by itself.** It was at 32a0b79 when I started and is at f150d2a now. Six files clash, about 130 lines in all: `ONE-NECK.md`, `face.js`, `flat.js`, `idea-pictures.js`, `show.wgsl` and `stage.js`. Seven idea pages have come since (`bars`, `boxes`, `circle`, `doors`, `homes`, `map`, `places`) that still ask for the old box. Here such a box gives no light at all, so nothing would break, but each needs its meaning written, and its question looked at, before the light is right there. None of my tests has seen them. I have not joined anything: you said not to. For Saturday this is a second folder beside `one-neck`, not a part of it.
+**Joined with `one-neck` at f150d2a.** Six files clashed: `ONE-NECK.md`, `face.js`, `flat.js`, `idea-pictures.js`, `show.wgsl` and `stage.js`. The pages that had come since each got their light, and their open question looked at: Five boxes, Out of the box, Circle of Fifths, One note, two homes (and Which home by ear), One sound, several places, Hard bars, One note and its octaves, the Theory map, and *Your turn* on the neck itself. In those pages only the body of `spot` was changed. The pictures are printed now, with clay only on the note you press, and that suits the light far better than before: six of the twelve earn it, where it was four and barely.
 
 ## Look at this first
 
 ```
 cd C:\dev\Interval
-git fetch origin claude/spotlight
-git worktree add C:\dev\spotlight claude/spotlight
-cd C:\dev\spotlight
+git fetch origin one-neck
+git worktree add C:\dev\one-neck one-neck
+cd C:\dev\one-neck
 node dev/render/face/serve.mjs
 ```
+
+If the folder is there already: `cd C:\dev\one-neck`, then `git pull origin one-neck`.
 
 1. **http://127.0.0.1:41760/stage.html**, Library, One chord to the next, G7 to C. Answer it, or press Show me, and watch the lamp come up. Then point at *B climbs a half step to C* and at *F drops a half step to E*.
 2. Mode ruler. Press Brighter and Darker a few times.
@@ -92,15 +94,19 @@ The full table with reasons is in [LIGHT.md](../../../render/face/LIGHT.md). In 
 
 | Light | No light |
 | --- | --- |
-| Mode ruler: the note that moved | Any open question |
-| Why the shape bends: the two notes at the bend, after the answer | Eight of the twelve pictures |
+| Mode ruler: the note that moved | Any open question, and *Your turn* |
+| Why the shape bends: the two notes at the bend, after the answer | Six of the twelve pictures |
 | One chord to the next: the notes that move, after the answer | Rhythms |
-| Four of the twelve pictures, for a few moments: Tritone substitution, Guide tones, Relative and parallel minor, Motif | Compare |
+| Six of the twelve pictures: the note that makes the difference, in Four cadences, Secondary dominant, Borrowed chord, Tritone substitution, Guide tones and Falling bass lines | Compare |
 | A lesson's figure: what is new in it (19 of 956) | The exercises in Practice |
 | Show it on the neck, a chord's page: the one hand | The tuner |
 | Follow the light: leads, then leaves | A song |
-
-**One note, two homes** is not on this branch. There the light should stay still on the held note while the home under it changes. Written down as a request.
+| One note, two homes: the note you hold, and it stays there while home changes | The Theory map, One note and its octaves |
+| Five boxes: the box in front, among all five. Or the one note you slid | A box that is missing or half hidden |
+| Out of the box: the note you leave from, the door, and where you land | The way out from memory |
+| One sound, several places: the place you had and the one you found | |
+| Hard bars: the fingers that move to the next shape, while you look | Memory, Alone, and while you play |
+| Circle of Fifths: the note that climbs or drops, while it sounds | The circle at rest |
 
 **A song.** I started from none and stayed there. The one use that earned its place is the lamp in your own hand, because you put it there.
 
@@ -123,7 +129,7 @@ The full table with reasons is in [LIGHT.md](../../../render/face/LIGHT.md). In 
 | [Meta-analysis, 27 studies, 2,464 people](https://b2find.eudat.eu/dataset/edf0e3e7-9eee-56de-9e2f-904511bfe462) | Signals that tie words to a picture help a little (r = .17), and [prior knowledge changes that](https://publikationen.uni-tuebingen.de/xmlui/handle/10900/74617) | The best support for pointing at words. You know your neck, so expect less |
 | [Winstein and others](https://experts.nau.edu/en/publications/effects-of-physical-guidance-and-knowledge-of-results-on-motor-le/), and [a piano teacher in VR that fades](https://arxiv.org/pdf/2603.06253) | Constant guidance is leaned on. In the second, 30 people tried both ways. With the teacher that faded as they improved they had 99.6% of the notes ten minutes later, with the one that stayed 87.8% | Follow the light should close. It closes by lap and not by how well you play, which the study did not test |
 
-**I can defend** the ruler, the bend, One chord to the next, pointing at words, what is new in a figure, and the light that leaves. **Likely, not shown:** the one hand on a chord's page, the four pictures. **Just pretty:** none that I left in, though by day the lamp is closest to it. Theatre and film agree with all this but prove nothing about learning.
+**I can defend** the ruler, the bend, One chord to the next, the two homes, two places for one sound, pointing at words, what is new in a figure, and the light that leaves. **Likely, not shown:** the one hand on a chord's page, the six pictures, the box, the door, the hard bars, the circle. **Just pretty:** none that I left in, though by day the lamp is closest to it. Theatre and film agree with all this but prove nothing about learning.
 
 What I read: the 2007 paper, and the other two studies in the thesis. Of the rest, abstracts and summaries, and of the piano study a machine's summary of the paper.
 
@@ -154,7 +160,7 @@ The traced pictures here have 4 to 8 paths a pixel, yours will have hundreds. Th
 
 ## 8 · What I would cut
 
-1. **The four pictures' lamp.** It lights for 18 of the 196 pieces you can press. The clay does the work there.
+1. **The box in front, in Five boxes.** The clay and the two coloured sides already say which box it is. The lamp there is the nearest to decoration.
 2. **The lamp by day**, if it looks like decoration to you. By night it is worth more. One line in `spot.js`.
 3. **The one hand on a chord's page**, if you find you never needed help finding it.
 
@@ -162,7 +168,7 @@ I would not cut pointing at words.
 
 ## 9 · What is weak in the brief
 
-- **It asks for a light in fourteen places.** A light that is always on somewhere stops meaning anything. I lit eight, and one of those, the pictures, only just. Rhythms, Compare, the exercises, the tuner and a song have none. The fourteenth, One note, two homes, is not here yet.
+- **It asks for a light in fourteen places.** A light that is always on somewhere stops meaning anything. I lit nine. Rhythms, Compare, the exercises, the tuner and a song have none.
 - **A real lamp and full legibility pull against each other.** A real one by night would drown the rest of the neck. I let legibility win and set the floor there. If you prefer drama, `ROOM` in `spot.js` has the two numbers, and `tools/point.cjs` will tell you what you lose.
 - **The study it leans on is about a moving film.** Most of your pages hold still and show four pieces of clay.
 - **Best in class, on a card nobody could use.** The look was judged here, the speed and the feel could not be. That part starts on Saturday.
@@ -174,4 +180,4 @@ I would not cut pointing at words.
 - `ideas.js`, `perform()`: hand out when each cue is due. Then the lamp can reach a picture's new note before it sounds. Now it goes when the moment is heard.
 - Practice: ask `held` in `hold.js` where an exercise may lie.
 - `hands.js`: hand out when a play really began. The lamp now listens for the first string instead.
-- `homes/`: `spot: () => ({ look: [the held note] })`, the same for every home, so that the light stays still.
+- `idea-pictures.js`: a note pressed in the first moment after the page opens, before the band has loaded, throws in `band.js` (*reading 'loopSong'* of nothing). Found while testing. It is not from the light, and I left it.

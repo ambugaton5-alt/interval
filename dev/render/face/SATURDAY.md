@@ -44,10 +44,11 @@ Close Interval, then double-click `dev\render\face\One neck.cmd`. Your songs are
 | 11 | **Show**, then *Pentatonic alone* with one box, then **Your turn**, *From memory*. Turn on **Listen** and play. Then *Major and minor* with **Your turn** still on, and **Play with the gap** | Whether ink that waits for you is a better drill than being shown. Whether you hear which note is missing before you find it |
 | 12 | **Library**, then **Theory map**. Start from a word you know and follow three links | Whether it beats typing the word in Find |
 | 13 | Open `/ink.html` on the same address, then **Triads** under Show. Look at the lines close up, by day and by night | Whether the ink looks printed. Also: does the broken line between strings 3 and 2 help, and the arrows on it? A press on its **+1** takes it off |
-| 14 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
-| 15 | Five exercises in **Practice**, any five | Which stay |
-| 16 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |
-| 17 | **Band**, then save a track as WAV | Finished recordings have never been made from this page with the real library |
+| 14 | **Library**, then **One chord to the next**, G7 to C. Answer it, watch the lamp come up, then point at *B climbs a half step to C*. In any song press **H** and drag over frets 5 to 8; Esc gives the lamp back. Then close the page and double-click `dev\render\face\Time the light.cmd` | Whether the light helps or only looks good, above all by day. Whether your card holds 60. The key at the top right turns it off |
+| 15 | Tune up, turn on **Listen**, play a scale slowly | Whether it hears the guitar through your interface |
+| 16 | Five exercises in **Practice**, any five | Which stay |
+| 17 | Watch the traced neck while a song plays | Whether it keeps up. The proper timing is ChatGPT’s job `measure-neck` |
+| 18 | **Band**, then save a track as WAV | Finished recordings have never been made from this page with the real library |
 
 Say what you hear in plain words. *Bass too loud in funk* is enough to work from.
 
