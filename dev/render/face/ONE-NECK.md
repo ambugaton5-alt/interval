@@ -94,6 +94,8 @@ The twenty illustrated examples, Five boxes, One chord to the next and the named
 
 The words beside the twenty illustrations come from their scores in `pictures/opening.js`. The shelf reads the question in the opening key through `pictures/shelf-question.js`. See the [cold walk](../../project/handoffs/jobs/astra-first-thirty-seconds.md) for the comparisons and checks.
 
+**Hear it** follows the line the page asks you to hear. In Modulation in G, watch C fall to B, then C♯ rise to D. Press a note of your own first. Stop or finish the example and that note comes back. The single-string suggestions use the instrument, tuning, capo and available frets. [Follow the note](../../project/handoffs/jobs/astra-follow-the-note.md) shows the changes on the paper and neck.
+
 ## Twelve pictures and every rhythm
 
 25 December. Astra's three branches are on the page. Library opens on **Pictures**, by subject. A word's page starts with its picture, and ends with **Where to hear it**.
