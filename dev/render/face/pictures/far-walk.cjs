@@ -1,5 +1,5 @@
 'use strict'
-// Follow the actual keys and paper targets, including the blank opening.
+// Follow the actual keys and paper targets, including the hidden question.
 const { chromium }=require(process.env.PW || 'playwright')
 const assert=require('node:assert/strict')
 ;(async()=>{
@@ -12,11 +12,14 @@ const assert=require('node:assert/strict')
     const state=()=>page.evaluate(()=>{
       const {scene}=stage.board.cur
       return {names:scene.loose.map(n=>n.label),text:document.querySelector('#idea').innerText,
-        raised:scene.loose.find(n=>n.solid)?.f,tonic:stage.state.tonic,notes:scene.notes.length}
+        raised:scene.loose.find(n=>n.solid)?.f,tonic:stage.state.tonic,notes:scene.notes.length,busy:stage.ex.busy}
     })
     for(const id of ['modulation','mediants','upper','diminished','whole','fourths','counterpoint','metric']){
       await page.evaluate(id=>stage.showIdea(id),id)
       const paper=page.locator('#pic rect.hit')
+      const worked=await state()
+      assert(!worked.busy && worked.notes>0 && worked.names.length && worked.raised!=null,id+' opening')
+      await page.locator('#idea [data-move=guess]').press('Enter')
       assert.equal(await paper.count(),3)
       assert.equal((await state()).notes,0)
       const opt=paper.nth(1), name=await opt.getAttribute('aria-label')
@@ -30,6 +33,12 @@ const assert=require('node:assert/strict')
       const last=first.names.length-1
       await paper.nth(last).press('Enter')
       assert.equal((await state()).raised,last)
+      await page.locator('[data-k=ihome]').click()
+      await page.locator('[data-k=ihG]').click()
+      const transposed=await state()
+      assert(!transposed.busy && transposed.notes>0 && transposed.tonic==='G')
+      assert.notDeepEqual(transposed.names,worked.names)
+      await page.locator('[data-k=iAskagain]').click()
       await page.locator('[data-k=ihome]').click()
       await page.locator('[data-k=ihFs]').click()
       const next=await state()

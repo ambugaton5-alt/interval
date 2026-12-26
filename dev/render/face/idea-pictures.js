@@ -6,6 +6,7 @@ import { paper as opening, keys as keysOnPaper } from './pictures/far-ink.js'
 import { paper } from './pictures/first-ink.js'
 import { choices, question, answerId } from './pictures/first-questions.js'
 import { example, plateWords, listenFor } from './atlas/plates.js'
+import { lesson } from './pictures/opening.js'
 const LOOSE = 15;
 // The terms lead back to the same picture from the Library.
 export const PICTURES = [
@@ -64,7 +65,8 @@ export function more(P, K) {
     const word = plateWords[id]?.includes(o.term) ? o.term : null
     const name = word ? P.termName(word) : it.name
     const cache = new Map()
-    let seen = !!o.seen, trial = '', focus = null, run = null, error = ''
+    // null until a question is answered. Show me has no choice to print.
+    let seen = o.seen !== false, trial = null, focus = null, run = null, error = ''
     function pic() {
       const key = keyFor(P.state().tonic)
       if (!cache.has(key)) cache.set(key,read(id,key,word))
@@ -155,7 +157,7 @@ export function more(P, K) {
       if (!seen) {
         const option = i == null ? null : options()[i]
         trial = option?.text ?? ''
-        K.settleOn(id,!!option?.right)
+        if (option) K.settleOn(id,option.right)
         seen = true
         focus = raised()
         if (word && !option) { stop(); P.redraw() }
@@ -177,7 +179,7 @@ export function more(P, K) {
       kind:'idea', id, name, labels:null, total:1, spill:true, side:()=>0,
       tall:(k,u)=>Math.max(77*k,19*u), least:()=>P.instrument().frets,
       get busy() { return !!run },
-      fresh() { stop(); seen=false; trial=error=''; focus=null },
+      fresh() { stop(); trial=null; error=''; focus=null },
       begin:()=>({tab:'neck',labels:'notes',scale:'major',tonic:o.tonic || 'C',from:null,to:null,box:null,show:'root'}),
       scene(st) {
         const base = model.scene(model.clean({...st,tab:'neck',show:'root',box:null,octaves:false}))
@@ -219,12 +221,10 @@ export function more(P, K) {
         const p = pic()
         return [K.head('picture',it.subject),el('h1',{},name),
           el('p.inkey',{},'In ',K.homeKey(me)),K.homes(me),
-          word && !seen && el('p.read.ask',{},listenFor[word]),
-          seen ? [el('p.read.ask',{'aria-live':'polite'},p.answer),
-            p.sentences.map(t=>el('p.read.next',{},t))] :
-            el('p.read',{},'Listen to the guitar. Choose an answer on the paper or open the picture to follow the notes.'),
+          seen ? lesson(el,id,p,trial!==null,word&&listenFor[word]) :
+            [word && el('p.read.ask',{},listenFor[word]), el('p.read',{},'Listen to the guitar, then press your choice on the paper.')],
           el('div.keys',{},K.playKeyOf(!!run,'Hear it',me.play),
-            seen ? K.key('Ask again',()=>{me.fresh();P.redraw()}, {}, '.plain') : K.key('Show me',()=>pick(null))),
+            seen ? K.key('Ask again',()=>{seen=false;me.fresh();P.redraw()}, {}, '.plain') : K.key('Show me',()=>pick(null))),
           error && el('p.told',{role:'alert'},error),
           seen ? [trial && el('p.note',{},'Your choice · '+trial),el('p.note',{},locate()),
             K.songs(terms,name),K.words(terms)] : null]

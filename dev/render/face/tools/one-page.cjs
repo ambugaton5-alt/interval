@@ -140,6 +140,9 @@ async function words(p) {
   await bare(p, 'blue-note', /note bent/);
 
   await p.evaluate(() => stage.showIdea('modulation', { tonic: 'D' }));
+  assert.ok((await neck(p)).length, 'Modulation needs a note to start on');
+  await p.locator('#idea [data-move=guess]').click();
+  assert.deepEqual(await neck(p), [], 'the guess gives away the pitch');
   await p.locator('#idea').getByRole('button', { name: 'Show me', exact: true }).click();
   await p.locator('#idea').getByRole('button', { name: 'Tonicisation', exact: true }).first().click();
   assert.deepEqual((await identity(p)).slice(0, 2), ['secondary', 'D']);

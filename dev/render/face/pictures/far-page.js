@@ -5,6 +5,7 @@ import { parse, pcOf, keyOf } from '../kit.js'
 import { keys as tonics } from './plate.js'
 import { far, entries, places, answerId, choices, score } from './far.js'
 import { paper, keys, thumb } from './far-ink.js'
+import { lesson } from './opening.js'
 export { entries }
 export const thumbnails = Object.fromEntries(entries.map(({id})=>[id,thumb(id,far[id]())]))
 
@@ -14,7 +15,7 @@ export function pages(P,K) {
   function open(entry,o) {
     const {id,name,terms} = entry
     const book = new Map()
-    let trial = '', seen = !!o.seen, focus = null, part = 'both', error = '', run = null, heard = false
+    let trial = null, seen = o.seen !== false, focus = null, part = 'both', error = '', run = null, heard = false
     const picture = () => {
       const tonic = tonics[pcOf(parse(P.state().tonic))]
       if (!book.has(tonic)) book.set(tonic,far[id](tonic))
@@ -75,7 +76,7 @@ export function pages(P,K) {
       get busy(){return !!run},
       least:()=>P.instrument().frets, side:()=>0, tall:(k,u)=>Math.max(77*k,19*u),
       begin:()=>({tab:'neck',tonic:o.tonic||'C',scale:'major',labels:'notes',from:null,to:null,box:null,show:'root'}),
-      fresh(){stop(); seen=heard=false;trial='';focus=null;part='both';error=''},
+      fresh(){stop();heard=false;trial=null;focus=null;part='both';error=''},
       scene(s) {
         const base=model.scene(model.clean({...s,tab:'neck',box:null,show:'root',octaves:false}))
         const notes=seen?address().map(q=>({...q,role:'tone',solid:false,label:selected().name,name:selected().name,degree:'',dim:false})):[]
@@ -107,10 +108,10 @@ export function pages(P,K) {
         const p=picture(), two=id==='counterpoint'||id==='metric'
         return [K.head('picture',entry.subject),el('h1',{},name),
           el('p.inkey',{},'In ',K.homeKey(me)),K.homes(me),
-          seen ? [el('p.read.ask',{'aria-live':'polite'},p.answer),p.sentences.map(t=>el('p.read.next',{},t))] :
-            el('p.read',{},'Hear the example on guitar. Press a choice on the paper or open the picture to follow the notes.'),
+          seen ? lesson(el,id,p,trial!==null) :
+            el('p.read',{},'Listen to the guitar, then press your choice on the paper.'),
           el('div.keys',{},K.playKeyOf(!!run,seen?'Hear it':heard?'Hear it again':'Hear it',me.play),
-            seen ? K.key('Ask again',()=>{me.fresh();P.redraw()}) : K.key('Show me',()=>pick(null))),
+            seen ? K.key('Ask again',()=>{seen=false;me.fresh();P.redraw()}) : K.key('Show me',()=>pick(null))),
           seen && two ? K.swap('Play',[['both','Both'],['high','High alone'],['low','Low alone']],part,i=>{part=i;start()}) : null,
           error && el('p.told',{role:'alert'},error),
           seen ? [trial && el('p.note',{},'Your choice · '+trial),el('p.note',{},(id==='metric'&&part==='high'?'Count three silent beats before the high note comes in. ':'Press a note to hear it. ')+locate()),K.words(terms)] : null]

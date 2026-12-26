@@ -51,6 +51,8 @@ async function everyPage(p) {
       } else stage.showIdea(row.picture?.id || row.id, { ...row.picture?.o, term: row.word, tonic: 'D', scale: 'dorian' });
       if (row.id === 'map') await new Promise(done => setTimeout(done, 180));
       check(row.id);
+      const guess = document.querySelector('#idea [data-move=guess]:not([role=switch])');
+      if (guess) { guess.click(); check(row.id); }
       const show = document.querySelector('#idea [data-move=show]');
       if (show) { show.click(); check(row.id); }
       if (row.id === 'circle') for (const v of ['chords','strings']) {
@@ -97,6 +99,7 @@ async function everyPage(p) {
     await p.keyboard.press('ArrowUp');
     await p.keyboard.press('ArrowDown');
     await p.evaluate(() => stage.showIdea('modulation',{tonic:'D'}));
+    await p.locator(mark('guess')).press('Enter');
     await p.locator(mark('show')).press('Enter');
     await p.locator(mark('guess')).press('Enter');
     await p.waitForSelector(mark('show'));

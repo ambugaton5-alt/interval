@@ -73,11 +73,12 @@ function namesOf(id, glossary) {
 export const textOf = (x, glossary) =>
   [x.name, x.ask, x.words, ...x.terms.flatMap(id => [id, ...namesOf(id, glossary)])].join(' ');
 
-export function pictures(t, hit, entries, glossary) {
-  const q = query(t), out = [];
+export function pictures(t, hit, entries, glossary, onShelf) {
+  const q = query(t), typed = phrase(t), out = [];
   for (const x of entries) {
     const tool = x.id === 'circle' ? 'circle' : x.id === 'ruler' ? 'modes' : null;
     const term = x.terms.find(id => namesOf(id, glossary).has(q));
+    const ask = onShelf?.(x);
     let score;
     if (q === phrase(x.name)) score = 107;
     else if (term) {
@@ -95,11 +96,14 @@ export function pictures(t, hit, entries, glossary) {
         // B7 is a chord, ♭7 is a degree. The plural also names the chord family.
         if (t.trim() === 'B7' || q === 'sevenths') score = 94;
       }
-    } else {
+    } else if (ask && typed === phrase(ask)) score = 105;
+    else {
       const base = x.subject === 'Rhythm' ? 57 : 60;
       score = hit([x.name, x.ask, x.words].join(' '), base);
       if (!score && q.length >= 3 && x.terms.some(id => [...namesOf(id, glossary)].some(n => n.startsWith(q))))
         score = 70;
+      // Keep matches on the original question, including chords in C.
+      if (!score && ask && ask !== x.ask) score = hit(plain(ask), base);
     }
     if (score) out.push({ x, score, tool, term });
   }

@@ -421,11 +421,15 @@ export function doors(P, K) {
       if (phase === 'grow') {
         const last = count === m.order.length,
           extras = voices(m, count).slice(3);
+        const nextPair = voices(m, count + 2).slice(count).map(p => p.name);
         const question = last
           ? 'Which note could take you into the next box?'
-          : count === 3
-            ? 'Let the chord ring. Which two notes would you add to make five?'
-            : 'Which two notes complete ' + keyName() + '?';
+          : nextPair.length !== 2
+            ? 'Let the chord ring. Try adding a note from the scale.'
+            : count === 3
+              ? 'Let the chord ring. Add ' + nextPair.join(' and ') + ' for ' + five() + '.' +
+                (m.order.length === 7 ? ' The last two spaces complete the scale.' : '')
+              : 'Play the five notes. Add ' + nextPair.join(' and ') + ' to complete ' + keyName() + '.';
         return [
           ...top,
           where,

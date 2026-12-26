@@ -14,11 +14,24 @@ export function boxes(P, K) {
   return function boxes_(o) {
     const inst = () => P.instrument(), slim = () => innerWidth < 1000, night = () => P.state().night !== false, midi = (s, f) => inst().midi[s] + f, tpc = () => makeKey(P.state().tonic, 'major').tpc;
     // A word can ask for its own part of the page: the blues scale for the note in the narrow gap, a pentatonic for its kind, seams for the sides.
-    const asked = { 'blues-scale': { set: 'blue', seen: true }, 'minor-pentatonic': { kind: 'minor' }, 'major-pentatonic': { kind: 'major' }, seams: { seen: true } }[o.term] ?? {}, sc0 = asked.kind && B.kindOf(o.scale ?? P.state().scale) !== asked.kind ? asked.kind : o.scale ?? P.state().scale;
-    let kind = B.kindOf(sc0), adds = B.addsOf(sc0)?.adds ?? (kind === 'minor' ? [2, 8] : [5, 11]), set = o.set || asked.set || (o.scale === 'blues' ? 'blue' : 'five'), say = o.say || (/deg|num/.test(P.state().labels) ? 'numbers' : 'notes'), view = o.view || 'apart', old = P.store.ideas?.boxes, due = old?.due <= Date.now(), front = o.box ?? null, shown = !o.seen && !asked.seen && o.box == null && (!old?.met || due) ? 'none' : 'both', ask = false, found = new Set(), told = '', slid = null, busy = false, col = 0, wrong = 0;
+    const asked = { 'blues-scale': { set: 'blue' }, 'minor-pentatonic': { kind: 'minor' }, 'major-pentatonic': { kind: 'major' } }[o.term] ?? {}, sc0 = asked.kind && B.kindOf(o.scale ?? P.state().scale) !== asked.kind ? asked.kind : o.scale ?? P.state().scale;
+    let kind = B.kindOf(sc0), adds = B.addsOf(sc0)?.adds ?? (kind === 'minor' ? [2, 8] : [5, 11]), set = o.set || asked.set || (o.scale === 'blues' ? 'blue' : 'five'), say = o.say || (/deg|num/.test(P.state().labels) ? 'numbers' : 'notes'), view = o.view || 'apart', old = P.store.ideas?.boxes, due = old?.due <= Date.now(), front = o.box ?? o.edge ?? o.gap ?? null;
+    // A question may hide either one side or a complete interior box.
+    let shown = o.edge != null ? 'near' : o.seen === false && o.box == null ? 'none' : 'both', ask = shown === 'near', found = new Set(), told = '', slid = null, busy = false, col = 0, wrong = 0;
     // ---- The music in front ----
     const all = (more = set === 'seven' ? adds : set === 'blue' ? [B.BLUE[kind]] : []) => B.boxes(inst(), tpc(), kind, more), five = () => all().slice(0, 5), scale = () => set === 'seven' ? B.NAMES[kind][adds.join()] : PENTA[kind], K_ = () => makeKey(P.state().tonic, set === 'seven' ? scale() : kind === 'minor' ? 'minor' : 'major'), name = p => set === 'blue' && p.up === B.BLUE[kind] ? nameOf(makeKey(P.state().tonic, 'blues'), mod(p.midi)) : nameOf(K_(), mod(p.midi)), label = p => say === 'numbers' ? B.LABEL[kind][p.up] : name(p), title = () => set === 'seven' ? scaleWords(scale()) : set === 'blue' ? `${kind} blues` : `${kind} pentatonic`;
-    const at = () => { const L = five(); if (front == null || !L[front]) { const home = L.findIndex(b => b.near[0].up === 0 && b.lo > 0); front = shown === 'none' ? due ? 1 + Math.floor(Math.random() * (L.length - 2)) : clamp((home < 0 ? 1 : home) + (home + 1 < L.length - 1 ? 1 : -1), 1, L.length - 2) : Math.max(0, home); } return front; }, box = () => five()[at()];
+    const at = () => {
+      const L = five();
+      // A new tuning or capo can leave fewer neighbours than the saved view.
+      if (shown === 'none' && L.length < 3) { shown = 'near'; ask = true; }
+      const gap = shown === 'none';
+      if (front == null || !L[front] || gap && (!L[front-1] || !L[front+1])) {
+        const home = L.findIndex(b => b.near[0].up === 0 && b.lo > 0);
+        front = !gap ? Math.max(0, home) : due ? 1 + Math.floor(Math.random() * (L.length - 2))
+          : clamp((home < 0 ? 1 : home) + (home + 1 < L.length - 1 ? 1 : -1), 1, L.length - 2);
+      }
+      return front;
+    }, box = () => five()[at()];
     // The app's own name for a box, by the chord shape inside it, where the notes are the same but for one at most.
     const names = () => { const st = P.state(), L = named(model.clean({ ...st, tab: 'neck', sys: 'caged', scale: PENTA[kind], box: null })); return five().map(b => { const mine = new Set([...b.near, ...b.far].map(p => keyOf(p.s, p.f))), x = L.map(q => [q, q.notes.filter(p => mine.has(keyOf(p.s, p.f))).length]).sort((a, c) => c[1] - a[1])[0]; return x && x[0].lettered && x[1] >= mine.size - 2 ? { long: x[0].name, short: x[0].letter } : { long: b.lo === (inst().capo || 0) ? 'Open box' : `Box at fret ${b.lo}`, short: String(b.lo) }; }); };
     const the = n => 'the ' + n.long.replace(/^(Box|Open)/, x => x.toLowerCase());
@@ -33,7 +46,7 @@ export function boxes(P, K) {
     // ---- Moved ----
     const settle = () => { P.keep({ ideas: { ...P.store.ideas, boxes: { ...P.store.ideas?.boxes, met: true } } }); };
     function go(d) { const n = at() + d; if (busy || !five()[n]) return; hush(); told = ''; slid = null; found = new Set(); wrong = 0; front = n; shown = ask && d > 0 ? 'near' : 'both'; P.change({}); if (shown === 'both') play(); }
-    function showIt(right) { const out = shown === 'none'; settleOn('boxes', right); settle(); shown = 'both'; found = new Set(); wrong = 0; told = out ? `All ${NUM[box().near.length * 2] ?? box().near.length * 2} were standing next door.` : ''; P.change({}); play(); }
+    function showIt(right) { const out = shown === 'none'; if (right != null) { settleOn('boxes', right); settle(); } shown = 'both'; found = new Set(); wrong = 0; told = out ? `All ${NUM[box().near.length * 2] ?? box().near.length * 2} were standing next door.` : ''; P.change({}); play(); }
     // Asked first: the far side of the box in front steps back until it is found, and so does the far side of every box up from here.
     function guess() { if (busy) return; ask = !ask; hush(); told = ''; found = new Set(); wrong = 0; slid = null; if (shown !== 'none') shown = ask ? 'near' : 'both'; P.change({}); }
     // The box in front is taken out again, and has to be put back from its neighbours.
@@ -57,7 +70,7 @@ export function boxes(P, K) {
     const me = {
       kind: 'idea', id: 'boxes', name: 'Five boxes', labels: null, total: 1, spill: true, at: [], get busy() { return busy; }, get view() { return view; }, get shown() { return shown; }, get front() { return at(); }, get five() { return five(); }, get names() { return names(); }, get backingScale() { return set === 'blue' ? (kind === 'minor' ? 'blues' : null) : scale(); }, get set() { return set; }, get adds() { return adds; }, get found() { return found; }, get wrong() { return wrong; }, move: go, slide, answer, takeOut, reveal: showIt, side: () => 0, fits: () => true,
       least: () => Math.min(inst().frets, slim() ? Math.max(9, box().hi + (shown === 'none' ? 2 : 0)) : Math.max(12, five().at(-1).hi + 1)), tall: (q, u) => Math.max(slim() ? 15 * u : 21 * u, 78 * q + u),
-      fresh() { front = null; found = new Set(); told = ''; slid = null; stop(true); if (shown !== 'both') shown = 'none'; }, stop, end() { stop(true); hush(); },
+      fresh() { front = null; found = new Set(); told = ''; slid = null; wrong = 0; stop(true); }, stop, end() { stop(true); hush(); },
       get playScale() { return shown === 'both' && set !== 'blue' ? scale() : null; },
       begin: () => ({ tab: 'neck', labels: 'notes', tonic: o.tonic ?? P.state().tonic, scale: sc0 }),
       press(k) { const d = { ArrowRight: 1, ArrowLeft: -1 }[k]; if (!d) return false; go(d * (P.geo().dir < 0 ? -1 : 1)); return true; },
@@ -117,14 +130,24 @@ export function boxes(P, K) {
       touch(s, f, asking) { if (asking) return true; if (shown !== 'both') answer(s, f); else sing(s, f); return true; },
       play,
       words() {
-        me.selection = { seen: shown === 'both' };
         const L = five(), i = at(), b = L[i], N = names(), on = K.playing() && !busy, seg = (l, now, act, label) => el('div.pick2.lab_', { role: 'group', 'aria-label': label }, el('span.q', {}, label), l.map(([id, t]) => el('button', { 'data-k': 'bx' + id, 'aria-pressed': String(now === id), on: () => act(id) }, t))), m = many();
+        me.selection = { seen: shown === 'both' };
         const top = [head('boxes', 'Five boxes'), el('h1', {}, homeKey(me), ` ${title()}`), homes(me)], switch_ = el('div.more_', {}, el('button.sw_', { role: 'switch', 'data-k': 'iguess', 'aria-checked': String(ask), on: guess }, el('i'), 'Guess before you see'));
-        if (shown === 'none') return [...top, el('p.read.ask', {}, `One box is missing, and you already know it. The side before it and the side after it are standing right there. Find its notes on the neck.`), el('p.told', { role: 'status' }, told || (found.size ? `${cap(NUM[found.size] ?? String(found.size))} of ${2 * b.near.length}.` : '')), el('div.keys', {}, key('Show me', () => showIt(false)), playKeyOf(on, 'Hear the two sides', () => on ? hush() : play()))];
-        const said = shown === 'near' ? `You’re standing on the near side of ${the(N[i])}. Where is the far side? On every string the next note is two or three frets up.` : view === 'together' ? `Pushed together, every side lies on its twin. Five boxes, and only five sides to learn.${straight() ? ' None of them bends by more than a fret.' : ''}` : set === 'seven' ? `The other two notes sit in the wide gaps, the ones of three frets. Slide one a fret and you have another scale.` : set === 'blue' ? `The blues squeezes one note into a narrow gap, between the ${kind === 'minor' ? '4 and the 5' : '2 and the 3'}.` : i + 1 < L.length ? `The far side of this box is the near side of the next: the same ${m} notes, at the same frets.` : `The last of the five. Its far side starts the first one again, twelve frets up.`;
+        if (shown === 'none') return [...top, el('p.read.ask', {}, `One box is missing, and you already know it. The side before it and the side after it are standing right there. Find its notes on the neck.`), el('p.told', { role: 'status' }, told || (found.size ? `${cap(NUM[found.size] ?? String(found.size))} of ${2 * b.near.length}.` : '')), el('div.keys', {}, key('Show me', () => showIt()), playKeyOf(on, 'Hear the two sides', () => on ? hush() : play()))];
+        // Give the hand one real place to keep as the next shape comes in.
+        const shared = b.far.at(-1);
+        const said = shown === 'near' ? `You’re standing on the near side of ${the(N[i])}. Where is the far side? On every string the next note is two or three frets up.`
+          : view === 'together' && L.length < 5 ? (L.length === 1 ? 'Play the two sides of the box, one string at a time.' : 'Play the line where two boxes meet. Every note on it belongs to both.')
+          : view === 'together' ? `Pushed together, every side lies on its twin. Five boxes, and only five sides to learn.${straight() ? ' None of them bends by more than a fret.' : ''}`
+          : set === 'seven' ? `The other two notes sit in the wide gaps, the ones of three frets. Slide one a fret and you have another scale.`
+          : set === 'blue' ? `The blues squeezes one note into a narrow gap, between the ${kind === 'minor' ? '4 and the 5' : '2 and the 3'}.`
+          : i + 1 < L.length ? `Play ${name(shared)} on string ${inst().n - shared.s} at fret ${shared.f}. Keep that finger there and move to the next box. All ${m} notes on this side belong to both.`
+          : L.length === 5 ? 'Play the far side of this box. It starts the first shape again, twelve frets up.'
+          : i ? 'Play the near side. It’s the far side of the previous box.'
+          : 'Play the two sides of the box, one string at a time.';
         const G = set === 'seven' && shown === 'both' ? B.WIDE[kind].map((w, j) => { const nm = up => nameOf(makeKey(P.state().tonic, kind), mod(tpc() + up)), sp = up => { const t = B.NAMES[kind][adds.map((a, x) => x === j ? up : a).join()]; return nameOf(makeKey(P.state().tonic, t), mod(tpc() + up)); }; return el('div.pick2.lab_', { role: 'group' }, el('span.q', {}, `Between ${nm(w.from)} and ${nm(w.to)}`), w.in.map(up => el('button', { 'data-k': `bxgap${j}${up}`, 'aria-pressed': String(adds[j] === up), on: () => slide(j, up) }, sp(up)))); }) : null;
         const line_ = (...x) => el('p.note', {}, ...x), lefty = P.geo()?.dir < 0, step_ = (d, a) => L[i + d] && !busy ? key(a === '←' ? `← ${N[i + d].long}` : `${N[i + d].long} →`, () => go(d), { 'data-k': d < 0 ? 'bxdown' : 'bxup' }) : null, blueOnly = set === 'blue' && kind === 'major';
-        return [...top, line_(`${N[i].long}, ${frets(b)}`), seg([['apart', 'Apart'], ['together', 'Together']], view, v => { view = v; P.change({}); }, 'Boxes'), el('p.read' + (shown === 'near' ? '.ask' : ''), {}, said), el('p.told', { role: 'status' }, told || (found.size ? `${cap(NUM[found.size] ?? String(found.size))} of ${b.far.length}.` : '')), shown === 'near' ? el('div.keys', {}, key('Show me', () => showIt(false))) : null, el('div.keys', {}, lefty ? [step_(1, '←'), step_(-1, '→')] : [step_(-1, '←'), step_(1, '→')]), el('div.keys', {}, playKeyOf(busy || on, shown === 'near' ? 'Hear the near side' : 'Hear this box', () => busy ? stop() : on ? hush() : play()), shown === 'both' && !busy && i > 0 && i < L.length - 1 ? key('Take it out', takeOut, { 'data-k': 'bxout', title: 'Leave a gap, and put the box back from its neighbours' }) : null),
+        return [...top, line_(`${N[i].long}, ${frets(b)}`), seg([['apart', 'Apart'], ['together', 'Together']], view, v => { view = v; P.change({}); }, 'Boxes'), el('p.read' + (shown === 'near' ? '.ask' : ''), {}, said), el('p.told', { role: 'status' }, told || (found.size ? `${cap(NUM[found.size] ?? String(found.size))} of ${b.far.length}.` : '')), shown === 'near' ? el('div.keys', {}, key('Show me', () => showIt())) : null, el('div.keys', {}, lefty ? [step_(1, '←'), step_(-1, '→')] : [step_(-1, '←'), step_(1, '→')]), el('div.keys', {}, playKeyOf(busy || on, shown === 'near' ? 'Hear the near side' : 'Hear this box', () => busy ? stop() : on ? hush() : play()), shown === 'both' && !busy && i > 0 && i < L.length - 1 ? key('Take it out', takeOut, { 'data-k': 'bxout', title: 'Leave a gap, and put the box back from its neighbours' }) : null),
           shown === 'both' ? seg(SETS, set, v => { set = v; slid = null; P.change(v === 'seven' ? { scale: scale() } : {}); }, 'Scale') : null, G, seg([['notes', 'Notes'], ['numbers', 'Numbers']], say, v => { say = v; P.change({}); }, 'Labels'), switch_, line_(el('button.link', { 'data-k': 'bxband', on: () => busy ? stop() : walk() }, busy ? 'Stop the band' : 'Walk them with the band')), line_(el('button.link', { 'data-k': 'itake', on: () => P.take({ tonic: P.state().tonic, scale: set === 'seven' ? scale() : set === 'blue' ? kind === 'minor' ? 'blues' : PENTA.major : PENTA[kind] }) }, `Put ${show(parse(P.state().tonic))} ${blueOnly ? 'major pentatonic' : title()} on the neck`))];
       } };
     return me;

@@ -14,7 +14,7 @@ export function rememberView(piece, state, reading, scroll = 0) {
     v.how = pick.how ?? o.how ?? 'key';
   } else if (id === 'moves') {
     v.step = piece.step;
-    if (o.cols || o.chords) v.chords = piece.cols().map(c => c.symbol);
+    if (pick.to === null || o.cols || o.chords) v.chords = piece.cols().map(c => c.symbol);
     else v.to = pick.to ?? o.to ?? 'vi';
   } else if (id === 'doors') {
     v.step = piece.step;
@@ -35,6 +35,8 @@ export function rememberView(piece, state, reading, scroll = 0) {
     v.view = piece.view;
     v.set = piece.set;
     if (v.seen) v.box = piece.front;
+    else if (piece.shown === 'near') v.edge = piece.front;
+    else if (piece.shown === 'none') v.gap = piece.front;
   } else if (id === 'seam') {
     v.shape = pick.shape ?? o.shape ?? 'fourths';
     v.tuning = state.tuning;
@@ -61,7 +63,9 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
   const bare = id.startsWith('word:');
   const row = bare ? atlas.forWord(term) : atlas.forPicture(id, v.to ?? term);
   if (!row || (bare ? row.id !== id || row.picture : row.picture?.id !== id)) return null;
-  const o = { tonic, scale };
+  // In v1 only a revealed answer was written. An omitted flag is an
+  // intentional question on resume, even on pages that now open revealed.
+  const o = { tonic, scale, seen: false };
   const fields = ['v', 'id', 'tonic', 'scale', 'top', 'reading', 'term', 'seen'];
   if ('term' in v) {
     if (!string(term) || !(id === 'map' ? atlas.forWord(term) : row.terms.includes(term))) return null;
@@ -122,6 +126,16 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
     if (!['apart', 'together'].includes(v.view) || !['five', 'blue', 'seven'].includes(v.set)) return null;
     o.view = v.view;
     o.set = v.set;
+    if ('gap' in v) {
+      fields.push('gap');
+      if (v.seen || 'edge' in v || v.set !== 'five' || !whole(v.gap, 1, 3)) return null;
+      o.gap = v.gap;
+    }
+    if ('edge' in v) {
+      fields.push('edge');
+      if (v.seen || !whole(v.edge, 0, 4)) return null;
+      o.edge = v.edge;
+    }
     if ('box' in v) {
       fields.push('box');
       if (!whole(v.box, 0, 4) || !v.seen) return null;
