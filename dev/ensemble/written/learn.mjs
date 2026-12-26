@@ -1,5 +1,5 @@
 // Everything the band learns from people, start to finish. It takes a few minutes, and nothing leaves this computer.
-//   node dev/ensemble/written/learn.mjs           fetches the scores if they aren't here (private copies, not to be passed on), learns, and writes the band's book
+//   node dev/ensemble/written/learn.mjs           fetches the scores if they aren't here (private copies, not to be passed on), learns, and writes the band's book, then the soloist's
 //   node dev/ensemble/written/learn.mjs --exam    learns from nine pieces in ten and is asked about the tenth. Writes nothing
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pieces } from './corpus.mjs'; import { readBand } from './read.mjs'; import { scenesOf } from './lessons.mjs'; import { train, fit } from './train.mjs'; import { pairs, teach, couples, rank } from './listen.mjs'; import { choices } from './timing.mjs'; import { layouts } from '../../src/ensemble/people/invent.mjs'; import { MOVES } from '../../src/ensemble/people/time.mjs'; import { Taste } from '../../src/ensemble/people/taste.mjs'; import { pack } from '../../src/ensemble/people/book.mjs'; import { BOOK } from './home.mjs';
@@ -18,4 +18,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (pieces().length < 300) { console.log('Fetching the scores first.'); spawnSync(process.execPath, [fileURLToPath(new URL('../sounds/fetch.mjs', import.meta.url)), '--only', 'data-bands,data-written'], { stdio: 'inherit' }); }
   const exam = process.argv.includes('--exam'), t = Date.now(), S = scenes(console.log); if (!S.length) { console.log('There are no scores here, so there is nothing to learn from.'); process.exit(1); }
   const x = learn(S, { exam, say: console.log }); if (!exam) { fs.mkdirSync(path.dirname(BOOK), { recursive: true }); fs.writeFileSync(BOOK, pack(x)); console.log(`The band’s book is at ${BOOK} (${(fs.statSync(BOOK).size / 1e6).toFixed(1)} MB), after ${((Date.now() - t) / 1000).toFixed(0)} seconds.`); }
+  if (!exam) try { await (await import('../solos/learn.mjs')).main(); } catch (e) { console.log(`The soloist learned nothing new: ${e.message}`); }
 }

@@ -1,5 +1,5 @@
 // Whose ideas suit a style, and what one stretch of a solo is like: how fast, how high, how it ends.
-import { mod } from '../theory.mjs';
+import { mod } from '../theory.mjs'; import { roles } from './fit.mjs';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Who a player in each style has listened to: source, kind of music and instrument, and how much they count. */
 export const HEARD = {
@@ -7,7 +7,7 @@ export const HEARD = {
   prog: { 'freedoom prog guitar': 1, 'rwc fusion guitar': .85, 'rwc rock guitar': .8, 'rwc metal guitar': .85, 'freedoom metal guitar': .7, 'freedoom prog other': .55, 'rwc fusion other': .5, 'rwc pop guitar': .5, 'weimar fusion other': .45 },
   rock: { 'rwc rock guitar': 1, 'guitarset rock guitar': .9, 'rwc pop guitar': .85, 'rwc blues guitar': .8, 'rwc metal guitar': .55, 'freedoom metal guitar': .5, 'freedoom prog guitar': .5, 'guitarset folk guitar': .45, 'rwc fusion guitar': .45 },
   alt: { 'rwc rock guitar': 1, 'rwc pop guitar': .9, 'guitarset rock guitar': .7, 'guitarset folk guitar': .6, 'freedoom prog guitar': .5, 'freedoom metal guitar': .4, 'rwc folk guitar': .5 },
-  blues: { 'guitarset rock guitar': 1, 'rwc blues guitar': 1, 'rwc blues other': .55, 'rwc rock guitar': .5, 'guitarset funk guitar': .5, 'guitarset jazz guitar': .35, 'rwc pop guitar': .3 },
+  blues: { 'guitarset rock guitar': 1, 'rwc blues guitar': 1, 'horns on a blues': .8, 'rwc blues other': .55, 'rwc rock guitar': .5, 'guitarset funk guitar': .5, 'guitarset jazz guitar': .35, 'rwc pop guitar': .3 },
   funk: { 'guitarset funk guitar': 1, 'rwc funk other': .75, 'weimar fusion other': .7, 'rwc fusion guitar': .75, 'guitarset rock guitar': .5, 'rwc fusion other': .5, 'rwc funk guitar': .35 },
   soul: { 'guitarset folk guitar': .9, 'guitarset funk guitar': .8, 'rwc pop guitar': .7, 'rwc folk guitar': .7, 'rwc funk other': .6, 'guitarset jazz guitar': .5, 'rwc fusion guitar': .5, 'guitarset rock guitar': .5 },
   neo: { 'guitarset funk guitar': 1, 'guitarset jazz guitar': .8, 'guitarset folk guitar': .7, 'rwc funk other': .6, 'rwc fusion guitar': .7, 'weimar fusion other': .5, 'rwc pop guitar': .4 },
@@ -18,6 +18,8 @@ export const HEARD = {
 };
 const HAND = new Set(['heavy', 'clean', 'acoustic', 'g']);
 export const nameOf = s => `${s.src} ${s.kind} ${HAND.has(s.inst) ? 'guitar' : 'other'}`;
+/** How much a player in this style counts one solo. A horn player on a blues is heard by blues players too. */
+export const counts = (way, s) => HEARD[way][nameOf(s)] || s.ton === 'blues' && s.bpm < 190 && HEARD[way]['horns on a blues'] || 0;
 /**
  * How much a stretch sounds like somebody taking the lead, from 0 to 1. A riff that happens to sit high jumps octaves, keeps to two or three notes and comes back all through the song.
  * A solo moves mostly by step, uses the scale, and is played while nobody sings.
@@ -32,11 +34,14 @@ function leading(s, st) {
 export function about(s, st) {
   const [a, z, i, k] = st, N = s.n, L = k - i, one = s.ones[a], beats = (z - a) * s.m; let sum = 0, top = 0, low = 200, long = 0, rest = 0, trip = 0, four = 0, on = 0, out = 0, again = 0, gap = 0, fast = 9, dbl = 0; const kinds = new Set();
   for (let j = i; j < k; j++) { const n = N[j], nx = N[j + 1], io = j + 1 < k ? nx.t - n.t : Math.max(n.d, one + beats - n.t), g = mod(s.q[j], 24); sum += n.m; top = Math.max(top, n.m); low = Math.min(low, n.m); kinds.add(n.m); if (n.d > 1.3) long += n.d; if (io - n.d > .4) { rest += io - n.d; gap = Math.max(gap, io - n.d); } if (g === 8 || g === 16 || g === 4 || g === 20) trip++; if (g === 6 || g === 18 || g % 6 === 3) four++; if (g === 0) on++; if (s.role[j].k === 'x') out++; if (s.twin[j] >= i || s.from[j] >= i) again++; if (n.with) dbl++; if (j + 4 < k) fast = Math.min(fast, (N[j + 4].t - n.t) / 4); }
-  const first = N[i].t - one, last = N[k - 1], end = last.t + last.d - one; let still = 0; for (let b = 1; b < z - a; b++) { let same = 0, c = 0; for (let j = i; j < k; j++) if (Math.floor((N[j].t - one) / s.m + 1e-3) === b) { c++; const f = s.twin[j]; if (f >= i && Math.abs(N[j].t - N[f].t - s.m) < .1) same++; } if (c > 2 && same / c > .9) still++; }
-  return { L, beats, rate: L / beats, mean: sum / L, top, low, long: long / beats, rest: rest / beats, gap, trip: trip / L, four: four / L, on: on / L, out: out / L, again: again / L, fast, kinds: kinds.size, first, end: beats - end, held: last.d, still, dbl: dbl / L, whole: s.n.length, lead: leading(s, st) };
+  let leap = 0; for (let j = i + 1; j < k; j++) if (Math.abs(N[j].m - N[j - 1].m) > 8) leap++; const first = N[i].t - one, last = N[k - 1], end = last.t + last.d - one; let still = 0; for (let b = 1; b < z - a; b++) { let same = 0, c = 0; for (let j = i; j < k; j++) if (Math.floor((N[j].t - one) / s.m + 1e-3) === b) { c++; const f = s.twin[j]; if (f >= i && Math.abs(N[j].t - N[f].t - s.m) < .1) same++; } if (c > 2 && same / c > .9) still++; }
+  return { L, beats, rate: L / beats, mean: sum / L, top, low, long: long / beats, rest: rest / beats, gap, trip: trip / L, four: four / L, on: on / L, out: out / L, again: again / L, fast, kinds: kinds.size, first, end: beats - end, held: last.d, still, dbl: dbl / L, leap: leap / Math.max(1, L - 1), lead: leading(s, st) };
 }
-/** The figures of a solo, its stretches and what they are like, ready to be chosen from. */
-export function index(solos, way) {
-  const w = HEARD[way] || HEARD.rock, out = []; for (const s of solos) { const k = w[nameOf(s)]; if (!k) continue; s.info ||= s.stretches.map(st => about(s, st)); s.stretches.forEach((st, i) => { const f = s.info[i]; if (f.L < 2 || f.kinds < 2 && f.L > 3 || f.still > 2 || f.beats >= 16 && f.L < 5 || f.lead < .45) return; out.push({ s, st, f, w: k }); }); } return out;
+/** Every stretch a style can choose from, and what each is like. A style listens to a few hundred solos, so this is done a few at a time, once, and kept in the book. */
+export function* listening(book, way) {
+  const w = HEARD[way] ? way : 'rock'; if (book.pools[w]) return book.pools[w]; const out = []; let n = 0; for (const s of book.solos) {
+    const k = counts(w, s); if (!k) continue; if (!s.info) { roles(s); s.info = s.stretches.map(st => about(s, st)); n += s.n.length; if (n > 1200) { n = 0; yield; } }
+    s.stretches.forEach((st, i) => { const f = s.info[i]; if (f.L < 2 || f.kinds < 2 && f.L > 3 || f.still > 2 || f.beats >= 16 && f.L < 5 || f.lead < .45) return; out.push({ s, st, f, w: k }); }); } return book.pools[w] = out;
 }
+export function index(book, way) { const g = listening(book, way); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
 export { clamp };

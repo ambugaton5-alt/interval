@@ -1,6 +1,6 @@
 // A soloist who has listened to people. The rhythm, the silences and the way an idea comes back are somebody's; the notes are its own, for whatever chords are under it.
 // It thinks in stretches: a few bars that start and end with a breath. After one it can go on the way that player went on, say its own idea again with another ending, or leave you room.
-import { T, mod, rng } from '../theory.mjs'; import { warp, unwarp, swingOf } from '../feel.mjs'; import { TELLERS, SPEAKS, TWISTS } from '../fluent/story.mjs'; import { World, fit, fitting, lifts, roles } from './fit.mjs'; import { index, about } from './pick.mjs'; import { ahead } from '../people/fit.mjs';
+import { T, mod, rng } from '../theory.mjs'; import { warp, unwarp, swingOf } from '../feel.mjs'; import { TELLERS, SPEAKS, TWISTS } from '../fluent/story.mjs'; import { World, fit, fitting, lifts } from './fit.mjs'; import { listening, about } from './pick.mjs'; import { ahead } from '../people/fit.mjs';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), log2 = Math.log2;
 /**
  * Ways to fill so many bars. A number is a stretch of its own, 'n' whatever that player did next, 'b' the last idea again with another way out.
@@ -26,78 +26,93 @@ const QUICK = { metal: 14.5, prog: 14, rock: 11, alt: 8, blues: 10, funk: 12, so
 /** How much of the time players in each style are silent, and how much it suits the style that a figure goes round and round. */
 const ROOM = { metal: .1, prog: .16, rock: .17, alt: .18, blues: .3, funk: .26, soul: .24, neo: .24, jazz: .24, latin: .26, fusion: .24, folk: .15 }, SAME = { metal: .6, prog: .45, rock: .45, alt: .3, blues: .15, funk: .15, soul: .1, neo: .1, jazz: 0, latin: .05, fusion: .1, folk: .2 };
 
+/** Chords of one sort. */
+const SORT = { '': 'maj', maj7: 'maj', m: 'min', m7: 'min', 7: 'dom', '7b9': 'dom', sus4: 'dom', m7b5: 'hdim', dim: 'dim', aug: 'aug', 5: 'power' };
+/** The book, if this computer has one. Without it somebody else takes the solo. */
+let book = null; export const listenTo = b => { book = b; }, heard = () => book;
+
 export class Player {
-  /** solos: what is in the book. own: how freely it finds notes of its own (0 plays theirs, moved to these chords). */
-  constructor({ solos, ears = null, score, seed = 1, way = 'rock', range = null, strict = false, own = .5, tries = 26 }) {
-    const st = score.styleObj, w = { ...(TELLERS[way] || TELLERS.rock), ...(SPEAKS[st.id] === way ? TWISTS[st.id] : null) }; Object.assign(this, { solos, score, seed, way, w, own, tries, said: [], past: [], used: new Map(), bps: score.bpm / 60, last: null });
+  /** book: what it has listened to. own: how freely it finds notes of its own (0 plays theirs, moved to these chords). */
+  constructor({ book, score, seed = 1, way = 'rock', range = null, strict = false, own = .5, tries = 26 }) {
+    const st = score.styleObj, w = { ...(TELLERS[way] || TELLERS.rock), ...(SPEAKS[st.id] === way ? TWISTS[st.id] : null) }; Object.assign(this, { book, score, seed, way, w, own, tries, said: [], past: [], used: new Map(), bps: score.bpm / 60, last: null });
     this.range = range || [w.range[0] - (['metal', 'prog', 'rock', 'alt', 'fusion'].includes(way) ? 3 : 0), Math.min(w.range[1], 64 + (st.tune || 0) + 22)]; this.jazz = st.swing === 'jazz' && !score.chart.m.comp; this.trip = !this.jazz && (st.grid === 3 || !!score.chart.m.comp); this.ride = this.jazz ? swingOf(st, score.bpm) : null; this.key = !['jazz', 'latin', 'fusion'].includes(way);
-    this.world = new World(score, { strict, five: { blues: .3, rock: .16, alt: .2, funk: .15 }[way] || 0 }); this.all = index(solos, way); this.m = score.chart.m.len / T; this.ear = own && ears?.[EAR[way] || 'hand'] || null;
+    this.world = new World(score, { strict, blue: way === 'blues', five: { blues: .3, rock: .16, alt: .2, funk: .15 }[way] || 0 }); this.all = null; this.m = score.chart.m.len / T; this.modal = score.chart.bars.every(b => b.chords.every(c => c.c.nc || c.c.tones.every(t => this.world.scale.has(t.pc)))) && new Set(score.chart.bars.flatMap(b => b.chords.map(c => c.c.root))).size <= 2; this.ear = own && book.ears?.[EAR[way] || 'hand'] || null;
   }
   play(from, to, o) { const g = this.playing(from, to, o); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
   *playing(from, to, { space = .5, e = .6, name = 'solo' } = {}) {
-    const r = rng(this.seed, 'player', name, from), { tl } = this.score, b0 = tl.barAt(from), bars = tl.bars.filter(b => b.at >= from - 1 && b.at < to - 1), out = [], n = bars.length; if (!n) return out; let i = 0, prev = null; const P = parts(n, r, this.way), start = this.past.length; void b0;
+    const r = rng(this.seed, 'player', name, from), { tl } = this.score, b0 = tl.barAt(from), bars = tl.bars.filter(b => b.at >= from - 1 && b.at < to - 1), out = [], n = bars.length; if (!n) return out; this.all ||= yield* listening(this.book, this.way); let i = 0, prev = null; const P = parts(n, r, this.way), start = this.past.length; let top = -1; void b0; if (n >= 8) { let k = 0, best = 0; P.forEach((p, j) => { const x = (k + p.bars / 2) / n, v = 1 - Math.abs(x - .72); k += p.bars; if (v > best) { best = v; top = j; } }); }
     for (const [q, p] of P.entries()) {
       const a = bars[i], x = (i + p.bars / 2) / n, arc = n <= 4 ? .45 + .3 * r() : x < .72 ? .2 + .8 * x / .72 : 1 - (x - .72) / .28 * .55, last = q === P.length - 1; i += p.bars; if (!a) break;
       const slot = { at: a.at, bar: a.i, bars: p.bars, arc: arc * (.72 + .5 * e), last, first: !out.length, how: p.how, space, end: Math.min(to, a.at + bars.slice(i - p.bars, i).reduce((s, b) => s + b.len, 0)) }; let got = null;
       let how = p.how; if (!q && start && !prev) { const x = r(), old = this.past.at(-1); if (n <= 4 ? x < .35 : x < .18) { prev = r.pick(this.past.slice(-3)); how = 'b'; } else if (n <= 4 && x < .65) { prev = old; how = 'n'; } }
       if (how === 'b' && prev) got = yield* this.again(prev, slot, r); if (!got && how === 'n' && prev) got = yield* this.after(prev, slot, r); got ||= yield* this.fresh(slot, r); if (!got) continue;
-      for (const g of Array.isArray(got) ? got : [got]) { const N = this.shape(g, g.slot || slot, r); if (!N.length) continue; out.push(...N); this.last = { m: N.at(-1).m, end: N.at(-1).t + N.at(-1).d }; this.said.push({ src: `${this.way} ${g.back ? 'again' : how === 'n' ? 'on' : 'idea'}`, by: 'g', kind: this.way, at: N[0].t, back: !!g.back, of: `${g.c.s.id} ${g.c.st[0]}+${g.c.st[1] - g.c.st[0]}`, cost: +g.v.toFixed(2) }); }
+      for (const g of Array.isArray(got) ? got : [got]) { const N = this.shape(g, g.slot || slot, r); if (!N.length) continue; out.push(...N); this.last = { m: N.at(-1).m, end: N.at(-1).t + N.at(-1).d }; this.said.push({ src: `${this.way} ${q === top && g === (Array.isArray(got) ? got[0] : got) ? 'peak' : g.back ? 'again' : how === 'n' ? 'on' : 'idea'}`, by: 'g', kind: this.way, at: N[0].t, back: !!g.back, of: `${g.c.s.id} ${g.c.st[0]}+${g.c.st[1] - g.c.st[0]}`, cost: +g.v.toFixed(2) }); }
       if (!Array.isArray(got)) prev = got; this.past.push(prev);
     }
     out.sort((p, q) => p.t - q.t); for (const n of out) if (n.t + n.d > to) n.d = Math.max(60, to - n.t); return out.filter(n => n.t >= from - T * .02 && n.t < to);
   }
+  /** Does their bar lie straight on ours? In 6/8 two of ours are one of theirs. Otherwise each bar of theirs goes into a bar of ours: a shorter one loses its end, a longer one leaves room to breathe. */
+  fits(s) { return s.m === this.m || s.m % this.m === 0 && this.m >= 2 || this.m % s.m === 0; }
   /** Bars of theirs for our bars: usually one for one. At half or double the tempo two of theirs make one of ours, or the other way round. */
   time(c) { const x = this.score.bpm / c.s.bpm; return x > 1.6 ? 2 : x < .62 ? .5 : 1; }
   /** How many notes a second belong at this moment. Horn players keep up with a fast tune; guitarists don't try. */
   busy(arc) { const [a, b, c] = PACE[this.way] || PACE.rock, x = clamp(arc, 0, 1.05), v = x < .5 ? a + (b - a) * x / .5 : b + (c - b) * (x - .5) / .5; return v * (this.jazz || this.way === 'fusion' ? clamp((this.score.bpm / 138) ** .7, .9, 1.7) : clamp((this.score.bpm / 105) ** .6, .7, 1)); }
+  /** How many bars of ours a stretch takes up. */
+  bars({ s, st }, k) { return (st[1] - st[0]) * k * (this.fits(s) ? s.m / this.m : 1); }
   /** How well a stretch would suit this place, before a single note is tried. */
   suits(c, p, r) {
-    const { s, st, f } = c, k = this.time(c), len = (st[1] - st[0]) * k; if (len !== p.bars) return null; const x = Math.abs(log2(this.score.bpm / s.bpm / k)); if (x > .6 || Math.abs(s.m - this.m) > (this.m > 4 ? 0 : .55) && s.m !== this.m) return null;
+    const { s, st, f } = c, k = this.time(c), len = this.bars(c, k); if (len !== p.bars) return null; const x = Math.abs(log2(this.score.bpm / s.bpm / k)), odd = this.fits(s) ? 0 : Math.abs(s.m - this.m); if (x > .6 || odd > 1.6 || odd && k !== 1) return null;
     const nps = f.rate * this.bps / k, want = this.busy(p.arc), quick = 1 / (f.fast * k) * this.bps; if (quick > QUICK[this.way]) return null; if (p.first && f.first < -.02 && !this.last) return null;
-    if (this.trip ? f.four > .12 : this.jazz ? s.src !== 'weimar' && f.on < .2 : false) return null; if (this.world.strict && f.out > .18) return null;
-    let v = 2.2 * (1 - c.w) + 1.6 * (1 - f.lead) + x * 1.1 + Math.abs(log2(nps / want)) * .95 + (k !== 1 ? .25 : 0) + f.out * (this.key ? 2.4 : .3); if (this.trip) v += .9 * (1 - Math.min(1, f.trip * 2.5)) * (f.on < .85 ? 1 : .2);
-    v += Math.abs(f.rest + Math.max(0, f.end) / f.beats - ROOM[this.way] * (.35 + 1.3 * p.space)) * 1.1 + (f.end < -.6 ? .3 : 0) - Math.min(.7, f.again) * SAME[this.way]; if (f.kinds < 3 && p.bars > 1) v += .5; if (p.last) v += f.held * this.bps ** -1 < .5 ? .45 : -.15; if (p.arc > .8) v -= clamp((f.top - f.mean - 4) * .04, -.1, .3); if (f.L > 60) v += .2; v += (this.used.get(s.id + st[0]) || 0) * 1.5 + (this.used.get(s.id) || 0) * .12; return v + r() * .75;
+    if (this.trip ? f.four > .34 : this.jazz ? s.src !== 'weimar' && f.on < .2 : false) return null; if (this.world.strict && f.out > .18) return null;
+    let v = 2.2 * (1 - c.w) + 1.6 * (1 - f.lead) + x * 1.1 + Math.abs(log2(nps / want)) * .95 + (k !== 1 ? .25 : 0) + odd * .3 + (this.modal && s.ton ? s.ton === 'modal' ? -.45 : .1 : 0) + Math.max(0, f.leap - .04) * 5 + f.out * (this.key ? 2.4 : .3); if (this.trip) v += .5 * (1 - Math.min(1, f.trip * 2.5)) * (f.on < .85 ? 1 : .2) + f.four * 3.2;
+    v += Math.abs(f.rest + Math.max(0, f.end) / f.beats - ROOM[this.way] * (.35 + 1.3 * p.space)) * 1.1 + (f.end < -.6 ? .3 : 0) - Math.min(.7, f.again) * SAME[this.way]; if (f.kinds < 3 && p.bars > 1) v += .5; if (p.last) v += f.held * this.bps ** -1 < .5 ? .45 : -.15; if (p.arc > .8) v -= clamp((f.top - f.mean - 4) * .04, -.1, .3); if (f.L > 60) v += .2; v += (this.used.get(s.id + st[0]) || 0) * 1.5 + (this.used.get(s.id) || 0) * .12; return v + (this.knows(s) ? 0 : 1.1) + r() * .8;
   }
   /** Somebody's idea that hasn't been used yet. */
   *fresh(p, r, kin = null) {
-    const C = []; for (const c of this.all) { const v = this.suits(c, p, r); if (v != null) C.push([v - (kin && c.s === kin ? .5 : 0), c]); } C.sort((a, b) => a[0] - b[0]); yield; const G = []; for (const [v, c] of C.slice(0, this.tries)) { const g = this.tryOn(c, p, r); yield; if (g) G.push({ ...g, v: v + g.v }); } G.sort((a, b) => a.v - b.v); return G[0] ? yield* this.mine(G[0], p, r) : null;
+    const C = []; let n = 0; for (const c of this.all) { if (++n % 2500 === 0) yield; const v = this.suits(c, p, r); if (v != null) C.push([v - (kin && c.s === kin ? .5 : 0), c]); } C.sort((a, b) => a[0] - b[0]); yield; const G = []; for (const [v, c] of C.slice(0, this.tries)) { const g = this.tryOn(c, p, r); yield; if (g) G.push({ ...g, v: v + g.v }); } G.sort((a, b) => a.v - b.v); if (!G.length) return null; const near = G.filter(g => g.v < G[0].v + .7), got = r.pick(near, near.map(g => Math.exp((G[0].v - g.v) / .22))); return yield* this.mine(got, p, r);
   }
   /** Its own notes on the rhythm it has chosen: a few tries, and the one that sits best is kept. */
   *mine(got, p, r, pick = null) {
     if (!this.ear || !this.own) return got; const { s, st, f } = got.c, k = this.time(got.c), one = s.ones[st[0]], at = t => p.at + this.beat((t - one) * k, s.m) * T, from = p.at / T, len = (p.end - p.at) / T, st0 = this.score.styleObj, ear = { taste: this.ear, ground: ahead(this.score.tl, this.world.key, from, len, T), from, meter: this.m, center: clamp(f.mean + got.lift, ...this.range), tag: ['metal', 'prog', 'rock'].includes(this.way) ? 'h' : st0.swing === 'jazz' ? 's' : 'e' }; let best = null;
     for (const seed of pick != null ? [pick] : [1, 2, 3].map(() => Math.floor(r() * 1e6))) { const g = yield* fitting(s, st, this.world, at, { lift: got.lift, lo: this.range[0], hi: this.range[1], near: this.last?.m ?? null, own: this.own, r: rng(seed, 'own'), key: this.key, five: this.world.five, ear, time: k }); if (g && (!best || g.per < best.g.per)) best = { g, seed }; } return best ? { ...got, g: best.g, pick: best.seed } : got;
   }
+  /** Every song has another soloist, who grew up on another part of the records. Otherwise the phrase that fits best turns up in every song. */
+  knows(s) { const m = this.grew ||= new Map(); let k = m.get(s.id); if (k == null) m.set(s.id, k = rng(this.seed, 'grew up on', s.id)() < .4); return k; }
+  /** Everything this style can take from one solo. */
+  of(s) { const m = this.all.by ||= new Map(); if (!m.size) for (const c of this.all) (m.get(c.s) || m.set(c.s, []).get(c.s)).push(c); return m.get(s) || []; }
   /** What the same player did next. */
   *after(prev, p, r) {
-    const { c } = prev, k = this.time(c), z = c.st[1], C = this.all.filter(q => q.s === c.s && q.st[0] === z && (q.st[1] - q.st[0]) * k === p.bars); yield; for (const q of C) { const g = this.tryOn(q, p, r, prev.lift); if (g && g.v < 1.35) return yield* this.mine(g, p, r); } return null;
+    const { c } = prev, k = this.time(c), z = c.st[1], C = this.of(c.s).filter(q => q.st[0] === z && this.bars(q, k) === p.bars); yield; for (const q of C) { const g = this.tryOn(q, p, r, prev.lift); if (g && g.v < 1.35) return yield* this.mine(g, p, r); } return null;
   }
   /**
    * The last idea again with another way out. Its first half comes back, on whatever the chords are now, and then somebody goes somewhere else with it.
    * A lead that was thought out brings back the notes. Somebody improvising brings back the rhythm, higher or lower.
    */
   *again(prev, p, r) {
-    const { c } = prev, { s, st } = c, k = this.time(c), told = FORM[this.way] === 'told', half = Math.max(1, Math.floor(p.bars / 2)), mine = half / k; if (!Number.isInteger(mine) || st[1] - st[0] < mine) return null; let z = st[2]; const edge = s.ones[st[0]] + mine * s.m - .08; while (z < st[3] && s.n[z].t < edge) z++; if (z - st[2] < 2) return null; yield;
+    const { c } = prev, { s, st } = c, k = this.time(c), told = FORM[this.way] === 'told', half = Math.max(1, Math.floor(p.bars / 2)), mine = half / k / (this.fits(s) ? s.m / this.m : 1); if (!Number.isInteger(mine) || st[1] - st[0] < mine) return null; let z = st[2]; const edge = s.ones[st[0]] + mine * s.m - .08; while (z < st[3] && s.n[z].t < edge) z++; if (z - st[2] < 2) return null; yield;
     const head = { s, st: [st[0], st[0] + mine, st[2], z], w: c.w }; head.f = about(s, head.st); const one = { ...p, bars: half, last: false, end: p.at + (p.end - p.at) * half / p.bars }, up = told && r.chance(.75) ? 0 : r.pick([2, 3, 5, -2, 7, 12], [1.4, 1.2, 1.2, .8, .6, told ? .8 : .2]);
     const g = this.tryOn(head, one, r, prev.lift + up) || this.tryOn(head, one, r); if (!g || g.v > 2.2) return null; const first = { ...(yield* this.mine(g, one, r, told && !up ? prev.pick : null)), back: true, slot: one }; if (told && !up && first.lift === prev.lift) this.keep(first, prev);
     const last = this.last; this.last = { m: first.g.m.at(-1) }; const two = { ...p, at: one.end, bars: p.bars - half, first: false }, rest = yield* this.fresh(two, r, s); this.last = last; return rest ? [first, { ...rest, slot: two }] : [first];
   }
   /** The same notes as the first time wherever they still belong. */
   keep(now, prev) { const { g } = now; for (let j = 0; j < g.L; j++) { const m = prev.g.m[j], u = g.u[j], w = now.c.s.role[g.i0 + j].w; if (m != null && u.sc.has(mod(m)) && !(w > .75 && u.rub.has(mod(m)))) g.m[j] = m; } }
+  /** How much of it was played over the very chords it lands on: the same root and the same kind of chord, from 0 to 1. */
+  kin(s, g, d) { let a = 0, all = 0; for (let j = 0; j < g.L; j++) { const o = s.role[g.i0 + j], u = g.u[j]; all += o.w; if (o.c && !u.c.nc && mod(o.c[1] + d - u.root) === 0 && SORT[o.c[2]] === (u.c.kind === 'sus' ? 'dom' : u.c.kind === 'power' ? SORT[o.c[2]] : u.c.kind)) a += o.w; } return all ? a / all : 0; }
   /** Find notes for it here. The home of their solo, or its chords, are laid on ours, in the octave that suits the moment. */
   tryOn(c, p, r, lift = null) {
-    const { s, st, f } = c, k = this.time(c), one = s.ones[st[0]], at = t => p.at + this.beat((t - one) * k, s.m) * T, want = this.range[0] + 9 + (this.range[1] - this.range[0] - 16) * (.25 + .6 * p.arc), [lo, hi] = this.range; roles(s);
+    const { s, st, f } = c, k = this.time(c), one = s.ones[st[0]], at = t => p.at + this.beat((t - one) * k, s.m) * T, want = this.range[0] + 9 + (this.range[1] - this.range[0] - 16) * (.25 + .6 * p.arc), [lo, hi] = this.range;
     const L = lift != null ? [lift] : lifts(s, st, this.world, at, { key: this.key }).slice(0, 2).map(d => [d - 36, d - 24, d - 12, d, d + 12].filter(o => f.top + o <= hi + 1 && f.low + o >= lo - 1).sort((a, b) => Math.abs(f.mean + a - want) - Math.abs(f.mean + b - want))[0]).filter(x => x != null); let best = null;
-    for (const d of L) { const g = fit(s, st, this.world, at, { lift: d, lo, hi, near: this.last?.m ?? null, own: 0, r, key: this.key, five: this.world.five }); if (!g) continue; const v = g.per * 1.9 + Math.abs(f.mean + d - want) * .035; if (!best || v < best.v) best = { v, g, c, lift: d, pick: null, arc: p.arc }; } return best;
+    for (const d of L) { const g = fit(s, st, this.world, at, { lift: d, lo, hi, near: this.last?.m ?? null, own: 0, r, key: this.key, five: this.world.five }); if (!g) continue; const v = g.per * 1.9 + Math.abs(f.mean + d - want) * .035 - (this.key ? .15 : .55) * this.kin(s, g, d); if (!best || v < best.v) best = { v, g, c, lift: d, pick: null, arc: p.arc }; } return best;
   }
   /** Their beat within the stretch as a beat of ours: a bar that is shorter here loses its end, a longer one waits. At half or double the tempo a bar is still a bar. */
-  beat(b, m) { if (Math.abs(m - this.m) < .01) return b; const k = Math.floor((b + .12) / m), x = b - k * m; return k * this.m + (x > this.m - .1 ? this.m - .02 : x); }
+  beat(b, m) { if (m === this.m || m % this.m === 0 && this.m >= 2 || this.m % m === 0) return b; const k = Math.floor((b + .12) / m), x = b - k * m; return k * this.m + (x > this.m - .1 ? this.m - .02 : x); }
   /** From notes to a performance: when exactly, how long, how hard, and what the left hand does. */
   shape({ g, c, lift }, p, r) {
     const { s, st, f } = c, { w } = this, k = this.time(c), one = s.ones[st[0]], out = [], ms = 60000 / this.score.bpm, guitar = ['g', 'heavy', 'clean', 'acoustic'].includes(s.inst) && s.n.some(n => n.by), played = s.played && s.src !== 'rwc', mean = g.m.reduce((a, b) => a + b, 0) / g.L, top = Math.max(...g.m); void lift; let was = -1e9; this.hand ||= 0;
     for (let j = 0; j < g.L; j++) {
-      const i = g.i0 + j, n = s.n[i], q = (s.q[i] / 24 - one) * k, raw = (n.t - one) * k, m = g.m[j], u = g.u[j], cut = this.beat(raw, s.m); if (Math.abs(cut - raw) > .3 && this.m < s.m && raw % s.m > this.m - .1) continue; const grid = this.beat(q, s.m), drift = clamp(raw - q, -.2, .2), nx = j + 1 < g.L ? this.beat((s.n[i + 1].t - one) * k, s.m) - cut : 9; let t, off = 0, placed = 0;
-      if (this.jazz) { const here = p.at / T + grid + (played ? drift : mod(s.q[i], 24) === 12 ? .09 : .02), fr = mod(s.q[i] * k, 24), G = fr === 12 ? 16 : fr; t = p.at + (Math.floor(grid + 1e-6) + G / 24) * T; off = Math.round((here - warp(t, 3, this.ride)) * ms); placed = 1; }
-      else { const fr = mod(grid * 24 + 1e-4, 24), G = this.trip ? fr === 12 ? 16 : fr === 6 ? 8 : fr === 18 ? 20 : fr : fr; t = p.at + (Math.floor(grid + 1e-6) + G / 24) * T; if (played) { off = Math.round(clamp(drift * ms, -34, 34)); placed = this.trip ? 0 : 1; } else { this.sway = (this.sway || 0) * .3 + (r() + r() + r() - 1.5) * 9 * w.loose; off = Math.round(this.sway + w.late * .6); } }
+      const i = g.i0 + j, n = s.n[i], q = (s.q[i] / 24 - one) * k, raw = (n.t - one) * k, m = g.m[j], u = g.u[j], cut = this.beat(raw, s.m); if (this.m < s.m && !this.fits(s) && raw % s.m > this.m - .1) continue; const grid = this.beat(q, s.m), drift = clamp(raw - q, -.2, .2), nx = j + 1 < g.L ? this.beat((s.n[i + 1].t - one) * k, s.m) - cut : 9; let t, off = 0, placed = 0;
+      if (this.jazz) { const here = p.at / T + grid + (played ? drift : mod(s.q[i], 24) === 12 ? .09 : .02), u24 = Math.round(grid * 24), fr = mod(u24, 24), G = fr === 12 ? 16 : fr; t = p.at + (Math.floor(u24 / 24) + G / 24) * T; off = Math.round((here - warp(t, 3, this.ride)) * ms); placed = 1; }
+      else { const u24 = Math.round(grid * 24), fr = mod(u24, 24), G = this.trip ? { 12: 16, 6: 8, 18: 20, 3: 4, 9: 12, 15: 18, 21: 22 }[fr] ?? fr : fr; t = p.at + (Math.floor(u24 / 24) + G / 24) * T; if (played) { off = Math.round(clamp((this.trip && s.feel === 'SWING' ? raw - (t - p.at) / T : drift) * ms, -34, 34)); placed = this.trip ? 0 : 1; } else { this.sway = (this.sway || 0) * .3 + (r() + r() + r() - 1.5) * 9 * w.loose; off = Math.round(this.sway + w.late * .6); } }
       t = Math.round(t); if (t <= was + 30 || t >= p.end - 20) continue; let d = n.d * k; if (nx < 9 && d > nx * .72) d = Math.min(d, nx) * (nx > .3 ? .97 : .99); if (j === g.L - 1) d = clamp(d * (p.last ? 1.25 : 1), .3, Math.max(.6, (p.end - t) / T)); if (!played && d < .2 && nx > .45) d = Math.min(nx * .7, .4);
       const long = d / this.bps >= .42, beat = s.q[i] % 24 === 0, up = j ? m - g.m[j - 1] : 0; this.hand = this.hand * .2 + (r() + r() + r() - 1.5) * 3 * w.loose; const db = (n.v ? clamp(n.v, -11, 8) * .62 : 1.3 * clamp((m - mean) / 6, -1.5, 1.5) + (beat ? 1 : 0) + (up >= 4 ? 1 : 0) + (long ? .9 : 0) - (nx < .3 && !beat ? 1 : 0)) + (m === top ? .6 : 0) + this.hand * (n.v ? .5 : 1) + 3 * (p.arc - .6) - .8;
       const o = { t, d: Math.max(70, Math.round(d * T)), m, a: clamp(.74 * 10 ** (db / 18), .13, 1), off, g: '', by: 0, vib: long ? Math.round((n.vib ? clamp(n.vib, 14, 60) * .6 + w.vib * .5 : w.vib) * (d / this.bps > .9 ? 1 : .8)) : 0, ...(placed ? { placed: 1 } : {}) };

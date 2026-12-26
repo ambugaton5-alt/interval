@@ -9,12 +9,12 @@ import { decisive, because } from '../explain.mjs';
 import { audit, MODES, NAME, Song } from '../song.mjs';
 import { toMidi } from '../midi.mjs';
 import { machine } from '../dsp/machine.mjs';
-import { Fluent } from '../fluent/fluent.mjs'; import { speakWith } from '../ensemble.mjs'; import { open } from '../people/book.mjs'; import { learnFrom } from '../people/live.mjs';
-/** What the band learned from people is on this computer only, so only a page on this computer asks for it. Without it the band plays the way it did. */
-const home = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(globalThis.location?.hostname || ''), people = () => home ? fetch('/dev/ensemble/live/people').then(r => r.status === 200 ? r.arrayBuffer() : null).then(b => { if (b?.byteLength) learnFrom(open(b)); }).catch(() => {}) : null;
+import { Fluent } from '../fluent/fluent.mjs'; import { speakWith } from '../ensemble.mjs'; import { open } from '../people/book.mjs'; import { learnFrom } from '../people/live.mjs'; import { open as openSolos } from '../leads/book.mjs'; import { listenTo } from '../leads/player.mjs';
+/** What the band and its soloist learned from people is on this computer only, so only a page on this computer asks for it. Without it they play the way they did. */
+const home = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(globalThis.location?.hostname || ''), book = (what, use) => home ? fetch('/dev/ensemble/live/' + what).then(r => r.status === 200 ? r.arrayBuffer() : null).then(b => { if (b?.byteLength) use(b); }).catch(() => {}) : null, people = () => book('people', b => learnFrom(open(b))), solos = () => book('solos', b => listenTo(openSolos(b)));
 /** The soloist's language is a file of its own. Without it the band simply has no soloist. */
 const speak = () => fetch(new URL('../fluent/fluent.bin', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) speakWith(new Fluent(b), { tunes: false }); }).catch(() => {});
-const learn = () => Promise.all([speak(), people()]);
+const learn = () => Promise.all([speak(), people(), solos()]);
 let learned = null, port = null, tr = null, ear = new Hearing(), careful = null, frame = 0, worst = 0, stall = 0, drummers = null, heardAt = 0; const say = (m, t) => postMessage(m, t || []);
 
 /** What the page needs to draw, and the one bar worth hearing. */

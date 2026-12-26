@@ -22,7 +22,7 @@ export function roles(s) {
   Object.defineProperty(s, 'role', { value: out, configurable: true }); return out;
 }
 
-/** The band's harmony as a soloist sees it. `strict`: nobody leaves the scale. */
+/** The band's harmony as a soloist sees it. `strict`: nobody leaves the scale. `blue`: the flat third, fifth and seventh of the home key belong everywhere, the fifth in passing. */
 export class World {
   constructor(score, { strict = false, five = 0, blue = false } = {}) {
     Object.assign(this, { score, strict, five, blue, key: score.chart.key, memo: new Map() }); this.home = this.key.pc; this.scale = new Set(this.key.scale.map(s => s.pc)); this.minor = this.key.scale.some(x => mod(x.pc - this.home) === 3); this.own = this.special();
@@ -31,9 +31,9 @@ export class World {
   /** The notes that tell this mode from plain major or minor: the B in D dorian. They are why somebody practices it. */
   special() { const R = this.key.scale.map(x => mod(x.pc - this.home)), base = R.includes(3) ? HOMES.minor : HOMES.major; return new Set(R.filter(x => !base.includes(x)).map(x => mod(x + this.home))); }
   at(t) {
-    const c = this.score.tl.at(clamp(Math.round(t), 0, this.score.len - 1)).c; let x = this.memo.get(c); if (x) return x; const tones = new Set(c.nc ? [] : c.tones.filter(p => !/9|11|13/.test(p.deg)).map(p => p.pc)), color = new Set(c.nc ? [] : c.tones.filter(p => /9|11|13/.test(p.deg)).map(p => p.pc)), sc = this.strict || c.nc ? this.scale : new Set([...scaleFor(c, this.key).map(s => s.pc), ...tones, ...color]);
+    const c = this.score.tl.at(clamp(Math.round(t), 0, this.score.len - 1)).c; let x = this.memo.get(c); if (x) return x; const tones = new Set(c.nc ? [] : c.tones.filter(p => !/9|11|13/.test(p.deg)).map(p => p.pc)), color = new Set(c.nc ? [] : c.tones.filter(p => /9|11|13/.test(p.deg)).map(p => p.pc)), sc = this.strict || c.nc ? this.scale : new Set([...scaleFor(c, this.key).map(s => s.pc), ...tones, ...color, ...(this.blue ? [3, 6, 10].map(x => mod(this.home + x)) : [])]);
     // A note a half step above one of the chord's own notes fights it when it is held.
-    const rub = new Set([...sc].filter(p => !tones.has(p) && !color.has(p) && tones.has(mod(p - 1)) && !(c.kind === 'dom' && c.tones.some(q => q.pc === p)))); x = { c, root: c.nc ? this.home : c.root, tones, color, sc, rub, guide: new Set(c.nc ? [] : guides(c).map(d => c.tones.find(q => q.deg === d)?.pc)) }; this.memo.set(c, x); return x;
+    const rub = new Set([...sc].filter(p => !tones.has(p) && !color.has(p) && tones.has(mod(p - 1)) && !(c.kind === 'dom' && c.tones.some(q => q.pc === p)))); if (this.blue && !this.strict) rub.add(mod(this.home + 6)); x = { c, root: c.nc ? this.home : c.root, tones, color, sc, rub, guide: new Set(c.nc ? [] : guides(c).map(d => c.tones.find(q => q.deg === d)?.pc)) }; this.memo.set(c, x); return x;
   }
 }
 
@@ -41,7 +41,7 @@ export class World {
 function being(o, m, u, W, how) {
   const pc = mod(m), tone = u.tones.has(pc), inside = u.sc.has(pc), rel = mod(m - u.root), w = o.w; if (W.strict && !W.scale.has(pc)) return 99; let c;
   if (o.k === 'c') c = tone ? o.deg === STEP[rel] ? 0 : .28 : u.color.has(pc) ? .6 : inside ? .85 : 2.7; else if (o.k === 's') c = tone ? o.deg == null ? .3 : .95 : inside ? o.deg === STEP[rel] || u.color.has(pc) ? 0 : .14 : 2.3; else c = tone ? 1.5 : inside ? 1 : w > .62 ? 1.6 : 0;
-  if (how.key && o.home != null && inside) { const same = o.home === mod(m - W.home), step = STEP[o.home] === STEP[mod(m - W.home)]; if (same || step) c = Math.min(c, (same ? .06 : .14) + (o.k === 'c' && !tone ? .22 : 0)); }
+  if (how.key && o.home != null && inside) { const same = o.home === mod(m - W.home), step = STEP[o.home] === STEP[mod(m - W.home)]; if (same || step) c = Math.min(c, (same ? .06 : .14) + (o.k === 'c' && !tone ? .22 : o.k === 's' && tone ? .4 : 0)); }
   if (w > .7 && u.rub.has(pc)) c += .7 * w; if (inside && W.own.has(pc) && !u.rub.has(pc)) c -= .1; if (how.five && W.pent.size) c += W.pent.has(pc) ? 0 : how.five; return c * w * 1.5;
 }
 /** What it costs to move by d where the player moved by e. `lead`: the note before was from outside, on its way here by a half step, and that is what made it sound right. */
@@ -61,11 +61,12 @@ export function* fitting(S, st, W, at, o) {
     if (free && j % 6 === 5) yield; const n = N[i0 + j], g = R[i0 + j], u = U[j], e = j ? n.m - N[i0 + j - 1].m : 0, f = kept[j], fp = j && f > 0 && kept[j - 1] === f - 1, base = n.m + lift, H = [];
     for (const b of B) {
       const p = b.m[j - 1], twin = twins[j] >= 0 ? b.m[twins[j]] : null, like = fp ? b.m[f] - b.m[f - 1] : null, goal = twin ?? (j ? p + (like ?? e) : base), reach = twin != null ? 2 : j ? Math.max(3, Math.min(6, Math.abs(e))) : 6, a = Math.max(lo, goal - reach), z = Math.min(hi, goal + reach); let top = -1e9, c0 = null;
-      if (free && twin == null) { for (let x = 0; x < j; x++) Q[x][2] = b.m[x]; c0 = moment(Q, j, F); if (c0.g) for (let m = a; m <= z; m++) { const v = sc[m - a] = ear.taste.score(ask(c0, m, buf)); if (v > top) top = v; } else c0 = null; }
+      if (free && twin == null) { // how likely each note is, and how sure anybody can be here. People are about as surprising as the moment allows: always the likeliest note is a bore
+        for (let x = 0; x < j; x++) Q[x][2] = b.m[x]; c0 = moment(Q, j, F); if (c0.g) { for (let m = a; m <= z; m++) { const v = sc[m - a] = ear.taste.score(ask(c0, m, buf)); if (v > top) top = v; } let Z = 0, H0 = 0; for (let m = a; m <= z; m++) Z += Math.exp(sc[m - a] - top); const lz = Math.log(Z); for (let m = a; m <= z; m++) { const nl = top - sc[m - a] + lz; H0 += nl * Math.exp(-nl); sc[m - a] = nl; } top = H0; } else c0 = null; }
       for (let m = a; m <= z; m++) {
         let c = being(g, m, u, W, o); if (c > 50) continue; const d = j ? m - p : 0;
-        if (twin != null) c += m === twin ? 0 : 1.2 + .1 * Math.min(6, Math.abs(m - twin)); else if (like != null) c = c * near + moving(d, like) * .9; else { c *= near; if (j) { const out = !u.sc.has(mod(p)) && R[i0 + j - 1].k === 'x'; c += moving(d, e, out) * (out ? 1 : held); } }
-        if (c0) c += (top - sc[m - a]) * .34 * own; if (noise && twin == null && like == null) c -= noise[j][m] * (.5 + .5 * g.w);
+        if (twin != null) c += m === twin ? 0 : 1.2 + .1 * Math.min(6, Math.abs(m - twin)); else if (like != null) c = c * near + moving(d, like) * .9; else { c *= g.k === 'x' ? 1 - .15 * own : g.k === 's' ? 1 - .35 * own : near; if (j) { const out = !u.sc.has(mod(p)) && R[i0 + j - 1].k === 'x'; c += moving(d, e, out) * (out ? 1 : Math.abs(e) >= 5 ? 1 - .3 * own : held); } }
+        if (c0) { const more = sc[m - a] - top; c += (more > 0 ? more : -more * .7) * .34 * own; } if (noise && twin == null && like == null) c -= noise[j][m] * (.5 + .5 * g.w);
         c += Math.abs(m - base) * (j ? .035 * held : .05); if (!j && o.near != null) c += Math.max(0, Math.abs(m - o.near) - 7) * .12; H.push({ c: b.c + c, b, m });
       }
     }

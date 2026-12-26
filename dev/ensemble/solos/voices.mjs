@@ -18,6 +18,7 @@ export function hornChord(s) {
 const HAND = { vibrato: { vib: 28 }, slide: { by: 1 }, bend: { by: 1, bent: 1 }, 'fall-off': { fall: -3 } };
 export async function horns(file = HORNS) {
   if (!fs.existsSync(file)) return []; const { DatabaseSync } = await import('node:sqlite'), db = new DatabaseSync(file, { readOnly: true }), all = (q, ...a) => db.prepare(q).all(...a), out = [];
+  const ton = new Map(all('select compid, tonalitytype from composition_info').map(c => [c.compid, String(c.tonalitytype || '').toLowerCase()]));
   for (const s of all('select * from solo_info order by melid')) {
     const m = { '4/4': 4, '3/4': 3 }[s.signature]; if (!m) continue; const B = all('select onset, bar, beat, chord, form, chorus_id from beats where melid = ? order by onset', s.melid); if (B.length < 24) continue; const one = B.findIndex(b => b.beat === 1 && b.bar >= 0); if (one < 0) continue;
     const on = steady(B.map(b => b.onset)), at = x => { let a = 0, z = on.length - 1; while (a < z) { const k = (a + z + 1) >> 1; if (on[k] <= x) a = k; else z = k - 1; } const i = Math.min(a, on.length - 2); return i - one + (x - on[i]) / (on[i + 1] - on[i]); };
@@ -25,7 +26,7 @@ export async function horns(file = HORNS) {
     const n = N.map(q => { const t = at(q.onset), z = at(q.onset + q.duration); return { t: r3(t), d: r3(Math.max(.03, z - t)), m: Math.round(q.pitch), v: q.loud_med ? Math.max(-14, Math.min(12, Math.round((q.loud_med - mid) * 10) / 10)) : 0, ...(HAND[q.f0_mod] || {}) }; });
     const S = all("select type, start, end, value from sections where melid = ? and type in ('IDEA', 'PHRASE') order by start", s.melid), k = /^([A-G][b#]?)-?(.*)$/.exec(s.key || '') || [];
     const ones = B.map((b, i) => b.beat === 1 ? i - one : null).filter(x => x != null);
-    out.push({ id: 'W' + s.melid, src: 'weimar', kind: /FUNK|ROCK/.test(s.rhythmfeel) || s.style === 'FUSION' ? 'fusion' : /LATIN/.test(s.rhythmfeel) ? 'latin' : 'jazz', style: s.style, feel: s.rhythmfeel, inst: s.instrument, who: s.performer, title: s.title, bpm: s.avgtempo, m, played: true, key: [rootOf(k[1]), k[2] || ''], ones, chords, form: B.map((b, i) => b.form ? [i - one, b.form] : null).filter(Boolean), n,
+    out.push({ id: 'W' + s.melid, src: 'weimar', kind: /FUNK|ROCK/.test(s.rhythmfeel) || s.style === 'FUSION' ? 'fusion' : /LATIN/.test(s.rhythmfeel) ? 'latin' : 'jazz', style: s.style, feel: s.rhythmfeel, inst: s.instrument, who: s.performer, title: s.title, ton: ton.get(s.compid), bpm: s.avgtempo, m, played: true, key: [rootOf(k[1]), k[2] || ''], ones, chords, form: B.map((b, i) => b.form ? [i - one, b.form] : null).filter(Boolean), n,
       ideas: S.filter(x => x.type === 'IDEA').map(x => [x.start, x.end, x.value]), phrases: S.filter(x => x.type === 'PHRASE').map(x => [x.start, x.end]) });
   } return out;
 }

@@ -1,11 +1,11 @@
 // Gives any local server of the page what only this PC has: the sample library, down a wire, and finished recordings through the full amps.
 // The library is loaded when a page first asks for it, and only if it is here.
-import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { wire } from './socket.mjs'; import { BOOK } from '../written/home.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { wire } from './socket.mjs'; import { BOOK, SOLOS } from '../written/home.mjs';
 let kept = null; const studio = () => kept ||= import('./studio.mjs').then(m => m.here ? m : null).catch(e => { console.error('The studio sounds are not available: ' + e.message); return null; });
-/** Give it a server. It gives back a function that answers for its own three addresses, and says whether it did. */
+/** Give it a server. It gives back a function that answers for its own four addresses, and says whether it did. */
 export function attach(server) {
   wire(server, '/dev/ensemble/live', (send, close) => { let band = null; const early = []; studio().then(S => { if (!S) return close(); band = new S.Studio({ send }); for (const m of early) band.message(m); }); return { message: m => band ? band.message(m) : early.push(m), closed: () => band?.close() }; });
-  return (p, q, r) => { if (p === '/dev/ensemble/live/able') { studio().then(S => r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ able: !!S }))); return true; } if (p === '/dev/ensemble/live/people') { fs.readFile(BOOK, (e, b) => e ? r.writeHead(204, { 'Cache-Control': 'no-store' }).end() : r.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': b.length, 'Cache-Control': 'no-store' }).end(b)); return true; } if (p === '/dev/ensemble/render' && q.method === 'POST') { render(q, r, new URL(q.url, 'http://x')); return true; } return false; };
+  return (p, q, r) => { if (p === '/dev/ensemble/live/able') { studio().then(S => r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ able: !!S }))); return true; } if (p === '/dev/ensemble/live/people' || p === '/dev/ensemble/live/solos') { fs.readFile(p.endsWith('people') ? BOOK : SOLOS, (e, b) => e ? r.writeHead(204, { 'Cache-Control': 'no-store' }).end() : r.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': b.length, 'Cache-Control': 'no-store' }).end(b)); return true; } if (p === '/dev/ensemble/render' && q.method === 'POST') { render(q, r, new URL(q.url, 'http://x')); return true; } return false; };
 }
 /** Finished WAVs use the full amp models, so they are made here instead of in the page. Only this page may ask. */
 function render(q, r, u) {
