@@ -109,7 +109,7 @@
 .atlas-next { margin-top: 1.7em; border-top: 1px solid var(--rule) }
 .atlas-next .route { color: var(--quiet) }
 .atlas-next .route:first-of-type { font-weight: 600; color: var(--ink) }
-.atlas-next .route span { display: block; font-weight: 450; font-size: .94em; margin: .15em 0 }
+.atlas-next .route > .q { display: block; font-weight: 450; font-size: .94em; margin: .15em 0 }
 .atlas-nav { display: flex; align-items: baseline; justify-content: space-between; background: var(--paper); line-height: 1.6; z-index: 1; position: sticky; top: 0; padding-bottom: .4em }
 .idea.no-picture :is(#pic,#win1) { display: none }
 .leaf .body .tablebox { max-width: 100%; overflow-x: auto }
