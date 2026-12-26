@@ -211,12 +211,7 @@ export function theoryMap(P, K, about) {
         }, hint)
       },
       spill: true,
-      spot(g) {
-        const notes = stage.scene.notes.filter(n => n.f <= g.to)
-        if (!notes.length) return null
-        const xs = notes.map(n => g.mm(n.f)), ys = notes.map(n => g.row(n.s))
-        return [Math.min(...xs) - 15, Math.min(...ys) - 14, Math.max(...xs) + 15, Math.max(...ys) + 14]
-      },
+      spot: () => null,      // every place of one pitch: nothing among them to pick out
       play() { if (audio.busy) audio.stop(); else if (events.length) audio.play(events) },
       stop: audio.stop, echo: audio.echo, end() { clearInterval(timer); audio.stop(); P.board().hover(-1) },
       touch() { return true },

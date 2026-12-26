@@ -588,10 +588,12 @@ export function doors(P, K) {
         me.loose(g);
         targets(svg, g, me.at, m, (p) => (phase === 'grow' ? listen(p) : K.sing(p.s, p.f)));
       },
-      spot(g) {
-        if (!m?.grip.length || step === 'alone') return null;
-        const x = (phase === 'grow' ? m.home : [...m.home, ...m.away]).map((p) => g.mm(p.f));
-        return [Math.min(...x) - 10, -9, Math.max(...x) + 10, Math.max(g.row(0), g.row(m.inst.n - 1)) + 9];
+      // The way out: the note you leave from, the door, and the one you land on.
+      spot() {
+        if (phase === 'ask' || step === 'memory') return { ask: true };
+        const door = pair?.out?.notes;
+        if (phase !== 'out' || step === 'alone' || !door) return null;
+        return { shape: door.map((p) => ({ s: p.s, f: p.f })) };
       },
       echo(into) {
         if (now && step !== 'alone' && !(now.plan.round % 2)) {
