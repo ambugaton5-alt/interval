@@ -1,5 +1,5 @@
 'use strict';
-// node tools/no-quiz.cjs      With serve.mjs running. Owner's rule: no quizzes. Every picture and every word opens with all of it printed,
+// node tools/no-quiz.cjs      With serve.mjs running. Owner's rule: no quizzes, meaning explicit questions with hidden answers. Playing from memory is welcome. Every picture and every word opens with all of it printed,
 // nothing on the page asks to be guessed, and Practice brings nothing back to be answered. PLANT=button|hidden|due shows that it can fail.
 const { chromium } = require(process.env.PW || 'playwright'), PLANT = process.env.PLANT || '';
 const ASKS = /^(guess first|guess before you see|show me|ask again|ask me again|take it out|did you have it\?|yes|not yet|never mind)$/i;
@@ -21,11 +21,11 @@ const PRESSES = /which (one|note|fret|of these)[^.]*\?|press (it|the one|the two
   for (const a of ['hear-degree', 'hear-interval', 'hear-chords', 'hear-degree?level=2', 'lens.E09', 'lens.E14', 'lens.P03.3']) { await p.evaluate(a => stage.goTo('#/practice/' + a, { title: 'x' }), a); await p.waitForTimeout(60); await look(a); await p.evaluate(() => stage.ex?.kind === 'idea' && stage.closeIdea()); }
   // The cards say what a picture shows. They don't ask.
   for (const [name, line] of await p.evaluate(async () => { const { ALL } = await import('/dev/render/face/ideas.js'), { shelfLine } = await import('/dev/render/face/pictures/shelf-question.js'); return ['G', 'Fs', 'Eb'].flatMap(t => ALL.map(x => [x.name + ' in ' + t, shelfLine(x, t)])); })) { n++; if (!line || /\?|undefined/.test(line)) bad.push(['card', name, line]); }
-  // A chord's own page shows its fingers and offers nothing that hides them.
-  for (const c of ['C', 'F', 'Am7']) { n++; await p.evaluate(c => stage.open({ id: 'chord', symbol: c }), c); for (const t of await p.evaluate(() => [...document.querySelectorAll('#panel button')].map(x => x.innerText.trim()))) if (ASKS.test(t) || /^hide the/i.test(t)) bad.push(['chord ' + c, t]); await p.evaluate(() => stage.open(null)); }
+  // A chord's own page asks nothing. Hiding the fingers to play it from memory is fine.
+  for (const c of ['C', 'F', 'Am7']) { n++; await p.evaluate(c => stage.open({ id: 'chord', symbol: c }), c); for (const t of await p.evaluate(() => [...document.querySelectorAll('#panel button')].map(x => x.innerText.trim()))) if (ASKS.test(t)) bad.push(['chord ' + c, t]); await p.evaluate(() => stage.open(null)); }
   // An old visit saved in the middle of a question, and ideas once dated to come back.
   await p.evaluate(due => stage.keep({ ideas: { borrowed: { met: true, n: 0, due: 1 }, boxes: { met: true, n: 0, due: 1 }, ruler: { ask: true, due: 1 } }, ...(due ? {} : {}) }), 1); await p.evaluate(() => stage.go ? stage.go('practice') : stage.open({ id: 'practice' }));
-  const pr = await p.evaluate(plant => document.querySelector('#panel').innerText + (plant === 'due' ? '\nWorth another look' : ''), PLANT); n++; for (const w of ['Worth another look', 'Bars to try again', 'Not today']) if (pr.includes(w)) bad.push(['practice', w]);
+  const pr = await p.evaluate(plant => document.querySelector('#panel').innerText + (plant === 'due' ? '\nWorth another look' : ''), PLANT); n++; for (const w of ['Worth another look', 'Not today']) if (pr.includes(w)) bad.push(['practice', w]);
   await p.evaluate(() => stage.showIdea('ruler', { tonic: 'G', scale: 'mixolydian' })); await p.evaluate(() => stage.ex.press?.('ArrowDown')); await look('ruler, once set to ask');
   for (const x of bad.slice(0, 60)) console.log(x.join(' | ')); if (errors.length) console.log('page errors', [...new Set(errors)].slice(0, 5)); console.log(`checks ${n} failed ${bad.length + errors.length}`); await b.close(); process.exit(bad.length || errors.length ? 1 : 0);
 })();
