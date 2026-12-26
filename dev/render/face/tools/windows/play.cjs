@@ -1,0 +1,80 @@
+'use strict';
+// The installed browser, in a throwaway profile. Only counts leave this process.
+const { chromium } = require(process.env.PW || 'playwright-core');
+const fs = require('node:fs'), assert = require('node:assert/strict');
+const { chrome } = require('../pc-check.cjs');
+async function play() {
+  const { fromMidi } = await import('../../../../src/ensemble/midi.mjs');
+  const executablePath = chrome();
+  assert(executablePath);
+  const browser = await chromium.launch({ executablePath, args: ['--mute-audio', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required'] });
+  try {
+    const p = await browser.newPage({ viewport: { width: 3440, height: 1440 } });
+    const errors = [];
+    p.on('pageerror', e => errors.push(e.name));
+    await p.goto('http://127.0.0.1:41731/stage.html');
+    await p.waitForFunction(() => window.stage?.library && stage.band.ready() && stage.ui.panel?.firstVisit);
+    const key = k => p.keyboard.press(k), pick = k => p.click('[data-k="' + k + '"]');
+    await key('/');
+    assert(await p.evaluate(() => stage.ui.panel?.id === 'find'), 'First slash did not open Find');
+    await p.keyboard.type('E phrygian prog metal');
+    await key('Enter');
+    console.log('First slash opened Find. Enter pressed.');
+    const playing = () => p.waitForFunction(() => stage.band.playing() && stage.band.beats(.15), null, { timeout: 120000 });
+    try { await playing(); }
+    catch (e) {
+      console.log('Playback failure', await p.evaluate(() => ({
+        panel:stage.ui.panel?.id, style:stage.song.form?.style, state:stage.band.ours.status(),
+        clock:stage.band.ours.raw()?.ctx?.currentTime, playing:stage.band.playing()
+      })), errors);
+      throw e;
+    }
+    assert(await p.evaluate(() => stage.state.tonic === 'E' && stage.state.scale === 'phrygian' && stage.song.form.style === 'lowriff'));
+    const learned = await p.evaluate(() => stage.band.ours.forms().face.learned);
+    assert.equal(learned, !!process.env.IV_WRITTEN, 'Wrong players for this drive');
+    console.log('Players from the book:', learned);
+    const peak = await p.evaluate(async () => {
+      const b = stage.band.ours.raw(), a = b.ctx.createAnalyser(), data = new Float32Array(a.fftSize);
+      b.out.connect(a);
+      let peak = 0;
+      for (let i = 0; i < 50; i++) {
+        await new Promise(r => setTimeout(r, 60));
+        a.getFloatTimeDomainData(data);
+        for (const x of data) peak = Math.max(peak, Math.abs(x));
+      }
+      b.out.disconnect(a);
+      return peak;
+    });
+    assert(peak > .01, 'Silent band');
+    console.log('Chrome', browser.version(), 'E Phrygian prog metal, peak', peak.toFixed(3));
+    if (!await p.locator('[data-k=solotrade]').isVisible()) await key('b');
+    await pick('solotrade');
+    console.log("Asked the soloist to trade fours.");
+    await p.waitForFunction(() => stage.song.form.soloist === 'trade' && stage.band.ours.moment()?.turn === 'them', null, { timeout: 90000 });
+    await key('Escape');
+    await key('Space');
+    await p.waitForFunction(() => !stage.band.playing());
+    await pick('song');
+    const download = async kind => {
+      const [file] = await Promise.all([p.waitForEvent('download', { timeout: 420000 }), pick(kind)]);
+      assert(file.suggestedFilename().endsWith('.' + (kind === 'midi' ? 'mid' : kind)));
+      return fs.readFileSync(await file.path());
+    };
+    const lead = bytes => assert(fromMidi(bytes).tracks.some(t => t.name === 'Lead' && t.notes.length > 0), 'Missing soloist');
+    const midi = await download('midi');
+    lead(midi);
+    assert.throws(() => lead(Buffer.from(midi.toString('latin1').replace('Lead', 'Lost'), 'latin1')), /Missing soloist/);
+    const sent = p.waitForResponse(r => r.url().includes('/dev/ensemble/render?'), {timeout:420000});
+    const [wav] = await Promise.all([download('wav'), sent.then(r => {
+      assert.equal(r.status(),200,'WAV render failed');
+      assert.equal(r.request().postDataJSON().saved.soloist, 'trade');
+    })]);
+    assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
+    assert(wav.length > 1000000 && wav.readUInt32LE(4) + 8 === wav.length);
+    assert(wav.subarray(1024).some(x => x !== 0));
+    assert.deepEqual(errors, []);
+    console.log('Lead present in MIDI. Removed lead caught. Trades fours sent to exporter. WAV bytes', wav.length);
+  } finally { await browser.close(); }
+}
+play().catch(e => { console.error(e.name, e.message.split('\n')[0]); process.exitCode = 1; });

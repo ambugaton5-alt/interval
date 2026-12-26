@@ -1,0 +1,34 @@
+name: Saturday on Windows
+on:
+  push:
+    branches: [codex/windows-day]
+permissions:
+  contents: read
+jobs:
+  saturday:
+    if: github.event.repository.private == false
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Guitar desk/Interval
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare the test tools outside the checkout
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.62.1
+          "NODE_PATH=$env:RUNNER_TEMP/browser/node_modules" >> $env:GITHUB_ENV
+      - name: Initialise the missing remote branch once for this shallow checkout
+        working-directory: Guitar desk/Interval
+        run: git fetch --depth=1 origin one-neck:refs/remotes/origin/one-neck
+      - name: With a temporary G drive
+        working-directory: Guitar desk/Interval
+        run: ./dev/render/face/tools/windows/saturday.ps1 -WithDrive
+      - name: Fresh copy without G
+        if: success() || failure()
+        working-directory: Guitar desk/Interval
+        run: ./dev/render/face/tools/windows/saturday.ps1
