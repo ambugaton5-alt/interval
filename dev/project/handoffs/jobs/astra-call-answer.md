@@ -2,6 +2,9 @@
 
 ## Doubts first
 
+- The band still chooses spontaneous melodies and entrances for its lead guitar. The other musicians play the intended melody in range, with their own touch. The band can remember a different octave. The page has to pair a decision with guitar attacks in order, and sometimes a note arrives before its explanation. [The band requests](../../../render/face/call-answer/BAND-REQUESTS.md#let-the-chosen-musician-shape-the-idea) cover composition, identification, timing and a separate channel.
+- The comparisons are selected passing takes. Different runs missed the last C of the rise or heard just C of the descent. One recording failed the continuity check and another overlapped the second input at the first snapshot. That happened under parallel load. Cause unknown. Keep the checks. Alto slurs join separately recorded notes. A real player may want different joins or more air. The amount of piano harmony, horn vibrato and extra level over heavy guitars remains a listening choice.
+
 - In the latest pass the automatic partner brought back its own material 25 times and the guitarist’s once in a simulated long sit. Two alternating guitar inputs make this a narrow test. The page develops the guitarist’s ideas on **Another call**. The band still owns the spontaneous replies. [Requests with source lines and listening tests](../../../render/face/call-answer/BAND-REQUESTS.md) are ready for that lane.
 - A fresh Chrome check failed on the descending answer even when it heard all six input notes correctly. A different run split a climb in two. The continuous take for listening had seven late backing attacks. Keep both strict register checks. The latest sound and phrasing choices are provisional.
 - The continuous follow-up passed. The separate descending trade still fails the strict register check when the band repeats G E before landing on F. The original check remains in place. Push for review only.
@@ -13,6 +16,39 @@
 - My provisional choice is to keep the opening rhythm easy to hear and let the ending change. I asked once. The live musician can also invert, continue, recall, contrast or leave the gap empty. The chooser belongs to the band.
 
 ## What ran
+
+### Choosing a partner
+
+**On the page** — Partner offers Guitarist, Pianist · grand, Pianist · electric and Alto saxophonist on songs and scales. Guitarist is the default. Amp stays with the guitar. The choice follows the player around this tab until reload. A switch keeps the same running band and one input. No new hooks in the shared files. The page and tests are in [call-answer](../../../render/face/call-answer/). Neither band tree changed.
+
+**At the instrument** — A first call stays a plain melody. My provisional choice after asking about the phrasing was to let a pianist put one quieter finger below a sustained landing once the guitarist has played. Leave the bass clear. A chord change admits only a common tone underneath. The grand can join adjacent keys longer and spread the ending wider. The electric piano lifts earlier and favours closer notes. Both lift on a repeated key. Alto has one line in concert D♭3–A♭5, different takes at two strengths, a fresh tongue on repeats and accents, connected fingerings, a taper and a little late vibrato on a long destination. A short clipped pick can separate notes in any style. Denser riffs get shorter releases and a lift of 2.8 dB for pianos or 4 dB for alto. See the [grand notes](../../../sound-lab/grand/README.md), [saxophone preparation](../../../tools/make_sax.py.txt) and [Yamaha on tonguing and legato](https://hub.yamaha.com/keyboards/workstations/insider-tips-super-articulation-part-1-saxophone-voices/).
+
+**In the band** — The page uses the existing Salamander, jRhodes3d and Weresax recordings. A worker prepares the selected bank in parts. The instrument plays the opening call and only the spontaneous attacks handed over by the transport. It uses the decision for the destination of a bend and leaves out an extra guitar string. The neck follows the sounding melody and checks the octave before marking shared notes. The player has a local room return through the band's output volume. The guitar solo channel needs an immediate gain cut as well as mute. An idle mute alone let the beginning of the first pick through. Rhythm keys and guitars continue playing.
+
+**Checks** — From the checkout root I served the page with `node dev/render/face/serve.mjs 41761`. From `dev/render/face/call-answer` with Playwright, Chrome 159.0.8154.112, the dry inputs below and a separate recording directory outside Git per take, I ran
+
+```sh
+node --test *.test.cjs *.test.mjs musicians/*.test.mjs
+node walk.cjs
+node sound-check.cjs
+node conversation.cjs
+node interruption.cjs
+MUSICIAN=piano node players.cjs
+MUSICIAN=ep node players.cjs
+MUSICIAN=sax node players.cjs
+```
+
+All 42 unit tests passed. The walk covered 96 charts, an unplugged call, refusal of microphone access, Stop while loading, navigation and return. One song run reported 13 late events. All four amps and four musicians passed on one band, with B in each D Dorian invitation. Layout and download checks at 3440 × 1440 and 1200 × 900 covered switching, stopping during a delayed sax download, restarting and returning to the song. The default guitarist traded twice with 651 and 602 ms gaps. On interruption only C of C D E F played. The worklet acknowledged the cut 23 ms after the returning guitar, 18 ms after detection. G E F entered 766 ms after the input ended. Neither guitar run had late attacks. The earlier separate strict register failure below remains open.
+
+The microphone in Chrome took Slide Lead then Hammer Lead over the running funk band at 92 bpm. Each of these complete takes heard A B C then G E C, showed at most one raised note, left space and measured zero on the old lead guitar meter. Gaps run from the last microphone sample above −60 dBFS to the first above that threshold on the musician’s own output. They include the pause and exclude physical input and output latency.
+
+| Player | First reply | Second reply | Gaps in ms | Late backing attacks | Late partner attacks |
+| --- | --- | --- | --- | --- | --- |
+| Grand | C D E F | A F | 530, 719 | 7 at 5–13 ms | 0 |
+| Electric | B D E F | F D F | 313, 491 | 0 | 0 |
+| Alto | C D E F | A F | 533, 652 | 7 at 4–11 ms | 0 |
+
+Private checks also covered all 128 alto recordings, 63 style IDs across 32 pitches and three durations, and a planning sweep of 100,884 sustained piano endings in 96 charts. All 20,012 lower notes in that sweep belonged to both harmonies. For listening, two controlled renders kept all 18 melody pitches and onsets identical across players over a shared Chrome band recording per style. The six swing and prog mixes measured −20.9 to −20.8 LUFS. The three separate live WAVs matched the original Chrome capture sample for sample after adding credits. The switchable comparison played locally at phone and desktop widths. No recordings in the checkout.
 
 ### Musical development · six directions
 
@@ -191,6 +227,8 @@ node tools/first-actions.cjs
 Please inspect occasional late backing pickups at [transport.mjs lines 8 and 32](../../../src/ensemble/transport.mjs#L32) with [live/brain.mjs line 27](../../../src/ensemble/live/brain.mjs#L27) and the late-event record at [dsp/stage.mjs line 163](../../../src/ensemble/dsp/stage.mjs#L163). Check repeated and missing quick attacks in [both.mjs lines 43–49 and 59–60](../../../src/ensemble/both.mjs#L43-L60) using the same DI files. These are observations and places to investigate. Neither band tree was edited.
 
 ## What nobody has seen or heard here
+
+No human comparison of these players in a room, through a physical guitar interface or against a live pianist or saxophonist. The matched studies cover swing and progressive metal and the microphone takes cover funk. The catalogue checks test playable events. Musical judgement across every style is still open.
 
 No human preference yet on the new phrasing, amp balance or readability from a guitar chair. The matched examples isolate individual changes. They cannot predict the band’s next choice. The twenty minutes were simulated planning time. No one has played this build for that long here.
 

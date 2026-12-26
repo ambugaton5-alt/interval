@@ -42,18 +42,28 @@ async function observe() {
         super()
         this.n = this.sum = this.first = this.last = 0
       }
-      process([mic, band]) {
+      process([mic, band, partner]) {
         for (const channel of band) {
           for (let i = 0; i < channel.length; i++) this.sum += channel[i] ** 2
           this.n += channel.length
         }
         const x = mic[0]
+        for (const channel of partner || []) for (let i = 0; i < channel.length; i++) {
+          const level = Math.abs(channel[i])
+          this.peak = Math.max(this.peak || 0, level)
+          if (level > .001) {
+            this.entrance = Math.min(this.entrance || Infinity, currentFrame + i)
+            this.leave = Math.max(this.leave || 0, currentFrame + i)
+          }
+        }
         if (x) for (let i = 0; i < x.length; i++) if (Math.abs(x[i]) > .001) {
           this.first ||= currentFrame + i
           this.last = currentFrame + i
         }
         if (this.n >= 9600) {
-          this.port.postMessage({rms: Math.sqrt(this.sum / this.n), first: this.first, last: this.last, at: currentFrame})
+          this.port.postMessage({rms: Math.sqrt(this.sum / this.n), first: this.first, last: this.last, at: currentFrame,
+            entrance: this.entrance, leave: this.leave, peak: this.peak})
+          this.entrance = this.leave = this.peak = 0
           this.n = this.sum = 0
         }
         return true
@@ -62,13 +72,14 @@ async function observe() {
     registerProcessor('di-probe', Probe)`], {type: 'text/javascript'}))
   await c.ctx.audioWorklet.addModule(url)
   URL.revokeObjectURL(url)
-  const sink = new AudioWorkletNode(c.ctx, 'di-probe', {numberOfInputs: 2, numberOfOutputs: 0})
+  const sink = new AudioWorkletNode(c.ctx, 'di-probe', {numberOfInputs: 3, numberOfOutputs: 0})
   sink.port.onmessage = e => data.audio.push(e.data)
   c.out.connect(sink, 0, 1)
+  stage.ex.partnerOutput?.connect(sink, 0, 2)
   window.connectProbe = () => c.src.connect(sink, 0, 0)
 }
 
-async function capture(file, lead, dir, second = 0, follow) {
+async function capture(file, lead, dir, second = 0, follow, musician) {
   const browser = await chromium.launch({executablePath: process.env.CHROME, args: [
     '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
     '--use-file-for-fake-audio-capture=' + file, '--autoplay-policy=no-user-gesture-required'
@@ -93,6 +104,7 @@ async function capture(file, lead, dir, second = 0, follow) {
       stage.lend('Find', st => ({...st, tonic: 'D', scale: 'dorian', tempo: 92}), 'key')
       stage.goTo('#/practice/call-answer')
     })
+    if (musician) await page.locator('.trade-partner').selectOption(musician)
     await page.locator('[data-k=you-first]').click()
     if (dir) {
       await page.waitForFunction(() => stage.ex?.client?.out, null, {timeout: 90000})

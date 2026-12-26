@@ -92,13 +92,18 @@ function sentence(entry, call, line, complete, you, played) {
 // Pass the played prefix of one tag, in delivery order. The last attack
 // can have a harmony note underneath it, absent from the planned melody.
 // Each ring points to a real pitch, in the same octave, at most once.
-export function explain(entry, played = [], you) {
+export function explain(entry, played = [], you, voicing) {
   const empty = { text: '', kept: [] }
   if (entry?.k !== 'reply' || entry.chose === 'silence' || entry.cut ||
       !entry.said || !entry.heard?.length || !played.length) return empty
   const heard = entry.heard.map(h => midi(h.n))
-  const plan = entry.said.split(' ').map(midi)
-  if (heard.includes(null) || plan.includes(null)) return empty
+  const written = entry.said.split(' ').map(midi)
+  if (heard.includes(null) || written.includes(null)) return empty
+  // An alto can move the line down an octave. Verify the whole voicing
+  // against the decision, then compare exact sounding pitches for rings.
+  const plan = voicing || written
+  if (plan.length !== written.length || plan.some((m,i) =>
+    !Number.isInteger(m) || (m - written[i]) % 12 !== 0)) return empty
   const line = plan.slice(0, played.length)
   const kept = [], used = new Set()
   for (const [reply, target] of line.entries()) {

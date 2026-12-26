@@ -6,6 +6,8 @@ import { TROUBLE } from '../listen.js'
 import { leadMix } from './tone.js'
 import { input, attach } from './input.js'
 import { explain, accepted } from './reasons.js'
+import { musicians, part } from './musicians/part.js'
+import { recordings, sampler } from './musicians/samples.js'
 
 // The client lives across visits. A previous Stop must finish before
 // the next load. A pending permission prompt must never block playback.
@@ -16,12 +18,16 @@ function queue(work, fail) {
 }
 const SR = 48000
 const empty = () => ({ call: [], you: [], reply: [], kept: [], text: '' })
+const missingInstrument = 'That instrument couldn’t load.'
+// A player can follow you to another song or scale in this tab.
+let chosenPartner = 'guitar'
 
 export function live(page) {
   const { chart, doc, redraw, open, chosen, volume } = page
   let client, playing = false, first = 'band', ready = false, generation = 0, events
   const original = { sound: doc.sound, level: doc.level }
   let tone = '', changing = false
+  let partner = chosenPartner, joining = '', player, waiting = []
   const memory = conversationMemory()
   const posted = new Map()
   let hint = '', previousTag = null
@@ -32,6 +38,7 @@ export function live(page) {
   function mark(note) { active = note; refresh() }
   function cancelCall() {
     due = false
+    player?.cancel('call')
     planned = []
     for (const v of voices) sound.stop(v)
     voices = []
@@ -53,6 +60,7 @@ export function live(page) {
       cancelCall()
       turn.source = null
       if (turn.reply.length || log) {
+        player?.cancel(tag)
         previousTag = tag
         turn = { ...empty(), call: turn.reply.length ? turn.reply : turn.call }
         log = null
@@ -78,10 +86,34 @@ export function live(page) {
     // Only a new, explicit invitation can bring that material back.
     memory.hear(you, 60 / doc.bpm)
     turn = { ...empty(), call: turn.call, you }
+    // The first delivery can precede its decision in the same worker step.
+    // Only play notes the transport actually handed over.
+    for (const m of waiting.splice(0)) deliver(m)
     refresh()
+  }
+  function deliver(m) {
+    if (player && !log) { waiting.push(m); return }
+    if (m.tag !== tag) { tag = m.tag; pending = [] }
+    if (!posted.has(tag)) {
+      if (posted.size >= 2) posted.delete(posted.keys().next().value)
+      posted.set(tag, [])
+    }
+    const played = player ? player.reply(m, log) : m.notes
+    posted.get(tag).push(...played)
+    pending.push(...played)
   }
   function tell(m) {
     if (!playing) return
+    // A previous amp change can be waiting for the next bar. Its new
+    // sheet must leave the solo to the musician already playing here.
+    if (m.k === 'changed' && player) {
+      const mine = generation
+      setLead(false).catch(e => { if (mine === generation) fail(e) })
+    }
+    if (m.k === 'withdraw' || m.k === 'cancelled') {
+      waiting = waiting.filter(b => b.tag !== m.tag)
+      player?.cancel(m.tag)
+    }
     // Withdraw is a request. The worklet knows where playback actually
     // stopped, including an attack between two animation frames.
     if (m.k === 'cancelled' && posted.has(m.tag)) {
@@ -97,15 +129,7 @@ export function live(page) {
       pending = []
       if (turn.reply.includes(active)) mark(null)
     }
-    if (m.k === 'reply' && wants && !switching) {
-      if (m.tag !== tag) { tag = m.tag; pending = [] }
-      if (!posted.has(tag)) {
-        if (posted.size >= 2) posted.delete(posted.keys().next().value)
-        posted.set(tag, [])
-      }
-      posted.get(tag).push(...m.notes)
-      pending.push(...m.notes)
-    }
+    if (m.k === 'reply' && wants && !switching) deliver(m)
     if (m.k === 'error') fail(Error(m.error))
   }
   function schedule() {
@@ -118,7 +142,7 @@ export function live(page) {
     const idea = memory.request(beat)
     const harmony = page.song ? at => harmonyAt(seg, seg.start + (start + at - zero) / beat * 1680) : null
     const call = develop(page.hand, idea, { again, harmony })
-    const notes = touch(call.notes, idea.line, doc.style, page.hand.guitar)
+    const notes = player ? call.notes : touch(call.notes, idea.line, doc.style, page.hand.guitar)
     hint = call.hint
     again = !again
     turn = { ...empty(), source: idea.source, earlier: idea.earlier }
@@ -126,7 +150,9 @@ export function live(page) {
     tag = null
     pending = []
     due = false
-    planned = notes.map(n => ({ ...n, t: start + n.at }))
+    const line = notes.map(n => ({ ...n, t: start + n.at }))
+    planned = player ? player.call(line, idea.line) : line
+    if (player) return refresh()
     const batch = planned
     voices = []
     for (const n of batch) {
@@ -151,7 +177,7 @@ export function live(page) {
     while (pending.length && pending[0].f <= frame) {
       const n = pending.shift()
       turn.reply.push(n)
-      Object.assign(turn, explain(log, turn.reply, turn.you))
+      Object.assign(turn, explain(log, turn.reply, turn.you, player?.pitches))
       // A harmony under the final note is part of the sound. Keep
       // the melody on top when there is a double stop.
       if (!log?.said || turn.reply.length <= log.said.split(' ').length) mark(n)
@@ -161,6 +187,8 @@ export function live(page) {
   }
   function disconnect(message = '') {
     request++
+    waiting = []
+    if (tag) player?.cancel(tag)
     wants = false
     problem = message
     mic?.close()
@@ -211,15 +239,74 @@ export function live(page) {
   function stop() {
     generation++
     changing = switching = playing = ready = false
+    joining = ''
     events?.abort()
     cancelAnimationFrame(raf)
     cancelCall()
+    player?.close()
+    player = null
     active = null
     pending = []
     memory.clear()
     posted.clear()
     disconnect()
     if (client) queue(async () => { if (client.playing) await client.stop() }, () => {})
+  }
+  // An idle amplifier does not run its mute ramp until the first pick.
+  // Set the gain in one sample so none of that pick doubles the new
+  // musician. Mute covers a pending sheet. The live client survives
+  // leaving the page, so explicitly restore the guitar on entry too.
+  function setLead(guitar) {
+    return Promise.all([
+      client.tellNode('mute', { ch: 'lead', on: !guitar }),
+      client.tellNode('gain', { ch: 'lead', db: guitar ? 0 : -Infinity, ms: guitar ? 30 : .001 })
+    ])
+  }
+  async function seat(which, bank, mine) {
+    const guitar = which === 'guitar'
+    await setLead(guitar)
+    if (mine !== generation) return
+    player?.close()
+    player = guitar ? null : part(client, which,
+      sampler(client, which, bank, doc.fader?.lead, doc.style), doc.style)
+    partner = chosenPartner = which
+  }
+  function changePartner(which) {
+    if (changing || switching || joining || playing && !ready ||
+        partner === which || !musicians.some(([id]) => id === which)) return
+    if (problem === missingInstrument) problem = ''
+    if (!playing) {
+      partner = chosenPartner = which
+      return refresh(true)
+    }
+    const mine = generation
+    joining = which
+    refresh(true)
+    // The current player can finish a phrase while the recordings load.
+    // Loading must not hold up Stop or a microphone change.
+    const bank = which === 'guitar' ? Promise.resolve() : recordings(client, which)
+    bank.then(data => queue(async () => {
+      if (mine !== generation) return
+      switching = true
+      cancelCall()
+      const answering = tag || log || waiting.length
+      waiting = []
+      pending = []
+      if (wants && answering) await client.mode('off')
+      if (mine !== generation) return
+      await seat(which, data, mine)
+      if (mine !== generation) return
+      await client.mode('short', true, 'lead')
+      if (mine !== generation) return
+      switching = false
+      joining = ''
+      refresh(true)
+    }, e => { if (mine === generation) fail(e) }), () => {
+      if (mine !== generation) return
+      joining = ''
+      problem = missingInstrument
+      refresh(true)
+    })
   }
   function play(who = first) {
     if (playing) stop()
@@ -248,7 +335,10 @@ export function live(page) {
       await client.start()
       if (mine !== generation) return
       const tempo = doc.bpm
-      await Promise.all([client.load(doc), sound.ready(page.hand.reach)])
+      const [,,bank] = await Promise.all([client.load(doc), sound.ready(page.hand.reach),
+        partner === 'guitar' ? null : recordings(client, partner)])
+      if (mine !== generation) return
+      await seat(partner, bank, mine)
       if (mine !== generation) return
       await client.mode('short', true, 'lead')
       if (mine !== generation) return
@@ -265,10 +355,13 @@ export function live(page) {
     }, e => { if (mine === generation) fail(e) })
   }
   return {
+    get partner() { return partner }, get joining() { return joining },
+    get partnerOutput() { return player?.out },
+    changePartner,
     get tone() { return tone },
-    get busy() { return changing || playing && !ready },
+    get busy() { return !!(changing || switching || joining || playing && !ready) },
     changeTone(rig) {
-      if (this.busy || tone === rig) return
+      if (this.busy || partner !== 'guitar' || tone === rig) return
       const previous = tone
       tone = rig
       const patch = leadMix(original, rig)
@@ -296,6 +389,7 @@ export function live(page) {
     get listening() { return wants }, get first() { return first },
     get status() {
       if (problem) return problem
+      if (joining) return 'Changing players.'
       if (playing && !ready) return 'The band is coming in.'
       if (wants && !client.listening) return 'Waiting for the microphone.'
       if (turn.reply.length) return turn.text
@@ -308,6 +402,8 @@ export function live(page) {
       if (!playing) return play(who)
       first = who
       cancelCall()
+      player?.cancel()
+      waiting = []
       // Drop unsounded notes from the old turn. Withdrawing the plan
       // leaves the band, the tempo and its longer memory in place.
       active = log = tag = null
@@ -324,7 +420,7 @@ export function live(page) {
           await client.mode('off')
           if (mine !== generation) return
           await client.mode('short', true, 'lead')
-          if (mine === generation) switching = false
+          if (mine === generation) { switching = false; refresh(true) }
         }, e => { if (mine === generation) fail(e) })
       }
       refresh(true)

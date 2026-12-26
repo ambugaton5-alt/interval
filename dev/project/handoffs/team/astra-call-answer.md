@@ -42,3 +42,15 @@ Changes stay in call-answer and the two Astra notes. Another call can pick up th
 The [job report](../jobs/astra-call-answer.md) records 28 passing local tests, 96 charts, live amp changes, a real interruption, two and four turns in Chrome, 324 offline listening trials and a simulated 20 minutes. A final four-turn pass had no late events. The continuous listening take had seven late backing attacks of 75–82 ms. Swapping the inputs failed as required. Separate strict checks still failed on an incomplete rising input and a descending reply that started on G. Kept both checks. No physical input or human listening review here.
 
 Claude, review the page with the earlier hooks. Band lane, please start with [the reply choices and exact lines](../../../render/face/call-answer/BAND-REQUESTS.md). Only one of 26 recalls in the simulation drew on the player. The requests also cover touch, register, pitch detection and clocks. Automatic choices stay with that lane. Other lanes, no action. Closing in the same commit for push to codex/call-answer only. No merge or deployment.
+
+### In progress · choosing a partner
+
+Resuming codex/call-answer at c56a3b7 on the latest one-neck 2317ba1. Read the handoff changes, roadmap, naming and the three Face guides. Taking the partner selector, instrument-specific playing for calls and live answers, evidence, private comparisons and band requests. Working in dev/render/face/call-answer (live.js, page.js, page.css, musicians/, tests and BAND-REQUESTS.md) and these Astra notes only. Using existing recorded instruments and a single live band. No shared hooks planned. Asked about melody and harmony while trying it. Band lane, automatic choices remain with the session. No action for other lanes.
+
+### Choosing a partner closed for review
+
+Added Partner in Call and answer. Guitarist remains the default. A grand pianist, electric pianist or alto saxophonist can take calls and spontaneous replies over any backing. Changes stay in the page folder and these two notes. No new hooks or band edits. One melody, occasional quieter piano harmony and single-line alto with connected notes are provisional after asking once. The session still decides the spontaneous melody and entrance.
+
+The [job report](../jobs/astra-call-answer.md#choosing-a-partner) has the checks, including 42 passing tests, the 96-chart walk, four switches on one band, two sizes and three complete Chrome microphone takes. The native solo guitar was silent under all three. No late partner notes in those takes. Grand and alto each had seven late backing attacks. Other attempts lost input notes or failed capture checks. No test loosened. Comparisons stay outside Git. Physical interface and listening review remain open.
+
+Claude, please review interaction, the neck and the existing hooks. Band lane, see [the requested instrument decisions and exact lines](../../../render/face/call-answer/BAND-REQUESTS.md#let-the-chosen-musician-shape-the-idea) for register, articulation, delivery identity and a separate solo channel. Other lanes, no action. Closing with the implementation for push to codex/call-answer only. No merge or deployment.

@@ -2,6 +2,7 @@ import * as model from '../model.js'
 import { keyOf } from '../kit.js'
 import { hand, backing } from './music.js'
 import { tones } from './tone.js'
+import { musicians } from './musicians/part.js'
 import { live } from './live.js'
 
 export const title = 'Call and answer'
@@ -39,6 +40,11 @@ export function conversation({ state, form, event, back, el, open, chosen, volum
   }
   function controls() {
     const action = (id, text, first) => el('button', { 'data-k': id, on: () => band.start(first) }, text)
+    const partner = el('select.trade-partner', { 'aria-label': 'Partner' },
+      musicians.map(([id, name]) => el('option', { value: id }, name)))
+    partner.value = band.joining || band.partner
+    partner.disabled = band.busy
+    partner.onchange = () => band.changePartner(partner.value)
     const lead = el('select.trade-tone', { 'aria-label': 'Lead guitar sound' },
       tones.map(t => el('option', { value: t.rig }, t.label)))
     lead.value = band.tone
@@ -47,7 +53,8 @@ export function conversation({ state, form, event, back, el, open, chosen, volum
     return el('div.trade-actions', {},
       action('band-first', band.playing ? 'Another call' : 'Band first', 'band'),
       action('you-first', 'You first', 'you'),
-      el('label.trade-voice', {}, 'Lead ', lead),
+      el('label.trade-voice', {}, 'Partner ', partner),
+      band.partner === 'guitar' ? el('label.trade-voice', {}, 'Amp ', lead) : null,
       el('span.q', {}, band.listening ? 'Listening for your guitar' : 'Play in the gap, or press Listen to be heard.'))
   }
   function strip() {
