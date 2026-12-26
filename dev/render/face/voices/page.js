@@ -2,6 +2,7 @@
 // The picture opens on both chords. Guess first hides the second one. Then the band comes in and you play one of the three lines through the chords, with less and less on the paper to lean on. And the last chord can be bent: drag one of its strings, and it is called whatever you have made.
 // The chords are the ones that were asked for, sevenths and all, and the notes are found by lead.js. What is said about them is worked out by why.js, never looked up.
 import { sizes } from '../signs.js';
+import { bassLine } from './bass.js';
 import { MOST } from './passage.js';
 import { cut, practiceScore } from '../line/play.js';
 import * as model from '../model.js'; import { clamp, keyOf, mod, makeKey, show, parse, ascii } from '../kit.js';
@@ -26,13 +27,27 @@ export function changes(P, K) {
     let page = book?.current ?? 0;
     const word = () => CHANGES.find(c => c.terms[0] === to), cols = () => made ? made.map(m => ({ symbol: m.symbol, beats: BAR })) : to ? me.k ??= steps(PRESET[to] ?? stepsOf(to)).map(symbol => ({ symbol, beats: BAR })) : given;
     const forget = () => { me.k = me.c = me.w = me.p = near_ = null; }, fresh_ = () => { open.clear(); tries = 0; told = ''; at = 0; forget(); wipe(); };
-    const chords = () => made ? made.map(m => m.c) : me.c ??= cols().map(c => P.chord(c.symbol)), ways = () => me.w ??= roads(chords(), inst(), { loop: cols().length > 2 }), path = () => made ? made.map(m => ({ ...m.g, c: m.c })) : me.p ??= (ways()[place % Math.max(1, ways().length)]?.grips ?? []).map((g, i) => ({ ...g, c: chords()[i] }));
+    const chords = () => made ? made.map(m => m.c) : me.c ??= cols().map(c => {
+      const chord = P.chord(c.symbol);
+      // A song keeps the bass separate. Give the change its written name
+      // without asking any of the three upper voices to play that bass.
+      return chord && c.bass && !chord.name.includes('/') ? { ...chord, name:chord.name + '/' + show(parse(c.bass)) } : chord;
+    }), ways = () => me.w ??= roads(chords(), inst(), { loop: cols().length > 2 }), path = () => made ? made.map(m => ({ ...m.g, c: m.c })) : me.p ??= (ways()[place % Math.max(1, ways().length)]?.grips ?? []).map((g, i) => ({ ...g, c: chords()[i] }));
     const N = () => path().length, best = () => lead(path(), N() > 2), mine = () => line_ ?? (step === 'look' || bend ? [0, 1, 2] : [best()]), beats = () => cols().reduce((n, c) => n + c.beats, 0), tempo = () => bpm || 76, starts = () => { let t = 0; return cols().map(c => (t += c.beats) - c.beats); };
     const nextOf = i => i + 1 < N() ? i + 1 : step !== 'look' && !bend ? 0 : null, cameTo = (c, i) => { const p = path(), was = c ? p[c - 1] : null; return !!was && was.m[i] !== p[c].m[i]; }, role = (c, i, new_ = cameTo(c, i)) => path()[c].t[i].role === 'R' ? 'root' : new_ ? 'colour' : 'tone';
 
     // ---- What is on the paper ----
     // On a phone the pieces come first: closer lines and fewer frets leave them large enough to read.
     const slim = () => innerWidth < 1000;
+    // Layout and the moving ink ask for the same notes on every frame.
+    const bassByPage = new WeakMap();
+    function bass() {
+      if (bend) return null;
+      const page = cols();
+      if (!bassByPage.has(page)) bassByPage.set(page, bassLine(page));
+      return bassByPage.get(page);
+    }
+    const bassSpace = u => bass() ? 3.6 * u : 0;
     const bareOn = pass => step === 'memory' ? pass % 4 > 0 : step === 'alone', darkOn = pass => step === 'alone' && pass % 4 > 1, blank = () => step === 'alone' && !busy || busy && now && !now.plan.counting && bareOn(now.plan.pass), dark = () => busy && now && !now.plan.counting && darkOn(now.plan.pass);
     const shows = (c, i) => !seen ? c === 0 || open.has(i) : !blank() && mine().includes(i);
 
@@ -116,7 +131,7 @@ export function changes(P, K) {
     const romans = () => cols().map(c => c.roman ?? (c.symbol && P.roman(c.symbol)) ?? ''), me = {
       kind: 'idea', id: 'moves', name: 'One chord to the next', labels: null, total: 1, spill: true, get busy() { return busy; }, get played() { return played; }, get said() { return said; }, least: () => slim() ? Math.max(7, ...path().flatMap(h => h.f)) + 1 : 12, side: () => 0, path, plan, cols, chords, mark, stop, get step() { return step; }, get mine() { return mine(); },
       span: () => { const l = path().flatMap(h => h.m), d = bend ? 2 : 0; return [Math.min(...l) - d, Math.max(...l) + d]; }, tight: () => path().some(h => h.m[1] - h.m[0] < 3 || h.m[2] - h.m[1] < 3),
-      tall: (k, u) => { const [a, z] = me.span(); return 5.2 * u + 12.4 * k + Math.max(7, z - a) * Math.max(me.tight() ? 5.6 * k : 5 * k, (slim() ? .82 : 1.2) * u); }, fits: (k, w) => { const n = N(), t = starts(), B = beats(), gap = n < 2 ? 1 : Math.min(...t.slice(1).map((x, i) => x - t[i]), B - t.at(-1)) / B; return n < 3 || gap * (w - 9 * k) > 11.5 * k; },
+      tall: (k, u) => { const [a, z] = me.span(); return bassSpace(u) + 5.2 * u + 12.4 * k + Math.max(7, z - a) * Math.max(me.tight() ? 5.6 * k : 5 * k, (slim() ? .82 : 1.2) * u); }, fits: (k, w) => { const n = N(), t = starts(), B = beats(), gap = n < 2 ? 1 : Math.min(...t.slice(1).map((x, i) => x - t[i]), B - t.at(-1)) / B; return n < 3 || gap * (w - 9 * k) > 11.5 * k; },
       fresh: fresh_, begin() { const s = { ...(o.tonic ? { tonic: o.tonic } : { tonic: 'C' }), scale: o.scale || 'major', tab: 'neck', labels: 'notes' }, ok = P.rig?.(); return ok === false ? { ...s, inst: 'guitar', tuning: 'standard', capo: 0 } : s; },
       scene(s) {
         const p = path(), b0 = model.scene(model.clean({ ...s, tab: 'neck', show: 'root', box: null, octaves: false })), note = (h, i, r, more = {}) => ({ s: h.s0 + i, f: h.f[i], midi: h.m[i], name: h.t[i].name, degree: h.t[i].role === 'R' ? '1' : h.t[i].role, role: r, solid: true, label: h.t[i].name, sub: null, finger: null, hue: null, dim: false, homeCue: false, ring: null, ...more }), notes = [], ink = []; const c = clamp(at, 0, p.length - 1), a = p[c], n = seen ? nextOf(c) : p.length > 1 ? 1 : null, b = n == null ? null : p[n];
@@ -125,7 +140,7 @@ export function changes(P, K) {
       },
       // Time across, one fret to a line upward. Two chords by themselves have the room to stand apart; more of them, or a band, and the paper is ruled by the beat.
       room(g) {
-        const { u, k } = g, [a, z] = me.span(), n = N(), r = 4.3 * k, t = starts(), B = beats(), x0 = g.pic.x + 3.1 * u + r * 1.6, w = g.pic.w - 3.1 * u - r * 1.6 - 1.4 * u, lone = n === 2 && step === 'look' && !busy, X = lone ? [.1, .68] : t.map(b => b / B), y0 = g.pic.y + 4.3 * u + 6.2 * k, y1 = g.pic.y + g.pic.h - .9 * u - 6.2 * k, row = Math.min((y1 - y0) / Math.max(1, z - a), 9.5 * k), mid = (y0 + y1) / 2 + row * (z - a) / 2;
+        const { u, k } = g, [a, z] = me.span(), n = N(), r = 4.3 * k, t = starts(), B = beats(), x0 = g.pic.x + 3.1 * u + r * 1.6, w = g.pic.w - 3.1 * u - r * 1.6 - 1.4 * u, lone = n === 2 && step === 'look' && !busy, X = lone ? [.1, .68] : t.map(b => b / B), y0 = g.pic.y + 4.3 * u + 6.2 * k, y1 = g.pic.y + g.pic.h - bassSpace(u) - .9 * u - 6.2 * k, row = Math.min((y1 - y0) / Math.max(1, z - a), 9.5 * k), mid = (y0 + y1) / 2 + row * (z - a) / 2;
         return { a, z, r, x0, w, row, width: i => w * Math.min((X[i + 1] ?? 1) - X[i], i ? X[i] - X[i - 1] : 1), x: i => x0 + w * X[i], aside: (c, i) => { const h = path()[c], need = 8.7 * k; let s = 0; for (let j = 1; j <= i; j++) { const d = (h.m[j] - h.m[j - 1]) * row; s = d < need && !s ? Math.sqrt(need * need - d * d) : 0; } return s; }, at: b => x0 + w * b / B, y: m => mid - (m - a) * row, end: x0 + w, top: g.pic.y + 1.9 * u, X, lone };
       },
       loose(g) { me.geo = g; const p = path(), R = me.R = me.room(g); me.at = []; return p.flatMap((h, c) => h.m.map((m, i) => { if (!shows(c, i)) return null; const X = R.x(c) + R.aside(c, i); me.at.push({ c, i, x: X, y: R.y(m), key: keyOf(h.s0 + i, h.f[i]) }); return piece(me.at.length - 1, [g.back(X), g.up(R.y(m))], seen ? role(c, i) : c && open.has(i) && cameTo(c, i) ? role(c, i) : h.t[i].role === 'R' ? 'root' : 'tone', h.t[i].name); }).filter(Boolean)); },
@@ -141,7 +156,7 @@ export function changes(P, K) {
         const small = Math.min(k * z.seen(u / k), R.w / 80);
         const word = (id, X, Y, text, px, more) => out.push({ t: 'text', id, p: mm(X, Y), text, size: px / type, ...more });
         // One rule per semitone. Ink and loose pieces share the same paper.
-        for (let m = R.a - 1; m <= R.z + 1; m++) if (y(m) > R.top + 2.4 * u && y(m) < pic.y + pic.h - .5 * u)
+        for (let m = R.a - 1; m <= R.z + 1; m++) if (y(m) > R.top + 2.4 * u && y(m) < pic.y + pic.h - bassSpace(u) - .5 * u)
           out.push({ t: 'line', id: 'fret' + m, at: [mm(pic.x, y(m)), mm(pic.x + pic.w, y(m))], w: 'hair', a: .22 });
         if (!dark()) {
           const rom = romans(), size = Math.min(1.8 * u, ...p.map((h, c) => R.width(c) * .92 / P.wide(h.c.name, '500 10px FaceNews') * 10));
@@ -149,6 +164,24 @@ export function changes(P, K) {
             const on = busy || col >= 0 ? c === col : n > 2 && c === at;
             word('chord' + c, x(c), R.top, h.c.name, size, { face: 'serif', weight: on ? 700 : 500 });
             if (rom[c]) word('roman' + c, x(c), R.top + 1.62 * u, rom[c], Math.max(u, Math.min(small, R.width(c) * .92 / P.wide(rom[c], '500 10px FaceSans') * 10)), { weight: 500, a: .68 });
+          });
+        }
+        // Keep the bass in ink below the three playable strings. Its
+        // labels share the chord centres, even in a split bar.
+        const low = bass();
+        if (low && !blank()) {
+          const floor = pic.y + pic.h - 1.8 * u, heights = low.map(b=>b.height);
+          const hi = Math.max(...heights), lo = Math.min(...heights);
+          const dy = Math.min(.44, 1.5 / Math.max(1,hi-lo)) * u;
+          const Y = i => floor - (low[i].height - (hi+lo)/2)*dy;
+          word('low-tag', pic.x + 1.7*u, floor, 'Bass', 1.03*u, { a:.72, weight:550 });
+          low.forEach(({name}, i) => {
+            const on = i === (col >= 0 ? col : at);
+            const half = Math.min(1.15*u, R.width(i)*.29);
+            word('low-note'+i, x(i), Y(i), name, Math.min(1.38*u,half*1.45), { weight:on ? 700 : 520 });
+            if (!i) return;
+            const pad = Math.min(1.2*u, (x(i)-x(i-1))*.28);
+            out.push({t:'line',id:'low-link'+i,at:[mm(x(i-1)+pad,Y(i-1)),mm(x(i)-pad,Y(i))], w:'line',tone:'ink',a:.56});
           });
         }
         // Each string follows its own pitches. Give the line the same

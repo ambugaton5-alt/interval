@@ -14,10 +14,10 @@ export function songPages(form, tempo, { section, events, focus, win }) {
     const a = Math.max(mark.a, win?.a ?? 0), z = Math.min(mark.z, win?.z ?? Infinity);
     if (!e || z <= a) continue;
     const last = cols.at(-1);
-    if (last?.symbol === e.symbol) {
+    if (last?.symbol === e.symbol && last.bass === e.bass) {
       last.z = z;
       last.beats = z - last.a;
-    } else cols.push({ symbol: e.symbol, roman: e.roman, a, z, beats: z - a });
+    } else cols.push({ symbol: e.symbol, bass: e.bass, roman: e.roman, a, z, beats: z - a });
     if (focus && focus.bar === mark.bar && focus.i === mark.i) first = cols.length - 1;
   }
   // At the last chord show how to get there. Never widen a selection
