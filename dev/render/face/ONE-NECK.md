@@ -66,7 +66,7 @@ A grip stands on the card with what each string is of the chord under it, whenev
 - A lesson's figures play every note as long as it is written. `trim` in the examples is a level, and it had been read as a length, which cut 15,000 notes to two thirds and lost the accents and 200 clicks. Astra's `lesson-beats` measured it.
 - The broken line between strings 3 and 2 is back, with the newest ink. A press on its **+1** switches it.
 - In the plain picture, the one shown without a graphics card, an idea's lines and pieces walk to their new places as they do in the lit one.
-- **Your turn**, at the end of Show: any picture with only home set down. The rest waits, pale, and takes ink as it is heard. (The ink's session)
+- **Your turn**, at the end of Show: any picture with only home set down. The rest waits, pale, and takes ink as it is heard. When two scales with one home are compared it leaves **a gap**: both play the same five notes, and the one that differs is yours to find. (The ink's session)
 - What comes next is pressed pale into the paper and inked when it sounds. The paper itself never glows.
 - Two windows can edit one song and both edits are kept. A loop of part of a song has that part's own drums, tempo and time signature. (Astra)
 - A shelf that can't be read is never written over. The page says so and gives a file of what is there.
