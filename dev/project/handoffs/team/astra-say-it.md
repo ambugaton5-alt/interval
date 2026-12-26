@@ -19,3 +19,7 @@ The live loop supplies the seed and levels. A paired loop's first bar returned t
 ## Saturday practice notes in progress
 
 Hard bars and Old faithful run on their own practice clock. Check a slowed selection on both with tools/practice-note.cjs. Take the active movement, bar and speed in say-it.js. Expose just the local rhythm page's settings for a note if needed. Keep stage.js and the band as they are. Nothing requested from other lanes.
+
+## Close after Saturday practice
+
+In say-it.js read the current practice plan and recall the exercise at its chosen speed and step, paused. Expose a snapshot of the rhythm page in rhythm/page.js. No extra stage hooks. tools/practice-note.cjs passed locally after an early timeout and again in the joined checkout on an isolated runner. Hard bars was on bar 3 at 64 bpm and Old faithful on Memory at 80. No guitar or listening verdict. The owner can use N in Saturday practice and reopen a note with N then Notes. No action for other lanes. Branch only, no release.
