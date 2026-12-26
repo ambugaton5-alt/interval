@@ -27,7 +27,7 @@ try {
     git switch --detach $env:GITHUB_SHA
     node --test "$face/tools/pc-check.test.cjs" "$face/tools/measure.test.cjs"
     if ($WithDrive) {
-        $env:IV_WRITTEN = 'G:\interval-sounds'
+        $env:IV_WRITTEN = 'G:\practice sets'
         node "$face/tools/windows/fixture.mjs"
     }
     $styles = 'funk','rock','lowriff','gallop','swing' | ForEach-Object { "$_ ready in" }

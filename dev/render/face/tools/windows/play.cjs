@@ -12,8 +12,21 @@ async function play() {
     const p = await browser.newPage({ viewport: { width: 3440, height: 1440 } });
     const errors = [];
     p.on('pageerror', e => errors.push(e.name));
+    p.on('requestfailed', r => console.log('Request failed', new URL(r.url()).pathname, r.failure().errorText));
+    p.on('response', r => { if (r.status() >= 400) console.log(r.status(), new URL(r.url()).pathname); });
+    p.on('console', m => { if (/^No new band|^The band|^The sound|^\[Deprecation\]/.test(m.text())) console.log(m.text().slice(0,150)); });
+    p.on('worker', w => console.log('Worker', new URL(w.url()).pathname));
     await p.goto('http://127.0.0.1:41731/stage.html');
     await p.waitForFunction(() => window.stage?.library && stage.band.ready() && stage.ui.panel?.firstVisit);
+    // Run Chrome's own audio graph on its silent output. Hosted VMs
+    // have no physical speakers. Still require a moving clock and signal.
+    await p.evaluate(async () => {
+      const { clock } = await import('./sound.js');
+      const ctx = clock();
+      await ctx.setSinkId({type:'none'});
+      await ctx.resume();
+      console.log('The sound clock', ctx.state, ctx.sampleRate);
+    });
     const key = k => p.keyboard.press(k), pick = k => p.click('[data-k="' + k + '"]');
     await key('/');
     assert(await p.evaluate(() => stage.ui.panel?.id === 'find'), 'First slash did not open Find');
@@ -23,9 +36,10 @@ async function play() {
     const playing = () => p.waitForFunction(() => stage.band.playing() && stage.band.beats(.15), null, { timeout: 120000 });
     try { await playing(); }
     catch (e) {
-      console.log('Playback failure', await p.evaluate(() => ({
+      console.log('Playback failure', await p.evaluate(async () => ({
         panel:stage.ui.panel?.id, style:stage.song.form?.style, state:stage.band.ours.status(),
-        clock:stage.band.ours.raw()?.ctx?.currentTime, playing:stage.band.playing()
+        clock:(await import('./sound.js')).clock().currentTime, playing:stage.band.playing(),
+        reason:stage.band.reason(), last:performance.getEntriesByType('resource').slice(-6).map(x=>new URL(x.name).pathname)
       })), errors);
       throw e;
     }
