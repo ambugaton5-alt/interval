@@ -30,8 +30,9 @@ export function print(g, R, pieces, {doc, bare, showPulls, strokes, start, secon
     line('group'+beat,[[a,cy+1.55*u],[a,cy+1.05*u],[z,cy+1.05*u]],'hair',.58)
     beat+=n
   }
-  for(let j=1;j<doc.bars;j++) {
-    const a=x(j/doc.bars)-Math.min(r+.6*u,w/M.beats*.24)
+  const barBeats = doc.meter.barBeats ?? doc.meter.beats
+  for(let b=barBeats-(doc.meter.countFrom || 0),j=1;b<M.beats;b+=barBeats,j++) {
+    const a=x(b/M.beats)-Math.min(r+.6*u,w/M.beats*.24)
     line('bar'+j,[[a,cy+.9*u],[a,R.end]],'line')
   }
   const gap=w*(M.counts.length>1 ? M.counts[1].x-M.counts[0].x : 1)

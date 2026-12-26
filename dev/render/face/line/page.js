@@ -50,13 +50,14 @@ export function line(P,K) {
     const original = song.key ?? example.key, home = makeKey(original.tonic,original.scale)
     let form = source?.form?.(), events = columns(song, timeline(form,tempo))
     let at = clamp(source?.pos || 0,0,events.length-1), start=at
-    let rig, seed, key=home, offset=0, pending=0, cols=[], win=null, now=null
+    let rig, seed, key=home, offset=0, pending=0, cols=[], win=source?.win ?? null, now=null
     let hand='hold', ink='all', voice=true, copies=false, variant=o.variant==='steps'?'steps':'line'
     let active=false, serial=0, player, error='', plot, first=0, drag, svg
     const charts=new Map()
     const count=()=> (P.geo?.()?.W ?? 1720) >= 2300 ? 8 : 4
     const end=()=>events.at(-1).z
     const index=b=>Math.max(0,events.findLastIndex(c=>c.a<=b+1e-6))
+    if (win) at=start=index(win.a)
     const current=()=>cols[at]
     function write() {
       const l = events.map(e=>{

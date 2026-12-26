@@ -76,7 +76,8 @@ export function layout(input, pass=0) {
   const counts=Array.from({length:Math.round(beats*per)},(_,i)=>{
     const beat=i/per, n=i%Math.round(M.beats*per)
     // A piece cut out of a longer bar keeps the numbers it had there.
-    const text=doc.says?.[i] ?? pulse?.counts[i] ?? (names.length===M.beats*per ? names[n] :
+    const count=M.barBeats && beat%1===0 ? String((M.countFrom+beat)%M.barBeats+1) : null
+    const text=doc.says?.[i] ?? pulse?.counts[i] ?? count ?? (names.length===M.beats*per ? names[n] :
       i%per===0 ? String(Math.floor(beat%M.beats)+1) : '·')
     return {beat, text, x:when(beat,doc.lanes[0].voice)/beats}
   })

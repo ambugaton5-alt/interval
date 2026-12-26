@@ -1,3 +1,4 @@
+import { cut } from './line/play.js';
 import { isSong } from './saved-form.js';
 // The one door between this page and the app's band. The page asks for a song, a place in it, an edit or a stop, and asks where the music is; nothing else passes.
 // The band itself is the app's own, taken whole out of index.html and changed in nothing. A newer band that answers the same few calls can stand behind this door without the page knowing.
@@ -36,14 +37,55 @@ export const shelf = () => { try { const v = JSON.parse(localStorage.getItem('in
 // ---- Playing ----  The band plays with whichever players and style were chosen last, so each song first hands it its own, in the order the app does.
 function hand(s) { if (s.style && B.STYLES[s.style]) B.applyStyle(s.style); B.setPrefs({ rig: null, room: s.room ?? .35 }); B.usePlayers(s.band); B.useBeat(s.beatId && B.prefs.beats?.[s.beatId] ? s.beatId : null); }
 const spec = () => ({ song, tempo: how.tempo || song.tempo, from: how.section || 0, loop: !!how.only, loopSong: !how.only, countIn: !!how.countIn, source: 'stage', ...(how.bar || how.seg ? { jump: { bar: how.bar || 0, half: how.seg || 0 } } : {}) });
+// A passage can start inside a chord. The transport plays time from zero,
+// but the chart and the beat light follow the bar in the original score.
+function passage(song, tempo, win) {
+  const arr = score({ ...song, tempo }), { plan } = cut(arr, win);
+  const source = new Map(), key = m => [m.si, m.bi, m.seg].join();
+  let beat = 0, bar;
+  for (const m of arr.marks) {
+    const beatsPerBar = m.beatsPerBar ?? arr.beatsPerBar, secPerBeat = m.secPerBeat ?? arr.secPerBeat;
+    if (!m.seg) { bar = { beat, t: m.t }; beat += beatsPerBar; }
+    source.set(key(m), { ...m, beatsPerBar, secPerBeat, origin: bar });
+  }
+  const first = source.get(key(plan.marks[0]));
+  const from = first.origin.t + (win.a - first.origin.beat) * first.secPerBeat;
+  plan.beatsPerBar = first.beatsPerBar;
+  plan.marks = plan.marks.map(m => {
+    const old = source.get(key(m));
+    return { ...old, ...m, barStart: old.origin.t - from };
+  });
+  return plan;
+}
+
+function counted(plan) {
+  const { beatsPerBar: beats, secPerBeat: spb } = plan, intro = beats * spb;
+  const clicks = Array.from({ length: beats }, (_, i) => ({ t: i * spb, inst: 'click', k: 'tick', accent: !i, v: .9 }));
+  const events = plan.events.map(e => ({ ...e, t: e.t + intro, ...(e.t0 == null ? {} : { t0: e.t0 + intro }) }));
+  const marks = plan.marks.map(m => ({ ...m, t: m.t + intro, barStart: m.barStart + intro }));
+  return { ...plan, countIn: intro, length: plan.length + intro, events: clicks.concat(events), marks };
+}
+
+async function playPassage(mine) {
+  await Promise.all([B.ensureSounds(song.band, 9000), how.countIn && B.ensureSounds({ drums: { on: true, kit: 'click' } }, 6000)]).catch(() => {});
+  if (turn !== mine) return false;
+  let current = song, bpm = how.tempo || song.tempo, clip = passage(song, bpm, how.win);
+  const plan = cycle => {
+    if (current !== song || bpm !== (how.tempo || song.tempo)) {
+      current = song; bpm = how.tempo || song.tempo; clip = passage(song, bpm, how.win);
+    }
+    return !cycle && how.countIn ? counted(clip) : clip;
+  };
+  return await B.transport.play(B.buildSong(song, { tempo: bpm }), { from: 0, loop: true, plan, alive: () => mine === turn }) !== false;
+}
 let turn = 0;
 export async function play(s, h = {}) {
-  const mine = ++turn; if (!await open()) return false; if (mine !== turn) return false; if (B.playing) B.stop(); song = s; how = h; hand(s); state = 'loading'; tell(); const bpm = how.tempo; let ok = false; try { ok = await B.playSong(spec()); } catch (e) { why = e.message; console.info('The band could not play: ' + e.message); } if (mine !== turn) return false; state = ok ? 'playing' : 'ready'; tell(); if (ok && (song !== s || how.tempo !== bpm)) edit(song); return ok;      // what was changed while the players were coming in
+  const mine = ++turn; if (!await open()) return false; if (mine !== turn) return false; if (B.playing) B.stop(); song = s; how = h; hand(s); state = 'loading'; tell(); const bpm = how.tempo; let ok = false; try { ok = how.win ? await playPassage(mine) : await B.playSong(spec()); } catch (e) { why = e.message; console.info('The band could not play: ' + e.message); } if (mine !== turn) return false; state = ok ? 'playing' : 'ready'; tell(); if (ok && (song !== s || how.tempo !== bpm)) edit(song); return ok;      // what was changed while the players were coming in
 }
 export function stop() { turn++; if (!B) return; if (state !== 'ready') { state = 'ready'; B.stop(); tell(); } }
 // A change to the song that is playing. It goes on from the same place, and is heard when its bar comes round.
-export function edit(s) { song = s; if (state !== 'playing') return; hand(s); B.updateLoop({ song: s, tempo: how.tempo || s.tempo }); }
-export function tempo(v) { how.tempo = v; if (state === 'playing') B.updateLoop({ tempo: v }); }
+export function edit(s) { song = s; if (state !== 'playing') return; hand(s); if (!how.win) B.updateLoop({ song: s, tempo: how.tempo || s.tempo }); }
+export function tempo(v) { how.tempo = v; if (state === 'playing' && !how.win) B.updateLoop({ tempo: v }); }
 export const volume = v => B?.setVolume(v);
 // What the band would play for this song, as it plays it here. For the tests.
 export const score = s => { hand(s); return B.mods.arranger.arrange(B.buildSong(s, { tempo: s.tempo }), { ending: false, realtime: true, engine: 'v2' }); };
@@ -86,7 +128,7 @@ export function where(ahead = 0) {
   if (sec >= arr.length) i = 0;
   else for (let j = 0; j < M.length && M[j].t <= sec + 1e-4; j++) i = j;
   if (p.inCountIn && (p.mark == null || i < 0)) return { counting: true, beat: 0, beats: arr.beatsPerBar };
-  const m = M[Math.max(0, i)], into = sec >= arr.length ? 0 : sec - startOf(arr, m);
+  const m = M[Math.max(0, i)], into = m.barStart != null ? (sec >= arr.length ? m.t : sec) - m.barStart : sec >= arr.length ? 0 : sec - startOf(arr, m);
   const beats = m.beatsPerBar ?? arr.beatsPerBar, spb = m.secPerBeat ?? arr.secPerBeat;
   return { counting: false, section: m.si, bar: m.bi, seg: m.seg, name: m.name,
     beat: Math.max(0, Math.min(beats - 1, Math.floor(into / spb))), beats };
@@ -105,9 +147,10 @@ export function beats(within) {
   if (marks?.[0]?.secPerBeat) {
     for (const m of marks) {
       if (m.t + zero >= c.currentTime + within) break;
-      if (m.seg || m.t + zero + m.secPerBeat * m.beatsPerBar < c.currentTime) continue;
+      if (m.seg && m !== marks[0] || m.t + zero + m.secPerBeat * m.beatsPerBar < c.currentTime) continue;
       for (let i = 0; i < m.beatsPerBar; i++) {
-        const t = zero + m.t + i * m.secPerBeat;
+        const t = zero + (m.barStart ?? m.t) + i * m.secPerBeat;
+        if (t >= zero + length - 1e-6) break;
         if (t >= c.currentTime - 1e-6 && t < c.currentTime + within) out.push({ t, first: !i });
       }
     }

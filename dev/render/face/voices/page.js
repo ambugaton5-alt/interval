@@ -2,9 +2,11 @@
 // The picture opens on both chords. Guess first hides the second one. Then the band comes in and you play one of the three lines through the chords, with less and less on the paper to lean on. And the last chord can be bent: drag one of its strings, and it is called whatever you have made.
 // The chords are the ones that were asked for, sevenths and all, and the notes are found by lead.js. What is said about them is worked out by why.js, never looked up.
 import { sizes } from '../signs.js';
+import { MOST } from './passage.js';
+import { cut, scaleScore } from '../line/play.js';
 import * as model from '../model.js'; import { clamp, keyOf, mod, makeKey, show, parse, ascii } from '../kit.js';
 import { roads, lead, moves, low } from './lead.js'; import { says, because, left, far as farOf, and } from './why.js'; import { named, around, room as reach } from './near.js'; import { stepsOf, CHANGES } from './words.js';
-const LOOSE = 15, MOST = 8, r1 = v => Math.round(v * 10) / 10, FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const LOOSE = 15, r1 = v => Math.round(v * 10) / 10, FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const STEPS = [
   ['look', 'Look', 'Press a chord to hear it, or the number of a string to hear its line alone.'],
   ['play', 'Play', 'The band comes in. The guitar plays your line once, then leaves you three rounds.'],
@@ -20,6 +22,8 @@ export function changes(P, K) {
     const BAR = +(o.meter || '4/4').split('/')[0];
     let to = o.chords || o.cols ? null : o.to || 'vi', given = (o.cols || (o.chords || []).map(symbol => ({ symbol, beats: BAR }))).slice(0, MOST), form = o.form || null, title = o.title || null, made = null, bend = false, seen = true, place = 0, at = 0, step = o.step || 'look', bpm = o.tempo || 0, tries = 0, told = '';
     let line_ = null, busy = false, now = null, col = -1, round = -1, inked = -1, played = [], said = [], miss = null, ear = null, whole = null, drag = null, near_ = null, back = null; const open = new Set();
+    const book = o.book;
+    let page = book?.current ?? 0;
     const word = () => CHANGES.find(c => c.terms[0] === to), cols = () => made ? made.map(m => ({ symbol: m.symbol, beats: BAR })) : to ? me.k ??= steps(PRESET[to] ?? stepsOf(to)).map(symbol => ({ symbol, beats: BAR })) : given;
     const forget = () => { me.k = me.c = me.w = me.p = near_ = null; }, fresh_ = () => { open.clear(); tries = 0; told = ''; at = 0; forget(); wipe(); };
     const chords = () => made ? made.map(m => m.c) : me.c ??= cols().map(c => P.chord(c.symbol)), ways = () => me.w ??= roads(chords(), inst(), { loop: cols().length > 2 }), path = () => made ? made.map(m => ({ ...m.g, c: m.c })) : me.p ??= (ways()[place % Math.max(1, ways().length)]?.grips ?? []).map((g, i) => ({ ...g, c: chords()[i] }));
@@ -33,7 +37,11 @@ export function changes(P, K) {
     const shows = (c, i) => !seen ? c === 0 || open.has(i) : !blank() && mine().includes(i);
 
     // ---- The band ----
-    const base = () => me.b ??= (() => { const f = form && !whole ? form : P.loopOf(cols(), { style: o.style, meter: o.meter }); return P.under(f, tempo()); })();
+    const backing = () => form && !whole ? form : P.loopOf(cols(), { style: o.style, meter: o.meter });
+    const base = () => me.b ??= (() => {
+      const f = backing(), arr = f.page ? scaleScore(f, tempo()) : P.under(f, tempo());
+      return book && !made && !whole ? cut(arr, book.pages[page].win).plan : arr;
+    })();
     // The moments the chords change, in beats. The band's own marks say so, whatever it does to the bars.
     const T = () => { const a = base(), l = a.marks.map(m => m.t / a.length * beats()), want = starts(); return want.map(b => l.reduce((x, y) => Math.abs(y - b) < Math.abs(x - b) ? y : x, l[0] ?? 0)); };
     const plan = cycle => { const a = base(), S = a.secPerBeat, Q = a.length / beats(), pass = Math.max(0, cycle - 1); if (!cycle) return { counting: true, pass: 0, round: -1, secPerBeat: S, beatsPerBar: a.beatsPerBar, barSec: a.barSec, length: a.barSec, events: Array.from({ length: a.beatsPerBar }, (_, b) => ({ t: b * S, inst: 'click', k: 'tick', v: .7, accent: !b })), hits: [], marks: [{ t: 0, si: 0, bi: 0 }] };
@@ -65,12 +73,45 @@ export function changes(P, K) {
 
     // ---- Sound without the band ----
     const strum = (c, t = 0, d = 2.2, hot = () => true) => path()[c].f.map((f, i) => ({ s: path()[c].s0 + i, f, t: t + i * .018, d, v: hot(i) ? .86 : .5, i })).filter(n => mine().includes(n.i)), one = c => { const l = strum(c); perform(l, [{ t: 0, do: () => { col = c; P.redraw(); } }], () => { col = -1; P.redraw(); }); };
-    function hearIt() { const n = N(), gap = n > 2 ? 1.6 : 2, run = n > 2 ? [...path().keys(), 0] : seen ? [0, 1, 0, 1] : [0], p = path(); perform(run.flatMap((c, k) => strum(c, k * gap, gap + .15, i => !k || p[run[k - 1]].m[i] !== p[c].m[i])), run.map((c, k) => ({ t: k * gap, do: () => { col = c; if (seen && c + 1 < n) at = c; P.change({}); } })), () => { col = -1; P.change({}); }); }
+    function hearIt() {
+      if (book && !made) {
+        const t = starts(), s = 60 / tempo(), p = path();
+        perform(p.flatMap((_, i) => strum(i, t[i] * s, cols()[i].beats * s)),
+          t.map((b, i) => ({ t: b * s, do: () => { col = at = i; P.change({}); } })),
+          () => { col = -1; P.change({}); });
+        return;
+      }
+      const n = N(), gap = n > 2 ? 1.6 : 2, run = n > 2 ? [...path().keys(), 0] : seen ? [0, 1, 0, 1] : [0], p = path(); perform(run.flatMap((c, k) => strum(c, k * gap, gap + .15, i => !k || p[run[k - 1]].m[i] !== p[c].m[i])), run.map((c, k) => ({ t: k * gap, do: () => { col = c; if (seen && c + 1 < n) at = c; P.change({}); } })), () => { col = -1; P.change({}); }); }
 
     // ---- The question ----  Every string that is pressed shows where it goes, so there is nothing to lose by guessing.
     const movers = () => moves(path()[0], path()[1]).filter(m => m.by).map(m => m.i), show_ = right => { if (right != null) settleOn('moves', right); seen = true; told = ''; P.change({}); hearIt(); };
     const pick = i => { if (seen || i < 0) return false; const [a, b] = path(), go = movers(); if (open.has(i)) return true; open.add(i); const m = b.m[i] - a.m[i]; if (m) { const rest = go.filter(x => !open.has(x)).length; if (!rest) { show_(!tries); return true; } told = `${a.t[i].name} ${m > 0 ? 'climbs' : 'drops'} ${farOf(m)}. ${rest === 1 ? 'One more.' : 'Two more.'}`; } else { tries++; told = `${a.t[i].name} is in ${b.c.name} too, so it stays.`; } sing(b.s0 + i, b.f[i], .7); P.change({}); return true; };
 
+    function turnPage(delta) {
+      const next = book.pages[page + delta];
+      if (!next) return;
+      const playing = busy;
+      stop(true);
+      hush();
+      page += delta;
+      given = next.cols;
+      place = 0;
+      me.b = null;
+      fresh_();
+      P.change({});
+      if (playing) me.play();
+    }
+    function pages() {
+      if (!book || book.pages.length < 2 || made || whole) return null;
+      const { first, cols } = book.pages[page];
+      const turn = (d, id, name) => el('button.link', {
+        'data-k': 'lines-' + id, disabled: !book.pages[page + d], on: () => turnPage(d)
+      }, name);
+      return el('div.more_', { role: 'group', 'aria-label': 'Chords in this section' },
+        turn(-1, 'prev', 'Previous'),
+        el('span.q', { role: 'status' }, first + '–' + (first + cols.length - 1) + ' of ' + book.count),
+        turn(1, 'next', 'Next'));
+    }
     const romans = () => cols().map(c => c.roman ?? (c.symbol && P.roman(c.symbol)) ?? ''), me = {
       kind: 'idea', id: 'moves', name: 'One chord to the next', labels: null, total: 1, spill: true, get busy() { return busy; }, get played() { return played; }, get said() { return said; }, least: () => slim() ? Math.max(7, ...path().flatMap(h => h.f)) + 1 : 12, side: () => 0, path, plan, cols, chords, mark, stop, get step() { return step; }, get mine() { return mine(); },
       span: () => { const l = path().flatMap(h => h.m), d = bend ? 2 : 0; return [Math.min(...l) - d, Math.max(...l) + d]; }, tight: () => path().some(h => h.m[1] - h.m[0] < 3 || h.m[2] - h.m[1] < 3),
@@ -186,12 +227,12 @@ export function changes(P, K) {
       drop(s, a, b) { if (!bend) return false; const g = made.at(-1).g, i = s - g.s0; if (!(i >= 0 && i < 3) || g.f[i] !== a) return false; const [lo, hi] = reach(g, i, inst(), low(inst(), s)), m = clamp(inst().midi[s] + b, lo, hi); if (push(i, m)) { P.change({}); one(N() - 1); } return true; },
       slips: (s, f) => bend && made.at(-1).g.f[s - made.at(-1).g.s0] === f,
       end() { stop(true); ear?.stop(); ear = null; }, undo() { if (bend && N() > 2) shrink(); },
-      play() { if (step === 'look' || bend || !seen) return hearIt(); if (busy) return stop(); hush(); P.open_(); wipe(); me.b = null; at = 0; if (P.ready()) plan(1); busy = true; P.rhythm.play('moves', plan, tempo(), frame, form && !whole ? form : P.loopOf(cols(), { style: o.style, meter: o.meter })).then(ok => { if (!ok && busy) stop(); }); P.redraw(); },
+      play() { if (step === 'look' || bend || !seen) return hearIt(); if (busy) return stop(); hush(); P.open_(); wipe(); me.b = null; at = 0; if (P.ready()) plan(1); busy = true; P.rhythm.play('moves', plan, tempo(), frame, form?.page && !whole ? null : backing()).then(ok => { if (!ok && busy) stop(); }); P.redraw(); },
       words() {
         me.selection = { seen, to };
-        const p = path(), n = p.length, c = n === 2 ? 0 : clamp(at, 0, n - 1), k = nextOf(c) ?? (n > 2 && !bend ? 0 : null), a = p[c], b = k == null ? null : p[k], home = P.homePc(), why = b && because(a.c, b.c, a, b, home), key_ = makeKey(st().tonic, st().scale), go = v => { step = v; line_ = null; wipe(); me.b = null; at = 0; if (busy) restart(); else P.change({}); }, speed = v => { bpm = clamp(v, 40, 200); wipe(); if (busy) restart(); else P.redraw(); };
+        const p = path(), n = p.length, c = n === 2 ? 0 : clamp(at, 0, n - 1), k = nextOf(c) ?? (n > 2 && !bend ? 0 : null), a = p[c], b = k == null ? null : p[k], home = P.homePc(), why = b && because(a.c, b.c, a, b, home), key_ = makeKey(st().tonic, st().scale), go = v => { step = v; line_ = null; wipe(); me.b = null; at = 0; if (busy) restart(); else P.change({}); }, speed = v => { bpm = clamp(v, 40, 200); me.b = null; wipe(); if (busy) restart(); else P.redraw(); };
         const heading = bend ? el('h1', {}, `${p.at(-2)?.c.name ?? ''} to ${p.at(-1).c.name}`) : title && n > 2 && !made ? el('h1', {}, title) : to && !made ? to === 'loop' ? el('h1', {}, homeKey(me), ' round to ', show(parse(st().tonic)), ' again') : to === 'turn' ? el('h1', {}, 'Two, five, one in ', homeKey(me)) : word() && n > 2 ? el('h1', {}, word().name) : word() && !(cols()[0].symbol[0] === show(parse(st().tonic))[0]) ? el('h1', {}, `${p[0].c.name} to ${p[1].c.name}`) : el('h1', {}, homeKey(me), ` to ${p[1].c.name}`) : el('h1', {}, n > 4 ? 'The lines through it' : p.map(h => h.c.name).join(n > 2 ? '  ' : ' to '));
-        const top = [head('moves', o.from || (word() && !made && n < 3 ? word().name : 'One chord to the next')), heading, to && !made ? homes(me) : null];
+        const top = [head('moves', o.from || (word() && !made && n < 3 ? word().name : 'One chord to the next')), heading, pages(), to && !made ? homes(me) : null];
         if (!seen) { const go_ = movers().length, stay = 3 - go_; return [...top, el('p.read.ask', {}, go_ === 3 ? `${b.c.name} has none of these notes. Press each one to see where it goes.` : go_ === 1 ? `Two of these notes are in ${b.c.name} already. Press the one that has to move.` : `One of these notes is in ${b.c.name} already. Press the two that have to move.`), el('p.told', { role: 'status' }, told), el('div.keys', {}, key('Show me', () => show_()), K.playKey('Hear the chord', hearIt)), cards()]; }
         const gone = [...new Set((n > 2 ? [a] : p).map(h => [h.c, left(h.c, h).filter(Boolean)]).filter(x => x[1].length && !x[0].none).map(([x, l]) => `${x.name} goes without its ${and(l)}`))];
         if (bend) return [...top, el('p.read', {}, p.at(-2).m.every((m, i) => m === p.at(-1).m[i]) ? `${p.at(-1).c.name} again, for now. Bend it into something.` : says(p.at(-2), p.at(-1))), p.at(-2).c.name !== p.at(-1).c.name && (why || made.at(-1).also || p.at(-1).c.none) ? el('p.read.why_', {}, p.at(-1).c.none ? 'No common name for that one. It is no less a chord.' : (() => { const w = because(p.at(-2).c, p.at(-1).c, p.at(-2), p.at(-1), home); return [w?.text, made.at(-1).also ? `${w ? ' ' : ''}Over another bass note it would be ${made.at(-1).also}.` : null]; })()) : null,
@@ -199,13 +240,13 @@ export function changes(P, K) {
         const moving = n === 2 ? movers() : [];
         const cue = moving.length === 1 ? ' Play just the change on string ' + (inst().n - a.s0 - moving[0]) + '.' : '';
         // The reasons belong to looking. Once the band is in, the column says what to do and nothing else, and nothing in it moves with the music.
-        return [...top, step !== 'look' ? null : [n > 2 ? el('h3.pair_', {}, `${a.c.name} to ${b.c.name}`) : null, el('p.read', {}, a.c.name === b.c.name ? 'The same chord again, so everything holds.' : says(a, b) + cue), why && a.c.name !== b.c.name ? el('p.read.why_', {}, why.text) : null],
+        return [...top, step !== 'look' ? null : n === 1 ? el('p.read', {}, 'One chord lasts through these beats.') : [n > 2 ? el('h3.pair_', {}, `${a.c.name} to ${b.c.name}`) : null, el('p.read', {}, a.c.name === b.c.name ? 'The same chord again, so everything holds.' : says(a, b) + cue), why && a.c.name !== b.c.name ? el('p.read.why_', {}, why.text) : null],
           el('div.ladder', { role: 'group', 'aria-label': 'How much help' }, STEPS.map(([v, name]) => el('button', { 'data-k': 'st' + v, 'aria-pressed': String(v === step), on: () => go(v) }, el('i'), el('span', {}, name)))), el('p.note.how_', {}, STEPS.find(s => s[0] === step)[2]),
-          el('div.keys', {}, step === 'look' ? playKeyOf(K.playing(), n > 2 ? 'Hear it go round' : 'Hear the change', () => K.playing() ? hush() : hearIt()) : playKeyOf(busy, 'Play', me.play), step === 'look' ? n === 2 ? key('Somewhere else', () => { hush(); place++; me.p = null; P.change({}); hearIt(); }) : null : listenKey()),
+          el('div.keys', {}, step === 'look' ? playKeyOf(K.playing(), n === 1 ? 'Hear the chord' : n > 2 ? 'Hear it go round' : 'Hear the change', () => K.playing() ? hush() : hearIt()) : playKeyOf(busy, 'Play', me.play), step === 'look' ? n === 2 ? key('Somewhere else', () => { hush(); place++; me.p = null; P.change({}); hearIt(); }) : null : listenKey()),
           step === 'look' ? null : el('div.speed_', {}, el('span.q', {}, 'Your line'), [2, 1, 0].map(i => el('button.fl', { 'data-k': 'iln' + i, 'aria-pressed': String(mine().includes(i)), title: `String ${inst().n - p[0].s0 - i}`, on: () => only(i) }, `String ${inst().n - p[0].s0 - i}`)), el('button.fl', { 'data-k': 'ilnall', 'aria-pressed': String(mine().length === 3), on: () => { line_ = [0, 1, 2]; wipe(); if (busy) restart(); else P.change({}); } }, 'All')),
           step !== 'look' ? el('div.speed_.next_', {}, el('span.q', {}, 'Speed'), el('button.pm', { 'aria-label': 'Slower', 'data-k': 'isp-', on: () => speed(tempo() - 4) }, '−'), el('span.num', {}, String(tempo())), el('button.pm', { 'aria-label': 'Faster', 'data-k': 'isp+', on: () => speed(tempo() + 4) }, '+')) : null,
           el('p.told', { role: 'status' }, said.join(' ')), !busy && miss != null && n > 2 && !whole ? el('div.keys', {}, key('Work on that change', () => { const i = mod(miss - 1, n), l = cols(), pick_ = [l[i], l[miss]]; whole = { given, to, made, place, step, line_: mine(), bpm }; const g = [i, miss].map(x => p[x]); made = g.map(({ c, ...x }, j) => ({ symbol: pick_[j].symbol, c, g: x })); to = null; line_ = whole.line_; wipe(); at = 0; me.b = null; P.change({}); me.play(); })) : null, whole ? el('div.keys', {}, key('Back to the whole of it', () => { const on = busy; if (busy) stop(true); ({ given, to, made, place, step, line_, bpm } = whole); whole = null; wipe(); forget(); me.b = null; at = 0; P.change({}); if (on) me.play(); })) : null,
-          step !== 'look' ? null : el('div.more_', {}, whole ? null : el('button.link', { 'data-k': 'ibend', on: () => { hush(); if (busy) stop(true); if (n === 2) made = null; take(); } }, 'Bend it yourself'), n > 2 && step === 'look' && ways().length > 1 && !made ? el('button.link', { 'data-k': 'iplace', on: () => { hush(); place++; me.p = null; P.change({}); } }, 'Somewhere else on the neck') : null, K.words(['voice-leading'])?.children?.[0] ?? el('button.link', { 'data-k': 'iread', on: () => P.guide('E09') }, 'Read about voice leading')),
+          step !== 'look' ? null : el('div.more_', {}, whole || n < 2 ? null : el('button.link', { 'data-k': 'ibend', on: () => { hush(); if (busy) stop(true); if (n === 2) made = null; take(); } }, 'Bend it yourself'), n > 2 && step === 'look' && ways().length > 1 && !made ? el('button.link', { 'data-k': 'iplace', on: () => { hush(); place++; me.p = null; P.change({}); } }, 'Somewhere else on the neck') : null, K.words(['voice-leading'])?.children?.[0] ?? el('button.link', { 'data-k': 'iread', on: () => P.guide('E09') }, 'Read about voice leading')),
           step === 'look' ? [gone.length ? el('p.note', {}, `Three strings hold three notes, so ${and(gone)} here.`) : null, cards(), n === 2 || to ? songs(['voice-leading'], me.name) : null] : inked >= 0 && played.length ? el('p.note.yours__', {}, 'The yellow line is you. The last three rounds stay on the paper.') : null];
       } };
     // One line by itself, or put with the others. While looking, a press on a line that is alone brings the rest back.

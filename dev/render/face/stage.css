@@ -125,3 +125,6 @@ details.check{margin:.3em 0 .9em}details summary{cursor:pointer;color:var(--ink)
   #panel[data-id=tuner] .gauge text{font-size:5.6px}
   .drill .barr small,.drill .small_{font-size:var(--play-label)}
 }
+/* Keep the two ends of a passage readable beside the neck. */
+.beat-field{display:grid;gap:.35em;margin-block:1em}
+.beat-field select{font:inherit;color:inherit;background:var(--paper);border:1px solid currentColor;border-radius:.28em;padding:.5em;max-width:100%}

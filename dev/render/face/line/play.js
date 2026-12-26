@@ -48,7 +48,7 @@ export function timeline(form,tempo) {
 
 // A scale track is a chart, not a first-band song. Its explicit chord tones
 // include extensions the older chord alphabet cannot always spell.
-function scaleScore(form, tempo) {
+export function scaleScore(form, tempo) {
   const chart = scaleChart(form), spb = 60/tempo, events = [], marks = []
   for (const [bar,b] of chart.bars.entries()) for (const [seg,x] of b.chords.entries()) {
     const t = (b.at+x.t)/T*spb, d = x.d/T*spb, c = x.c
@@ -78,7 +78,7 @@ function carry(events,from) {
   })
 }
 
-function cut(arr,win) {
+export function cut(arr,win) {
   const rows = positions(arr)
   const a = win?.a ?? 0, z = win?.z ?? rows.at(-1).z
   const at = beat => rows.findLast(r=>r.a<=beat)
