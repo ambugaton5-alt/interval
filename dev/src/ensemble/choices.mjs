@@ -31,9 +31,9 @@ export const ask = t => { asked = read(t); word = t; };
 export const wear = doc => word == null || doc.taste != null ? doc : { ...doc, taste: word };
 /** Whether this computer has the band's book. Without it nobody new can play, so nothing else of theirs should turn up alone. */
 let taught = false; export const haveBook = v => { taught = !!v; };
-/** Does this style belong to the new band on this computer? A song that doesn't say its style is asked about in general. */
-const theirs = style => style == null || taught && holds(CHOICES.people.now, style);
+/** Does this style belong to the new band on this computer? A song that doesn't say its style is asked about in general. `people` is what the song or the page says about it, so a song that sends them home sends home what they brought. */
+const theirs = (style, people) => style == null || taught && holds(people, style);
 /** Everything a song goes by, with nothing left open. `style` is the song's: what nobody has asked for only holds where Owner chose the new band. */
-export function tasteOf(t = null, style = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); return Object.fromEntries(NAMES.map(k => { const v = own?.[k] ?? asked?.[k] ?? (k === 'rest' || theirs(style) ? CHOICES[k].now : false); return [k, Array.isArray(v) ? v : !!v]; })); }
+export function tasteOf(t = null, style = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); const them = theirs(style, own?.people ?? asked?.people ?? CHOICES.people.now); return Object.fromEntries(NAMES.map(k => { const v = own?.[k] ?? asked?.[k] ?? (k === 'rest' || them ? CHOICES[k].now : false); return [k, Array.isArray(v) ? v : !!v]; })); }
 /** Does a choice hold for this style? */
 export const holds = (v, style) => Array.isArray(v) ? v.includes(style) : !!v;
