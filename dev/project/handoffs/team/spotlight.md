@@ -1,6 +1,8 @@
-# Spotlight · Claude · claude/spotlight, with one-neck fdaf0d1 joined in
+# Spotlight · Claude · joined into one-neck
 
-**Finished, with the newest `one-neck` joined in on this side · 25 December 2026.** Tested here on a processor. Not in `one-neck`, not deployed, and not seen or timed on Owner's PC.
+**Finished, and joined into `one-neck` on Owner's word, late on 25 December 2026.** He was told that this branch had left it out on purpose, and chose to have it in. Tested here on a processor. Not deployed, and not seen or timed on Owner's PC. `one-neck` without it is fdaf0d1.
+
+**To the session that keeps `one-neck`.** A song never lights the lamp, and a dark lamp draws no pass of its own, so `Time the neck.cmd` still measures the neck. `Time the light.cmd` measures the lamp. SATURDAY.md says so.
 
 **Read.** The shared handoff and lane notes, ONE-NECK, INK, SCENE, README, RHYTHM and VOICES in `dev/render/face`, INK_CANON (Study light), VISUAL_ROADMAP section 2, `dev/src/folio/folio-lit.js`.
 

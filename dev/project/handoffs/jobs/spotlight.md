@@ -1,24 +1,24 @@
 # Spotlight
 
-Claude, 25 December 2026. Branch `claude/spotlight`. It holds everything `one-neck` had at fdaf0d1, that evening. It is not in `one-neck`: the light has never run on a graphics card, and that branch is timed without it first. Not deployed. `main` was not touched. The light before the join is at 0d02958.
+Claude, 25 December 2026. Written on `claude/spotlight` and joined into `one-neck` late that evening, on Owner's word. Not deployed. `main` was not touched. To go back: `one-neck` without the light is fdaf0d1, and the light before the join is 0d02958.
 
 **The study light is a lamp now.** It has a size, a height and a shade. It throws shadows, shines in the glaze and rakes the paper. It is carried from place to place, near ones in the light and far ones in the dark. Every page asks for it in one language, and one sentence decides where it goes: *the light falls on what changes*. In five of the fourteen places you listed, and in half of the twelve pictures, the right answer turned out to be no light at all.
 
 Nobody has seen it on your card, and nobody has timed it. `Time the light.cmd` does that.
 
-**The newest `one-neck` is joined in here.** Six files clashed: `ONE-NECK.md`, `face.js`, `flat.js`, `idea-pictures.js`, `show.wgsl` and `stage.js`. The pages that had come since each got their light, and their open question looked at: Five boxes, Out of the box, Circle of Fifths, One note, two homes (and Which home by ear), One sound, several places, Hard bars, One note and its octaves, the Theory map, and *Your turn* on the neck itself. In those pages only the body of `spot` was changed. The pictures are printed now, with clay only on the note you press, and that suits the light far better than before: six of the twelve earn it, where it was four and barely.
+**The join.** Six files clashed: `ONE-NECK.md`, `face.js`, `flat.js`, `idea-pictures.js`, `show.wgsl` and `stage.js`. The pages that had come since each got their light, and their open question looked at: Five boxes, Out of the box, Circle of Fifths, One note, two homes (and Which home by ear), One sound, several places, Hard bars, One note and its octaves, the Theory map, and *Your turn* on the neck itself. In those pages only the body of `spot` was changed. The pictures are printed now, with clay only on the note you press, and that suits the light far better than before: six of the twelve earn it, where it was four and barely.
 
 ## Look at this first
 
 ```
 cd C:\dev\Interval
-git fetch origin claude/spotlight
-git worktree add C:\dev\spotlight claude/spotlight
-cd C:\dev\spotlight
+git fetch origin one-neck
+git worktree add C:\dev\one-neck one-neck
+cd C:\dev\one-neck
 node dev/render/face/serve.mjs
 ```
 
-If the folder is there already: `cd C:\dev\spotlight`, then `git pull origin claude/spotlight`.
+If the folder is there already: `cd C:\dev\one-neck`, then `git pull origin one-neck`.
 
 1. **http://127.0.0.1:41760/stage.html**, Library, One chord to the next, G7 to C. Answer it, or press Show me, and watch the lamp come up. Then point at *B climbs a half step to C* and at *F drops a half step to E*.
 2. Mode ruler. Press Brighter and Darker a few times.
@@ -38,6 +38,7 @@ All but the last are traced, on a processor, so a little grainy.
 | [Close up](spotlight/close.webp) | Shadows, the mark in the glaze, raked paper |
 | [Mode ruler](spotlight/ruler.webp), [Why the shape bends](spotlight/seam.webp) | Before and after |
 | [A near move](spotlight/strip-near.webp), [a far one, three ways](spotlight/strip-far.webp) | Film strips. In real time: [near](spotlight/near.mp4), [far](spotlight/far.mp4) |
+| [After the join](spotlight/joined.webp) | One chord to the next, Five boxes and Out of the box, with the smooth edge. The pictures above it still have the steps, if you look closely |
 | [Words, and the lamp in your hand](spotlight/new.webp) | On the plain neck |
 
 ## 1 · What you said about the old one, checked
@@ -71,7 +72,7 @@ One scene, two pieces, green and orange. The traced ones are flattered a little:
 
 Heitz, Hill and McGuire multiply a light known exactly by a shadow found by chance, and clean the shadow. Your guess about the clay was right: its shapes are known, so the shadow can be found by looking at fixed spots on the lamp, with no chance in it. I could not open the paper itself. I read [NVIDIA's page](https://research.nvidia.com/publication/2018-05_Combining-Analytic-Direct), excerpts, and the authors' [talk](https://www.advances.realtimerendering.com/s2018/s2018_real_time_correct_soft_shadows.pdf). Linearly transformed cosines were not needed: for a level disc over level paper there is an exact sum.
 
-Two things I had wrong, and the checks found. On a small pool, where the shade's opening is round, the edge was 4 per cent too bright, because I had only ever looked at a long straight one. It is measured strip by strip now. And my first comparison sheet showed b) as almost perfect on clay by night. That was the truth compared with itself: a traced layer from an earlier test was still on the page. The sheet here is the second one, with a check that the layer shown is the formula's.
+Three things I had wrong. The last I found by looking, after every check had passed: the soft edge of the pool went down in visible steps to the left and right, because the lamp was summed in eight whole strips and each one that went dark did so at once. Up to a quarter of the lamp could go in a tenth of a millimetre. The strips now share out what the opening leaves of the lamp, and the edge falls exactly as fast as a real disc allows. `point.cjs` and `lamp.cjs` both look for steps now, and the old version fails both. The numbers in the table above are from before this. The other two the checks found. On a small pool, where the shade's opening is round, the edge was 4 per cent too bright, because I had only ever looked at a long straight one. It is measured strip by strip now. And my first comparison sheet showed b) as almost perfect on clay by night. That was the truth compared with itself: a traced layer from an earlier test was still on the page. The sheet here is the second one, with a check that the layer shown is the formula's.
 
 **The room** goes down in two movements, a scrim over the window and the eye closing, the eye quick and the room slow. By day the pool is about twice as bright as what lies round it, by night 2.4 times. Museums aim at [about three](https://www.nelson-atkins.org/?p=21474). I stopped short of that because of your third standard: at three, by night, the string names no longer reach 4.5 to 1.
 
@@ -141,11 +142,11 @@ What I read: the 2007 paper, and the other two studies in the thesis. Of the res
 
 | | Checks | Holds |
 | --- | --- | --- |
-| `point.cjs` | 5,257 | The language on every instrument and tuning, both hands, both ways up. Sentences. Contrast of ink outside the pool |
-| `carry.cjs` | 113,395 | Movement: no jump, nothing lit on the way, there before the sound, still at rest, reduced motion |
-| `uses.cjs` | 1,504 | Every page against the table, in seven ways to string and hold it. No light in any open question, in twelve keys on guitar and three on the rest, nor when its words are pointed at (two keys). Off everywhere |
+| `point.cjs` | 5,307 | The language on every instrument and tuning, both hands, both ways up. Sentences. Contrast of ink outside the pool |
+| `carry.cjs` | 113,400 | Movement: no jump, nothing lit on the way, there before the sound, still at rest, reduced motion |
+| `uses.cjs` | 1,640 | Every page against the table, in seven ways to string and hold it. No light in any open question, in twelve keys on guitar and three on the rest, nor when its words are pointed at (two keys). Off everywhere |
 | `clay.cjs` | 8 | Letters on clay outside the pool, in the finished picture |
-| `lamp.cjs` | 16 | The lamp of every frame against the same lamp traced, on four glazes, on paper, in edges and shadows |
+| `lamp.cjs` | 18 | The lamp of every frame against the same lamp traced, on four glazes, on paper, in edges and shadows |
 
 **The suites that were there** give the same results as on the untouched code, with my changes in: `pens`, `signs`, `arcs`, `menu`, `figures`, `write`, `addresses`, `bench`, `changes`, `press`, `ideas`, `stage`, `pictures`, `voices`, `rhythm`, `playing`, `scale` and the unit tests all pass. `rhythm` had one failure over timing in my run of the untouched code and none now, which is luck and not my doing. Two do not pass, before and after alike:
 

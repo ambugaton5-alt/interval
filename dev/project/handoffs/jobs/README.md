@@ -28,7 +28,9 @@ All of Astra's branches up to 25 December, 15:00, are on `one-neck` and in use: 
 
 Joined that evening: `steady-beat`, `pc-day`, `claude/living-ink` up to `f248e23` and `claude/band-brain` up to `4b8eb9a`, for metal and prog only.
 
-Not joined: `claude/spotlight` (finished, never run on a graphics card, judged by itself first), `already-drawn`, `chord` and `distance` (finished, next in line), `claude/grips` (being redrawn) and the improviser on `claude/band-brain` (unheard). `claude/tone-and-band` is research for a listening test that has not been held.
+`claude/spotlight` came last, late that evening, on Owner's word ([its report](spotlight.md)). `one-neck` without it is fdaf0d1.
+
+Not joined: `already-drawn`, `chord` and `distance` (finished, next in line), `claude/grips` (being redrawn) and the improviser on `claude/band-brain` (unheard). `claude/tone-and-band` is research for a listening test that has not been held.
 
 ### wording-changes
 **Why.** `lesson-wording` found 294 sentences whose shortest true wording is known, and 63 it wasn't sure of.
