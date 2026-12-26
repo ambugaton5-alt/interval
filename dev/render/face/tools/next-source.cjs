@@ -1,0 +1,42 @@
+const assert=require('node:assert/strict');
+const browser=require('./pc-browser.cjs');
+browser(async(p,ready)=>{
+  const inspect=()=>p.evaluate(()=>document.querySelector('[data-k="sound-source"]')?.innerText);
+  const boot=async()=>{
+    await p.evaluate(()=>{
+      stage.go('play');
+      stage.openSong(stage.list.find(t=>t.id==='v2:four-chords-g'));
+      stage.open({id:'players'});
+    });
+  };
+  const click=k=>p.locator('[data-k="'+k+'"]').click({timeout:7000});
+  await boot();
+  assert.match(await inspect()||'',/First band.*app recordings/i);
+  await p.route('**/dev/ensemble/live/able',r=>r.fulfill({json:{able:false}}));
+  await click('newband');
+  await p.waitForFunction(()=>stage.band.ready());
+  await p.evaluate(()=>stage.start(0));
+  await p.waitForFunction(()=>stage.band.playing());
+  if(process.env.PLANT==="source") await p.evaluate(()=>document.querySelector('[data-k=sound-source]').textContent="Studio library");
+  assert.match(await inspect(),/New band.*app recordings.*studio library.*unavailable/is);
+  assert.match(await p.locator('[data-k=players]').innerText(),/app recordings/i);
+  await browser.shots(p,'source');
+  await p.evaluate(()=>stage.halt());
+  await click('oldband');
+  assert.match(await inspect(),/First band.*app recordings/i);
+  assert.doesNotMatch(await inspect(),/unavailable/);
+  await p.route('**/rig/nam-engine.wasm',r=>r.abort());
+  await p.reload();await ready();await boot();
+  await click('newband');
+  await p.waitForFunction(()=>stage.band.reason()&&!stage.band.ready(),null,{timeout:8000});
+  await p.evaluate(()=>stage.start(0));
+  await p.waitForFunction(()=>stage.player.playing()==='song');
+  assert.match(await inspect(),/new band.*unavailable.*strum/is);
+  assert.match(await p.locator('[data-k=players]').innerText(),/strum/i);
+  await p.evaluate(()=>stage.halt());
+  await click('oldband');
+  assert.match(await inspect(),/First band.*app recordings/i);
+  const studio=await p.evaluate(async()=> (await import('/dev/render/face/bands.js')).source({isNew:true,ready:true,studio:true}));
+  assert.match(studio.detail,/New band.*studio library/i);
+  console.log('Sound source · first band, new band on app recordings, unavailable band, plain strum, recovery and studio label');
+});

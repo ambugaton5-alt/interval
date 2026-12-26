@@ -15,3 +15,16 @@ export const volume = v => { app.volume(v); ours.volume(v); }, where = a => now.
 /** A rhythm by itself, on the same clock. The song's band makes room for it. */
 export const round = (plan, bpm, song) => { if (now !== app) now.stop(); return app.round(plan, bpm, song); }, turning = app.turning, under = app.under, parts = app.parts, seat = app.seat, groove = (s, i) => app.groove(s, i);
 export const loop = app.loop, styles = app.styles, players = app.players, tap = app.tap, grid = () => now === app ? app.grid() : null, save = (s, kind, bpm) => (mine(s) ? ours : app).save(s, kind, bpm);
+
+// Read the engine that actually opened. A saved band preference says nothing
+// about whether the studio library was reachable on this launch.
+export function source(info = { isNew:isNew(), ready:ready(), studio:ours.studio(), reason:reason() }) {
+  const name = info.isNew ? 'New band' : 'First band';
+  if (!info.ready) return info.reason
+    ? { short:'Strum only', detail:name + ' unavailable. Play uses a plain strum.' }
+    : { short:'', detail:name + ' · Loading sounds…' };
+  if (info.isNew && info.studio) return { short:'Studio', detail:'New band · Studio library' };
+  return info.isNew
+    ? { short:'App recordings', detail:'New band · App recordings. The studio library is unavailable.' }
+    : { short:'', detail:'First band · App recordings' };
+}
