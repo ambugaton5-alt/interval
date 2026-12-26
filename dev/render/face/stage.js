@@ -1105,12 +1105,21 @@ const songBars = (o = {}) => withBand(() => {
 const SPOT = [1, 3, 7, 16, 35], keepSpot = s => { const l = store.spots || [], was = l.find(x => x.id === s.id && x.at === s.at && x.size === s.size), now = Date.now(), fresh = !was || was.due <= now, n = was ? fresh ? Math.min(SPOT.length - 1, was.n + 1) : was.n : 0; keep({ spots: [{ ...s, n, met: now, due: fresh ? now + SPOT[n] * 864e5 : was.due }, ...l.filter(x => x !== was)].slice(0, 24) }); }, openSpot = (s, due) => { const t = [...list, ...mineOf()].find(x => x.id === s.id); if (!t) return fill($('caption'), 'That song isn’t on the shelf any more.'); if (song?.id !== t.id || visit) openSong(t); songBars({ at: s.at, size: s.size, win: s.win, bpm: s.bpm, full: Number.isInteger(s.full) && s.full >= 40 && s.full <= 240 ? s.full : undefined, step: due ? 'alone' : 'play' }); };
 const songRhythm = () => withBand(async () => {
   const s = song, form = whole(), passage = visit?.passage, at = ui.section, tempo = state.tempo;
+  const current = band.playing() ? band.where() : s.events[state.pos];
   const { songParts } = await import('./rhythm/song.js');
   if (song !== s) return;
-  const part = songParts(i => form.page ? IntervalGroove.make({meter:form.meter}) : band.groove(form, i), s.sections, tempo, passage);
+  const drums = await band.drumScore(form,tempo).catch(()=>null);
+  if (song !== s || ex) return;
+  const source = i => {
+    if (form.page) return IntervalGroove.make({meter:form.meter});
+    const d = band.groove(form,i);
+    if (form.next && drums?.[i]) d.feel = null;
+    return d;
+  };
+  const part = songParts(source, s.sections, tempo, passage, {drums,current});
   const first = passage?.win && bounds(form, tempo, at)[passage.win.a];
   const grip = i => {
-    const c = s.sections[i].bars[first?.bar ?? 0]?.[first?.seg ?? 0];
+    const c = s.sections[i].bars[first?.bar ?? part(i).first]?.[first?.seg ?? 0];
     if (!c) return null;
     const midi = model.instrument(state).midi;
     const notes = strumOf(c.symbol).map(({s,f}) => ({ s, f, n:midi[s]+f })).sort((a,b) => a.s-b.s);

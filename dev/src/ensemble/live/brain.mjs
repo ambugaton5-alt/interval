@@ -24,7 +24,7 @@ const TODO = {
   bank: m => { const s = m.small && BANKS[m.name].small || BANKS[m.name], parts = m.parts.map(p => { const L = align(p.L, m.meta.mark, m.meta.sr || 44100), R = p.R ? align(p.R, m.meta.mark, m.meta.sr || 44100) : undefined; return R ? { L, R } : { L }; }), b = pack(m.meta, parts, { ...s, name: m.name }); say({ k: 'done', id: m.id, value: b }, [b.L.buffer, ...(b.R ? [b.R.buffer] : [])]); return SENT; },
   load: async m => { await learned; const was = tr.on; if (was) tr.stop(); tr.load(m.doc); if (m.first) tr.song.first = m.first; const it = sketchOf(tr.song); idle(); return it; }, made: m => machine(m.made),
   open: m => { if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); return sketchOf(tr.song); }, save: () => tr.song.save(),
-  play: m => { worst = stall = 0; if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; tr.now = () => frame + Math.round((performance.now() - heardAt) * SR / 1000); tr.play(tr.now(), { bar: m.bar, chart: m.chart, seg: m.seg, only: m.only, win: m.win }); return true; }, stop: () => { tr.stop(); return true; },
+  play: m => { worst = stall = 0; if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; tr.now = () => frame + Math.round((performance.now() - heardAt) * SR / 1000); tr.play(tr.now(), m); return true; }, stop: () => { tr.stop(); return true; },
   /** Any of the song's own verbs: setChord, setKey, lock, tell, extend, undo … */
   edit: m => busy = busy.catch(() => {}).then(() => edit(m)),
   adopt: m => { tr.frozen = null; if (m.drop) tr.song.undo(); else { tr.fresh = true; tr.adopt(m.why); } return sketchOf(tr.song); },
@@ -33,6 +33,7 @@ const TODO = {
   careful: async m => { careful = await Careful.make({ wasm: m.wasm, numbers: m.numbers }); return true; },
   listen: m => { ear = careful ? new Both() : new Hearing(); careful?.reset(); port.postMessage({ k: 'listen', on: m.on, sensitivity: m.sensitivity, careful: !!careful }); if (!m.on) tr.hear(ear.lost(frame)); else tr.hear(ear.back(frame)); return true; },
   harmonise: m => harmonise(m.melody, m.options), alternatives: m => alternatives(tr.song.chart, m.bar, m.slot, m.melody), treatments: m => treatments(m.sym, m.midi, tr.song.chart.key), explain: () => decisive(tr.song.score()), because: m => because(tr.song.score(), m.bar, m.who), audit: () => audit(tr.song.score()), modes: () => ({ MODES, NAME }),
+  drumBars: async m => { await learned; return tr.drumBars(m); },
   midi: () => toMidi(tr.song.score(), tr.song.events(), { title: tr.song.doc.title }), events: m => ({ events: tr.song.events(m.options), seconds: tr.song.score().len / 1680 * 60 / tr.song.score().bpm, sheet: tr.song.sheet() }),
   /** Practice help: drill = { every, faster, top, key }, gaps = { every, out }. Leave one out to turn it off. */
   practise: m => { tr.drill = m.drill || null; tr.gaps = m.gaps || null; tr.rounds = 0; return true; }, watch: m => { tr.watch = !!m.on; return true; },

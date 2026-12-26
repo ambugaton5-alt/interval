@@ -1,4 +1,5 @@
 import '../../../../groove.js';
+import { withDrums } from './performance.js';
 const G = globalThis.IntervalGroove;
 
 // The chart has already been trimmed to whole bars. An optional pair
@@ -31,16 +32,25 @@ export function selection(doc, bars, win) {
   return { ...result, bars:1, meter };
 }
 
-export function songParts(source, sections, tempo, passage) {
+export function songParts(source, sections, tempo, passage, {drums, current} = {}) {
   const parts = [];
   return i => {
     if (parts[i]) return parts[i];
-    const d = source(i), silent = !d.lanes.length;
+    const size = sections[i].bars.length, rows = drums?.[i];
+    const count = passage ? size : Math.min(size,4);
+    const first = !passage && rows && current?.section === i ? Math.floor(current.bar/4)*4 : 0;
+    const bars = Math.min(count,size-first);
+    const pattern = { ...source(i), tempo };
+    const d = rows ? withDrums(pattern, rows, first, bars) : pattern;
+    const silent = !d.lanes.length;
     const hits = () => Array.from({ length:d.meter.beats }, (_, b) =>
       ({ at:`1.${b + 1}`, v:b ? .7 : .95, marks:b ? [] : ['accent'] }));
     const score = silent ? { ...d, bars:1, tempo, lanes:[{ voice:'click', div:1, hits:hits() }] }
       : { ...d, tempo };
-    const doc = passage ? selection(score, sections[i].bars.length, passage.win) : score;
-    return parts[i] = { doc, note:silent ? 'Only the beat is shown here.' : null };
+    const doc = selection(score, bars, passage?.win);
+    const range = size === bars ? '' : bars === 1 ? `Bar ${first+1}. ` : `Bars ${first+1}–${first+bars}. `;
+    const label = silent ? 'Only the beat is shown here.' : !rows ? 'Style pattern. The drum part is unavailable.'
+      : d.lanes.some(l=>l.voice.startsWith('drums.')) ? 'Drum strokes from the band.' : '';
+    return parts[i] = { doc, first, note:(range + label).trim() };
   };
 }

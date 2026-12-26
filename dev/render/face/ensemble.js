@@ -1,6 +1,7 @@
 // The new band behind the same door. It answers every call band.js answers, so the page never has to know which band is playing.
 // It takes two kinds of song: a track made from a scale (over.js), which is already in its own words, and a song in the app's form, whose chords, key, tempo and players are carried across.
 // On the PC it plays through the sample library, if the program that serves this page can reach it. Anywhere else it uses the app's own recordings.
+import { wear } from '../../src/ensemble/choices.mjs';
 import * as sound from './sound.js'; import * as over from './over.js'; import { keyOf } from './kit.js'; import { Band, phone } from '../../src/ensemble/live/client.mjs';
 const SR = 48000, T = 1680, told = new Set(), moves = new Set(), tell = () => { for (const f of told) f(); }; let B = null, opening = null, state = 'closed', why = '', doc = null, how = {}, loaded = '', rounds = null, struck = [], loud = 1, turn = 0, pending = null, face = null, news = null;
 export const on = f => { told.add(f); return () => told.delete(f); }, status = () => state, reason = () => why, ready = () => !!B, playing = () => !!B && state === 'playing', busy = () => called && (state === 'opening' || state === 'loading'), studio = () => !!B?.studio;
@@ -26,7 +27,7 @@ let coming = null; // the change was worked out in the last bar and lands where 
 const bare = d => { const { page, ...rest } = d; void page; return rest; }, key = d => JSON.stringify(Object.keys(d).sort().filter(k => !LEAVE.includes(k)).map(k => [k, d[k]]));
 /** Whatever the page hands over, in this band's own words. */
 export const docOf = form => form.page ? form : over.fromApp(form), forms = () => ({ doc, face });
-const dressed = form => { const d = bare(docOf(form)); return !form.page && how.tempo && how.tempo !== d.bpm ? { ...d, bpm: how.tempo, pace: d.pace || d.bpm } : d; };
+const dressed = (form, bpm = how.tempo) => { const d = bare(docOf(form)); return !form.page && bpm && bpm !== d.bpm ? { ...d, bpm, pace: d.pace || d.bpm } : d; };
 export const build = () => { throw new Error('the page builds these itself'); }, yours = () => [], shelf = () => ({ favs: [], recents: [] });
 
 // ---- Playing ----
@@ -47,6 +48,21 @@ export async function play(form, h = {}) {
 }
 let loading = Promise.resolve(); const load = d => { const p = loading.catch(() => {}).then(() => B.load(d)); loading = p; return p; };
 /** Bring in the players for a track that is open, so that Play answers at once. */
+/** Rhythm reads drum strikes in chart order, without changing playback. */
+export async function drumScore(form, tempo) {
+  if (!await open()) return null;
+  const d = dressed(form, tempo), live = key(d) === loaded;
+  const p = live && spot();
+  const i = p ? barAt(p.s, Math.max(p.t, p.s.start)) : 0;
+  const at = p ? Math.max(0, i - p.s.bars[i].ci) : 0;
+  const rows = await B.ask('drumBars', { doc: live ? null : wear(d), at });
+  const result = [], map = over.barsOf(form);
+  rows.forEach((hits, k) => {
+    const { section, bar } = map.of(k);
+    (result[section] ??= [])[bar] = hits;
+  });
+  return result;
+}
 export async function warm(form) { if (!await open() || state !== 'ready') return; const d = dressed(form), k = key(d); if (k === loaded) return; loaded = ''; try { await load(d); if (state === 'ready') loaded = k; } catch { /* Play will say what is wrong */ } }
 export function stop() { turn++; gen++; if (running) loaded = ''; running = waiting = called = false; if (!B) return tell(); coming = null; if (pending) { pending = null; loaded = ''; } if (state !== 'ready') { state = 'ready'; B.stop().catch(() => {}); struck = []; tell(); } }
 export function edit(form) { doc = form; want = dressed(form); run(); }

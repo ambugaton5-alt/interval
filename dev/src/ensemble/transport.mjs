@@ -14,6 +14,28 @@ export class Transport {
   constructor({ drummers = null, post = () => {}, tell = () => {}, horizon = .15 } = {}) { Object.assign(this, { drummers, post, tell, horizon, mode: 'off', full: true, instrument: 'lead', on: false, leg: null, next: null, n: 0, latency: 0, heardAny: 0, range: null, seen: 0, countIn: false, drill: null, gaps: null, watch: false, rounds: 0 }); }
   load(doc) { this.song = doc instanceof Song ? doc : new Song(resumed(doc, this.song?.doc), { drummers: this.drummers }); return this; }
 
+  // The same written events used for playback and export. Read without
+  // loading a different song onto the live transport or cutting off a note.
+  drumBars({ doc, at = 0 }) {
+    const song = doc ? new Song(doc, { drummers: this.drummers }) : this.song;
+    const { tl, tracks } = song.score(), rows = [];
+    const start = tl.bars[at]?.at ?? 0;
+    // A written bar may appear in several choruses. Prefer the current pass.
+    const played = new Map();
+    for (const b of tl.bars) {
+      const first = played.get(b.ci);
+      if (!first || (first.at < start && b.at >= start)) played.set(b.ci, b);
+    }
+    for (const i of played.keys()) rows[i] = [];
+    if (song.silent().includes('drums')) return rows;
+    for (const { t, lane, v } of tracks.drums ?? []) {
+      const b = tl.barAt(Math.max(0,t));
+      if (b.i === played.get(b.ci)?.i && t < b.at + b.len)
+        rows[b.ci].push({ beat: Math.max(0, t - b.at) / T, lane, v });
+    }
+    return rows;
+  }
+
   /** Where the ears are, in written time, for a frame of audio. */
   tick(leg, frame) { return ((frame - leg.zero) / SR - LEAD) * leg.bpm / 60 * T; }
   frame(leg, t) { return Math.round(leg.zero + (t / T * 60 / leg.bpm + LEAD) * SR); }

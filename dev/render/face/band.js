@@ -1,4 +1,5 @@
 import { cut } from './line/play.js';
+import { drumSections } from './rhythm/performance.js';
 import { isSong } from './saved-form.js';
 // The one door between this page and the app's band. The page asks for a song, a place in it, an edit or a stop, and asks where the music is; nothing else passes.
 // The band itself is the app's own, taken whole out of index.html and changed in nothing. A newer band that answers the same few calls can stand behind this door without the page knowing.
@@ -67,7 +68,8 @@ function counted(plan) {
 }
 
 async function playPassage(mine) {
-  await Promise.all([B.ensureSounds(song.band, 9000), how.countIn && B.ensureSounds({ drums: { on: true, kit: 'click' } }, 6000)]).catch(() => {});
+  await Promise.allSettled([B.ensureSounds(song.band, 9000), how.countIn && B.ensureSounds({ drums: { on: true, kit: 'click' } }, 6000),
+    B.getEngine() === 'v2' && B.ensureBandV2()]);
   if (turn !== mine) return false;
   let current = song, bpm = how.tempo || song.tempo, clip = passage(song, bpm, how.win);
   const plan = cycle => {
@@ -90,6 +92,20 @@ export const volume = v => B?.setVolume(v);
 // What the band would play for this song, as it plays it here. For the tests.
 export const score = s => { hand(s); return B.mods.arranger.arrange(B.buildSong(s, { tempo: s.tempo }), { ending: false, realtime: true, engine: 'v2' }); };
 
+// Read the score at the sound card before Rhythm stops the song. If the
+// band is stopped or looping a single section, arrange the missing parts.
+export async function drumScore(s, tempo) {
+  const now = song === s && playing() && (B.clock.position()?.arr ?? B.transport.arr);
+  const live = now ? drumSections(now) : [];
+  if (s.sections.every((_,i)=>live[i])) return live;
+  const engine = B.getEngine();
+  if (engine === 'v2' && !await B.ensureBandV2().catch(()=>null)) return live;
+  hand(s);
+  const fresh = drumSections(B.mods.arranger.arrange(B.buildSong(s,{source:'stage',tempo}),
+    {ending:false,realtime:true,engine}));
+  return s.sections.map((_,i)=>live[i] ?? fresh[i]);
+}
+
 // ---- A rhythm by itself ----  A plan written by groove.js, played on the band's own transport: the click, the drums and the guitar keep one clock with everything else. plan(pass) is asked for each time round, so a change is heard when the bar comes back. It waits for the recordings, or the first bar would be played by stand-ins. Only one thing plays at a time.
 // Among a song's players the round's guitar is the one you are to copy. It plays whether or not the song has a guitar, a little in front, and on wood: measured against the full band, the clean electric came out 14 dB lower and gone within a beat.
 const fronted = g => ({ ...g, on: true, voice: g?.voice === 'nylon' ? 'nylon' : 'acoustic', vol: Math.max(.95, g?.vol || 0) });
@@ -101,7 +117,8 @@ export const seat = (e, inst) => place(e, inst);
 export function under(s, bpm) { const f = { ...structuredClone(s), tempo: bpm || s.tempo }, says_ = a => a.events.some(e => ['keys', 'synth', 'gtr2'].includes(e.inst)); let a = score(f); if (!says_(a)) { f.band.keys = { ...f.band.keys, on: true, voice: f.band.keys?.voice || 'piano', vol: .45 }; a = score(f); } return { ...a, form: f, events: a.events.filter(e => e.inst !== 'gtr') }; }
 /** Where that rhythm is, as heard: how many beats into it, and the plan that is sounding. */
 export const turning = () => { const p = state === 'round' ? B.clock.position() : null; return p?.arr?.hits && !p.inCountIn ? { beat: (p.arr.startBeat || 0) + Math.max(0, p.sec) / p.arr.secPerBeat, plan: p.arr } : null; };
-// The first bar of a section as a score: what the drummer's chart says there, and the strum over it if someone is strumming. The arranger's own choice of pattern, level and swing, so the picture is of what the band plays.
+// The style pattern and any strum above it. Song Rhythm replaces the
+// template drums with the performance, once the players are ready.
 const ORDER = 'CBRYZQOHPLTMFXSK';
 export function groove(s, si = 0) {
   hand(s); const A = B.mods.arranger, G = window.IntervalGroove, sec = s.sections[si];
