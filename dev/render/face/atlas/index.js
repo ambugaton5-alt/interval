@@ -70,6 +70,12 @@ export function buildAtlas({ glossary, pictures, changes, readings, exercises })
   for (const p of all) {
     const to = p.o?.to, id = to ? p.id + ':' + to : p.id;
     byPicture.set(id, add(id, to ? t[to].n : p.name, p));
+    // Share the picture on the shelf, but keep the word's own question,
+    // passages, next steps and lesson links on its page.
+    for (const term of p.studies ?? []) {
+      const address = p.id + ':' + term;
+      byPicture.set(address, add(address, t[term].n, p));
+    }
   }
   function forPicture(id, to) {
     return (to && byPicture.get(id + ':' + to)) || byPicture.get(id);
@@ -77,7 +83,7 @@ export function buildAtlas({ glossary, pictures, changes, readings, exercises })
   for (const term of Object.keys(t)) {
     const possible = all.filter(p => p.terms.includes(term));
     const p = preferredPicture(term, possible);
-    const row = p ? forPicture(p.id, p.o?.to) : add('word:' + term, t[term].n, null);
+    const row = p ? forPicture(p.id, p.o?.to ?? term) : add('word:' + term, t[term].n, null);
     row.terms.push(term);
     byWord.set(term, row);
   }

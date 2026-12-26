@@ -59,7 +59,7 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
   const st = clean({ tonic, scale });
   if (st.tonic !== tonic || st.scale !== scale) return null;
   const bare = id.startsWith('word:');
-  const row = bare ? atlas.forWord(term) : atlas.forPicture(id, v.to);
+  const row = bare ? atlas.forWord(term) : atlas.forPicture(id, v.to ?? term);
   if (!row || (bare ? row.id !== id || row.picture : row.picture?.id !== id)) return null;
   const o = { tonic, scale };
   const fields = ['v', 'id', 'tonic', 'scale', 'top', 'reading', 'term', 'seen'];
