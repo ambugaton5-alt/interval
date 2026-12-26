@@ -146,3 +146,5 @@ I planted false light, no displayed sample, wrong theme, wrong adapter, a plain 
 | `node voices/voices.test.mjs` | 4,313 changes, 51,596 planted mistakes caught, 932 further steps and 606 notes on other strings |
 | `node bars/bars.test.mjs` | 340,322 checks, zero wrong, 800 mistakes caught |
 | `node boxes/sides.test.mjs` | 85,092 checks, zero wrong, seven of seven faults caught |
+
+**The visible changeover in E Phrygian.** I also got the local day capture. The neck goes from a flat grey rectangle to much lighter paper. The pale discs gain dark lower-right shadows, and the blue strokes below E become harder to separate from the shadow. The green outlines around F remain distinct. It looks like a large change of brightness, with no movement of the letters in either still. Leave the light itself to its owner. The local log put the first complete sample at 590 seconds, the night capture at 831 seconds, and the day capture at 1,521 seconds from the start. This explains the native startup failure here. It says nothing about speed on hardware.

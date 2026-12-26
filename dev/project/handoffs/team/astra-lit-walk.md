@@ -38,3 +38,5 @@ Three steps through Where next landed at Why the shape bends. The measured 5 on 
 ## Close
 
 Combined the original split instruction with the legibility and idle pick fixes. The new wide walk had 28 plain and traced pairs by night and 28 by day. Both failed size checks passed on repeat. All are early, with no settled or hardware verdict. See [the report](../jobs/astra-lit-walk.md) for the native timeouts, the panel that hides nine marks and the two harnesses. The temporary workflow is retired. No action for other lanes.
+
+The additional local day trace confirms a large brightness difference on E Phrygian, with the labels in place. Documented only. No renderer edits or action for other lanes.
