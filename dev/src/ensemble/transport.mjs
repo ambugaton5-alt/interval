@@ -23,7 +23,7 @@ export class Transport {
     const s = this.frozen || this.song, o = s.later(pass), again = pass > 0 && s.doc.loop && s.doc.seconds > 240 && !s.players(); // a long jam keeps its tune and plays everything else afresh each time round. People from the book see to that themselves (people/song.mjs, nextTime)
     if (again) { delete o.keep; o.hook = s.doc.hook || s.score().hook; o.seed = (s.doc.seed + pass * 7919) % 1e6; }
     // With a soloist, the band plays the performance that was worked out with them. While that isn't ready, the band plays on its own.
-    const given = s.doc.pair ? s.score() : s.doc.soloist && mode === 'off' && fluent && s.made?.solo ? pass && this.take2?.doc === s.doc && this.take2.pass === pass && this.take2.score || s.made : null;
+    const given = s.doc.pair ? s.score() : !s.exchange && s.doc.soloist && mode === 'off' && fluent && s.made?.solo ? pass && this.take2?.doc === s.doc && this.take2.pass === pass && this.take2.score || s.made : null;
     const ses = new Session({ given, song: o, seed: o.seed, mode, band: this.full, horizon: this.horizon, backingHorizon: this.backingHorizon, instrument: this.instrument, start, id: ++this.n * 1e6 }), B = ses.score.tl.bars, r = this.range; let end = ses.score.len; if (r && B[r[1] - 1]) end = B[r[1] - 1].at + B[r[1] - 1].len;
     return { ses, pass, start, end, bpm: ses.bpm, zero: 0, loop: s.doc.loop || !!r };
   }
@@ -36,6 +36,7 @@ export class Transport {
 
   /** The soloist thinks while the band plays: first about this chart, if it has just changed, then about what to play the next time round. A few milliseconds at a time. */
   ponder(L) {
+    if (this.song.exchange) return; // its solo is written with the band, one unit at a time
     if (this.dream(3)) { const b = L.ses.score.tl.barAt(Math.max(0, this.tick(L, this.seen))); if (!this.next && (b.n >= b.sec.n - 1 || !['state', 'return'].includes(b.sec.role))) { this.dreamt = null; this.adopt('tune'); } } // a tune comes in with a section, not in the middle of one
     const s = this.song, w = this.take2; if (!s.doc.soloist || !fluent || this.mode !== 'off' || this.frozen) { this.take2 = null; return; } let job = null;
     if (!s.made?.solo) { if (w?.doc !== s.doc || !w.join) this.take2 = { doc: s.doc, join: true, gen: s.steps() }; job = this.take2; } else if (L.loop) { const pass = L.pass + 1; if (w?.doc !== s.doc || w.join || w.pass !== pass && !(this.next && w.pass === L.pass)) this.take2 = { doc: s.doc, pass, gen: s.another(pass) }; job = this.take2; }

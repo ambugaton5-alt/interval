@@ -4,8 +4,8 @@ const here = p => new URL(p, import.meta.url).href, ROOT = here('../../../../');
 
 /** Phones get the smaller recordings. Add ?light or ?best to choose for yourself. */
 export const phone = () => { const q = new URLSearchParams(location.search); return q.has('best') ? false : q.has('light') || (navigator.userAgentData?.mobile ?? /Android|iPhone|iPad/.test(navigator.userAgent)); };
-/** ?band=line changes only the phrasing. Old and new select the whole set of choices. */
-const word = () => { try { const v = new URLSearchParams(location.search).get('band'); return v === 'line' ? { line: true } : v === 'old' || v === 'new' ? v : null; } catch { return null; } };
+/** ?band=line changes only the phrasing. ?band=exchange writes the music from the chart alone. */
+const word = () => { try { const v = new URLSearchParams(location.search).get('band'); return v === 'exchange' ? { line: 'exchange' } : v === 'line' ? { line: true } : v === 'old' || v === 'new' ? v : null; } catch { return null; } };
 const requested = word();
 if (requested) ask(requested);
 export class Band extends EventTarget {
@@ -15,9 +15,10 @@ export class Band extends EventTarget {
   async boot() {
     const t0 = performance.now(), c = this.ctx ||= new AudioContext({ sampleRate: SR, latencyHint: 'interactive' }); if (c.sampleRate !== SR) this.problem(`Your sound card runs at ${c.sampleRate} Hz, and the band needs ${SR}.`);
     const line = new MessageChannel(); this.brain = new Worker(here('./brain.mjs'), { type: 'module' }); this.brain.onmessage = e => this.fromBrain(e.data); this.brain.onerror = e => this.problem('Planning stopped: ' + e.message);
-    const [, grooves] = await Promise.all([c.audioWorklet.addModule(here('./worklet.mjs')), fetch(here('../drummers.json')).then(r => r.ok ? r.json() : null).catch(() => null), this.get('rig/nam-engine.wasm', 'bytes').then(b => this.wasm = b), this.ir()]); if (!grooves) this.problem('The played drum grooves didn’t load. The written ones are in use.');
+    const written = requested?.line === 'exchange';
+    const [, grooves] = await Promise.all([c.audioWorklet.addModule(here('./worklet.mjs')), written ? null : fetch(here('../drummers.json')).then(r => r.ok ? r.json() : null).catch(() => null), this.get('rig/nam-engine.wasm', 'bytes').then(b => this.wasm = b), this.ir()]); if (!written && !grooves) this.problem('The played drum grooves didn’t load. The written ones are in use.');
     this.node = new AudioWorkletNode(c, 'interval-ensemble', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] }); this.node.port.onmessage = e => this.fromNode(e.data); this.node.onprocessorerror = () => { this.problem('The sound stopped unexpectedly.'); this.playing = false; this.emit('state'); };
-    this.out = c.createGain(); this.node.connect(this.out).connect(c.destination); this.node.port.postMessage({ k: 'brain', port: line.port1 }, [line.port1]); this.node.port.postMessage({ k: 'amps', wasm: this.wasm }); this.node.port.postMessage({ k: 'room', ir: this.room }); await this.ask('start', { port: line.port2, drummers: grooves }, [line.port2]); this.times.boot = performance.now() - t0; return this;
+    this.out = c.createGain(); this.node.connect(this.out).connect(c.destination); this.node.port.postMessage({ k: 'brain', port: line.port1 }, [line.port1]); this.node.port.postMessage({ k: 'amps', wasm: this.wasm }); this.node.port.postMessage({ k: 'room', ir: this.room }); await this.ask('start', { port: line.port2, drummers: grooves, written }, [line.port2]); this.times.boot = performance.now() - t0; return this;
   }
   problem(text) { this.problems.push(text); this.emit('problem', text); }
   async get(path, as = 'json') {

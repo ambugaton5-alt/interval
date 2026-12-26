@@ -92,9 +92,9 @@ I used Node 24, `IV_SOUNDS=none`, `IV_AMPS=full` for the blind renders, `IV_STUD
 - A held chord can get thinner, especially when another hand shares its register. The plan sees parts even if you mute them at the desk. It may yield to a silent player. The start check costs at least two 40 ms intervals before Play. The longer backing window also moves the cutoff for edits earlier. Ask in the last fraction of a second and a change can wait another bar.
 - The writing, amp models, sample supply and solo ideas are unchanged. The reader has at most two bars of context, and timing and articulation remain whatever the players wrote. It can shape a solo or step aside for a note the ear has confirmed. It cannot develop a theme over a whole chorus or change events already sent to the stage.
 
-## What anyone has heard
+## What Owner heard in the first trial
 
-No human verdict on this version yet. Three randomized comparisons stay outside the repository. Both sides use the same chart, seed, sound sources and mix settings with only `line` changed, rendered through `dev/ensemble/blind.mjs` at a target of −16 LUFS. The longest pair is 37.392 seconds including both tails. Decoded MP3 integrated loudness differs by at most 0.01 LU within a pair. None of the three backing styles calls for the private band by default. The trading solo uses the shipped Fluent player.
+Owner chose A in funk and B in bossa. Both had the new phrasing on. In symphonic prog A was off and B was on. Owner rejected both arrangements. Three randomized comparisons stay outside the repository. Both sides use the same chart, seed, sound sources and mix settings with only `line` changed, rendered through `dev/ensemble/blind.mjs` at a target of −16 LUFS. The longest pair is 37.392 seconds including both tails. Decoded MP3 integrated loudness differs by at most 0.01 LU within a pair. None of the three backing styles calls for the private band by default. The trading solo uses the shipped Fluent player.
 
 | Pair | Music | Question |
 |---|---|---|
@@ -102,4 +102,54 @@ No human verdict on this version yet. Three randomized comparisons stay outside 
 | 2 | Bossa nova, A minor | Which band makes it easier to settle into the beat? |
 | 3 | Symphonic prog, E Dorian, 7/8 | Which take makes you want to trade phrases? |
 
-Leave the switch off. If there is an audible preference, check it on the private players and a new chart before tuning anything. If the winner changes with the music, look for the exact stroke where the preference flips. My next experiment would separate earlier release from touch and see which one earns its place. There is no evidence yet of a win in five genres.
+## Second trial · writing from the chart alone
+
+Owner asked to work exclusively on things that do not depend on the libraries. Keep the heard version available at `?band=line` and leave the default alone. For the new experiment use `stage.html?band=exchange` on the source server above. Choose a practice loop, then let the soloist trade fours or play through. For one song use `taste: { line: 'exchange' }` and `soloist: 'trade'` or `'whole'`. Leave the soloist off for backing alone.
+
+The earlier pairs tested the performer. Nobody has judged this writer by ear. It skips the learned band and soloist, Fluent and recorded drum grooves. It writes in the live worker, using the app's existing written parts, chart and current session. Listening still uses the app's ear. Its normal audio output still needs the existing instruments. No timbres or rigs changed.
+
+### The failure and the bet
+
+In the rejected 7/8, bass and guitar hit together on all 56 eighths in the opening eight bars. Keys and second guitar also hit together on the downbeats. Phrasing cannot give those players different jobs.
+
+I first tried looking for parts to remove. Only five of twelve opening bars in the same E Dorian exercise had two pitched hands with identical attack times, even counting a single downbeat. In djent the two moving parts shared seven of nine pitch classes at those attacks. That was a riff double worth keeping. Dropped general removal.
+
+Instead let the players pass around a figure they already play. One hand can lead, another can answer after it, and the soloist can develop the figure or pick up the guitarist's own rhythm. Count each hand once per attack, give kick and snare a vote, and use the meter groups on the chart. Do not assume sixteenths or a particular backbeat. No new style rules.
+
+- Split a run only when two moving hands cover exactly the same times with different pitches. Keep group starts, the bass with the kick, chord changes and distinct tones. Protect doubles, locks, tied grips and anticipations. In the 7/8 example bass now plays 46 and guitar 40 attacks. They share 30. All 56 eighths are still present.
+- A chord player can answer in the last group, using pitches and fingerings from its own grip. The lead gives it that space. This can also happen with the soloist off. Some charts offer no suitable hand.
+- Find a playable line through the figure, considering the voices already ringing. Insist on the scale and anchor the opening, group accents, longer notes and endings to the chord. Rest over changes with no common pitch. Look ahead for a short move into a guide tone or the note that marks the mode. The first 7/8 turn ends D5 to C♯5 over Bm7 to A7, the natural sixth of E Dorian.
+- Remember the contour across turns. A completed player phrase can supply the accents, short and long strokes, timing and direction for the next turn. Refit pitches to the new chords. Confirmed playing and a live partner reply have priority over unsent answers. Borrowed notes stay in the session.
+
+The first draft produced exactly 24 lead attacks in twelve bars of every test. The tempo, available attacks, requested space and easy setting now affect the length of the development. Another draft jumped B3 to D5 at a bar line in reggae. The first repair made 53 of 54 adjacent bar transitions stepwise in nine short examples. Letting a breath release the pull of the next chord left 36 steps, three repeated notes, twelve moves of three to five semitones and three larger jumps. These are debugging observations.
+
+### What ran
+
+`node --test dev/tests/line.mjs dev/tests/exchange.mjs dev/tests/exchange-brain.mjs` passed 16/16. The client and worker test uses an in-process bridge, a simulated audio clock and stubbed audio assets. No fetch was attempted. In a separate session test, pick attacks, pitches and releases fed into the ear before the player's four bars produced a response in bar 9 with the same spacing, direction and middle accent. It had first consumed that idea silently in bar 5.
+
+`node dev/ensemble/line/check-exchange.mjs` used a virtual 48 kHz clock. In each case the request came halfway through bar 2. The next bar changed key up a fourth while the soloist kept playing. Bars 5 through 8 had no written lead and it returned in bar 9. The first comparison shared the live inputs and missed an edit bug. The exported score remembered the old arrangement but the live one could start over. Both paths now retain the same starting parts. The final test independently reopens the documents for export and checks attack frame, written time, part, drum lane, pitch, string, duration, velocity, legato and articulation.
+
+| Twelve bars | Attacks | Lead attacks |
+|---|---:|---:|
+| Funk | 941 | 31 |
+| Swing | 340 | 20 |
+| Bossa | 415 | 20 |
+| Reggae | 973 | 32 |
+| Country | 746 | 32 |
+| Metal | 731 | 26 |
+| Jazz–metal blend | 715 | 30 |
+| Symphonic prog in 7/8 | 376 | 20 |
+| Easy city pop | 859 | 12 |
+| New B♭ Lydian chart in neo-soul with split chords | 404 | 20 |
+
+All 6,500 attacks matched. An initial estimate that charged startup to the first deadline went 2.6 ms over in swing. The worker actually reads the clock again after preparation. Using that start, the worker's 350 ms backing window and carrying writer overruns forward left at least 137 ms estimated notice here. This excludes the audio engine, operating system scheduling and hardware.
+
+On a D Dorian practice loop across 63 styles, both the default and `line: true` matched the tracks and events from `e0b8bc7` exactly, 51,950 events per setting. With exchange on, the 62 eligible styles produced 1,744 lead strokes and 174 chord answers. I checked lead frets, scale membership, turn boundaries and duration. Exact chiptune stayed out.
+
+The first trial's full suites and Chromium checks above used music assets. I left them out of this round under Owner's narrower scope. A test wildcard also ran an unrelated factory preset test that reads the local catalogue. Its results are excluded. The final commands name the files explicitly. No new blind pairs. A 12-bar MIDI export of the same 7/8 exercise stays outside the repository.
+
+### Integration and remaining risks
+
+`dev/src/ensemble/line/exchange.mjs` contains the writer and the shared solo windows. The hooks are `choices.mjs` for the extra value of the existing off switch, `song.mjs` for inputs and edit history, `ensemble.mjs` after each two-bar unit, `session.mjs` for yielding, `transport.mjs` for streaming the solo and `live/client.mjs` and `live/brain.mjs` for startup and live rekeying. No audio-thread work.
+
+The written grooves give up the recorded drummer's timing. A repeated four-bar shape can still be obvious, especially on a two-chord loop. Short answers can make sustained harmony thinner. Metal and djent can get the new solo while almost all their backing stays the same. A chord edit can reshape the continuing phrase outside that bar. Once the worker has sent a note it cannot yield that attack. No microphone or hardware listening test in this round. The first two choices support the earlier phrasing in those two clips only. The next useful check is whether the 7/8 leaves a place somebody actually wants to enter, especially after the first four bars. Keep both experiments off.

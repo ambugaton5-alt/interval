@@ -21,7 +21,7 @@ let learned = null, port = null, tr = null, ear = new Hearing(), careful = null,
 /** What the page needs to draw, and the one bar worth hearing. */
 const sketchOf = song => ({ ...song.face(), decisive: decisive(song.score()) });
 const TODO = {
-  start: async m => { learned = learn(); drummers = m.drummers; port = m.port; port.onmessage = e => hear(e.data); tr = new Transport({ drummers, backingHorizon: .35, post: x => port.postMessage(x), tell }); },
+  start: async m => { learned = m.written ? null : learn(); drummers = m.drummers; port = m.port; port.onmessage = e => hear(e.data); tr = new Transport({ drummers, backingHorizon: .35, post: x => port.postMessage(x), tell }); },
   bank: m => { const s = m.small && BANKS[m.name].small || BANKS[m.name], parts = m.parts.map(p => { const L = align(p.L, m.meta.mark, m.meta.sr || 44100), R = p.R ? align(p.R, m.meta.mark, m.meta.sr || 44100) : undefined; return R ? { L, R } : { L }; }), b = pack(m.meta, parts, { ...s, name: m.name }); say({ k: 'done', id: m.id, value: b }, [b.L.buffer, ...(b.R ? [b.R.buffer] : [])]); return SENT; },
   load: async m => { await learned; const was = tr.on; if (was) tr.stop(); tr.load(m.doc); if (m.first) tr.song.first = m.first; const it = sketchOf(tr.song); idle(); return it; }, made: m => machine(m.made),
   open: m => { if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); return sketchOf(tr.song); }, save: () => tr.song.save(),
@@ -46,7 +46,7 @@ async function edit(m) {
   const why = m.verb === 'setTempo' ? 'tempo' : m.verb, d = tr.song.doc;
   // With the same instruments, a straight rekey can start from the two-bar
   // writer. Don't miss the bar while scoring the remaining minutes for the UI.
-  if (was && before.key !== d.key && holds(d.taste?.line, d.style) && !d.soloist && !d.pair &&
+  if (was && before.key !== d.key && holds(d.taste?.line, d.style) && (!d.soloist || tr.song.exchange) && !d.pair &&
       !d.edits.length && !d.tune && before.style === d.style && JSON.stringify(tr.song.sheet()) === was) {
     tr.frozen = null;
     tr.adopt(why);

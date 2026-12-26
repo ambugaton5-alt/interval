@@ -3,6 +3,7 @@
 import { T, chord, parseKey, mod, nameIn, degOf } from './theory.mjs';
 import { parse, show, transpose, replaceChord } from './chart.mjs';
 import { compose, rehearse, holdsOne, fluent, playersOf } from './ensemble.mjs'; import { sounds, balanced } from './people/live.mjs';
+import { turns } from './line/exchange.mjs';
 import { improvising } from './solo.mjs';
 import { thinking } from './fluent/theme.mjs';
 import { support } from './fluent/support.mjs';
@@ -44,11 +45,14 @@ const PLAIN = { state: 'Groove', open: 'Light', open2: 'Building', lift: 'Lift',
 
 /** When the soloist plays. `trade`: four bars, then four bars for you. `whole`: from the first bar of the groove to the last. */
 export const SOLOISTS = { trade: 'trades four bars with you', whole: 'plays all the way through' };
-const turns = (s, how) => {
-  const B = s.tl.bars.filter(b => !['intro', 'end'].includes(b.sec.role)); if (!B.length) return []; const out = []; if (how === 'whole') { for (let i = 0; i < B.length; i += 16) { const L = B.slice(i, i + 16); if (L.length < 8 && out.length) out.at(-1)[1] = L.at(-1).at + L.at(-1).len; else out.push([L[0].at, L.at(-1).at + L.at(-1).len]); } return out; } // sixteen bars at a time, each with a climb of its own
-  for (let i = 0; i + 4 <= B.length; i += 8) out.push([B[i].at, B[i + 3].at + B[i + 3].len]); return out;
-};
-
+// A finished exchange and the live two-bar writer must start with the same
+// parts after edits. Keep the inputs out of the saved song and the score.
+const sources = new WeakMap();
+function originId(doc) {
+  const { key, text, seed, chosen, edits, hook, fixed, handed, melody, quiet, title, sound, level, fader, exact, yours, soloist, ...rest } = doc;
+  const from = chosen || doc;
+  return JSON.stringify([from.key, from.text, from.seed, rest, ...(doc.taste?.line === 'exchange' ? [exact, soloist] : [])]);
+}
 export class Song {
   constructor(doc = {}, { drummers = null } = {}) {
     this.drummers = drummers; this.solos = new Map(); this.origins = new Map();
@@ -63,10 +67,16 @@ export class Song {
     if (d.beat) return { ...s, noDrums: false, drums: { bucket: null, floor: true, cells: [{ id: 'your beat', cell: d.beat, w: 1, e: [0, 1] }], fill: d.fill } };
     return d.fill ? { ...s, drums: { ...s.drums, fill: d.fill } } : s;
   }
+  get exchange() { return this.doc.taste?.line === 'exchange'; }
   options(extra = {}) {
     const d = this.doc, pick = k => d[k];
+    const write = this.exchange && !d.pair && !d.exact && !d.melody && !this.style.exact;
+    const locked = write && { ...d.locks };
+    if (write) for (const [ch, n] of Object.entries(d.direct || {})) if (n < 0) locked[ch] = true;
     return {
-      chart: this.chart, style: this.style, ending: d.ending && !d.loop, insert: d.insert.length ? d.insert : null, drummers: this.drummers,
+      chart: this.chart, style: this.style, ending: d.ending && !d.loop, insert: d.insert.length ? d.insert : null, drummers: this.exchange ? null : this.drummers,
+      ...(write ? { exchange: { soloist: d.cast?.lead === false ? null : d.soloist, locks: locked, ease: d.ease,
+        arrange: !d.tune && !d.fixed.length && !d.handed.length } } : {}),
       ...Object.fromEntries(['seed', 'controls', 'approach', 'loop', 'seconds', 'blocks', 'pace', 'form', 'hook', 'melody', 'cast', 'locks', 'fixed', 'handed', 'crew', 'direct', 'clash', 'tune', 'stay', 'taste', 'ease'].map(k => [k, pick(k)])), ...(c => c ? { first: c, seed: c.seed } : {})(this.chosenFor()), ...extra,
     };
   }
@@ -74,7 +84,7 @@ export class Song {
   score(extra = null) { if (extra && !this.doc.pair) return compose(this.options(extra)); const g = this.steps(); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
   /** The same work in small steps, for when a band is already playing. */
   *steps() {
-    const doc = this.doc, wants = !!(fluent && doc.soloist); if (this.made && (this.made.solo || !wants)) return this.made; const s = this.made || (yield* this.written(doc)), spans = fluent && doc.soloist ? turns(s, doc.soloist) : []; if (!spans.length) { if (this.doc === doc) this.made = s; return s; }
+    const doc = this.doc, wants = !this.exchange && !!(fluent && doc.soloist); if (this.made && (this.made.solo || !wants)) return this.made; const s = this.made || (yield* this.written(doc)), spans = wants ? turns(s, doc.soloist) : []; if (!spans.length) { if (this.doc === doc) this.made = s; return s; }
     const x = yield* this.joined(s, spans, doc, 0); if (this.doc === doc) this.made = x; return x;
   }
   /** The band as it was written, with a soloist in front of it. The solo is remembered, so a new tempo, sound or part doesn't make them start thinking again. */
@@ -84,7 +94,16 @@ export class Song {
     yield* improvising(x, { sing, fluent, seed: (doc.seed + take * 7919) % 1e6, spans, theme: doc.tune ? s.hook : null, strict: !!doc.stay, follow: doc.soloist === 'whole', tries: 18 }); this.solos.set(key, { lead: x.tracks.lead, solo: x.solo }); if (this.solos.size > 12) this.solos.delete(this.solos.keys().next().value); return x;
   }
   /** What the band goes by the next time round. The people it learned from play on from where they were; the old band keeps an edited song as it stands. */
-  later(pass) { const d = this.doc, o = this.options({ pass }); if (!d.edits.length) return o; if (pass && this.players()) { o.first ||= { chart: parse(d.edits[0].text, { key: d.key, meter: d.meter, group: d.group, bpm: d.bpm }), seed: d.seed }; return o; } o.keep = { score: this.score(), near: new Set() }; return o; }
+  later(pass) {
+    const d = this.doc, o = this.options({ pass });
+    if (o.exchange) {
+      const source = sources.get(this.made || (d.edits.length ? this.score() : null));
+      if (source) return { ...o, ...source };
+      // A live key change can be queued before its full score is ready.
+      if (o.first) o.first.score = this.origins.get(originId(d));
+      return o;
+    }
+    if (!d.edits.length) return o; if (pass && this.players()) { o.first ||= { chart: parse(d.edits[0].text, { key: d.key, meter: d.meter, group: d.group, bpm: d.bpm }), seed: d.seed }; return o; } o.keep = { score: this.score(), near: new Set() }; return o; }
   /** The same band with another solo in front of it, for the next time round. */
   *another(take) {
     const doc = this.doc; let s = this.made?.band; if (!s || !fluent || !doc.soloist) return null; const spans = turns(s, doc.soloist); if (!spans.length) return null;
@@ -96,16 +115,32 @@ export class Song {
   }
   *written(doc) {
     if (doc.pair) return pairScore(doc, this.chart, this.options()); // two halves of one performance
-    const E = doc.edits, run = function* (o) { const g = rehearse(o); let r = g.next(); while (!r.done) { yield; r = g.next(null); } return r.value; }, past = this.prior?.made && (this.prior.made.band || this.prior.made);
-    const at = text => parse(text, { key: this.doc.key, meter: this.doc.meter, group: this.doc.group, bpm: this.doc.bpm }), texts = [...E.map(e => e.text), this.doc.text]; const p = this.prior, rest = d => { const { text, edits, quiet, yours, title, sound, exact, level, fader, soloist, ...o } = d; return JSON.stringify(o); };
-    if (past && p.doc.text === doc.text && JSON.stringify(p.doc.edits) === JSON.stringify(E) && rest(p.doc) === rest(doc)) return past; const first = yield* this.origin(run); if (!E.length) return yield* run(this.options(first && { first })); const on = p?.made && p.doc.edits.length < E.length && p.doc.text === texts[p.doc.edits.length] && JSON.stringify(p.doc.edits) === JSON.stringify(E.slice(0, p.doc.edits.length)) && rest(p.doc) === rest(doc) ? p.doc.edits.length : 0;
+    const E = doc.edits, run = function* (o) {
+      const g = rehearse(o); let r = g.next();
+      while (!r.done) { yield; r = g.next(null); }
+      if (o.exchange) sources.set(r.value, { hook: o.hook, keep: o.keep, first: o.first });
+      return r.value;
+    }, past = this.prior?.made && (this.prior.made.band || this.prior.made);
+    const at = text => parse(text, { key: this.doc.key, meter: this.doc.meter, group: this.doc.group, bpm: this.doc.bpm }), texts = [...E.map(e => e.text), this.doc.text]; const p = this.prior, rest = d => { const { text, edits, quiet, yours, title, sound, exact, level, fader, soloist, ...o } = d; return JSON.stringify(this.exchange ? { ...o, exact, soloist } : o); };
+    if (past && p.doc.text === doc.text && JSON.stringify(p.doc.edits) === JSON.stringify(E) && rest(p.doc) === rest(doc)) return past;
+    const first = yield* this.origin(run);
+    if (!E.length) {
+      const s = yield* run(this.options(first && { first }));
+      if (this.exchange && !first && !doc.hook && !doc.melody && !doc.handed.length && !doc.fixed.length) this.recall(originId(doc), s);
+      return s;
+    }
+    const on = p?.made && p.doc.edits.length < E.length && p.doc.text === texts[p.doc.edits.length] && JSON.stringify(p.doc.edits) === JSON.stringify(E.slice(0, p.doc.edits.length)) && rest(p.doc) === rest(doc) ? p.doc.edits.length : 0;
     let s = on || p?.made && !p.doc.edits.length && p.doc.text === texts[0] && rest(p.doc) === rest(doc) ? past : yield* run(this.options({ chart: at(texts[0]), ...(first && { first }) })); // only the newest change is new work
     for (const [i, e] of E.entries()) { if (i < on) continue; const c = at(texts[i + 1]), n = c.bars.length; s = yield* run(this.options({ chart: c, hook: this.doc.hook || s.hook, keep: { score: s, near: new Set([(e.bar + n - 1) % n, e.bar, (e.bar + 1) % n]) } })); } return s;
   }
-  /** The performance this one goes back to, when the old band plays: what everybody did over the chart they were chosen for. People from the book look after that themselves. */
+  recall(id, score) {
+    this.origins.set(id, score);
+    if (this.origins.size > 3) this.origins.delete(this.origins.keys().next().value);
+  }
+  /** Remember how each player treated the original chart when the key changes. */
   *origin(run) {
-    const c = this.chosenFor(); if (!c || this.players()) return c; const { key, text, seed, chosen, edits, hook, fixed, handed, melody, quiet, title, sound, level, fader, exact, yours, soloist, ...rest } = this.doc, id = JSON.stringify([chosen.key, chosen.text, chosen.seed, rest]); let score = this.origins.get(id);
-    if (!score) { score = yield* run(this.options({ chart: c.chart, first: null, hook: null, fixed: [], handed: [], melody: null })); this.origins.set(id, score); if (this.origins.size > 3) this.origins.delete(this.origins.keys().next().value); } return { ...c, score };
+    const c = this.chosenFor(); if (!c || this.players()) return c; const id = originId(this.doc); let score = this.origins.get(id);
+    if (!score) { score = yield* run(this.options({ chart: c.chart, first: null, hook: null, fixed: [], handed: [], melody: null })); this.recall(id, score); } return { ...c, score };
   }
   /** What everyone plays through and how loud. `fader` is what you set by hand; a page with a desk of its own leaves it out here and moves it there. */
   sheet({ faders = true } = {}) {
@@ -135,7 +170,7 @@ export class Song {
     if (patch.chosen === undefined) { const same = ['style', 'meter', 'group'].every(k => next[k] === was[k]), moved = next.key !== was.key || next.text !== was.text && next.edits.length <= was.edits.length; if (same && moved) next.chosen = { ...(was.chosen?.of === sameBand(was) ? was.chosen : { key: was.key, text: was.edits[0]?.text ?? was.text, seed: was.seed }), of: sameBand(next) }; else if (next.chosen && next.chosen.of !== sameBand(next)) next.chosen = null; }
     // Who is heard, and on what, never changes what was written. The score is only made again when the music changes.
     const made = this.made, same = Object.keys(next).every(k => ['quiet', 'yours', 'title', 'sound', 'exact', 'level', 'fader'].includes(k) || JSON.stringify(next[k]) === JSON.stringify(was[k]));
-    this.doc = next; this.made = same ? made : null; if (made) this.prior = { doc: was, made };
+    this.doc = next; this.made = same && !(this.exchange && was.exact !== next.exact) ? made : null; if (made) this.prior = { doc: was, made };
     try { this.check(); } catch (e) { this.doc = was; this.made = made; throw e; }
     this.past.push({ was, why, made }); return this;
   }

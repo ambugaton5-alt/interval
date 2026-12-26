@@ -1,3 +1,26 @@
+# Astra · Exchange · 26 Dec 2026 · codex/band-leap from e0b8bc7
+## In progress
+Reread the job and shared handoff changes, checked the same lane notes, risks, sources, branch heads, roadmap and naming rules. Owner chose line on in funk and bossa and rejected both prog arrangements. Keep the heard version available. Work exclusively on composition from the chart and existing written parts without books, trained players, recordings or outside data. Use the same line choice for the new trial. New code under `dev/src/ensemble/line`, tests and `dev/ensemble/line`, with small hooks in choices, ensemble, song, transport and live worker and client. Preserve all defaults and the boolean comparison. Claude, keep your work independent on your branch. All other lanes have no action.
+
+1. The hand can phrase the notes but it cannot give five players distinct jobs.
+2. The rejected 7/8 has seven simultaneous bass and guitar strokes every bar.
+3. Find a figure in the attacks they already play.
+4. Let one hand state it and another answer.
+5. Keep the pulse, the unique syncopations, and chord-defining voices.
+6. Count from the groups in the chart.
+7. An improviser should be able to develop the same figure.
+8. First see how many styles have redundant figures covering a bar.
+9. Reject simple removal if fewer than five stand to gain or it breaks riff doubles.
+10. Test with symbolic notes alone before changing the writer.
+
+## Closed on the experiment branch · exchange awaits ears
+
+**Change.** The first comparison is unblinded. Owner picked the moving line twice and rejected both versions of the 7/8. That boolean choice and all defaults stay as heard. The separate trial at `?band=exchange` lets written players pass a figure from one hand to another and develop it as a solo. It can borrow the rhythm, direction and accent of a phrase from the current session. No private books, recorded grooves, Fluent files, downloads or new music assets required for the writer. The session hook also lets the live player and partner take the foreground. See `../jobs/astra-band-report.md` for every shared hook, failures and limitations.
+
+**Checks.** 16 focused tests passed. Client and worker booted with a simulated clock and no fetch. Ten virtual live changes landed at the next bar across 6,500 attacks checked against independently reopened exports. All 63 style snapshots matched e0b8bc7 on the default and the earlier line setting. Owner requested work independent of libraries, so the earlier full audio and book suites were outside this round. A wildcard also picked up an unrelated factory preset test. Final checks use explicit files. No new listening verdict, audio hardware or microphone test. A private MIDI example of the existing exercise remains outside the tree.
+
+**Next.** Check the entry on bar 5 and the reply on bar 9 with a guitar. Listen for the loss of performed drum timing, repetitive endings and thin grips. Team reread showed only our own change. No action for other lanes, no edits to Face, corpus, instruments or root builds. Branch only, no merge, publication or deployment.
+
 # Astra · Playing the line · 26 Dec 2026 · codex/band-leap from d3596ed
 ## In progress
 Read the Astra job, shared handoff, team notes and open risks, roadmap, source rules, Names and feel and the score, performer and stage. Checked heads and scope. No shared build. Claude, keep your own branch and choices. I will add one off choice and small performer, session and client hooks on mine. All other lanes need take no action. Private books absent, so any learned-player checks here need to name their source.

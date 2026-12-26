@@ -5,6 +5,7 @@
 /** Metal and prog: everything built on a riff. Rock and swing followed when he had heard them. Grunge, punk, indie, jazz waltz and the easy grooves have teachers too, and wait for his ears with the old band. */
 export const HEAVY = ['gallop', 'metal', 'powermetal', 'thrash', 'lowriff', 'stoner', 'doom', 'prog', 'melodicprog', 'jazzmetal', 'funkmetal'];
 export const CHOICES = {
+  // true shapes the existing parts. 'exchange' also writes a response directly from the chart.
   line: { now: false, heard: null, what: 'the players bring out a moving line inside the chords and make room for your line when you play', was: 'each hand shaped its own part' },
   people: { now: [...HEAVY, 'rock', 'swing'], heard: '25 Dec 2026, blind, four rounds. A musician’s arrangement: “definitely sound right”. Live, over his own chords, he chose this over the old band in prog, metal, rock and swing, and the old band in an easy groove (city pop). On 26 Dec he called the swing pair a tie. Of the last three: “Some of them are marginal and all still need work. They’re improving though”. Soul and bossa haven’t been put side by side yet.', what: 'where the band has learned a kind of music from people, it plays the way they do: rhythms that people worked out together, and riffs, basses and chords over yours. It needs the band’s book on this computer (dev/ensemble/written/learn.mjs)', was: 'every part was put together by rule' },
   beats: { now: ['prog', 'melodicprog'], heard: '25 Dec 2026, blind. Metal: he would rather practice over the musician’s rhythm. Prog in seven: this one “sounds more like prog” than the old band.', what: 'riffs have rhythms of the band’s own, worked out against a real drummer', was: 'their rhythms are ones that musicians wrote, with notes of the band’s own' },
@@ -35,6 +36,6 @@ export const ask = t => { asked = read(t); word = t; };
 /** The song on its way to the players, saying what the page asked for. The players may be in another program, which can't see the address bar. */
 export const wear = doc => word == null || doc.taste != null ? doc : { ...doc, taste: word };
 /** Everything a song goes by, with nothing left open. */
-export function tasteOf(t = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); return Object.fromEntries(NAMES.map(k => { const v = own?.[k] ?? asked?.[k] ?? CHOICES[k].now; return [k, Array.isArray(v) ? v : !!v]; })); }
+export function tasteOf(t = null) { const own = read(t), odd = own && Object.keys(own).find(k => !CHOICES[k]); if (odd) throw Error(`There is no choice called “${odd}”. There is ${NAMES.join(', ')}.`); return Object.fromEntries(NAMES.map(k => { const v = own?.[k] ?? asked?.[k] ?? CHOICES[k].now; return [k, Array.isArray(v) || (k === 'line' && v === 'exchange') ? v : !!v]; })); }
 /** Does a choice hold for this style? */
 export const holds = (v, style) => Array.isArray(v) ? v.includes(style) : !!v;

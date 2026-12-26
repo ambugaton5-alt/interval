@@ -174,6 +174,14 @@ export class Session {
     if (h.kept !== true) { h.kept = true; this.log.push({ k: 'made room', t: this.now, bar: this.bars(n.t).i, why: `you held ${this.name(h.m, h.t)}, so we left out ${this.name(n.m, n.t)}` }); } return true;
   }
 
+  // The instrument answering a live player already has the floor. Do not
+  // schedule the written exchange over it or a confirmed note from the ear.
+  occupied(n) {
+    if (this.mode === 'off' || this.score.taste?.line !== 'exchange' || (n.role !== 'solo' && n.by !== 'answer')) return false;
+    return this.mood.playing || this.ear.holding?.kind === 'note' ||
+      this.plan?.notes.some(q => q.t < n.t + n.d && q.t + q.d > n.t);
+  }
+
   // ─── commitment ─────────────────────────────────────────────────────────
   event(n, ch, tag) {
     const listening = this.mode !== 'off';
@@ -184,7 +192,7 @@ export class Session {
     const lim = t + this.hz, notes = [], ready = this.done ? Infinity : this.cur.bars[0].at, ex = this.extra?.length ? this.extra.filter(n => n.t <= lim) : null; if (ex) this.extra = this.extra.filter(n => n.t > lim);
     // The first event can read the whole band, including notes appended by another hand.
     if (this.sorted !== this.cur) for (const L of Object.values(this.score.tracks)) L.sort((a, b) => a.t - b.t || (a.m || 0) - (b.m || 0));
-    for (const [ch, L] of Object.entries(this.score.tracks)) { let i = this.ptr[ch] || 0; while (i < L.length && L[i].t <= lim && L[i].t < ready && L[i].t < this.limit) { const n = L[i++]; if (n.t < this.begin) continue; if (this.mode === 'duet' && !this.pair(ch)) continue; if (this.rubs(ch, n)) continue; if (n.role === 'hook' && this.mode !== 'off' && this.mood.playing) continue; if (n.by === 'small answer' && this.mood.playing) continue; if (ex && ex.some(x => x.ch === ch && Math.abs(x.t - n.t) < STEP * 2 && (ch !== 'drums' || x.lane === n.lane || 'HRO'.includes(n.lane)))) continue; if (this.figure && ch === 'bass' && n.t >= this.figure.s && n.t < this.figure.end) continue; notes.push(this.event(n, ch, ch)); } this.ptr[ch] = i; } this.sorted = this.cur;
+    for (const [ch, L] of Object.entries(this.score.tracks)) { let i = this.ptr[ch] || 0; while (i < L.length && L[i].t <= lim && L[i].t < ready && L[i].t < this.limit) { const n = L[i++]; if (n.t < this.begin) continue; if (this.mode === 'duet' && !this.pair(ch)) continue; if (this.rubs(ch, n) || this.occupied(n)) continue; if (n.role === 'hook' && this.mode !== 'off' && this.mood.playing) continue; if (n.by === 'small answer' && this.mood.playing) continue; if (ex && ex.some(x => x.ch === ch && Math.abs(x.t - n.t) < STEP * 2 && (ch !== 'drums' || x.lane === n.lane || 'HRO'.includes(n.lane)))) continue; if (this.figure && ch === 'bass' && n.t >= this.figure.s && n.t < this.figure.end) continue; notes.push(this.event(n, ch, ch)); } this.ptr[ch] = i; } this.sorted = this.cur;
     if (ex) for (const n of ex) if (n.t < this.limit) notes.push(this.event(n, n.ch, n.tag)); if (notes.length) this.say({ k: 'notes', who: 'band', notes });
   }
   commitPlan(t) { const p = this.plan; if (!p) return; const lim = t + this.hz, notes = []; p.notes.sort((a, b) => a.t - b.t); while (p.i < p.notes.length && p.notes[p.i].t <= lim && p.notes[p.i].t < this.limit) { const n = p.notes[p.i++]; notes.push(this.event(n, p.ch, p.tag)); } if (notes.length) this.say({ k: 'notes', who: 'partner', notes, tag: p.tag }); }
