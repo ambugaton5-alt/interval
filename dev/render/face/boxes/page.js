@@ -54,7 +54,7 @@ export function boxes(P, K) {
     function stop(quiet) { if (!busy) return; busy = false; told = ''; P.rhythm.stop(); if (!quiet) P.change({}); }
 
     const me = {
-      kind: 'idea', id: 'boxes', name: 'Five boxes', labels: null, total: 1, spill: true, at: [], get busy() { return busy; }, get view() { return view; }, get shown() { return shown; }, get front() { return at(); }, get five() { return five(); }, get names() { return names(); }, get set() { return set; }, get adds() { return adds; }, get found() { return found; }, get wrong() { return wrong; }, move: go, slide, answer, takeOut, reveal: showIt, side: () => 0, fits: () => true,
+      kind: 'idea', id: 'boxes', name: 'Five boxes', labels: null, total: 1, spill: true, at: [], get busy() { return busy; }, get view() { return view; }, get shown() { return shown; }, get front() { return at(); }, get five() { return five(); }, get names() { return names(); }, get backingScale() { return set === 'blue' ? (kind === 'minor' ? 'blues' : null) : scale(); }, get set() { return set; }, get adds() { return adds; }, get found() { return found; }, get wrong() { return wrong; }, move: go, slide, answer, takeOut, reveal: showIt, side: () => 0, fits: () => true,
       least: () => Math.min(inst().frets, slim() ? Math.max(9, box().hi + (shown === 'none' ? 2 : 0)) : Math.max(12, five().at(-1).hi + 1)), tall: (q, u) => Math.max(slim() ? 15 * u : 21 * u, 78 * q + u),
       fresh() { front = null; found = new Set(); told = ''; slid = null; stop(true); if (shown !== 'both') shown = 'none'; }, stop, end() { stop(true); hush(); },
       get playScale() { return shown === 'both' && set !== 'blue' ? scale() : null; },

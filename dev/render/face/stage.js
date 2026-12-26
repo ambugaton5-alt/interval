@@ -479,8 +479,8 @@ const PANELS = {
     const show_ = q => { const w = q.toLowerCase().split(/\s+/).filter(Boolean), hit = all.filter(t => (w.length || !t.archive && !t.mine && !t.over) && w.every(x => t.words_.includes(x))), recent = pick([...(store.recent || []).filter(x => !x.startsWith('over:')), ...shelf.recents]).slice(0, 6); fill(ul, el('div.shelves', {}, w.length ? over.find(q).map(x => el('section', {}, el('ul.list', {}, row(x.name, x.kind, x.act, '.first')))) : [over.shelf(line), part('Yours', mine), part('Recent', recent.length > 1 ? recent : []), part('Favorites', pick([...(store.favs || []), ...shelf.favs]))], [...new Set(hit.map(t => t.genreGroup))].map(g => part(g, hit.filter(t => t.genreGroup === g), true))), w.length && !hit.length && !over.find(q).length ? el('p.q', {}, 'Nothing by that name. Try a style, a mood or a key.') : null); }; show_(''); return ['Songs', [seg, recovery(mine), open_now(), ...takes(), findBox('Name, style or mood', '', show_), ul]];
   },
   players() {
-    const NAMES = { drums: 'Drums', bass: 'Bass', gtr: 'Guitar', keys: 'Keys', synth: 'Synth' }; if (!song) return ['Band', [el('p.q', {}, 'Open a song first.')]]; if (over.isNew()) return over.panel(); if (!band.ready()) { if (!band.reason()) band.open(); return ['Band', [el('p.q', {}, band.reason() ? 'The band could not be loaded here. ' + band.reason() : 'Fetching the players…')]]; } const B = whole().band, set = (k, part) => { remember(state); const form = structuredClone(whole()); form.band[k] = { ...form.band[k], ...part }; adopt(form); draw(); };
-    return ['Band', [Object.entries(NAMES).filter(([k]) => B[k] && (B[k].on || k !== 'synth' || song.raw.parts?.synth?.on)).map(([k, name]) => el('div.rowset', {}, el('span', {}, name), el('span.w', {}, el('button.pick', { 'data-k': 'p' + k, 'aria-pressed': String(!!B[k].on), on: () => set(k, { on: !B[k].on }) }, B[k].on ? 'Playing' : k === 'gtr' ? 'Yours to play' : 'Sitting out'), B[k].on ? el('span.set', {}, el('button.pm', { 'aria-label': `${name} quieter`, 'data-k': 'q' + k, on: () => set(k, { vol: clamp(Math.round((B[k].vol - .1) * 10) / 10, .1, 1) }) }, '−'), el('span.num', { style: 'min-width:2.2em;text-align:center' }, String(Math.round(B[k].vol * 10))), el('button.pm', { 'aria-label': `${name} louder`, 'data-k': 'l' + k, on: () => set(k, { vol: clamp(Math.round((B[k].vol + .1) * 10) / 10, .1, 1) }) }, '+')) : null))), el('p.q', { style: 'margin-top:1.2em' }, B.gtr?.on ? 'The notes that glow on the neck are the ones the band’s guitarist is playing.' : 'With the guitar resting, only your own notes light the neck. Turn on Listen to see them.'), over.which()]];
+    const NAMES = { drums: 'Drums', bass: 'Bass', gtr: 'Guitar', keys: 'Keys', synth: 'Synth' }; if (!song) return ['Band', [el('p.q', {}, 'Open a song first.')]]; if (over.isNew()) { const [title, rows] = over.panel(); return [title, [...rows, bandExport()]]; } if (!band.ready()) { if (!band.reason()) band.open(); return ['Band', [el('p.q', {}, band.reason() ? 'The band could not be loaded here. ' + band.reason() : 'Fetching the players…')]]; } const B = whole().band, set = (k, part) => { remember(state); const form = structuredClone(whole()); form.band[k] = { ...form.band[k], ...part }; adopt(form); draw(); };
+    return ['Band', [Object.entries(NAMES).filter(([k]) => B[k] && (B[k].on || k !== 'synth' || song.raw.parts?.synth?.on)).map(([k, name]) => el('div.rowset', {}, el('span', {}, name), el('span.w', {}, el('button.pick', { 'data-k': 'p' + k, 'aria-pressed': String(!!B[k].on), on: () => set(k, { on: !B[k].on }) }, B[k].on ? 'Playing' : k === 'gtr' ? 'Yours to play' : 'Sitting out'), B[k].on ? el('span.set', {}, el('button.pm', { 'aria-label': `${name} quieter`, 'data-k': 'q' + k, on: () => set(k, { vol: clamp(Math.round((B[k].vol - .1) * 10) / 10, .1, 1) }) }, '−'), el('span.num', { style: 'min-width:2.2em;text-align:center' }, String(Math.round(B[k].vol * 10))), el('button.pm', { 'aria-label': `${name} louder`, 'data-k': 'l' + k, on: () => set(k, { vol: clamp(Math.round((B[k].vol + .1) * 10) / 10, .1, 1) }) }, '+')) : null))), el('p.q', { style: 'margin-top:1.2em' }, B.gtr?.on ? 'The notes that glow on the neck are the ones the band’s guitarist is playing.' : 'With the guitar resting, only your own notes light the neck. Turn on Listen to see them.'), over.which(), bandExport()]];
   },
   library() {
     const seg = tabs('books', [['pictures', 'Pictures'], ['lessons', 'Lessons'], ['words', 'Words'], ['chords', 'Chords']]); if (ui.books === 'pictures') return ['Library', [seg, ...pictureShelf()]]; if (ui.books === 'chords') return ['Library', [seg, ...chordShelf()]]; if (ui.books === 'words') return ['Library', [seg, ...wordShelf()]]; if (!library) return ['Library', [seg, el('p.q', {}, 'Fetching the lessons…')]];
@@ -565,9 +565,15 @@ function loopList() {
 
 // The song that is open: keep a copy, favor it, take it out as sound or notes.
 const isFav = () => (store.favs || []).includes(song?.id), saving = { on: '' }, ownSong = () => /^me:/.test(song?.id || '');
+const songAction = (k, name, on, title) => el('button.pick', { 'data-k': k, title, on }, name);
+const exportButton = kind => songAction(kind, saving.on === kind ? 'Making it…' : kind === 'wav' ? 'Save as sound' : 'Save as MIDI', async () => { if (saving.on) return; saving.on = kind; panel(); try { await band.open(); await band.save(whole(), kind, state.tempo); } catch (e) { fill($('caption'), type('That could not be made. ' + (e.message || ''))); } saving.on = ''; if (['players','songs'].includes(ui.panel?.id)) panel(); }, kind === 'wav' ? 'The whole band, as a WAV file' : 'Every part as notes, for REAPER or any other program');
+function bandExport() {
+  return visit ? null : el('div.rowset', {}, el('span', {}, 'WAV'), el('span.w', {}, exportButton('wav')));
+}
 function open_now() {
-  if (!song || visit) return null; const act = (k, name, on, title) => el('button.pick', { 'data-k': k, title, on }, name), out = kind => act(kind, saving.on === kind ? 'Making it…' : kind === 'wav' ? 'Save as sound' : 'Save as MIDI', async () => { if (saving.on) return; saving.on = kind; panel(); try { await band.open(); await band.save(whole(), kind, state.tempo); } catch (e) { fill($('caption'), type('That could not be made. ' + (e.message || ''))); } saving.on = ''; if (ui.panel?.id === 'songs') panel(); }, kind === 'wav' ? 'The whole band, as a WAV file' : 'Every part as notes, for REAPER or any other program');
-  return el('div.now_', {}, el('span', {}, el('b', {}, song.title), el('span.q.s', {}, `${keyWords(makeKey(song.key.tonic, song.key.scale))} · ${state.tempo}`)), el('span.w', {}, song.over ? act('keepit', ...over.keeping()) : act('fav', isFav() ? 'In favorites' : 'Favorite', () => { keep({ favs: isFav() ? store.favs.filter(x => x !== song.id) : [...(store.favs || []), song.id] }); panel(); }), song.over ? null : ownSong() ? act('rename', 'Rename', () => rename()) : act('copy', 'Save a copy', () => copyOf(whole(), song.title + (song.drafted ? '' : ' copy')), 'It goes under Yours, and the original stays as it was'), out('wav'), out('midi'), ownSong() ? act('del', ui.sure === song.id ? 'Really delete it' : 'Delete', () => { if (ui.sure !== song.id) { ui.sure = song.id; return panel(); } const id = song.id.slice(3); keep({ mine: store.mine.filter(x => x.id !== id) }); ui.sure = null; openSong(list[0]); draw(); }) : null));
+  if (!song || visit) return null;
+  const act = songAction;
+  return el('div.now_', {}, el('span', {}, el('b', {}, song.title), el('span.q.s', {}, `${keyWords(makeKey(song.key.tonic, song.key.scale))} · ${state.tempo}`)), el('span.w', {}, song.over ? act('keepit', ...over.keeping()) : act('fav', isFav() ? 'In favorites' : 'Favorite', () => { keep({ favs: isFav() ? store.favs.filter(x => x !== song.id) : [...(store.favs || []), song.id] }); panel(); }), song.over ? null : ownSong() ? act('rename', 'Rename', () => rename()) : act('copy', 'Save a copy', () => copyOf(whole(), song.title + (song.drafted ? '' : ' copy')), 'It goes under Yours, and the original stays as it was'), exportButton('wav'), exportButton('midi'), ownSong() ? act('del', ui.sure === song.id ? 'Really delete it' : 'Delete', () => { if (ui.sure !== song.id) { ui.sure = song.id; return panel(); } const id = song.id.slice(3); keep({ mine: store.mine.filter(x => x.id !== id) }); ui.sure = null; openSong(list[0]); draw(); }) : null));
 }
 // A song of the player's own lives on this page, in the form the app saves its songs in, so that moving it across later is a copy.
 function copyOf(form, title) { return withBand(() => { const id = Date.now().toString(36), f = { ...structuredClone(form), title }; delete f.id; const done = keep({ mine: [{ id, form: f, at: Date.now() }, ...(store.mine || [])] }); navigator.storage?.persist?.().catch(() => {}); const at = state.pos || 0; openSong(mineOf().find(x => x.id === 'me:' + id), { at: 0 }); if (at) change({ pos: Math.min(at, song.events.length - 1) }); draw(); fill($('caption'), type(done ? `Kept as “${title}”. It is under Yours in Songs.` : `“${title}” is open, but the browser would not save it. Press Not saved, below, to keep it in a file.`)); clearTimeout(say.t); say.t = setTimeout(words, done ? 4200 : 12000); return done; }); }
@@ -802,11 +808,27 @@ function offerPlaying(body) {
   if (row) row.append(play);
   else body.querySelector('h1')?.after(el('div.keys', {}, play));
 }
+// Keep the idea and its scroll position while the song and the neck are on loan.
+function ideaMoves(body) {
+  atlas.moves(body);
+  offerPlaying(body);
+  const invitation = over.here(ex.id === 'boxes' ? { tonic: state.tonic, scale: ex.backingScale } : state);
+  if (!invitation) return;
+  const link = el('button.link', { 'data-k': 'idea-over', on: () => {
+    const home = { name: 'Back to the picture', go: again_() };
+    invitation.visit(track => visitSong(track, ex.name, 0, home));
+  } }, 'Play over ' + invitation.name);
+  const actions = body.querySelector('.moves');
+  if (!actions) return body.append(el('div.more_', {}, link));
+  const group = actions.querySelector('.more_');
+  if (group) group.append(link);
+  else actions.append(el('div.more_', {}, link));
+}
 function drawColumn() {
   const n = $('idea'), row = currentPage();
   if (!row) {
     fill(n, ...ex.words().flat(9).filter(Boolean));
-    atlas.moves(n); offerPlaying(n); return;
+    return ideaMoves(n);
   }
   visited.add(row.id);
   const top = position(), term = ex.o?.term || row.word;
@@ -819,7 +841,7 @@ function drawColumn() {
   const body = el('div.leaf', {}, contents);
   if (!reading) {
     body.querySelector('.what')?.after(secondLook(row) || '');
-    atlas.moves(body); offerPlaying(body);
+    ideaMoves(body);
   }
   queueMicrotask(rememberPlace);
   if (!reading && parentPage()?.id === 'atlas') body.querySelector('.done')?.replaceWith(nav);
