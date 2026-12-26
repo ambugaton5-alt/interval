@@ -304,7 +304,8 @@ export function distance(P,K) {
         ear.stop()
       },
       words() {
-        me.selection={seen}
+        if (!me.selection && o.together!=null) together=o.together
+        me.selection={seen,together}
         return [K.head('picture',entry.name),el('h1',{},study.title),
           el('p.read.ask',{},seen?explanation():study.question),
           el('div.keys',{},K.playKeyOf(ear.busy,'Hear both notes',play),

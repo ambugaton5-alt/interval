@@ -114,6 +114,14 @@ export function build(P,K) {
       draw(g,svg) { pressAreas(svg,layout(g).hits,move) },
       touch,play,
       words() {
+        if (!me.selection && route && o.string) me.restoreSelection=()=>{
+          const saved=choices.find(r=>number(r.straight[0])===o.string)
+          if (!saved || saved===route) return
+          route=saved
+          restart()
+          P.redraw()
+        }
+        me.selection={string:route && number(route.straight[0])}
         const done=last===7, keys=(...a)=>el('div.keys',{},...a)
         const title=el('h1',{},folded?'Where did the box come from?':done?'Where are the half steps?':
           ['How do you build ',K.homeKey(me),' '+(key.scale.id==='minor'?'minor':'major')+'?'])

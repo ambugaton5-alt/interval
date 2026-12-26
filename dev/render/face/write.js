@@ -65,15 +65,18 @@ export function some(form, s, a, b) {
 const SUF = { maj: '', min: 'm', dim: 'dim', dim7: 'dim7', aug: 'aug', aug7: '+7', m7b5: 'm7b5', maj7s11: 'maj7#11', mmaj7: 'm(maj7)', madd9: 'm(add9)', 69: '6/9' }, suffix = q => SUF[q] ?? q;
 /** One chord of a song in letters, exactly: { root, q, bass } counted up from the home note. */
 export const spelt = (c, home) => { const n = songs.chord(songs.numeral({ root: c.root, q: 'maj', bass: c.bass, up: c.up }), home); return n.symbol + suffix(c.q) + (n.bass ? '/' + n.bass : ''); };
-const FLAT = { '♭': 'b', '♯': '#' }, KIND = { ...songs.kinds, M7: 'maj7', maj: 'maj', min: 'min', min7: 'm7', '-': 'min', '-7': 'm7', '°': 'dim', '°7': 'dim7', '+': 'aug', 'ø': 'm7b5', 'ø7': 'm7b5', 'm(maj7)': 'mmaj7', mmaj7: 'mmaj7', '7#9': '7#9', '7b9': '7b9', 13: '13', m11: 'm11', add9: 'add9', aug7: 'aug7', ...Object.fromEntries(Object.entries(SUF).map(([q, t]) => [t, q])), 69: '69' };
+const FLAT = { '♭': 'b', '♯': '#' }, KIND = { ...songs.kinds, M7: 'maj7', maj: 'maj', min: 'min', min7: 'm7', '-': 'min', '-7': 'm7', '°': 'dim', '°7': 'dim7', '+': 'aug', 'ø': 'm7b5', 'ø7': 'm7b5', 'm(maj7)': 'mmaj7', mmaj7: 'mmaj7', '7#9': '7#9', '7b9': '7b9', 13: '13', m11: 'm11', add9: 'add9', aug7: 'aug7', '7#5': 'aug7', ...Object.fromEntries(Object.entries(SUF).map(([q, t]) => [t, q])), 69: '69' };
 export function word(w, home, known = null) {
   const t = w.replace(/[♭♯]/g, c => FLAT[c]), m = /^([A-G][#b]?)((?:6\/9|[^/])*)(?:\/([A-G][#b]?))?$/.exec(t), h = pcOf(parse(home)); if (m) { const q = KIND[m[2]]; if (q == null || known && !known.has(q)) return null; const root = mod(pcOf(parse(m[1])) - h, 12), bass = m[3] ? mod(pcOf(parse(m[3])) - h, 12) : null; return { root, q, ...(bass != null && bass !== root ? { bass } : {}) }; }
   const c = songs.chord(t, home); if (!c || !/^[b#]?[ivIV]+/.test(t)) return null; const s = /^([A-G][#b]?)(.*)$/.exec(c.symbol), tail = /^[b#]?[ivIV]+(.*?)(?:\/[b#]?\d)?$/.exec(t.replace(/6\/9/, '69'))?.[1], q = /#11$/.test(tail) ? tail === 'maj7#11' ? 'maj7s11' : null : tail === '69' ? '69' : KIND[s[2]]; if (q == null) return null; const bass = c.bass ? mod(pcOf(parse(c.bass)) - h, 12) : null, root = mod(pcOf(parse(s[1])) - h, 12); return { root, q, ...(bass != null && bass !== root ? { bass } : {}) };
 }
+// A section name can contain its own colon. Quote it when handing a song back to the writer.
+export const heading = name => /[":]/.test(name) ? '"' + name.replace(/"/g, '""') + '"' : name;
 export function typed(text, home, known) {
   const bad = [], sections = []; let last;
   for (const line of String(text).split(/\n+/)) {
-    const m = /^\s*([A-Za-z][^:|]{0,48}?)\s*:\s*(.*)$/.exec(line), name = m ? m[1].trim() : null, body = (m ? m[2] : line).trim();
+    const m = /^\s*(?:"((?:[^"]|"")+)"|([^:\s][^:]{0,48}?))\s*:\s*(.*)$/.exec(line);
+    const name = m ? (m[1] ? m[1].replace(/""/g, '"') : m[2]).trim() : null, body = (m ? m[3] : line).trim();
     const chords = [];
     for (const w of body.split(/[\s|]+/).filter(Boolean)) {
       if (/^,|,,|,$/.test(w)) { bad.push(`${w} needs a chord beside each comma`); continue; }

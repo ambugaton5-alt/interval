@@ -185,7 +185,21 @@ export function chord(P,K) {
       },
       play,stop:ear.stop,end:ear.stop,
       words() {
+        if (!me.selection && o.comparison) me.restoreSelection=()=>{
+          const saved=o.comparison
+          pair=saved.sides.map((side,i)=>voice(it,tonic,side,i))
+          edited=true
+          focus=saved.focus
+          selected=saved.selected
+          caption=saved.caption
+          drive=saved.drive
+          P.redraw()
+        }
         me.selection={seen}
+        if (edited && song==null) me.selection.comparison={
+          sides:pair.map(({notes,root,style,roll,caption})=>({notes:[...notes],root,style,roll:!!roll,caption})),
+          focus,selected,caption,drive
+        }
         const no=pair.map((c,i)=>c.hand?'':i?'right':'left').filter(Boolean)
         return [K.head('picture',entry.name),el('h1',{},lesson.title),
           el('p.read.ask',{},seen?explanation():lesson.question),

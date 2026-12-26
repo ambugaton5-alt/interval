@@ -249,7 +249,12 @@ export function harmony(P,K) {
       },
       play,stop,end:stop,
       words() {
-        me.selection={seen}
+        if (!me.selection && o.compare) me.restoreSelection=()=>{
+          alt=true
+          prepare()
+          P.redraw()
+        }
+        me.selection={seen,compare:alt}
         const warning=reach()
         const hint=lines?'Press a pair, or listen to each line.':'Press a column to hear it and see its grip.'
         const prompt=el('p.read.ask',{},seen?page.answer:page.question)

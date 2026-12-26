@@ -3,7 +3,7 @@
 import { figure } from './figures.js'; import { card } from './loops.js'; import { ROUTINES } from './routines.js'; import { FAMILIES } from './kit.js';
 const clean = h => String(h ?? '').replace(/<(\/?)(script|style|iframe|object|embed)[^>]*>/gi, ''), plain = h => String(h ?? '').replace(/<[^>]+>/g, '');
 export function lesson(body, r, data, app) {
-  const { el } = app, out = [], rich = (tag, h, cls = '') => { const n = el(tag + cls, { html: clean(h) }); app.link(n, r); return n; }, box = (kind, title, ...kids) => el('section.fig', { 'data-kind': kind }, title ? el('h4', {}, title) : null, ...kids), again = new Set(); let n = 0;
+  const { el } = app, out = [], linked = new Set(), rich = (tag, h, cls = '') => { const n = el(tag + cls, { html: clean(h) }); app.link(n, r, linked); return n; }, box = (kind, title, ...kids) => el('section.fig', { 'data-kind': kind }, title ? el('h4', {}, title) : null, ...kids), again = new Set(); let n = 0;
   for (const b of body.blocks) { const k = `${r.id}.${n++}`, x = one(b, k); if (x) out.push(...[x].flat().filter(Boolean)); }
   if (body.sources?.length) out.push(el('details.more', {}, el('summary', {}, 'Where this comes from'), el('ul', {}, body.sources.map(s => rich('li', typeof s === 'string' ? s : s.html || [s.author, s.title, s.year].filter(Boolean).join(', '))))));
   return out;
@@ -21,7 +21,7 @@ export function lesson(body, r, data, app) {
   function go(name, address) { return el('div.chips', {}, el('button.chip', { on: () => app.open(address.replace('{KEY}', app.key()), r) }, name)); }
   // A figure: a small picture of what it holds, its words, and one button for each of its versions. Pressing one puts it on the neck and plays it.
   function onNeck(b, k) {
-    const f = figure(b, data.examples, r); if (f.why) return box('none', plain(b.title || ''), el('p.q', {}, 'This figure is not on the neck yet.')); if (f.state) return box('view', f.title, f.words ? el('p', {}, f.words) : null, el('div.chips', {}, el('button.chip', { 'data-k': 'f' + k, 'data-g': k + ':v', 'aria-pressed': String(app.going(k + ':v')), on: () => app.view(f.state, r, k + ':v') }, 'Show it on the neck')));
+    const f = figure(b, data.examples, r); if (f.why) return box('none', plain(b.title || ''), el('p.q', {}, 'This figure is not on the neck yet.')); if (f.state) return box('view', f.title, f.words ? el('p', {}, f.words) : null, el('div.chips', {}, el('button.chip', { 'data-k': 'f' + k, 'data-g': k + ':v', 'aria-pressed': String(app.going(k + ':v')), on: () => app.view(f.state, r, k + ':v') }, 'Show it on the neck'), el('button.chip', { 'data-lens': k + ':v', hidden: true })), el('p.q', { 'data-lens-cue': true, hidden: true }));
     const sets = [...new Set(f.views.map(v => v.set))], many = f.views.length > 1, btn = (v, i) => el('button.chip', { 'data-k': `f${k}.${i}`, 'data-g': k + ':' + i, 'aria-pressed': String(app.going(k + ':' + i)), title: v.words, on: () => app.figure(f, i, r, k) }, many ? v.label || String(i + 1) : 'Show it on the neck');
     return box('neck', f.title, el('div.figrow', {}, el('button.thumb', { title: 'Show it on the neck', on: () => app.figure(f, 0, r, k) }, app.small(f)), el('div', {}, f.words ? el('p', {}, f.words) : null, f.ask ? el('details.check', {}, el('summary', {}, f.ask.q), el('p', {}, f.ask.a)) : null, sets.map(s => [s ? el('p.q.s', {}, s) : null, el('div.chips', {}, f.views.map((v, i) => v.set === s ? btn(v, i) : null))]))));
   }
@@ -36,7 +36,28 @@ export function lesson(body, r, data, app) {
   }
   // A rhythm: one row for each layer, counted underneath, with the beat you are on marked while it plays.
   function pulse(b, k) {
-    const at = app.kept.get(k) ?? 0, s = b.states[at] ?? b.states[0], id = k + ':p', say = s.listen && plain(s.listen), large = app.large?.(b, at, plain(b.title), say); return box('pulse', plain(b.title), b.predict ? el('details.check', {}, el('summary', {}, plain(b.predict.q)), el('p', {}, plain(b.predict.a))) : null, b.states.length > 1 ? el('div.chips', {}, b.states.map((x, i) => el('button.chip', { 'data-k': `p${k}.${i}`, 'aria-pressed': String(i === at), on: () => { const on = app.going(id); app.kept.set(k, i); if (on) app.pulse(id, b, i, true); app.again(id); } }, plain(x.label)))) : null,
-      app.mini(b, at, id), say ? el('p', {}, 'Listen for ' + say) : null, el('div.chips', {}, el('button.chip', { 'data-k': 'pp' + k, 'data-g': id, 'aria-pressed': String(app.going(id)), on: () => app.pulse(id, b, app.kept.get(k) ?? 0) }, app.going(id) ? 'Stop' : 'Play'), large ? el('button.chip', { 'data-k': 'pl' + k, on: large }, 'See it large') : null));
+    const id = k + ':p', title = plain(b.title), selected = () => app.kept.get(k) ?? 0;
+    const choices = b.states.map((s, i) => el('button.chip', {
+      'data-k': `p${k}.${i}`, 'aria-pressed': String(i === selected()),
+      on: () => {
+        if (selected() === i) return;
+        const playing = app.going(id);
+        app.kept.set(k, i);
+        choices.forEach((button, index) => button.setAttribute('aria-pressed', String(index === i)));
+        const next = example(i);
+        chart.replaceWith(next);
+        chart = next;
+        if (playing) app.pulse(id, b, i, true);
+      }
+    }, plain(s.label)));
+    function example(i) {
+      const s = b.states[i], say = s.listen && plain(s.listen), large = app.large?.(b, i, title, say);
+      return el('div', {}, app.mini(b, i, id), say ? el('p', {}, 'Listen for ' + say) : null,
+        el('div.chips', {}, el('button.chip', { 'data-k': 'pp' + k, 'data-g': id, 'aria-pressed': String(app.going(id)), on: () => app.pulse(id, b, i) }, app.going(id) ? 'Stop' : 'Play'),
+          large ? el('button.chip', { 'data-k': 'pl' + k, on: large }, 'See it large') : null));
+    }
+    let chart = example(selected());
+    return box('pulse', title, b.predict ? el('details.check', {}, el('summary', {}, plain(b.predict.q)), el('p', {}, plain(b.predict.a))) : null,
+      choices.length > 1 ? el('div.chips', {}, choices) : null, chart);
   }
 }

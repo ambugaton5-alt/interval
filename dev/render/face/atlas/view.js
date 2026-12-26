@@ -24,6 +24,16 @@ export function rememberView(piece, state, reading, scroll = 0) {
   if (plates.has(id)) {
     if (pick.picked != null) v.picked = pick.picked;
     if (pick.part && pick.part !== 'both') v.part = pick.part;
+  } else if (id === 'harmony' && pick.compare) {
+    v.compare = true;
+  } else if (id === 'distance' && pick.together != null) {
+    v.together = pick.together;
+  } else if (id === 'line' && pick.backing != null) {
+    v.backing = pick.backing;
+  } else if (id === 'build' && pick.string != null) {
+    v.string = pick.string;
+  } else if (id === 'chord' && pick.comparison) {
+    v.comparison = pick.comparison;
   } else if (id === 'circle') {
     v.view = piece.view;
     v.how = pick.how ?? o.how ?? 'key';
@@ -76,6 +86,17 @@ const steps = ['look', 'play', 'memory', 'alone'];
 const modes = ['lydian', 'major', 'mixolydian', 'dorian', 'minor', 'phrygian', 'locrian'];
 const presets = ['vi', 'iii', 'i', 'IV', 'V', 'loop', 'turn'];
 
+// Save only sounding notes and the musical choices. Rebuild hands, chord names and roles on the current tuning.
+function comparison(c) {
+  const record = (x, size) => x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).length === size;
+  if (!record(c, 5) || !Array.isArray(c.sides) || c.sides.length !== 2 || !string(c.caption) ||
+      typeof c.selected !== 'boolean' || typeof c.drive !== 'boolean') return false;
+  const valid = s => record(s, 5) && whole(s.root, 0, 11) && typeof s.roll === 'boolean' && string(s.caption) &&
+    ['any','adjacent','barre','open','fretted'].includes(s.style) && Array.isArray(s.notes) &&
+    whole(s.notes.length, 1, 8) && s.notes.every((n,i) => whole(n, 0, 127) && (!i || n >= s.notes[i-1]));
+  return c.sides.every(valid) && whole(c.focus, 0, c.sides[1].notes.length-1);
+}
+
 // A null return means leave the old bytes alone. Use this before *every*
 // write as well as before restoring. Wait for the real atlas to be ready.
 export function restoreView(v, { atlas, clean, place, chordAt }) {
@@ -113,6 +134,26 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
       fields.push('part');
       o.part = v.part;
     }
+  } else if (id === 'harmony' && 'compare' in v) {
+    if (v.compare !== true) return null;
+    fields.push('compare');
+    o.compare = true;
+  } else if (id === 'distance' && 'together' in v) {
+    if (typeof v.together !== 'boolean') return null;
+    fields.push('together');
+    o.together = v.together;
+  } else if (id === 'line' && 'backing' in v) {
+    if (![true, false, 'chords'].includes(v.backing)) return null;
+    fields.push('backing');
+    o.backing = v.backing;
+  } else if (id === 'build' && 'string' in v) {
+    if (!whole(v.string, 1, 8)) return null;
+    fields.push('string');
+    o.string = v.string;
+  } else if (id === 'chord' && 'comparison' in v) {
+    if (!comparison(v.comparison)) return null;
+    fields.push('comparison');
+    o.comparison = v.comparison;
   } else if (id === 'circle') {
     fields.push('view', 'how');
     if (!modes.includes(scale) || !['notes', 'chords', 'strings'].includes(v.view) ||

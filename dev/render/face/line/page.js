@@ -193,6 +193,8 @@ export function line(P,K) {
       },
       play,stop,end:()=>stop(true),
       words() {
+        if (!me.selection && o.backing!=null) backing=o.backing
+        me.selection={backing}
         const i=focus(), here=cols[i], complete=done(), c=cols[next()]?.c
         const question=complete ? note(here)+' over '+here.c.name :
           practice || cols.length===1 ? 'What belongs to '+c.name+'?' : 'Where can '+note(cols[0])+' go over '+c.name+'?'

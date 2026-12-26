@@ -76,9 +76,13 @@ export function bench(page) {
 
   // ---- The tuner ----  The scale lies as the neck does: flat to the left, sharp to the right. Built once, then only its hand moves.
   let dial = null;
+  function stringLabel(i) {
+    const capo = page.state().capo;
+    return capo ? page.scene().strings[i].name + ' string · capo ' + capo : '';
+  }
   function tuner() {
-    const h = page.ear(), listening = page.listening(), S = page.scene().strings, name = `${page.tuning()} tuning`; const mark = c => `<path d="M${100 + place(c)} ${c ? Math.abs(c) === 50 ? 24 : 26 : 20}V34" class="tick"/>${c % 50 && Math.abs(c) !== 25 ? '' : `<text x="${100 + place(c)}" y="43" font-size="5">${c > 0 ? '+' + c : c < 0 ? '−' + -c : '0'}</text>`}`;
-    const scale = svg('0 0 200 46', `<rect x="${100 + place(-3)}" y="18" width="${2 * place(3)}" height="18" rx="1.5" class="notch"/><path d="M8 34H192" class="tick"/>${[-50, -25, -10, 0, 10, 25, 50].map(mark).join('')}<g class="hand"><path d="${globalThis.IntervalMarks.path('circle', 6.2)}"/></g>`, 'gauge'), big = el('p.big', {}, ''), cents = el('span.num'), tell = el('p.tell', {}, ''), pegs = el('div.pegs', {}, S.map((x, i) => el('button.peg', { 'data-k': 'peg' + i, title: 'Hear it', on: () => page.string(i) }, el('b', {}, x.name), el('i'))));
+    const h = page.ear(), listening = page.listening(), S = page.targets().names, name = `${page.tuning()} tuning`; const mark = c => `<path d="M${100 + place(c)} ${c ? Math.abs(c) === 50 ? 24 : 26 : 20}V34" class="tick"/>${c % 50 && Math.abs(c) !== 25 ? '' : `<text x="${100 + place(c)}" y="43" font-size="5">${c > 0 ? '+' + c : c < 0 ? '−' + -c : '0'}</text>`}`;
+    const scale = svg('0 0 200 46', `<rect x="${100 + place(-3)}" y="18" width="${2 * place(3)}" height="18" rx="1.5" class="notch"/><path d="M8 34H192" class="tick"/>${[-50, -25, -10, 0, 10, 25, 50].map(mark).join('')}<g class="hand"><path d="${globalThis.IntervalMarks.path('circle', 6.2)}"/></g>`, 'gauge'), big = el('p.big', {}, ''), cents = el('span.num'), tell = el('p.tell', {}, ''), pegs = el('div.pegs', {}, S.map((x, i) => el('button.peg', { 'data-k': 'peg' + i, title: stringLabel(i) || 'Hear it', on: () => page.string(i) }, el('b', {}, x), el('i'))));
     dial = { scale, big, cents, tell, pegs, hand: scale.querySelector('.hand'), from: el('div') }; input(); if (h?.string && listening) reading(h); else waiting();
     return ['Tuner', [el('div.reads', {}, big, cents), scale, tell, chips(chip('tune', listening ? 'Stop listening' : 'Start listening', () => page.listen(), listening), chip('ring', page.ringing() == null ? 'Keep a string ringing' : 'Stop ringing', () => page.ring(), page.ringing() != null)), el('h3', {}, name), pegs, el('p.q', {}, 'The octave harmonic lies halfway along the vibrating string.'), dial.from, rowset('Concert A', el('span.set', {}, el('button.pm', { 'aria-label': 'Lower', 'data-k': 'a-', on: () => { page.setA4(Math.max(415, page.a4() - 1)); page.again(); } }, '−'), el('span.num', {}, page.a4() + ' Hz'), el('button.pm', { 'aria-label': 'Higher', 'data-k': 'a+', on: () => { page.setA4(Math.min(466, page.a4() + 1)); page.again(); } }, '+'))), el('p.q.s', { style: 'margin-top:1em' }, 'It hears your guitar while this is open, and keeps nothing.')]];
   }
@@ -94,9 +98,9 @@ export function bench(page) {
     dial.hand.classList.remove('live', 'home'); dial.hand.style.transform = ''; dial.cents.textContent = '';
     dial.big.classList.toggle('wait', held == null);
     // A blank glyph preserves the baseline and keeps the controls still.
-    dial.big.replaceChildren(...type(held == null && listen ? '\u00a0' : page.scene().strings[held ?? 0].name));
+    dial.big.replaceChildren(...type(held == null && listen ? '\u00a0' : page.targets().names[held ?? 0]));
     [...dial.pegs.children].forEach((p, i) => { p.classList.toggle('now', i === held); p.classList.remove('done'); });
-    dial.tell.replaceChildren(...type(held != null ? 'Match your string to this one, up from below, until the beating stops.' : listen ? '' : 'Listen with the microphone, or press a string and match it by ear.'));
+    dial.tell.replaceChildren(...type(held != null ? stringLabel(held) || 'Match your string to this one, up from below, until the beating stops.' : listen ? '' : 'Listen with the microphone, or press a string and match it by ear.'));
   }
   function reading(h) {
     if (!dial) return;
@@ -107,7 +111,8 @@ export function bench(page) {
     dial.cents.textContent = h.tuned ? '' : (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c);
     dial.hand.style.transform = `translateX(${100 + place(c)}px)`; dial.hand.classList.add('live'); dial.hand.classList.toggle('home', !!h.tuned);
     const advice = h.tuned ? 'In tune.' : !c ? '' : Math.abs(c) > 50 ? h.said : c < 0 ? 'Tighten: it is low.' : 'Loosen past it, then climb back.';
-    dial.tell.replaceChildren(...type((s.harmonic ? `String ${s.n} harmonic. ` : '') + advice));
+    const label = stringLabel(s.s);
+    dial.tell.replaceChildren(...type((label ? label + '. ' : '') + (s.harmonic ? `String ${s.n} harmonic. ` : '') + advice));
     [...dial.pegs.children].forEach((p, i) => { p.classList.toggle('now', i === s.s); p.classList.toggle('done', i === s.s && h.tuned); });
   }
   return { tuner, metronome, circle, modes, cadence: () => cadence(), moved, reading, input, forget: () => { held = null; showing = null; clearTimeout(cadence.t); } };
