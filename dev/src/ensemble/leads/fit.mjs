@@ -40,12 +40,12 @@ export class World {
 /** What it costs that a note which was `o` to its player becomes the note m here. */
 function being(o, m, u, W, how) {
   const pc = mod(m), tone = u.tones.has(pc), inside = u.sc.has(pc), rel = mod(m - u.root), w = o.w; if (W.strict && !W.scale.has(pc)) return 99; let c;
-  if (o.k === 'c') c = tone ? o.deg === STEP[rel] ? 0 : .3 : u.color.has(pc) ? .6 : inside ? .85 : 2.7; else if (o.k === 's') c = tone ? o.deg == null ? .1 : .32 : inside ? o.deg === STEP[rel] || u.color.has(pc) ? 0 : .22 : 2.3; else c = inside ? .3 : w > .62 ? 1.6 : .12;
+  if (o.k === 'c') c = tone ? o.deg === STEP[rel] ? 0 : .28 : u.color.has(pc) ? .6 : inside ? .85 : 2.7; else if (o.k === 's') c = tone ? o.deg == null ? .3 : .95 : inside ? o.deg === STEP[rel] || u.color.has(pc) ? 0 : .14 : 2.3; else c = tone ? 1.5 : inside ? 1 : w > .62 ? 1.6 : 0;
   if (how.key && o.home != null && inside) { const same = o.home === mod(m - W.home), step = STEP[o.home] === STEP[mod(m - W.home)]; if (same || step) c = Math.min(c, (same ? .06 : .14) + (o.k === 'c' && !tone ? .22 : 0)); }
   if (w > .7 && u.rub.has(pc)) c += .7 * w; if (inside && W.own.has(pc) && !u.rub.has(pc)) c -= .1; if (how.five && W.pent.size) c += W.pent.has(pc) ? 0 : how.five; return c * w * 1.5;
 }
-/** What it costs to move by d where the player moved by e. */
-function moving(d, e) { if (e === 0) return d === 0 ? 0 : 1.6 + Math.abs(d) * .1; if (d === 0) return 1.3; const s = Math.sign(d) !== Math.sign(e) ? 1.15 + .12 * Math.abs(d) : 0, a = Math.abs(d), b = Math.abs(e); if (s) return s + .1 * b; if (a <= 2 && b <= 2) return .07 * Math.abs(a - b); return Math.min(2.4, Math.abs(a - b) * (b >= 7 ? .16 : .26)) + (a > 9 && b < 6 ? .8 : 0); }
+/** What it costs to move by d where the player moved by e. `lead`: the note before was from outside, on its way here by a half step, and that is what made it sound right. */
+function moving(d, e, lead = false) { if (lead && Math.abs(e) === 1 && d !== e) return .8 + .3 * Math.abs(d - e); if (e === 0) return d === 0 ? 0 : 1.6 + Math.abs(d) * .1; if (d === 0) return 1.3; const s = Math.sign(d) !== Math.sign(e) ? 1.15 + .12 * Math.abs(d) : 0, a = Math.abs(d), b = Math.abs(e); if (s) return s + .1 * b; if (a <= 2 && b <= 2) return .07 * Math.abs(a - b); return Math.min(2.4, Math.abs(a - b) * (b >= 7 ? .16 : .26)) + (a > 9 && b < 6 ? .8 : 0); }
 
 /**
  * Lay a stretch down. `S`: the solo. `st`: [first bar, last bar, first note, last note]. `W`: the world it goes into. `at(beat)`: where a beat of theirs falls here, in ticks.
@@ -64,7 +64,7 @@ export function* fitting(S, st, W, at, o) {
       if (free && twin == null) { for (let x = 0; x < j; x++) Q[x][2] = b.m[x]; c0 = moment(Q, j, F); if (c0.g) for (let m = a; m <= z; m++) { const v = sc[m - a] = ear.taste.score(ask(c0, m, buf)); if (v > top) top = v; } else c0 = null; }
       for (let m = a; m <= z; m++) {
         let c = being(g, m, u, W, o); if (c > 50) continue; const d = j ? m - p : 0;
-        if (twin != null) c += m === twin ? 0 : 1.2 + .1 * Math.min(6, Math.abs(m - twin)); else if (like != null) c = c * near + moving(d, like) * .9; else { c *= near; if (j) c += moving(d, e) * held; }
+        if (twin != null) c += m === twin ? 0 : 1.2 + .1 * Math.min(6, Math.abs(m - twin)); else if (like != null) c = c * near + moving(d, like) * .9; else { c *= near; if (j) { const out = !u.sc.has(mod(p)) && R[i0 + j - 1].k === 'x'; c += moving(d, e, out) * (out ? 1 : held); } }
         if (c0) c += (top - sc[m - a]) * .34 * own; if (noise && twin == null && like == null) c -= noise[j][m] * (.5 + .5 * g.w);
         c += Math.abs(m - base) * (j ? .035 * held : .05); if (!j && o.near != null) c += Math.max(0, Math.abs(m - o.near) - 7) * .12; H.push({ c: b.c + c, b, m });
       }
