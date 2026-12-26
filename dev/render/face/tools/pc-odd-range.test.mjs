@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { Transport } from '../../../src/ensemble/transport.mjs';
 import { T } from '../../../src/ensemble/theory.mjs';
-import { cut, scaleScore, timeline } from '../line/play.js';
-import { bounds } from '../passage.js';
+import engines from './engines.cjs';
+const { 'line/play': { cut, scaleScore, timeline }, passage:{ bounds } } = await engines.load('line/play','passage');
 
 for (const [meter, n, unit] of [['7/8',7,T/2],['5/8',5,T/2],['9/8',9,T/3],['15/8',15,T/3],['6/8',2,T],['12/8',4,T],['4/4',4,T]]) {
   const form = { text:'| C Dm | G |', meter, key:'C major', style:'rock', bpm:120, page:{} };

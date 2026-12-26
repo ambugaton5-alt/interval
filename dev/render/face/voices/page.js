@@ -3,7 +3,7 @@
 // The chords are the ones that were asked for, sevenths and all, and the notes are found by lead.js. What is said about them is worked out by why.js, never looked up.
 import { sizes } from '../signs.js';
 import { MOST } from './passage.js';
-import { cut, scaleScore } from '../line/play.js';
+import { cut, practiceScore } from '../line/play.js';
 import * as model from '../model.js'; import { clamp, keyOf, mod, makeKey, show, parse, ascii } from '../kit.js';
 import { roads, lead, moves, low } from './lead.js'; import { says, because, left, far as farOf, and } from './why.js'; import { named, around, room as reach } from './near.js'; import { stepsOf, CHANGES } from './words.js';
 const LOOSE = 15, r1 = v => Math.round(v * 10) / 10, FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -39,7 +39,8 @@ export function changes(P, K) {
     // ---- The band ----
     const backing = () => form && !whole ? form : P.loopOf(cols(), { style: o.style, meter: o.meter });
     const base = () => me.b ??= (() => {
-      const f = backing(), arr = f.page ? scaleScore(f, tempo()) : P.under(f, tempo());
+      const arr = practiceScore(backing(), tempo(), P.under);
+      me.chartOnly = arr.chartOnly;
       return book && !made && !whole ? cut(arr, book.pages[page].win).plan : arr;
     })();
     // The moments the chords change, in beats. The band's own marks say so, whatever it does to the bars.
@@ -227,7 +228,7 @@ export function changes(P, K) {
       drop(s, a, b) { if (!bend) return false; const g = made.at(-1).g, i = s - g.s0; if (!(i >= 0 && i < 3) || g.f[i] !== a) return false; const [lo, hi] = reach(g, i, inst(), low(inst(), s)), m = clamp(inst().midi[s] + b, lo, hi); if (push(i, m)) { P.change({}); one(N() - 1); } return true; },
       slips: (s, f) => bend && made.at(-1).g.f[s - made.at(-1).g.s0] === f,
       end() { stop(true); ear?.stop(); ear = null; }, undo() { if (bend && N() > 2) shrink(); },
-      play() { if (step === 'look' || bend || !seen) return hearIt(); if (busy) return stop(); hush(); P.open_(); wipe(); me.b = null; at = 0; if (P.ready()) plan(1); busy = true; P.rhythm.play('moves', plan, tempo(), frame, form?.page && !whole ? null : backing()).then(ok => { if (!ok && busy) stop(); }); P.redraw(); },
+      play() { if (step === 'look' || bend || !seen) return hearIt(); if (busy) return stop(); hush(); P.open_(); wipe(); me.b = null; at = 0; if (P.ready()) plan(1); busy = true; P.rhythm.play('moves', plan, tempo(), frame, me.chartOnly || form?.page && !whole ? null : backing()).then(ok => { if (!ok && busy) stop(); }); P.redraw(); },
       words() {
         me.selection = { seen, to };
         const p = path(), n = p.length, c = n === 2 ? 0 : clamp(at, 0, n - 1), k = nextOf(c) ?? (n > 2 && !bend ? 0 : null), a = p[c], b = k == null ? null : p[k], home = P.homePc(), why = b && because(a.c, b.c, a, b, home), key_ = makeKey(st().tonic, st().scale), go = v => { step = v; line_ = null; wipe(); me.b = null; at = 0; if (busy) restart(); else P.change({}); }, speed = v => { bpm = clamp(v, 40, 200); me.b = null; wipe(); if (busy) restart(); else P.redraw(); };

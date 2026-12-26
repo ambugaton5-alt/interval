@@ -3,10 +3,9 @@
 import * as sound from '../sound.js'
 import { slice } from '../bars/part.js'
 import { stack } from '../homes/index.js'
-import { parse, countedBeats } from '../../../src/ensemble/chart.mjs'
+import { barsOf, practiceChart } from '../over.js'
+import { countedBeats } from '../../../src/ensemble/chart.mjs'
 import { T } from '../../../src/ensemble/theory.mjs'
-
-const scaleChart = form => parse(form.text, form)
 
 // The chart's units are the beats the band counts. A split bar can have
 // unequal parts. Use the actual change marks once the arrangement is ready.
@@ -28,13 +27,15 @@ function positions(arr) {
 
 export function timeline(form,tempo) {
   if (!form) return []
-  if (form.page) {
+  if (form.page || form.next) {
+    const map = barsOf(form)
     let beat = 0
-    return scaleChart(form).bars.flatMap((b,bar) => {
+    return practiceChart(form).bars.flatMap((b,k) => {
+      const {section,bar} = map.of(k)
       const first = beat, count = countedBeats(b.m), unit = b.len/count
       beat += count
       return b.chords.map((c,i) =>
-        ({section:0,bar,i,a:first+c.t/unit,z:first+(c.t+c.d)/unit}))
+        ({section,bar,i,a:first+c.t/unit,z:first+(c.t+c.d)/unit}))
     })
   }
   const band = globalThis.IntervalBand
@@ -53,14 +54,30 @@ export function timeline(form,tempo) {
   })
 }
 
-// A scale track is a chart, not a first-band song. Its explicit chord tones
-// include extensions the older chord alphabet cannot always spell.
+// Preserve the original backing where it agrees with the new band. If
+// the two bands split a bar differently, play the chart's exact changes
+// with the same bass and keys used for a scale track.
+export function practiceScore(form, tempo, arrange) {
+  if (form.page) return scaleScore(form,tempo)
+  const arr = arrange(form,tempo)
+  if (!form.next) return arr
+  const chart = practiceChart(form), seconds = t => t/T*60/tempo
+  let k = 0
+  for (const b of chart.bars) for (const x of b.chords) {
+    const mark = arr.marks[k++]
+    if (!mark || Math.abs(mark.t-seconds(b.at+x.t)) > 1e-5) return scaleScore(form,tempo)
+  }
+  return k===arr.marks.length && Math.abs(arr.length-seconds(chart.len))<1e-5 ? arr : scaleScore(form,tempo)
+}
+
+// Its explicit chord tones include extensions the older alphabet cannot spell.
 export function scaleScore(form, tempo) {
-  const chart = scaleChart(form), spb = 60/tempo, events = [], marks = []
+  const chart = practiceChart(form), map = barsOf(form), spb = 60/tempo, events = [], marks = []
   for (const [bar,b] of chart.bars.entries()) for (const [seg,x] of b.chords.entries()) {
     const t = (b.at+x.t)/T*spb, d = x.d/T*spb, c = x.c
     const beatsPerBar = countedBeats(b.m), secPerBeat = b.len/T*spb/beatsPerBar
-    marks.push({t,si:0,bi:bar,bar,seg,beatsPerBar,secPerBeat})
+    const { section:si, bar:bi } = map.of(bar)
+    marks.push({t,si,bi,bar,seg,beatsPerBar,secPerBeat})
     if (c.nc) continue
     const tones = {bass:c.bass??c.root,tones:c.tones.map(v=>v.pc)}
     for (const note of stack(tones,t,d)) {
@@ -68,7 +85,7 @@ export function scaleScore(form, tempo) {
       events.push({t:note.t,inst,k:'on',n,v:note.level},{t:t+d-.02,t0:note.t,inst,k:'off',n})
     }
   }
-  return {events,marks,length:chart.len/T*spb,beatsPerBar:marks[0].beatsPerBar,secPerBeat:marks[0].secPerBeat}
+  return {chartOnly:true,events,marks,length:chart.len/T*spb,beatsPerBar:marks[0].beatsPerBar,secPerBeat:marks[0].secPerBeat}
 }
 
 // Hard bars starts each excerpt with a rest. Here a loop may be entirely
@@ -152,9 +169,9 @@ export function transport(P,{form,tempo,frame}) {
       return false
     }
     const source = typeof form==='function' ? form() : form
-    const song = source?.page ? null : source
     const bpm = tempo || source?.bpm || source?.tempo
-    const arr = song ? app.score({...song,tempo:bpm}) : scaleScore(source,bpm)
+    const arr = practiceScore(source,bpm,song => app.score({...song,tempo:bpm}))
+    const song = arr.chartOnly ? null : source
     const {plan,beatAt} = cut(arr,win)
     // Always transpose the original performance, including releases. A new
     // key takes effect at the seam and reaches the chart when it is heard.

@@ -1,5 +1,6 @@
 import { supports as canPlay, position as playPosition } from './play-it/hand.js';
 import { bounds, validWindow, passagePanel } from './passage.js';
+import { rekey as rekeyTrack } from './over.js';
 import { installNotes } from './say-it.js';
 import { rememberView, restoreView } from './atlas/view.js';
 import { player as wordPlayer, score as wordScore } from './map/score.js';
@@ -1311,6 +1312,7 @@ function savePlayPlace() {
     return { id: target.id, section, bar, i, symbol, strip, only: !!target.only, view: model.clean(view) };
   };
   const current = snapshot(song, neck, ui.strip);
+  if (visit && (song.moved || song.over && !same(song.key, visit.song.key))) current.key = song.key;
   const parent = visit && snapshot(visit.song, visit.state, visit.strip);
   if ((parent || current).id !== store.song) return;
   keep({ playPlace: { v: 1, current, parent, passage: visit?.passage } });
@@ -1321,6 +1323,18 @@ function reopenPlayPlace() {
   if (!song || saved?.v !== 1 || unreadable() || !band.ready()) return;
   const restore = place => {
     if (place?.id !== song.id || !place.view || typeof place.view !== 'object') return false;
+    // A passage can move independently of the parent. Rebuild that key
+    // before checking the saved chord, without adding an edit to Undo.
+    if (visit?.passage && place.key) {
+      const { tonic, scale } = model.clean(place.key);
+      if (tonic !== place.key.tonic || scale !== place.key.scale) return false;
+      if (song.over && (tonic !== song.key.tonic || scale !== song.key.scale)) {
+        if (!over.can(scale)) return false;
+        openSong({ ...song.raw, form: rekeyTrack(song.form, tonic, scale) }, { visit: true, quiet: true });
+      } else if (!song.over && tonic !== song.key.tonic) {
+        openSong(song.raw, { tonic, visit: true, quiet: true });
+      }
+    }
     const pos = song.at(place.section, place.bar, place.i);
     if (pos < 0 || song.events[pos].symbol !== place.symbol) return false;
     const view = model.clean({ ...place.view, ...desk() });
