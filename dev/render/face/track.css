@@ -2,6 +2,15 @@
 .ways{gap:calc(var(--u)*2.2)}.ways .opt,.which .pick{white-space:nowrap}.opt .arrow,.pick .arrow{vertical-align:-.02em}
 .over{white-space:nowrap}.over svg,.new svg{width:.66em;height:.66em;fill:currentColor;margin-right:.5em}.over:hover{text-decoration:underline;text-underline-offset:.35em}.strip>.top>.over{flex:none}
 .why{align-self:end;max-width:none;line-height:1.4;padding-top:.3em;text-wrap:pretty}.strip:has(>.why){grid-template-rows:auto minmax(0,auto) minmax(0,1fr)}.why{align-self:start}
+/* Tall grips can take the whole strip. Let the track's explanation
+   follow the caption above the neck, including when the panel opens. */
+@media (min-width:3440px) and (min-height:1440px){
+  @supports (anchor-name:--say){
+    #say{anchor-name:--say}
+    .strip:has(>.why){grid-template-rows:auto minmax(0,1fr)}
+    .strip>.why{position:fixed;position-anchor:--say;top:anchor(bottom);left:anchor(left);right:anchor(right);padding-top:0;font-size:var(--play-label)}
+  }
+}
 /* The mark beside the first column was cut off at the edge of the page. */
 #under{margin-left:-.75em;padding-left:.75em}.sheet .cols{margin-left:-.75em;padding-left:.75em}
 .dense .cols{gap:calc(var(--u)*.9) calc(var(--u)*2.1)}/* In a small window the shelves run off to the right, and the cut-off one says so. */

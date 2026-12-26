@@ -102,7 +102,7 @@ export function print(g, R, pieces, {doc, bare, showPulls, strokes, start, secon
   part('player',middle,'You',.74)
   const have=[...new Set(marks.filter(m=>m.round<=inked&&m.round>=0).map(m=>m.round))].slice(-rowCount).reverse()
   if(!have.length) {
-    text('prompt',x0,middle,prompt,call?1.9:1.02,call?500:450,{face:call?'serif':undefined,align:'left',a:call?1:.76})
+    text('prompt',x0,middle,prompt,call?1.9:(g.W>=3440&&g.H>=1440?1.22:1.02),call?500:450,{face:call?'serif':undefined,align:'left',a:call?1:.76})
     return out
   }
   const beats=M.places.map(s=>s.x*M.beats)

@@ -128,3 +128,10 @@
 #idea .moves button[aria-checked=true] span::before { background: currentColor }
 #idea .moves .homes { margin-top: .7em }
 #idea .moves button:focus-visible { outline-offset: 2px }
+
+/* On the large display the side column's own text size already gives
+   an 18 px capital. Keep it for the directions and the next step too. */
+@media (min-width:3440px) and (min-height:1440px) {
+  #idea :is(.what,.resume,.note,.pick2,.speed_,.ladder button,.more_),
+  #idea .atlas :is(h3,.more,.page-pin,.sound-word,.route span) { font-size: inherit }
+}
