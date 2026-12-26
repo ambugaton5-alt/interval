@@ -1110,13 +1110,9 @@ const songRhythm = () => withBand(async () => {
   if (song !== s) return;
   const drums = await band.drumScore(form,tempo).catch(()=>null);
   if (song !== s || ex) return;
-  const source = i => {
-    if (form.page) return IntervalGroove.make({meter:form.meter});
-    const d = band.groove(form,i);
-    if (form.next && drums?.[i]) d.feel = null;
-    return d;
-  };
-  const part = songParts(source, s.sections, tempo, passage, {drums,current});
+  const source = i => form.page ? IntervalGroove.make({meter:form.meter}) : band.groove(form,i);
+  const ensemble = form.page ? form : form.next;
+  const part = songParts(source, s.sections, tempo, passage, {drums,current,ensemble});
   const first = passage?.win && bounds(form, tempo, at)[passage.win.a];
   const grip = i => {
     const c = s.sections[i].bars[first?.bar ?? part(i).first]?.[first?.seg ?? 0];
@@ -1271,12 +1267,17 @@ function record() {
 }
 // Keep only coordinates and a view. Rebuild from the current song, never from a stale copy of its music.
 function savePlayPlace() {
-  if (!resume || muted || unreadable() || resume.unreadable() || !song || ex || lent || (visit && !visit.passage)) return;
+  if (!resume || muted || unreadable() || resume.unreadable() || !song || lent || (visit && !visit.passage)) return;
+  // In a passage exercise, reopen the neck that closing the exercise would show.
+  // Outside a passage, rememberPlace owns the open page.
+  if (ex && (!visit?.passage || reading || ui.back?.lent)) return;
+  const neck = ex ? ui.back?.state : state;
+  if (!neck || !song.events[neck.pos ?? 0]) return;
   const snapshot = (target, view, strip) => {
     const { section, bar, i, symbol } = target.events[view.pos ?? 0];
     return { id: target.id, section, bar, i, symbol, strip, only: !!target.only, view: model.clean(view) };
   };
-  const current = snapshot(song, state, ui.strip);
+  const current = snapshot(song, neck, ui.strip);
   const parent = visit && snapshot(visit.song, visit.state, visit.strip);
   if ((parent || current).id !== store.song) return;
   keep({ playPlace: { v: 1, current, parent, passage: visit?.passage } });

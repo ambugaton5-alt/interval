@@ -1,4 +1,5 @@
 import '../../../../groove.js';
+import { meter as chartMeter } from '../../../src/ensemble/chart.mjs';
 const G = globalThis.IntervalGroove;
 const order = 'CBRYZQOHPLTMFXSK';
 
@@ -41,12 +42,19 @@ function gridFor(doc, div) {
 
 // Both bands supply an array of bars. The second band's notes already
 // have a written beat. Never fill a quiet bar with a style's default.
-export function withDrums(doc, bars, first, count) {
+export function withDrums(doc, bars, first, count, ensemble) {
   const n = doc.meter.beats, rows = new Map();
+  // Ensemble writes positions in quarters (dotted quarters in compound
+  // time). Keep the player's own counts, e.g. seven eighths in 7/8.
+  if (ensemble) {
+    const m = chartMeter(doc.meter.name, ensemble.group);
+    const groups = m.comp && n !== m.beats ? Array(m.beats).fill(n/m.beats) : doc.meter.groups;
+    doc = { ...doc, feel:null, meter:{ ...doc.meter, groups, scale:m.beats/n } };
+  }
   const div = doc.src?.steps/n || (G.meterOf(doc.meter.name).sub || 4);
   const written = gridFor(doc, div);
   for (let b = 0; b < count; b++) for (const h of bars[first+b] ?? []) {
-    const beat = h.performed ? written(h.beat) : h.beat;
+    const beat = h.performed ? written(h.beat) : h.beat/doc.meter.scale;
     if (beat < 0 || beat >= n) continue;
     const p = G.F(Math.round((b*n + beat)*1680),1680);
     const at = G.formatAt(p,n);

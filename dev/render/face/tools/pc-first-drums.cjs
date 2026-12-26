@@ -25,7 +25,7 @@ require('./pc-browser.cjs')(async (p, ready) => {
   await p.evaluate(()=>stage.open(null));
   const got = await picture();
   assert.equal(got.beats,16,'BS04 shows all four bars of Em and C');
-  assert.deepEqual(got.hits,played,'the drawing follows this performance');
+  assert.deepEqual(got.hits,[...new Set(played)],'the drawing follows this performance');
   await p.locator('[data-k=iplay]').click();
   await p.waitForFunction(()=>stage.rhythm.at && !stage.rhythm.at.plan.counting);
   const practice = await p.evaluate(() => {
@@ -46,12 +46,13 @@ require('./pc-browser.cjs')(async (p, ready) => {
     const a = stage.band.score(stage.whole());
     return a.events.filter(e=>e.inst==='drums').map(e=>e.p+' '+Math.round(e.t*4/a.secPerBeat)).sort();
   });
-  assert.deepEqual(cold.hits,scored,'before Play, wait for the same arranger');
+  assert.ok(scored);
+  assert.deepEqual(cold.hits,[...new Set(scored)],'before Play, wait for the same arranger');
   await p.evaluate(()=>{ stage.closeIdea(); return stage.loopBars(0,2,{a:2,z:10}); });
   await p.waitForFunction(()=>stage.band.playing());
   const selected = await live();
   const partial = await picture();
-  assert.deepEqual(partial,{beats:8,hits:selected},'partial bars retain the played attacks');
+  assert.deepEqual(partial,{beats:8,hits:[...new Set(selected)]},'partial bars retain the played attacks');
   console.log('First band · cold score and eight selected beats agree');
   const all = await p.evaluate(async () => {
     const { songParts } = await import('/dev/render/face/rhythm/song.js');
@@ -71,10 +72,15 @@ require('./pc-browser.cjs')(async (p, ready) => {
         const drawn = m.lanes.filter(l=>l.voice.startsWith('drums.')).flatMap(l=>l.slots.filter(q=>q.hit)
           .map(q=>[l.voice.slice(6),q.x*m.beats*spb]));
         const cmp = (a,b) => a[0].localeCompare(b[0]) || a[1]-b[1];
+        const played = IntervalGroove.plan(doc).events.filter(e=>e.inst==='drums')
+          .map(e=>[e.p,e.t*spb/IntervalGroove.secPerBeat(doc.meter,doc.tempo)]).sort(cmp);
         expected.sort(cmp); drawn.sort(cmp);
-        const off = Math.max(0,...expected.map(([l,t],j)=>drawn[j]?.[0]===l ? Math.abs(drawn[j][1]-t) : Infinity));
-        if (off>.031 || expected.length!==drawn.length) bad.push([t.id,s.name,expected.length,drawn.length,off]);
-        sections++; strokes+=drawn.length; worst=Math.max(worst,off);
+        const off = Math.max(0,...expected.map(([l,t],j)=>played[j]?.[0]===l ? Math.abs(played[j][1]-t) : Infinity));
+        // A layered snare can trigger two samples on a single visible stroke.
+        const places = played.filter(([l,t],j)=>!j || l!==played[j-1][0] || t!==played[j-1][1]);
+        const same = places.length===drawn.length && places.every(([l,t],j)=>drawn[j][0]===l && Math.abs(drawn[j][1]-t)<1e-5);
+        if (off>.031 || expected.length!==played.length || !same) bad.push([t.id,s.name,expected.length,played.length,off]);
+        sections++; strokes+=played.length; worst=Math.max(worst,off);
       }
     }
     return {sections,strokes,worst,bad:bad.slice(0,8)};

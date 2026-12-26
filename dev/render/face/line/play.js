@@ -3,7 +3,7 @@
 import * as sound from '../sound.js'
 import { slice } from '../bars/part.js'
 import { stack } from '../homes/index.js'
-import { parse } from '../../../src/ensemble/chart.mjs'
+import { parse, countedBeats } from '../../../src/ensemble/chart.mjs'
 import { T } from '../../../src/ensemble/theory.mjs'
 
 const scaleChart = form => parse(form.text, form)
@@ -28,8 +28,15 @@ function positions(arr) {
 
 export function timeline(form,tempo) {
   if (!form) return []
-  if (form.page) return scaleChart(form).bars.flatMap((b,bar) => b.chords.map((c,i) =>
-    ({section:0,bar,i,a:(b.at+c.t)/T,z:(b.at+c.t+c.d)/T})))
+  if (form.page) {
+    let beat = 0
+    return scaleChart(form).bars.flatMap((b,bar) => {
+      const first = beat, count = countedBeats(b.m), unit = b.len/count
+      beat += count
+      return b.chords.map((c,i) =>
+        ({section:0,bar,i,a:first+c.t/unit,z:first+(c.t+c.d)/unit}))
+    })
+  }
   const band = globalThis.IntervalBand
   if (band) return positions(band.mods.arranger.arrange(band.buildSong(form,{tempo:tempo||form.tempo}),
     {ending:false,realtime:true,engine:'v2'}))
@@ -52,7 +59,8 @@ export function scaleScore(form, tempo) {
   const chart = scaleChart(form), spb = 60/tempo, events = [], marks = []
   for (const [bar,b] of chart.bars.entries()) for (const [seg,x] of b.chords.entries()) {
     const t = (b.at+x.t)/T*spb, d = x.d/T*spb, c = x.c
-    marks.push({t,si:0,bi:bar,bar,seg,beatsPerBar:b.m.beats})
+    const beatsPerBar = countedBeats(b.m), secPerBeat = b.len/T*spb/beatsPerBar
+    marks.push({t,si:0,bi:bar,bar,seg,beatsPerBar,secPerBeat})
     if (c.nc) continue
     const tones = {bass:c.bass??c.root,tones:c.tones.map(v=>v.pc)}
     for (const note of stack(tones,t,d)) {
@@ -60,7 +68,7 @@ export function scaleScore(form, tempo) {
       events.push({t:note.t,inst,k:'on',n,v:note.level},{t:t+d-.02,t0:note.t,inst,k:'off',n})
     }
   }
-  return {events,marks,length:chart.len/T*spb,beatsPerBar:chart.m.beats,secPerBeat:spb}
+  return {events,marks,length:chart.len/T*spb,beatsPerBar:marks[0].beatsPerBar,secPerBeat:marks[0].secPerBeat}
 }
 
 // Hard bars starts each excerpt with a rest. Here a loop may be entirely

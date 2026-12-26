@@ -32,7 +32,7 @@ export function selection(doc, bars, win) {
   return { ...result, bars:1, meter };
 }
 
-export function songParts(source, sections, tempo, passage, {drums, current} = {}) {
+export function songParts(source, sections, tempo, passage, {drums, current, ensemble} = {}) {
   const parts = [];
   return i => {
     if (parts[i]) return parts[i];
@@ -41,7 +41,7 @@ export function songParts(source, sections, tempo, passage, {drums, current} = {
     const first = !passage && rows && current?.section === i ? Math.floor(current.bar/4)*4 : 0;
     const bars = Math.min(count,size-first);
     const pattern = { ...source(i), tempo };
-    const d = rows ? withDrums(pattern, rows, first, bars) : pattern;
+    const d = rows ? withDrums(pattern, rows, first, bars, ensemble) : pattern;
     const silent = !d.lanes.length;
     const hits = () => Array.from({ length:d.meter.beats }, (_, b) =>
       ({ at:`1.${b + 1}`, v:b ? .7 : .95, marks:b ? [] : ['accent'] }));
