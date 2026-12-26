@@ -15,3 +15,7 @@ An exercise can have its own backing while another song waits behind it. Take th
 ## Close after drill check
 
 The live loop supplies the seed and levels. A paired loop's first bar returned to exercise bar three. The waiting song was unchanged. Drill returns are paused. No action for other lanes.
+
+## Saturday practice notes in progress
+
+Hard bars and Old faithful run on their own practice clock. Check a slowed selection on both with tools/practice-note.cjs. Take the active movement, bar and speed in say-it.js. Expose just the local rhythm page's settings for a note if needed. Keep stage.js and the band as they are. Nothing requested from other lanes.

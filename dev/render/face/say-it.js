@@ -1,6 +1,7 @@
 // A note belongs to the instant N went down. Never write a marker into the
 // user's music. Each sentence gets its own key so two windows can both add one.
 import { crew, styleWords } from './over.js';
+import { raw as originalBand } from './band.js';
 const prefix = 'interval-note:';
 const toLevel = db => Math.max(1, Math.min(12, Math.round(8 * 10 ** ((db || 0) / 20))));
 const names = { gtr:'guitar', gtr2:'second guitar', keys2:'second keys', lead:'soloist' };
@@ -15,6 +16,36 @@ function players(doc, modern, part) {
   const keys = Object.keys(doc.band || {});
   return { levels:Object.fromEntries(keys.map(k=>[k,Math.round(doc.band[k].vol*10)])),
     muted:keys.filter(k=>!doc.band[k].on || part?.mute?.[k]) };
+}
+// The practice clock is separate from the song waiting on the shelf.
+// Read the plan in the speakers. Slower can already be queued for the next turn.
+function roundNote(s, context, view) {
+  const {ex, song, band, rhythm, state} = s;
+  const q = ex.busy && rhythm.on === ex.id ? band.turning() || rhythm.at : null;
+  const backing = q ? originalBand()?.transport?.song : null;
+  const common = {...context, page:ex.name, band:'original', playing:!!q, counting:!!q?.plan.counting,
+    tonic:state.tonic, scale:state.scale, pass:q?.plan.pass};
+  if (ex.id === 'bars') {
+    const data = ex.o.data, {win, bpm} = q?.plan.view || ex.ease;
+    const at = q?.plan.L ? q.plan.L.from + q.beat : win.a;
+    const index = Math.floor(at / data.n) % data.bars;
+    const part = data.sections.findLast(x => x.from <= index);
+    return structuredClone({...common, id:song.id, title:song.title, form:song.form || s.whole(),
+      speed:data.bpm, tempo:bpm, section:part.si+1, sectionName:part.name, bar:index-part.from+1,
+      performanceBar:index, seg:0, beat:Math.floor(at % data.n)+1, seed:data.form.seed ?? 1,
+      style:data.form.style, ...players(backing || data.form,false,data.form.sections[part.si]),
+      bars:{at:ex.first, size:ex.size, step:ex.step, bpm, win}});
+  }
+  const beats = q?.plan.beatsPerBar || 1, at = q && !q.plan.counting ? q.beat : 0;
+  const pattern = ex.forNote(), mix = players(backing,false);
+  const active = new Set(q?.plan.events?.map(e => e.inst));
+  for (const k of Object.keys(mix.levels)) if (!active.has(k)) delete mix.levels[k];
+  if (active.has('click') && backing?.clickVol != null) mix.levels.click = Math.round(backing.clickVol*10);
+  if (q?.plan.bpm) pattern.doc.tempo = q.plan.bpm;
+  return structuredClone({...common, id:ex.id, title:ex.name, form:null, idea:view(),
+    pattern, style:'rhythm', tempo:pattern.doc.tempo,
+    bar:Math.floor(at/beats)+1, beat:Math.floor(at%beats)+1, seed:backing?.seed,
+    ...mix});
 }
 function snapshot(s, fps, view) {
   const time = new Date().toISOString(), {band, state, ex, ui, song} = s;
@@ -32,6 +63,7 @@ function snapshot(s, fps, view) {
       book:playing ? !!backing.forms().face?.learned : null,
       studio:backing.ready() ? backing.studio() : null, ...players(doc,true)});
   }
+  if (ex?.id === 'bars' || (ex?.forNote && ex.id.startsWith('r:') && ex.id !== 'r:ear')) return roundNote(s,context,view);
   const drill = ex?.kind === 'drill' ? {id:ex.id, turn:ex.turn, k:ex.k, pick:ex.pick,
     pair:ex.pair, bars:ex.bars, open:ex.open} : null;
   const playing = band.playing(), modern = !drill && band.isNew(), heard = playing && band.where();
@@ -48,11 +80,10 @@ function snapshot(s, fps, view) {
   const bpm = part?.tempo && form.tempo ? Math.round(part.tempo*state.tempo/form.tempo) : state.tempo;
   const page = ex?.name || ex?.id || s.scene.title || ui.place;
   const idea = ex?.kind === 'idea' ? view() : null;
-  const bars = ex?.id === 'bars' ? {at:ex.first, size:ex.size, step:ex.step} : null;
   const panel = ['players','tuner','tools','practice','library'].includes(ui.panel?.id) ? ui.panel.id : null;
   const mix = players(doc, modern, part);
   return structuredClone({
-    ...context, page, panel, idea, bars, drill,
+    ...context, page, panel, idea, drill,
     title:drill ? ex.name : song?.title, id:drill ? ex.id : song?.id,
     style:doc?.style, tonic:drill ? ex.key.replace(/m$/, '') : state.tonic,
     scale:drill ? (ex.x.minor ? 'minor' : 'major') : state.scale, tempo:performance?.seg?.bpm || bpm,
@@ -68,7 +99,8 @@ function snapshot(s, fps, view) {
   });
 }
 function describe(n) {
-  const where = [n.page, n.panel, n.title, n.sectionName, 'bar '+n.bar, 'beat '+n.beat];
+  const where = [n.page, n.panel, n.title !== n.page && n.title, n.sectionName,
+    n.bars?.step || n.idea?.step, 'bar '+n.bar, 'beat '+n.beat];
   if (Number.isInteger(n.performanceBar)) where.push('performance bar '+(n.performanceBar+1));
   const mix = Object.entries(n.levels).map(([k,x])=>(names[k] || k)+' '+x+(n.muted?.includes(k) ? ' (off)' : ''));
   const style = n.style && n.band==='new' ? styleWords(n.style)+' ('+n.style+')' : n.style;
@@ -127,7 +159,16 @@ async function recall(s,n,restore) {
     if (pos < 0) throw Error();
     s.change({...n.view, tempo:n.speed, pos},'back');
   }
-  if (n.bars) await s.songBars(n.bars);
+  if (n.bars) {
+    await s.songBars(n.bars);
+    if (s.ex?.id !== 'bars') throw Error();
+    // Recreate the shortened stretch through the exercise's own undo stack.
+    const {win} = n.bars, {ease} = s.ex;
+    if (win && win.z > win.a) {
+      while (ease.win.z-ease.win.a > win.z-win.a && ease.smaller((win.a+win.z)/2)) {}
+      s.change({},'back');
+    }
+  } else if (n.pattern) s.showIdea(n.id,n.pattern,null);
   else if (n.idea) restore(n.idea);
   else if (track && n.playing) s.start(s.state.pos,n.performanceBar);
   if (n.panel) n.panel === 'tuner' ? s.openTool('tuner') : s.open({id:n.panel});

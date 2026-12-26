@@ -78,6 +78,7 @@ export function rhythms(P, K) {
 
     function stop(quiet) { if (!busy) return; busy = false; P.rhythm.stop(); now = null; me.lit = null; chord = 0; turn = 0; bare = step === 'hand' || byEar && !seen; dry(round); round = -1; yours = false; if (!byEar || seen) look(); if (!quiet) P.redraw(); }
     const me = {
+      forNote: () => ({term:ex?.id, seen, step, doc:{...G.serialize(doc), tempo:tempo()}}),
       kind: 'idea', id, name: ex?.title ?? o.title ?? 'Rhythm', labels: null, total: 1, spill: true, side: () => 0, l: null, g: null, p0: null, fresh() {}, get busy() { return busy; }, get marks() { return marks; }, stop,
       shape, alone: () => !has(), least: () => 12, gut: (k, u) => Math.max(3 * u, ...[shape().strum, ...shape().rest].filter(Boolean).map(l => P.wide(l.name, `600 ${1.02 * u}px FaceSans`))) + 5 * k + 1.9 * u,
       high: (k, u) => (shape().strum ? (AMP + PICK + 1.2 + AMP + 1.6) * k : 0) + shape().rest.length * 13.4 * k, tall: (k, u) => 4.3 * u + me.high(k, u) + (ROWS * .62 + 1.4) * u, fits: (k, w, u) => { const M = shape(), wide = w - me.gut(k, u) - 2.6 * u, l = [M.strum, ...M.rest].filter(Boolean).map(l => l.slots.filter(plays)); return Math.min(...l.flatMap(l => l.slice(1).map((s, i) => s.x - l[i].x)), .25) * wide >= 9.2 * k; },
