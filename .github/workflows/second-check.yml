@@ -1,4 +1,4 @@
-name: Recheck both readers and the joined page
+name: Check notes on the practice clock and the band
 on:
   push:
     branches: [codex/together]
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [stage, wide, places, playing, find, figures]
+        group: [notes, practice, guided, change, vamp, saturday, bars, rhythm]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +37,6 @@ jobs:
             args:[...(opts?.args||[]),'--disable-audio-output']});
           module.exports=pw;
           JS
-          if [[ "${{ matrix.group }}" == find ]]; then git fetch --depth=1 origin 97a2038bd2351233768183107917061d19853d4f; fi
       - name: Run page checks
         working-directory: dev/render/face
         shell: bash
@@ -50,7 +49,7 @@ jobs:
             env "$@" > "$RUNNER_TEMP/last.log" 2>&1
             result=$?
             log="$RUNNER_TEMP/last.log"
-            grep -E '^(checks [0-9]+ failed [0-9]+$|[0-9]+ checked, [0-9]+ wrong$|[0-9]+ player queries led with their expected page$|[0-9]+ queries checked overall,|[0-9]+ checks, [0-9]+ failed)' "$log" | tail -5 | cut -c1-130
+            grep -E '^(Play it resumed at bar [0-9]+ tempo [0-9]+ seed [0-9]+ bass [0-9]+$|Playing through N and Enter, bar [0-9]+ performance bar [0-9]+ bass [0-9]+ peak [0-9.]+$|[a-z:-]+ bar [0-9]+ bpm [0-9]+ peak [0-9.]+$|Both practice pages returned paused at the selected speed and step$|checks [0-9]+ failed [0-9]+$|[0-9]+ checked, [0-9]+ wrong$|[0-9]+ player queries led with their expected page$|[0-9]+ queries checked overall,|[0-9]+ checks, [0-9]+ failed)' "$log" | tail -5 | cut -c1-130
             if [[ $result != 0 ]]; then
               grep -Eo '(TimeoutError|TypeError|ReferenceError|AssertionError|SyntaxError|[a-zA-Z0-9_.-]+[.][cm]?js:[0-9]+:[0-9]+|Failed to load resource|404 \(Not Found\)|page error|console:|one note at a time|wheel goes|off is off|gone once|shown for [0-9]+ ms|no errors on the page|a lesson fits|no dead links|reading moves)' "$log" | tail -14
             fi
@@ -61,11 +60,13 @@ jobs:
           node serve.mjs "$PORT" > "$RUNNER_TEMP/server.log" 2>&1 &
           sleep 2
           case "$group" in
-            stage) run node tools/stage.cjs ;;
-            wide) run node tools/stage.cjs 3440 1440 ;;
-            places) run node tools/places.cjs ;;
-            playing) run node tools/playing.cjs 41760 ;;
-            figures) run node tools/figures.cjs live ;;
-            find) run node tools/find.cjs ;;
+            notes) run node tools/say-it.cjs ;;
+            practice) run node tools/practice-note.cjs ;;
+            guided) run node tools/play-it-note.cjs ;;
+            change) run node tools/play-it.cjs ;;
+            vamp) run VAMP=1 node tools/play-it.cjs ;;
+            saturday) run node tools/first-hour.cjs ;;
+            bars) run node tools/bars.cjs ;;
+            rhythm) run node tools/rhythm.cjs ;;
           esac
           exit "$status"
