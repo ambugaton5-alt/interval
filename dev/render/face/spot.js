@@ -52,7 +52,7 @@ export function lantern(clock = () => 0) {
   const me = {
     now, open: -1e9, style: 'hand', get stage() { return stage; }, get to() { return to; }, get pending() { return plan.length > 1; }, get on() { return now.up > .002 || now.room > .002 || now.eye > .002; }, get lit() { return now.up > .002; },
     // pool: where it should be now, or null for no lamp. then: what comes after it, [{ pool, due }], due on the sound clock. open: the line over which the room keeps its light.
-    aim(pool, { open, then = [] } = {}) { const line = open ?? -1e9, moved = line !== me.open; me.open = line; plan = [{ pool, due: null }, ...then]; return due() || moved || plan.length > 1; },
+    aim(pool, o) { const { open, then = [] } = o ?? {}, line = open ?? -1e9; if (!(pool?.w > 0 && pool.h > 0)) pool = null; /* anything that is not a pool is no lamp, and never a stopped page */ const moved = line !== me.open; me.open = line; plan = [{ pool, due: null }, ...then]; return due() || moved || plan.length > 1; },
     step(dt, still) {
       if (plan.length > 1) due(); const was = JSON.stringify(now);
       if (still) { if (to) place(to); up.set(to ? 1 : 0); stage = 'rest'; Object.assign(now, at(), { up: up.p, room: up.p, eye: up.p, moving: false }); return was !== JSON.stringify(now); }
