@@ -18,24 +18,31 @@ function players(doc, modern, part) {
 }
 function snapshot(s, fps, view) {
   const time = new Date().toISOString(), {band, state, ex, ui, song} = s;
-  const playing = band.playing(), modern = band.isNew(), heard = playing && band.where();
+  const drill = ex?.kind === 'drill' ? {id:ex.id, turn:ex.turn, k:ex.k, pick:ex.pick,
+    pair:ex.pair, bars:ex.bars, open:ex.open} : null;
+  const playing = band.playing(), modern = !drill && band.isNew(), heard = playing && band.where();
   const performance = playing && modern && band.raw()?.position();
-  const slot = heard && !heard.counting ? heard : song?.events[state.pos || 0];
-  const section = (slot?.section ?? 0)+1, bar = (slot?.bar ?? 0)+1;
-  const form = song && (song.form || (band.ready() && s.whole())) || null;
-  const doc = modern && form ? band.ours.docOf(form) : form;
+  const slot = heard && !heard.counting ? heard : drill ? null : song?.events[state.pos || 0];
+  const section = (slot?.section ?? 0)+1;
+  const bar = drill ? (slot ? ex.at(slot.bar) : ex.i)+1 : (slot?.bar ?? 0)+1;
+  // The exercise borrows the first band. Asking it to build another loop
+  // would roll another seed. Its two-bar loop can start anywhere in the row.
+  const backing = drill && band.raw()?.current?.()?.song;
+  const form = !drill && song && (song.form || (band.ready() && s.whole())) || null;
+  const doc = drill ? (backing?.title === ex.name ? backing : null) : modern && form ? band.ours.docOf(form) : form;
   const part = form?.sections?.[section-1], active = modern && playing && band.ours.forms().face;
   const bpm = part?.tempo && form.tempo ? Math.round(part.tempo*state.tempo/form.tempo) : state.tempo;
   const page = ex?.name || ex?.id || s.scene.title || ui.place;
   const idea = ex?.kind === 'idea' ? view() : null;
   const bars = ex?.id === 'bars' ? {at:ex.first, size:ex.size, step:ex.step} : null;
-  const drill = ex?.kind === 'drill' ? {id:ex.id, turn:ex.turn} : null;
   const panel = ['players','tuner','tools','practice','library'].includes(ui.panel?.id) ? ui.panel.id : null;
   const mix = players(doc, modern, part);
   return structuredClone({
-    v:1, time, page, address:location.href, panel, idea, bars, drill, title:song?.title, id:song?.id,
-    style:doc?.style, tonic:state.tonic, scale:state.scale, tempo:performance?.seg?.bpm || bpm,
-    section, sectionName:song?.sections[section-1]?.name, bar, beat:(heard?.beat ?? 0)+1,
+    v:1, time, page, address:location.href, panel, idea, bars, drill,
+    title:drill ? ex.name : song?.title, id:drill ? ex.id : song?.id,
+    style:doc?.style, tonic:drill ? ex.key.replace(/m$/, '') : state.tonic,
+    scale:drill ? (ex.x.minor ? 'minor' : 'major') : state.scale, tempo:performance?.seg?.bpm || bpm,
+    section, sectionName:drill ? null : song?.sections[section-1]?.name, bar, beat:(heard?.beat ?? 0)+1,
     seg:slot?.seg ?? slot?.i ?? 0, performanceBar:performance?.bar, pass:performance?.seg?.pass,
     seed:doc && (doc.seed ?? 1), playing, counting:!!heard?.counting,
     band:modern ? 'new' : 'original', book:active ? !!active.learned : null,
@@ -43,7 +50,7 @@ function snapshot(s, fps, view) {
     soloist:doc?.soloist, volume:state.volume, fps, drawing:document.body.dataset.ready,
     // Only this PC sees the original arrangement. Returning is a visit,
     // even for an evicted scale track or a renamed personal song.
-    form, only:song?.only, speed:state.tempo, view:s.model.clean(state)
+    form, only:!drill && song?.only, speed:state.tempo, view:s.model.clean(state)
   });
 }
 function describe(n) {
@@ -76,6 +83,17 @@ async function recall(s,n,restore) {
   const track = n.form && {id: 'note:'+crypto.randomUUID(), title:n.title, form:n.form};
   s.halt();
   s.go('play');
+  if (n.drill) {
+    // Drills start at the beginning. Leave the saved bar in view, paused,
+    // without ever looking it up on the song waiting behind the exercise.
+    const {id, turn, k, pick, pair, bars, open} = n.drill;
+    s.startDrill(id,turn);
+    s.halt();
+    if (bars) Object.assign(s.ex, {k, pick, pair, bars, open});
+    s.change({tempo:n.speed},'back');
+    s.ex.show(n.bar-1);
+    return;
+  }
   if (track) {
     s.visitSong(track,'Notes',false);
     // Keep the recorded cast even if the default for app songs changed.
@@ -88,7 +106,6 @@ async function recall(s,n,restore) {
   }
   if (n.bars) await s.songBars(n.bars);
   else if (n.idea) restore(n.idea);
-  else if (n.drill) s.startDrill(n.drill.id,n.drill.turn);
   else if (track && n.playing) s.start(s.state.pos,n.performanceBar);
   if (n.panel) n.panel === 'tuner' ? s.openTool('tuner') : s.open({id:n.panel});
 }
