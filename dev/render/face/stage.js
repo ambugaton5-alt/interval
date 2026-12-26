@@ -1,4 +1,5 @@
 import { supports as canPlay, position as playPosition } from './play-it/hand.js';
+import { installNotes } from './say-it.js';
 import { rememberView, restoreView } from './atlas/view.js';
 import { player as wordPlayer, score as wordScore } from './map/score.js';
 import { buildAtlas } from './atlas/index.js';
@@ -87,7 +88,7 @@ function leave() { if (!visit) return false; const v = visit; visit = null; halt
 const desk = (own = DESK) => Object.fromEntries(own.map(k => [k, state[k]])), LOOK = DESK.filter(k => !['inst', 'tuning', 'capo'].includes(k));
 const say = text => { const n = $('spoken'); n.textContent = ''; n.textContent = text; };
 
-const KEYS = [['Space', 'Play and stop'], ['← →', 'Move the picture along the neck'], ['↑ ↓', 'Another section'], ['[ ]', 'The same, with the neck in hand'], ['1 to 7', 'A chord of the key'], ['S W L K', 'Show, Where, Labels, Key'], ['C', 'Change a chord'], ['B', 'Band'], ['Y O R', 'Style, Other chords, Each time round'], ['M', 'Click'], ['T', 'Tuner'], ['/', 'Find'], ['Ctrl Z', 'Undo'], ['Esc', 'Close, or go back']];
+const KEYS = [['Space', 'Play and stop'], ['← →', 'Move the picture along the neck'], ['↑ ↓', 'Another section'], ['[ ]', 'The same, with the neck in hand'], ['1 to 7', 'A chord of the key'], ['S W L K', 'Show, Where, Labels, Key'], ['C', 'Change a chord'], ['B', 'Band'], ['Y O R', 'Style, Other chords, Each time round'], ['M', 'Click'], ['T', 'Tuner'], ['N', 'Write a note'], ['Shift N', 'Copy all notes'], ['/', 'Find'], ['Ctrl Z', 'Undo'], ['Esc', 'Close, or go back']];
 const FAR = [['desk', 'Desk', 1], ['stand', 'Music stand', 1.14], ['room', 'Across the room', 1.28]];
 // ---- Where everything stands ----  The top string is always on the same line, and the neck keeps its scale: a panel hides frets, it never moves or shrinks a string.
 // The page's own paper lies over the lit sheet, with a window cut in it for the neck, and a second one over that for the picture of an idea.
@@ -252,10 +253,10 @@ function asWritten() { const { raw, id } = song, all = { ...drafts() }; delete a
 
 // ---- Play and stop ----
 const going = () => ex?.kind === 'idea' ? atlas.playing ? 'ex' : null : ex?.kind === 'drill' ? ex.playing ? 'ex' : null : band.playing() ? 'song' : player?.playing() ?? null;
-function start(pos = state.pos || 0) {
+function start(pos = state.pos || 0, performanceBar) {
   if (song && !ex && !visit) rememberSong();
   if (!song) return; const e = song.events[pos] ?? song.events[0]; if (!REAL || band.reason() && !band.ready()) { song.play = perform(song, pos); scene = build(state); player.stop(); return player.play('song'); }
-  player.stop(); rhythm.stop(); open_(); const mine = song, turn = ++starts; band.expect(); band.open().then(ok => { if (song !== mine || turn !== starts) return; if (!ok) return start(pos); band.volume(muted ? 0 : state.volume); band.play(whole(), { section: e.section, bar: e.bar, seg: e.i, only: song.only, tempo: state.tempo, countIn: ui.count }).then(on => { if (!on && !band.playing() && band.reason()) { fill($('caption'), type('The band could not start this one. ' + band.reason())); } }); }); bars();
+  player.stop(); rhythm.stop(); open_(); const mine = song, turn = ++starts; band.expect(); band.open().then(ok => { if (song !== mine || turn !== starts) return; if (!ok) return start(pos); band.volume(muted ? 0 : state.volume); band.play(whole(), { performanceBar, section: e.section, bar: e.bar, seg: e.i, only: song.only, tempo: state.tempo, countIn: ui.count }).then(on => { if (!on && !band.playing() && band.reason()) { fill($('caption'), type('The band could not start this one. ' + band.reason())); } }); }); bars();
 }
 let starts = 0;      // Stop pressed while the band is still on its way is a Stop
 const open_ = () => { const first = !sound.context(); Promise.resolve(sound.open(muted)).catch(() => {}); if (first) sound.volume(state.volume); if (band.ready()) band.volume(muted ? 0 : state.volume); }, halt = () => { starts++; vocabularySound.stop(); rhythm.stop(); atlas.hush(); if (ex?.playing) ex.stop(); band.stop(); player?.stop(); };
@@ -1007,7 +1008,9 @@ function restorePlace() {
   if (saved === null || (saved === undefined && previousSong && !resume.unreadable())) return;
   const dest = decodePage(saved);
   if (!dest || unreadable()) return open({ id: 'library', firstVisit: true });
-  const { id, o, reading: lesson, top } = dest;
+  reopen(dest);
+}
+function reopen({ id, o, reading: lesson, top }) {
   const part = { tonic: o.tonic, scale: o.scale, ...(o.tuning ? { tuning: o.tuning } : {}) };
   pendingTop = top;
   if (id === 'r:mine') strumOver(o, part);
@@ -1020,6 +1023,7 @@ function finishScroll() {
   if (leaf()) leaf().scrollTop = pendingTop;
   pendingTop = null;
 }
+installNotes(stage, () => rememberView(ex, loan?.state || state, reading?.r.id, position()), page => reopen(decodePage(page)));
 addEventListener('pagehide', rememberPlace);
 document.addEventListener('visibilitychange', () => { if (document.hidden) rememberPlace(); });
 
