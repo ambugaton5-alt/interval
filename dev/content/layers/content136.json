@@ -20243,7 +20243,7 @@
         },
         {
           "t": "p",
-          "html": "Hear <strong>G, C, G, D, G · one roll each</strong>: the forward roll from last time, not changed at all, while the left hand moves to a new chord each bar. The right hand is a machine; the left hand chooses the notes it lands on."
+          "html": "Hear <strong>G, C, G, D, G · four rolls and a strum</strong>. Play the forward roll once on each of the first four chords, then strum the last G. The right hand is a machine; the left hand chooses the notes it lands on."
         },
         {
           "t": "ol",
@@ -74638,7 +74638,7 @@
         {
           "id": "ballad",
           "label": "Em, Am · a slow ballad",
-          "description": "Pick bass, then up and back, twice on each chord.",
+          "description": "Pick the bass, then up and back. Play twice on Em, twice on Am and once more on Em. Strum Em to finish.",
           "setup": {
             "tuning": [
               64,
@@ -78257,7 +78257,7 @@
         {
           "id": "riff",
           "label": "The riff · E5, G5, A5",
-          "description": "Two bars. Every chord is stopped short except the G5s on beat 2 and the A5 at the end.",
+          "description": "Two bars, twice through. Every chord is stopped short except the G5s on beat 2 and the A5 at the end.",
           "setup": {
             "tuning": [
               64,
@@ -91076,8 +91076,8 @@
         },
         {
           "id": "prog",
-          "label": "G, C, G, D, G · one roll each",
-          "description": "The roll from last time, unchanged, while the left hand changes chords under it.",
+          "label": "G, C, G, D, G · four rolls and a strum",
+          "description": "Play one roll each on G, C, G and D, then strum G.",
           "setup": {
             "tuning": [
               62,
@@ -119774,7 +119774,7 @@
         {
           "id": "gcd",
           "label": "Bass, strum, strum · G, C, D",
-          "description": "Two bars each. The bass is each chord’s lowest string: 6 for G, 5 for C, 4 for D.",
+          "description": "Two bars each on G, C and D, then two more on G. The bass is each chord’s lowest string: 6 for G, 5 for C, 4 for D.",
           "setup": {
             "tuning": [
               64,
@@ -129047,7 +129047,7 @@
         {
           "id": "three",
           "label": "The same riff on A, D and E",
-          "description": "One bar each. The shape moves across the strings: 5 and 4, then 4 and 3, then 6 and 5.",
+          "description": "One bar each on A, D, E and A. Play strings 5 and 4, then 4 and 3, then 6 and 5, then back to 5 and 4.",
           "setup": {
             "tuning": [
               64,
@@ -181430,7 +181430,7 @@
         {
           "id": "thirds",
           "label": "C major in thirds · strings 2 and 1",
-          "description": "Eight pairs, from fret 0 to fret 13. Only two shapes take turns.",
+          "description": "Eight pairs up, from fret 0 to fret 13, then back down. Play the top pair just once. Only two shapes take turns.",
           "setup": {
             "tuning": [
               64,

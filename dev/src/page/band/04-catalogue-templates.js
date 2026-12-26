@@ -331,14 +331,20 @@ function normalizeSong(s) {
   out.sections = Array.isArray(s.sections) && s.sections.length ? s.sections.map((x) => {
     const riff = normalizeRiff(x.riff);
     const neural = normalizeNeural(x.neural);
+    // The Stage writer can supply more than 32 explicit bars. Keep the
+    // legacy limit on implicit repeats without cutting off written chords.
+    const limit = Array.isArray(x.chords) ? Math.max(32, x.chords.length) : 32;
     return {
-      id: x.id || newId(), name: x.name || 'Section', bars: Math.max(1, Math.min(32, x.bars | 0 || 4)), energy: Math.max(1, Math.min(5, x.energy | 0 || 3)), chords: Array.isArray(x.chords) ? x.chords : [], mute: x.mute || {}, fill: x.fill,
+      id: x.id || newId(), name: x.name || 'Section', bars: Math.max(1, Math.min(limit, x.bars | 0 || 4)), energy: Math.max(1, Math.min(5, x.energy | 0 || 3)), chords: Array.isArray(x.chords) ? x.chords : [], mute: x.mute || {}, fill: x.fill,
       ...(x.parts ? { parts: x.parts } : {}),
       ...(x.beat ? { beat: x.beat } : {}),
+      ...(Number.isInteger(x.origin?.si) && x.origin.si >= 0 && Number.isInteger(x.origin.bi) &&
+        x.origin.bi >= 0 && x.origin.bi < x.origin.bars && Number.isInteger(x.origin.bars) &&
+        (x.origin.nextEnergy == null || Number.isFinite(x.origin.nextEnergy)) ? { origin: x.origin } : {}),
       ...(x.prog ? { prog: x.prog } : {}),
       ...(Number.isFinite(x.tempo) ? { tempo: Math.max(40, Math.min(240, x.tempo)) } : {}),
       ...(x.meter && METERS[x.meter] ? { meter: x.meter } : {}),
-      ...(x.key && x.key.tonic != null ? { key: x.key } : {}),
+      ...(x.key && (x.key.tonic != null || MODES[x.key.mode]) ? { key: x.key } : {}),
       ...(x.transition && validTrans[x.transition] ? { transition: x.transition } : {}),
       ...(riff ? { riff } : {}),
       ...(neural ? { neural } : {}),
@@ -1335,7 +1341,7 @@ class Transport {
     this.prevArr = null;
     try { window.IntervalBandV2?.onTransportStart?.(song); } catch (_) {}
     this.build(song);
-    const startSec = this.offsetSec - (this.countIn && this.countIn.length ? (this.opts.countIn || 0) * this.arr.barSec : 0);
+    const startSec = this.countIn?.[0]?.t ?? this.offsetSec;
     this.startFrame = this.scheduleFrame() + Math.round(LEAD * this.sr) - Math.round(startSec * this.sr);
     this.sentUntil = startSec - 1e-9;
     this.tick();
@@ -1346,6 +1352,12 @@ class Transport {
 
   build(song) {
     const o = this.opts;
+    // Repeat the same excerpt until an edit (including tempo or players)
+    // supplies another performance. Drop the first pass's jump or count.
+    if (this.cycle && this.arr?.[scoreSource] === song && !this.arr.countIn && !song.practice) {
+      this.offsetSec = 0; this.countIn = []; this.events = this.arr.events; this.ei = 0;
+      return;
+    }
     // rhythm engine v1 (one clock): a plan is a loop the rhythm engine wrote (groove.js `plan`): the metronome, a
     // practice drill's bars, any rhythm document. Asked for again at every pass, so a change lands at the next loop.
     if (o.plan) {
@@ -1407,8 +1419,11 @@ class Transport {
     // already carry their clicks and any written drum pickup in the score.
     if (this.cycle === 0 && o.countIn) {
       if (!o.loop) {
-        for (let b = 0; b < o.countIn; b++) for (let i = 0; i < this.arr.beatsPerBar; i++) {
-          this.countIn.push({ t: this.offsetSec - (o.countIn - b) * this.arr.barSec + i * this.arr.secPerBeat,
+        // A jump may begin after a change of speed or metre.
+        const mark = this.arr.marks.find(m => Math.abs(m.t - this.offsetSec) < 1e-6);
+        const beats = mark?.beatsPerBar ?? this.arr.beatsPerBar, spb = mark?.secPerBeat ?? this.arr.secPerBeat;
+        for (let b = 0; b < o.countIn; b++) for (let i = 0; i < beats; i++) {
+          this.countIn.push({ t: this.offsetSec - ((o.countIn - b) * beats - i) * spb,
             inst: 'click', k: 'tick', accent: i === 0, v: .9 });
         }
       } else if (this.offsetSec > this.arr.countIn) {
@@ -1503,7 +1518,7 @@ class Transport {
       this.sentUntil = nowSec - 1e-9;
     }
     let spliced = false;
-    if (v2 && typeof v2.maybeRefreshLiveTurn === 'function' && this.arr && this.song) {
+    if (v2 && typeof v2.maybeRefreshLiveTurn === 'function' && this.arr && !this.arr[scoreSource] && this.song) {
       const refreshed = v2.maybeRefreshLiveTurn(this.song, { arr: this.arr, nowSec, cycle: this.cycle, prepared: !!this.session });
       if (refreshed && Array.isArray(refreshed.events)) {
         const releases = [];

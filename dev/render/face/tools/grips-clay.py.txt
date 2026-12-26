@@ -1,0 +1,56 @@
+# Cuts the pieces traced by grips-clay.cjs out of their sheet, for grips/chart.js. From this folder: python3 - TRACED grips/clay < tools/grips-clay.py.txt   Needs numpy and Pillow.
+# A tile is 26 mm. Row 0: the piece at rest, with its shadow as black that lets the paper through. Rows 1 to 4: what the lamp adds at four loudnesses, to be added to whatever lies under it. Columns 0 to 3 are the pieces, 4 to 7 the same notes as they lie in a long piece: a ring cut into the clay, or a glaze set into it. Row 5: the long piece, 20 mm high, cut in thirds of two caps each by chart.js.
+import sys, numpy as np; from PIL import Image, ImageFilter
+O=sys.argv[1].rstrip('/')+'/'; out_=sys.argv[2]; PPM=9; T=26*PPM; load=lambda f: np.asarray(Image.open(O+f).convert('RGB')).astype(np.float64)/255
+lin=lambda v: np.where(v<=.04045,v/12.92,((v+.055)/1.055)**2.4)
+def blur(a,r): return np.asarray(Image.fromarray(np.uint8(np.clip(a,0,1)*255)).filter(ImageFilter.GaussianBlur(r))).astype(float)/255
+def outline(x,y,k):
+    if k==0: return np.hypot(x,y)-4.05
+    if k==4: return np.hypot(np.maximum(0,np.abs(x)-14),y)-3.95
+    n=16 if k==3 else 6; a=[y,x*.8660254+y*.5,x*.8660254-y*.5] if k==3 else [(x+y)*.70710678,(x-y)*.70710678] if k==2 else [x,y]
+    return sum(np.abs(v)**n for v in a)**(1/n)-(3.86 if k==3 else 3.70)
+def body(rest,blank,cx,cy,k,w,h,known=None):
+    # where clay ends: the known outline, moved to where the traced piece really lies, found by the brightest fit against the paper
+    d=np.abs(rest-blank).sum(2); yy,xx=np.mgrid[0:h,0:w]; best=None
+    for ox in np.arange(-.3,.31,.06) if known is None else [known[0]]:
+        for oy in np.arange(-.3,.31,.06) if known is None else [known[1]]:
+            e=outline((xx+.5-cx)/PPM-ox,(yy+.5-cy)/PPM-oy,k); s=d[(e<-.05)&(e>-.45)].mean()-1.0*d[(e>.12)&(e<.4)].mean()
+            if best is None or s>best[0]: best=(s,ox,oy)
+    _,ox,oy=best; S=4; Y,X=np.mgrid[0:h*S,0:w*S]; e=outline(((X+.5)/S-cx)/PPM-ox,((Y+.5)/S-cy)/PPM-oy,k); a=(e<.02).astype(float).reshape(h,S,w,S).mean((1,3)); return a,(ox,oy)
+AT={}   # found by night, where white clay stands out from the sheet; by day it lies in the same place
+def cutout(rest,blank,cx,cy,k,w,h,reach):
+    a,at=body(rest,blank,cx,cy,k,w,h,AT.get(k)); AT.setdefault(k,at); ratio=(rest.mean(2)+.004)/(blank.mean(2)+.004); shade=np.clip(1-ratio,0,1); shade=np.where(a>.02,0,shade); m=(a<.02).astype(float); shade=blur(shade,1.2)/np.maximum(.05,blur(m,1.2)); shade=np.clip(shade-.03,0,1); yy,xx=np.mgrid[0:h,0:w]; e=outline((xx+.5-cx)/PPM-at[0],(yy+.5-cy)/PPM-at[1],k); shade*=np.clip((reach-e)/(reach*.5),0,1); shade=np.where(a>=1,0,shade)
+    # colour at the rim is the clay's own, not the paper's showing through a part pixel
+    solid=a>.995; col=rest.copy(); near=np.asarray(Image.fromarray(np.uint8(np.where(solid[...,None],rest,0)*255)).filter(ImageFilter.GaussianBlur(1.6))).astype(float)/255; wt=blur(solid.astype(float),1.6)[...,None]; col=np.where(solid[...,None],rest,near/np.maximum(wt,.02)); alpha=a+(1-a)*shade; rgb=np.where(alpha[...,None]>0,col*a[...,None]/np.maximum(alpha[...,None],1e-4),0); return np.dstack([np.clip(rgb,0,1),alpha]),a,at
+SPAN=14*PPM; UP=lambda v: np.where(v<=.0031308,v*12.92,1.055*np.maximum(v,1e-9)**(1/2.4)-.055); smooth=lambda im,r: np.dstack([blur(im[...,q],r) for q in range(3)])
+yy,xx=np.mgrid[0:T,0:T]; MX,MY=(xx+.5-T/2)/PPM,(yy+.5-T/2)/PPM; fade=np.clip((12.9-np.hypot(MX,MY))/4.5,0,1); fade=fade*fade*(3-2*fade)
+CELL={0:.75,2:.745,1:.73,3:.79}      # how much smaller a note is when it lies in a long piece
+def cell(k): z=CELL[k]; e=outline(MX/z,MY/z,k)*z; gy,gx=np.gradient(e,1/PPM); n=np.maximum(np.hypot(gx,gy),1e-6); return e,(gx*.65+gy*.76)/n
+def lift(a,b): return np.clip(a-b,0,1)
+for mode,name in (('n','night'),('d','day')):
+    blank=load(mode+'-blank-rest.png'); rest=load(mode+'-pieces-rest.png'); H,W,_=rest.shape; atlas=np.zeros((T*5+20*PPM+4,T*8,4)); info=[]; bare=load(mode+'-blank-rest.png')[:234,:468]; S=load(mode+'-slab-rest.png'); h,w,_=S.shape; mid=np.s_[h//2-T//2:h//2-T//2+T,w//2-T//2:w//2-T//2+T]; slabs=[S[mid]]+[load(f'{mode}-slab-lit{l}.png')[mid] for l in (10,25,50,85)]; tones={}
+    def add(g,r,c,a): al=(g:=np.where((a<.5)[...,None],np.maximum(0,smooth(g,.9)-.006),g)*fade[...,None]).max(2); atlas[r*T:(r+1)*T,c*T:(c+1)*T]=np.dstack([np.where(al[...,None]>0,g/np.maximum(al[...,None],1e-4),0),al])
+    inslab=np.clip(.5-(np.abs(MY)-3.95)*PPM,0,1)
+    for i,k in enumerate((0,2,1,3)):
+        x0=int(round((30*(i+.5)-13)*PPM)); sl=np.s_[0:T,x0:x0+T]; r,b=rest[sl],blank[sl]; c,a,at=cutout(r,b,T/2,T/2,k,T,T,5); atlas[0:T,i*T:(i+1)*T]=c; info.append([round(float(v),2) for v in at])
+        lit=[load(f'{mode}-pieces-lit{l}.png')[sl] for l in (10,25,50,85)]; inside=(a>.5).astype(float); within=np.maximum(.05,blur(inside,2.2))
+        for j,L in enumerate(lit): g=lift(L,r); add(np.where((a<.5)[...,None],g,np.dstack([blur(g[...,q]*inside,2.2)/within for q in range(3)])),j+1,i,a)
+        # The same note in a long piece. Its glaze is what this glaze does to the light beside what the ivory does, laid on the long piece under the shine that both have.
+        soft=[np.dstack([blur(lin(v)[...,q]*inside,3)/np.maximum(.05,blur(inside,3)) for q in range(3)]) for v in [r]+lit]; tones[k]=soft; e,to=cell(k); wall=np.exp(-(e/.13)**2); far=np.exp(-((e-.17)/.13)**2); near_=np.exp(-((e+.17)/.13)**2); full=np.clip(.5-e*PPM,0,1); puddle=1-.20*np.exp(np.minimum(e,0)/.45); out=[]
+        for j,s_ in enumerate(slabs):
+            base=lin(s_); m=np.median(base[np.abs(MY)<2.2],0); shine=np.maximum(0,base-1.30*np.maximum(m,smooth(base,6))); tint=np.clip(soft[j]/np.maximum(tones[0][j],.004),0,5); glazed=base if k==0 else (base-shine)*tint*puddle[...,None]*(1.06 if j else 1)+shine
+            v=base*(1-full[...,None])+glazed*full[...,None]; v=v*(1-(.62 if k else .50)*wall[...,None]); v=v*(1+.30*(far*np.maximum(0,to)+near_*np.maximum(0,-to))[...,None])*(1-.20*(far*np.maximum(0,-to)+near_*np.maximum(0,to))[...,None]); out.append(UP(np.clip(v,0,1)))
+        cover=np.clip((.62-e)/.22,0,1); atlas[0:T,(i+4)*T:(i+5)*T]=np.dstack([out[0],cover*inslab])
+        for j in range(4): add(lift(out[j+1],out[0]),j+1,i+4,inslab)
+    c,a,at=cutout(S,bare,w/2,h/2,4,w,h,5)
+    # caps of 7 mm to either side of the ends, and a plain middle between them
+    cap=7*PPM; L=int(round(w/2-14*PPM)); Rr=int(round(w/2+14*PPM)); hh=20*PPM; y0=T*5; up=(h-hh)//2
+    for n,(x0) in enumerate((L-cap,int(w/2-cap),Rr-cap)): atlas[y0:y0+hh,n*cap*2:(n+1)*cap*2]=c[up:up+hh,x0:x0+cap*2]
+    # the middle must join itself and both ends: every edge that meets another fades to the bar's own mean
+    M=atlas[y0:y0+hh,cap*2:cap*4].copy(); m=M.mean(1,keepdims=True); t=np.linspace(0,1,cap*2)[None,:,None]; atlas[y0:y0+hh,cap*2:cap*4]=m+(M-m)*.6*np.sin(np.pi*t); f=np.clip(2*t-1,0,1); f=f*f*(3-2*f)
+    A=atlas[y0:y0+hh,:cap*2]; atlas[y0:y0+hh,:cap*2]=A*(1-f)+m*f; B=atlas[y0:y0+hh,cap*4:cap*6]; atlas[y0:y0+hh,cap*4:cap*6]=B*(1-f[:,::-1])+m*f[:,::-1]
+    Image.fromarray(np.uint8(np.round(np.clip(atlas,0,1)*255)),'RGBA').save(f'{out_}/{name}.webp',quality=93,method=6,exact=True); print(name,atlas.shape,info,at)
+    p=Image.open(O+mode+'-tile-rest.png').convert('RGB'); a=np.asarray(p).astype(float); n=a.shape[0]; e=64; S=n-e; f=np.linspace(0,1,e); f=f*f*(3-2*f); flat=np.asarray(p.filter(ImageFilter.GaussianBlur(40))).astype(float); a=a-flat+flat.mean((0,1)); q=a[:S,:S].copy(); q[:e]=a[:e,:S]*f[:,None,None]+a[S:,:S]*(1-f[:,None,None]); z=a[:S,S:].copy(); z[:e]=a[:e,S:]*f[:,None,None]+a[S:,S:]*(1-f[:,None,None]); q[:,:e]=q[:,:e]*f[None,:,None]+z*(1-f[None,:,None]); Image.fromarray(np.uint8(np.clip(np.round(q),0,255))).save(f'{out_}/paper-{name}.webp',quality=90,method=6); print('paper',q.shape,q.mean((0,1)).round(1))
+
+# How the fibres take ink, read from the slopes of the bare sheet by day: a little less on every ridge, and hardly any on the highest. Kept as how much is missing.
+g=np.asarray(Image.open(f'{out_}/paper-day.webp').convert('L')).astype(float); big=np.asarray(Image.fromarray(np.uint8(g)).filter(ImageFilter.GaussianBlur(9))).astype(float); z=(g-big); z/=z.std(); miss=np.clip(.045+.036*z,0,.16)+.17*np.clip((z-1.9)/1.2,0,1); n=Image.fromarray(np.uint8(np.clip(miss,0,.45)*255)); Image.merge('RGBA',[Image.new('L',n.size,0)]*3+[n]).save(f'{out_}/take.webp',quality=90,method=6,exact=True); print('take',miss.mean().round(3),miss.max().round(3))

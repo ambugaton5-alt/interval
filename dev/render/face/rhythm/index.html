@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rhythm · Interval</title>
+<link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="rail.css">
+</head>
+<body>
+<header>
+  <strong><svg viewBox="0 0 52 28" aria-hidden="true"><path d="M0 14H52" stroke="currentColor" stroke-width="2"/><path d="M14 1L27 14 14 27 1 14Z" fill="#cb4329"/><circle cx="40" cy="14" r="10" fill="#345caf"/></svg>interval</strong>
+  <span>Rhythm</span>
+  <div class="space"></div>
+  <button id="create">New rhythm</button>
+  <button id="theme">Night</button>
+</header>
+<main>
+  <div class="bar">
+    <select id="example" aria-label="Rhythm example"></select>
+    <select id="state" aria-label="Version" hidden></select>
+    <div class="space"></div>
+    <button id="restore" hidden>Original</button><span id="signature"></span>
+  </div>
+  <div id="lesson"><h1 id="question"></h1>
+    <button id="show" aria-expanded="false" aria-controls="answer">Answer</button>
+    <p id="answer" hidden></p>
+  </div>
+  <section id="picture" aria-label="Rhythm"></section>
+  <div id="actions">
+    <button id="play" class="ink">Play</button>
+    <label id="speed"><span>Tempo</span> <input aria-label="Tempo" id="bpm" type="number"></label>
+    <button id="undo" disabled>Undo</button>
+    <div class="space"></div>
+    <span id="hint">Press a dot to add a stroke. Press again to rest.</span>
+    <button id="change" aria-expanded="false">Edit</button>
+  </div>
+  <div id="edit" hidden>
+    <div id="palette"></div>
+    <div class="bar">
+      <label>Divide each beat into <select id="division"></select></label>
+      <label>Swing <input id="swing" type="range" min="0" max="100" step="5"></label>
+      <select id="add" aria-label="Add part"></select>
+      <button id="save">Save rhythm</button>
+      <label class="file">Open rhythm<input type="file" id="file" accept=".json"></label>
+    </div>
+  </div>
+  <output role="status"></output>
+</main>
+<dialog id="new">
+  <form method="dialog"><h2>New rhythm</h2>
+    <label>Metre <select id="meter"></select></label>
+    <label>Bars <select id="bars"></select></label>
+    <label>Part <select id="voice"></select></label>
+    <label>Divide each beat into <select id="per"></select></label>
+    <div class="bar"><button>Cancel</button><button value="new" class="ink">Create</button></div>
+  </form>
+</dialog>
+<script type="module" src="preview.js"></script>
+</body></html>

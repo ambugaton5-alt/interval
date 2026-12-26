@@ -63,6 +63,7 @@ function checkBars(song) {
   if (issue) throw Object.assign(new RangeError(issue), { code: 'unsupported-bar' });
 }
 
+const scoreSource = Symbol.for('interval.score.source');
 __mods["arranger"] = (() => {
 // The arranger (performance compiler): song + style + seed → a deterministic list of
 // timed performance events for the engine, plus a timeline for the UI.
@@ -332,12 +333,14 @@ function beatFromStyle(song, energy, busy = 0) {
 
 function songBars(song, opts = {}) {
   checkBars(song);
-  const meter = METERS[song.meter || '4/4'];
+  const selected = opts.only ?? (song.sections.length === 1 ? 0 : null);
+  const meter = METERS[song.sections[selected]?.meter] || METERS[song.meter || '4/4'];
   const bars = [];
   let last = { root: 0, q: 'maj' };
-  const secs = opts.only != null ? [opts.only] : song.sections.map((_, i) => i);
-  for (const si of secs) {
-    const sec = song.sections[si];
+  // An empty cell can hold the last chord of an earlier section. Resolve
+  // those cells before selecting the bars that belong to this pass.
+  for (const [si, sec] of song.sections.entries()) {
+    if (opts.only != null && si > opts.only) break;
     if (!sec) continue;
     for (let b = 0; b < sec.bars; b++) {
       const cell = (sec.chords && sec.chords[b]) || [null];
@@ -346,7 +349,8 @@ function songBars(song, opts = {}) {
         last = v;
         return v;
       });
-      bars.push({ si, bi: b, segs, last: b === sec.bars - 1, energy: sec.energy || 3, sec });
+      if (opts.only == null || si === opts.only)
+        bars.push({ si, bi: b, segs, last: b === sec.bars - 1, energy: sec.energy || 3, sec });
     }
   }
   return { bars, beats: meter.beats };
@@ -686,14 +690,99 @@ function maybeVocabV2(song, opts, arr) {
   cur = applyFormTransitions(song, opts, cur);
   return cur;
 }
+function forSection(song, sec) {
+  return {
+    ...song,
+    tempo: Number.isFinite(sec?.tempo) ? sec.tempo : song.tempo,
+    meter: sec?.meter && METERS[sec.meter] ? sec.meter : song.meter,
+    key: sec?.key && (sec.key.tonic != null || sec.key.mode) ? { ...song.key, ...sec.key } : song.key,
+  };
+}
+function countClicks(song, count, beats, spb, push) {
+  const groupStarts = new Set([0]);
+  let at = 0;
+  for (const n of regrouped(song) || METERS[song.meter || '4/4']?.groups || []) {
+    groupStarts.add(at); at += n;
+  }
+  for (let b = 0; b < count; b++) for (let i = 0; i < beats; i++)
+    push({ t: b * (beats * spb) + i * spb, inst: 'click', k: 'tick', accent: groupStarts.has(i), v: i === 0 ? 0.9 : groupStarts.has(i) ? 0.8 : 0.7 });
+}
+
+// The band chooses the bass register, grips, fills and replies in the
+// context of the full song. Select their performance after those choices.
+function excerpt(song, opts) {
+  const source = song[scoreSource], si = opts.only ?? 0;
+  const sections = opts.only == null ? song.sections : [song.sections[si]];
+  const at = source === true ? { si, bi: 0 } : sections[0].origin;
+  const full = { ...song, [scoreSource]: null };
+  if (source !== true) {
+    if (!at || source.signature && source.signature !== JSON.stringify([song.key, song.meter, song.sections])) return null;
+    const ratio = source.ratio ?? 1;
+    full.sections = source.sections.map(s => s.tempo ? { ...s, tempo: s.tempo * ratio } : s);
+    if (song.sections.length === 1) {
+      const sec = song.sections[0];
+      if (sec.key) full.key = source.key;
+      if (sec.meter) full.meter = source.meter;
+      if (sec.tempo) full.tempo = source.tempo * ratio;
+    }
+  }
+  const score = arrange(full, { ...opts, only: null, entry: null, countIn: 0, chorus: 0, barOffset: 0 });
+  const begin = score.marks.find(m => m.si === at.si && m.bi === at.bi);
+  if (!begin) return null;
+  const bars = sections.reduce((n, sec) => n + sec.bars, 0);
+  const first = begin.bar, last = first + bars;
+  const start = begin.t, end = score.marks.find(m => m.bar === last)?.t ?? score.length;
+  const beatsPerBar = begin.beatsPerBar ?? score.beatsPerBar, secPerBeat = begin.secPerBeat ?? score.secPerBeat;
+  const barSec = beatsPerBar * secPerBeat, countIn = (opts.countIn || 0) * barSec;
+  const length = countIn + (end - start);
+  const inside = b => b >= first && b < last;
+  const marks = score.marks.filter(m => inside(m.bar)).map(m => ({
+    ...m, t: countIn + (m.t - start), bar: m.bar - first, si: si + m.si - at.si,
+    bi: m.si === at.si ? m.bi - at.bi : m.bi,
+  }));
+  const events = [], attacks = new Map(), controls = new Map();
+  const owns = e => e[scoreBar] == null ? e.t >= start && e.t < end : inside(e[scoreBar]);
+  const time = t => Math.min(length, Math.max(countIn, countIn + (t - start)));
+  const put = (e, t0) => events.push({ ...e, t: time(e.t), ...(t0 != null && { t0: time(t0) }),
+    ...(e[scoreBar] != null && { [scoreBar]: Math.max(0, Math.min(bars - 1, e[scoreBar] - first)) }) });
+  countClicks(forSection(song, sections[0]), opts.countIn || 0, beatsPerBar, secPerBeat, e => events.push(e));
+  for (const e of score.events) {
+    // An early pick belongs to its written bar. Follow its release even
+    // over the barline. A tied note already sounding needs one new attack.
+    const voice = e.inst + ':' + (e.s ?? e.n);
+    if (e.k === 'on' || e.k === 'pluck') {
+      attacks.set(voice + ':' + e.t, e);
+      attacks.set(voice, e); // a swept string can move a few ms after its damp was written
+    }
+    if (e.t0 != null) {
+      const attack = attacks.get(voice + ':' + e.t0) ?? attacks.get(voice);
+      if (!attack) continue;
+      if (!owns(attack)) {
+        if (attack.t >= start || e.t <= start) continue;
+        put(attack);
+      }
+      put(e, attack.t);
+    } else if (owns(e)) put(e);
+    else if (e.t < start && ['reg','rot','expr'].includes(e.k)) controls.set(e.k, e);
+  }
+  for (const e of controls.values()) put(e);
+  const rank = e => e.k === 'off' || e.k === 'damp' ? 0 : 1;
+  events.sort((a,b) => a.t - b.t || rank(a) - rank(b));
+  return { ...score, marks, events, bars, length, beatsPerBar, secPerBeat, barSec, countIn,
+    hash: hash(events), [scoreSource]: song };
+}
 function arrange(song, opts = {}) {
   checkBars(song);
-  const hasSecOverride = opts.only == null && Array.isArray(song.sections) && song.sections.length > 1 && song.sections.some((sec) =>
+  if (song[scoreSource] && !opts.ending && !opts.direct && !opts.gap && !opts.ensemble && !song[rehearsal]) {
+    const cut = excerpt(song, opts);
+    if (cut) return cut;
+  }
+  const hasSecOverride = song.sections.length > 1 && song.sections.some((sec) =>
     (Number.isFinite(sec?.tempo) && sec.tempo !== song.tempo)
     || (sec?.meter && METERS[sec.meter] && sec.meter !== (song.meter || '4/4'))
     || (sec?.key && ((sec.key.tonic != null && sec.key.tonic !== song.key?.tonic) || (sec.key.mode && sec.key.mode !== song.key?.mode)))
   );
-  if (hasSecOverride) {
+  if (hasSecOverride && opts.only == null) {
     const events = [];
     const marks = [];
     const barEnergies = [];
@@ -702,13 +791,7 @@ function arrange(song, opts = {}) {
     let firstPart = null;
     for (let si = 0; si < song.sections.length; si++) {
       const sec = song.sections[si];
-      const secSong = {
-        ...song,
-        tempo: Number.isFinite(sec?.tempo) ? sec.tempo : song.tempo,
-        meter: sec?.meter && METERS[sec.meter] ? sec.meter : song.meter,
-        key: sec?.key && (sec.key.tonic != null || sec.key.mode) ? { ...(song.key || {}), ...sec.key } : song.key,
-      };
-      const part = arrange(secSong, {
+      const part = arrange(song, {
         ...opts,
         _v2Inner: true,
         only: si,
@@ -723,7 +806,8 @@ function arrange(song, opts = {}) {
         events.push(copy);
       }
       for (const m of part.marks) {
-        marks.push({ ...m, t: m.t + tOffset, bar: m.bar + barOffset });
+        marks.push({ ...m, t: m.t + tOffset, bar: m.bar + barOffset,
+          beatsPerBar: part.beatsPerBar, secPerBeat: part.secPerBeat });
       }
       if (Array.isArray(part._barEnergies)) barEnergies.push(...part._barEnergies);
       else barEnergies.push(...Array(part.bars || 0).fill(sec?.energy || 3));
@@ -745,6 +829,9 @@ function arrange(song, opts = {}) {
       brain: firstPart?.brain || null,
     });
   }
+  // A single section counts in and plays at exactly the same local key,
+  // tempo and metre as the corresponding part of the complete arrangement.
+  if (opts.only != null || song.sections.length === 1) song = forSection(song, song.sections[opts.only ?? 0]);
   const g = grooveFor(song);
   const style = g.style;
   const grouped = !!regrouped(song) || g.drums !== style.drums;
@@ -938,9 +1025,7 @@ function arrange(song, opts = {}) {
     : null;
 
   // count-in clicks; in odd metres the first beat of each group is accented, so the 2+2+3 is audible before the band
-  const groupStarts = new Set([0]);
-  { let at = 0; for (const n of regrouped(song) || (METERS[song.meter || '4/4'] || {}).groups || []) { groupStarts.add(at); at += n; } }
-  for (let b = 0; b < countIn; b++) for (let i = 0; i < beats; i++) push({ t: b * barSec + i * spb, inst: 'click', k: 'tick', accent: groupStarts.has(i), v: i === 0 ? 0.9 : groupStarts.has(i) ? 0.8 : 0.7 });
+  countClicks(song, countIn, beats, spb, push);
   if (dir && dir.intro && countIn > 0 && band.drums.on) {
     // band director v1: the drummer sets up the first downbeat (the last beat of the count-in), the band lands on the one
     const fp = fillPattern(fillFamily(song.style), sub, Math.min(1, beats), dir.intro.pick || 0);
@@ -990,7 +1075,12 @@ function arrange(song, opts = {}) {
   const sqRng = mulberry32(seed * 13 + 5);
 
   const gap = opts.gap && opts.gap.play > 0 && opts.gap.rest > 0 ? opts.gap : null;
-  bars.forEach((bar, idx) => {
+  bars.forEach((chart, idx) => {
+    // Keep transport marks local. Every written part (including the two
+    // guitar hands) reads the source bar, even through a cut of a cut.
+    const origin = chart.sec.origin;
+    const bar = origin ? { ...chart, bi: origin.bi + chart.bi } : chart;
+    const sourceSection = origin?.si ?? bar.si;
     const barStart = t0 + idx * barSec;
     const evStart = events.length;
     const level = levelFor(bar.energy);
@@ -1025,12 +1115,12 @@ function arrange(song, opts = {}) {
     // A picked note can lean into the beat. On a cold seek it still
     // belongs to the requested chord. Only move attacks owned by that
     // segment, never the preceding player's pickup or a retired off.
-    const entry = ensemble && opts.entry?.si === bar.si && opts.entry.bi === bar.bi ? segs[opts.entry.seg] : null;
+    const entry = ensemble && opts.entry?.si === bar.si && opts.entry.bi === chart.bi ? segs[opts.entry.seg] : null;
     const entryTime = entry ? barStart + entry.from * stepSec : null;
     const chordAt = (step) => (segs.find((s) => step >= s.from && step < s.to) || segs[0]).chord;
     // in a directed loop the last bar leads into the loop's first (the bass walks there, approach notes aim there)
     const nextChord = next ? next.segs[0] : (planBass ? loop : dir) && bars.length ? bars[0].segs[0] : null;
-    segs.forEach((s, seg) => marks.push({ t: barStart + s.from * stepSec, si: bar.si, bi: bar.bi, bar: idx, seg, name: chordName(s.chord, keyCtx), chord: s.chord, ...(jam && {response:jam.mark?.(idx,context,barSegOffset) || jam.status}) }));
+    segs.forEach((s, seg) => marks.push({ t: barStart + s.from * stepSec, si: chart.si, bi: chart.bi, bar: idx, seg, name: chordName(s.chord, keyCtx), chord: s.chord, ...(jam && {response:jam.mark?.(idx,context,barSegOffset) || jam.status}) }));
     for (const f of Object.values(feel)) for (let i = 0; i < beats; i++) f.beat();
 
     // ── drums ──
@@ -1039,12 +1129,15 @@ function arrange(song, opts = {}) {
     const fC = fB && fB.tpl ? fB.comp : null; // slice 3 (ADR-081): guitar and keys strokes start in the drummer's pocket
     let drumPat = {};
     const beat = bar.sec.beat && song.patterns ? song.patterns[bar.sec.beat] : null;
-    let isFill = D ? !!(D.fill && band.drums.on && !mute.drums) : bar.last && next && bar.energy >= 2 && bar.sec.fill !== false && band.drums.on && !mute.drums;
+    const following = song.sections[bar.si + 1];
+    const nextE = next?.energy ?? (origin ? (bar.bi + 1 === origin.bars ? origin.nextEnergy : null)
+      : !hasSecOverride && following ? following.energy || 3 : null);
+    let isFill = D ? !!(D.fill && band.drums.on && !mute.drums) : bar.last && nextE != null && bar.energy >= 2 && bar.sec.fill !== false && band.drums.on && !mute.drums;
     const group = !isFill && !beat && !M && jam?.arc?.(idx)?.group;
     let stepExt = null;
     if (beat) {
       // the user's own beat: conditions decide what plays in this bar
-      const r = beatBar(beat, bar.bi, steps, isFill, seed * 31 + bar.si);
+      const r = beatBar(beat, bar.bi, steps, isFill, seed * 31 + sourceSection);
       drumPat = r.pat; stepExt = r.ext;
       if (r.ownFill) isFill = false; // the beat brings its own fill
     } else {
@@ -1082,8 +1175,7 @@ function arrange(song, opts = {}) {
     const handoff = answer ? stepTime(barStart, answer.search(/[^.]/)) - .09 : null;
     marks.at(-segs.length)[scoreHands] = { ...study, groove: !beat && !!STYLES[song.style], grouped,
       bass: !!writtenBass, keys: !!writtenKeys, guitar: !!writtenGuitar };
-    const nextE = next ? next.energy : bar.energy;
-    const fillKind = !isFill ? null : D ? D.fill.kind || 'normal' : next.si !== bar.si && nextE > bar.energy ? 'build' : nextE < bar.energy - 1 ? 'soft' : 'normal';
+    const fillKind = !isFill ? null : D ? D.fill.kind || 'normal' : nextE > bar.energy ? 'build' : nextE < bar.energy - 1 ? 'soft' : 'normal';
     let fillCut = steps === 16 ? 8 : Math.round(steps / 2), fillVel = 1;
     if (isFill && D) {
       // band director v1: the style's own fill, as long as the moment asks (a pickup, a beat, half a bar, the bar)
@@ -1098,7 +1190,7 @@ function arrange(song, opts = {}) {
     } else if (isFill) {
       const bank = fillKind === 'build' ? BUILD_FILLS : fillKind === 'soft' ? SOFT_FILLS : DRUM_FILLS;
       const fills = bank[steps] || bank[16];
-      const fill = fills[(bar.si * 3 + seed) % fills.length];
+      const fill = fills[(sourceSection * 3 + seed) % fills.length];
       const cut = steps === 16 ? 8 : Math.round(steps / 2);
       for (const lane of Object.keys(drumPat)) if (['S', 'X', 'K', 'T', 'M', 'F'].includes(lane)) drumPat[lane] = drumPat[lane].slice(0, cut) + '.'.repeat(steps - cut);
       for (const lane in fill) {
@@ -1112,7 +1204,7 @@ function arrange(song, opts = {}) {
     const secStart = bar.bi === 0;
     if (D) {
       if (D.crash && !stopped) { drumPat.C = 'X' + (drumPat.C || '.'.repeat(steps)).slice(1); drumPat.K = 'X' + (drumPat.K || '.'.repeat(steps)).slice(1); }
-    } else if (!(group && song.style==='reggae') && secStart && (bar.energy >= 4 || (idx > 0 && bar.energy >= 3 && bars[idx - 1].energy < bar.energy) || (idx > 0 && bars[idx - 1].energy >= 3 && bar.energy >= 3 && bar.si !== bars[idx - 1].si))) {
+    } else if (!(group && song.style==='reggae') && secStart && (bar.energy >= 4 || (bar.energy >= 3 && (idx > 0 || (!hasSecOverride && sourceSection > 0))))) {
       drumPat.C = 'X' + (drumPat.C || '.'.repeat(steps)).slice(1);
       drumPat.K = 'X' + (drumPat.K || '.'.repeat(steps)).slice(1);
     }
@@ -1320,7 +1412,7 @@ function arrange(song, opts = {}) {
       // or under a director's figure. No table, no riffs: the part plays as it always did.
       const RT = !M && (part === 'power' || part === 'chug') && gLevel !== 'low' && segs.length === 1 ? moments() : null;
       // A finished tune keeps the riff it was heard with. In a loop or a lesson the guitar stays on the written chord.
-      const riff = song.trackV2Id && !scored && !customStrum && RT && RT.riffAt ? RT.riffAt(__mods, song, bar, steps) : null;
+      const riff = song.trackV2Id && !scored && !customStrum && RT && RT.riffAt ? RT.riffAt(__mods, song, { ...bar, si: sourceSection }, steps) : null;
       if (riff && riff.pat) pat = fit(riff.pat, steps);
       const isUkePart = part === 'uke_chunk' || part === 'uke_split' || part === 'uke_fan' || part === 'uke_tima';
       const isUke = band.gtr.voice === 'uke' || band.gtr.voice === 'baritone' || isUkePart;
@@ -2434,7 +2526,7 @@ function arrange(song, opts = {}) {
   return maybeVocabV2(song, { ...opts, barEnergies }, { events, marks, length, secPerBeat: spb, beatsPerBar: beats, barSec, countIn: t0, bars: bars.length, hash: hash(events), brain });
 }
 
-return { mulberry32, guitarStudy, grooveFor, levelFor, beatBar, beatFromStyle, songBars, soundingBars, arrange, rehearsal, momentBar, swingCurve, hand: { gap: HAND_GAP, sweep: handSweep } };
+return { mulberry32, guitarStudy, grooveFor, levelFor, beatBar, beatFromStyle, forSection, songBars, soundingBars, arrange, rehearsal, momentBar, swingCurve, hand: { gap: HAND_GAP, sweep: handSweep } };
 })();
 __mods["songs"] = (() => {
 // Song model, progression presets and starting templates.

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.svg">
+<title>One note, two homes · Interval</title>
+<link rel="stylesheet" href="./paper.css">
+<script>window.IL={}</script>
+<script defer src="/app/theory.js"></script>
+<script type="module" src="./preview.js"></script>
+</head>
+<body>
+<header>
+  <strong><svg viewBox="0 0 54 28" aria-hidden="true"><path d="M0 14H54" stroke="currentColor" stroke-width="2"/><path d="M14 1L27 14 14 27 1 14Z" fill="#c36126"/><rect x="30" y="4" width="20" height="20" rx="3" fill="#345caf"/></svg>interval</strong>
+  <span id="title">One note, two homes</span>
+  <div class="spacer"></div>
+  <button id="settings">Change study</button>
+  <label>Help <select id="help">
+    <option value="all">Picture &amp; neck</option>
+    <option value="place">Neck only</option>
+    <option value="bare">Bare strings</option>
+    <option value="sound">Sound alone</option>
+  </select></label>
+  <button id="light">Night</button>
+</header>
+<main>
+  <section id="top">
+    <figure aria-label="The two endings" id="plate"></figure>
+    <article>
+      <div id="byline"></div>
+      <h1></h1>
+      <div id="words" aria-live="polite"></div>
+      <div id="actions"></div>
+      <div id="detail"></div>
+      <div id="error" role="alert"></div>
+    </article>
+  </section>
+  <div id="player">
+    <button id="listen" class="primary"></button>
+    <div id="where"></div>
+    <label id="guide"><input id="own" type="checkbox">I’ll play the note</label>
+    <div class="spacer"></div>
+    <span id="position"></span>
+    <button id="reset">Start again</button>
+  </div>
+  <section id="neck" aria-label="Neck"></section>
+  <footer id="keys"></footer>
+</main>
+<dialog aria-labelledby="setup">
+  <form id="options">
+    <h2 id="setup">Change study</h2>
+    <label>Study <select id="topic"></select></label>
+    <section id="source">
+      <label>Chords <select id="song"><option value="">Examples</option></select></label>
+      <label id="moment">Through <select id="at"></select></label>
+    </section>
+    <div class="row"><label>Home <select id="key"></select></label><select aria-label="Scale" id="mode"></select></div>
+    <div class="row" id="second"><label>Other home <select id="other"></select></label><select aria-label="Other scale" id="otherMode"></select></div>
+    <label>Tuning <select id="tuning"></select></label>
+    <div class="row" id="finger"><label>String <select id="string"></select></label><label>Fret <select id="fret"></select></label><output id="pitch"></output></div>
+    <p id="notice" role="alert"></p>
+    <div class="row"><button class="primary">Use study</button><button type="button" id="cancel">Cancel</button></div>
+  </form>
+</dialog>
+</body>
+</html>

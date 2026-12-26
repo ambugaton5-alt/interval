@@ -1,5 +1,5 @@
 // Every frame: the room, plus each sounding piece's own light times how loud it is, through one film.
-struct D { size: vec2f, view: vec2f, ppm: f32, swap: f32, exposure: f32, night: f32, tile: vec2f, pmin: vec2f, psize: vec2f, glare: f32, zoom: f32, pan: vec2f, soft: f32, edge: vec4f };
+struct D { size: vec2f, view: vec2f, ppm: f32, swap: f32, exposure: f32, night: f32, tile: vec2f, pmin: vec2f, psize: vec2f, glare: f32, zoom: f32, pan: vec2f, soft: f32, open: f32, edge: vec4f, study: vec4f /* how far the lamp is up, what is left of the room by colour */, desk: Desk };
 @group(0) @binding(0) var<uniform> d: D;
 @group(0) @binding(1) var lin: sampler;
 @vertex fn vsFull(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1u) * 4. - 1., f32(i >> 1u) * 4. - 1., 0., 1.); }
@@ -21,7 +21,7 @@ fn goes(t: texture_2d<f32>, px: vec2f) -> f32 { if (d.swap >= 1.) { return 1.; }
 fn schlick(c: f32, f0: f32) -> f32 { return f0 + (1. - f0) * pow(1. - saturate(c), 5.); }
 fn ggxD(c: f32, a: f32) -> f32 { let k = c * c * (a * a - 1.) + 1.; return a * a / (3.14159265 * k * k); }
 // The window and the room, mirrored in ink. The window is a wide light, so the lobe is widened by its size.
-override GLOSS: f32 = 1.; override ENVK: f32 = .24; override GLOWD: f32 = .10; override GLOWN: f32 = .16;
+override GLOSS: f32 = 1.; override ENVK: f32 = .24; override GLOWD: f32 = 1.; override GLOWN: f32 = 1.;
 fn mirror(mm: vec2f, n: vec3f, rough: f32, sees: f32) -> vec3f {
   let o = vec3f(mm, 0.); let v = normalize(i.eye.xyz - o); let to = i.lamp.xyz - o; let far2 = dot(to, to); let l = to / sqrt(far2); let wn = normalize(vec3f(-to.xy, 0.)); let omega = 4. * i.lamp.w * i.lampE.w * max(0., dot(-l, wn)) / far2;
   let a = rough * rough; let w = min(1., a + .5 * sqrt(omega / 3.14)); let h = normalize(l + v); let nv = max(dot(n, v), .05); let nl = max(dot(n, l), 0.); let f0 = mix(.040, .012, smoothstep(.4, .6, rough));
@@ -29,10 +29,35 @@ fn mirror(mm: vec2f, n: vec3f, rough: f32, sees: f32) -> vec3f {
   let r = reflect(-v, n); let t = vec3f(dot(r.xy, vec2f(-.652, -.758)), dot(r.xy, vec2f(.758, -.652)), r.z); let s = textureSampleLevel(envT, tri, vec2f(i.eye.w + atan2(t.y, t.x) / 6.2831853, acos(clamp(t.z, -1., 1.)) / 3.14159265), mix(3., 6., saturate(rough * 2.))).rgb;
   return sun + s * ENVK * schlick(nv, f0) * mix(.2, 1., smoothstep(.05, .5, length(r.xy)));
 }
+// The study lamp's own layer, one for each of the two pictures: the light it gives, and how much of the lamp each spot can see. study.wgsl.
+@group(1) @binding(12) var deskA: texture_2d<f32>;
+@group(1) @binding(13) var deskB: texture_2d<f32>;
+// What is left of the room's own light while the lamp is up: a scrim drawn over the window, as a theatre takes its house lights down. Over the line `open` nothing is drawn: a picture laid above the neck keeps its light. The lamps inside the pieces are not touched, so a note that sounds out of the pool still glows.
+fn left(px: vec2f) -> vec3f { if (d.view.y + px.y / d.ppm < d.open) { return vec3f(1.); } return d.study.yzw; }
+// Clay outside the pool keeps more of the room than the paper does. A real room would not do that. It is a choice about the picture, as when a printer holds back part of a photograph: the letters on the clay are dark, and taken down as far as the paper they fell to 2.3 to 1 (tools/clay.cjs). Under the lamp nothing is held back.
+override KEEP: f32 = .60;
+fn kept(px: vec2f, clay: f32, seen: f32) -> vec3f { return mix(left(px), vec3f(1.), KEEP * clay * (1. - min(seen, 1.))); }
+// The disc of the lamp, mirrored in ink, as mirror() has the window.
+fn mirrorDesk(mm: vec2f, n: vec3f, rough: f32) -> vec3f {
+  let o = vec3f(mm, 0.); let v = normalize(i.eye.xyz - o); let to = d.desk.at.xyz - o; let far2 = dot(to, to); let l = to / sqrt(far2); let omega = 3.14159265 * d.desk.at.w * d.desk.at.w * l.z / far2;
+  let a = rough * rough; let w = min(1., a + .5 * sqrt(omega / 3.14)); let h = normalize(l + v); let nv = max(dot(n, v), .05); let nl = max(dot(n, l), 0.); let f0 = mix(.040, .012, smoothstep(.4, .6, rough));
+  return d.desk.light.rgb * omega * nl * ggxD(max(dot(n, h), 0.), w) * (a * a) / (w * w) * schlick(dot(v, h), f0) / (4. * nv * mix(1., nl, .5) + 1e-3) * GLOSS;
+}
+@group(1) @binding(14) var castT: texture_2d<f32>;
+// It comes in low, so a fibre that leans towards it catches far more of it than one that leans away.
+fn inkThrows(px: vec2f, tilt: vec2f) -> vec3f {
+  let s = 1. / d.size; let k = max(1.5, .05 * d.ppm); let c = textureSampleLevel(castT, lin, px * s, 0.).rgb; let y = lumi(c); if (y < 1e-5) { return vec3f(0.); }
+  let from_ = vec2f(textureSampleLevel(castT, lin, (px + vec2f(k, 0.)) * s, 0.).a - textureSampleLevel(castT, lin, (px - vec2f(k, 0.)) * s, 0.).a, textureSampleLevel(castT, lin, (px + vec2f(0., k)) * s, 0.).a - textureSampleLevel(castT, lin, (px - vec2f(0., k)) * s, 0.).a) * d.ppm / (2. * k);
+  return c * clamp(1. + dot(tilt, from_) / y, .1, 3.5);
+}
+fn lumi(c: vec3f) -> f32 { return dot(c, vec3f(.2126, .7152, .0722)); }
 @fragment fn fsRoom(@builtin(position) p: vec4f) -> @location(0) vec4f {
-  let q = vec2i(p.xy); let S = goes(turnR, p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, S); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, S); if (clay > .995) { return vec4f(light, 1.); }
-  let dir = mix(textureLoad(dirA, q, 0), textureLoad(dirB, q, 0), S); let s = textureLoad(sheet0, q, 0); let b = textureLoad(sheet1, q, 0); let lean = clamp(1. + dot(b.xy, dir.xy), .25, 2.2); let mm = d.view + p.xy / d.ppm;
-  return vec4f(light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * (mirror(mm, normalize(vec3f(b.xy, 1.)), b.z, dir.z / max(1. - clay, .05)) + textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5)), 1.);
+  let q = vec2i(p.xy); let S = goes(turnR, p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, S); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, S); var lamp = vec4f(0.); if (d.study.x > 0.) { lamp = mix(textureLoad(deskA, q, 0), textureLoad(deskB, q, 0), S) * d.study.x; } if (clay > .995) { return vec4f(light * kept(p.xy, 1., lamp.a) + lamp.rgb, 1.); }
+  let dir = mix(textureLoad(dirA, q, 0), textureLoad(dirB, q, 0), S); let s = textureLoad(sheet0, q, 0); let b = textureLoad(sheet1, q, 0); let lean = clamp(1. + dot(b.xy, dir.xy), .25, 2.2); let mm = d.view + p.xy / d.ppm; let n = normalize(vec3f(b.xy, 1.));
+  var o = kept(p.xy, clay, lamp.a) * (light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * mirror(mm, n, b.z, dir.z / max(1. - clay, .05))) + (1. - clay) * (textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5) + inkThrows(p.xy, b.xy) * stockOf(d.night > .5) * s.rgb);      // what the ink gives off, and what that throws on the paper and the print round it, is its own light: the scrim does not touch it
+  // The lamp hangs low and to one side, so it rakes the paper: every fibre and every ridge of ink has a bright flank and a dark one, and they turn as the lamp moves.
+  if (lamp.a > 0. || clay > 0.) { let to = d.desk.at.xy - mm; let rake = clamp(1. + dot(b.xy, to) / d.desk.at.z, .15, 2.6); o += lamp.rgb * mix(s.rgb * rake, vec3f(1.), clay) + mirrorDesk(mm, n, b.z) * lamp.a * (1. - clay); }
+  return vec4f(o, 1.);
 }
 
 struct Q { @builtin(position) p: vec4f, @location(0) @interpolate(flat) org: vec2f, @location(1) @interpolate(flat) w: f32, @location(2) @interpolate(flat) layer: u32, @location(3) @interpolate(flat) ember: f32 };
@@ -47,32 +72,28 @@ fn quad(i: u32, org: vec2f, size: vec2f) -> vec4f { let c = org + vec2f(f32(i & 
 @group(1) @binding(2) var sheetA: texture_2d<f32>;
 @group(1) @binding(3) var sheetB: texture_2d<f32>;
 // A lamp's light runs low over the paper, so it finds every fibre and every ridge of ink, and wet ink answers with a glint.
-override GRAZE: f32 = .50;
+// The wall that gives it off is 2.8 mm high. Weighed by how much each part of it sends to level paper, the light comes from two thirds of the way up, so a fibre that leans towards it by s gets 1 + s o / 1.9 times as much, o mm away.
+override GRAZE: f32 = 1.; const RISE: f32 = 1.9;
 fn lampOn(px: vec2f, to: vec2f) -> vec3f {
-  let s = textureLoad(sheetA, vec2i(px), 0); let b = textureLoad(sheetB, vec2i(px), 0); let l = max(length(to), 1e-3); let e = to / l; let o = max(l - 4.4, .2); let lean = clamp(1. + GRAZE * dot(b.xy, e) * min(o, 6.) / 1.1, .35, 2.4);
-  let low = normalize(vec3f(e * o, 1.1)); let h = normalize(low + vec3f(0., 0., 1.)); let a = max(b.z * b.z, .02); let c = max(dot(normalize(vec3f(b.xy, 1.)), h), 0.); let k = c * c * (a * a - 1.) + 1.; let glint = s.a * .05 * a * a / (k * k) / max(low.z, .15) / 4.;
+  let s = textureLoad(sheetA, vec2i(px), 0); let b = textureLoad(sheetB, vec2i(px), 0); let l = max(length(to), 1e-3); let e = to / l; let o = max(l - 4.4, .2); let lean = clamp(1. + GRAZE * dot(b.xy, e) * min(o, 9.) / RISE, .15, 3.2);
+  let low = normalize(vec3f(e * o, RISE)); let h = normalize(low + vec3f(0., 0., 1.)); let a = max(b.z * b.z, .02); let c = max(dot(normalize(vec3f(b.xy, 1.)), h), 0.); let k = c * c * (a * a - 1.) + 1.; let glint = s.a * .05 * a * a / (k * k) / max(low.z, .15) / 4.;
   return s.rgb * lean + min(glint, 1.5) / select(.449, .0194 * STOCKN, d.night > .5);
 }
-override HOLD: f32 = 9.; override GIVE: f32 = .22;      // 9: the face and what it throws are one light and keep their true ratio
+override FACE: f32 = 1.5; override FACED: f32 = 1.; override HOLD: f32 = 9.; override GIVE: f32 = .22;      // 9: the face and what it throws are one light and keep their true ratio
 @fragment fn fsGlow(q: Q) -> @location(0) vec4f {
-  let clay = textureLoad(roomT, vec2i(q.p.xy), 0).w; let own = clay * (1. - smoothstep(5.2, 6.2, length(q.p.xy - q.org - .5 * d.tile.x) / d.ppm)); let w = q.w * mix(1., min(q.w, HOLD + GIVE * max(q.w - HOLD, 0.)) / max(q.w, 1e-4), own);
+  let clay = textureLoad(roomT, vec2i(q.p.xy), 0).w; let own = clay * (1. - smoothstep(5.2, 6.2, length(q.p.xy - q.org - .5 * d.tile.x) / d.ppm)); let w = q.w * mix(select(FACED, FACE, d.night > .5), min(q.w, HOLD + GIVE * max(q.w - HOLD, 0.)) / max(q.w, 1e-4), own);
   let light = textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb; var on = vec3f(1.); if (clay < .995) { on = mix(lampOn(q.p.xy, (q.org + .5 * d.tile.x - q.p.xy) / d.ppm), vec3f(1.), smoothstep(.35, .95, clay)); }      // a sliver of clay in a pixel must not turn the light on dark paper into light on white
   return vec4f(light * on * w * pow(vec3f(max(q.w, .01)), q.ember * vec3f(-.090, .055, .42)), 0.);
 }
-@fragment fn fsLift(q: Q) -> @location(0) vec4f { let at = vec2i(q.p.xy); let was = textureLoad(roomT, at, 0).rgb; return vec4f(max((textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb - was) * q.w, -.35 * was - step(0., q.w) * 9.) * mix(textureLoad(sheetA, at, 0).rgb, vec3f(1.), textureLoad(clayL, at, 0).w), q.w); }      // the last number tells the film how far this piece is lifted; a piece that is pressed runs the same way backwards, a little
+@fragment fn fsLift(q: Q) -> @location(0) vec4f { let at = vec2i(q.p.xy); let was = textureLoad(roomT, at, 0).rgb; return vec4f(max((textureLoad(tiles, vec2i(q.p.xy - q.org), q.layer, 0).rgb - was) * q.w, -.35 * was - step(0., q.w) * 9.) * mix(textureLoad(sheetA, at, 0).rgb, vec3f(1.), textureLoad(clayL, at, 0).w) * left(q.p.xy), q.w); }      // the last number tells the film how far this piece is lifted; a piece that is pressed runs the same way backwards, a little
 
-override STOCKN: f32 = .8;
-// A printed note has no piece to light, so its lamp lies under the sheet: brightest in the middle, soft past the ring. By day the paper lets it through and the ink stands dark against it. By night the paper is nearly black and the pale ink glows.
-override UNDER: f32 = 1.; override FORM: f32 = .13; const TINT = array<vec3f, 4>(vec3f(1., .70, .36), vec3f(.36, .62, 1.15), vec3f(1.2, .34, .07), vec3f(.22, 1., .40));
-@vertex fn vsInk(@builtin(vertex_index) i: u32, @location(0) a: vec4f) -> Q { let s = vec2f(18. * d.ppm); return Q(quad(i, a.xy - s * .5, s), a.xy, a.z, u32(a.w), 0.); }
-@fragment fn fsInk(q: Q) -> @location(0) vec4f {
-  let s = textureLoad(sheetA, vec2i(q.p.xy), 0); let c = s.rgb * vec3f(.0206, .0192, .0176) * STOCKN; let k = smoothstep(.05, .95, s.a); let v = (q.p.xy - q.org) / d.ppm; let w = abs(select(v, vec2f(v.x + v.y, v.x - v.y) * .7071068, q.layer == 2u)); let sq = w - 2.4;
-  var r = length(v); if (q.layer == 1u || q.layer == 2u) { r = length(max(sq, vec2f(0))) + min(max(sq.x, sq.y), 0.) + 2.79; } if (q.layer == 3u) { r = max(abs(v.y), abs(v.x) * .8660254 + abs(v.y) * .5) * 1.06; } if (q.layer == 4u) { r = length(v) + 2.2; }
-  let mm = d.view + q.p.xy / d.ppm; let thin = clamp(1. - FORM * textureLoad(sheetB, vec2i(q.p.xy), 0).w - .09 * wave(mm * .42 + 17.) - .06 * wave(mm * 1.1 + 5.), .4, 1.7);      // held up to a light, paper shows how unevenly its fibres lie
-  let spot = (exp(-r * r / 13.) + .16 * exp(-r / 2.2)) * mix(thin, 1., k); let t = TINT[select(q.layer, 0u, q.layer > 3u)] * spot * q.w * UNDER * (1. - smoothstep(7.5, 9., length(v)));
-  if (d.night < .5) { return vec4f(mix(t, vec3f(dot(t, vec3f(.3, .5, .2))), .25) * 1.9 * (1. - .97 * k), 0.); }
-  return vec4f(t * (.10 + 3.2 * k) + c / max(max(c.r, c.g), max(c.b, .02)) * k * spot * q.w * UNDER * 1.6, 0.);
-}
+// ---- What lit ink throws on the paper ----  Ink stands proud, as enamel does, so its side looks out over the paper. A small piece of it that stands h high shines on level paper r away with h / (r r + h h)^1.5: strong close by, and an eighth twice as far off.
+// Every lit spot shines on every other, so the light is gathered in a pyramid of ever wider blurs, weighed in face.js (casting) to follow that law. Nothing is drawn round a mark: a ring lights its own inside, two lines side by side light the paper between them.
+// The fourth number is the same light weighed by 1 / sqrt(r r + h h): its slope is how much of the light comes in from the side, and from which side. Light from all round cancels out, as it does inside a ring.
+fn four(uv: vec2f, k: f32) -> vec4f { let s = k / vec2f(textureDimensions(src)); var o = textureSampleLevel(src, lin, uv, 0.) * 2.; for (var i = 0; i < 4; i++) { o += textureSampleLevel(src, lin, uv + (vec2f(f32(i & 1), f32(i >> 1u)) * 2. - 1.) * s, 0.) * 1.5; } return o / 8.; }
+@fragment fn fsSeed(@builtin(position) p: vec4f) -> @location(0) vec4f { let c = four(p.xy * 2. / vec2f(textureDimensions(src)), .5).rgb; return vec4f(c, lumi(c)); }
+@fragment fn fsWide(@builtin(position) p: vec4f) -> @location(0) vec4f { return four(p.xy * 2. / vec2f(textureDimensions(src)), 1.); }
+@fragment fn fsCast(@builtin(position) p: vec4f) -> @location(0) vec4f { return four(p.xy * .5 / vec2f(textureDimensions(src)), .75); }
 
 override HALO: f32 = .95;
 // Light spreads a little inside any lens or eye. Down and up a small pyramid.
@@ -150,17 +171,4 @@ fn within(p: vec2f) -> vec2f {
     else if (b > .97 && down > 0.) { let hi = grey(look(pg[0])); let lo = grey(look(pg[1])); let k2 = smoothstep(.15, .35, hi - lo) * down; if (k2 > 0.) { o = mix(o, mix(side(pg[1], veil), side(pg[0], veil), saturate((grey(me) - lo) / (hi - lo))), k2); } }
   }
   let s = select(1.055 * pow(o, vec3f(1. / 2.4)) - .055, 12.92 * o, o < vec3f(.0031308)); let g = vec2u(p.xy); return vec4f(s + (hash(g) + hash(g + 977u) - 1.) / 255., 1.);
-}
-
-// ---- Which mark is where ----  Drawn once per picture: for every point the number of its mark, and when in the stroke it is laid.
-struct M { @builtin(position) p: vec4f, @location(0) @interpolate(flat) ab: vec4f, @location(1) @interpolate(flat) r: vec4f, @location(2) @interpolate(flat) kid: vec2f };
-@vertex fn vsMark(@builtin(vertex_index) n: u32, @location(0) ab: vec4f, @location(1) r: vec4f, @location(2) kid: vec2f) -> M {
-  let round = kid.x == 1. || kid.x == 3.; let lo = select(min(ab.xy, ab.zw), ab.xy, round) - r.x - .3; let hi = select(max(ab.xy, ab.zw), ab.xy, round) + r.x + .3; let a = (lo - d.view) * d.ppm; return M(quad(n, a, (hi - lo) * d.ppm), ab, r, kid);
-}
-@fragment fn fsMark(q: M) -> @location(0) vec2u {
-  let mm = d.view + q.p.xy / d.ppm; let v = mm - q.ab.xy; var t = 0.; let r = length(v);
-  if (q.kid.x == 0.) { let b = q.ab.zw - q.ab.xy; t = saturate(dot(v, b) / max(dot(b, b), 1e-6)); if (distance(v, b * t) > q.r.x) { discard; } }
-  else if (q.kid.x == 2.) { t = saturate(v.x / max(q.ab.z - q.ab.x, 1e-3)); }
-  else { if (r > q.r.x || (q.kid.x == 3. && r < q.ab.z)) { discard; } t = fract(atan2(v.x, -v.y) / 6.2831853 + 1.); if (q.kid.x == 1. && r < q.ab.z) { t = .25 + .6 * saturate(.5 + .5 * v.x / q.ab.z); } }
-  return vec2u(u32(q.kid.y), u32(mix(q.r.y, q.r.z, t) * 65535.));
 }

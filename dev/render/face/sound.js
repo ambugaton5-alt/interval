@@ -12,10 +12,12 @@ export const context = () => ctx, tap = () => { const d = ctx.createMediaStreamD
 export const clock = () => ctx ??= new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 });      // both bands' recordings are kept at 48 kHz, so nothing is converted twice
 export function open(muted) {
   if (out) return Promise.all([opening, ctx.state === 'suspended' ? ctx.resume() : 0]);
-  clock(); out = ctx.createGain(); out.gain.value = .8; const c = ctx.createDynamicsCompressor(), l = ctx.createDynamicsCompressor(); c.threshold.value = -12; c.ratio.value = 2.5; c.attack.value = .012; l.threshold.value = -2; l.ratio.value = 20; l.attack.value = .001; l.release.value = .08; last = ctx.createGain(); last.gain.value = .75; out.connect(c).connect(l).connect(last); if (!muted) last.connect(ctx.destination);      // the browser's limiter adds gain of its own: a full strum left it at 1.2, and everything over 1 is distortion
+  clock(); out = ctx.createGain(); out.gain.value = level; const c = ctx.createDynamicsCompressor(), l = ctx.createDynamicsCompressor(); c.threshold.value = -12; c.ratio.value = 2.5; c.attack.value = .012; l.threshold.value = -2; l.ratio.value = 20; l.attack.value = .001; l.release.value = .08; last = ctx.createGain(); last.gain.value = .75; out.connect(c).connect(l).connect(last); if (!muted) last.connect(ctx.destination);      // the browser's limiter adds gain of its own: a full strum left it at 1.2, and everything over 1 is distortion
   opening = get('rooms/room.wav', 'arrayBuffer').then(b => ctx.decodeAudioData(b)).then(b => { const v = ctx.createConvolver(); v.buffer = b; wet = ctx.createGain(); wet.gain.value = .20; wet.connect(v).connect(out); if (bus) bus.connect(wet); }).catch(() => {}); if (inst) use(inst); return opening;
 }
-export const volume = v => { if (out) out.gain.setTargetAtTime(v, ctx.currentTime, .012); };
+export const desk = () => out;      // the page's own volume and Mute, for a player that brings its own notes
+let level = .8;      // kept from the start: the band may make the clock before this page has made a sound
+export const volume = v => { level = v; if (out) out.gain.setTargetAtTime(v, ctx.currentTime, .012); };
 const setOf = file => { if (!sets.has(file)) { let m = null; const st = { file, meta: () => m ??= get(`inst/${file}.json`, 'json').catch(e => { m = null; throw e; }), parts: new Map(), notes: new Map() }; sets.set(file, st); st.meta().catch(() => {}); } return sets.get(file); };
 // Tell it which instrument is on the neck. Every note on it is then loaded in the background, so any place answers at once.
 export function use(i) {
@@ -52,6 +54,10 @@ export async function play(key, s, f, midi, when = 0, vel = .8, seconds = 0) {
   for (const v of voices) if (v.s === s && v.end > t) stop(v, t); b.start(t); const v = { key, s, f, midi, t, g, b, vel, env: c.env, base: n.rate, rate: n.rate, at: t, pos: 0, decay: set.decay || 0, end: t + c.buf.duration / n.rate }; voices.push(v); b.onended = () => { v.end = Math.min(v.end, ctx.currentTime); }; if (seconds) stop(v, t + seconds); return v;
 }
 export function stop(v, at = ctx.currentTime) { if (v.cut && v.cut <= at) return; if (v.t > at) { try { v.b.stop(); } catch {} v.cut = at; v.end = 0; return; } v.g.gain.cancelScheduledValues(at); v.g.gain.setTargetAtTime(0, at, .03); try { v.b.stop(at + .24); } catch {} v.end = Math.min(v.end, at + .24); v.cut = at; }
+// A hand laid on some strings: what rings there stops, in a moment if that is asked for.
+export function hush(strings, wait = 0) { if (!ctx) return; const at = ctx.currentTime + wait; for (const v of voices) if (strings.includes(v.s) && v.t <= at && v.end > at) stop(v, at); }
+// Notes that were asked for and have not sounded yet.
+export function drop(strings) { if (!ctx) return; const at = ctx.currentTime; for (const v of voices) if (strings.includes(v.s) && v.t > at + .002) stop(v, at); }
 export function silence(at = ctx?.currentTime) { era++; for (const v of voices) if (v.end > at) { if (v.t > at) { try { v.b.stop(); } catch {} v.end = 0; } else stop(v, at); } }
 // Push a sounding string sharp, or slide it: the same note goes on, and move() hands its light to the next place.
 export function bend(v, semitones, glide = .012) { const t = ctx.currentTime, r = v.base * 2 ** (semitones / 12); v.pos += Math.max(0, t - v.at) * v.rate; v.at = Math.max(t, v.t); v.rate = r; v.b.playbackRate.setTargetAtTime(r, t, glide); if (v.end > t) { const end = t + Math.max(.05, v.b.buffer.duration - v.pos) / r + .1; v.end = v.cut ? Math.min(v.end, end) : end; } }      // slid down, a recording runs slower and so lasts longer

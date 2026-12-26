@@ -80,7 +80,7 @@ export function pair(what, { tonic = null, style = null, bpm = null, seed = 1, m
 // ─── Playing one ────────────────────────────────────────────────────────────
 /** What the band is asked to play: the first half, by itself. The people it learned from play scales and time. Other chords under the same riff, and the same chords in another hand, are still the old band's. */
 export function firstHalf(doc, chart, options) {
-  const P = doc.pair, bars = chart.bars, n = bars.length / 2, text = show({ ...chart, bars: bars.slice(0, n) }).replace(/^\[[^\]]*\] /, ''); return { ...options, chart: parse(text, { key: chart.key, meter: bars[0].m.sig, group: doc.group, bpm: chart.bpm }), form: ['state'], blocks: null, loop: true, ending: false, melody: null, tune: false, point: P.point || null, insert: null, first: null, ...(['mode', 'time'].includes(P.kind) ? {} : { taste: { ...tasteOf(options.taste), people: false } }) };
+  const P = doc.pair, bars = chart.bars, n = bars.length / 2, text = show({ ...chart, bars: bars.slice(0, n) }).replace(/^\[[^\]]*\] /, ''); return { ...options, chart: parse(text, { key: chart.key, meter: bars[0].m.sig, group: doc.group, bpm: chart.bpm }), form: ['state'], blocks: null, loop: true, ending: false, melody: null, tune: false, point: P.point || null, insert: null, first: null, ...(['mode', 'time'].includes(P.kind) ? {} : { taste: { ...tasteOf(options.taste, typeof options.style === 'string' ? options.style : options.style?.id), people: false } }) };
 }
 /** The whole performance: the first half as the band plays it, then the same performance with the fact changed. */
 export function pairScore(doc, chart, options) {

@@ -1,3 +1,5 @@
+import { atSectionSpeed } from './write.js';
+import { shelfWarning } from './keep.js';
 // Playing over a scale, on the page: the row above the chords, the three lists that open from it, the band beside the neck, and where tracks are kept.
 // over.js knows the music and ensemble.js plays it. This file only draws, and turns a press into a changed document. Every change goes through one function, so Ctrl Z takes any of them back.
 import * as over from './over.js'; import { show, parse, clamp } from './kit.js';
@@ -9,22 +11,22 @@ export function tracks(P) {
 
   // ---- Keeping them ----  The last dozen stay by themselves, and one you keep stays until you say otherwise.
   const all = () => store.over || [], entry = id => all().find(x => x.id === id), put = L => keep({ over: L.filter((x, i) => x.kept || L.slice(0, i).filter(y => !y.kept).length < KEPT) });
-  const track = x => { const h = over.home(x.form), m = over.MODE[h.scale]; return { id: x.id, over: true, kept: !!x.kept, title: over.name(x.form), form: x.form, genreGroup: 'Over a scale', key: { tonic: h.tonic, mode: /inor|dorian|phrygian$|locrian/.test(m) ? 'minor' : 'major' }, tempo: x.form.bpm, words_: over.name(x.form).toLowerCase() }; };
+  const track = x => { const h = over.home(x.form), m = over.MODE[h.scale]; return { id: x.id, over: true, kept: !!x.kept, title: over.name(x.form) + (x.take ? ' · Take ' + x.take : ''), form: x.form, genreGroup: 'Over a scale', key: { tonic: h.tonic, mode: /inor|dorian|phrygian$|locrian/.test(m) ? 'minor' : 'major' }, tempo: x.form.bpm, words_: over.name(x.form).toLowerCase() }; };
   const save = (id, f) => put(all().map(x => x.id === id ? { ...x, form: f } : x)), list = () => all().map(track), get = id => { const x = entry(id); return x && track(x); };
   const rounds = () => ({ faster: 0, turn: '', every: 4, gaps: '', ...store.rounds }), order = () => ours.round(is() ? rounds() : null);
 
   // ---- Starting one ----
   /** Whatever scale the neck shows, with the style and the players you used last. */
-  function begin(tonic, scale, style) {
+  function begin(tonic, scale, style, visit) {
     const last = is() ? form() : all()[0]?.form, use = style || store.style || over.FIRST[scale], same = last?.style === use, from = last ? { controls: last.controls, soloist: last.soloist, ...(same ? { quiet: last.quiet, fader: last.fader, sound: last.sound } : {}) } : {}; const f = over.make({ tonic, scale, style: use, from, tempo: same ? last.bpm : 0 }), id = 'over:' + Date.now().toString(36); if (style) keep({ style });
-    put([{ id, form: f, at: Date.now() }, ...all()]); P.halt(); P.openSong(get(id)); P.begun(); P.start(0);
+    put([{ id, form: f, at: Date.now() }, ...all()]); if (visit) return visit(get(id)); P.halt(); P.openSong(get(id)); P.begun(); P.start(0);
   }
-  const here = () => { const s = P.state(); return over.can(s.scale) ? { name: over.keyWords(s.tonic, s.scale), go: () => begin(s.tonic, s.scale) } : null; };
+  const here = (s = P.state()) => { return over.can(s.scale) ? { name: over.keyWords(s.tonic, s.scale), go: () => begin(s.tonic, s.scale), visit: show => begin(s.tonic, s.scale, undefined, show) } : null; };
   const button = () => { const h = here(), s = is() && over.home(form()), st = P.state(); return !h || s && s.tonic === st.tonic && s.scale === st.scale ? null : el('button.over', { 'data-k': 'over', title: 'The band starts, and the neck stays where it is', on: h.go }, PLAY(), `Play over ${h.name}`); };
 
   // ---- Changing one ----
   const set = f => P.reform(f); let turn = 1, who = null;
-  const rekey = (tonic, scale) => { turn = 1; set(over.rekey(form(), tonic, scale)); }, more = part => is() ? set({ ...form(), ...part }) : set({ ...P.whole(), next: { ...P.whole().next, ...part } });
+  const rekey = (tonic, scale) => { if (!over.can(scale)) return; turn = 1; set(over.rekey(form(), tonic, scale)); }, more = part => is() ? set({ ...form(), ...part }) : set({ ...P.whole(), next: { ...P.whole().next, ...part } });
   const restyle = id => { keep({ style: id }); if (is()) return set(over.restyle(form(), id)); more({ style: id, sound: {}, locks: {}, quiet: {} }); };
 
   // ---- Over the chords ----
@@ -37,8 +39,8 @@ export function tracks(P) {
       return P.choices('Chords', R.filter(c => c.items.length).map(c => ({ name: c.name, items: c.items.map((p, i) => ({ id: c.moving + i, ...(p.moving === 'blues' ? { name: p.pace[0].toUpperCase() + p.pace.slice(1) } : { name: over.brief(p), small: p.pace }), words: over.say(p), on: flat(p.text) === flat(f.text), act: () => set(over.take(f, p)) })) })), { hint: over.say(f.page) || `Chords that keep ${over.keyWords(h.tonic, h.scale)} sounding like itself.`, foot: [el('button.opt', { 'data-k': 'rich', on: () => { const g = { ...f, page: { ...f.page, rich: next } }, p = over.roads(h.tonic, h.scale, f.style, { rich: next, turn }).flatMap(c => c.items).find(p => p.road?.join() === f.page.road?.join() && p.moving === f.page.moving); set(p ? over.take(g, p) : g); } }, el('span.n', {}, 'Chords'), over.RICH.find(r => r[0] === rich)[1]), el('button.opt', { 'data-k': 'others', on: () => { turn = turn % 6 + 1; P.under(); } }, 'Show me others')] });
     },
     round: () => {
-      const r = rounds(), to = part => () => { const q = { ...r, ...part }; if (q.faster && !(q.top > form().bpm)) q.top = Math.ceil((form().bpm + 30) / 10) * 10; keep({ rounds: q }); order(); P.under(); }, h = over.home(form()), g = (name, L, k) => ({ name, items: L.map(([v, n, off]) => ({ id: k + v, name: n, on: r[k] === v, off, act: to({ [k]: v }) })) }), ladder = over.ladder(h.scale), n = r.every;
-      const top = d => () => to({ top: clamp(Math.round((r.top + d) / 4) * 4, form().bpm + 4, 260) })(); return P.choices('Each time round', [g('Speed', over.SPEED, 'faster'), g('Key', over.TURN.map(([v, t]) => [v, t, /darker|brighter/.test(v) && !ladder ? 'This scale isn’t on the ladder from bright to dark' : null]), 'turn'), g('How often', over.EVERY.map(v => [v, v === 1 ? 'Every time' : `Every ${{ 2: 'second', 4: 'fourth', 8: 'eighth', 16: 'sixteenth' }[v]} time`]), 'every'), g('Bars left to you', over.GAPS, 'gaps')], { hint: !r.faster && !r.turn ? 'The chords go round the same way until you stop.' : `After ${n === 1 ? 'every time' : n + ' times'} round: ${over.round(r)}.`, foot: r.faster ? [el('span.set', {}, el('button.pm', { 'aria-label': 'Lower top speed', 'data-k': 'top-', on: top(-4) }, '−'), el('span', {}, el('span.q', {}, 'up to '), el('span.num', {}, String(r.top))), el('button.pm', { 'aria-label': 'Higher top speed', 'data-k': 'top+', on: top(4) }, '+'))] : [] });
+      const r = rounds(), to = part => () => { const q = { ...r, ...part }; if (q.faster && !(q.top > form().bpm)) q.top = Math.min(240, Math.ceil((form().bpm + 30) / 10) * 10); keep({ rounds: q }); order(); P.under(); }, h = over.home(form()), g = (name, L, k) => ({ name, items: L.map(([v, n, off]) => ({ id: k + v, name: n, on: r[k] === v, off, act: to({ [k]: v }) })) }), ladder = over.ladder(h.scale), n = r.every;
+      const top = d => () => to({ top: clamp(Math.round((r.top + d) / 4) * 4, Math.min(240, form().bpm + 4), 240) })(); return P.choices('Each time round', [g('Speed', over.SPEED, 'faster'), g('Key', over.TURN.map(([v, t]) => [v, t, /darker|brighter/.test(v) && !ladder ? 'This scale isn’t on the ladder from bright to dark' : null]), 'turn'), g('How often', over.EVERY.map(v => [v, v === 1 ? 'Every time' : `Every ${{ 2: 'second', 4: 'fourth', 8: 'eighth', 16: 'sixteenth' }[v]} time`]), 'every'), g('Bars left to you', over.GAPS, 'gaps')], { hint: !r.faster && !r.turn ? 'The chords go round the same way until you stop.' : `After ${n === 1 ? 'every time' : n + ' times'} round: ${over.round(r)}.`, foot: r.faster ? [el('span.set', {}, el('button.pm', { 'aria-label': 'Lower top speed', 'data-k': 'top-', on: top(-4) }, '−'), el('span', {}, el('span.q', {}, 'up to '), el('span.num', {}, String(r.top))), el('button.pm', { 'aria-label': 'Higher top speed', 'data-k': 'top+', on: top(4) }, '+'))] : [] });
     }
   };
 
@@ -46,16 +48,19 @@ export function tracks(P) {
   const LEVEL = db => clamp(Math.round(8 * 10 ** ((db || 0) / 20)), 1, 12), DB = n => Math.round(200 * Math.log10(n / 8)) / 10, THREE = [['space', 'Room for you', ['Little', 'Some', 'Plenty'], [.3, .5, .75]], ['energy', 'Energy', ['Easy', 'Steady', 'Full'], [.3, .5, .8]], ['variation', 'Changes', ['Few', 'Some', 'Many'], [.15, .45, .8]]];
   const level = (d, w, name) => { const n = LEVEL(d.fader?.[w]), to = k => () => { const m = clamp(n + k, 1, 12), f = { ...d.fader }; if (m === 8) f[w] = 0; else f[w] = DB(m); more({ fader: f }); }; return el('span.set', {}, el('button.pm', { 'aria-label': `${name} quieter`, 'data-k': 'q' + w, on: to(-1) }, '−'), el('span.num', { style: 'min-width:2.2em;text-align:center' }, String(n)), el('button.pm', { 'aria-label': `${name} louder`, 'data-k': 'l' + w, on: to(1) }, '+')); };
   function player(d, w) {
-    const name = NAMES[w] || w, out = !!d.quiet[w], open = who === w && !out, parts = over.parts(d, w), sounds = Object.entries(over.soundsOf(w)), swap = (k, v) => { const m = { ...d[k] }; if (v) m[w] = v; else delete m[w]; more({ [k]: m }); };
+    const name = NAMES[w] || w, out = !!d.quiet[w], open = who === w && !out, parts = ours.forms().face?.learned ? [] : over.parts(d, w), sounds = Object.entries(over.soundsOf(w)), swap = (k, v) => { const m = { ...d[k] }; if (v) m[w] = v; else delete m[w]; more({ [k]: m }); };
     return [el('div.rowset', {}, el('span', {}, name), el('span.w', {}, pick('p' + w, out ? w === 'gtr' ? 'Yours to play' : 'Sitting out' : 'Playing', !out, () => more({ quiet: { ...d.quiet, [w]: !out } })), out ? null : level(d, w, name), !out && (sounds.length || parts.length > 1) ? el('button.pick', { 'data-k': 'm' + w, 'aria-expanded': String(open), on: () => { who = open ? null : w; P.panel(); } }, 'Sound', arrow('down')) : null)),
       open ? el('div.inside', {}, sounds.length ? el('div.kin', {}, el('span.q.s', {}, 'Sound'), el('div', {}, pick('s' + w, 'As the style has it', !d.sound[w], () => swap('sound', null)), sounds.map(([id, n]) => pick('s' + w + id, n, d.sound[w] === id, () => swap('sound', id))))) : null, parts.length > 1 ? el('div.kin', {}, el('span.q.s', {}, 'Part'), el('div', {}, pick('c' + w, 'They choose', typeof d.locks[w] !== 'string', () => swap('locks', null)), parts.map(([id, n]) => pick('c' + w + id, n, d.locks[w] === id, () => swap('locks', id))))) : null) : null];
   }
   const which = () => el('div.rowset.which', {}, el('span', {}, 'Played by'), el('span.w', {}, pick('oldband', 'The first band', !isNew(), () => hand(false)), pick('newband', 'The new band', isNew(), () => hand(true))));
   /** The app's songs can be played by either band. The choice holds for every song until you change it. */
-  function hand(on) { keep({ newband: on }); const f = { ...P.whole() }; if (on) f.next = f.next || {}; else delete f.next; P.reform(f); }
-  const wear = (f, next) => !f || f.page || !store.newband || f.next ? f : { ...f, next: next || {} };
+  function hand(on) { keep({ newband: on }); const { next, spare, ...f } = P.whole(); P.reform(on ? { ...f, next: next || spare || {} } : { ...f, ...(next && Object.keys(next).length ? { spare: next } : spare ? { spare } : {}) }); }      // what you asked of the new band waits while the first one plays
+  const wear = (form, next) => {
+    const f = atSectionSpeed(form);
+    return !f || f.page || !store.newband || f.next ? f : { ...f, next: next || f.spare || {} };
+  };
   function panel() {
-    if (!ours.ready()) { ours.open(); return ['Band', [el('p.q', {}, ours.reason() ? 'The new band could not be loaded here. ' + ours.reason() : 'Fetching the players…'), is() ? null : which()]]; }
+    if (!ours.ready()) { if (!ours.reason()) ours.open(); return ['Band', [el('p.q', {}, ours.reason() ? 'The new band could not be loaded here. ' + ours.reason() : 'Fetching the players…'), is() ? null : which()]]; }
     const d = doc(), S = d.soloist, crew = over.crew(d).filter(w => d.cast?.[w] !== false), near = (L, v) => L.reduce((a, x, i) => Math.abs(x - v) < Math.abs(L[a] - v) ? i : a, 0);
     return ['Band', [is() ? null : el('div.rowset', {}, el('span', {}, 'Style'), el('span.w', {}, el('button.pick', { 'data-k': 'ostyle', 'aria-pressed': 'true', on: () => P.sheet('style') }, over.styleName(d.style), arrow('down')))), crew.map(w => player(d, w)),
       el('div.rowset', {}, el('span', {}, 'Soloist'), el('span.w', {}, pick('solo', 'Sitting out', !S, () => more({ soloist: null })), pick('solotrade', 'Trades fours', S === 'trade', () => more({ soloist: 'trade' })), pick('solowhole', 'Plays throughout', S === 'whole', () => more({ soloist: 'whole' })))), S ? el('div.rowset', {}, el('span', {}, 'How loud'), el('span.w', {}, level(d, 'lead', 'Soloist'))) : null,
@@ -79,7 +84,13 @@ export function tracks(P) {
   const doing = () => { const m = ours.moment(); if (!m) return null; if (m.waiting) return 'The change is coming in'; if (m.alone) return 'These bars are yours'; if (m.coming && m.coming.left <= 1 && is()) return `Next time: ${[m.coming.key && over.keyWords(m.coming.key.split(' ')[0], over.pageScale(m.coming.key.split(' ')[1])), m.coming.bpm && `${m.coming.bpm} bpm`].filter(Boolean).join(', ')}`; if (m.turn) return m.turn === 'them' ? 'The soloist has it' : 'Your turn'; return m.part; };
 
   // ---- Finding one ----
-  const shelf = line => { const h = here(), L = list(); return el('section', {}, el('h3', {}, 'Over a scale'), el('ul.list', {}, h ? el('li', {}, el('button.new', { 'data-k': 'newover', on: () => { h.go(); } }, el('span', {}, PLAY(), `Play over ${h.name}`), el('span.q.s', {}, 'new'))) : null, L.map(line))); };
+  function shelf(line) {
+    const h = here(), L = list(), warning = shelfWarning(store);
+    return [
+      warning && el('p.q', { role: 'alert' }, warning),
+      el('section', {}, el('h3', {}, 'Over a scale'), el('ul.list', {}, h ? el('li', {}, el('button.new', { 'data-k': 'newover', on: () => { h.go(); } }, el('span', {}, PLAY(), `Play over ${h.name}`), el('span.q.s', {}, 'new'))) : null, L.map(line)))
+    ];
+  }
   const find = q => { const a = over.ask(q); if (!a) return []; const s = a.style || store.style || over.FIRST[a.scale]; return [{ name: `${over.keyWords(a.tonic, a.scale)}, ${over.styleWords(s)}`, kind: 'Play over it', act: () => { P.open(null); begin(a.tonic, a.scale, a.style || undefined); }, score: a.style ? 120 : 89 }]; };
   /** In the top bar the scale stands beside it already, unless there is no room for that. */
   const name = () => is() ? [el('span.brief', {}, over.styleName(form().style)), el('span.full', {}, song().title)] : null;

@@ -45,8 +45,10 @@ export class Drill {
   // app: { state, change, band, pluck, stopNotes, now, saved, save, refresh, tempo }
   constructor(app, id) { this.app = app; this.kind = 'drill'; this.id = id; this.x = EX[id]; this.name = this.x.name; this.S = stages(id); this.k = 0; this.nudged = false; const p = PATHS.find(q => q.id === app.path && q.stops.includes(id)) ?? PATHS.find(q => q.stops.includes(id)); this.path = p; this.reach = this.span(this.S[3]); this.still = this.reach[0] === 0 || this.S[3].bars.some(b => bar(id, b).st.drone); this.i = 0; this.turn = 0; this.s = this.S[0]; this.text = this.s.ask; this.guitar = 'on'; this.shown = 'all'; this.pick = null; this.fresh = new Set(); this.found = []; this.ways = new Map(); this.make(); }
   span(s) { const f = [...s.bars, ...(s.swap || [])].flatMap(b => T.lay(bar(this.id, b).st).filter(y => y.ok && !y.drone).map(y => y.f)); return [Math.min(...f), Math.max(...f)]; }
+  /** The words were written for one place on the neck. Moved, they say how to read them. */
+  get moved() { const d = this.k; if (!d || !/\d|\b[A-G][♯♭]?\b/.test(this.text)) return ''; const n = Math.abs(d); return ` (You moved it ${d > 0 ? 'up' : 'down'} ${n} ${n === 1 ? 'fret' : 'frets'}. These words are for ${nm(X.note(this.x.key))}${this.x.minor ? 'm' : ''}: ${d > 0 ? 'add' : 'take'} ${n} ${d > 0 ? 'to' : 'from'} any fret in them, and home is ${this.key}.)`; }
   get total() { return this.bars.length; } get playing() { return !!this.on; }
-  kept() { const y = this.app.saved(this.id), s = this.S[3].swap; try { return y && s && Number.isInteger(y.k) && y.bpm >= 40 && y.bpm <= 160 && y.pick.length && y.pick.every((j, i) => bar(this.id, s[j], y.k).name === y.names[i]) ? y : null; } catch { return null; } }
+  kept() { const y = this.app.saved(this.id), s = this.S[3].swap; try { return y && s && Number.isInteger(y.k) && y.bpm >= 40 && y.bpm <= 240 && y.pick.length && y.pick.every((j, i) => bar(this.id, s[j], y.k).name === y.names[i]) ? y : null; } catch { return null; } }
   to(i, quiet) {
     const was = this.on; this.stop(true); const s = this.s = this.S[i]; this.turn = i; this.guitar = s.guitar; this.shown = s.shown; this.found = []; this.ways = new Map(); this.told = false; this.pair = null; this.choose = null; this.fresh = new Set(); this.i = 0; this.was = null; if (i !== 3) this.k = 0; const y = i === 3 ? this.kept() : null; this.pick = null;
     if (s.swap) { const key = b => b.run ? b.chord : b.grip || b, all = s.swap.map(key); this.pick = y ? y.pick.slice() : s.bars.map(b => all.indexOf(key(b))); if (y) this.k = y.k; } this.make(); this.text = s.ask; this.open = !!s.open; this.home = s.open ? bar(this.id, s.open, 0, 'rest') : null; this.free = this.home; if (!this.nudged) this.app.tempo(y ? y.bpm : i && this.x.slow || this.x.bpm); if (was && !this.open) this.play(); else if (!quiet) this.app.refresh();
@@ -54,7 +56,7 @@ export class Drill {
   make() { this.bars = (this.pick ? this.pick.map(j => this.s.swap[j]) : this.s.bars).map(b => bar(this.id, b, this.k, this.s.keep)); }
   scene(st) {
     if (this.open) return picture(st, this.free, { from: this.free !== this.home ? this.home : null, title: this.free === this.home || this.odd ? this.home.name : this.freeName, caption: this.text }); const b = this.bars[this.i] ?? this.bars[0], share = b.st.keep === 'notes' && isRun(b.st.hold) && this.bars.find(z => JSON.stringify(T.lay(z.st)) !== JSON.stringify(T.lay(b.st))), seen = this.fresh.has(this.i) ? 'all' : this.shown;
-    return picture(st, b, { from: share || this.was, seen, title: b.name, caption: this.text, how: { ds: b.st.keep === 'shape' && this.was?.st.base != null ? b.st.base - this.was.st.base : 0 } });
+    return picture(st, b, { from: share || this.was, seen, title: b.name, caption: this.text + this.moved, how: { ds: b.st.keep === 'shape' && this.was?.st.base != null ? b.st.base - this.was.st.base : 0 } });
   }
   reveal() { if (!this.s.tell || this.told) return; this.told = true; this.text = this.s.tell; this.app.refresh(); }
   step(d) { if (this.on) return; this.show(mod(this.i + d, this.bars.length)); this.ring(); }

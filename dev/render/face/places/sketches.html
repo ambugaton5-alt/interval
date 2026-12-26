@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One sound, several places · Three sketches</title>
+<style>
+@font-face{font-family:News;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2)}
+@font-face{font-family:Text;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2)}
+*{box-sizing:border-box}
+body{--paper:#e6ded0;--ink:#302b24;--quiet:#655e54;--gold:#99600e;--plum:#68459a;--rule:#988c7970;margin:0;--grain:url(../../../../paper/tooth-day.png);background:linear-gradient(120deg,#f1ede4,var(--paper) 66%,#d9d2c7);color:var(--ink);font:clamp(16px,1.17vw,26px)/1.42 Text,system-ui,sans-serif}
+body.night{--paper:#25231f;--ink:#efe4cf;--quiet:#c6b89e;--gold:#f4ba58;--plum:#c7a7ee;--rule:#e7d7bb44;--grain:url(../../../../paper/tooth-night.png);background:linear-gradient(120deg,#322e29,var(--paper) 63%,#221f1b)}
+body{display:flow-root;min-height:100vh;background-attachment:fixed}body::before{content:"";position:fixed;inset:0;pointer-events:none;background:var(--grain) 0 0/240px;mix-blend-mode:soft-light;opacity:.7}
+main{width:min(96vw,160vh);margin:2vh auto}
+header,nav,.switch{display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:.68em}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);padding:.3em .76em;border-radius:.38em;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:hover,button:focus-visible{outline:2px solid var(--plum)}
+article{display:grid;grid-template-columns:3.1fr 1fr;gap:1.7em;margin-top:1.4em}
+svg{width:100%;display:block;overflow:visible}
+#neck{margin-top:1.4em}
+h1{font:500 2.06em/1.02 News,serif;margin:.25em 0}
+p{margin:.67em 0}aside>div{margin:.65em 0}
+aside .switch{font-size:.88em}
+small,footer{color:var(--quiet);font-size:.84em}
+footer{border-top:1px solid var(--rule);padding-top:.63em;margin-top:1.2em}
+text{font:23px Text,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+text.note{font:35px News,serif}text.small{font-size:18px;fill:var(--quiet)}
+path,circle{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+.gold{stroke:var(--gold);stroke-width:3}.plum{stroke:var(--plum);stroke-width:3}
+.octave{stroke-dasharray:6 6}.faint{stroke:var(--rule)}.wash{fill:var(--rule);stroke:none}
+rect{fill:transparent;cursor:pointer}
+rect:hover,rect:focus-visible{fill:var(--rule);outline:0}
+@media(max-width:960px){article{grid-template-columns:1fr;gap:.4em}h1{font-size:1.75em}header{gap:.7em}main{width:94vw}#neck{margin:.4em 0}aside{display:contents}aside>div,aside p{margin:.2em 0}}
+</style>
+<main>
+<header>
+<nav aria-label="Sketch"><button>Two rulers</button><button>Fret jump</button><button>Pitch ladder</button></nav>
+<div class="switch"><button id="hand">Left-handed</button><button id="light">Night</button></div>
+</header>
+<article>
+<section>
+<svg id="paper" viewBox="0 0 1000 285" role="img"></svg>
+<svg id="neck" viewBox="0 0 1000 272" aria-label="Guitar, open to fret twelve"></svg>
+</section>
+<aside>
+<small>One sound, several places</small>
+<h1 id="question"></h1>
+<p id="ask"></p>
+<div class="switch" id="task"><button>String 3</button><button>String 2</button><button>Octave below</button></div>
+<div class="switch" id="tune"><button>Standard</button><button>Open D</button></div>
+<div><button id="turn">Show me</button></div>
+<p aria-live="polite" id="answer"></p>
+</aside>
+</article>
+<footer>Three silent sketches. <span id="reason"></span></footer>
+</main>
+<script src="../../../../dev/src/page/blocks/05-iv-instruments.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+let sketch = 0, task = 0, openD = 0, left = false, shown = false, guess = null
+const say = (x,y,t,cls='') => '<text x="'+x+'" y="'+y+'" class="'+cls+'">'+t+'</text>'
+const path = (d,c='') => '<path d="'+d+'" class="'+c+'"/>'
+const line = (x,y,X,Y,c) => path('M'+x+' '+y+'L'+X+' '+Y,c)
+const ring = (x,y,r,c='') => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="'+c+'"/>'
+const list = (n,f) => Array.from({length:n},(_,i)=>f(i)).join('')
+const pitch = midi => IntervalPitch.pcName(midi)+ (Math.floor(midi/12)-1)
+const fret = f => f ? 'fret '+f : 'open'
+const where = p => 'String '+p.s+' · '+fret(p.f)
+const same = (p,q) => p && q && p.s === q.s && p.f === q.f
+const pen = () => task === 2 ? 'plum octave' : 'plum'
+const why = [
+  'Two rulers show why different fret counts can reach the same pitch. Retune after a press and follow the open end of each ruler.',
+  'The jump gives the hand a shape to reuse. The two strings have the same spacing even when their open pitches change.',
+  'Height separates two octaves at a glance. Two places on the same rung have the same pitch, but the fret distance has to be read.'
+]
+function rulers(a,b) {
+  const step = task===2 ? 31 : 57, X = m => 853 + (m-59)*step
+  const strip = (p,y,c) => {
+    const x = X(p.open), end = X(p.m)
+    return say(91,y,'String '+p.s)+say(x,y-39,pitch(p.open)+' open','small')+
+      line(x,y,end,y,c)+list(p.f+1,i=>line(x+step*i,y-8,x+step*i,y+8))+
+      ring(end,y,16,c)+say(end+62,y,pitch(p.m),'note')+
+      say(end,y+42,fret(p.f),'small')
+  }
+  let s = strip(a,77,'gold')
+  if (shown) {
+    if (a.m === b.m) s += line(X(a.m),133,X(b.m),173,'faint')
+    else s += line(X(b.m)+120,206,X(a.m)-43,206,'plum octave')+say(640,173,'12 half steps','small')
+    s += strip(b,206,pen())
+  }
+  return s
+}
+function jump(a,b) {
+  const X = f => left ? 913 - f*64 : 145 + f*64
+  const slot = (p,y,c) => line(X(0),y,X(12),y)+
+    list(13,i=>line(X(i),y-9,X(i),y+9,'faint'))+say(67,y,'String '+p.s,'small')+
+    ring(X(p.f),y,19,c)+say(X(p.f),y+(p===a?-44:38),pitch(p.m)+' · '+fret(p.f))
+  let s = slot(a,71,'gold')
+  if (!shown) return s
+  const dx = b.f-a.f
+  const text = dx ? Math.abs(dx)+' frets '+(dx<0?'towards the nut':'towards the body') : 'Same fret'
+  s += slot(b,222,pen())+line(X(a.f),91,X(b.f),202,pen())
+  return s + say(X(a.f>5?2:10),139,text,'small')
+}
+function ladder(a,b) {
+  const y = m => 82 + (59-m)*12
+  let s = line(500,36,500,253,'faint')
+  s += say(267,y(a.m),where(a))+line(384,y(a.m),465,y(a.m),'gold')+
+    ring(500,y(a.m),31,'gold')+say(500,y(a.m),pitch(a.m))
+  if (!shown) return s
+  if (a.m !== b.m) s += ring(500,y(b.m),31,pen())+say(500,y(b.m),pitch(b.m))+
+    say(345,154,'One octave down','small')+line(471,112,471,196,pen())
+  return s+line(535,y(b.m),616,y(b.m),pen())+say(749,y(b.m),where(b))
+}
+function drawNeck(a,b) {
+  const X = f => left ? 895 - f*68 : 105 + f*68, Y = s => 24+(s-1)*39
+  let s = list(13,i=>say(X(i),252,i||'Open','small')+line(X(i+.5),13,X(i+.5),229,i?'faint':''))
+  for(const i of [3,5,7,9,12]) for(const y of i===12?[Y(2.5),Y(4.5)]:[Y(3.5)]) s+=ring(X(i),y,5,'wash')
+  s += list(6,i=>say(left?973:27,Y(i+1),i+1,'small')+line(X(-.4),Y(i+1),X(12.5),Y(i+1)))
+  const mark = (p,c) => ring(X(p.f),Y(p.s),17,c)+ring(X(p.f),Y(p.s),10,c)
+  s+=mark(a,'gold')
+  if (shown) {
+    s+=mark(b,pen())
+    if (guess && !same(guess,b) && !same(guess,a)) s+=ring(X(guess.f),Y(guess.s),12)
+  }
+  $('neck').innerHTML=s+list(6,i=>list(13,f=>'<rect x="'+(X(f)-32)+'" y="'+(Y(i+1)-19)+'" width="64" height="38" data-s="'+(i+1)+'" data-f="'+f+'" role="button" tabindex="0" aria-label="String '+(i+1)+', '+fret(f)+'"/>'))
+}
+function render() {
+  const strings=IntervalInstruments.table(openD?'openD':'standard').reverse()
+  const site=(s,m)=>({s,m,open:strings[s-1],f:m-strings[s-1]})
+  const a=site(task===1?3:4,59), b=site([3,2,6][task],task===2?47:59)
+  $('question').textContent=task===2?'One octave lower':'The same pitch'
+  $('ask').textContent=where(a)+' gives B3. Find '+(task===2?'B2':'that pitch')+' on string '+b.s+'. Press a fret or the open string.'
+  $('paper').innerHTML=[rulers,jump,ladder][sketch](a,b)
+  $('paper').setAttribute('aria-label',$('paper').textContent)
+  $('turn').textContent=shown?'Hide answer':'Show me'
+  $('reason').textContent=why[sketch]
+  drawNeck(a,b)
+  let reply=where(b)+' gives '+pitch(b.m)+'. '
+  if (guess && !same(guess,b)) {
+    const n=b.f-guess.f, d=Math.abs(b.s-guess.s)
+    reply='You pressed '+pitch(strings[guess.s-1]+guess.f)+'. '+
+      (d?'Cross '+d+' string'+(d===1?'':'s')+' to string '+b.s+'. ':'')+
+      (n?'Move '+Math.abs(n)+' fret'+(Math.abs(n)===1?'':'s')+(n<0?' towards the nut. ':' towards the body. '):'Keep the fret. ')+reply
+  }
+  $('answer').textContent=shown?reply+(task===2?'Same letter, a different pitch.':'Compare the two open strings.'):''
+  for(const [selector,i] of [['nav',sketch],['#task',task],['#tune',openD]]) {
+    document.querySelectorAll(selector+' button').forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
+  }
+}
+function press(el) {
+  if (!el.dataset.s) return
+  guess={s:Number(el.dataset.s),f:Number(el.dataset.f)}
+  shown=true
+  render()
+}
+$('neck').onclick=e=>press(e.target)
+$('neck').onkeydown=e=>{if (e.key==='Enter'||e.key===' ') { e.preventDefault(); press(e.target) }}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{sketch=i;render()})
+document.querySelectorAll('#task button').forEach((b,i)=>b.onclick=()=>{task=i;guess=null;shown=false;render()})
+document.querySelectorAll('#tune button').forEach((b,i)=>b.onclick=()=>{openD=i;guess=null;render()})
+$('turn').onclick=()=>{shown=!shown;guess=null;render()}
+$('light').onclick=()=>$('light').textContent=document.body.classList.toggle('night')?'Day':'Night'
+$('hand').onclick=()=>{left=!left;$('hand').textContent=left?'Right-handed':'Left-handed';render()}
+render()
+</script></html>
