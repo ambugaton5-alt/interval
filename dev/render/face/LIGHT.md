@@ -62,7 +62,7 @@ A page that draws an idea large answers `spot(g)` with one of these. Anything el
 
 It is one lamp with a size, a height, a place and a shade: a frosted disc 40 mm across, 175 mm over the paper, standing beyond the thin strings and a little up the neck, so its light comes down at 45 degrees. Over a wide pool it hangs higher, as a hand would raise it.
 
-- **The edge of the pool** is the shade's. Every spot on the paper sees the part of the disc that the opening lets through, so the light falls off over 20 mm exactly as it would under a round lamp. Nothing is blurred.
+- **The edge of the pool** is the shade's. Every spot on the paper sees the part of the disc that the opening lets through, round corners and all, so the light falls off over 20 mm as it would under a round lamp. Nothing is blurred.
 - **Shadows** come from the clay itself. `shape.wgsl` holds the solids that the light of the room is traced against; the lamp looks at its disc past the very same ones. First as one cone, which settles most of the picture at once, and only in the edge of a shadow spot by spot. So a shadow is sharp at the foot and soft further out, leans away from the lamp, and walks when the lamp moves.
 - **Clay** gets its colour through the glaze, twice, more where the glaze is seen aslant and less over the shoulder where it ran thin. The disc is mirrored in the glaze as a small bright mark that crosses the shoulder, beside the window's. Near its foot, the side in the light throws a little of its colour on the paper.
 - **Paper and ink** are raked: the light comes from one side, so the fibres and the ridge at the edge of a stroke show.
@@ -70,7 +70,7 @@ It is one lamp with a size, a height, a place and a shade: a frosted disc 40 mm 
 
 The light on a spot is worked out in one step, because the light of a disc on a level spot is known exactly. Only what is hidden is looked for. The two are multiplied, as Heitz, Hill and McGuire showed they may be ([2018](https://research.nvidia.com/publication/2018-05_Combining-Analytic-Direct)). There is no chance in it, so no grain, nothing to clean and nothing to wait for: it is the same picture while it moves and when it rests.
 
-`truth()` in `face.js` traces the same lamp by brute force, and `tools/lamp.cjs` holds the lamp of every frame against it. On paper, in the edge of the pool and in shadows the middle difference is under half a per cent of the light on lit paper, which is no more than the truth's own noise at 128 paths. On clay it is 8 to 9 per cent of the clay's own light, and one point in ten is off by more than a third, mostly along the shoulder and round the letter. Measured on green and orange by night and by day, and by night on ivory. Blue and the step colours of Degrees were not checked.
+`truth()` in `face.js` traces the same lamp by brute force, and `tools/lamp.cjs` holds the lamp of every frame against it. On paper, in the edge of the pool and in shadows the middle difference is under half a per cent of the light on lit paper, which is no more than the truth's own noise at 128 paths. On clay it is 8 to 9 per cent of the clay's own light, and one point in ten is off by more than a third, mostly along the shoulder and round the letter. Measured on ivory, orange, blue and green, by night and by day. The step colours of Degrees were not checked.
 
 **What it leaves out.** Light that goes from one lit piece to the next, by way of the clay. The bounce from paper to clay is a fitted number, not a traced one. The lamp does not light the ember inside a piece. In the tightest corners between two pieces the lamp is a little too dark.
 
@@ -139,4 +139,4 @@ Nobody has timed it on the RTX 4080. **Time the light.cmd** does, at rest, movin
 | `shape.wgsl`, `lamp.wgsl`, `study.wgsl` | the solids, the lamp's opening, the light on paper and clay |
 | `film.js` | the film curve of show.wgsl in plain numbers, for the plain neck and for measuring |
 
-Tests: `tools/point.cjs` (the language, the sentences, contrast), `tools/carry.cjs` (movement), `tools/uses.cjs` (every page), `tools/lamp.cjs` (against the traced truth). Each takes `PLANT=` to break one thing on purpose. `tools/strip.cjs` films any movement, picture by picture.
+Tests: `tools/point.cjs` (the language, the sentences, contrast), `tools/carry.cjs` (movement), `tools/uses.cjs` (every page), `tools/clay.cjs` (letters on clay), `tools/lamp.cjs` (against the traced truth). Each takes `PLANT=` to break one thing on purpose. `tools/strip.cjs` films any movement on the plain neck, picture by picture, and `tools/carried.cjs` the lamp over the traced one.

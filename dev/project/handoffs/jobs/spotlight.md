@@ -1,6 +1,6 @@
 # Spotlight
 
-Claude, 25 December 2026. Branch `claude/spotlight`, from `one-neck` at 32a0b79 joined with `claude/living-ink` at 23dc797 (they joined without a conflict). Not merged, not deployed. `main` was not touched.
+Claude, 25 December 2026. Branch `claude/spotlight`, from `one-neck` at 32a0b79 joined with `claude/living-ink` at f9af4c2 (they joined without a conflict). Not merged, not deployed. `main` was not touched.
 
 **The study light is a lamp now.** It has a size, a height and a shade. It throws shadows, shines in the glaze and rakes the paper. It is carried from place to place, near ones in the light and far ones in the dark. Every page asks for it in one language, and one sentence decides where it goes: *the light falls on what changes*. In five of the fourteen places you listed, and in eight of the twelve pictures, the right answer turned out to be no light at all.
 
@@ -20,11 +20,11 @@ node dev/render/face/serve.mjs
 2. Mode ruler. Press Brighter and Darker a few times.
 3. Any song. Press H, drag over frets 5 to 8, play. Then drag over 12 to 15. Esc gives the lamp back.
 4. Practice, Follow the light. The pool closes a little each lap.
-5. Close the page and double-click `dev\render\face\Time the light.cmd`. It opens a window as large as the screen for about three minutes, says in plain words whether it holds 60, and lists five things to look for.
+5. Close the page and double-click `dev\render\face\Time the light.cmd`. It opens a window as large as the screen for a few minutes, says in plain words whether it holds 60, and lists five things to look for.
 
 ## The pictures
 
-All traced, on a processor, so a little grainy.
+All but the last are traced, on a processor, so a little grainy.
 
 | | |
 | --- | --- |
@@ -42,7 +42,7 @@ All of it holds: a rounded box multiplied over finished light, one speed for eve
 
 - **It gave answers away.** On *Why the shape bends* the box was measured from the whole chain, with the fret you were being asked for. On *One chord to the next* it reached to the chord you had to find. On the pictures it lit moment one while the question was open, and in *Four cadences* that is a right answer.
 - **By night it was too dark to read.** String names and fret numbers outside the box had 3.1 to 1, home's blue 2.5.
-- **It lit everything on some pages**, so it said nothing.
+- **On some pages it lit nearly every note there was**, so it said little.
 
 ## 2 · The lamp, and three ways to make it
 
@@ -59,7 +59,7 @@ The truth first: the same lamp traced by brute force, 128 paths a pixel in two h
 | The truth's own noise. Night | 0.2 / 0.4 | 0.4 / 1.3 | 0.4 / 1.2 | 3 / 12 |
 | Day | 0.2 / 0.4 | 0.4 / 1.1 | 0.4 / 1.0 | 3 / 10 |
 
-One scene, two pieces, green and orange. The traced ones are flattered a little: their paths are among those of the truth they are held against. The formula for clay was fitted on this same scene, plus the ivory F beside it, by night. Day was not used for the fit, and comes out the same. Blue and the step colours of Degrees were not checked.
+One scene, two pieces, green and orange. The traced ones are flattered a little: their paths are among those of the truth they are held against. The formula for clay was fitted on this same scene, plus the ivory F beside it, by night. Day was not used for the fit, and comes out the same. `tools/lamp.cjs` looks at another scene, with a small pool and all four glazes: the same on paper and in the edge (0.5 to 1.1 per cent in the middle, at 64 paths), and 9 to 10 per cent on clay. The step colours of Degrees were not checked.
 
 - **a) A third traced light.** Right once it has had time. But a lamp that moves has to be traced again for every place it passes. With the few paths there is time for, the filter that cleans them also wipes away the mark in the glaze, which is what makes it look like a lamp. Kept as `truth()`, to check the others.
 - **b) Worked out every frame, shadows and all. Chosen.** On paper, in the soft edge and in shadows it can't be told from the truth: what is left is no larger than the truth's own noise. **On clay it is only about as good as 16 traced paths**: off by a twelfth in the middle, and one point in ten by more than a third, mostly along the shoulder and round the letter. In the finished picture that is hard to see, because the room lights the clay too, but the difference pictures show it plainly. What decides it is that it has no grain and keeps the mark in the glaze, and is the same moving and still.
@@ -67,7 +67,7 @@ One scene, two pieces, green and orange. The traced ones are flattered a little:
 
 Heitz, Hill and McGuire multiply a light known exactly by a shadow found by chance, and clean the shadow. Your guess about the clay was right: its shapes are known, so the shadow can be found by looking at fixed spots on the lamp, with no chance in it. I could not open the paper itself. I read [NVIDIA's page](https://research.nvidia.com/publication/2018-05_Combining-Analytic-Direct), excerpts, and the authors' [talk](https://www.advances.realtimerendering.com/s2018/s2018_real_time_correct_soft_shadows.pdf). Linearly transformed cosines were not needed: for a level disc over level paper there is an exact sum.
 
-My first comparison sheet showed b) as almost perfect on clay by night. That was the truth compared with itself: a traced layer from an earlier test was still on the page. The sheet here is the second one, with a check that the layer shown is the formula's.
+Two things I had wrong, and the checks found. On a small pool, where the shade's opening is round, the edge was 4 per cent too bright, because I had only ever looked at a long straight one. It is measured strip by strip now. And my first comparison sheet showed b) as almost perfect on clay by night. That was the truth compared with itself: a traced layer from an earlier test was still on the page. The sheet here is the second one, with a check that the layer shown is the formula's.
 
 **The room** goes down in two movements, a scrim over the window and the eye closing, the eye quick and the room slow. By day the pool is about twice as bright as what lies round it, by night 2.4 times. Museums aim at [about three](https://www.nelson-atkins.org/?p=21474). I stopped short of that because of your third standard: at three, by night, the string names no longer reach 4.5 to 1.
 
@@ -77,6 +77,7 @@ Measured on the module by itself, over a hundred thousand steps (`tools/carry.cj
 
 - Near moves glide in 0.21 to 0.44 seconds. Far ones go dark, move and open again, in 0.42 at most.
 - **Sweep, cut or dark?** A sweep lights half the neck on its way. A cut is there at once and you lose where it came from. In the dark, the light on places nobody asked about was nil in all 187 far moves tried.
+- On the page, with sound: Follow the light has the next shape lit a quarter of a beat before it is played, from the first lap on.
 - Given six tenths of a second's notice it is there before the sound, in its place and up, every time. With less it can be up to two tenths late.
 - Turned round some 1,600 times at random moments, it never jumps. At rest nothing changes at all.
 - It stays put when the next thing already lies in its light. Follow-spot operators do the same: they [open the iris and hold still](https://www.theatreartlife.com/?p=32371) sooner than chase, and [keep ahead](https://www.blue-room.org.uk/topic/56239-follow-spot-tips/) so that the actor walks into the light.
@@ -118,30 +119,36 @@ The full table with reasons is in [LIGHT.md](../../../render/face/LIGHT.md). In 
 | [de Koning 2007](https://repub.eur.nl/pub/12095/PSY-2007-005.pdf) | 40 students, a one-minute film of the heart, all but the valves darkened. Better understanding (6.7 against 5.9), also of what was left dark (15.5 against 12.9) | It can help when a lot moves at once |
 | [Eye tracking](https://repub.eur.nl/pub/15347) and [speed](https://research-portal.uu.nl/en/publications/attention-cueing-in-an-instructional-animation-the-role-of-presen/), read in his [thesis](https://repub.eur.nl/pub/17496/Proefschrift%20Bjorn%20de%20Koning_inclusief%20omslag.pdf) | People looked where the light was and learned no more | A light on a part shows a part. It does not explain how parts belong together |
 | [Meta-analysis, 27 studies, 2,464 people](https://b2find.eudat.eu/dataset/edf0e3e7-9eee-56de-9e2f-904511bfe462) | Signals that tie words to a picture help a little (r = .17), and [prior knowledge changes that](https://publikationen.uni-tuebingen.de/xmlui/handle/10900/74617) | The best support for pointing at words. You know your neck, so expect less |
-| [Winstein and others](https://experts.nau.edu/en/publications/effects-of-physical-guidance-and-knowledge-of-results-on-motor-le/), and [a piano teacher in VR that fades](https://arxiv.org/pdf/2603.06253) | Constant guidance is leaned on. With one that faded as they improved, 30 people kept 99.6% of the notes after ten minutes, against 87.8% | Follow the light should close. It closes by lap and not by how well you play, which the study did not test |
+| [Winstein and others](https://experts.nau.edu/en/publications/effects-of-physical-guidance-and-knowledge-of-results-on-motor-le/), and [a piano teacher in VR that fades](https://arxiv.org/pdf/2603.06253) | Constant guidance is leaned on. In the second, 30 people tried both ways. With the teacher that faded as they improved they had 99.6% of the notes ten minutes later, with the one that stayed 87.8% | Follow the light should close. It closes by lap and not by how well you play, which the study did not test |
 
 **I can defend** the ruler, the bend, One chord to the next, pointing at words, what is new in a figure, and the light that leaves. **Likely, not shown:** the one hand on a chord's page, the four pictures. **Just pretty:** none that I left in, though by day the lamp is closest to it. Theatre and film agree with all this but prove nothing about learning.
 
+What I read: the 2007 paper, and the other two studies in the thesis. Of the rest, abstracts and summaries, and of the piano study a machine's summary of the paper.
+
+**Elsewhere.** Complete Anatomy has [*Fade Others*](https://3d4medical.com/fr?p=16526) beside *Isolate*, the same choice as here: keep the rest, only quieter. Fret Zealot [lights every note of a scale](https://www.musicradar.com/news/light-up-your-fretboard-and-your-guitar-instruction-with-fret-zealot-the-ultimate-learning-toolbox) on a real neck, which says where and never which one matters. In games, light is among the [strongest ways to steer a player](https://www.iccs-meeting.org/archive/iccs2025/papers/159120061.pdf) without an arrow. In film, [when one thing moves, everyone looks at it](https://www.rogerebert.com/?p=4575). That last one is why the lamp moves for a new thought and not for every note.
+
 ## 7 · What was checked
 
-**New tests.** Each takes `PLANT=` to break one thing on purpose, and each planted fault was caught.
+**New tests.** Each takes `PLANT=` to break one thing on purpose, and each planted fault is caught.
 
 | | Checks | Holds |
 | --- | --- | --- |
 | `point.cjs` | 5,257 | The language on every instrument and tuning, both hands, both ways up. Sentences. Contrast of ink outside the pool |
 | `carry.cjs` | 113,395 | Movement: no jump, nothing lit on the way, there before the sound, still at rest, reduced motion |
-| `uses.cjs` | 1,502 | Every page against the table, in seven ways to string and hold it. No light in any open question, in every key, even when each word of it is pointed at. Off everywhere |
+| `uses.cjs` | 1,504 | Every page against the table, in seven ways to string and hold it. No light in any open question, in twelve keys on guitar and three on the rest, nor when its words are pointed at (two keys). Off everywhere |
 | `clay.cjs` | 8 | Letters on clay outside the pool, in the finished picture |
-| `lamp.cjs` | {{LAMP}} |
+| `lamp.cjs` | 16 | The lamp of every frame against the same lamp traced, on four glazes, on paper, in edges and shadows |
 
-**The suites that were there** give the same results as on the untouched code, with my changes in: `pens`, `signs`, `arcs`, `menu`, `figures`, `write`, `addresses`, `bench`, `changes`, `press`, `ideas`, `stage`, `pictures`, `voices`, `rhythm`, `playing`, `scale` and the unit tests all pass. Two do not, before and after alike:
+**The suites that were there** give the same results as on the untouched code, with my changes in: `pens`, `signs`, `arcs`, `menu`, `figures`, `write`, `addresses`, `bench`, `changes`, `press`, `ideas`, `stage`, `pictures`, `voices`, `rhythm`, `playing`, `scale` and the unit tests all pass. `rhythm` had one failure over timing in my run of the untouched code and none now, which is luck and not my doing. Two do not pass, before and after alike:
 
 - `model.cjs`: 28 of 7,482,997, about an address that does not bring back the same view. Not from this branch, and not looked into.
 - `away.cjs`: 1 of 5. It wants 128 passes of light in 90 seconds, which this processor can't do. It should pass on your PC.
 
-**Nobody has seen or measured:** any of it on the RTX 4080. Speed, banding in the soft edge by night, how the moves feel, and whether you find it calm. **One place where I bent the light.** Dark letters on orange, blue and green clay outside the pool fell to about 2.1 to 1 by night. I had only measured ink on paper and found this late, in the ruler's picture. Now clay outside the pool keeps more of the room than the paper does. A real room would not do that. The letters are at 2.5 to 2.9, where in the room's own light they have 2.7 to 3.2, so they were never strong.
+**Nobody has seen or measured:** any of it on the RTX 4080. Speed, banding in the soft edge by night, how the moves feel, and whether you find it calm.
 
-The traced pictures here have 5 to 8 paths a pixel, yours will have hundreds. The lamp by itself has no grain at any number.
+**One place where I bent the light.** Dark letters on orange, blue and green clay outside the pool fell to about 2.1 to 1 by night. I had only measured ink on paper and found this late, in the ruler's picture. Now clay outside the pool keeps more of the room than the paper does. A real room would not do that. The letters are at 2.5 to 2.9, where in the room's own light they have 2.7 to 3.2, so they were never strong.
+
+The traced pictures here have 4 to 8 paths a pixel, yours will have hundreds. The page pictures were taken just before the last correction to the corners of the pool, which are a few per cent darker now. `Time the light.cmd` ran to its end here on a processor, but the way it opens Chrome on your PC is untested. The lamp by itself has no grain at any number.
 
 ## 8 · What I would cut
 
@@ -164,4 +171,5 @@ I would not cut pointing at words.
 - `stage.js`: a row *Study light: Auto, Off* in Settings (`keep({ lamp: 'off' })`, or `'auto'`), and H in the list of keys. The key at the top right does both now.
 - `ideas.js`, `perform()`: hand out when each cue is due. Then the lamp can reach a picture's new note before it sounds. Now it goes when the moment is heard.
 - Practice: ask `held` in `hold.js` where an exercise may lie.
+- `hands.js`: hand out when a play really began. The lamp now listens for the first string instead.
 - `homes/`: `spot: () => ({ look: [the held note] })`, the same for every home, so that the light stays still.
