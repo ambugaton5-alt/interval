@@ -8,12 +8,13 @@ Branched from `one-neck`. Everything here is in `dev/src/ensemble`, `dev/ensembl
 
 | Style | Who plays | Why, in Owner's words or by his ear |
 | --- | --- | --- |
-| Metal: gallop, metal, power metal, thrash, low riffs, stoner, doom | The new band: a musician's rhythm, notes of its own | Pair 1 threw out the musician's notes. Pair 4 threw out the band's own rhythm |
+| Metal: gallop, metal, power metal, thrash, low riffs, stoner, doom | The new band: a musician's rhythm, notes of its own | Pair 1 threw out the musician's notes. Pair 4 threw out the band's own rhythm. Pair 7 chose it over the old band |
 | Prog, melodic prog | The new band, rhythm and notes of its own, over a real drummer | Pair 5 |
 | Jazz metal, funk metal | The new band: a fusion or funk rhythm section, and a heavy guitar that plays what the bass plays | **Nobody has heard it.** The riff writer they had before was turned down |
 | Easy grooves: city pop, soul, bossa, ballad and so on | The old band | Pair 6 |
 | Funk | The old band | “the best thing it's produced so far” |
-| Jazz, rock, grunge, punk | The old band | **Waiting for his ears: pairs 9 and 10** |
+| Rock, swing | The new band | Pairs 9 and 10. “Some of them are marginal and all still need work. They're improving though” |
+| Grunge, punk, indie, jazz waltz | The old band | They have teachers, and nobody has heard them |
 | Everything else | The old band | Nobody good to learn from yet |
 
 What he has said, all on 25 December:
@@ -38,16 +39,40 @@ node dev/render/face/serve.mjs --open
 
 ## Waiting for his ears
 
-**Pairs 7, 9 and 10.** Metal in D Dorian and rock in A Mixolydian, sent 25 December at 13:07, and swing in G Dorian at 15:18. Pair 10 replaces pair 8, which was made before the jazz scores were read right. The same question each time: which would you rather practice over? The key is outside the repository until he has answered. `people.now` in `choices.mjs` is a list of styles, so each answer is one line.
+**Pairs 11, 12 and 13**, sent 25 December in the evening. The key is outside the repository until he has answered.
+
+- 11 and 12: which solo would you rather hear? The old soloist and the new one over the same band. Metal in D Dorian, and melodic prog in B minor. Choice: `leads`.
+- 13: which band would you rather practice over? Metal in E minor, with and without the known bands as teachers. Choice: `bands`.
 
 | Choice | Now | What it is |
 | --- | --- | --- |
-| `people` | Metal and prog | The new band |
+| `people` | Metal, prog, rock, swing | The new band |
+| `leads`, `own` | On, unheard | The new soloist, with notes of its own |
+| `bands` | Off, unheard | Metal, prog and rock learn from songs by known bands too |
 | `beats` | Prog, melodic prog, jazz metal | Riffs with rhythms of the band's own |
 | `guests` | Off | An easy groove put together from several records. Easy grooves went to the old band, so it can go |
 | `gentle` | On, unheard | An easier loop in metal or prog comes from the new band too |
 | `time`, `talk`, `foot`, `idiom`, `wink`, `tunes`, `rest` | On, unheard | From 24 December. See `choices.mjs` |
 | `tell`, `riffs`, `book` | Off | Heard and turned down |
+
+## New on the evening of 25 December
+
+- **A soloist who has listened to people** ([how it works](../../src/ensemble/leads/README.md)). It tells a solo in whole ideas, brings the first one back with another ending, leaves silence, and lands its runs. It learned from 3,500 solos and lead parts, 2,576 of them from 1,253 songs by known bands.
+- **The partner answers with what people really said next.** When you trade phrases, it looks for the phrase most like yours in real solos and goes on in that spirit, and it uses the bars it is given.
+- **The band can learn from known bands too** (`bands`, off): 3,338 scenes where riff, bass and kick belong together. Hi-hats that were written at one loudness get the accents of recorded drummers.
+- **The PC already has these songs** (`G:/interval-sounds/data-midi`). `node dev/ensemble/written/learn.mjs` now makes both books and takes about ten minutes. **Run it again on the PC**, or the soloist and the known bands are missing.
+- The page fetches the soloist's book from `/dev/ensemble/live/solos`.
+
+| Can a judge tell our solos from real ones by known bands? 1 is always, .5 is a guess | Old soloist | New |
+| --- | --- | --- |
+| Rock | 1.00 | .80 to .86. Two groups of real people: .82 |
+| Prog | 1.00 | .64 |
+| Metal | 1.00 | .89 |
+| Blues | 1.00 | .90, against only 13 real ones |
+
+The number moves by about .04 by chance. It didn't notice a soloist who played one E for four bars. Reading the notes did.
+
+**Tried and dropped:** making every band count equally. The solos got worse.
 
 ## New since the morning of 25 December
 
@@ -93,8 +118,8 @@ The best check so far: move a scene onto its own chords. It should come out as i
 | Backbeats left in a bar cut to seven | 95%, and every pickup. It was 90.5% and no pickups |
 | Second half of a prog riff the same as the first | 50%, as in real ones. It was 79% |
 
-- **Tests:** all pass: `ensemble`, `modes`, `soloist` (the three required, 58), and `people`, `reading`, `band_brain`, `pairs`, `written`, `adapt`, `surprise`, `easier`.
-- **The pages, with the new band on:** `over.cjs` 91,174 right, `scale.cjs` 4,068 right, none wrong. Run them by themselves: beside other work `over.cjs` counts late notes as wrong. In the cloud, set `IV_MADE` to the folder with the book first, or the page plays the old band and the checks say nothing about the new one.
+- **Tests:** all pass: `ensemble`, `modes`, `soloist` (the three required, 58), and `leads`, `talk`, `tunes`, `people`, `reading`, `band_brain`, `pairs`, `written`, `adapt`, `surprise`, `easier`.
+- **The pages, with the new band on:** `over.cjs` 91,173 right, `scale.cjs` 4,068 checked, none wrong, with both books in them (25 December, evening). Run them by themselves: beside other work `over.cjs` counts late notes as wrong. In the cloud, set `IV_MADE` to the folder with the book first, or the page plays the old band and the checks say nothing about the new one.
 
 ## For the lesson pages: idea pairs
 
@@ -130,7 +155,8 @@ Not mine to make. For whoever has `dev/render/face`:
 3. **An Easier switch** for a loop: keep the original, load `easier(doc)`, put the original back when it is turned off. Owner asked for this as a beginner.
 4. **`over.js`, the reasons under the chords:** “Every chord is a seventh” is wrong for Plain jazz blues changes, and blues degree names are read from the wrong scale. 1,062 lines in the audit of 24 December.
 5. **Part, in the Band panel:** hide it while the new band plays (`song.players()` isn't null). Those parts belong to the old band, and choosing one brings all of the old band back.
-6. **What just happened:** the news called `segment` has `winks`: `[{ kind, bar, n, at, words }]`, a list of the surprises coming this time round.
+6. **Trading phrases:** the band can answer you (`setMode('fours')` and the others in `transport.mjs`), and the page has no button for it.
+7. **What just happened:** the news called `segment` has `winks`: `[{ kind, bar, n, at, words }]`, a list of the surprises coming this time round.
 
 ## On the PC: the sounds
 
@@ -145,14 +171,14 @@ He wants large, dynamic sample libraries, and to do that part when his PC is on.
 ## Not good enough yet
 
 - **7/8 near 118 bpm** mostly uses bars cut from four. The pieces really written in seven are at 88, 103 and 140.
-- **Reggae has three pieces to learn from**, blues and jazz waltz two. Folk, country, motown and disco have nobody.
+- **Reggae has three pieces to learn from**, blues and jazz waltz two. Folk, country, motown and disco have nobody. The known songs include 251 funk and 166 soul titles, but those styles play a musician's notes, so they can't use them until the band writes its own there.
 - Locked parts and listening modes do nothing in the new band's styles. A locked part brings the old band back.
 - Congas, bells and claves in the scores aren't played. The band has no recordings of them on a phone, and he doesn't want stand-ins.
 - Heavy blues still uses the riff writer he turned down. It is in 12/8, which the new band doesn't play yet.
 
 ## Next
 
-1. **His answers to pairs 7, 9 and 10.** Set `now`, write the date and his words in `heard`, and take the losers out.
+1. **His answers to pairs 11, 12 and 13.** Set `now`, write the date and his words in `heard`, and take the losers out.
 2. **On the PC:** the sounds above, then one metal, one prog, one jazz and one Dorian loop through them. Set the levels there: `faders.mjs` holds how loud each instrument comes out, measured, and how loud he liked it.
 3. Tone, toward Archetype: Plini. The bass rigs stay.
 4. Easy grooves and jazz again, now that they are read right: today's band against the new one.

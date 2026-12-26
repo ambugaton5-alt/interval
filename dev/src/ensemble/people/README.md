@@ -8,7 +8,7 @@ It needs a book that is made on your computer and never leaves it:
 node dev/ensemble/written/learn.mjs
 ```
 
-That fetches the scores if they aren't there, reads them, learns, and writes `G:/interval-band/people/band.bin`, about 15 MB, in a few minutes. **Without the book the band plays note for note what it did before.** `?band=old` in the page's address does the same.
+That fetches the scores if they aren't there, reads them, learns, and writes `G:/interval-band/people/band.bin`, about 27 MB with the known songs in it, in a few minutes. **Without the book the band plays note for note what it did before.** `?band=old` in the page's address does the same.
 
 ## Who decides what
 
@@ -83,3 +83,4 @@ The reading is in `dev/ensemble/written`: `score.mjs` finds the beat and the bar
 
 - **RWC Music Database** (AIST), CC BY-NC 4.0. For private use. No scene, score or number learned from it goes in the repository or on a public page.
 - **Freedoom**, BSD 3-Clause.
+- **Songs by known bands**, from the clean Lakh MIDI collection (CC BY 4.0), when the choice `bands` is on: 3,338 scenes from 1,205 songs (`dev/ensemble/written/songs.mjs`). Riff, bass, drums and chords only. Only styles whose riffs the band writes itself learn from them, and about one move in ten is the song's. They are in the book either way; with the choice off nobody looks at them, and every loop is note for note what it was.

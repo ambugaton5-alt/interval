@@ -1,5 +1,7 @@
 # How the soloist learned
 
+**Since 25 December the soloist who has listened to people goes first:** [`dev/src/ensemble/leads`](../../src/ensemble/leads/README.md). What follows is the older one, which plays when that one has no book or is turned off.
+
 `src/ensemble/fluent/fluent.bin` is a small network (444,204 numbers) that has read 611 solos by real people, 203,690 notes. It answers three questions about the next note: when, how long, how far. `story.mjs` decides what to say with it.
 
 | Step | Script |
