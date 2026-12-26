@@ -1,0 +1,149 @@
+name: Second copy follow-up
+on:
+  push:
+    branches: [codex/together]
+    paths: [.github/workflows/supplement.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        group: [one-page, uses, doors-audio, clock, plain, light, warpline, arcs, hear, more, away, press,
+                atlas-modes, atlas-key, atlas-line, atlas-chord, atlas-distance, atlas-pitch, lamp, clay, point, carry]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: One check per machine
+        working-directory: dev/render/face
+        shell: bash
+        env:
+          GROUP: ${{ matrix.group }}
+          PORT: '41760'
+        run: |
+          set -eu
+          umask 077
+          unset NODE SOFT LIGHT PLANT SHOT SHOTS RECORD WAV LOUD
+          CHROME=$(command -v google-chrome)
+          export CHROME
+          if [[ "$GROUP" =~ ^(atlas-.*|clock|one-page|uses|doors-audio|lamp|clay|point|carry)$ ]]; then
+            npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+            export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+            export PW="$RUNNER_TEMP/installed.cjs"
+            cat > "$PW" <<'JS'
+          const pw=require('playwright'), launch=pw.chromium.launch.bind(pw.chromium);
+          pw.chromium.launch=opts=>launch({...opts, executablePath:process.env.CHROME});
+          module.exports=pw;
+          JS
+          fi
+          # These tools already supply headless, isolated profiles and their own GPU options.
+          cat > "$RUNNER_TEMP/linux.cjs" <<'JS'
+          const cp=require('node:child_process'), spawn=cp.spawn;
+          cp.spawn=(file,...args)=>spawn(file==='C:/Program Files/Google/Chrome/Application/chrome.exe'
+            ? process.env.CHROME : file, ...args);
+          JS
+          case "$GROUP" in
+            atlas-modes) set -- harmonic-minor melodic-minor phrygian-dominant lydian-dominant altered-scale parent-scale colour-note scale-degree degree-names ;;
+            atlas-key) set -- diatonic transposition playing-over-changes ;;
+            atlas-line) set -- drone passing-tone neighbour-note non-chord-tone contour steps-and-leaps bridge twelve-bar-blues turnaround ;;
+            atlas-chord) set -- root major-chord power-chord dyad add9 sixth-chord major-seventh-chord minor-seventh-chord bass-note root-position inversion slash-chord voicing close-voicing drop-2 shell-voicing chord-shape open-chord barre-chord double-stop arpeggio ;;
+            atlas-distance) set -- interval interval-quality minor-third major-third fifth perfect-fifth sixth seventh compound-interval interval-inversion melodic-interval ;;
+            atlas-pitch) set -- note-name sharp flat natural accidental enharmonic chromatic octave-number register timbre frequency ;;
+            one-page|uses|doors-audio|lamp|clay|point|carry) set -- "tools/$GROUP.cjs" ;;
+            clock) set -- tools/odd-clock.cjs ;;
+            plain) set -- tools/page.cjs ;;
+            light) export LIGHT=1; set -- tools/page.cjs ;;
+            more) set -- tools/more.cjs real ;;
+            warpline|arcs|hear) set -- "tools/$GROUP.cjs" ;;
+            away|press) export SOFT=1; set -- "tools/$GROUP.cjs" ;;
+            *) exit 2 ;;
+          esac
+          if [[ "$GROUP" == atlas-* ]]; then
+            set -- atlas/word-walk.cjs "$@"
+          elif [[ "$GROUP" != clock ]]; then
+            set -- -r "$RUNNER_TEMP/linux.cjs" "$@"
+          fi
+          if [[ -z ${SOFT:-} ]]; then
+            node serve.mjs "$PORT" >"$RUNNER_TEMP/server.log" 2>&1 &
+            server=$!
+            trap 'kill "$server" 2>/dev/null || true' EXIT
+            curl -fs --retry 10 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PORT/stage.html" >/dev/null
+          fi
+          result=0
+          node "$@" >"$RUNNER_TEMP/check.log" 2>&1 || result=$?
+          echo "Exit $result for $GROUP"
+          # Only numeric summaries and bounded, known failure categories leave this runner.
+          node - "$result" <<'JS'
+          const fs=require('node:fs'), group=process.env.GROUP;
+          const log=fs.readFileSync(process.env.RUNNER_TEMP+'/check.log','utf8');
+          const lines=log.split(/\r?\n/);
+          let failed=Number(process.argv[2])!==0;
+          const parse=s=>{try{return [JSON.parse(s)]}catch{failed=true; return []}};
+          const summary=re=>{const line=lines.find(s=>re.test(s)); if(line) console.log(line); else failed=true; return line||''};
+          if(['one-page','uses','doors-audio','lamp','clay','point','carry'].includes(group)){
+            for(const s of lines) {
+              if (/^\d+ checked, \d+ wrong/.test(s)) console.log(s.match(/^\d+ checked, \d+ wrong/)[0]);
+              if (!failed) continue;
+              for(const e of ['Cannot read properties of null','Cannot read properties of undefined','Missing ','output samples','Recording incomplete','Timed out waiting for','The band could not start','Could not open the Doors picture','The band and neck do not share one clock','not a function','is not defined','lookup']) if (s.includes(e)) console.log('Problem',e);
+              for(const m of s.matchAll(/(?:\b[\w.-]+\.js|<anonymous>):\d+:\d+/g)) console.log('Location',m[0]);
+            }
+          } else if(group==='clock'){
+            const line=summary(/^\d+ runs, \d+ clicks, \d+ clock reversals, \d+ with pick visible$/);
+            if(!/^30 runs, 630 clicks, 0 clock reversals,/.test(line)) failed=true;
+            const trials=lines.filter(s=>s.startsWith('{"kind":')).flatMap(parse);
+            const t=trials.at(-1);
+            console.log('Trials with measurements', trials.length);
+            if(t){
+              const fields=['frames','stalls','sent','detected','minLeadMs','maxGridMs','minLagMs','maxLagMs','maxPick','maxClockMs','maxEstimateMs'];
+              for(const key of fields) if(Number.isFinite(t[key])) console.log(key,t[key]);
+              console.log('Missing',t.missing.length,'reversals',t.jumps.length);
+              for(const j of t.jumps.slice(0,3)) if(Number.isFinite(j.backwardsMs)) console.log('Backwards ms',j.backwardsMs);
+            }
+            if(failed){
+              const errors=lines.filter(s=>!s.startsWith('{"kind":')).join('\n');
+              for(const m of errors.matchAll(/"(playing|fallback|sent|blocks|rows|expected|actual)":(true|false|null|-?\d+(?:\.\d+)?)/g))
+                console.log('Capture',m[1],m[2]);
+              for(const message of ['missing samples','capture processor error','discontinuous recorder','pick and supplied clock','additional clicks','120 bpm in 7/8','7 count-in + 14 with guitar, then silence'])
+                if(log.includes(message)) console.log('Clock diagnostic',message);
+            }
+          } else if(group.startsWith('atlas-')){
+            summary(/^\d+ words, \d+ states, \d+ instrument and hand pairs, \d+ fret checks, 0 images, \d+ problems$/);
+          } else if(group==='arcs'){
+            for(const key of ['arcs','numbers','off']){
+              const m=log.match(new RegExp('"'+key+'": (\\d+)'));
+              if(m) console.log(key,Number(m[1])); else failed=true;
+            }
+          } else if(group==='hear'){
+            const records=lines.filter(s=>/^\{"(name|before)":/.test(s)).flatMap(parse);
+            const times=records.map(r=>parseFloat(r.cold)).filter(Number.isFinite);
+            const measures=records.flatMap(r=>Object.values(r)).map(v=>/^(-?[\d.]+) dB, (-?[\d.]+) cents /.exec(v)).filter(Boolean);
+            console.log('Instruments',times.length,'finite level and pitch measurements',measures.length);
+            if(times.length) console.log('Longest cold start ms',Math.max(...times));
+            if(measures.length) console.log('Largest absolute error in cents',Math.max(...measures.map(m=>Math.abs(Number(m[2])))));
+            const slide=records.find(r=>'before' in r);
+            if(slide) for(const key of ['cents','voicesLeft','dark']) if(Number.isFinite(slide[key])) console.log('Slide',key,slide[key]);
+            if(times.length!==6 || !slide) failed=true;
+          } else if(group==='more') summary(/^\d+ checks, \d+ failed$/);
+          else summary(/^\d+ right, \d+ wrong$/);
+          if(failed){
+            const safe=log.match(/(?:\b(?:TimeoutError|TypeError|ReferenceError|AssertionError|SyntaxError|RangeError|ERR_[A-Z_]+|[\w.-]+\.[cm]?js:\d+:\d+)|<anonymous>:\d+:\d+)\b/g)||[];
+            for(const ref of [...new Set(safe)].slice(0,14)) console.log('Failure',ref);
+            const tool=['plain','light'].includes(group)?'page':group;
+            if(['page','warpline','press','away','more'].includes(tool)){
+              const source=fs.readFileSync('tools/'+tool+'.cjs','utf8').split('\n');
+              const wrong=lines.filter(s=>/^(WRONG|FAIL) /.test(s));
+              console.log('Reported failure lines',wrong.length);
+              const matches=source.flatMap((s,i)=>[...s.matchAll(/(?:ok|check)\(\s*'([^']+)'/g)].some(m=>wrong.some(w=>w.slice(w.indexOf(' ')+1).startsWith(m[1])))?[i+1]:[]);
+              for(const n of matches.slice(0,16)) console.log('Check at',tool+'.cjs:'+n);
+            }
+            process.exitCode=1;
+          }
+          JS
