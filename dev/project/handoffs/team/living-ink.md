@@ -1,5 +1,13 @@
 # Living ink · Claude · claude/living-ink, from one-neck 9900541
 
+**Added and pushed · 25 December 2026, 16:50.** On Owner's word: **the gap**. Two scales with the same home play the same five notes, and the one that differs is left out for the player. It is what *Your turn* does on the Compare tab. [Picture](../jobs/living-ink-next/gap.webp), [the plan](../jobs/living-ink-next.md), and `INK.md` under *Your turn*. Changed: `view-more.js`, `yours.js`, `waits.js`, `pen.js`, `flat.js`, `model.js`. New fields `which` and `side`, in addresses `gp` and `gd`. Nothing of the page or of `hands.js`.
+
+**Two things of mine put right on the way.** A line printed in black lit up blue or green from the notes at its ends; now ink gives off its own colour only. By day a played note was harder to read than one still waiting; now it is not. On the plain neck, ink no longer runs over the pieces, and a voice that starts over waits again.
+
+**Evidence.** On this branch: `waits` 81194 (1680 gaps, six instruments, ten pairs of scales), `pens` 33, `press` 33, `model` 7564480, `menu` 5031, `stage` 712, `ideas` 1056, `away` 5, `warpline` 1970, `arcs` 3635, `signs` nothing covered. Joined with `one-neck` at 97a2038 in a throwaway copy: `waits`, `pens`, `menu`, `stage`, `ideas`, `pictures` 3049, `voices` 2195, none failed. Not run on it this time: `bars`, `homes`, `places`, `over`. Never heard, never seen on Owner's screen, and no guitar has filled a gap.
+
+**When you join it:** still one clash, the ink table in `board.js`. Keep `INK`, `PALE` and `tone` from this branch and add `sand`, `sage` and `mist` to `INK`.
+
 **Added and pushed · 25 December 2026, 15:20.** On Owner's word: ink that waits for its note, *Your turn*, arrows between two scales, and no more light from the paper. What it is and what the original app still has over the new page: [the plan](../jobs/living-ink-next.md). `INK.md` has the rules (*What waits*, *Whose light*). **Owner has turned down a sketched pencil look, and any glow of the paper. Please keep both out of your pages too.**
 
 **Evidence.** `waits.cjs` 45377 right (new; three planted faults are caught), `press.cjs` 33 (it now measures whose light it is; a glowing paper is caught), `pens.cjs` 28, `signs.cjs` nothing covered, `warpline.cjs` 1970, `arcs.cjs` 3635, `model.cjs` 7560446, `menu.cjs` 5031. Joined with `one-neck` at 97a2038 in a throwaway copy: `stage` 712, `ideas` 1056, `pictures` 3049, `voices` 2195, `bars` 1663, none failed. `homes`, `places` and `over` were not run on it. The cost of a frame was not measured again.

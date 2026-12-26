@@ -6,7 +6,7 @@ Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541
 
 **Added on Owner's word, 25 December:** the *warp line*, where shapes move over, is on every neck by default and goes off and on with a press on its number. And day mode reads much more clearly: letters stand out from the paper by a third more to three times as much as they did.
 
-**Added the same afternoon, on Owner's word:** what comes next *waits*, pale and sunk into the card, and takes full ink when it is heard. *Your turn* does that to any picture, faint or from memory. Arrows show where the notes of two scales move. And the paper no longer glows: a printed note is lit by its own ink. [Pictures and what comes next](living-ink-next.md).
+**Added the same afternoon, on Owner's word:** what comes next *waits*, pale and sunk into the card, and takes full ink when it is heard. *Your turn* does that to any picture, faint or from memory. Arrows show where the notes of two scales move. And the paper no longer glows: a printed note is lit by its own ink. *The gap* leaves the note that differs between two scales to the player. [Pictures and what comes next](living-ink-next.md).
 
 ## Look at this first
 
