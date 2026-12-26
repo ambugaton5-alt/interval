@@ -5,7 +5,7 @@ import { FAMILY, styleOf } from './styles.mjs';
 import { plan } from './form.mjs';
 import * as P from './players.mjs';
 import { invent, realise, move, likeness, abstract } from './idea.mjs'; import { writeTune, GUITARIST } from './tune.mjs'; import { bassHands } from './bassist.mjs';
-import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs';
+import { negotiate, blueprint, alone } from './agree.mjs'; import { ABOUT } from './modes.mjs'; import { themeLine } from './fluent/theme.mjs'; import { SPEAKS } from './fluent/story.mjs'; import { tasteOf, holds } from './choices.mjs'; import { writes, together as onePage, newRiff, riffSection } from './riffs.mjs'; import { plainly, simple, FORM } from './gentle.mjs'; import { native } from './idiom.mjs'; import { WRITTEN } from './written.mjs'; import { plot, act, PEOPLE } from './surprise.mjs'; import { signs, letRing } from './tell.mjs'; import { casting, performing, learned } from './people/live.mjs';
 /** The learned player, if this computer has it. Without one the band keeps to short hooks. */
 export let fluent = null, tunes = false;
 /** tunes: also write longer tunes with it. A live band leaves that off, because a tune is written in one go and would hold everybody up. */
@@ -43,21 +43,32 @@ export function timeline(chart, sections, { loop = false, ending = true } = {}) 
   return { bars, changes, len: at, barAt, at: t => changes[find(t)], next: t => { const i = find(t); let j = i + 1; while (j < changes.length && changes[j].c === changes[i].c) j++; return changes[j] || (loop ? { ...changes[0], t: at, t0: at, wrap: true } : null); } };
 }
 
+/** The style as this song plays it, and its sections in time. */
+function laidOut({ chart, style: sid = 'rock', taste: asked = null, ease = 0, loop = false, seconds = 110, blocks = null, pace = null, form = null, controls = {}, insert = null, locks = {}, ending = true }) {
+  const taste = tasteOf(asked, typeof sid === 'string' ? sid : sid?.id), named = typeof sid === 'string' ? styleOf(sid) : sid, full = taste.idiom ? native(named) : named, plain = ease ? plainly(full) : full, style = (taste.riffs || plain.of?.length || taste.book && WRITTEN[plain.id]?.some(w => (w.meter || '4/4') === chart.m.sig)) && writes(plain) ? onePage(plain, locks) : plain;
+  if (ease && loop) form ||= FORM; const C = { space: .5, variation: .5, energy: .5, ...controls }, secs = plan(chart, style, { seconds, loop, blocks, pace, form, energy: C.energy, insert }); return { taste, named, plain, style, C, secs, tl: timeline(chart, secs, { loop, ending }) };
+}
+/** Who plays this song when the band goes by what it learned from people, without writing a note of it: the desk has to know who is coming. Nothing when it plays the old way. */
+export function playersOf(o) {
+  const sid = typeof o.style === 'string' ? o.style : o.style?.id, taste = tasteOf(o.taste, sid); if (!learned() || !holds(taste.people, sid) || o.ease && !holds(taste.gentle, sid)) return null; const F = o.first, chart = F?.chart || o.chart, x = laidOut({ ...o, chart }), C = casting({ ...o, chart, seed: F?.seed ?? o.seed, style: x.named, secs: x.secs, tl: x.tl, controls: x.C, tune: o.tune ?? true, given: o.hook, bpm: o.pace || chart.bpm, own: holds(taste.beats, sid) && !o.ease ? 2 : 1, mix: holds(taste.guests, sid) });
+  return C && F ? { ...C, first: { tl: x.tl, secs: x.secs, key: chart.key } } : C; // `first`: the chart they were chosen for, when the song has moved on since
+}
+
 /** Write the whole performance. */
 export function compose(o) { const g = rehearse(o); let r = g.next(); while (!r.done) r = g.next(null); return r.value; }
 
 /** The same work two bars at a time. Between steps the band can hear what happened. */
-export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false } = {}) {
-  const style = typeof sid === 'string' ? styleOf(sid) : sid;
-  const C = { space: .5, variation: .5, energy: .5, ...controls }, key = chart.key, R = (...k) => rng(seed, ...k);
-  const secs = plan(chart, style, { seconds, loop, blocks, pace, form, energy: C.energy, insert }), team = typeof crew === 'string' ? CREWS[crew] : crew, tl = timeline(chart, secs, { loop, ending });
+export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {}, approach = 'talk', loop = false, seconds = 110, blocks = null, pace = null, form = null, hook: given = null, melody = null, cast = null, drummers = null, locks = {}, ending = true, tune: withHook = true, crew = null, direct = {}, fixed = [], handed = [], clash = {}, pass = 0, insert = null, keep = null, stay = false, taste: asked = null, point = null, ease = 0, first = null } = {}) {
+  const { taste, named, plain, style, C, secs, tl } = laidOut({ chart, style: sid, taste: asked, ease, loop, seconds, blocks, pace, form, controls, insert, locks, ending }), key = chart.key, R = (...k) => rng(seed, ...k), team = typeof crew === 'string' ? CREWS[crew] : crew;
   const heavy = !!style.heavy || ['chug', 'riff'].includes(style.gtr?.type) || ['grunge', 'rock'].includes(style.id), hs = style.hook;
   const has = w => w === 'drums' ? true : w === 'lead' ? hs?.by === 'lead' || !!melody : w === 'gtr2' ? !!style.gtr2 || hs?.by === 'gtr2' : !!style[w];
   const present = CAST.filter(w => has(w) && (!cast || cast[w] !== false)), tracks = Object.fromEntries(CAST.map(w => [w, []])), ledger = [], memory = { parts: {}, last: {}, said: [] };
-  const base = { style, key, seed, bpm: chart.bpm, vary: C.variation, at: tl.at, next: tl.next, heavy, stay, shade: style.shade || C.shade, lock: style.lock ?? ({ shuffle: .4, slowblues: .6, swing: .1 }[style.id] ?? .9) };
+  const base = { style, key, seed, bpm: chart.bpm, vary: C.variation, at: tl.at, next: tl.next, heavy, stay, taste, signs: point ? point.map(pc => ({ pc, was: null })) : taste.tell && stay ? signs(key) : [], shade: style.shade || C.shade, lock: style.lock ?? ({ shuffle: .4, slowblues: .6, swing: .1 }[style.id] ?? .9) };
 
   // The hook comes first: it is what the rest of the song is about.
   const hook = given || newHook(chart, style, secs, tl, R('hook')); hook.bars = Math.max(1, Math.round(hook.len / chart.m.len));
+
+  const idea = style.riffs ? newRiff(style, chart, point?.at(-1) ?? signs(key)[0]?.pc ?? null, seed, taste.book) : null; // what the heavy band plays is one idea too
 
   // Voicings are solved per section, so a line can cross every bar line in it.
   const maps = {}, shape = (w, spec, sec) => {
@@ -66,8 +77,16 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
     return maps[k] = P.shapes(w.startsWith('gtr') ? 'gtr' : 'keys', { ...spec, target: spec.target ?? { gtr2: 70, keys: 70, keys2: 77 }[w] ?? null }, { ...base, changes: tl.changes.filter(c => c.sec === sec), r: R('shape', w, again), loop: false });
   };
 
-  const score = { version: 1, crew: team, pass, chart, style: style.id, styleObj: style, bpm: chart.bpm, seed, controls: C, approach, loop, sections: secs, tl, tracks, hook, said: memory.said, ledger, len: tl.len }, grid = chart.m.comp ? 3 : style.grid;
+  const score = { version: 1, taste, crew: team, pass, chart, style: style.id, styleObj: style, bpm: chart.bpm, seed, controls: C, approach, loop, sections: secs, tl, tracks, hook, said: memory.said, ledger, len: tl.len }, grid = chart.m.comp ? 3 : style.grid;
   const enterAt = w => { const x = style.enter?.[w]; return x && secs[0].role === 'intro' ? tl.bars[secs[0].from + Math.round(secs[0].n * x)]?.at ?? 0 : 0; };
+  // A tune that goes on for eight bars takes a second to write. A band that is already playing takes what is ready, and leaves word of what it would like (`wants`).
+  const sentence = sec => { if (!fluent || !tunes && !taste.tunes) return null; const o = { fluent, hook, sec, tl, chart, style: plain, key, seed, bpm: chart.bpm, way: hs.by.startsWith('keys') ? 'folk' : SPEAKS[style.id] || 'folk', space: C.space, strict: stay }, L = themeLine({ ...o, said: memory.said, ready: !tunes }); if (!L && !tunes) (score.wants ||= []).push(o); return L; };
+  const winks = taste.wink && loop && !point && !melody && !Object.keys(locks).length ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease }) : []; score.winks = winks;
+  // A band that has learned this kind of music from people plays it their way. The old way stays for everything nobody has taught it.
+  const people = keep ? keep.score.casting || null : playersOf({ chart, style: sid, seed, taste: asked, ease, loop, seconds, blocks, pace, form, controls, insert, locks, ending, tune: withHook, fixed, handed, melody, point, hook: given, first }); // after an edit it is still the same people
+  if (people) { const st = { ...style, gtr: { ...style.gtr, double: style.gtr?.double && !people.chairs.gtrR } }; score.casting = people; score.winks = taste.wink && loop && !point ? plot(secs, tl, { style, seed, pass, vary: C.variation, ease, only: PEOPLE(people.loud, ease) }) : []; yield* performing({ score, C: people, secs, tl, key, stay, cast, keep, point, pass, own: people.loud ? holds(taste.beats, named.id) && !ease ? 2 : 1 : 0, settle: (sec, a, z) => settleHands(st, tracks, a, z, tl) }); for (const w of Object.keys(tracks)) tracks[w].sort((a, b) => a.t - b.t || (a.m || 0) - (b.m || 0)); score.cost = 0; return score; }
+  // In another key, another scale or over other chords, everybody keeps the part and the rhythm they had (`first.score`), so that what you hear change is the music and not the band.
+  const had = !keep && first?.score && !first.score.people ? first.score : null;
   for (const sec of secs) {
     const on = present.filter(w => castFor(w, sec, style, C)), units = [];
     for (let i = 0; i < sec.n; i += 2) units.push(tl.bars.slice(sec.from + i, sec.from + Math.min(sec.n, i + 2)));
@@ -76,21 +95,23 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
     // Where the hook speaks in this section, and what it does there.
     const heardOf = !melody && withHook && !heavy && ['lift', 'open2', 'return', 'peak', 'break'].includes(sec.role) ? pickOne(score.heard?.(sec), style) : null, yours = heardOf && tuneFrom(heardOf, hook, chart.m, hs); // what you played comes back as the band's tune, on the chords it lands on
     if (yours) ledger.push({ kind: 'tune', sec: sec.i, role: sec.role, by: hs.by, from: heardOf.id, heard: heardOf.bar, way: 'sung', said: heardOf.notes.map(n => ({ t: n.t, d: n.d, m: n.m })) });
-    const line = melody ? melody.notes.filter(n => n.t >= sec.at && n.t < sec.end) : withHook ? tunes && !yours && (sec.role === 'state' || sec.role === 'return') && themeLine({ fluent, hook, sec, tl, chart, style, key, seed, bpm: chart.bpm, way: hs.by.startsWith('keys') ? 'folk' : SPEAKS[style.id] || 'folk', space: C.space, strict: stay, said: memory.said }) || hookLine(hook, sec, { tl, style, key, C, memory, yours }) : [];
+    const line = melody ? melody.notes.filter(n => n.t >= sec.at && n.t < sec.end) : withHook ? !yours && ['state', 'return'].includes(sec.role) && sentence(sec) || hookLine(hook, sec, { tl, style, key, C, memory, yours }) : [];
     if (line.length) {
       const by = melody ? 'lead' : hs.by, o = { bank: by.startsWith('keys') ? 'keys' : 'gtr', pal: style.palette, touch: melody ? 'line' : hs.touch, ctx: base, tune: style.tune || 0, soft: .82 + .16 * sec.e, plain: hs.plain };
       if (present.includes(by)) tracks[by].push(...P.sing(line, o).map(n => ({ ...n, role: 'hook', sec: sec.i })));
       if (hs.twin && sec.role === 'return' && !melody) (tracks.gtr3 ||= []).push(...P.sing(P.twin(line, base), { ctx: base, soft: .8, plain: true, tune: style.tune || 0 }).map(n => ({ ...n, role: 'twin', sec: sec.i })));
     }
     // With no tune and nothing but power chords, a second guitar holds the note that tells you which mode this is.
-    if (!line.length && !withHook && !melody && holdsOne(style) && present.includes('gtr2') && sec.role !== 'stop') { const hold = P.holdLine(sec, { ...base, changes: tl.changes, bars: tl.bars.slice(sec.from, sec.from + 1) }, { own: (ABOUT[key.mode]?.own || []).map(o => mod(key.pc + o)), last: memory.last.hold ?? null }); if (hold.length) memory.last.hold = hold.at(-1).m; tracks.gtr2.push(...P.sing(hold, { bank: 'gtr', pal: 'none', plain: true, ctx: base, soft: .74 + .2 * sec.e, tune: style.tune || 0 }).map(n => ({ ...n, role: 'hold', sec: sec.i }))); }
-    const riff = style.gtr?.type === 'riff' ? riffFor(sec, style, tl, base, memory, R) : null;
+    if (!line.length && !withHook && !melody && holdsOne(plain) && present.includes('gtr2') && sec.role !== 'stop') { const hold = P.holdLine(sec, { ...base, changes: tl.changes, bars: tl.bars.slice(sec.from, sec.from + 1) }, { own: point || (ABOUT[key.mode]?.own || []).map(o => mod(key.pc + o)), last: memory.last.hold ?? null }); if (hold.length) memory.last.hold = hold.at(-1).m; tracks.gtr2.push(...P.sing(hold, { bank: 'gtr', pal: 'none', plain: true, ctx: base, soft: .74 + .2 * sec.e, tune: style.tune || 0 }).map(n => ({ ...n, role: 'hold', sec: sec.i }))); }
+    const riff = idea ? riffSection(sec, idea, { style, key, tl, bpm: chart.bpm, vary: C.variation, seed }) : style.gtr?.type === 'riff' ? riffFor(sec, style, tl, base, memory, R) : null;
+    if (riff?.voice?.length && tracks.gtr2) tracks.gtr2.push(...P.sing(riff.voice, { bank: 'gtr', pal: 'none', plain: true, ctx: base, soft: .92 + .12 * sec.e, tune: style.tune || 0 }).map(n => ({ ...n, role: 'hold', sec: sec.i }))); // the second guitar of a written idea has a line of its own
     // In heavy music your phrase becomes a unison lick where a phrase of ours ends. The riff itself is left alone.
     const lick = heavy && !melody && ['lift', 'open2', 'return', 'peak', 'break'].includes(sec.role) ? pickOne(score.heard?.(sec), style) : null, hits = lick ? unison(lick, sec, style, tl, key) : []; if (hits.length) ledger.push({ kind: 'unison', sec: sec.i, role: sec.role, from: lick.id, heard: lick.bar, way: 'unison', bars: hits.map(h => tl.barAt(h.a).i), said: lick.notes.map(n => ({ t: n.t, d: n.d, m: n.m })) });
     const partKey = { return: 'state', intro: 'state' }[sec.role] || sec.role, before = memory.now || {};
     let mood = null; const ctxFor = (bars, u) => { const a = bars[0].at, z = bars.at(-1).at + bars.at(-1).len; return { ...base, bars, e: mood?.e ?? sec.e, r: R('unit', sec.i, u), changes: tl.changes, range: style.bass.range, riff, beats: (z - a) / T, line: line.filter(n => n.t < z && n.t + n.d > a), handed: handed.filter(h => bars.some(b => b.i === h.bar)).map(h => ({ pc: mod(h.m), a: tl.bars[h.bar].at, z: tl.bars[h.bar].at + tl.bars[h.bar].len })), you: mood?.playing ?? sec.you > .6, space: mood?.space ?? C.space, last: u === units.length - 1, u, sec }; };
     const make = (w, part, ctx) => {
-      if (w === 'drums') return P.drumPart(part, ctx);
+      if (part.cell === 'gaps') part = { ...part, cell: riff?.gaps || [] };
+      if (riff?.mute?.includes(w) || w === 'gtr2' && riff?.idea?.page?.voice) return []; if (w === 'drums') return P.drumPart(part, ctx);
       if (w === 'bass') return P.bassPart(part, { ...ctx, last: memory.last.bass ?? null, again: ctx.u > 0 });
       const spec = style[w], a = ctx.bars[0].at, z = ctx.bars.at(-1).at + ctx.bars.at(-1).len;
       if (spec.type === 'boogie') return P.boogie(part, ctx);
@@ -102,12 +123,14 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
     };
     const settle = (pool, ctx, u, tag) => approach === 'plan' ? blueprint(pool, ctx, u) : approach === 'alone' ? alone(pool, ctx, w => R('solo', w, tag), C.variation) : negotiate(pool, ctx);
 
+    // A surprise gives way to a tune, to notes you were given and to bars you fixed.
+    const wink = winks.find(e => e.sec === sec.i && !line.some(n => n.t < e.z + T && n.t + n.d > e.a - T) && ![...handed, ...fixed].some(h => h.bar >= e.bar - 1 && h.bar <= e.bar + e.n)); if (wink) ledger.push({ kind: 'surprise', sec: sec.i, bar: wink.bar, n: wink.n, what: wink.kind, words: wink.words });
     // First agree the parts. A section that returns starts from the parts people already know.
     let parts = {}, agreed = sec.e; const agree = (bars, u, why) => {
     const kc = ctxFor(bars, u), pool = {}; agreed = kc.e;
     for (const w of on) {
       if (w === 'lead' || w !== 'drums' && !style[w]) continue;
-      const known = memory.parts[w + partKey], list = locks[w] ? [kept(locks[w], w, style, drummers)] : bare(partsFor(w, style, kc.e, chart, drummers), w, sec);
+      const known = memory.parts[w + partKey], own = locks[w] || had?.sections[sec.i]?.role === sec.role && had.ledger.find(l => l.kind === 'parts' && l.sec === sec.i)?.picks[w], list = own ? [kept(own, w, style, drummers)] : bare(roomFor(partsFor(w, style, kc.e, chart, drummers), style, partKey), w, sec);
       pool[w] = list.map(part => ({ id: part.id, who: w, part, notes: make(w, part, kc), own: (known ? (known.id === part.id ? -.7 : .5) : 0) - Math.log(part.w || 1) * .5 + R('taste', w, part.id)() * .95 - (team?.[w]?.likes?.some(x => part.id.includes(x)) ? .8 : 0) + (part.roles ? (part.roles.includes(partKey) ? -.9 : 1.4) : sec.i && before.key !== partKey && before.parts?.[w]?.id === part.id && !locks[w] && !(w === 'bass' && style.bass.type === 'walk') ? .95 : 0) }));
     }
     const deal = settle(pool, kc, 0, 'p' + sec.i); parts = Object.fromEntries(Object.entries(deal.pick).map(([w, c]) => [w, c.part]));
@@ -137,10 +160,10 @@ export function* rehearse({ chart, style: sid = 'rock', seed = 1, controls = {},
         pool[w] = [{ id: 'yours', who: w, own: 0, busy: busy.length ? busy : null, notes: [...base, ...mine].sort((p, q) => p.t - q.t) }];
       }
       // Next to a changed chord, everyone keeps the rhythm they had and moves only the notes that have to move.
-      if (keep && !mood && keep.near.size && keep.score.tl.bars[bars[0].i]?.at === a0) for (const w of Object.keys(pool)) { const S = ns => new Set(ns.filter(n => n.t >= a0 && n.t < z0 && n.role !== 'hook').map(n => n.t + (n.lane || ''))), old = S(keep.score.tracks[w] || []); pool[w] = pool[w].map(c => { const now = S(c.notes); let same = 0; for (const k of now) if (old.has(k)) same++; return { ...c, own: c.own + 2.4 * (1 - (now.size + old.size ? 2 * same / (now.size + old.size) : 1)) }; }); }
+      const held = mood ? null : keep?.near.size ? keep.score : had; if (held?.tl.bars[bars[0].i]?.at === a0) for (const w of Object.keys(pool)) { const S = ns => new Set(ns.filter(n => n.t >= a0 && n.t < z0 && n.role !== 'hook').map(n => n.t + (n.lane || ''))), old = S(held.tracks[w] || []); pool[w] = pool[w].map(c => { const now = S(c.notes); let same = 0; for (const k of now) if (old.has(k)) same++; return { ...c, own: c.own + (had ? 8 : 2.4) * (1 - (now.size + old.size ? 2 * same / (now.size + old.size) : 1)) }; }); }
       const d = settle(pool, ctx, u, sec.i + ':' + u);
       if (u === 0 && ctx.e >= .5 && sec.role !== 'stop' && d.pick.drums) d.pick.drums = { ...d.pick.drums, notes: crash(d.pick.drums.notes, sec.at, ctx.e) };
-      for (const [w, c] of Object.entries(d.pick)) { const t0 = enterAt(w); let ns = c.notes; if (t0 > bars[0].at) { const z = bars.at(-1).at + bars.at(-1).len; ns = ns.filter(n => n.t >= t0); if (w === 'drums' && t0 >= bars[0].at && t0 <= z) ns.push(...pickMeUp(t0, grid)); } else if (w === 'drums' && t0 && t0 === bars[0].at) ns = crash(ns, t0, .5); for (const h of hits) if (h.a < bars.at(-1).at + bars.at(-1).len && h.z > bars[0].at) ns = together(w, ns, h, style); for (const [p, q] of riff?.stops || []) if (p < bars.at(-1).at + bars.at(-1).len && q > bars[0].at) ns = P.landTogether(w, ns, p, q); if (w === 'drums') ns = P.limbs(ns, chart.bpm); tracks[w].push(...ns.map(n => ({ ...n, sec: sec.i, by: c.id }))); const l = c.notes.filter(n => n.m != null && n.art !== 'ghost').at(-1); if (l) memory.last[w] = l.m; }
+      for (const [w, c] of Object.entries(d.pick)) { const t0 = enterAt(w); let ns = c.notes; if (t0 > bars[0].at) { const z = bars.at(-1).at + bars.at(-1).len; ns = ns.filter(n => n.t >= t0); if (w === 'drums' && t0 >= bars[0].at && t0 <= z) ns.push(...pickMeUp(t0, grid)); } else if (w === 'drums' && t0 && t0 === bars[0].at) ns = crash(ns, t0, .5); for (const h of hits) if (h.a < bars.at(-1).at + bars.at(-1).len && h.z > bars[0].at) ns = together(w, ns, h, style); if (wink && parts[w]) ns = act(w, ns, wink, { bars, tl, style, key, grid, part: parts[w], next: units[u + 1], make: (part, B) => make(w, part, ctxFor(B, u)), stops: B => stops(w, parts[w], ctxFor(B, u), make), tutti: (w, ns, h) => together(w, ns, h, style) }); for (const [p, q] of riff?.stops || []) if (p < bars.at(-1).at + bars.at(-1).len && q > bars[0].at) ns = P.landTogether(w, ns, p, q); if (w === 'drums') ns = P.limbs(ns, chart.bpm); tracks[w].push(...ns.map(n => ({ ...n, sec: sec.i, by: c.id }))); const l = c.notes.filter(n => n.m != null && n.art !== 'ghost').at(-1); if (l) memory.last[w] = l.m; }
       memory.cell ||= {}; for (const [w, c] of Object.entries(d.pick)) memory.cell[w] = c.cell || parts[w].id;
       memory.turn ||= {}; for (const w of Object.keys(d.pick)) memory.turn[w] = d.pick[w].busy?.length ? 0 : (memory.turn[w] ?? 2) + 1;
       ledger.push({ kind: 'bars', sec: sec.i, bar: bars[0].i, extra: Object.entries(d.pick).filter(([, c]) => c.busy?.length).map(([w, c]) => ({ who: w, what: c.id, from: c.busy[0].a, to: c.busy[0].b })), talk: d.log, cost: d.cost, rounds: d.rounds });
@@ -173,6 +196,8 @@ function newHook(chart, style, secs, tl, r) {
   return invent({ cells, unit: T / g, at: t => tl.at(st.at + t).c, key: chart.key, rng: r, kind: style.palette, lo: hs.reg[0], hi: hs.reg[1], start: (hs.reg[0] + hs.reg[1]) / 2 + 1, land: hs.land });
 }
 
+/** In a blend, some cells are only for the sections where the riff rests, and some only for where it plays. */
+const roomFor = (L, style, role) => { if (!style.riffs) return L; const mine = L.filter(c => c.roles ? c.roles.includes(role) : !L.some(q => q.roles?.includes(role))); return mine.length ? mine : L; };
 /** In a breakdown everyone but the drummer keeps to the pattern with the fewest attacks. */
 function bare(L, w, sec) { if (sec.role !== 'break' || w === 'drums' || L.length < 2) return L; const n = c => { const s = String(c.cell); return s.replace(/[^A-Za-z0-9]/g, '').length / s.split(' ').length; }, few = Math.min(...L.map(n)); return L.filter(c => n(c) <= few + 1); }
 function castFor(w, sec, style, C) {
@@ -181,7 +206,7 @@ function castFor(w, sec, style, C) {
   if (sec.role === 'break') return ['drums', 'bass', 'gtr', 'keys'].includes(w) || w === style.hook.by; // extras leave, the four stay on their barest pattern: dropping a whole player fell 5.6 LU
   if (w === 'drums' && style.noDrums) return false;
   if (w === 'gtr2' || w === 'keys2') return style.hook.by === w || sec.e >= .55 + (C.space - .5) * .5 || !!style[w]?.always;
-  return !(w === 'keys' && sec.you > .9 && C.space > .8);
+  return style.ease || !(w === 'keys' && sec.you > .9 && C.space > .8); // for a beginner, somebody always says the chord
 }
 const swingPos = s => { const r = typeof s.swing === 'number' ? s.swing : 1; return r / (1 + r); };
 /** A borrowed groove must state the time this style states. */
@@ -203,7 +228,7 @@ export function partsFor(w, style, e, chart, drummers) {
   if (w !== 'drums') { const L = style[w].cells.filter(inside); return L.length ? L : [style[w].cells[0]]; }
   const L = style.drums.cells.filter(inside), out = L.length ? L.slice() : [style.drums.cells[0]], b = style.drums.bucket && drummers?.grooves[style.drums.bucket];
   if (b && chart.m.sig === '4/4') {
-    const far = x => Math.abs(Math.log(x.bpm / chart.bpm)), ok = b.filter(x => (x.trip === 1) === (style.grid === 3) && far(x) < .38 && steady(x, style) && (style.grid === 3 || Math.abs((x.sw || .5) - swingPos(style)) < .09));
+    const far = x => Math.abs(Math.log(x.bpm / chart.bpm)), ok = b.filter(x => (x.trip === 1) === (style.grid === 3) && far(x) < .38 && (!style.ease || simple(x)) && steady(x, style) && (style.grid === 3 || Math.abs((x.sw || .5) - swingPos(style)) < .09));
     const sh = SHARE[style.id], mine = sh ? ok.filter((_, i) => i % sh[1] === sh[0]) : ok; for (const x of mine.sort((a, c) => far(a) - far(c)).slice(0, 5)) out.push({ id: 'played ' + x.id + ' @' + x.at, human: x, w: style.drums.jazz ? 1.5 : 1.2, e: [0, 1] });
   }
   return out;
@@ -228,7 +253,8 @@ function together(w, ns, h, style) {
   const out = ns.filter(n => n.t < h.a || n.t >= h.z).map(n => n.t < h.a && n.t + n.d > h.a && w !== 'drums' ? { ...n, d: h.a - n.t } : n), tune = style.tune || 0;
   if (w === 'gtr') return [...out, ...P.sing(h.notes, { bank: 'gtr', tune, plain: true, soft: 1, pos: 5 }).map(n => ({ ...n, hit: n.t, k: 'n', tok: 'X', art: null, v: .92 }))];
   if (w === 'bass') { const [lo, hi] = style.bass.range; return [...out, ...h.notes.map(n => { let m = n.m - 12; while (m > hi) m -= 12; while (m < lo) m += 12; return { t: n.t, d: n.d, m, v: .88, art: null, tok: 'R' }; })]; }
-  if (w === 'drums') return [...out, ...ns.filter(n => n.t >= h.a && n.t < h.z && !'KTMFC'.includes(n.lane)), ...h.notes.map(n => ({ t: n.t, lane: 'K', v: .9, d: T }))];
+  if (w === 'drums') return [...out, ...ns.filter(n => n.t >= h.a && n.t < h.z && !'KTMFC'.includes(n.lane)), ...h.notes.map(n => ({ t: n.t, lane: 'K', v: style.swing === 'jazz' ? .58 : .9, d: T }))];
+  if (h.all && w === 'keys') return [...out, ...h.notes.map(n => ({ t: n.t, d: n.d, m: n.m + 12, v: .74, tok: 'x', hand: 'R' }))]; if (h.all && w === 'gtr2') return [...out, ...P.sing(h.notes.map(n => ({ ...n, m: n.m + 12 })), { bank: 'gtr', tune, plain: true, soft: .84, pos: 7 }).map(n => ({ ...n, hit: n.t, k: 'n', tok: 'X', art: null }))]; // a band that isn't loud has everybody on it
   if (w === 'lead') return ns; return out;
 }
 function hookLine(hook, sec, { tl, style, key, C, memory, yours = null }) {
@@ -265,7 +291,8 @@ function riffFor(sec, style, tl, base, memory, R) {
 // ─── Small changes, offered rather than imposed ─────────────────────────────
 function variants(w, notes, ctx, { C, style, drummers, r, part, halt, waited = 3, risk = 0, again = false }) {
   const b = ctx.bars.at(-1), end = b.at + b.len, g = b.m.comp ? 3 : style.grid, un = T / g, V = C.variation, want = V * .55, out = [{ id: 'as written', who: w, notes, own: again ? .3 : 0 }];
-  if (halt || V <= .02) return out;
+  if (!halt && ctx.signs?.length && w !== 'drums' && w !== 'bass' && !['riff', 'pad'].includes(style[w].type)) { const ring = letRing(notes, ctx); if (ring) out.push({ id: 'let it ring', who: w, notes: ring, own: (again ? .3 : 0) + .2 }); }
+  if (halt || V <= .02 || style.riffs && part.cell === 'riff') return out;
   // Whoever embellished last waits. Whoever has waited longest is heard first.
   const manners = [.75, .3, .05, -.08, -.16, -.2][Math.min(5, waited)] + r() * .22 - risk, add = (id, ns, own, busy = null) => out.push({ id, who: w, notes: ns, own: own + (busy ? manners : 0), busy }), cut = a => notes.filter(n => n.t < a), trim = a => cut(a).map(n => n.t + n.d > a ? { ...n, d: a - n.t } : n);
   // The longest accent in the tune, off the first beat, is something to meet.
@@ -280,7 +307,7 @@ function variants(w, notes, ctx, { C, style, drummers, r, part, halt, waited = 3
       if (notes.some(n => n.lane === 'H')) add('lift the hat', notes.map(n => n.lane === 'H' && n.t === end - (g === 4 ? T / 2 : un) ? { ...n, lane: 'O', v: .6, d: un } : n), .3 - want * .7);
     }
   } else if (w === 'bass') {
-    if (part.cell === 'riff') return out;
+    if (part.cell === 'riff' || String(part.cell).includes('N')) return out;
     const nx = ctx.sec.end > end || ctx.next(end - 1) ? ctx.at(end) : null;
     if (nx && !nx.c.nc) {
       const goal = low(nx.c), from = cut(end - T).at(-1)?.m ?? 40, [lo, hi] = style.bass.range, k = g === 3 || r.chance(.5) ? 2 : 3; let m = null;

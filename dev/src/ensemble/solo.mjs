@@ -62,7 +62,7 @@ export function* improvising(score, { bank, book = null, seed = 1, by = 'lead', 
   const all = []; for (const q of runs) { const o = { space: score.controls.space, e: q.e, name: 'run' + q.a }, ns = S.playing ? yield* S.playing(q.a, q.z, o) : S.play(q.a, q.z, o); all.push(...ns); }
   // A horn player's grace note becomes a hammer-on or pull-off when the finger can reach it, and goes when it can't.
   const close = (score.bpm / 60) * T * .075; for (let i = all.length - 2; i >= 0; i--) { const q = all[i + 1]; if (q.t - all[i].t >= close || q.leg) continue; if (Math.abs(q.m - all[i].m) > 3 || q.m === all[i].m) all.splice(i, 1); else q.grace = 1; }
-  all.sort((p, q) => p.t - q.t); all.forEach((n, i) => { const x = all[i + 1]; if (x && x.t > n.t && n.t + n.d > x.t) n.d = x.t - n.t; });
+  all.sort((p, q) => p.t - q.t); all.forEach((n, i) => { const x = all[i + 1], late = x?.placed ? T * .07 : 0; if (x && x.t > n.t && n.t + n.d > x.t + late) n.d = x.t + late - n.t; });
   const notes = sing(all, { bank: 'gtr', pal: score.styleObj.palette, touch: 'line', ctx: { at: score.tl.at, key: score.chart.key, bpm: score.bpm }, soft: 1, tune: score.styleObj.tune || 0, pos: 7, hi: S.w?.hi }).map((n, i) => ({ ...n, role: 'solo' }));
   const spans = runs.map(q => [q.a, q.z]); score.tracks[by] = [...(score.tracks[by] || []).filter(n => !spans.some(([a, z]) => n.t >= a && n.t < z)), ...notes].sort((a, b) => a.t - b.t); score.solo = { said: S.said.map(x => ({ src: x.p?.src ?? x.src, by: x.p?.by ?? x.by, kind: x.p?.kind ?? x.kind, at: x.at, back: x.back })), notes: all, spans: runs.map(q => [q.a, q.z]) }; if (fluent && follow) support(score, runs, S.said, all); return score;
 }

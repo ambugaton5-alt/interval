@@ -4,6 +4,7 @@ import { MODES, mod, parseKey, parseNote, spell, chord, rng, low, homeName } fro
 import { parse, show } from './chart.mjs';
 import { styleOf } from './styles.mjs';
 import { ROADS, SHEETS } from './roads.mjs';
+import { tasteOf } from './choices.mjs';
 
 /**
  * own: the notes, in semitones above home, that set this mode apart. One of them has to be heard.
@@ -41,9 +42,9 @@ export const INSIDE = {
 };
 export const GROUPS = Object.entries(ABOUT).reduce((g, [k, a]) => ((g[a.group] ||= []).push(k), g), {});
 
-const HEAVY = ['metal', 'gallop', 'thrash', 'powermetal', 'doom', 'death', 'blackmetal', 'hardcore', 'djent', 'thall', 'lowriff', 'stoner', 'punk', 'grunge', 'rock', 'prog'], JAZZY = ['swing', 'jazzwaltz', 'bossa', 'neosoul', 'lofi', 'citypop', 'gospel', 'house'], SEVENTHS = ['funk', 'afrobeat', 'disco', 'samba', 'salsa', 'gfunk', 'hiphop', 'dreamwave', 'soul68', 'slowblues', 'shuffle', 'reggae'];
+const HEAVY = ['metal', 'gallop', 'thrash', 'powermetal', 'doom', 'death', 'blackmetal', 'hardcore', 'djent', 'thall', 'lowriff', 'stoner', 'punk', 'grunge', 'rock', 'prog', 'jazzmetal', 'melodicprog', 'funkmetal', 'heavyblues'], JAZZY = ['jazzmetal', 'melodicprog', 'swing', 'jazzwaltz', 'bossa', 'neosoul', 'lofi', 'citypop', 'gospel', 'house'], SEVENTHS = ['funkmetal', 'heavyblues', 'funk', 'afrobeat', 'disco', 'samba', 'salsa', 'gfunk', 'hiphop', 'dreamwave', 'soul68', 'slowblues', 'shuffle', 'reggae'];
 /** Which counted kind of music stands behind each style, and who its relatives are when the count is thin. */
-export const KIND = { metal: 'metal', gallop: 'metal', powermetal: 'metal', thrash: 'extreme', death: 'extreme', blackmetal: 'extreme', doom: 'doom', stoner: 'doom', djent: 'progmetal', thall: 'progmetal', lowriff: 'progmetal', punk: 'punk', hardcore: 'punk', prog: 'progrock', prog70s: 'progrock', math58: 'indie', indie: 'indie', rock: 'rock', grunge: 'alt', shuffle: 'blues', slowblues: 'blues', funk: 'funk', afrobeat: 'afro', motown: 'soul', soul68: 'soul', neosoul: 'neosoul', citypop: 'neosoul', gospel: 'gospel', swing: 'jazz', jazzwaltz: 'jazz', bossa: 'brazil', samba: 'brazil', salsa: 'latin', cumbia: 'latin', rumba: 'latin', dembow: 'latin', reggae: 'reggae', ska: 'reggae', country: 'country', twostep: 'country', bluegrass: 'bluegrass', folk: 'folk', celtic: 'celtic', pop: 'pop', ballad: 'pop', electropop: 'pop', disco: 'disco', italo: 'disco', house: 'electro', acid: 'electro', trance: 'electro', chiptune: 'electro', synthwave: 'synth', dreamwave: 'synth', synthpop: 'synth', lofi: 'rap', hiphop: 'rap', gfunk: 'rap', trap: 'rap' };
+export const KIND = { jazzmetal: 'jazz', melodicprog: 'neosoul', funkmetal: 'funk', heavyblues: 'blues', metal: 'metal', gallop: 'metal', powermetal: 'metal', thrash: 'extreme', death: 'extreme', blackmetal: 'extreme', doom: 'doom', stoner: 'doom', djent: 'progmetal', thall: 'progmetal', lowriff: 'progmetal', punk: 'punk', hardcore: 'punk', prog: 'progrock', prog70s: 'progrock', math58: 'indie', indie: 'indie', rock: 'rock', grunge: 'alt', shuffle: 'blues', slowblues: 'blues', funk: 'funk', afrobeat: 'afro', motown: 'soul', soul68: 'soul', neosoul: 'neosoul', citypop: 'neosoul', gospel: 'gospel', swing: 'jazz', jazzwaltz: 'jazz', bossa: 'brazil', samba: 'brazil', salsa: 'latin', cumbia: 'latin', rumba: 'latin', dembow: 'latin', reggae: 'reggae', ska: 'reggae', country: 'country', twostep: 'country', bluegrass: 'bluegrass', folk: 'folk', celtic: 'celtic', pop: 'pop', ballad: 'pop', electropop: 'pop', disco: 'disco', italo: 'disco', house: 'electro', acid: 'electro', trance: 'electro', chiptune: 'electro', synthwave: 'synth', dreamwave: 'synth', synthpop: 'synth', lofi: 'rap', hiphop: 'rap', gfunk: 'rap', trap: 'rap' };
 export const KIND_NAME = { metal: 'metal', extreme: 'thrash, death and black metal', doom: 'doom and stoner', progmetal: 'prog metal', punk: 'punk', progrock: 'prog rock', indie: 'indie rock', rock: 'classic rock', alt: 'alternative rock', blues: 'blues', funk: 'funk', afro: 'Afropop', soul: 'soul', neosoul: 'neo-soul', gospel: 'gospel', jazz: 'jazz', brazil: 'Brazilian', latin: 'Latin', reggae: 'reggae', country: 'country', bluegrass: 'bluegrass', folk: 'folk', celtic: 'Celtic', pop: 'pop', disco: 'disco', electro: 'electronic', synth: 'synth', rap: 'hip hop' };
 const KIN = [['metal', 'progmetal', 'extreme', 'doom'], ['funk', 'soul', 'neosoul', 'rap', 'afro', 'gospel'], ['jazz', 'brazil', 'neosoul'], ['rock', 'alt', 'indie', 'progrock', 'blues', 'punk'], ['country', 'bluegrass', 'folk', 'celtic'], ['electro', 'synth', 'disco', 'pop'], ['latin', 'reggae', 'brazil']], SUM = {};
 const total = (mode, L) => SUM[mode + L] ??= Object.values(ROADS[mode] || {}).reduce((s, o) => s + L.reduce((a, g) => a + (o[g] || 0), 0), 0);
@@ -52,9 +53,10 @@ export function usage(mode, road, style) { const o = ROADS[mode]?.[road], g = KI
 /** Shapes that live in riffs and in jazz charts, which chord sheets rarely write down. */
 const IDIOM = {
   jazz: { major: ['2 5 1 1', '1 6 2 5', '3 6 2 5'], harmonicMinor: ['2 5 1 1', '1 4 2 5'], melodicMinor: ['2 5 1 1', '1 2 5 1'], dorian: ['1 1 2 2', '1 2 1 2'], minor: ['1 4 7 6'], lydian: ['1 1 2 2'] },
+  blend: { dorian: ['1 4 3 2', '1 2 3 2', '1 1 4 4'], minor: ['1 6 4 7', '1 4 6 7'], phrygian: ['1 2 1 7', '1 1 2 3'], lydian: ['1 2 7 1', '1 1 2 2'], mixolydian: ['1 7 4 1', '1 1 7 4'], major: ['1 3 4 2', '4 3 2 1'], harmonicMinor: ['1 4 2 5'], melodicMinor: ['1 4 1 4', '1 2 5 1'] },
   heavy: { phrygian: ['1 1 2 1', '1 2 1 7', '1 2 3 2'], phrygianDominant: ['1 1 2 1', '1 2 1 7'], locrian: ['1 5 1 2', '1 2 1 5'], dorian: ['1 1 4 1', '1 2 3 2'], lydian: ['1 1 2 1'], doubleHarmonic: ['1 1 2 1', '1 2 1 2'] },
 };
-const kindOf = id => ['swing', 'jazzwaltz', 'bossa'].includes(id) ? 'jazz' : HEAVY.includes(id) && !['rock', 'grunge', 'punk'].includes(id) ? 'heavy' : 'songs';
+const kindOf = id => ['jazzmetal', 'melodicprog'].includes(id) ? 'blend' : ['swing', 'jazzwaltz', 'bossa'].includes(id) ? 'jazz' : HEAVY.includes(id) && !['rock', 'grunge', 'punk'].includes(id) ? 'heavy' : 'songs';
 /** In these modes the fifth chord pulls hard enough that home needs no other help. */
 const PULLS_HOME = ['major', 'harmonicMinor', 'melodicMinor', 'hungarianMinor'];
 /** How a genre dresses its chords: 0 triads, 1 sevenths, 2 ninths and beyond. */
@@ -89,6 +91,22 @@ export function numeral(c, K) { if (c.nc) return 'N.C.'; const i = mod(c.rl - K.
 /** How common a loop is, in words that can be checked. */
 export const usedBy = u => !u ? '' : u.songs >= 5 ? `${u.songs.toLocaleString('en')} ${KIND_NAME[u.kind]} songs use it` : u.all > 1 ? `${u.all.toLocaleString('en')} songs use it` : '';
 
+/** The other notes that could be home for exactly these seven: C for the notes of D Dorian, G minor for those of C Lydian dominant. Steps above home. */
+const RIVALS = new Map(), rivalsOf = K => { let R = RIVALS.get(K.mode); if (!R) { const S = MODES[K.mode]; R = []; for (const m of ['major', 'minor', 'harmonicMinor', 'melodicMinor']) for (const o of S) if (o && MODES[m].every(s => S.includes(mod(s + o)))) R.push({ o, minor: m !== 'major', mode: m }); RIVALS.set(K.mode, R); } return R; };
+const standing = c => !c.nc && (c.bass == null || c.bass === c.root);
+/** Where a row of chords, going round, resolves into a home that isn’t the one you are practicing. A dominant falling a fifth or a leading-note chord rising a half step is the strongest thing harmony can say, and one is enough. A held bass note takes the floor away from it. */
+export function falls(K, row) {
+  const out = [], n = row.length; if (n < 2) return out;
+  for (const r of rivalsOf(K)) { const t = mod(K.pc + r.o); row.forEach((a, i) => { const b = row[(i + 1) % n]; if (a.root === b.root || b.root !== t || !standing(a) || !standing(b) || b.third !== (r.minor ? 'b3' : '3') || b.fifth !== '5') return; const gap = mod(a.root - t); if (gap === 7 && a.third === '3' && a.fifth === '5' || gap === 11 && a.third === 'b3' && a.fifth === 'b5') out.push({ at: i, from: a.sym, to: b.sym, home: spell(b.rl, t, true) + (r.minor ? ' minor' : ' major') }); }); }
+  return out;
+}
+/** A quieter way to lose home: another steady chord is simply there more, or as much and arrived at last. */
+export function leans(K, row) {
+  const n = row.length, mine = row.filter(c => c.root === K.pc && standing(c)).length;
+  for (const r of rivalsOf(K)) { const t = mod(K.pc + r.o), seat = c => c.root === t && standing(c) && c.third === (r.minor ? 'b3' : '3') && c.fifth === '5', count = row.filter(seat).length; if (!count) continue; if (row.some((a, i) => { const b = row[(i + 1) % n]; return seat(b) && standing(a) && a.root !== b.root && (count > mine || count === mine && i === n - 2 && [5, 7, 10].includes(mod(a.root - t))); })) return spell(row.find(seat).rl, t, true) + (r.minor ? ' minor' : ' major'); }
+  return null;
+}
+
 /** Does this chart sound like the mode it claims? Read as a listener would: what is heard most, what is heard first, and which note feels like the floor. */
 export function check(chart, key = chart.key) {
   const ch = typeof chart === 'string' ? parse(chart, { key: key?.name || key }) : chart, K = parseKey(key?.name || key), A = ABOUT[K.mode], S = new Set(K.scale.map(n => n.pc)), rel = A?.pull ? K.scale[A.pull - 1].pc : null, X = ch.bars.flatMap((b, i) => b.chords.map(c => ({ ...c, bar: i, first: c.t === 0 }))).filter(x => !x.c.nc), len = X.reduce((s, x) => s + x.d, 0) || 1, say = [], wrong = [];
@@ -97,7 +115,8 @@ export function check(chart, key = chart.key) {
   if (rel != null) X.forEach((x, i) => { const p = X[(i + X.length - 1) % X.length], big = x.c.third === '3' && x.c.root === rel; if (!big) return; steal += x.d / len * (x.bar % 4 === 0 ? 2 : 1) * (.6 + A.drag); if (mod(p.c.root - x.c.root) === 7 && p.c.third === '3' && X.length > 1) { steal += .5; say.push(`${p.sym} to ${x.sym} sounds like a cadence into ${spell(x.c.rl, x.c.root, true)} major, not ${K.name}.`); } });
   const rivals = {}; for (const x of X) if (low(x.c) !== K.pc) rivals[low(x.c)] = (rivals[low(x.c)] || 0) + x.d / len; const rival = PULLS_HOME.includes(K.mode) ? 0 : Math.max(0, ...Object.values(rivals)), hold = A?.hold || .2, start = X[0] && X[0].c.root === K.pc, name = o => { const n = K.scale.find(s => s.pc === mod(K.pc + o)); return n ? spell(n.l, n.pc, true) : ''; };
   if (wrong.length) say.push(`Outside the scale: ${wrong.map(w => `${w.sym} (${w.notes.join(', ')})`).join('; ')}.`); if (!tell && A) say.push(`${owed(A).map(name).join(' and ')} never sounds, so nothing here says ${A.label} yet.`); if (home < hold) say.push(`${spell(K.l, K.pc, true)} is home, but it isn’t heard enough to feel like it.`); if (rival > home + .01) say.push(`${Object.entries(rivals).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([p]) => { const n = K.scale.find(s => s.pc === +p); return n ? spell(n.l, n.pc, true) : ''; })} is heard more than ${spell(K.l, K.pc, true)}, so it may start to feel like home.`);
-  return { ok: !wrong.length && tell > 0 && home >= hold - .001 && rival <= home + .01 && steal < .8, inside: !wrong.length, wrong, home: +home.toFixed(2), tell: +tell.toFixed(2), steal: +steal.toFixed(2), start, say, score: (wrong.length ? -2 * wrong.length : 0) + (tell ? 1 - Math.abs(tell - .4) : -2) + Math.min(home, .55) * 1.6 - steal * 1.5 + (start ? .5 : 0) };
+  const away = A && tasteOf().rest ? falls(K, X.map(x => x.c)) : []; for (const f of away.slice(0, 2)) say.push(`${f.from.replace(/#/g, '♯')} to ${f.to.replace(/#/g, '♯')} is a cadence into ${f.home}, so home moves there.`);
+  return { ok: !wrong.length && tell > 0 && home >= hold - .001 && rival <= home + .01 && steal < .8 && !away.length, falls: away, inside: !wrong.length, wrong, home: +home.toFixed(2), tell: +tell.toFixed(2), steal: +steal.toFixed(2), start, say, score: (wrong.length ? -2 * wrong.length : 0) + (tell ? 1 - Math.abs(tell - .4) : -2) + Math.min(home, .55) * 1.6 - steal * 1.5 + (start ? .5 : 0) };
 }
 
 const say1 = (K, x) => { const A = ABOUT[K.mode], c = x.find(q => q.own.length && !q.home) || x.find(q => q.own.length); if (!c) return A.listen; const sym = c.sym.replace(/#/g, '♯').replace(/([A-G\d])b/g, '$1♭'), name = o => { const s = K.scale.find(s => s.pc === mod(K.pc + o)); return spell(s.l, s.pc, true); }, says = o => noteSays(K.mode, o), root = c.own.find(o => c.c.root === mod(K.pc + o)); if (root != null) return `${sym} stands on ${says(root)}.`; return c.own.length === 1 ? `${sym} holds ${name(c.own[0])}: ${says(c.own[0])}.` : `${sym} holds ${c.own.map(o => `${name(o)}, ${says(o).split(',')[0]}`).join(', and ')}.`; };
@@ -113,7 +132,7 @@ const where = (K, x) => { const A = ABOUT[K.mode], L = [...new Set(x.filter(q =>
  */
 export function progressions(key, { style = 'rock', bars = 4, moving = 'more', rich = null, seed = 1, count = 3, pedal = null } = {}) {
   const K = parseKey(key), A = ABOUT[K.mode]; if (!A) throw Error(`I don’t have progressions for ${K.mode} yet.`);
-  const lush = rich ?? dress(style), C = Object.fromEntries(chordsOf(K, lush).map(x => [x.d, x])), r = rng('road', seed, K.name, style, bars, moving), D = Object.keys(C).map(Number), power = heavy(style), st = styleOf(style), thin = total(K.mode, ['all']) < 400;
+  const lush = rich ?? dress(style), C = Object.fromEntries(chordsOf(K, lush).map(x => [x.d, x])), r = rng('road', seed, K.name, style, bars, moving), D = Object.keys(C).map(Number), power = heavy(style), rest = tasteOf().rest, round = L => { const R = L.map(q => q.c); return !falls(K, R).length && !leans(K, R); }, st = styleOf(style), thin = total(K.mode, ['all']) < 400;
   const own = x => owed(A).some(o => [x.c.root, mod(x.c.root + 7)].includes(mod(K.pc + o))); // a power chord only tells you its root and fifth
   /** How well a row of chords hangs together and keeps home where it is. `from` is where it may start. */
   const weigh = (road, answer = false) => {
@@ -133,15 +152,17 @@ export function progressions(key, { style = 'rock', bars = 4, moving = 'more', r
     (IDIOM[kindOf(style)]?.[K.mode] || []).forEach((x, i) => { const R = x.split(' ').map(Number); if (moving !== 'two') put(R, (kindOf(style) === 'jazz' ? 2.9 : 1.6) - i * .15); });
     for (const x of Object.keys(ROADS[K.mode] || {})) { const R = x.split(' ').map(Number); if (want(R.length)) for (const y of lay(R)) put(y, worth(x), { from: x }); } if (thin) for (const x of A.roads) { const R = x.split(' ').map(Number); if (want(R.length)) for (const y of lay(R)) put(y, 1); }
     const n = moving === 'two' ? 2 : 4, go = p => { if (p.length === n) return put(p, 0); for (const d of D) go([...p, d]); }; go([1]);
+    // Sometimes the only chord that holds the mode’s note is the one that pulls away from home: F minor in C Mixolydian ♭6. Players keep it by holding the home note under it.
+    if (rest && moving !== 'song') for (const d of D) if (d !== 1 && C[d].own.length && !C[d].unstable && !round([C[1], C[d]])) { const road = moving === 'two' ? [1, d] : [1, d, 1, d], v = weigh(road); if (v != null) out.push({ road, from: '1 ' + d, L: road.map(q => C[q]), v: v + worth('1 ' + d) + (moving === 'two' ? -.4 : .5), drone: true }); }
   }
   const done = [], same = (a, b) => a.from === b.from || a.road.length > 2 && a.road.filter((d, i) => d === b.road[i]).length >= a.road.length - 1 || a.road.length > 2 && a.road.length === b.road.length && new Set(a.road).size === new Set(b.road).size && a.road.every(d => b.road.includes(d));
   for (const x of out.sort((a, b) => b.v - a.v)) {
     if (done.length >= count) break; if (done.some(d => same(d, x))) continue; let L = x.L, answer = null;
     if (moving === 'song') { // the answer starts somewhere else, brings something the first half left out, and leads home
       const T4 = []; for (const a of D) if (a !== 1) for (const b of D) for (const c of D) for (const d of D) { if (a === b || b === c || c === d || d === 1) continue; const R = [a, b, c, d], v = weigh(R, true); if (v == null) continue; const fresh = R.filter(q => !x.road.includes(q)).length; T4.push([v + (fresh ? .35 : -.4) - (a === x.road[0] ? 1 : 0) + worth(short(R.includes(1) ? [...R.slice(R.indexOf(1)), ...R.slice(0, R.indexOf(1))] : [1, ...R.slice(0, 3)])) * .45 + r() * .3, R]); }
-      answer = T4.sort((a, b) => b[0] - a[0])[0]?.[1]; if (answer) L = [...L, ...answer.map(d => C[d])];
+      answer = T4.sort((a, b) => b[0] - a[0]).find(a => !rest || round([...L, ...a[1].map(d => C[d])]))?.[1]; if (answer) L = [...L, ...answer.map(d => C[d])];
     }
-    const hold = x.drone || pedal, home = spell(K.l, K.pc), names = L.map(q => hold && !q.home ? q.sym + '/' + home : q.sym), cells = [], row = N => { const each = Math.max(1, Math.floor(bars / N.length)), o = []; for (const s of N) for (let i = 0; i < each; i++) o.push(s); while (o.length < bars) o.push(N.at(-1)); if (N.length > bars) { o.length = 0; const k = Math.ceil(N.length / bars); for (let i = 0; i < N.length; i += k) o.push(N.slice(i, i + k).join(' ')); } return o; };
+    const hold = x.drone || pedal; if (rest && !hold && !round(L)) continue; const home = spell(K.l, K.pc), names = L.map(q => hold && !q.home ? q.sym + '/' + home : q.sym), cells = [], row = N => { const each = Math.max(1, Math.floor(bars / N.length)), o = []; for (const s of N) for (let i = 0; i < each; i++) o.push(s); while (o.length < bars) o.push(N.at(-1)); if (N.length > bars) { o.length = 0; const k = Math.ceil(N.length / bars); for (let i = 0; i < N.length; i += k) o.push(N.slice(i, i + k).join(' ')); } return o; };
     if (answer) { const half = Math.max(4, bars >> 1), each = half / 4, a = names.slice(0, 4), b = names.slice(4); cells.push('[A]'); for (const s of a) for (let i = 0; i < each; i++) cells.push(s); cells.push('[B]'); for (const s of b) for (let i = 0; i < each; i++) cells.push(s); } else cells.push(...row(names));
     const text = (cells.map(s => s[0] === '[' ? s + ' ' : '| ' + s + ' ').join('') + '|').replace(/^\[A\] /, '[A] '), ck = check(parse(text, { key: K.name, meter: st.meter || '4/4' })); if (!ck.inside || !ck.tell || ck.steal >= .8 || !answer && !ck.ok) continue;
     const u = usage(K.mode, x.from, style); done.push({ style, key: K.name, bpm: st.bpm, meter: st.meter || '4/4', seed: seed + done.length, text, numerals: L.map(q => numeral(q.c, K)), why: say1(K, L), where: where(K, L), feel: A.feel, check: ck, road: x.road, from: x.from, degrees: L.map(q => q.d), used: u.songs || u.all ? u : null });

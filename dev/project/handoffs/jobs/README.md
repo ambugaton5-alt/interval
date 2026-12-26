@@ -26,7 +26,9 @@ Run two at a time ([lane rule 2](../../LANES.md)). Jobs marked *report only* cha
 
 All of Astra's branches up to 25 December, 15:00, are on `one-neck` and in use: `rhythm`, `pictures`, `real-music`, `both-takes`, `patient-tuner`, `find-the-answer`, `homes`, `true-figures`, `way-out`, `other-places`, `last-demonstrations`, `find-and-return`, `figure-voices`, `lesson-words-2`, `safe-hands`, `one-page`, `where-i-was`, `printed-ideas`, `same-moves`, `wording-changes`, `theory-map`, `one-sound`, `far-pictures`, `lesson-beats` and `saved-songs`, whose two patches are in. `claude/living-ink` is joined up to `f248e23c`. The reports are here too: `lesson-check-1` to `4`, `lesson-wording`, `second-look` and `scale-loops` beside this page, and the [full audit](../../audit/2026-12-astra-full/START-HERE.md).
 
-Not joined, because they are not finished: `claude/spotlight` (its own note says in progress, and it starts from the page as it was this morning, so six files clash) and `claude/band-brain` (three pairs wait for Owner's ears). `claude/tone-and-band` is research for a listening test that has not been held.
+Joined that evening: `steady-beat`, `pc-day`, `claude/living-ink` up to `f248e23` and `claude/band-brain` up to `4b8eb9a`, for metal and prog only.
+
+Not joined: `claude/spotlight` (finished, never run on a graphics card, judged by itself first), `already-drawn`, `chord` and `distance` (finished, next in line), `claude/grips` (being redrawn) and the improviser on `claude/band-brain` (unheard). `claude/tone-and-band` is research for a listening test that has not been held.
 
 ### wording-changes
 **Why.** `lesson-wording` found 294 sentences whose shortest true wording is known, and 63 it wasn't sure of.

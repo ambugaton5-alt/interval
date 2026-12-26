@@ -59,4 +59,8 @@ export const TRIM = {
   "prog": {"drums":0.17,"bass":2.65,"gtr":0.31,"gtr2":13.08,"keys":2.65,"gtrR":0.31,"master":0.37},
   "math58": {"drums":0.52,"bass":5.64,"gtr":14.85,"gtr2":0.71,"keys":2.54,"master":0.79},
   "prog70s": {"drums":0.82,"bass":2.56,"gtr":4.19,"gtr2":4.49,"keys":1.69,"keys2":-2.65,"master":0.7},
+  "jazzmetal": {"drums":-0.44,"bass":3.82,"gtr":-0.89,"gtrR":-0.89,"gtr2":9.31,"keys":5.32,"master":0.75},
+  "melodicprog": {"drums":0.03,"bass":2.89,"gtr":-1.35,"gtrR":-1.35,"gtr2":11.07,"keys":4.94,"keys2":-5.99,"master":0.48},
+  "funkmetal": {"drums":0.41,"bass":4.73,"gtr":1.24,"gtrR":1.24,"gtr2":1,"master":1.34},
+  "heavyblues": {"drums":2.29,"bass":4.54,"gtr":1.18,"gtrR":1.18,"keys":2.97,"lead":-4.43,"master":1.66},
 };

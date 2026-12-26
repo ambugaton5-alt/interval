@@ -1,0 +1,6 @@
+// What somebody types when they want to play, and what only looks like it.   node dev/render/face/over-ask.test.mjs
+import assert from 'node:assert/strict'; import { createRequire } from 'node:module'; import path from 'node:path';
+const root = path.resolve(import.meta.dirname, '../../..') + '/', { over } = await createRequire(root)(root + 'dev/render/face/tools/engines.cjs').load('over'), said = q => { const a = over.ask(q); return a && [a.tonic, a.scale, a.style].join(' '); };
+const YES = { 'A blues shuffle': 'A blues shuffle', 'E blues slow': 'E blues slowblues', 'A blues': 'A blues shuffle', 'blues in e': 'E blues shuffle', 'A blues funk': 'A blues funk', 'D blues rock': 'D blues rock', 'D dorian funk': 'D dorian funk', 'E phrygian prog metal': 'E phrygian lowriff', 'F lydian symphonic prog': 'F lydian prog70s', 'A harmonic minor classic metal': 'A harmonicMinor gallop', 'E minor doom metal': 'E minor doom', 'D dorian jazz swing': 'D dorian swing', 'A minor jazz waltz': 'A minor jazzwaltz' };
+const NO = ['Play C and G', 'C and G', 'D and A chords', 'G to C', 'E blues g', 'A blues zzz', 'C', 'blues', 'G latin'];
+for (const [q, want] of Object.entries(YES)) assert.equal(said(q), want, q); for (const q of NO) assert.equal(said(q), null, q); console.log(`${Object.keys(YES).length} understood, ${NO.length} left alone`);

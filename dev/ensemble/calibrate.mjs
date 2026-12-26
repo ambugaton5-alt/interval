@@ -6,6 +6,7 @@ const BAL = {
   shuffle: { bass: -.8, gtr: -2.8, gtr2: -.8, keys: -6 }, funk: { bass: -.3, gtr: -4, gtr2: -4.5, keys: -7.5 }, slowblues: { bass: -1, gtr: -5, keys: -9.5, lead: -.3 },
   rock: { bass: -1.2, gtr: -3.8, gtrR: -3.8, gtr2: -4.2, keys: -10 }, grunge: { bass: -.8, gtr: -3.6, gtrR: -3.6, gtr2: -4.5 }, soul68: { bass: -.5, gtr: -5.5, gtr2: -2, keys: -5, keys2: -7.5 },
   neosoul: { bass: .3, gtr: -7, gtr2: -3.6, keys: -3.6 }, swing: { bass: .6, gtr: -9.5, keys: -3.2, lead: -.8 }, gallop: { bass: -2.2, gtr: -3.2, gtrR: -3.2, gtr2: -1.8, gtr3: -2.6 }, lowriff: { bass: -1.4, gtr: -2.2, gtrR: -2.2, gtr2: -2.8, keys: -11 },
+  jazzmetal: { bass: -.8, gtr: -3.4, gtrR: -3.4, gtr2: -5, keys: -9.5, lead: -1.6 }, melodicprog: { bass: -1.3, gtr: -3.4, gtrR: -3.4, gtr2: -4, keys: -9.5, keys2: -11.5, lead: -1.6 }, funkmetal: { bass: -.4, gtr: -3, gtrR: -3, gtr2: -4.8, lead: -1.6 }, heavyblues: { bass: -.8, gtr: -2.8, gtrR: -2.8, keys: -9.5, lead: -.6 },
 };
 /** Defaults by job. The player who has the tune sits just under the drums; pads sit well back. */
 function targets(st) {

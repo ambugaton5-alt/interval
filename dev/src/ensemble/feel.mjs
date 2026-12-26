@@ -26,7 +26,7 @@ const level = e => .68 + .36 * e;
  * and two limbs that mean to land together are about 11 ms apart, the kick a little early.
  * Heavy styles are played tight on records, and the listening tests of 5 December chose the tight version of funk, hip-hop, bossa, ska and salsa.
  */
-const LOOSE = { funk: [.9, .4], hiphop: [.8, .4], bossa: [.8, .4], samba: [.8, .5], ska: [.8, .4], salsa: [.8, .4], cumbia: [.8, .5], rumba: [.8, .5], disco: [.7, .3], citypop: [.7, .35], reggae: [.9, .6], gallop: [.55, .3], metal: [.5, .22], thrash: [.5, .25], powermetal: [.5, .22], death: [.45, .2], blackmetal: [.45, .3], djent: [.45, .18], thall: [.45, .18], lowriff: [.6, .28], prog: [.65, .35], hardcore: [.6, .4], punk: [.8, .6], doom: [.9, .7], stoner: [.95, .75], math58: [.8, .45], swing: [1, .7], jazzwaltz: [1, .7] };
+const LOOSE = { jazzmetal: [.7, .4], melodicprog: [.65, .3], funkmetal: [.75, .35], heavyblues: [1, .9], funk: [.9, .4], hiphop: [.8, .4], bossa: [.8, .4], samba: [.8, .5], ska: [.8, .4], salsa: [.8, .4], cumbia: [.8, .5], rumba: [.8, .5], disco: [.7, .3], citypop: [.7, .35], reggae: [.9, .6], gallop: [.55, .3], metal: [.5, .22], thrash: [.5, .25], powermetal: [.5, .22], death: [.45, .2], blackmetal: [.45, .3], djent: [.45, .18], thall: [.45, .18], lowriff: [.6, .28], prog: [.65, .35], hardcore: [.6, .4], punk: [.8, .6], doom: [.9, .7], stoner: [.95, .75], math58: [.8, .45], swing: [1, .7], jazzwaltz: [1, .7] };
 export const looseness = st => st.exact ? [0, 0] : LOOSE[st.id] || [.95, .7];
 
 /**
@@ -47,7 +47,7 @@ export function arc(score) {
 
 export class Clock {
   constructor(score, { exact = false, from = 0 } = {}) {
-    const st = score.styleObj, bpm = score.bpm; exact ||= !!st.exact; Object.assign(this, { free: exact ? 0 : looseness(st)[1], bpm, exact, st, grid: score.chart.m.comp ? 3 : st.grid, r: score.chart.m.comp ? 2 : exact ? (st.grid === 3 ? 2 : 1) : swingOf(st, bpm), beat: 60 / bpm, seed: score.seed, from });
+    const st = score.styleObj, bpm = score.bpm; exact ||= !!st.exact; Object.assign(this, { free: exact ? 0 : looseness(st)[1], bpm, exact, st, grid: score.chart.m.comp ? 3 : st.grid, r: score.chart.m.comp ? 2 : exact ? (st.grid === 3 ? 2 : 1) : st.grid === 4 && score.casting?.r || swingOf(st, bpm), beat: 60 / bpm, seed: score.seed, from });
     this.drift = [0]; const g = rng(score.seed, 'drift'); this.g = g; this.own = {};
   }
   slow(k, who) { // correlated wander, a few milliseconds, clamped
@@ -71,10 +71,13 @@ export class Performer {
   hear(ns) { for (const n of ns) if ('KS'.includes(n.lane)) this.drum.set(n.t, n.off || 0); }
   /** `base` is where this pass of a loop begins, in seconds. */
   note(ch, n, { base = 0, touch = 1, tag = ch } = {}) {
+    if (n.of) { // the same hit again, somewhere else (pairs.mjs). Its moment, length and strength are those of the first one, and only what was moved is moved
+      const e = this.note(ch, n.of, { base, touch, tag }), ticks = t => Math.round(t / T * 60 / this.score.bpm * SR); return { ...e, f: Math.max(0, e.f + ticks(n.t - n.of.t + (n.late || 0))), d: Math.max(480, e.d + ticks(n.longer || 0)), m: n.fret ?? n.m, lane: n.lane, s: n.s, t: n.t };
+    }
     const { score, ck, exact } = this, st = score.styleObj, P = this.who(ch), line = ch === 'lead' || ch === 'gtr3'; let off = n.off || 0, w = 1;
     if (ch === 'drums') { if (n.lane === 'S' || n.lane === 'X') off += st.lag?.snare || 0; if (n.lane === 'P') off += st.lag?.foot || 0; }
-    else { if (this.drum.has(n.t)) off += this.drum.get(n.t) * .4; if ((line || n.role === 'hook') && st.swing === 'jazz' && n.t % T === 0 && n.d <= T) off += 60000 / score.bpm * .07; }
-    let plus = 0; if (ch === 'drums' && n.tag !== 'count' && this.loose[0]) { const [touch, time] = this.loose, g = rng(score.seed, 'limb', n.t, n.lane), j = rng(score.seed, 'body', n.t), three = q => q() + q() + q() - 1.5, w = n.human ? .7 : 1; off += time * w * (three(g) * 15 + three(j) * 12 + (n.lane === 'K' ? -2 : 0)); plus = touch * w * three(g) * (n.v < .36 ? .12 : 'HRBO'.includes(n.lane) ? .27 : 'CP'.includes(n.lane) ? .16 : .22); }
+    else { if (this.drum.has(n.t) && !n.placed) off += this.drum.get(n.t) * .4; if ((line || n.role === 'hook') && st.swing === 'jazz' && !n.placed && n.t % T === 0 && n.d <= T) off += 60000 / score.bpm * .07; }
+    let plus = 0; if (ch === 'drums' && n.tag !== 'count' && this.loose[0]) { const [touch, time] = this.loose, g = rng(score.seed, 'limb', n.t, n.lane), j = rng(score.seed, 'body', n.t), three = q => q() + q() + q() - 1.5, w = n.human === 2 ? 0 : n.human ? .7 : 1; off += time * w * (three(g) * 15 + three(j) * 12 + (n.lane === 'K' ? -2 : 0)); plus = touch * w * three(g) * (n.v < .36 ? .12 : 'HRBO'.includes(n.lane) ? .27 : 'CP'.includes(n.lane) ? .16 : .22); }
     const free = ch === 'drums' || n.role === 'solo' ? 0 : HAND[ch] ?? (/^gtrR?$/.test(ch) ? score.controls?.strum || 0 : 0);
     if (free && this.loose[0]) { // the whole hand together, then each finger, over a slow swell of a couple of bars
       const at = n.hit ?? n.t, h = rng(score.seed, 'hand', ch, at), k = rng(score.seed, 'finger', ch, n.t, n.m), bars = at / (score.chart.m.len * 2.3), s = i => rng(score.seed, 'swell', ch, i)() * 2 - 1, i = Math.floor(bars), u = bars - i, slow = s(i) * (1 - u) + s(i + 1) * u, held = n.d > 2.5 * T ? .6 : 1;
@@ -83,7 +86,7 @@ export class Performer {
     if (P) { off += P.place || 0; w *= P.touch || 1; }
     if (ch === 'gtrR' && !exact) { const h = rng(score.seed, 'second take', n.t); off += h() * 9 - 3; w *= .93 + h() * .1; }
     const a = ck.at(n.t, ch, exact ? (ch === 'drums' ? 0 : n.off || 0) : off), z = ck.at(n.t + n.d, ch, 0), v = Math.max(.05, Math.min(1, n.v * this.dyn(n.t) * w * touch + plus));
-    return { f: Math.max(0, Math.round((a + base + this.lead) * SR)), ch, k: 'on', id: ++this.id, tag, m: n.fret ?? n.m, v, d: Math.max(480, Math.round((z - a) * SR)), lane: n.lane, s: n.s, art: n.art || undefined, bend: n.bend || undefined, vib: n.vib || undefined, leg: n.leg || undefined, from: n.from, gms: n.gms, swell: n.swell, t: n.t };
+    return { f: Math.max(0, Math.round((a + base + this.lead) * SR)), ch, k: 'on', id: ++this.id, tag, m: n.fret ?? n.m, v, d: Math.max(480, Math.round((z - a) * SR)), lane: n.lane, s: n.s, art: n.art || undefined, bend: n.bend || undefined, vib: n.vib || undefined, leg: n.leg || undefined, from: n.from, gms: n.gms, swell: n.swell, t: n.t, ...(n.take != null ? { take: n.take } : {}) };
   }
 }
 /** Everything the stage needs for a finished score, in frames. */

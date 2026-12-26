@@ -1,6 +1,6 @@
 # Ensemble
 
-A music engine for Interval that writes, plays and listens. It lives beside the current Jam band and changes nothing in it. To remove it, delete `dev/ensemble/`, `dev/src/ensemble/` and its tests: `ensemble.mjs`, `modes.mjs`, `studio_live.mjs`, `practice_page.cjs` and `tab_read.mjs` in `dev/tests/`.
+A music engine for Interval that writes, plays and listens. It lives beside the current Jam band and changes nothing in it. To remove it, delete `dev/ensemble/`, `dev/src/ensemble/` and its tests: `ensemble.mjs`, `modes.mjs`, `soloist.mjs`, `band_brain.mjs`, `pairs.mjs`, `riffs.mjs`, `talk.mjs`, `tunes.mjs`, `blends.mjs`, `easier.mjs`, `idiom.mjs`, `surprise.mjs`, `studio_live.mjs`, `practice_page.cjs` and `tab_read.mjs` in `dev/tests/`.
 
 ## Try it
 
@@ -23,13 +23,21 @@ Add `?light` for the phone recordings on a computer, `?best` for the full ones o
 
 ## Backing tracks to practice over
 
-You choose a home note, one of 14 scales, one of 59 styles and a length. It offers three progressions at a time.
+You choose a home note, one of 14 scales, one of 63 styles and a length. It offers three progressions at a time.
 
 - **The chords belong to the scale.** They are stacked from it (`modes.mjs`), then checked: nothing outside the scale, the note that makes the mode is really heard, and no other chord starts to feel like home. Loops that songs of that genre use come first. The counts in `roads.mjs` come from 680,000 chord sheets (`mine-roads.mjs`).
 - **So does the band.** With `stay` on, nobody leaves the scale: no walk-ups, passing notes or grace chords from outside. Turn it off for the usual ones.
 - **Sounds.** If the recordings in `G:/interval-sounds` are there, the band plays live through them with the same amps and mix as a finished track (`live/`). Every player has a processor thread of their own and works about half a second ahead. Changes to the music land at the next bar line. Mutes and levels answer at once.
 - **Disk space.** The first time a sound is used it is prepared and kept in `G:/interval-band/cache`. All styles together need roughly 1.5 to 3 GB.
 - **Loudness.** The first time a style is played, the whole band is eased to -16 LUFS, the level of a finished track. It starts there from then on.
+
+### Made easier
+
+Any of it can be made easier, in any style: slower, home and one other chord for two bars each, and a band that says every chord where it arrives. The other chord is the one with the note that makes the scale. A metal riff becomes one you could play yourself (`gentle.mjs`).
+
+### Now and then
+
+Two or three times in three minutes the band does something together that you didn't expect: it stops and leaves you the bar, arrives half a beat early, drops to bass and drums, or plays one line in unison. The page says what it was. “Changes as it goes” says how often, and at nothing it never happens (`surprise.mjs`).
 
 ### A soloist to trade with
 
@@ -43,6 +51,20 @@ Under “Push yourself”, a soloist can trade four bars with you or play all th
 How they learned: `brain/README.md`.
 
 Song counts: Chordonomicon by Kantarelis and others, 2024, CC BY-NC 4.0. Only the counts are kept, for private use.
+
+## Learned from people
+
+In 25 styles the band plays what it learned from 336 pieces by real writers and players: their drums and their way of fitting parts together, on your chords, in your scale. In metal and prog the riffs and basses are its own. It needs a book that is made on your computer, once, in a few minutes:
+
+```
+node dev/ensemble/written/learn.mjs
+```
+
+Without it the band plays as it did before. How it works: `dev/src/ensemble/people/README.md`. What it reads: `written/README.md`.
+
+## Old and new
+
+Changes that nobody has judged by ear yet can each be put back. They are listed in `choices.mjs`. Add `?band=old` to the page's address to hear the band as it was on 24 December 2026, or `?band=new` for everything since. What each one is, and what was measured: `dev/project/handoffs/band-brain.md`.
 
 ## Prepare and check
 

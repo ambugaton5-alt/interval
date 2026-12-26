@@ -1,7 +1,7 @@
 // Turn OGG recordings into 24-bit WAV at their own sample rate, with Chrome's decoder.
 //   node dev/ensemble/sounds/ogg.mjs "guitar-strat/unpacked/BJAM 5" guitar-strat/decoded/strat
-import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module'; import { ROOT } from './fetch.mjs';
-const require = createRequire(path.join(process.env.NODE_PATH || '%USERPROFILE%/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules', 'x.js')), { chromium } = require('playwright');
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module'; import { ROOT } from './fetch.mjs';
+const require = createRequire(path.join(process.env.NODE_PATH || path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules'), 'x.js')), { chromium } = require('playwright');
 const from = path.join(ROOT, process.argv[2]), to = path.join(ROOT, process.argv[3]), files = fs.readdirSync(from).filter(f => /\.ogg$/i.test(f)); fs.mkdirSync(to, { recursive: true });
 const head = f => { const b = fs.readFileSync(path.join(from, f)).subarray(0, 200), at = b.indexOf('\x01vorbis', 0, 'latin1'); if (at < 0) throw Error(f + ' is not Vorbis'); return { sr: b.readUInt32LE(at + 12), kbps: b.readInt32LE(at + 20) / 1000 }; };
 const srv = http.createServer((q, r) => { if (q.url === '/') return r.end('<!doctype html>'); const f = decodeURIComponent(q.url.slice(1)); if (!files.includes(f)) { r.writeHead(404); return r.end(); } fs.createReadStream(path.join(from, f)).pipe(r); }).listen(0, '127.0.0.1'); await new Promise(r => srv.once('listening', r));

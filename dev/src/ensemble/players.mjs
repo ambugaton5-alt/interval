@@ -1,8 +1,9 @@
 // Six kinds of musician. Each turns a written part and the harmony into notes a
 // body could play, and can offer small changes for the others to accept or refuse.
-import { T, mod, tone, low, guides, scaleFor, rng } from './theory.mjs';
+import { levelled } from './touch.mjs'; import { T, mod, tone, low, guides, scaleFor, rng } from './theory.mjs';
 import { grips, hands, connect, finger, GTR } from './hands.mjs';
 import { realise, palette } from './idea.mjs';
+import { crown, signOf } from './tell.mjs';
 
 const ACC = { k: .58, X: .92, x: .72, o: .5, g: .25, S: .9, s: .64, m: .42 };
 export const strip = c => c.replace(/[\s|]/g, '');
@@ -27,15 +28,15 @@ export function slots(cell, grid, bar, n) {
 }
 /** Expand a chord or drum cell over bars into strokes with lengths. */
 export function strokes(cell, grid, bars, hold = '-') {
-  const out = []; for (const b of bars) { const { seg, unit } = slots(cell, grid, b, b.n ?? b.i); for (let i = 0; i < seg.length; i++) if (seg[i] !== '.' && seg[i] !== hold && seg[i] !== '_') { let j = i + 1; while (seg[j] === hold) j++; out.push({ t: b.at + i * unit, slot: i, unit, d: (j - i) * unit, k: seg[i], b }); } else if (seg[i] === '_') out.push({ t: b.at + i * unit, slot: i, unit, d: 0, k: '_', b }); }
+  if (Array.isArray(cell)) return cell.filter(h => bars.some(b => h.t >= b.at && h.t < b.at + b.len)).map(h => ({ ...h })); const out = []; for (const b of bars) { const { seg, unit } = slots(cell, grid, b, b.n ?? b.i); for (let i = 0; i < seg.length; i++) if (seg[i] !== '.' && seg[i] !== hold && seg[i] !== '_') { let j = i + 1; while (seg[j] === hold) j++; out.push({ t: b.at + i * unit, slot: i, unit, d: (j - i) * unit, k: seg[i], b }); } else if (seg[i] === '_') out.push({ t: b.at + i * unit, slot: i, unit, d: 0, k: '_', b }); }
   return out;
 }
 
 // ─── Drums ──────────────────────────────────────────────────────────────────
 export function drumPart(part, ctx) {
-  const out = [], { bars, style, e } = ctx;
+  const out = [], { bars, style, e } = ctx; if (part.cell === 'riff') return (ctx.riff?.kit || []).filter(h => bars.some(b => h.t >= b.at && h.t < b.at + b.len)).map(h => ({ ...h }));
   if (part.human) {
-    const H = part.human, odd = bars.filter(b => b.m.comp || b.len !== 4 * T); if (odd.length) out.push(...drumPart({ cell: style.drums.cells[0].cell }, { ...ctx, bars: odd })); bars.forEach((b, i) => { if (b.m.comp || b.len !== 4 * T) return; const src = H.bars[(part.map ? part.map[i % part.map.length] : i) % H.bars.length]; for (const [s, lane, v, off] of src) out.push({ t: b.at + s * 140, lane, v: v * (.72 + .3 * e), off: off * .5, d: T * 4, human: 1 }); });
+    const H = ctx.taste?.foot ? levelled(part.human, !!style.drums.jazz) : part.human, odd = bars.filter(b => b.m.comp || b.len !== 4 * T); if (odd.length) out.push(...drumPart({ cell: style.drums.cells[0].cell }, { ...ctx, bars: odd })); bars.forEach((b, i) => { if (b.m.comp || b.len !== 4 * T) return; const src = H.bars[(part.map ? part.map[i % part.map.length] : i) % H.bars.length]; for (const [s, lane, v, off] of src) out.push({ t: b.at + s * 140, lane, v: v * (.72 + .3 * e), off: off * .5, d: T * 4, human: 1 }); });
     if (out.length) return out;
   }
   const c = part.cell; if (c.group) { // kick on every group, snare answering inside the longest one
@@ -93,11 +94,13 @@ export function bassPart(part, ctx) {
   const { bars, at, next, style, r } = ctx, [lo, hi] = ctx.range || style.bass.range; let last = ctx.last ?? null; const out = [];
   if (part.cell === 'walk' || part.cell === 'two') return walk(part, ctx, lo, hi, last);
   if (part.cell === 'group') { for (const b of bars) b.m.groups.forEach((g, i) => { const t = b.at + g, end = b.at + (b.m.groups[i + 1] ?? b.len), C = at(t); if (C.c.nc) return; const m = near(low(C.c), last ?? lo + 8, lo, hi), f = C.c.fifth ? near(tone(C.c, C.c.fifth).pc, m, lo, hi) : m; out.push({ t, d: Math.min(end - t, C.end - t) * .9, m: i % 2 && (b.n ?? b.i) % 2 ? f : m, v: i ? .74 : .9, tok: 'R', first: C.t0 === t }); if (end - t > T && ctx.e > .4) out.push({ t: end - T / 2, d: T * .42, m, v: .62, tok: 'R' }); last = m; }); return out; }
+  if (part.cell === 'riff' && ctx.riff?.bass) return ctx.riff.bass.filter(h => bars.some(b => h.t >= b.at && h.t < b.at + b.len)).map(h => ({ ...h }));
   if (part.cell === 'riff') { for (const h of ctx.riff || []) if (h.k !== 'x5' && bars.some(b => h.t >= b.at && h.t < b.at + b.len)) out.push({ t: h.t, d: h.d, m: h.m - 12 < lo ? h.m : h.m - 12, v: h.k === 'X' ? .84 : .66, art: h.k === 'X' ? null : 'short', tok: h.k }); return out; }
   for (const b of bars) {
     const { seg, unit } = slots(part.cell.replace(/\^/g, ''), style.grid, b, b.n ?? b.i), heavy = new Set(); { let raw = strip(part.cell), k = 0; const src = seg.length, all = strip(part.cell.replace(/\^/g, '')).length; for (const ch of raw) { if (ch === '^') { heavy.add(k); continue; } k++; } const off = all > src ? ((b.n ?? b.i) % Math.round(all / src)) * src : 0; if (off) for (const h of [...heavy]) { heavy.delete(h); if (h >= off) heavy.add(h - off); } }
     for (let i = 0; i < seg.length; i++) {
-      const k = seg[i]; if (k === '.' || k === '-') continue; let j = i + 1; while (seg[j] === '-') j++; const t = b.at + i * unit; let d = (j - i) * unit; const C = at(t), c = C.c; if (c.nc) continue; if (C.end && t + d > C.end) d = C.end - t;
+      const k = seg[i]; if (k === '.' || k === '-') continue; let j = i + 1; while (seg[j] === '-') j++; const t = b.at + i * unit; let d = (j - i) * unit; if (k === 'N') { // the four before the one: it belongs to the chord that is coming, and rings into it
+        const C = at(t), z = at(C.end), n = C.end - t > T * .76 ? C : z.t0 === C.end ? z : next(t); if (!n || n.c.nc) continue; const m = near(low(n.c), last ?? lo + 9, lo, hi); out.push({ t, d: (j - i + (seg.length - j > 0 ? 0 : Math.max(0, [...seg].findIndex(x => x !== '.' && x !== '-')))) * unit * .94, m, v: .88, art: null, tok: 'R', first: n !== C, over: true }); last = m; continue; } const C = at(t), c = C.c; if (c.nc) continue; if (C.end && t + d > C.end) d = C.end - t;
       const root = near(low(c), last == null ? (lo + 7) : t === b.at || C.t0 === t ? Math.min(last, lo + 12) : last, lo, Math.min(hi, lo + 14)), rel = s => { let m = root + s; if (m > hi) m -= 12; if (m < lo) m += 12; return m; }; const base = c.bass != null ? c.root : low(c);
       const deg = x => { const q = tone(c, x); return q ? mod(q.pc - base) : null; }; let m, art = null, v = heavy.has(i) ? .92 : i % (seg.length / (bars[0].m.comp ? b.m.beats : 4)) === 0 ? .78 : .68; const third = deg('3') ?? deg('b3'), fifth = c.fifth ? mod(tone(c, c.fifth).pc - base) : 7;
       if (k === 'R') m = root; else if (k === '8') { m = root + 12 <= hi ? root + 12 : root; } else if (k === 'v') { m = near(low(c) + fifth, root - 4, lo, hi); if (m > root) m = root; } else if (k === 'g') { m = last ?? root; art = 'ghost'; v = .34; }
@@ -115,7 +118,7 @@ export function bassPart(part, ctx) {
 function approach(c, n, last, left, r, key, lo, hi, root, stay = false) {
   if (!n || n.c.nc) return root; const goal = near(low(n.c), last, lo, hi); if (mod(goal) === mod(low(c))) { const f = tone(c, c.fifth || '5'); return near(f ? f.pc : root + 7, last, lo, hi); }
   const from = last < goal ? -1 : 1, sc = new Set(scaleFor(c, key).map(x => x.pc)); if (left === 2) { const s = goal + from * 3; return Math.max(lo, sc.has(mod(goal + from * 2)) ? goal + from * 2 : stay && !sc.has(mod(s)) ? goal + from * 4 : s); }
-  const opts = [goal - 1, goal + 1].filter(m => m >= lo && m <= hi); const dia = [goal - 2, goal - 1, goal + 1, goal + 2].filter(m => m >= lo && m <= hi && sc.has(mod(m))); const pick = r.chance(.62) && !stay ? opts : dia.length ? dia : opts; return pick.filter(m => m !== last).sort((a, b) => Math.abs(a - last) - Math.abs(b - last))[0] ?? pick[0] ?? root;
+  const opts = [goal - 1, goal + 1].filter(m => m >= lo && m <= hi); const dia = [goal - 2, goal - 1, goal + 1, goal + 2].filter(m => m >= lo && m <= hi && sc.has(mod(m))); const pick = r.chance(.62) && !stay ? opts : dia.length || stay ? dia : opts; return pick.filter(m => m !== last).sort((a, b) => Math.abs(a - last) - Math.abs(b - last))[0] ?? pick[0] ?? root;
 }
 /** A walking line chosen as a whole: roots under the changes, half steps into them, and a reason to turn round. */
 function walk(part, ctx, lo, hi, last) {
@@ -125,7 +128,7 @@ function walk(part, ctx, lo, hi, last) {
     const c = q.C.c, nx = next(q.t), N = []; if (c.nc) { q.skip = 1; } const sc = new Set(scaleFor(c, key).map(x => x.pc)), goal = nx && !nx.c.nc ? low(nx.c) : null;
     for (let m = lo; m <= hi; m++) {
       const pc = mod(m); let v = 0; const t = c.nc ? null : c.tones.find(x => x.pc === pc);
-      if (q.first) v += pc === low(c) ? 0 : t && ctx.again && !two ? 1.4 : t ? (two ? 6 : 2.3) : 9; else if (q.lastBeat && goal != null) { const d = mod(pc - goal + 6) - 6; v += stay && !sc.has(pc) ? 9 : Math.abs(d) === 1 ? 0 : Math.abs(d) === 2 && sc.has(pc) ? .35 : mod(pc - goal) === 7 ? .7 : t ? 1.1 : 6; if (d === 0) v += 1.5; } else v += t ? (pc === c.root ? .5 : 0) : sc.has(pc) ? .55 : stay ? 9 : 5;
+      if (q.first) v += pc === low(c) ? 0 : t && ctx.again && !two ? 1.4 : t ? (two ? 6 : 2.3) : 9; else if (q.lastBeat && goal != null) { const d = mod(pc - goal + 6) - 6; v += stay && !sc.has(pc) ? 9 : Math.abs(d) === 1 ? 0 : Math.abs(d) === 2 && sc.has(pc) ? .35 : mod(pc - goal) === 7 ? .7 : t ? 1.1 : 6; if (d === 0) v += 1.5; } else if (two && ctx.style?.ease) v += q.i === 0 ? (pc === low(c) ? 0 : t ? 1.6 : 6) : t ? (pc === c.root ? 1.2 : t.deg === c.fifth || /5/.test(t.deg) ? 0 : .4) : 6; else v += t ? (pc === c.root ? .5 : 0) : sc.has(pc) ? .55 : stay ? 9 : 5;
       v += Math.max(0, m - (hi - 5)) * .25 + Math.max(0, lo + 4 - m) * .12 + noise() * .55; let best = null;
       for (const s of S) { const g = m - s.m, a = Math.abs(g), dir = Math.sign(g), run = dir === s.dir ? s.run + 1 : 1; let x = s.v + (a === 0 ? 2.2 : a <= 2 ? 0 : a <= 5 ? .35 : a === 7 ? .7 : a === 12 ? 1 : a < 10 ? 1.1 : 3) + (run > 4 ? (run - 4) * .7 : run === 1 && s.run < 2 && s.dir ? .3 : 0); if (!best || x < best.x) best = { x, s, dir, run }; } N.push({ m, v: v + best.x, dir: best.dir, run: best.run, prev: best.s, q });
     }
@@ -139,8 +142,8 @@ function walk(part, ctx, lo, hi, last) {
 /** Solve the shapes for a whole section at once, so voices lead across bar lines. */
 export function shapes(kind, spec, ctx) {
   const seq = ctx.changes, shade = c => ctx.shade && !c.nc && c.sev ? scaleFor(c, ctx.key).filter(n => !c.pcs.has(n.pc) && !c.pcs.has(mod(n.pc - 1)) && [2, 9].includes(mod(n.pc - c.root))).map(n => ({ deg: mod(n.pc - c.root) === 2 ? '9' : '13', semi: 0, pc: n.pc, l: n.l, added: true })) : [];
-  const lists = seq.map(x => { if (x.c.nc) return null; const L = kind === 'gtr' ? grips(x.c, x.c.kind === 'power' && spec.grip !== 'power' ? 'power' : spec.grip, { tune: ctx.style.tune || 0, shade: shade(x.c) }) : hands(x.c, { ...spec.grip, left: spec.left || 'none', shade: shade(x.c) }); return L.length ? L : null; });
-  const ph = spec.free ? ctx.r() * 6 : 0, arc = [0, 2, 4, 5, 3, 1, -1, -3], base = spec.target ?? 70, live = lists.filter(Boolean), got = connect(live, { target: spec.free ? i => base + arc[Math.floor(ph + i) % 8] : spec.target ?? null, seed: ctx.r, jitter: .5, loop: ctx.loop, from: ctx.from, still: spec.free ? .55 : 0 }); let k = 0; const map = new Map(); seq.forEach((x, i) => { let G = lists[i] ? got[k++] : null; if (G && spec.free) { const near = lists[i].filter(g => g.top !== G.top && Math.abs(g.top - G.top) <= 5 && Math.abs(g.bot - G.bot) <= 4 && g.v < G.v + 1.2).map(g => ({ g, v: g.v + g.notes.reduce((s, n) => s + Math.min(...G.notes.map(o => Math.abs(o.m - n.m))), 0) * .22 })).sort((a, b) => a.v - b.v)[0]; G = { ...G, alt: near?.g || null }; } map.set(x.t, G); }); return map;
+  const lists = seq.map(x => { if (x.c.nc) return null; const L = kind === 'gtr' ? grips(x.c, x.c.kind === 'power' && spec.grip !== 'power' ? 'power' : spec.grip === 'open' && ctx.signs?.length ? 'ring' : spec.grip, { tune: ctx.style.tune || 0, shade: shade(x.c) }) : hands(x.c, { ...spec.grip, left: spec.left || 'none', shade: shade(x.c) }); return L.length ? L : null; });
+  const ph = spec.free ? ctx.r() * 6 : 0, arc = [0, 2, 4, 5, 3, 1, -1, -3], base = spec.target ?? 70, live = lists.filter(Boolean), got = connect(live, { target: spec.free ? i => base + arc[Math.floor(ph + i) % 8] : spec.target ?? null, seed: ctx.r, jitter: .5, loop: ctx.loop, from: ctx.from, still: spec.free ? .55 : 0, ...(ctx.signs?.length && spec.grip !== 'power' ? { extra: (C => (g, i) => C[i](g))(seq.filter((x, i) => lists[i]).map(x => crown(x.c, ctx.signs))) } : {}) }); let k = 0; const map = new Map(); seq.forEach((x, i) => { let G = lists[i] ? got[k++] : null; if (G && spec.free && !(ctx.signs?.length && signOf(x.c, ctx.signs) != null)) { const near = lists[i].filter(g => g.top !== G.top && Math.abs(g.top - G.top) <= 5 && Math.abs(g.bot - G.bot) <= 4 && g.v < G.v + 1.2).map(g => ({ g, v: g.v + g.notes.reduce((s, n) => s + Math.min(...G.notes.map(o => Math.abs(o.m - n.m))), 0) * .22 })).sort((a, b) => a.v - b.v)[0]; G = { ...G, alt: near?.g || null }; } map.set(x.t, G); }); return map;
 }
 const shapeAt = (map, C) => map.get(C.t0) || null;
 /** The last of several strokes on one chord may move the top note, so the comping has a line of its own. */
@@ -152,10 +155,13 @@ function arrivals(S, ctx) {
   return add.length ? [...S, ...add].sort((p, q) => p.t - q.t) : S;
 }
 export function chordPart(part, ctx, spec, map) {
-  const out = [], { bars, at, next, style } = ctx, S = arrivals(strokes(part.cell, style.grid, bars), ctx), g = spec.grid || style.grid;
+  const boom = typeof part.cell === 'string' && part.cell.includes('B'), out = [], { bars, at, next, style } = ctx, S = arrivals(strokes(part.cell, style.grid, bars), ctx), g = spec.grid || style.grid;
   S.forEach((h, i) => {
     if (h.k === '_') return; let C = at(h.t); const push = C.end - h.t <= h.unit * (g === 4 ? 2 : 1) && next(h.t) && 'XSx'.includes(h.k) && (part.push || h.k === 'X' && h.slot > 0); if (push && next(h.t) && !next(h.t).wrap) C = next(h.t); if (C.c.nc) return; let G = shapeAt(map, C); if (!G) return; if (spec.free && h.k !== 'k') G = turned(G, S.filter(x => x.k !== 'k'), S.filter(x => x.k !== 'k').indexOf(h), C);
     if (h.k === 'k') { if (ctx.stay) return; const N = S[i + 1] && shapeAt(map, at(S[i + 1].t)); if (N) N.notes.forEach((n, j) => { if (n.f > 0 && n.f < 16) out.push({ t: h.t, d: h.unit * .9, m: n.m + 1, s: n.s, f: n.f + 1, v: ACC.k * (1 - j * .025), off: j * 4, hit: h.t, tok: 'k', pass: true }); }); return; }
+    if (h.k === 'B') { // the thumb: the root by itself, then the fifth or whatever the next low string has, left to ring under the strums
+      const low = G.notes.slice().sort((a, b) => a.m - b.m), root = low.find(n => mod(n.m) === (C.c.bass ?? C.c.root)) || low[0], other = low.find(n => n.s !== root.s && Math.abs(n.s - root.s) <= 1 && C.c.fifth && n.deg === C.c.fifth) || low.find(n => n.s === root.s + 1) || root, n = Math.floor(h.slot * h.unit / T) % 2 ? other : root, end = S.slice(i + 1).find(x => x.k === 'B')?.t ?? bars.at(-1).at + bars.at(-1).len; out.push({ t: h.t, d: Math.min(end, C.end) - h.t, m: n.m, s: n.s, f: n.f, deg: n.deg, v: .84, off: 0, hit: h.t, tok: 'B' }); return; }
+    if (boom) G = { ...G, notes: G.notes.slice(-Math.max(3, G.notes.length - 2)) };
     const nx = S[i + 1]?.t ?? bars.at(-1).at + bars.at(-1).len, short = h.k === 'S' || h.k === 's', dead = h.k === 'm'; let d = short ? Math.min(h.unit * (g === 3 ? .62 : .8), T * .3) : dead ? h.unit * .3 : Math.max(h.d, nx - h.t); if (!short && !dead) d = Math.min(d, C.end - h.t + (C.t0 > h.t ? C.end - C.t0 : 0)) - T * .03;
     const up = g === 4 ? h.slot % 2 === 1 : h.slot % 3 === 2, notes = dead ? G.notes.slice(-3) : G.notes, order = up ? notes.slice().reverse() : notes, wide = short ? 3.2 : dead ? 2.4 : h.k === 'X' ? 6 : 9;
     order.forEach((n, j) => { if (up && !dead && notes.length > 4 && j > 3) return; out.push({ t: h.t, d, m: n.m, s: n.s, f: n.f, deg: n.deg, v: (ACC[h.k] ?? .7) * (up ? .9 : 1) * (1 - j * .025), art: dead ? 'dead' : null, off: j * wide - (h.k === 'X' ? 4 : 0), hit: h.t, tok: h.k, push: push || undefined }); });
@@ -179,7 +185,8 @@ export function chug(part, ctx, map) {
 }
 export function arp(part, ctx, map, spec = {}) {
   const out = [], { bars, at } = ctx;
-  for (const h of strokes(part.cell, ctx.style.grid, bars)) { const C = at(h.t); if (C.c.nc) continue; const G = shapeAt(map, C); if (!G) continue; const n = G.notes[Math.min(G.notes.length - 1, +h.k - 1)]; if (!n) continue; out.push({ t: h.t, d: Math.min(C.end - h.t, T * 1.6), m: n.m, s: n.s, f: n.f, deg: n.deg, v: h.slot % ctx.style.grid === 0 ? .66 : .52, off: 0, hit: h.t, tok: h.k }); }
+  const most = ctx.signs?.length ? Math.max(...[...strip(part.cell)].map(k => +k || 0)) : 0;
+  for (const h of strokes(part.cell, ctx.style.grid, bars)) { const C = at(h.t); if (C.c.nc) continue; const G = shapeAt(map, C); if (!G) continue; const n = G.notes[most && +h.k === most && signOf(C.c, ctx.signs) != null ? G.notes.length - 1 : Math.min(G.notes.length - 1, +h.k - 1)]; if (!n) continue; out.push({ t: h.t, d: Math.min(C.end - h.t, T * 1.6), m: n.m, s: n.s, f: n.f, deg: n.deg, v: h.slot % ctx.style.grid === 0 ? .66 : .52, off: 0, hit: h.t, tok: h.k }); }
   if (spec.octaves) for (const n of out.slice()) out.push({ ...n, m: n.m - 12, v: n.v * .9, hand: 'L' });
   return out;
 }
@@ -233,7 +240,7 @@ export function sing(ns, { bank = 'gtr', tune = 0, pal = 'blues', touch = 'line'
   const byOf = n => n.by || (n.g && ctx?.key && !ctx.key.scale.some(x => x.pc === mod(n.m - 2)) && ctx.key.scale.some(x => x.pc === mod(n.m - 1)) ? 1 : 2);
   const N = ns.map((n, i) => { const p = ns[i - 1], up = p ? n.m - p.m : 0, near = p && n.t - (p.t + p.d) < T * .3; const bend = n.g != null ? !plain && /[ubr]/.test(n.g) && n.m >= 62 : !plain && !n.grace && touch === 'line' && bank === 'gtr' && pal !== 'none' && n.d >= T * .62 && (up === 2 || up === 1 || (up >= 3 && n.d >= T * 1.4)) && n.m >= 62; return { ...n, bend, near }; });
   const F = bank === 'gtr' ? finger(N.map(n => ({ m: n.bend ? n.m - byOf(n) : n.m, bend: n.bend })), { tune, pos, prefer: 7, hi }) || finger(N.map(n => ({ m: n.m })), { tune, pos, hi }) || [] : [];
-  const out = N.map((n, i) => { const p = N[i - 1], f = F[i], o = { t: n.t, d: n.d, m: n.m, v: Math.min(1, (n.a ?? .74) * soft), s: f?.s, f: f?.f, deg: n.deg, off: n.off || 0, tok: 'lead' }; const by = byOf(n), useBend = n.bend && f && GTR[f.s] + tune + f.f === n.m - by;
+  const out = N.map((n, i) => { const p = N[i - 1], f = F[i], o = { t: n.t, d: n.d, m: n.m, v: Math.min(1, (n.a ?? .74) * soft), s: f?.s, f: f?.f, deg: n.deg, off: n.off || 0, tok: 'lead', ...(n.placed ? { placed: 1 } : {}) }; const by = byOf(n), useBend = n.bend && f && GTR[f.s] + tune + f.f === n.m - by;
     if (useBend) { o.fret = n.m - by; const c = by * 100, ms = n.d / T * 60000 / (ctx?.bpm || 110), slow = n.quick ? Math.min(90, ms * .5) : Math.min(190, n.d / T * 120 + 60); o.bend = n.g === 'b' ? [[0, 0], [40, 0], [40 + slow, c], [Math.max(80 + slow, ms * .62), c], [Math.max(200 + slow, ms * .62 + 150), 0]] : n.g === 'r' ? [[0, c], [Math.max(90, ms * .5), c], [Math.max(230, ms * .5 + 140), 0]] : [[0, 0], [n.quick ? 12 : 40, 0], [(n.quick ? 12 : 40) + slow, c]]; } else if (bank === 'gtr' && p && f && F[i - 1]?.s === f.s && n.near && Math.abs(n.m - p.m) <= 4 && n.m !== p.m && n.t % T !== 0 && n.t - p.t <= T * .7 && !p.bend) { o.leg = true; o.v *= .86; }
     if ((n.leg || n.grace && F[i - 1]?.s === f?.s) && !useBend) o.leg = true; if (n.dbl) o.dbl = 1; if (n.oct) o.oct = 1;
     if (n.g != null ? n.vib && n.d >= T * .8 : n.d >= T * .9) o.vib = [n.vib > 34 ? 5.6 : 5.1, n.vib || (bank === 'gtr' ? 26 : 18), Math.min(420, 160 + n.d / T * 90), bank === 'gtr' ? 1 : 0]; return o; });

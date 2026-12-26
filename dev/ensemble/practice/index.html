@@ -23,7 +23,7 @@
 
 <main>
   <section class="ask" aria-label="What to practice">
-    <p>Practice <select id="home" aria-label="Home note"></select> <select id="scale" aria-label="Scale or mode"></select> over <select id="style" aria-label="Style"></select> with <select id="moving" aria-label="Length"><option value="more">a four-bar loop</option><option value="song">eight bars, in two halves</option><option value="two">two chords</option><option value="one">one chord held</option></select> and <select id="rich" aria-label="Chord colour"><option value="">the style’s usual chords</option><option value="0">plain chords</option><option value="1">sevenths</option><option value="2">rich chords</option></select></p>
+    <p>Practice <select id="home" aria-label="Home note"></select> <select id="scale" aria-label="Scale or mode"></select> over <select id="style" aria-label="Style"></select> with <select id="moving" aria-label="Length"><option value="more">a four-bar loop</option><option value="song">eight bars, in two halves</option><option value="two">two chords</option><option value="one">one chord held</option></select> and <select id="rich" aria-label="Chord colour"><option value="">the style’s usual chords</option><option value="0">plain chords</option><option value="1">sevenths</option><option value="2">rich chords</option></select>, <select id="how" aria-label="How hard"><option value="">as the style is played</option><option value="easy">made easier</option></select></p>
     <p id="feel" class="feel"></p>
     <div id="ideas" class="ideas"></div>
     <button type="button" id="more" class="plain">Show three more</button>
@@ -31,6 +31,7 @@
 
   <section class="stage" aria-label="Now playing">
     <div class="now"><strong id="chord">–</strong><span id="next"></span><span id="beats" class="beats" aria-hidden="true"></span><span id="aim" class="aim"></span></div>
+    <p id="did" class="quiet did" role="status"></p>
     <div id="neck" class="neck"></div>
     <div class="under">
       <label>On the neck <select id="show"><option value="scale">the whole scale</option><option value="five">the pentatonic inside it</option><option value="chord">only the chord</option></select></label>
