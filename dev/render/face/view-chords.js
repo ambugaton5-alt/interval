@@ -13,11 +13,21 @@ const control = (id, name, kind, items, text) => ({ id, name, place: 'bar', kind
 // ---- Chords ----
 // One the book lacks: the third chord of harmonic and melodic minor. Handing the book its formula is enough, and it works the grips out itself.
 const RAISED = { id: '+maj7', sfx: '+maj7', ascii: '+maj7', name: 'major seventh, raised fifth', deg: ['1', '3', '♯5', '7'], req: ['1', '3', '♯5', '7'], semis: [0, 4, 8, 11], reqS: [0, 4, 8, 11], grp: 'Sevenths', alias: [], core: null, c3: null, c4: [0, 4, 8, 11], shell: null, minor: false };
+// The song calls for both a fifth and a sharp eleventh. The book knows
+// their pitches but lacks the spelling ♯11, so supply that tone here.
+const LYDIAN = { id: 'maj7#11', sfx: 'maj7♯11', ascii: 'maj7#11', name: 'major seventh, sharp eleven', deg: ['1','3','5','7','♯11'], req: ['1','3','7','♯11'], semis: [0,4,7,11,6], reqS: [0,4,11,6], grp: 'Extended', alias: [], core: ['1','3','7','♯11'], c3: null, c4: [0,4,11,6], shell: null, minor: false };
+function make(r, q, bass) {
+  if (q !== LYDIAN) return BOOK.make(r, q, bass);
+  const c = BOOK.make(r, { ...q, deg: q.deg.slice(0, 4) }, bass);
+  const n = BOOK.note((r.letter + 3) % 7, r.acc + (r.letter === 3 ? 0 : 1));
+  c.tones.push({ deg: '♯11', semi: 6, pc: n.pc, n });
+  return { ...c, q };
+}
 const KIT = { '': '', m: 'm', '°': 'dim', '+': 'aug', maj7: 'maj7', 7: '7', m7: 'm7', 'm(maj7)': 'mmaj7', 'm7♭5': 'm7b5', '°7': 'dim7', '+maj7': '+maj7', '+7': '7#5' }, WRITTEN = { dim: '°', dim7: '°7', aug: '+' }, OUTSIDE = ['R', '♭9', '9', '♭3', '3', '4', '♭5', '5', '♯5', '6', '♭7', '7'];
 // { id, pc, root, q, name, tones: [{ pc, name, role }], by, bass, c } with c the book's own object. Three sharps on one note would be unreadable, so there the root takes its everyday name.
 function chord(sp, q, { bass = null, name = null, roman = null, deg = null } = {}) {
-  q = typeof q === 'string' ? q === '+maj7' ? RAISED : BOOK.QBY.get(q) : q; const low8 = b => b && BOOK.note(b.letter, b.acc); let r = low8(sp), c = BOOK.make(r, q, low8(bass));
-  if (Math.abs(r.acc) > 2 || c.tones.some(t => Math.abs(t.n.acc) > 2)) { r = BOOK.rootFor(r.pc, q); c = BOOK.make(r, q, low8(bass)); name = null; }
+  q = typeof q === 'string' ? q === '+maj7' ? RAISED : BOOK.QBY.get(q) : q; const low8 = b => b && BOOK.note(b.letter, b.acc); let r = low8(sp), c = make(r, q, low8(bass));
+  if (Math.abs(r.acc) > 2 || c.tones.some(t => Math.abs(t.n.acc) > 2)) { r = BOOK.rootFor(r.pc, q); c = make(r, q, low8(bass)); name = null; }
   const tones = c.tones.map(t => ({ pc: t.pc, name: show(t.n), role: t.deg === '1' ? 'R' : t.deg })); if (c.bass && !tones.some(t => t.pc === c.bass.pc)) tones.push({ pc: c.bass.pc, name: show(c.bass), role: OUTSIDE[mod(c.bass.pc - r.pc, 12)], guest: true });
   return { id: c.ascii, pc: r.pc, root: r, q, name: name ?? show(r) + (WRITTEN[q.id] ?? q.sfx) + (c.bass ? '/' + show(c.bass) : ''), roman, deg, tones, by: new Map(tones.map(t => [t.pc, t])), bass: c.bass, c };
 }
@@ -26,7 +36,7 @@ const inKey = (key, deg, sevenths) => { const k = chordOf(key, deg, sevenths); r
 const NOTE = '([A-G])(bb|𝄫|b|♭|##|x|𝄪|#|♯|ss(?!us)|s(?!us))?', SIGN = { b: -1, '♭': -1, bb: -2, '𝄫': -2, '#': 1, '♯': 1, s: 1, '##': 2, x: 2, '𝄪': 2, ss: 2 }, noteOf = (l, a) => BOOK.note('CDEFGAB'.indexOf(l), a ? SIGN[a] : 0);
 export const read = text => memo('read:' + text, () => {
   const m = new RegExp(`^${NOTE}(.*)$`, 'u').exec(String(text ?? '').replace(/\s+/g, '')); if (!m) return null; let rest = m[3], bass = null; const b = rest !== '6/9' && new RegExp(`^(.*)/${NOTE}$`, 'u').exec(rest); if (b) { rest = b[1]; bass = noteOf(b[2], b[3]); }
-  const q = /^[b#♭♯]/.test(rest) ? null : rest === '+maj7' ? RAISED : BOOK.parse('C' + rest.replace(/(^|[^u])s(?=\d)/g, '$1#'))?.q; return q ? chord(noteOf(m[1], m[2]), q, { bass }) : null;
+  const q = /^[b#♭♯]/.test(rest) ? null : rest === '+maj7' ? RAISED : /^maj7[#♯s]11$/.test(rest) ? LYDIAN : BOOK.parse('C' + rest.replace(/(^|[^u])s(?=\d)/g, '$1#'))?.q; return q ? chord(noteOf(m[1], m[2]), q, { bass }) : null;
 });
 export const symbolOf = ch => ascii(ch.root) + ch.q.id.replace(/#/g, 's') + (ch.bass ? '/' + ascii(ch.bass) : '');
 // A root the player picks: the key's own spelling, or the name most people read when the key has none.
