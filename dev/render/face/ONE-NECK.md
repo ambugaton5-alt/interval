@@ -39,7 +39,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 - `drawn(g)` prints an idea's lines and words in the paper itself, in millimetres (`g.back(x)`, `g.up(y)`). Two hard bars and One note, two homes use it and draw no SVG. The older ideas still draw theirs on top.
 - An address after the page's own opens there: `stage.html#/practice/hear-chords?level=3`.
 - **The study light** is a real lamp now, with its own shadows, and one language for every page: [LIGHT.md](LIGHT.md). A page says what it means (`{ look }`, `{ compare }`, `{ ask: true }`), `point.js` finds the place, `spot.js` moves the lamp there. Both necks take `board.spot(pool, { open, then })`. `lamp.js` is the page's one call, and the key at the top right.
-- A guess comes before the answer. Nothing is counted for anyone to see. An idea may come back in Practice after 1, 3, 7, 16 and 35 days, or the next day if the answer was shown.
+- **No quizzes.** Owner's rule, 26 December 2026. A page opens on the music with everything printed. Nothing is hidden to be guessed, no answer is waited for, cards say what a picture shows and don't ask, and nothing comes back later to be asked again. Printing less so that you can play from memory (Hand, Strokes, Memory, Alone, and Your turn) is practice and stays. `node tools/no-quiz.cjs` holds every picture and word to this.
 - The page is the original's cut paper now (`paper/*.png`): the neck lies in a window, controls are keys, lessons are set in Newsreader. `ideas.css` holds all of it.
 - The picture's lines and words are still SVG over the paper. They wait for the ink to take a place in millimetres.
 
@@ -49,7 +49,7 @@ Run `node dev/render/face/serve.mjs`, then open http://127.0.0.1:41760/stage.htm
 
 25 December. A picture, its word, its lessons, where to hear it, what to practice and where to go next are one page. `atlas/index.js` joins them from what the app already has, with one small table of lessons and one of exercises. `atlas/next.js` chooses three next steps from the Theory map, a picture you have not opened first. `atlas/view.js` remembers which page you were on and how it stood, and nothing that plays. The app opens there, with the song a press away.
 
-Every page has the same actions in the same order: **Hear it**, **Guess first**, **Show me**, then **Key**, **Try it on my song**, **On the neck**. A page gives its buttons the usual names in `data-k` (`iplay`, `iguess`, `iShowme`, `itake`) and `moves` in `ideas.js` puts them in place. `tools/same-moves.cjs` checks it on every page. (Astra)
+Every page has the same actions in the same order: **Hear it**, then **Key**, **Try it on my song**, **On the neck**. A page gives its buttons the usual names in `data-k` (`iplay`, `itake`) and `moves` in `ideas.js` puts them in place. `tools/same-moves.cjs` checks it on every page. (Astra)
 
 A new page needs an entry in `LIST`, a factory in `MAKE`, a drawing in `thumb`, and, where it shares a word with another page, a line in `home` in `find.js`. The rest follows.
 
@@ -90,9 +90,9 @@ A grip stands on the card with what each string is of the chord under it, whenev
 
 ## The first thirty seconds
 
-The twenty illustrated examples, Five boxes, One chord to the next and the named rhythms open silently with something to follow. **Guess first** keeps the question available. **Show me** can skip it without recording a missed answer. A saved question is still a question on reload. Catch it by ear waits for the ear.
+The twenty illustrated examples, Five boxes, One chord to the next and the named rhythms open silently with something to follow.
 
-The words beside the twenty illustrations come from their scores in `pictures/opening.js`. The shelf reads the question in the opening key through `pictures/shelf-question.js`. See the [cold walk](../../project/handoffs/jobs/astra-first-thirty-seconds.md) for the comparisons and checks.
+The words beside the twenty illustrations come from their scores in `pictures/opening.js`. The cards take their line in the opening key from `pictures/shelf-question.js`, which also keeps the old questions for Find. See the [cold walk](../../project/handoffs/jobs/astra-first-thirty-seconds.md) for the comparisons and checks.
 
 ## Twelve pictures and every rhythm
 

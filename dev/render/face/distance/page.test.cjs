@@ -39,6 +39,10 @@ async function start(browser,broken=false) {
 async function open(p,w) {
   await p.evaluate(w=>stage.open({id:'word',w}),w)
   assert.deepEqual(await p.evaluate(()=>[stage.ex.id,stage.ex.o.term]),['distance',w])
+  // A word opens on its answer. Guess first is one press away, and the rest of
+  // this test starts from there.
+  assert.doesNotMatch(await p.innerText('#idea .ask'),/\?$/,'a word opens on its answer')
+  await p.click('#idea [data-move=guess]')
 }
 
 // Read both counts from the actual print list and both sounding pitches
@@ -60,7 +64,7 @@ async function read(p) {
 async function asking(p,first='C') {
   assert.match(await question(p),/\?$/)
   assert.equal(await move(p,'show').innerText(),'Show me')
-  assert.deepEqual(await p.locator('#idea .atlas > p.read').evaluateAll(lines=>lines.map(l=>l.hidden)),[true])
+  assert.equal(await p.locator('#idea .atlas p.read:visible').count(),0,'the definition gives it away')
   assert.equal(await key(p,'iturn').count(),0)
   const {print,letters,counts,notes}=await read(p)
   assert.equal(print.name,'From '+first+' up to …','early answer')
@@ -123,12 +127,13 @@ async function counts(p) {
   await asking(p)
   await move(p,'key').click()
   assert.equal(await p.locator('#idea .homes button').count(),12)
-  await key(p,'ihFs').click()
+  await key(p,'ihFs').click()      // a question stays a question in the new key
   await asking(p,'F♯')
   await move(p,'show').click()
   await check(p,'Augmented fifth','F♯ G♯ A♯ B C𝄪',8)
   await p.keyboard.press('k')
   await key(p,'ihC').click()
+  await move(p,'guess').click()      // the answer stays open in the new key
   await move(p,'show').click()
   await fifth(p)
   await open(p,'compound-interval')

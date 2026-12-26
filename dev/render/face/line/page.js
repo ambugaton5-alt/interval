@@ -32,8 +32,8 @@ export function line(P,K) {
   const {el}=P
   return function open(o={}) {
     const source=P.songAt?.()
-    let song=!!source, practice=!!o.practice, help=true, thirds=false
-    let revealed=!practice && (!!o.seen || o.step===1 || o.step===2), backing=revealed || practice
+    let song=!!source, practice=false, help=true, thirds=false
+    let revealed=true, backing=true
     let rig, example, cols, at=0, run=null, told='', error=''
     function prepare(it) {
       rig=it
@@ -106,8 +106,7 @@ export function line(P,K) {
       stop(true)
       practice=practise
       help=clues
-      revealed=false
-      backing=practice
+      revealed=backing=true
       told=''
       prepare(rig)
       P.redraw()
@@ -203,7 +202,7 @@ export function line(P,K) {
           el('p.told',{role:'status'},told || (here.p ? note(here)+' on '+position(here.p) : '')),
           el('div.keys',{},K.playKeyOf(!!run,hear,play),
             !practice&&!complete ? K.key('Show me',()=>show()) :
-            !practice ? K.key('Practice',()=>reset(true)) :
+            !practice ? null :
             complete ? K.key('Try again',()=>reset(true,false)) :
             K.key(help?'Hide notes':'Show notes',()=>{help=!help;P.redraw()})),
           complete ? K.swap('Hear',[[false,'Line alone'],[true,'With chords'],['chords','Chords alone']],backing,on=>{
@@ -216,7 +215,6 @@ export function line(P,K) {
             complete?(practice?'Play your line over the chords alone. Press a note on the paper, then a fret, to change it.':'Press a note on the paper to hear it with its chord. Press a fret to change it.'):
             'Press a chord on the paper to hear it.'),
           el('div.more_',{},
-            practice || complete ? K.key(practice?'Example':'Ask again',()=>{thirds=false;reset(false)}) : K.key('Practice',()=>reset(true)),
             source && !error ? K.key(song?'G to C':'Open song',()=>{song=!song;thirds=false;reset(practice)}) : null),
           error && el('p.note',{role:'alert'},error),complete?K.words(entry.terms):null]
       }

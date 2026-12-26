@@ -15,7 +15,7 @@ export function pages(P,K) {
   function open(entry,o) {
     const {id,name,terms} = entry
     const book = new Map()
-    let trial = null, seen = o.seen !== false, focus = null, part = 'both', error = '', run = null, heard = false
+    let trial = null, seen = true, focus = null, part = 'both', error = '', run = null, heard = false
     const picture = () => {
       const tonic = tonics[pcOf(parse(P.state().tonic))]
       if (!book.has(tonic)) book.set(tonic,far[id](tonic))
@@ -110,8 +110,7 @@ export function pages(P,K) {
           el('p.inkey',{},'In ',K.homeKey(me)),K.homes(me),
           seen ? lesson(el,id,p,trial!==null) :
             el('p.read',{},'Listen to the guitar, then press your choice on the paper.'),
-          el('div.keys',{},K.playKeyOf(!!run,seen?'Hear it':heard?'Hear it again':'Hear it',me.play),
-            seen ? K.key('Ask again',()=>{seen=false;me.fresh();P.redraw()}) : K.key('Show me',()=>pick(null))),
+          el('div.keys',{},K.playKeyOf(!!run,seen?'Hear it':heard?'Hear it again':'Hear it',me.play)),
           seen && two ? K.swap('Play',[['both','Both'],['high','High alone'],['low','Low alone']],part,i=>{part=i;start()}) : null,
           error && el('p.told',{role:'alert'},error),
           seen ? [trial && el('p.note',{},'Your choice · '+trial),el('p.note',{},(id==='metric'&&part==='high'?'Count three silent beats before the high note comes in. ':'Press a note to hear it. ')+locate()),K.words(terms)] : null]

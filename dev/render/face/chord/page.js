@@ -19,7 +19,7 @@ export function chord(P,K) {
   return function open(o={}) {
     const term=words.find(w=>w===(o.term??o.to))??words[0]
     let it,tonic,lesson,pair,focus,caption,edited,source,song,alert='',drive=false
-    let seen=!!o.seen, selected=false
+    let seen=true, selected=false
     function report(text) { alert=text; P.redraw() }
     const ear=player(P,()=>report('The recording didn’t load. Try Hear it again.'))
     const play=()=>ear.busy?ear.stop():ear.play(pair,drive)
@@ -144,7 +144,7 @@ export function chord(P,K) {
       least:()=>P.instrument().frets,side:()=>0,tall:(k,u)=>76*k+6*u,
       begin:()=>({tab:'neck',show:'root',labels:'notes',box:null,from:null,to:null,
         octaves:false,tonic:o.term?'C':(o.tonic??'C'),scale:'major'}),
-      fresh(){seen=false},
+      fresh(){},
       scene(st) {
         const rig=model.instrument(st)
         if (it!==rig || tonic!==st.tonic) {
@@ -190,7 +190,7 @@ export function chord(P,K) {
         return [K.head('picture',entry.name),el('h1',{},lesson.title),
           el('p.read.ask',{},seen?explanation():lesson.question),
           el('div.keys',{},K.playKeyOf(ear.busy,'Hear both',play),
-            seen?K.key('Ask again',()=>reset(false)):K.key('Show me',()=>reset(true))),
+            null),
           el('div.more_',{},
             source.length?K.key('Open song',()=>own(song??0),{'data-k':'iover'}):null,
             K.key('On the neck',take,{'data-k':'itake'})),K.homes(me),

@@ -24,7 +24,7 @@ export function distance(P,K) {
   return function open(o={}) {
     const word=words.find(t=>t===(o.term??o.to))??words[0]
     let it,tonic,study,main,q,lower,pair,comparison,prior=null,limit,together
-    let seen=!!o.seen, moving=false, layer, rows=[], shape=null, song=null, chords=[], root=null, note=''
+    let seen=true, moving=false, layer, rows=[], shape=null, song=null, chords=[], root=null, note=''
     const ear=player(P,()=>{note='The sound didn’t load. Try Hear it again.'; P.redraw()})
     const shapeKey=r=>it.n-Math.min(...r.notes.map(n=>n.s))
     const role=()=>firstRole(lower,P.homePc(),root)
@@ -221,7 +221,7 @@ export function distance(P,K) {
             P.redraw()
           },{'data-k':'irange'}):null,
           K.key('Reset example',()=>reset(true))),
-        el('div.more_',{},el('button.link',{'data-k':'iear',on:()=>window.stage.goTo('#/practice/hear-interval',{title:entry.name})},'By ear · How far apart?')),
+        el('div.more_',{},el('button.link',{'data-k':'iear',on:()=>window.stage.goTo('#/practice/hear-interval',{title:entry.name})},'Hear other distances')),
         K.words(related)]
     }
     const me={
@@ -230,7 +230,7 @@ export function distance(P,K) {
       get busy(){return ear.busy},
       begin:()=>({tab:'neck',show:'root',labels:'notes',box:null,from:null,to:null,octaves:false,
         tonic:o.term?'C':(o.tonic??'C'),scale:'major'}),
-      fresh(){seen=false},
+      fresh(){},
       scene(st) {
         const rig=model.instrument(st)
         if (it!==rig || tonic!==st.tonic) {
@@ -308,7 +308,7 @@ export function distance(P,K) {
         return [K.head('picture',entry.name),el('h1',{},study.title),
           el('p.read.ask',{},seen?explanation():study.question),
           el('div.keys',{},K.playKeyOf(ear.busy,'Hear both notes',play),
-            seen?K.key('Ask again',()=>reset(false)):K.key('Show me',()=>reset(true))),
+            null),
           el('div.more_',{},chords.length?K.key('Open song',()=>own(0),{'data-k':'iover'}):null,
             K.key('On the neck',take,{'data-k':'itake'})),K.homes(me),
           el('p.note',{},'Home is ',K.homeKey(me),'. ',seen?'Drag the end note or press a mark on the ruler.':'Listen for the second note. Sing it back.'),

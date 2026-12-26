@@ -15,7 +15,7 @@ export function build(P,K) {
   const {el}=P
   return function open(o) {
     let it, key, names, choices, route, last=0, focus=0, folded=false
-    let practice=!!o.practice, help=true, told=''
+    let practice=false, help=true, told=''
     const number=p=>it.n-p.s
     const here=p=>'string '+number(p)+', '+(p.f?'fret '+p.f:'open')
     const shown=()=>folded?route.box:route.straight.slice(0,last+1)
@@ -127,7 +127,7 @@ export function build(P,K) {
           keys(K.playKey(done?'Hear the scale':last?'Hear so far':'Hear home',play),
             done?K.key(folded?'One string':'Across strings',()=>fold(!folded)):
               K.key(practice?'Show next':'Next note',()=>move(last+1))),
-          keys(K.key(practice?'Again':'Practice',()=>reset(true)),
+          keys(
             done&&!folded?K.key('Half steps',hearSteps):practice?K.key('Demonstration',()=>reset(false)):last?K.key('Start again',()=>reset(false)):null),
           !done&&practice?K.swap('Steps',[[true,'Show'],[false,'Hide']],help,on=>{help=on;P.redraw()}):null,
           !done?K.swap('Scale',[['major','Major'],['minor','Minor']],key.scale.id,scale=>{K.hush();P.change({scale})}):null,

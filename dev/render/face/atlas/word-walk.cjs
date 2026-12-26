@@ -42,6 +42,10 @@ async function prepare(rigs) {
       if (stage.state.tuning !== tuning || stage.state.hand !== hand)
         stage.change({ inst, tuning, hand, capo: 0 })
       stage.open({ id: 'word', w: word })
+      // Most words open on their answer. Put the question first, then turn it over.
+      const guess = document.querySelector('#idea [data-move=guess]')
+      if (guess && !document.querySelector('#idea [data-move=show]')) guess.click()
+      stage.ex.stop?.()
     } else {
       document.querySelector('#idea [data-move=show]').click()
       stage.ex.stop?.()

@@ -63,9 +63,9 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
   const bare = id.startsWith('word:');
   const row = bare ? atlas.forWord(term) : atlas.forPicture(id, v.to ?? term);
   if (!row || (bare ? row.id !== id || row.picture : row.picture?.id !== id)) return null;
-  // In v1 only a revealed answer was written. An omitted flag is an
-  // intentional question on resume, even on pages that now open revealed.
-  const o = { tonic, scale, seen: false };
+  // Older visits could be saved in the middle of a question. There are no
+  // questions now, so every page comes back with everything printed.
+  const o = { tonic, scale, seen: true };
   const fields = ['v', 'id', 'tonic', 'scale', 'top', 'reading', 'term', 'seen'];
   if ('term' in v) {
     if (!string(term) || !(id === 'map' ? atlas.forWord(term) : row.terms.includes(term))) return null;

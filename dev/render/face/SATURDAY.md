@@ -32,8 +32,8 @@ If it says **Your saves can't be read**, press that, keep the file, and stop the
 | --- | --- | --- |
 | 1 | Press **/** and type `E phrygian prog metal`, Enter. Then `A harmonic minor classic metal`. Four minutes each. Halfway through one, change the key | Is the new band good to play over? Which player is too loud? The faders are in **Band**. After a new key the same people should play the same thing, with only the notes moved |
 | 2 | The same way: `D dorian funk`, `A blues shuffle`, `F lydian symphonic prog` | These are the band you know, note for note. Now through your own sound library |
-| 3 | **Library**, **Pictures**, **Mode ruler**. Press **Darker** down to Dorian, play each one, then turn on **Guess first** | Does the picture teach? Can you read it from your chair? Is the page calm? |
-| 4 | **Practice**, *Old faithful*, **Show me**. Guitar plugged in, press **Listen to me**, and go through **Hand**, **Strokes**, **Memory** and **Alone** | Does it hear your strokes, and is what it says about them true? |
+| 3 | **Library**, **Pictures**, **Mode ruler**. Press **Darker** down to Dorian, and play each one | Does the picture teach? Can you read it from your chair? Is the page calm? |
+| 4 | **Practice**, *Old faithful*. Guitar plugged in, press **Listen to me**, and go through **Hand**, **Strokes**, **Memory** and **Alone** | Does it hear your strokes, and is what it says about them true? |
 | 5 | Open a song you know, press Esc to close the list, then **Hard bars** above its bars. **Hear it**, then the step called **Play**. **Slower** and **Smaller** when it goes wrong, **Put it back** when it goes right | Are they the hard bars? Can you read both hands at speed? |
 
 **On your way out:** close the page and double-click `Time the neck.cmd` in the same folder. It takes under five minutes and wants the PC to itself, so go and get a coffee. Its first line says whether the neck holds 60 frames a second with the band playing. Every decision about the light waits for that line.
@@ -51,7 +51,7 @@ Say what you hear in plain words. *Bass too loud in funk* is enough to work from
 | Open one of your songs, press **Lines** above its bars, then the step called **Play**, and **Listen to me**. Hold one string's line for six rounds. Then **Bend it yourself** | Whether it hears one guitar note under a band, and whether following one string changes how you see the chords |
 | **Practice**, *Where does it end?* Sing the bass you want before you hear both endings. Then *What is in the chord?* | Whether both endings pull |
 | **Tools**, **Circle of Fifths**. Drag the glass round, then **Only home**, then **Only the notes**. Then **Chords**, and **Try it on my song** | Whether the three moves feel like one idea |
-| **Library**, **Five boxes**. Put the missing box back without **Show me**. Then **Together**, then **Seven**. Then **Walk them with the band** | Whether you see one neck afterward and not five boxes. Whether four bars to a box is a good pace |
+| **Library**, **Five boxes**. Go from box to box, then **Together**, then **Seven**. Then **Walk them with the band** | Whether you see one neck afterward and not five boxes. Whether four bars to a box is a good pace |
 | **Library**, **One chord to the next**, G7 to C. Answer it, watch the lamp come up, then point at *B climbs a half step to C*. In any song press **H** and drag over frets 5 to 8. Esc gives the lamp back | Whether the light helps or only looks good, above all by day |
 | Open *Show* under the neck, *Same home, other mood*, and set **Your turn** to *Faint* | New since yesterday: the band's phrase leaves out the one note that tells the two scales apart. You play it |
 | *Show*, *Pentatonic alone*, one box, **Your turn**, *From memory*, with **Listen** on | Whether ink that waits for you is a better drill than being shown |

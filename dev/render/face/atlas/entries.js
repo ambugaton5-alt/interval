@@ -60,7 +60,7 @@ export function circleWords(P, K, circle) {
     const term = o.term ?? o.to
     if (!['diatonic', 'transposition'].includes(term)) return ordinary(o)
     const diatonic = term === 'diatonic', { el } = P
-    let seen = !!o.seen, tried = ''
+    let seen = true, tried = ''
     const me = ordinary({ ...o, how: 'key', view: 'notes', scale: 'major' })
     const { loose, drawn, fresh, scene, touch, tall } = me
     // At the wheel's diagonals, adjacent 9.3 mm pieces need 26 mm of
@@ -82,7 +82,7 @@ export function circleWords(P, K, circle) {
       seen = show
       P.change({ tonic: R.tonicOf((show ? e.target : e.key).home), scale: 'major' })
     }
-    me.fresh = () => { fresh(); tried = ''; seen = false }
+    me.fresh = () => { fresh(); tried = '' }
     me.play = play
     me.touch = (s, f, asking) => {
       if (seen) return touch(s, f, asking)
@@ -127,7 +127,6 @@ export function circleWords(P, K, circle) {
         el('h1', {}, seen ? names(e.notes) : e.question),
         el('p.read.ask', {}, seen ? tried + e.why : e.hint),
         el('div.keys', {}, hear,
-          seen ? K.key('Ask again', () => reveal(false)) : K.key('Show me', () => reveal(true)),
           K.key('On the neck', () => P.take({ tonic: R.tonicOf(me.key.home), scale: 'major' }), { 'data-k': 'itake' })),
         el('p.note', {}, K.homeKey(me), ' major. ', seen ? 'Turn the glass to try another key.' : 'Choose below or play a fret.'),
         K.homes(me),
@@ -164,7 +163,7 @@ export function lineWords(P, K, line) {
         if (!song && st.tonic !== tonic) {
           tonic = st.tonic
           page.end()
-          open(false)
+          open(true)
           return me.scene(st)
         }
         return page.scene(st)
@@ -185,7 +184,7 @@ export function lineWords(P, K, line) {
         if (own) more.append(K.key(song ? 'Back to the example' : 'Open song', () => {
           page.end()
           song = !song
-          open(false)
+          open(true)
           P.change(me.begin())
         }, { 'data-k': song ? 'iStudy' : 'iover' }))
         if (!song) nodes.push(el('p.note', {}, K.homeKey(me), ' major'), K.homes(me))
@@ -193,7 +192,7 @@ export function lineWords(P, K, line) {
         return nodes
       }
     }
-    open(!!o.seen)
+    open(true)
     return me
   }
 }

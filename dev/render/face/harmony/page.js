@@ -51,7 +51,7 @@ export function harmony(P,K) {
       word==='rhythm-changes'?[['all','Chords'],['mark','Thirds']]:
       word==='chord-function'||word==='vamp'?[['all','Chords'],['top','Top'],['bass','Bass']]:
         [['all','Chords'],['bass','Bass']]
-    let tonic,it,score,page,selected,seen=!!o.seen,alt=false,part='all',song=null,mine=false
+    let tonic,it,score,page,selected,seen=true,alt=false,part='all',song=null,mine=false
     let last=-1,following=false,release=0,message=''
     let targets='',firstTarget
     const ear=player(P,()=>{message='The sound didn’t load. Try Hear it again.'; P.redraw()})
@@ -170,7 +170,7 @@ export function harmony(P,K) {
       get busy(){return ear.busy},
       begin:()=>({tab:'neck',show:'root',labels:'notes',box:null,from:null,to:null,octaves:false,
         tonic:o.term?'C':(o.tonic??'C'),scale:'major'}),
-      fresh(){stop(); mine=alt=seen=false; part='all'; prepare()},
+      fresh(){stop(); mine=alt=false; part='all'; prepare()},
       scene(st) {
         const rig=model.instrument(st)
         if (it!==rig || tonic!==st.tonic) {
@@ -261,7 +261,7 @@ export function harmony(P,K) {
         })
         return [K.head('picture',entry.name),el('h1',{},page.title),prompt,
           el('div.keys',{},K.playKeyOf(ear.busy,'Hear example',play),
-            seen?K.key('Ask again',()=>reset(false)):K.key('Show me',()=>reset(true))),
+            null),
           el('div.more_',{},song?K.key('Open song',own,{'data-k':'iover'}):null,
             K.key('On the neck',take,{'data-k':'itake'})),K.homes(me),
           el('p.note',{},word==='vamp'&&!mine?'Parent key is ':'Home is ',K.homeKey(me),'. ',

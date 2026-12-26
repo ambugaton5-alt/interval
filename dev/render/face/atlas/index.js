@@ -51,10 +51,10 @@ const practice = {
   chase: 'target-note', blues: 'twelve-bar-blues', falls: 'line-cliche', light: 'caged'
 };
 const ear = [
-  ['tonal-gravity', 'Where does it end?', 'hear-degree?level=2'],
-  ['scale-degree', 'Which step is it?', 'hear-degree'],
-  ['interval', 'How far apart?', 'hear-interval'],
-  ['chord-quality', 'What is in the chord?', 'hear-chords']
+  ['tonal-gravity', 'Two endings', 'hear-degree?level=2'],
+  ['scale-degree', 'Steps of the scale', 'hear-degree'],
+  ['interval', 'Distances', 'hear-interval'],
+  ['chord-quality', 'Chords', 'hear-chords']
 ];
 
 export function buildAtlas({ glossary, pictures, changes, readings, exercises }) {

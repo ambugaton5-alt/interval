@@ -2,7 +2,7 @@ import { supports as canPlay, position as playPosition } from './play-it/hand.js
 import { installNotes } from './say-it.js';
 import { rememberView, restoreView } from './atlas/view.js';
 import { player as wordPlayer, score as wordScore } from './map/score.js';
-import { shelfQuestion } from './pictures/shelf-question.js';
+import { shelfQuestion, shelfLine } from './pictures/shelf-question.js';
 import { buildAtlas } from './atlas/index.js';
 import { column } from './atlas/column.js';
 // Interval around one neck. The neck never leaves; choices about it open under it, things to read open beside it, and the two bars stay put.
@@ -497,10 +497,10 @@ const PANELS = {
   practice() {
     const kept = store.drills || {}, trip = bars_ => { const on = new Map(); bars_.forEach((l, i) => { for (const n of l) { const k = keyOf(n.s, n.f), was = on.get(k); if (!was) on.set(k, { ...n, solid: i === 0 }); } }); return [...on.values()].sort((a, b) => a.solid - b.solid); }, whole_ = id => trip([...new Set(drills.stages(id)[0].bars)].map(b => drills.picture(state, drills.bar(id, b)).notes.filter(n => n.solid || n.role === 'scale'))), card_ = id => { const x = drills.list.find(y => y.id === id), y = kept[id]; return el('li', {}, el('button.ex', { 'data-k': 'ex' + id, on: () => startDrill(id) }, strip_(whole_(id), 6, 'wide'), el('span', {}, el('b', {}, x.name), el('span.q.s', {}, y ? 'Yours: ' + y.names.join('  ') : x.line)))); }, way = drills.paths.find(p => p.id === ui.way) ?? drills.paths[0], last = (store.met || [])[0], light = el('li', {}, el('button.ex', { 'data-k': 'exlight', on: () => startCourse({}) }, strip_(trip([[[1, 3, 'root'], [2, 2], [3, 0], [4, 1, 'root'], [5, 0]], [[1, 3, 'root'], [2, 5], [3, 5], [4, 5], [5, 3]], [[0, 8, 'root'], [1, 7], [2, 5], [3, 5], [4, 5], [5, 8, 'root']], [[0, 8, 'root'], [1, 10], [2, 10, 'root'], [3, 9], [4, 8], [5, 8, 'root']], [[2, 10, 'root'], [3, 12], [4, 13, 'root'], [5, 12]]].map(l => l.map(([s_, f, role]) => ({ s: s_, f, role: role || 'tone' })))), 6, 'wide'), el('span', {}, el('b', {}, 'Follow the light'), el('span.q.s', {}, 'One chord through its five shapes, all the way up the neck. Each lap takes some help away.'))));
     const own = song && [...new Map(song.events.map((e, i) => [e, song.events[(i + 1) % song.events.length]]).filter(([a, b]) => a.symbol !== b.symbol).map(([a, b]) => [[a.symbol, b.symbol].sort().join(), [a, b]])).values()].slice(0, 6);
-    const due = atlas.due().slice(0, 4), spots = store.spots || [], back = spots.filter(s => s.due <= Date.now()).slice(0, 3), others = spots.filter(s => !back.includes(s)).slice(0, 5), spotRow = (s, k, due_) => el('li', {}, el('button', { 'data-k': k, on: () => openSpot(s, due_) }, el('span', {}, `${s.name}`, el('span.q', {}, ` of ${s.title}`)), el('span.q.s', {}, s.bpm < s.full ? `${s.bpm} of ${s.full}` : `${s.full}`))); return ['Practice', [over.invite(true), back.length ? [el('h3', {}, 'Bars to try again'), el('p.q', {}, 'You worked on these a while ago. They open with nothing on the paper, at the speed you left them. Press Look if they have gone.'), el('ul.list.spots_', {}, back.map((s, i) => spotRow(s, 'due' + i, true)))] : null, due.length ? [el('h3', {}, 'Worth another look'), el('p.q', {}, 'You met these a while ago. The answer sticks better if you have to go and get it.'), seeIt(due), el('p', {}, el('button.pick', { 'data-k': 'notnow', on: () => { due.forEach(x => atlas.later(x.id)); panel(); } }, 'Not today'))] : null, last ? el('div.chips', {}, el('button.chip', { 'data-k': 'carryon', on: () => last === 'light' ? startCourse({}) : startDrill(last) }, `Carry on: ${last === 'light' ? 'Follow the light' : drills.list.find(x => x.id === last)?.name}`)) : null,
+    const spots = store.spots || [], others = spots.slice(0, 8), spotRow = (s, k, due_) => el('li', {}, el('button', { 'data-k': k, on: () => openSpot(s, due_) }, el('span', {}, `${s.name}`, el('span.q', {}, ` of ${s.title}`)), el('span.q.s', {}, s.bpm < s.full ? `${s.bpm} of ${s.full}` : `${s.full}`))); return ['Practice', [over.invite(true), last ? el('div.chips', {}, el('button.chip', { 'data-k': 'carryon', on: () => last === 'light' ? startCourse({}) : startDrill(last) }, `Carry on: ${last === 'light' ? 'Follow the light' : drills.list.find(x => x.id === last)?.name}`)) : null,
       REAL && song && !song.over && W >= 1000 || others.length ? [el('h3', {}, 'Hard bars'), REAL && song && !song.over && W >= 1000 ? [el('p.q', {}, `The two bars of ${song.title} with the most work in them, as its guitar plays them. Make them slower or smaller until they go.`), el('div.chips', {}, el('button.chip', { 'data-k': 'prhard', on: () => { if (lent) giveBack(); songBars(); } }, 'Find them'))] : null, others.length ? el('ul.list.spots_', {}, others.map((s, i) => spotRow(s, 'spot' + i, false))) : null] : null,
       own?.length ? [el('h3', {}, `From ${song.title}`), el('p.q', {}, 'One change on its own: which notes stay, which one moves, and the line it makes through the chords.'), el('div.chips', {}, own.map(([a, b]) => el('button.chip', { 'data-k': `pr${a.symbol}.${b.symbol}`, on: () => { if (lent) giveBack(); withBand(() => showIdea('moves', { chords: [exactOf(a), exactOf(b)], from: song.title, tonic: song.key.tonic, scale: song.key.scale, style: whole().style, meter: song.metre, tempo: Math.max(50, Math.round(state.tempo * .35) * 2) })); } }, `${a.name} to ${b.name}`)), el('button.chip', { 'data-k': 'prall', on: () => { if (lent) giveBack(); songLines(); } }, `The whole of ${song.sections[ui.section || 0].name}`)), el('p.q', { style: 'margin-top:.9em' }, 'One note held while the chords change under it. Its number moves, and it doesn’t.'), el('div.chips', {}, el('button.chip', { 'data-k': 'one', on: () => { open(null); holdOne(); } }, 'Hold one note through it'))] : null,
-      el('h3', {}, 'By ear'), el('p.q', {}, 'You hear something, sing it back, and find it on the neck. The paper shows how far off a wrong note was.'), el('div.chips', {}, [['', 'Where does it end?'], ['degree', 'Which step is it?'], ['interval', 'How far apart?'], ['chords', 'What is in the chord?']].map(([k, t]) => el('button.chip', { 'data-k': 'ear' + k, on: () => goTo(`#/practice/hear-${k || 'degree?level=2'}`, { title: 'Practice' }) }, t))),
+      el('h3', {}, 'By ear'), el('p.q', {}, 'Hear a sound and see where it sits on the neck. Press Another for a new one.'), el('div.chips', {}, [['', 'Two endings'], ['degree', 'Steps of the scale'], ['interval', 'Distances'], ['chords', 'Chords']].map(([k, t]) => el('button.chip', { 'data-k': 'ear' + k, on: () => goTo(`#/practice/hear-${k || 'degree?level=2'}`, { title: 'Practice' }) }, t))),
       el('h3', {}, 'The picking hand'), el('p.q', {}, 'See the arm that plays the rhythm, then play it with less and less help.'), seeIt(['r:eighth-note', 'r:old-faithful', 'r:sixteenth-note', 'r:shuffle', 'r:syncopation', 'r:ear', 'r:mine'].map(id => IDEAS.find(x => x.id === id)), true), el('h3', {}, 'Exercises'), tabs('way', drills.paths.map(p => [p.id, p.name]), () => keep({ way: ui.way })), el('p.q', {}, way.line), el('ul.exs', {}, way.id === 'neck' ? light : null, way.stops.map(card_)), el('p.q.s', {}, 'About five minutes to meet one, longer to own it. Skip, or come back in a month. Nothing’s counting.')]];
   },
   tools() { return ['Tools', [el('ul.list', {}, TOOLS.map(([id, n, w]) => row([icon(id), n], w, () => openTool(id)))), el('h3', {}, 'Take the neck with you'), el('ul.list', {}, row([icon('picture'), 'Save it as a picture'], 'With its words and the chords under it', savePicture), row([icon('print'), 'Print it'], 'The same sheet, on paper', printPicture))]]; },
@@ -813,6 +813,8 @@ function offerPlaying(body) {
 function ideaMoves(body) {
   atlas.moves(body);
   offerPlaying(body);
+  // A rhythm has no scale to play over.
+  if (ex.id.startsWith('r:') || ['song-rhythm', 'lesson-rhythm', 'bars'].includes(ex.id)) return;
   const invitation = over.here(ex.id === 'boxes' ? { tonic: state.tonic, scale: ex.backingScale } : state);
   if (!invitation) return;
   const link = el('button.link', { 'data-k': 'idea-over', on: () => {
@@ -841,7 +843,7 @@ function drawColumn() {
   ] : [ex.words(), pageColumn.intro(row, term, ex.bare, ex.selection?.seen === false)];
   const body = el('div.leaf', {}, contents);
   if (!reading) {
-    body.querySelector('.what')?.after(secondLook(row) || '');
+    body.querySelector('.what')?.after(songLink() || '');
     ideaMoves(body);
   }
   queueMicrotask(rememberPlace);
@@ -909,14 +911,14 @@ const songBars = (o = {}) => withBand(() => { whole(); const data = song && !son
 // Bars you have worked on come back another day, further apart each time. Only where they are and how fast you left them. How it went is yours to know.
 const SPOT = [1, 3, 7, 16, 35], keepSpot = s => { const l = store.spots || [], was = l.find(x => x.id === s.id && x.at === s.at && x.size === s.size), now = Date.now(), fresh = !was || was.due <= now, n = was ? fresh ? Math.min(SPOT.length - 1, was.n + 1) : was.n : 0; keep({ spots: [{ ...s, n, met: now, due: fresh ? now + SPOT[n] * 864e5 : was.due }, ...l.filter(x => x !== was)].slice(0, 24) }); }, openSpot = (s, due) => { const t = [...list, ...mineOf()].find(x => x.id === s.id); if (!t) return fill($('caption'), 'That song isn’t on the shelf any more.'); if (song?.id !== t.id || visit) openSong(t); songBars({ at: s.at, size: s.size, bpm: s.bpm, step: due ? 'alone' : 'play' }); };
 const songRhythm = () => withBand(() => { const form = whole(), s = song, first = i => s.events.find(e => e.section === i), none = i => ({ v: 1, name: 'Beat', meter: IntervalGroove.meterOf(form.meter || '4/4'), bars: 1, tempo: state.tempo, feel: null, lanes: [{ voice: 'click', div: 1, hits: Array.from({ length: IntervalGroove.meterOf(form.meter || '4/4').beats }, (_, b) => ({ at: `1.${b + 1}`, v: b ? .7 : .95, marks: b ? [] : ['accent'] })) }], rules: [] }), doc = i => { const d = band.groove(form, i); return d.lanes.length ? { ...d, tempo: state.tempo } : none(i); }, at = ui.section; showIdea('song-rhythm', { section: at, song: { title: s.title, sections: s.sections.map(x => x.name), doc, grip: i => { const l = strumOf(first(i)?.symbol ?? 'C').map(n => ({ s: n.s, f: n.f, n: model.instrument(state).midi[n.s] + n.f })).sort((a, b) => a.s - b.s); return l.length ? { name: first(i).name, notes: l } : null; }, note: i => band.groove(form, i).lanes.length ? null : 'Nobody drums or strums here, so this is only the beat.' } }); });
-const seeIt = (l, small) => el('div.seeit' + (small ? '.small' : ''), {}, l.map(x => el('button.card_', { 'data-k': 'see' + x.id, on: () => seeOne(x) }, el('span.pic_', { html: atlas.thumb(x) }), el('b', {}, x.name), el('span.q', {}, shelfQuestion(x, state.tonic))))), seeOne = x => x.id === 'r:mine' ? strumOver() : showIdea(x.id, x.id === 'ruler' ? { tonic: state.tonic, scale: state.scale } : { tonic: state.tonic, ...x.o });
+const seeIt = (l, small) => el('div.seeit' + (small ? '.small' : ''), {}, l.map(x => el('button.card_', { 'data-k': 'see' + x.id, on: () => seeOne(x) }, el('span.pic_', { html: atlas.thumb(x) }), el('b', {}, x.name), el('span.q', {}, shelfLine(x, state.tonic))))), seeOne = x => x.id === 'r:mine' ? strumOver() : showIdea(x.id, x.id === 'ruler' ? { tonic: state.tonic, scale: state.scale } : { tonic: state.tonic, ...x.o });
 // Every picture, by subject. The rhythms are many and small, so they are a list of their own.
 function pictureShelf() {
   const box = el('div'), show_ = q => {
     const w = finder.plain(q).split(/\s+/).filter(Boolean);
     const ok = x => {
       if (!w.length) return true;
-      const text = finder.plain(`${finder.textOf(x, words_)} ${x.subject} ${shelfQuestion(x, state.tonic)}`);
+      const text = finder.plain(`${finder.textOf(x, words_)} ${x.subject} ${shelfQuestion(x, state.tonic)} ${shelfLine(x, state.tonic)}`);
       return w.every(y => text.includes(y));
     };
     const any = SUBJECTS.map(s => [s, IDEAS.filter(x => x.subject === s && ok(x))]).filter(([, l]) => l.length);
@@ -1027,13 +1029,9 @@ function rememberPlace() {
   if (value === written) return;
   if (resume.keep({ v: 1, page })) written = value;
 }
-function secondLook(row) {
-  const next = atlas.due().filter(p => p.id !== row.picture?.id && p.id !== 'r:mine')
-    .sort((a, b) => store.ideas[a.id].due - store.ideas[b.id].due)[0];
-  if (!next && !song) return null;
-  const link = (key, name, on) => el('button.link', { 'data-k': key, on }, name);
-  return el('p.resume', {}, next ? ['Another look at ', link('second', next.name, () => walk(shelves().forPicture(next.id)))] : null,
-    next && song ? ' · ' : null, song ? link('return-song', song.title, () => go('play')) : null);
+function songLink() {
+  if (!song) return null;
+  return el('p.resume', {}, el('button.link', { 'data-k': 'return-song', on: () => go('play') }, song.title));
 }
 function restorePlace() {
   if (muted || !shelves()) return;

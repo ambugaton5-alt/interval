@@ -66,7 +66,7 @@ export function more(P, K) {
     const name = word ? P.termName(word) : it.name
     const cache = new Map()
     // null until a question is answered. Show me has no choice to print.
-    let seen = o.seen !== false, trial = null, focus = null, run = null, error = ''
+    let seen = true, trial = null, focus = null, run = null, error = ''
     function pic() {
       const key = keyFor(P.state().tonic)
       if (!cache.has(key)) cache.set(key,read(id,key,word))
@@ -223,8 +223,7 @@ export function more(P, K) {
           el('p.inkey',{},'In ',K.homeKey(me)),K.homes(me),
           seen ? lesson(el,id,p,trial!==null,word&&listenFor[word]) :
             [word && el('p.read.ask',{},listenFor[word]), el('p.read',{},'Listen to the guitar, then press your choice on the paper.')],
-          el('div.keys',{},K.playKeyOf(!!run,'Hear it',me.play),
-            seen ? K.key('Ask again',()=>{seen=false;me.fresh();P.redraw()}, {}, '.plain') : K.key('Show me',()=>pick(null))),
+          el('div.keys',{},K.playKeyOf(!!run,'Hear it',me.play)),
           error && el('p.told',{role:'alert'},error),
           seen ? [trial && el('p.note',{},'Your choice · '+trial),el('p.note',{},locate()),
             K.songs(terms,name),K.words(terms)] : null]

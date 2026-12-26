@@ -41,6 +41,6 @@ const srv = http.createServer((q, r) => {
 await new Promise(r => srv.once('listening', r));
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'interval-decode-')), br = spawn(CHROME, ['--headless=new', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${home}`, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), `http://127.0.0.1:${srv.address().port}/`], { stdio: 'ignore' });
 br.once('error', e => fail(e)); const watch = setInterval(() => { if (Date.now() - heard > 90000) fail(Error('Chrome has said nothing for a minute and a half.')); }, 5000); let bad = null;
-try { await over; console.log('Every recording is ready.'); } catch (e) { bad = e; console.error(`This stopped: ${e.message}\nWhat was finished is kept. Run it again to go on from there.`); }
+try { await over; console.log('Every recording is ready.'); } catch (e) { bad = e; console.error(`This stopped: ${/ENOENT/.test(e.message) && /spawn/.test(e.message) ? 'Chrome isn’t where I looked. Install Google Chrome, or set CHROME to where it is.' : e.message}\nWhat was finished is kept. Run it again to go on from there.`); }
 clearInterval(watch); br.kill(); srv.close(); srv.closeAllConnections?.(); await new Promise(r => setTimeout(r, 800)); try { fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* Windows may still hold it. It is in the temporary folder. */ }
 process.exit(bad ? 1 : 0);

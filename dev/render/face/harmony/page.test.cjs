@@ -13,6 +13,10 @@ const route=p=>p.evaluate(()=>[stage.ex.id,stage.ex.o.term])
 const open=async(p,w)=>{
   await p.evaluate(w=>stage.open({id:'word',w}),w)
   assert.deepEqual(await route(p),['harmony',w])
+  // A word opens on its answer. Guess first is one press away, and the rest of
+  // this test starts from there.
+  assert.doesNotMatch(await p.innerText('#idea .ask'),/\?$/,'a word opens on its answer')
+  await p.click('#idea [data-move=guess]')
 }
 const read=p=>p.evaluate(()=>{
   const {notes,loose}=stage.board.cur.scene
@@ -144,8 +148,7 @@ async function numbers(p) {
   await chart(p,'1 D 4 G 5 A 6m Bm')
   await press(p,3,3,[47,54,59,62])
   await move(p,'key').click()
-  await key(p,'ihDb').click()
-  await move(p,'show').click()
+  await key(p,'ihDb').click()      // the answer stays open in the new key
   await chart(p,'1 D♭ 4 G♭ 5 A♭ 6m B♭m')
   await move(p,'song').click()
   await chart(p,'6m Em 4 C 1 G 5 D')
@@ -177,7 +180,6 @@ async function recover(p) {
       stage.change({inst,tuning,hand:'left',capo:0})
       stage.open({id:'word',w})
       const hit=k=>document.querySelector('#idea [data-k="'+k+'"]').click()
-      hit('iShowme')
       const warning=document.querySelector('#idea .leaf').innerText
       const missing=stage.board.cur.scene.notes.length
       hit('iHear'+part)

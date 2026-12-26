@@ -43,8 +43,8 @@ export function ideas(P) {
     r.timer = setInterval(() => { const t = sound.heard() - t0; while (todo.length && todo[0].t <= t) todo.shift().do(); P.board().wake(); if (t > last) { run.voices = []; hush(); } }, 25); P.board().wake();
   }
   const sing = (s, f, v = .8) => { P.open_(); sound.ready([{ s, f, midi: midi(s, f) }]).then(() => sound.play(keyOf(s, f), s, f, midi(s, f), 0, v, 2.2)).then(() => P.board().wake()).catch(() => {}); };
-  // ---- Guess first, then see ----  A question is asked once the picture is up. Right or wrong it is answered at once, and it may come back another day, sooner if it was not there. Nothing is counted for anyone to see.
-  const kept = id => (P.store.ideas ||= {})[id] ||= {}, settleOn = (id, right) => { const o = kept(id), n = right ? Math.min(DAYS.length - 1, (o.n ?? -1) + 1) : 0; P.keep({ ideas: { ...P.store.ideas, [id]: { ...o, n, due: Date.now() + (right ? DAYS[n] : 1) * DAY } } }); };
+  // ---- No quizzes ----  Owner's rule, 26 December 2026. A page opens on the music with everything printed. Nothing is hidden to be guessed, no answer is waited for, and nothing comes back later to ask again.
+  const kept = id => (P.store.ideas ||= {})[id] ||= {}, settleOn = () => {};
   // ---- Pieces of the words column ----
   const key = (name, act, more = {}, cls = '') => el('button.pkey' + cls, { on: act, 'data-k': 'i' + name.replace(/\W/g, ''), ...more }, el('span', {}, name)), icon = id => { const t = document.createElement('template'); t.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[id]}</svg>`; return t.content.firstChild; };
   const playKey = (name, act) => el('button.pkey.dark', { 'data-k': 'iplay', title: 'Space', on: () => run ? hush() : act() }, el('i', { html: run ? '<svg viewBox="0 0 10 10"><path d="M1.5 1.5H8.5V8.5H1.5Z"/></svg>' : '<svg viewBox="0 0 10 10"><path d="M1.8 .8L9 5L1.8 9.2Z"/></svg>' }), el('span', {}, run ? 'Stop' : name));
@@ -57,8 +57,6 @@ export function ideas(P) {
   function moves(body) {
     const button = (...ids) => ids.map(id => body.querySelector('[data-k="' + id + '"]')).find(Boolean);
     const hear = button('iplay', 'iHearthechord') || body.querySelector('.atlas.bare .sound-word');
-    const guess = button('iguess', 'ciask', 'iAskagain', 'iAskmeagain');
-    const show = button('iShowme', 'dshow');
     const home = button('ihome', 'dchord'), ring = body.querySelector('.homes');
     const song = button('cisong', 'iover', 'impsong', 'ionsong');
     const neck = button('itake', 'citake', 'word-neck');
@@ -87,8 +85,6 @@ export function ideas(P) {
       parent.append(node);
     }
     move(hear, keys, 'hear', hear?.textContent.trim() === 'Stop' ? 'Stop' : 'Hear it');
-    move(guess, keys, 'guess', 'Guess first');
-    move(show, keys, 'show', 'Show me');
     move(home, links, 'key', home?.dataset.k === 'dchord' && home.textContent === 'Song chords' ? 'Key and song' : 'Key');
     // A rhythm can return to the single chord with the same move.
     if (song?.dataset.k === 'ionsong') {
@@ -133,8 +129,8 @@ export function ideas(P) {
   DOWN.major = () => 'The plain major scale. The 4 drops back and leans down on the 3, and the 7 leans up on home. Two small leans, and the ear knows where it lives.';
   const TELL = { lydian: [3, [0, 1, 6]], major: [6, [0, 4, 3]], mixolydian: [6, [0, 6, 3]], dorian: [5, [0, 3, 6]], minor: [5, [0, 5, 6]], phrygian: [1, [0, 1, 6]], locrian: [4, [0, 1, 4]] };
   function ruler(o) {
-    let lesson, seen = !!o.seen, found = [];
-    const reset = () => { seen = false; found = []; told = ''; hot = null; guess = null; };
+    let lesson, seen = true, found = [];
+    const reset = () => { found = []; told = ''; hot = null; guess = null; };
     const reveal = () => { seen = true; told = ''; found = []; P.redraw(); };
     function choose(pc) {
       const k = makeKey(P.state().tonic, P.state().scale).degrees.findIndex(d => d.pc === pc);
@@ -179,7 +175,7 @@ export function ideas(P) {
     const string = (pc = makeKey(P.state().tonic, 'major').tpc) => { const inst = P.instrument(); let best = null; for (let s = 0; s < inst.n; s++) { let f = low(s); while (mod(midi(s, f), 12) !== pc) f++; if (f + 12 <= inst.frets && (!best || f <= best.f)) best = { s, f }; } return best ?? { s: inst.n - 1, f: low(inst.n - 1) }; };
     const label = (i, k) => makeKey(P.state().tonic, rows[i].id).degrees[k].label, spelt = (i, k) => show(makeKey(P.state().tonic, rows[i].id).degrees[k].sp), old = (i, c) => c.old ?? (family === 'major' ? spelt(c.row, c.k) : show(makeKey(P.state().tonic, rows[i].near.id).degrees[c.k].sp));
     const go = (i, play = true) => { if (i < 0 || i >= rows.length || i === at()) return; const was = at(); hush(); reset(); told = ''; way = i > was ? 1 : -1; if (Math.abs(i - was) > 1) way = 1; if (i === 0) way = -1; guess = null; if (family === 'major' && Math.abs(i - was) === 1) { const k = rows[i].steps.findIndex((x, k) => x !== rows[was].steps[k]); ghost = { from: rows[was].steps[k], to: rows[i].steps[k] }; } P.change({ scale: rows[i].id }); if (play && !lesson) note(change(i)[0]); };
-    const note = c => { if (!c) return; const g = string(); sing(g.s, g.f + c.to); }, step = d => { const i = at() + d; if (i < 0 || i >= rows.length) return; if (lesson || !kept('ruler').ask || family !== 'major') return go(i); hush(); hot = null; const k = rows[i].steps.findIndex((x, k) => x !== rows[at()].steps[k]); guess = { d, i, k, tries: 0 }; told = ''; P.redraw(); };
+    const note = c => { if (!c) return; const g = string(); sing(g.s, g.f + c.to); }, step = d => { const i = at() + d; if (i < 0 || i >= rows.length) return; if (!guess) return go(i); hush(); hot = null; const k = rows[i].steps.findIndex((x, k) => x !== rows[at()].steps[k]); guess = { d, i, k, tries: 0 }; told = ''; P.redraw(); };
     function answer(pc) {
       const key_ = makeKey(P.state().tonic, P.state().scale), k = key_.degrees.findIndex(d => d.pc === pc); if (k < 0) { told = pc === mod(key_.tpc + rows[guess.i].steps[guess.k], 12) ? 'That is where it lands. Which note did it come from?' : 'That one is not in either mode. Try a note with a piece on it.'; return P.redraw(); }
       if (k === guess.k) { const { i, tries } = guess; settleOn('ruler', !tries); guess = null; return go(i); }
@@ -266,7 +262,7 @@ export function ideas(P) {
         const i = at(), r = rows[i], cs = change(i), c = cs[0], st = P.state(), key_ = makeKey(st.tonic, r.id), asked = kept('ruler').ask, info = c && { now: spelt(i, c.k), old: old(i, c) }, { s, f } = string(), n = P.instrument().n, chords = chordsOf(key_, false);
         // The three chords players reach for to bring a mode out, and the note that does it. The other families are worked out: whatever holds the green note.
         const T = family === 'major' && TELL[r.id], tell = T ? T[0] : c?.k, holds_ = ch => tell != null && ch.tones.some(t => t.pc === key_.degrees[tell].pc), plain_ = ch => !/°|dim|\+/.test(ch.symbol), three = T ? T[1].map(d => chords[d]) : [chords[0], ...[...chords.slice(1).filter(ch => holds_(ch) && plain_(ch)), ...chords.slice(1).filter(ch => !holds_(ch) && plain_(ch)), ...chords.slice(1)].slice(0, 2)];
-        me.selection = { seen: !!lesson && seen };
+        me.selection = { seen: true };
         return [head('ruler', lesson && wordModes[o.term] === r.id ? P.termName(o.term) : 'Mode ruler'), el('h1', {}, homeKey(me), ' ' + greek(r)), homes(me),
           lesson ? [
             el('p.read.ask', {}, seen ? lesson.answer : lesson.question),
@@ -279,7 +275,7 @@ export function ideas(P) {
               c && family === 'major' ? el('p.shift', {}, el('b', {}, label(c.row, c.k), el('i', {}, '→'), label(i, c.k)), el('span.q', {}, `${info.old}, fret ${f + c.from}`, el('br'), `${info.now}, fret ${f + c.to}`)) : null],
           el('p.told', { role: 'status' }, told), guess ? null : [el('div.keys', {}, key('Brighter', () => step(-1), { 'aria-disabled': String(i === 0), title: 'Up' }, '.up'), key('Darker', () => step(1), { 'aria-disabled': String(i === rows.length - 1), title: 'Down' }, '.down')), el('div.keys', {}, playKey('Hear the note move', me.play)),
             lesson && (!seen || lesson.same || r.id === 'altered') ? null : el('div.chordrow', {}, el('h3', {}, 'Three chords that show it'), el('div.cards', {}, three.map((ch, j) => el('button.card_' + (j === 0 ? '.sand' : holds_(ch) ? '.mist' : '.sage'), { 'data-k': 'ic' + j, title: 'Hear it', on: () => P.hear(P.symbolOf(ch)) }, el('b', {}, show(ch.root) + ch.symbol), el('span', {}, (/^[♭♯]/.exec(label(i, ch.deg))?.[0] ?? '') + ch.roman), el('span.q', {}, j === 0 ? 'home' : holds_(ch) ? `has the ${label(i, tell)}` : 'away'), P.grip(P.symbolOf(ch))))))],
-          el('div.more_', {}, lesson ? seen ? key('Ask again', () => { reset(); P.redraw(); }) : null : el('button.sw_', { 'data-k': 'iguess', role: 'switch', 'aria-checked': String(!!asked), on: () => { P.keep({ ideas: { ...P.store.ideas, ruler: { ...kept('ruler'), ask: !asked } } }); guess = null; told = ''; P.redraw(); } }, el('i'), 'Guess before you see'), el('button.link', { 'data-k': 'itake', on: () => P.take({ tonic: st.tonic, scale: st.scale }) }, 'Put it on the neck'), el('button.link', { 'data-k': 'iread', on: () => P.guide('FS03') }, 'Read about it')),
+          el('div.more_', {}, el('button.link', { 'data-k': 'itake', on: () => P.take({ tonic: st.tonic, scale: st.scale }) }, 'Put it on the neck'), el('button.link', { 'data-k': 'iread', on: () => P.guide('FS03') }, 'Read about it')),
           el('p.note', {}, `The ruler is string ${n - s}, laid out over the neck. Every number stands over its own fret.`), FAMILIES.length > 1 ? swap('Modes of', FAMILIES.map(x => [x.id ?? x[0], { major: 'Major', melodicMinor: 'Melodic minor', harmonicMinor: 'Harmonic minor', harmonicMajor: 'Harmonic major' }[x.id ?? x[0]] ?? (x.id ?? x[0])]), family, id => { hush(); reset(); way = 1; P.change({ scale: modesOf(id)[0].id === 'lydian' ? 'mixolydian' : modesOf(id)[0].id }); }) : null];
       } };
     return me;
@@ -288,12 +284,12 @@ export function ideas(P) {
   // ---- Why the shape bends ----  The strings set side by side by how they sound, not by where they lie. Equal jumps make a straight line there, and the one string that starts early is easy to see.
   function seam(o) {
     // Words asks what the shift is. The picture asks where the next note lands.
-    let shape = o.shape || 'fourths', seen = o.seen ?? (o.term === 'b-string-shift'), told = '', tries = 0;
+    let shape = o.shape || 'fourths', seen = true, told = '', tries = 0;
     const four = () => P.state().tuning === 'allFourths', open_ = () => { const i = P.instrument(); return Array.from({ length: i.n }, (_, s) => i.midi[s]); }, chain = () => { const M = open_(), by = shape === 'octaves' ? 12 : 5, over = shape === 'octaves' ? 2 : 1, out = [{ s: 0, f: 3, m: M[0] + 3 }]; for (let s = over; s < M.length; s += over) out.push({ s, m: out[0].m + by * out.length, f: out[0].m + by * out.length - M[s] }); return out; };
     const bend = () => { const M = open_(); return M.findIndex((m, s) => s && m - M[s - 1] !== 5); }, first = () => chain().findIndex((q, i, c) => q.f !== c[0].f + (shape === 'octaves' ? 2 * i : 0)), shown = () => { const c = chain(), b = first(); return seen || b < 0 ? c : c.slice(0, b); }, nameAt = m => show(makeKey('G', 'major').degrees.find(d => d.pc === mod(m, 12))?.sp ?? parse(['C', 'Cs', 'D', 'Eb', 'E', 'F', 'Fs', 'G', 'Ab', 'A', 'Bb', 'B'][mod(m, 12)]));
     const answer = (s, f) => { const q = chain()[first()]; if (s !== q.s) { told = `Press a fret on string ${P.instrument().n - q.s}.`; return P.redraw(); } if (f === q.f) { settleOn('seam', !tries); seen = true; told = ''; P.change({}); return me.play(); } tries++; told = f === q.f - 1 ? `Fret ${f} is where the pattern says. Listen: it lands a half step short.` : `Fret ${f} is ${Math.abs(f - q.f)} frets out. Think how the last few jumps went.`; P.redraw(); };
     const me = {
-      kind: 'idea', id: 'seam', name: 'Why the shape bends', labels: null, total: 1, least: () => 12, side: () => 0, tall: (k, u) => 6 * Math.max(9.2 * k, 2.6 * u) + 2.4 * u, fresh() { seen = false; told = ''; tries = 0; },
+      kind: 'idea', id: 'seam', name: 'Why the shape bends', labels: null, total: 1, least: () => 12, side: () => 0, tall: (k, u) => 6 * Math.max(9.2 * k, 2.6 * u) + 2.4 * u, fresh() { told = ''; },
       begin: () => ({ inst: 'guitar', tuning: 'standard', capo: 0, tab: 'neck', labels: 'notes' }),
       scene(st) { const base = model.scene(model.clean({ ...st, tab: 'neck', show: 'root', box: null, octaves: false })), c = shown(), b = first(); return { ...base, title: 'Why the shape bends', caption: '', plays: [], ahead: [], notes: c.map((q, i) => ({ s: q.s, f: q.f, midi: q.m, name: nameAt(q.m), degree: '', role: i === 0 ? 'root' : b >= 0 && i >= b ? 'colour' : 'tone', solid: true, label: nameAt(q.m), sub: null, finger: null, hue: null, dim: false, homeCue: false, ring: null })), ink: c.slice(1).map((q, i) => ({ t: 'line', pts: [[c[i].s, c[i].f], [q.s, q.f]], tone: b >= 0 && i + 1 === b ? 'colour' : 'ink', w: .5, a: .8 })) }; },
       room(g) { const M = open_(), n = M.length, hi = chain().at(-1).m + 2, lo = M[0] - 1.4, x0 = g.pic.x + 1.2 * g.u, w = g.pic.w - 2.4 * g.u, x = m => g.flip(x0 + (m - lo) / (hi - lo) * w), pad = 1.3 * g.u, h = (g.pic.h - pad * 2) / n, y = s => g.pic.y + pad + h * (g.rowOf(s) + .5); return { M, n, x, y, h, hi }; },
@@ -382,5 +378,5 @@ export function ideas(P) {
     return me;
   }
   const make = (id, o = {}) => { const g = fresh_(id, o); if (g) { g.o = ALL.find(p => p.id === id)?.studies?.includes(o.term) ? { ...o, to: o.term } : o; open_ = g; } return g; }, fresh_ = (id, o) => id.startsWith('word:') ? wordPage(id, o) : MAKE[id]?.(o) ?? (pictures[id] ? picture({ ...o, id }) : o.block || o.doc || o.song || id === 'r:ear' ? rhythm({ ...o, id }) : id.startsWith('r:') ? rhythm({ ...o, term: id.slice(2) }) : null);
-  return { moves, icon, thumb: x => x.id === 'harmony' ? harmonyThumb : x.id === 'pitch' ? pitchThumb : x.id === 'distance' ? distanceThumb : x.id === 'chord' ? chordThumb : x.id === 'map' ? mapThumb : x.id === 'places' ? placesThumb : x.id === 'build' ? buildThumb : x.id === 'line' ? lineThumb : farThumb[x.id] ?? (x.steps ? strands(x.steps) : thumb(x.id)), make, adopt: piece => { open_ = piece; }, hush, get playing() { return !!run || !!open_?.busy; }, again: () => { P.playing(); }, due: (now = Date.now()) => ALL.filter(x => P.store.ideas?.[x.id]?.due <= now), later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
+  return { moves, icon, thumb: x => x.id === 'harmony' ? harmonyThumb : x.id === 'pitch' ? pitchThumb : x.id === 'distance' ? distanceThumb : x.id === 'chord' ? chordThumb : x.id === 'map' ? mapThumb : x.id === 'places' ? placesThumb : x.id === 'build' ? buildThumb : x.id === 'line' ? lineThumb : farThumb[x.id] ?? (x.steps ? strands(x.steps) : thumb(x.id)), make, adopt: piece => { open_ = piece; }, hush, get playing() { return !!run || !!open_?.busy; }, again: () => { P.playing(); }, due: () => [], later: id => { P.keep({ ideas: { ...P.store.ideas, [id]: { ...kept(id), due: Date.now() + 3 * DAY } } }); } };
 }

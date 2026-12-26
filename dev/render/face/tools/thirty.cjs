@@ -70,7 +70,7 @@ const lesson = new Set(('mediants fourths upper cadences guides secondary borrow
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || process.env.CHROME, args: ['--mute-audio'] });
   try {
     const cards = await visit(browser, async p => {
-      const expected = await p.evaluate(async () => (await import('./ideas.js')).ALL.map(x => x.id));
+      const expected = await p.evaluate(async () => (await import('/dev/render/face/ideas.js')).ALL.map(x => x.id));
       const rows = await p.locator(shelf).evaluateAll(nodes => nodes.map((n, i) => ({
         id: n.dataset.k.slice(3), name: n.querySelector('b').innerText, question: n.querySelector('.q').innerText,
         file: String(i + 1).padStart(2, '0') + '-' + n.dataset.k.slice(3).replace(':', '-') + '.jpg'

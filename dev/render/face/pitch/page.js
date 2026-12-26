@@ -33,7 +33,7 @@ export function pitch(P,K) {
   return function open(o={}) {
     const word=words.find(w=>w===(o.term??o.to))??words[0]
     const tone=word==='timbre'||word==='frequency'
-    let it,tonic,page,selected,chords=[],song=null,alternate=false,seen=!!o.seen,message='',custom=false
+    let it,tonic,page,selected,chords=[],song=null,alternate=false,seen=true,message='',custom=false
     const ear=player(P,()=>{message='The recording didn’t load. Try Hear it again.'; P.redraw()})
     let stringView=false
     const layout=g=>paper(g,P,K,{page,seen,selected,stringView})
@@ -156,7 +156,7 @@ export function pitch(P,K) {
       get busy(){return ear.busy},
       begin:()=>({tab:'neck',show:'root',labels:'notes',box:null,from:null,to:null,octaves:false,
         tonic:o.term?'C':(o.tonic??'C'),scale:'major'}),
-      fresh(){seen=false; song=null; alternate=false; prepare()},
+      fresh(){song=null; alternate=false; prepare()},
       scene(st) {
         const rig=model.instrument(st)
         if (it!==rig || tonic!==st.tonic) {
@@ -202,7 +202,7 @@ export function pitch(P,K) {
         return [K.head('picture',entry.name),el('h1',{},page.title),
           el('p.read.ask',{},seen?page.answer:page.question),
           el('div.keys',{},K.playKeyOf(ear.busy,song?'Hear chord and example':'Hear example',play),
-            seen?K.key('Ask again',()=>reset(false)):K.key('Show me',()=>reset(true))),
+            null),
           el('div.more_',{},chords.length?K.key('Open song',()=>own(song?.index??0),{'data-k':'iover'}):null,
             K.key('On the neck',take,{'data-k':'itake'})),K.homes(me),
           el('p.note',{},'Home is ',K.homeKey(me),'. ',seen?guidance():'Listen before you turn the answer over.'),

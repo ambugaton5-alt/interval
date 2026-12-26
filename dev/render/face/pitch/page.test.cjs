@@ -52,12 +52,16 @@ async function read(p) {
 async function open(p,word) {
   await p.evaluate(w=>stage.open({id:'word',w}),word)
   assert.deepEqual(await p.evaluate(()=>[stage.ex.id,stage.ex.o.term]),['pitch',word])
+  // A word opens on its answer. Guess first is one press away, and the rest of
+  // this test starts from there.
+  assert.doesNotMatch(await p.innerText('#idea .ask'),/\?$/,'a word opens on its answer')
+  await p.click('#idea [data-move=guess]')
 }
 async function ask(p) {
   assert.match(await p.innerText('#idea .ask'),/\?$/)
   assert.equal(await move(p,'show').innerText(),'Show me')
   assert.ok((await read(p)).neck.length<=3,'a hidden note gave away a fret')
-  assert.deepEqual(await p.locator('#idea .atlas > p.read').evaluateAll(el=>el.map(q=>q.hidden)),[true])
+  assert.equal(await p.locator('#idea .atlas p.read:visible').count(),0,'the definition gives it away')
   const {pieces,waves,print}=await read(p)
   assert.equal(waves.length,0)
   assert.ok(pieces.some(q=>q[1]==='?')||print.heading==='One octave','answer given away')
@@ -103,12 +107,13 @@ async function names(p) {
   await ask(p)
   await move(p,'key').click()
   assert.equal(await p.locator('#idea .homes button').count(),12)
-  await key(p,'ihFs').click()
+  await key(p,'ihFs').click()      // a question stays a question in the new key
   await ask(p)
   await move(p,'show').click()
   await score(p,'F♯4 G♯4 A♯4 B4 C♯5 D♯5 E♯5 F♯5')
   await p.keyboard.press('k')
   await key(p,'ihC').click()
+  await move(p,'guess').click()      // the answer stays open in the new key
   await move(p,'show').click()
   await score(p,'C4 D4 E4 F4 G4 A4 B4 C5')
   await reveal(p,'chromatic')
@@ -151,12 +156,14 @@ async function spellings(p) {
   await score(p,'B♭3 B♭3 B3')
   await move(p,'key').click()
   await key(p,'ihDb').click()
+  await move(p,'guess').click()      // the answer stays open in the new key
   await move(p,'show').click()
   await button(p,'Raise').click()
   const cancel=await score(p,'G4 G4 G♭4')
   assert.equal(cancel.print.sign0,'G♮')
   await move(p,'key').click()
   await key(p,'ihC').click()
+  await move(p,'guess').click()      // the answer stays open in the new key
   await move(p,'show').click()
   await score(p,'F♯4 F♯4 F4')
   await reveal(p,'enharmonic')

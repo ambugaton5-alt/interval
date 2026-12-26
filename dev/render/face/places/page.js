@@ -24,7 +24,9 @@ export function places(P, K) {
     const here = p => 'string ' + number(p) + ', fret ' + p.f
     const get = (s, f) => place(it, it.frets, s, f)
     const clear = () => { guess = dest = null; found = []; all = choosing = false; change = '' }
-    const start = p => { clear(); at = p; P.redraw() }
+    // The other place is printed from the start. Another one can still be tried on the neck.
+    const lead = () => { if (inName()) all = true; dest = next(options()) }
+    const start = p => { clear(); at = p; lead(); P.redraw() }
     const inName = () => kind === 'name'
     function options() {
       if (!inName()) return matches(it, it.frets, at)[kind]
@@ -48,6 +50,7 @@ export function places(P, K) {
           const f = Math.max(it.capo, 2)
           at = get(1, f)
         }
+        lead()
         return
       }
       clear()
@@ -106,7 +109,7 @@ export function places(P, K) {
       return !offset ? 'These strings start on the same pitch. The same fret keeps them together.' :
         start + number(dest) + ' is ' + count(offset, 'half step') + (offset > 0 ? ' higher' : ' lower') + ' than string ' + number(at) +
         '. Use ' + count(d, 'fret') + (d > 0 ? ' more' : ' fewer') + ' to meet at ' + note(at.midi) + '.' +
-        (optionsForNext() ? ' Start there. Does that move work again?' : '')
+        (optionsForNext() ? ' Start there and the same move works again.' : '')
     }
     function optionsForNext() {
       return Math.abs(dest.s - at.s) === 1 &&
@@ -164,15 +167,15 @@ export function places(P, K) {
         tuneKey.value = P.state().tuning
         tuneKey.onchange = () => { K.hush(); P.change({ tuning: tuneKey.value }) }
         return [K.head('picture', entry.name),
-          el('h1', {}, choosing ? 'Choose a sound' : inName() ? 'Find ' + letter(at.midi) : label + ' on string ' + number(at)),
+          el('h1', {}, choosing ? 'Choose a sound' : inName() ? 'Every ' + letter(at.midi) : label + ' on string ' + number(at)),
           el('p.read', {}, dest && !choosing && !inName() ? (kind === 'same' ? 'Compare where the strings start. Each mark is one fret. Both paths end on the same pitch.' : 'Each mark is a half step. The violet line joins two notes twelve half steps apart.') : instruction()),
           el('div.keys', {}, K.playKey(dest && !choosing && !inName() ? 'Hear both' : 'Hear it', play),
             K.key(choosing ? 'Keep this note' : 'Choose a sound', () => { K.hush(); choosing = !choosing; P.redraw() })),
-          K.swap('Find', modes, kind, id => { K.hush(); kind = id; start(at) }),
+          K.swap('Show', modes, kind, id => { K.hush(); kind = id; start(at) }),
           !choosing && list.length ? el('div.more_', {},
-            K.key(all ? 'Hide' : 'Show all', () => { if (all) clear(); else { all = true; dest ||= next(list) } P.redraw() }),
+            K.key(all ? 'Show one' : 'Show all', () => { if (all) { clear(); lead() } else { all = true; dest ||= next(list) } P.redraw() }),
             dest && !inName() ? K.key('Start there', () => start(dest)) : null,
-            !all && dest ? K.key('Try again', () => start(at)) : null) : null,
+            null) : null,
           el('p.told', { 'aria-live': 'polite' }, explain()),
           el('h3', {}, 'Tuning'), tuneKey,
           el('p.note', {}, change || (it.capo ? 'Capo at fret ' + it.capo + '. ' : '') +

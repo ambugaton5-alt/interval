@@ -112,14 +112,14 @@ export function doors(P, K) {
     function move(index, dir) {
       silence();
       step = 'look';
-      phase = phase === 'grow' ? 'grow' : 'ask';
+      phase = phase === 'grow' ? 'grow' : 'out';
       reset(index, dir, index === m.index ? m.grip : []);
       repaint();
     }
     function open() {
       silence();
       count = m.order.length;
-      phase = 'ask';
+      phase = 'out';
       first = null;
       step = 'look';
       repaint();
@@ -179,7 +179,7 @@ export function doors(P, K) {
         else return reveal(pair.out, r);
       } else if (!first) {
         first = r;
-        answer = p.name + ' belongs to both. Where else could you cross on the way back?';
+        answer = p.name + ' belongs to both. Press another ring to choose the way back.';
       } else if (same(first.notes[1], p)) answer = 'Keep that one for the way out. Try a different place.';
       else return reveal(first, r);
       repaint();
@@ -423,7 +423,7 @@ export function doors(P, K) {
           extras = voices(m, count).slice(3);
         const nextPair = voices(m, count + 2).slice(count).map(p => p.name);
         const question = last
-          ? 'Which note could take you into the next box?'
+          ? 'The whole box is down. Some of its notes belong to the next box too, and those are the ways out.'
           : nextPair.length !== 2
             ? 'Let the chord ring. Try adding a note from the scale.'
             : count === 3
@@ -438,7 +438,7 @@ export function doors(P, K) {
           row(
             playKey(),
             last
-              ? key('open', 'Find a door', open)
+              ? key('open', 'Next box', open)
               : key(count + 2 + 'notes', count === 3 ? 'Show five' : 'Show seven', () => add(count + 2))
           ),
           count > 3 ? options('Keep', [[3, 'Chord'], [5, 'Five'], ...(count === 7 ? [[7, 'Seven']] : [])], count, add) : null,
@@ -524,7 +524,6 @@ export function doors(P, K) {
                 'div.more_',
                 {},
                 pair.back ? button('swap', 'Swap doors', () => reveal(pair.back, pair.out)) : null,
-                button('ask', 'Hide the answer', open),
                 button('next', 'Start in the next box', () => move(m.index + side, side)),
                 back
               )

@@ -38,6 +38,10 @@ async function start(browser, broken=false) {
 async function open(p,term) {
   await p.evaluate(w=>stage.open({id:'word',w}),term)
   assert.deepEqual(await p.evaluate(()=>[stage.ex.id,stage.ex.o.term]),['chord',term])
+  // A word opens on its answer. Guess first is one press away, and the rest of
+  // this test starts from there.
+  assert.doesNotMatch(await p.innerText('#idea .ask'),/\?$/,'a word opens on its answer')
+  await p.click('#idea [data-move=guess]')
 }
 async function check(p,name,notes,side=1,hidden=false) {
   const info=await p.evaluate(side=>{
@@ -66,7 +70,7 @@ async function check(p,name,notes,side=1,hidden=false) {
 async function asking(p) {
   assert.match(await text(p),/\?$/)
   assert.equal(await p.locator('#idea [aria-label=Add]').count(),0)
-  assert.deepEqual(await p.locator('#idea .atlas > p.read').evaluateAll(lines=>lines.map(l=>l.hidden)),[true])
+  assert.equal(await p.locator('#idea .atlas p.read:visible').count(),0,'the definition gives it away')
   assert.equal(await move(p,'show').innerText(),'Show me')
 }
 const triad=p=>check(p,'C','C3 E3 G3')
@@ -94,12 +98,14 @@ async function major(p) {
   await move(p,'key').click()
   assert.equal(await p.locator('#idea .homes button').count(),12)
   await key(p,'ihFs').click()
+  await move(p,'guess').click()      // the answer stays open in the new key
   await asking(p)
   assert.match(await text(p),/F♯ and C♯/)
   await move(p,'show').click()
   await check(p,'F♯','F♯3 A♯3 C♯4')
   await p.keyboard.press('k')
   await key(p,'ihC').click()
+  await move(p,'guess').click()      // the answer stays open in the new key
   await move(p,'show').click()
   await triad(p)
   await p.locator('#pic [aria-label="Second chord, G3"]').click()
