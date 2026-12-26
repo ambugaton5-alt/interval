@@ -141,11 +141,11 @@ export function places(P, K) {
       loose: () => [],
       drawn: g => print(g, P, it, note, kind, at, choosing ? null : dest, choosing),
       draw(g, svg) { svg.replaceChildren() },
-      spot(g) {
-        const list = [inName() ? null : at, dest, guess].filter(Boolean)
-        if (!list.length || all || choosing || inName()) return null
-        const xs = list.map(p => g.mm(p.f)), ys = list.map(p => g.row(p.s))
-        return [Math.min(...xs) - 15, Math.min(...ys) - 13, Math.max(...xs) + 15, Math.max(...ys) + 13]
+      spot() {      // the sound you had, and the place you found for it
+        if (choosing) return null
+        if (!dest) return { ask: true }
+        const one = p => [{ s: p.s, f: p.f }]
+        return all || inName() ? null : { compare: [one(at), one(dest)] }
       },
       touch(s, f, asking) {
         const p = get(s, f)

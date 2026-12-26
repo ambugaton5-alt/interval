@@ -92,7 +92,7 @@ One grip large, with what the hand does beside it. The others are small. **Chang
 | `page.js` | What `stage.js` asks for: which grip, what is new in it, how large, what is sounding |
 | `grips.css` | The window, and how charts stand on cards and on a chord's page |
 | `clay/` | The pieces by day and by night, unlit and at four loudnesses, the long piece, the same notes as they lie in it, a square of the bare sheet, how its fibres take ink, and the lamps of the small marks |
-| `tools/clay.cjs`, `tools/clay.py.txt` | Trace them again after a change to a glaze, the light or the paper, and cut them out |
+| `tools/grips-clay.cjs`, `tools/grips-clay.py.txt` | Trace them again after a change to a glaze, the light or the paper, and cut them out |
 | `tools/wafer.sh` | Trace the lamps of the small marks again after a change to their outlines, sizes or colours (`wafer-shapes.cjs`, `wafer.c.txt`, `lamps.py.txt`) |
 | `grips.test.mjs` | 19,565 grips on eight set-ups: a finger on every note, never more than four, nothing off the chart. Then the words, and what stays for every pair of 48 chords |
 

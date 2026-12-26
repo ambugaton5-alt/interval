@@ -106,7 +106,7 @@ export function boxes(P, K) {
         svg.onpointerdown = e => { const x = gap(e); if (x) { const i = adds.findIndex(a => mod(a) === x.up), W = B.WIDE[kind][i].in; return slide(i, W[0] === adds[i] ? W[1] : W[0]); } const p = near(e); if (p) return sing(p.s, p.f); const i = boxAt(e); if (i == null || i === at() || busy) return; if (shown !== 'both') return; go(i - at()); };
         svg.onpointermove = e => { const p = near(e); P.board().hover(p ? keyOf(LOOSE, p.j) : -1); svg.style.cursor = p || gap(e) || boxAt(e) != null && boxAt(e) !== at() && shown === 'both' ? 'pointer' : ''; }; svg.onpointerup = svg.onpointercancel = svg.onkeydown = null;
       },
-      spot(g) { if (shown === 'none') return null; const b = box(), rows = b.near.map(p => g.row(p.s)), a = g.mm(b.lo), z = g.mm(shown === 'near' ? Math.max(...b.near.map(p => p.f)) + 3 : b.hi); return [Math.min(a, z) - 15, Math.min(...rows) - 13, Math.max(a, z) + 15, Math.max(...rows) + 13]; },
+      spot() { if (shown !== 'both') return { ask: true }; const b = box(), at_ = l => l.map(p => ({ s: p.s, f: p.f })), hot = slid == null ? [] : b.inner.filter(p => p.up === mod(slid)); return hot.length ? { look: at_(hot) } : { shape: at_([...b.near, ...b.far]) }; },      // the box in front, among all five. When a note has been slid, that note
       touch(s, f, asking) { if (asking) return true; if (shown !== 'both') answer(s, f); else sing(s, f); return true; },
       play,
       words() {

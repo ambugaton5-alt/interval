@@ -1,4 +1,4 @@
-# Cuts the pieces traced by clay.cjs out of their sheet, for grips/chart.js. From this folder: python3 - TRACED grips/clay < tools/clay.py.txt   Needs numpy and Pillow.
+# Cuts the pieces traced by grips-clay.cjs out of their sheet, for grips/chart.js. From this folder: python3 - TRACED grips/clay < tools/grips-clay.py.txt   Needs numpy and Pillow.
 # A tile is 26 mm. Row 0: the piece at rest, with its shadow as black that lets the paper through. Rows 1 to 4: what the lamp adds at four loudnesses, to be added to whatever lies under it. Columns 0 to 3 are the pieces, 4 to 7 the same notes as they lie in a long piece: a ring cut into the clay, or a glaze set into it. Row 5: the long piece, 20 mm high, cut in thirds of two caps each by chart.js.
 import sys, numpy as np; from PIL import Image, ImageFilter
 O=sys.argv[1].rstrip('/')+'/'; out_=sys.argv[2]; PPM=9; T=26*PPM; load=lambda f: np.asarray(Image.open(O+f).convert('RGB')).astype(np.float64)/255

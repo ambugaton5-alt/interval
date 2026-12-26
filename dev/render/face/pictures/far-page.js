@@ -83,13 +83,7 @@ export function pages(P,K) {
       },
       loose:g=>layout(g).pieces, drawn:g=>layout(g).out,
       draw(g,svg){keys(svg,layout(g).hits,pick)},
-      spot(g) {
-        if (!seen) return null
-        const list=address()
-        if (!list.length) return null
-        const xs=list.map(q=>g.mm(q.f)), ys=list.map(q=>g.row(q.s))
-        return [Math.min(...xs)-15,Math.min(...ys)-14,Math.max(...xs)+15,Math.max(...ys)+14]
-      },
+      spot: () => seen ? null : { ask: true },      // one note and its octaves: nothing among them to pick out
       echo(into) {
         if (!seen) return
         if (run) for (const q of run.list.notes) {

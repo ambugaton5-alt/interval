@@ -38,6 +38,8 @@ If it says **Your saves can't be read**, press that, keep the file, and stop the
 
 **On your way out:** close the page and double-click `Time the neck.cmd` in the same folder. It takes under five minutes and wants the PC to itself, so go and get a coffee. Its first line says whether the neck holds 60 frames a second with the band playing. Every decision about the light waits for that line.
 
+**Then `Time the light.cmd`**, beside it, a few minutes more. The study light is a real lamp now. It has never run on a graphics card, so it has a timing of its own. It is dark in every song, so the first timing is about the neck, and only this one is about the lamp. If the page stutters somewhere, press the lamp at the top right, **Off**, and try again: still there, it wasn't the lamp.
+
 Watch the neck while the band plays in 1 and 2 as well. If it stutters, say in which style.
 
 Say what you hear in plain words. *Bass too loud in funk* is enough to work from.
@@ -50,6 +52,7 @@ Say what you hear in plain words. *Bass too loud in funk* is enough to work from
 | **Practice**, *Where does it end?* Sing the bass you want before you hear both endings. Then *What is in the chord?* | Whether both endings pull |
 | **Tools**, **Circle of Fifths**. Drag the glass round, then **Only home**, then **Only the notes**. Then **Chords**, and **Try it on my song** | Whether the three moves feel like one idea |
 | **Library**, **Five boxes**. Put the missing box back without **Show me**. Then **Together**, then **Seven**. Then **Walk them with the band** | Whether you see one neck afterward and not five boxes. Whether four bars to a box is a good pace |
+| **Library**, **One chord to the next**, G7 to C. Answer it, watch the lamp come up, then point at *B climbs a half step to C*. In any song press **H** and drag over frets 5 to 8. Esc gives the lamp back | Whether the light helps or only looks good, above all by day |
 | Open *Show* under the neck, *Same home, other mood*, and set **Your turn** to *Faint* | New since yesterday: the band's phrase leaves out the one note that tells the two scales apart. You play it |
 | *Show*, *Pentatonic alone*, one box, **Your turn**, *From memory*, with **Listen** on | Whether ink that waits for you is a better drill than being shown |
 | While one of those tracks is open: **Band**, **Soloist**, *Trades fours*. Then open the track's name at the top and **Save as sound**. It took two minutes here | Whether the file has the soloist in it. It didn't until tonight |
@@ -62,17 +65,7 @@ Say what you hear in plain words. *Bass too loud in funk* is enough to work from
 
 ## Kept apart on purpose
 
-**The new spotlight** isn't on this page. It changes the light itself and has never run on a graphics card, so if the neck stuttered you couldn't tell which of the two did it. Try it by itself:
-
-```
-cd C:\dev\Interval
-git fetch origin claude/spotlight
-git worktree add C:\dev\spotlight claude/spotlight
-```
-
-Then double-click `C:\dev\spotlight\dev\render\face\Time the light.cmd`.
-
-Also not here: the redrawn chord grips, and the improviser the band session began on Friday evening. Neither is finished.
+The redrawn chord grips, and the improviser the band session began on Friday evening. Neither is finished.
 
 ## What nobody has checked
 

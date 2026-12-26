@@ -4,7 +4,7 @@
 
 **Read first.** AGENTS.md, ONE-NECK.md, SCENE.md, INK.md, INK_CANON.md, MARKERS.md, GUIDE.md, NAMES.md, DIAGRAM_RESEARCH.md, `team/living-ink.md`, ADR-085.
 
-**What changed.** One chart replaces two, in all seven places a grip is drawn. New: `dev/render/face/grips/` ([GRIPS.md](../../../render/face/grips/GRIPS.md) says what and why), `tools/clay.cjs`, `tools/clay.py.txt`. In `stage.js`: the block *Grips* and *Chords on cards*, `setCards`, `chord()` in PANELS, `compare()` takes the grip to show, one line in `loud`, `chart()`. In `stage.css`: one rule for `.cues`. `tools/cards.cjs` reads the new charts.
+**What changed.** One chart replaces two, in all seven places a grip is drawn. New: `dev/render/face/grips/` ([GRIPS.md](../../../render/face/grips/GRIPS.md) says what and why), `tools/grips-clay.cjs`, `tools/grips-clay.py.txt`. In `stage.js`: the block *Grips* and *Chords on cards*, `setCards`, `chord()` in PANELS, `compare()` takes the grip to show, one line in `loud`, `chart()`. In `stage.css`: one rule for `.cues`. `tools/cards.cjs` reads the new charts.
 
 **Evidence.** `grips.test.mjs`: 19,565 grips on eight set-ups. `tools/cards.cjs`: every card of every song at three sizes. The clay comes from `trace.wgsl` itself.
 

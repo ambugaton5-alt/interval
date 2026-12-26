@@ -200,7 +200,7 @@ export function more(P, K) {
           if (v && (!run || q.here)) into[keyOf(LOOSE,q.id)] = v
         }
       },
-      spot(g) { const l = now(), x = l.map(q => g.mm(q.f)), y = l.map(q => g.row(q.s)); return [Math.min(...x) - 21, Math.min(...y) - 12.5, Math.max(...x) + 21, Math.max(...y) + 12.5]; },
+      spot() { if (!seen) return { ask: true }; const l = now(), hot = l.filter(q => q.role === 'change'); return l.every(q => q.here) && hot.length && hot.length * 2 < l.length && !hot.some(q => q.id === current().id) ? { look: hot.map(q => ({ s: q.s, f: q.f })) } : null },      // the note that makes the difference, in a chord that has others, when it is not the piece in hand already
       touch(s,f,asking) {
         if (!seen || asking) return true
         const q = now().find(n => n.s === s && n.f === f)
