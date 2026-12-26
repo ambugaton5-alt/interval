@@ -1,6 +1,7 @@
 // The Ensemble stage. One object plays the whole band, sample by sample, in the
 // AudioWorklet and in Node. Every attack carries its own release, so a dropped
 // message can never leave a note hanging.
+import { places, shaken, turn, touch, fresh } from './takes.mjs';
 import { SR, choose } from './bank.mjs';
 import { BLOCK, db, Eq, Comp, Hold, Early, Room, Master, Organ, clip } from './fx.mjs';
 
@@ -189,11 +190,11 @@ export class Stage {
   voice() { for (const v of this.pool) if (!v.on) return v; let o = this.pool[0]; for (const v of this.pool) if (v.i > o.i) o = v; return o; }
 
   /** The recording for this hit. `take` names it, for two performances that have to be the same down to the recording. */
-  choose(bank, key, vel) { if (this.take != null && bank) bank.rr.set(key, this.take + (bank.turn || 0)); return choose(bank, key, vel); }
+  choose(bank, key, vel) { if (this.many && this.take == null && bank) return fresh(bank, key, vel); if (this.take != null && bank) bank.rr.set(key, this.take + (bank.turn || 0)); return choose(bank, key, vel); }
   fire(e, at) {
-    this.take = e.take;
-    const s = this.ch[e.ch]; if (!s) { if (e.lane === 'K' && e.k === 'on') this.kickAt = { at, v: e.v }; return; } // a bass player alone in a room still makes way for the kick
-    const c = s.c;
+    const s = this.ch[e.ch]; this.take = s?.c.side === 1 && e.take === 2 ? null : e.take; // the right half of a doubled guitar used to be marked as take 2, of recordings that had only one
+    if (!s) { if (e.lane === 'K' && e.k === 'on') this.kickAt = { at, v: e.v }; return; } // a bass player alone in a room still makes way for the kick
+    const c = s.c; this.many = !!c.takes;
     if (e.k === 'gain') { s.want = db(e.db); s.slew = 1 - Math.exp(-1 / ((e.ms || 80) * 0.001 * SR / 3)); return; }
     if (e.k === 'off') { if (s.org) { if (e.m != null) s.org.set(e.m, 0, false); return; } for (const v of this.pool) if (v.on && v.ch === e.ch && v.id === e.id) v.off(ms(e.rel || 60)); return; }
     if (e.k === 'leslie') { if (s.org) s.org.fast = e.fast ? 1 : 0; return; }
@@ -236,16 +237,21 @@ export class Stage {
   vibs(e) { return e.vib ? { rate: e.vib[0], cents: e.vib[1], wait: ms(e.vib[2] ?? 180), up: e.vib[3] ?? 1 } : null; }
 
   string(s, e, at) {
-    const c = s.c; let bank = this.banks[c.bank], z = null, semi = 0, soft = 0;
+    const c = s.c; let bank = this.banks[c.bank], z = null, semi = 0, soft = 0, own = null, shook = false;
     const palm = e.art === 'palm' || e.art === 'dead', str = e.s, m = e.m, real = c.bank.startsWith('gtr:'), fretted = real || c.bank === 'lead';
     if (fretted) {
       let f = m - [40, 45, 50, 55, 59, 64][str], sh = 0;
       if (f < 0) { sh = f; f = 0; } if (f > 22) { sh = f - 22; f = 22; }
-      if (palm && this.banks.chug && str < 4) { z = this.choose(this.banks.chug, 'pm' + str + ':' + Math.min(15, f), e.v); if (z) bank = this.banks.chug; }
+      // Several takes of every note, and never the same one on both sides (takes.mjs).
+      if (c.takes && this.take == null) {
+        const name = palm && this.banks.chug && str < 4 ? 'chug' : c.bank, long = e.d > ms(410), held = !palm && c.bank === 'lead' && e.vib && e.d > ms(420) ? shaken(this.banks, str, f, e.d) : null, L = held || places(this.banks, name, palm ? 'pm' : 'open', str, name === 'chug' ? Math.min(15, f) : f, long) || real && places(this.banks, 'lead', palm ? 'pm' : 'open', str, f, long);
+        if (L) { const key = (held ? 'v' : name) + (palm ? 'p' : long ? 'l' : 's') + str + ':' + f, i = (s.struck ||= new Map()).get(key) || 0; s.struck.set(key, i + 1); ({ bank, z } = L[turn(L.length, i, c.side || 0, key)]); own = touch(e.ch, i, key, c.side); shook = !!held; }
+      }
+      if (!z && palm && this.banks.chug && str < 4) { z = this.choose(this.banks.chug, 'pm' + str + ':' + Math.min(15, f), e.v); if (z) bank = this.banks.chug; }
       if (!z && real && palm) z = this.choose(this.banks.lead, 'pm' + str + ':' + f, e.v), z && (bank = this.banks.lead);
       if (!z) z = this.choose(bank, (palm ? 'pm' : 'open') + str + ':' + f, e.v) || this.choose(bank, 'open' + str + ':' + f, e.v);
       if (!z && real) { z = this.choose(this.banks.lead, 'open' + str + ':' + f, e.v); if (z) bank = this.banks.lead; }
-      if (z) semi = m - z.root + (z.tune || 0) / 100;
+      if (z) semi = m - z.root + ((z.tune || 0) + (own?.cents || 0)) / 100;
       if (!palm) soft = 1;
     } else {
       z = this.choose(bank, m + 's' + str, e.v) || this.choose(bank, String(m), e.v);
@@ -260,7 +266,7 @@ export class Stage {
     const cut = light ? (dead ? 950 : 700 + 1500 * e.v) : dead ? 1500 : fretted ? 900 + 7600 * e.v ** 1.35 : c.bank === 'electric' ? 2600 + 8000 * e.v : 0;
     const g = (acoustic ? .070 * e.v ** 1.1 : .060 * e.v ** 0.9) / z.rms * (dead ? .55 : palm ? .9 : 1);
     const pan = c.spread ? (str - 2.5) * c.spread : 0;
-    this.voice().start(bank, z, { at, ch: e.ch, tag: e.tag, id: e.id, key: str, gL: g * (1 - pan), gR: g * (1 + pan), semi, hold: dead ? Math.min(e.d, ms(38)) : e.d, rel: ms(e.rel ?? (palm ? 30 : 55)), damp: e.rel || palm ? 0 : 1, cut, att: e.leg ? 160 : light ? ms(dead ? 1.5 : 3) : 20, skip: e.leg ? ms(28) : 0, glide: e.from != null ? { cents: (e.from - m) * 100, wait: ms(e.gwait ?? 10), len: ms(e.gms || 90) } : null, bend: this.bends(e), vib: this.vibs(e), fall: soft ? 5 * e.v ** 2 : 0 });
+    this.voice().start(bank, z, { at, ch: e.ch, tag: e.tag, id: e.id, key: str, gL: g * (1 - pan), gR: g * (1 + pan), semi, hold: dead ? Math.min(e.d, ms(38)) : e.d, rel: ms(e.rel ?? (palm ? 30 : 55)), damp: e.rel || palm ? 0 : 1, cut: cut * (own?.edge || 1), att: e.leg ? 160 : light ? ms(dead ? 1.5 : 3) : 20, skip: e.leg ? ms(28) : 0, glide: e.from != null ? { cents: (e.from - m) * 100, wait: ms(e.gwait ?? 10), len: ms(e.gms || 90) } : null, bend: this.bends(e), vib: shook ? null : this.vibs(e), fall: soft ? 5 * e.v ** 2 : 0 });
   }
   key(s, e, at) {
     const c = s.c.bank === 'piano+' ? { ...s.c, bank: 'piano' } : s.c, bank = this.banks[s.c.bank], art = c.bank === 'strings' ? (e.art || 'sus') : '', touch = Math.min(1, e.v * (c.touch || 1)); // how hard the key is struck decides the colour, the mix decides the loudness

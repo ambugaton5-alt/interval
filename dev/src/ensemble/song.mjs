@@ -12,7 +12,7 @@ import { sheetFor, desk2 } from './mix.mjs';
 import { strip, sing } from './players.mjs';
 import { recolour, carry, ABOUT } from './modes.mjs';
 import { pairScore, firstHalf } from './pairs.mjs';
-import { tasteOf } from './choices.mjs'; import { native } from './idiom.mjs'; import { plainly } from './gentle.mjs';
+import { tasteOf, holds } from './choices.mjs'; import { native } from './idiom.mjs'; import { plainly } from './gentle.mjs';
 
 export const VERSION = 1;
 const START = {
@@ -109,9 +109,11 @@ export class Song {
   }
   /** What everyone plays through and how loud. `fader` is what you set by hand; a page with a desk of its own leaves it out here and moves it there. */
   sheet({ faders = true } = {}) {
-    const d = this.doc, s = this.instruments(), move = n => { const k = n === 'gtrR' ? 'gtr' : n === 'gtr3' ? 'gtr2' : n; return (d.sound[k] ? d.level[k] || 0 : 0) + (faders ? d.fader[k] || 0 : 0); }; if (!Object.keys(s.ch).some(move)) return s;
+    const d = this.doc, s = this.hands(this.instruments()), move = n => { const k = n === 'gtrR' ? 'gtr' : n === 'gtr3' ? 'gtr2' : n; return (d.sound[k] ? d.level[k] || 0 : 0) + (faders ? d.fader[k] || 0 : 0); }; if (!Object.keys(s.ch).some(move)) return s;
     return { ...s, ch: Object.fromEntries(Object.entries(s.ch).map(([n, c]) => [n, move(n) ? { ...c, gain: (c.gain || 0) + move(n) } : c])) };
   }
+  /** Whether every note has several recordings, and which side of a doubled guitar somebody is on (dsp/takes.mjs). */
+  hands(s) { const d = this.doc; if (d.pair || !holds(tasteOf(d.taste).takes, d.style)) return s; /* the two halves of an idea pair are the same down to the recording */ return { ...s, ch: Object.fromEntries(Object.entries(s.ch).map(([n, c]) => [n, { ...c, takes: true, ...(s.ch.gtrR && (n === 'gtr' || n === 'gtrR') ? { side: n === 'gtr' ? 0 : 1 } : {}) }])) }; }
   instruments() {
     const d = this.doc, own = styleOf(d.style), known = tasteOf(d.taste).idiom ? native(own) : own, st = d.ease ? plainly(known) : known, who = this.players(), s = sheetFor(st, d.sound, who && sounds(who, st)); if (who) { const was = desk2.studio; let plain = s; if (was) { desk2.studio = false; try { plain = sheetFor(st, d.sound, sounds(who, st)); } finally { desk2.studio = was; } } return { ...s, ch: balanced(who, s.ch, plain.ch) }; } if (!d.stay || d.tune || !s.ch.gtr2) return s;
     // The second guitar was set to carry a tune. When the lead is you, it steps back and to the side.

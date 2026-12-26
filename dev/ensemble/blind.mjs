@@ -1,0 +1,30 @@
+// A blind pair for Owner: the same practice loop twice, at the same loudness, with one choice changed. And the notes as text, because reading them has found more faults than any measurement.
+//   node dev/ensemble/blind.mjs --out ../pairs --no 20 --loop '{"style":"metal","bpm":140,"key":"E minor","text":"| Em | C | G | D |","seed":4}' --one '{"takes":false}' --two '{"takes":true}' [--bars 16]
+//   node dev/ensemble/blind.mjs --read --loop '{…}' --two '{…}' [--bars 8]
+// `--one` and `--two` are tastes (choices.mjs). Which of them became A is written to ../pairs-key.json, beside the folder and not in it, and never on the screen. Nothing may be written inside the repository.
+// With the band's book and the soloist's (dev/ensemble/written/learn.mjs, IV_MADE) it plays what the live band plays. IV_SOUNDS=none uses the small sounds in the repository, which is what everybody without the PC hears.
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url'; process.env.IV_AMPS ??= 'full'; process.env.IV_STUDIO ??= '0';
+import { T } from '../src/ensemble/theory.mjs'; import { Song } from '../src/ensemble/song.mjs';
+/** The kind of loop the page plays when Owner practices over something. */
+export const LOOP = { loop: true, ending: false, tune: false, stay: true, seconds: 180, controls: { space: .7, variation: .4, energy: .5 } };
+const NOTES = 'C C# D Eb E F F# G Ab A Bb B'.split(' '), name = m => NOTES[m % 12] + (Math.floor(m / 12) - 1), REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+/** The first bars of a performance, a sixteenth to a column. x: hit, X: hard, o: soft or open. A dot after a note is a palm mute. */
+export function read(score, bars = 8) {
+  const out = []; for (const sec of score.sections) { if (sec.from >= bars) break; const B = score.tl.bars.slice(sec.from, Math.min(bars, sec.from + sec.n)); out.push(`${sec.role}, from bar ${sec.from + 1}`);
+    const row = (L, of) => B.map(b => { const n = Math.round(b.len / T * 4), R = Array(n).fill('-'); for (const q of L) { if (q.t < b.at - 20 || q.t >= b.at + b.len - 20) continue; const i = Math.round((q.t - b.at) / T * 4); if (i < n) R[i] = of(q, R[i]); } return R.join(' '); }).join(' | ');
+    for (const [k, lanes] of Object.entries({ cymbals: 'CR', hats: 'HOPB', snare: 'SX', toms: 'TMF', kick: 'K' })) { const L = score.tracks.drums.filter(q => lanes.includes(q.lane)); if (L.some(q => q.t >= sec.at && q.t < sec.end)) out.push('  ' + k.padEnd(8) + row(L, q => q.v > .72 ? 'X' : q.v > .42 ? 'x' : 'o')); }
+    for (const [w, L] of Object.entries(score.tracks)) if (w !== 'drums' && L.some(q => q.t >= sec.at && q.t < sec.end)) out.push('  ' + w.padEnd(8) + row(L, (q, was) => was === '-' ? name(q.m) + (q.art === 'palm' ? '.' : '') : was.endsWith('+') ? was : was + '+')); } return out.join('\n');
+}
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  const V = process.argv.slice(2), arg = (k, d = null) => { const i = V.indexOf('--' + k); return i < 0 ? d : V[i + 1]; }, { readBook } = await import('./written/home.mjs'), { drummers } = await import('./try-band.mjs'); if (!await readBook()) console.error('There is no book on this computer, so this is the old band. Make one with: node dev/ensemble/written/learn.mjs');
+  const { Fluent } = await import('../src/ensemble/fluent/fluent.mjs'), { speakWith } = await import('../src/ensemble/ensemble.mjs'); speakWith(new Fluent(fs.readFileSync(path.join(REPO, 'dev/src/ensemble/fluent/fluent.bin'))), { tunes: false });
+  const song = taste => new Song({ ...LOOP, ...JSON.parse(arg('loop', '{}')), taste }, { drummers }), bars = +arg('bars', V.includes('--read') ? 8 : 16);
+  if (V.includes('--read')) { const x = song(JSON.parse(arg('two', 'null'))).score(); console.log(x.people ? 'played by people from the book' : 'played by the old band'); console.log(read(x, bars)); process.exit(0); }
+  const out = path.resolve(arg('out', '../pairs')), no = arg('no', '1'); if (!path.relative(REPO, out).startsWith('..')) { console.error('Recordings stay outside the repository. Give --out a folder somewhere else.'); process.exit(1); }
+  const { perform } = await import('../src/ensemble/feel.mjs'), { render, loud, wav, finish } = await import('./host.mjs'), made = []; fs.mkdirSync(out, { recursive: true });
+  for (const k of ['one', 'two']) { const s = song(JSON.parse(arg(k, 'null'))), x = s.score(), z = x.tl.bars[bars]?.at ?? x.len, sec = z / T * 60 / x.bpm; if (sec > 40) { console.error(`That is ${sec.toFixed(0)} seconds, and a pair is under 40. Take fewer bars.`); process.exit(1); }
+    const sheet = s.sheet(), on = w => x.tracks[w]?.some(n => n.t < z), r = await render({ ...sheet, ch: Object.fromEntries(Object.entries(sheet.ch).filter(([w]) => on(w))) }, perform(x, { from: 0, to: z }), sec + 1.2), m = finish(r.L, r.R, -16), n = m.L.length; for (let i = 0; i < 48000; i++) { const g = (1 - i / 48000) ** 2; m.L[n - 48000 + i] *= g; m.R[n - 48000 + i] *= g; } made.push({ ...m, lufs: loud(m.L, m.R).lufs, sec }); }
+  const flip = crypto.randomInt(2) === 1, key = path.join(path.dirname(out), path.basename(out) + '-key.json'), K = fs.existsSync(key) ? JSON.parse(fs.readFileSync(key)) : {}; if (K[no]) { console.error(`There is a pair ${no} already.`); process.exit(1); } K[no] = { loop: arg('loop'), one: arg('one'), two: arg('two'), A: flip ? 'two' : 'one', B: flip ? 'one' : 'two' }; fs.writeFileSync(key, JSON.stringify(K, null, 1));
+  for (const [w, i] of [['A', flip ? 1 : 0], ['B', flip ? 0 : 1]]) { const f = path.join(out, `Pair ${no} ${w}`); wav(f + '.wav', made[i].L, made[i].R); try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f + '.wav', '-c:a', 'libmp3lame', '-b:a', '256k', f + '.mp3']); fs.rmSync(f + '.wav'); } catch { /* no ffmpeg here: the WAV stays */ } }
+  console.log(`Pair ${no}: ${made[0].sec.toFixed(0)} seconds, both at ${made.map(m => m.lufs.toFixed(1)).join(' and ')} LUFS. The key is beside the folder.`);
+}

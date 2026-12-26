@@ -70,7 +70,7 @@ export function banksFor(sheet) {
   for (const c of Object.values(sheet.ch)) {
     if (c.bank) need.add(c.bank);
     if (c.bank === 'lead' || c.bank?.startsWith('gtr:')) { need.add('chug'); need.add('lead'); }
-    if (c.bank === 'pickbass') need.add('lowpick');
+    if (c.takes && c.bank === 'lead') need.add('takes'); if (c.bank === 'pickbass') need.add('lowpick');
     if (c.kind === 'bass' && c.rig && studio && c.bank === 'finger') need.add('finger+');
   }
   return [...need].filter(k => BANKS[k] || k.endsWith('+') || k.startsWith('gtr:'));

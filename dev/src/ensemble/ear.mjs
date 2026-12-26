@@ -60,6 +60,14 @@ export class Ear {
   take() { let p = this.phrase; const own = p; this.phrase = []; for (let i = this.past.length - 1; i >= 0 && p.length && p.length < 4 && p[0].t - (this.past[i].at(-1).off ?? this.past[i].at(-1).t) < T * 2; i--) p = [...this.past[i], ...p]; this.past = []; this.fresh = own; return p; }
 
   /** How the player is playing, kept as separate facts: louder, faster and building are not the same thing. */
+  /**
+   * Where this player stands against the way they have been playing: -1 as quiet and sparse as they get, 0 as usual, 1 right at the top. A build that takes sixteen bars doesn't show from one beat to the next, and shows here.
+   * `sure`: from 0 to 1, how much there is to compare with. Somebody who goes on in the same way stands at 0, however loud they are.
+   */
+  stand(now, beats = 8) {
+    const W = beats * T, at = [], back = Math.min(16, Math.floor((now - (this.notes[0]?.t ?? now)) / W)); for (let k = 0; k <= back; k++) { let n = 0, v = 0; for (const x of this.notes) if (x.t >= now - (k + 1) * W && x.t < now - k * W && x.kind !== 'false') { n++; v += x.v; } at.push(n ? { loud: v / n, many: n / beats } : null); }
+    const was = at.slice(1).filter(Boolean); if (!at[0] || was.length < 2) return { stand: 0, sure: 0 }; const lg = d => Math.log2(d + .3), loud = med(was.map(x => x.loud)), many = med(was.map(x => lg(x.many))), q = (at[0].loud - loud) / .2 + (lg(at[0].many) - many) * .8; return { stand: Math.tanh(q / 1.7), sure: Math.min(1, (was.length - 1) / 3) };
+  }
   state(now, beats = 8) {
     const far = now - beats * T, N = this.notes.filter(n => n.t >= far && (n.kind === 'note' || n.kind === 'tone' || n.kind === 'mute')); if (!N.length) return { playing: false, density: 0, loud: 0, pace: 0, build: 0 };
     const half = now - beats * T / 2, A = N.filter(n => n.t < half), B = N.filter(n => n.t >= half), mean = (L, f) => L.length ? L.reduce((s, n) => s + f(n), 0) / L.length : 0, pit = L => mean(L.filter(n => n.m != null), n => n.m), ioi = N.slice(1).map((n, i) => n.t - N[i].t).filter(x => x > T * .1);

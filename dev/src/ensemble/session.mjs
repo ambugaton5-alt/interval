@@ -6,7 +6,7 @@ import { Performer } from './feel.mjs';
 import { Ear } from './ear.mjs';
 import { Partner } from './partner.mjs';
 import { likeness, realise, move, abstract } from './idea.mjs';
-import { limbs, sing } from './players.mjs';
+import { limbs, sing } from './players.mjs'; import { holds } from './choices.mjs';
 
 export const STEP = T / 24; // decisions happen on this grid, whatever the caller's timing
 const SR = 48000, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -78,9 +78,10 @@ export class Session {
   /** What the band takes from the way you are playing. Four separate facts, four separate results. */
   feel(t, unit) {
     if (this.mode === 'off') return null; const s = this.ear.state(t); if (!s.playing && !((this.rise || 0) > .12)) { this.rise = 0; this.touch = 1; this.mood = { e: null }; return null; } const sec = unit.sec, was = this.mood; let e = sec.e, why = null; const loud = s.playing ? clamp((s.loud - .62) * .9, -.18, .18) : 0; this.touch = 1 + loud * .5; // louder: touch only
-    if (s.build > .3) { this.rise = clamp((this.rise || 0) + s.build * .16, 0, .34); why = 'you were building'; } else if (s.build < -.3 || !s.playing) this.rise = Math.max(0, (this.rise || 0) - .12); e = clamp(e + (this.rise || 0), .15, 1); if (was.e != null) e = clamp(e, was.e - .22, was.e + .24);
+    if (s.build > .3) { this.rise = clamp((this.rise || 0) + s.build * .16, 0, .34); why = 'you were building'; } else if (s.build < -.3 || !s.playing) this.rise = Math.max(0, (this.rise || 0) - .12); e = clamp(e + (this.rise || 0), .15, 1); const far = this.score.people && holds(this.score.taste?.hears, this.score.styleObj.id) ? this.ear.stand(t) : null; if (far?.sure && Math.abs(far.stand) > .2) { const to = clamp(.55 + .42 * far.stand, .15, .98); e += (to - e) * Math.min(.85, Math.abs(far.stand) * 1.25) * far.sure; why ||= far.stand > 0 ? 'you were at the top of your playing' : 'you had come right down'; }
+    if (was.e != null) e = clamp(e, was.e - .22, was.e + .24);
     const space = clamp(this.score.controls.space + (s.density > 2.2 ? .25 : s.pace && s.pace < .3 ? .2 : 0), 0, 1); // faster: the comping thins
-    this.mood = { e, playing: s.playing, space, why, s }; if (why || space !== was.space) this.log.push({ k: 'mood', t, bar: unit.bars[0].i, e: +e.toFixed(2), space: +space.toFixed(2), touch: +this.touch.toFixed(2), why: why || (space > this.score.controls.space ? 'you were playing faster, so we thinned out' : 'back to where we were'), heard: { loud: +s.loud.toFixed(2), pace: +s.pace.toFixed(2), density: +s.density.toFixed(2), build: +s.build.toFixed(2) } }); return this.mood;
+    this.mood = { e, playing: s.playing, space, why, s, ...(far?.sure ? { stand: far.stand, sure: far.sure } : {}) }; if (why || space !== was.space) this.log.push({ k: 'mood', t, bar: unit.bars[0].i, e: +e.toFixed(2), space: +space.toFixed(2), touch: +this.touch.toFixed(2), why: why || (space > this.score.controls.space ? 'you were playing faster, so we thinned out' : 'back to where we were'), heard: { loud: +s.loud.toFixed(2), pace: +s.pace.toFixed(2), density: +s.density.toFixed(2), build: +s.build.toFixed(2) } }); return this.mood;
   }
 
   // ─── turns ──────────────────────────────────────────────────────────────

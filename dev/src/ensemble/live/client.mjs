@@ -33,7 +33,7 @@ export class Band extends EventTarget {
 
   /** Bring in only the instruments this song uses. */
   async sounds(sheet, wait = false) {
-    const need = new Set(['kit:perc', 'kit:mhand']), models = new Set(); for (const c of Object.values(sheet.ch)) { if (c.bank) need.add(c.bank); if (c.bank === 'lead') need.add('chug'); if (c.bank === 'pickbass') need.add('lowpick'); if (c.kind === 'gtr') models.add(c.rig.model); }
+    const need = new Set(['kit:perc', 'kit:mhand']), models = new Set(); for (const c of Object.values(sheet.ch)) { if (c.bank) need.add(c.bank); if (c.bank === 'lead') need.add('chug'); if (c.takes && c.bank === 'lead') need.add('takes'); if (c.bank === 'pickbass') need.add('lowpick'); if (c.kind === 'gtr') models.add(c.rig.model); }
     await Promise.all([...[...need].map(n => this.bank(n)), ...[...models].map(m => this.model(m))]); await this.tellNode('sheet', { sheet, banks: [...need], full: this.full, wait, awake: this.ctx.state === 'running' }); this.sheet = JSON.stringify(sheet);
   }
   /** Amps for a change of style, made ready while the band is silent. */
