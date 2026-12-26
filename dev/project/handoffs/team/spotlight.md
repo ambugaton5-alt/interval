@@ -1,6 +1,6 @@
-# Spotlight · Claude · joined into one-neck
+# Spotlight · Claude · claude/spotlight, with one-neck fdaf0d1 joined in
 
-**Finished and joined with `one-neck` f150d2a on Owner's word · 25 December 2026.** Tested here on a processor. Not deployed, and not seen or timed on Owner's PC. The way back is f150d2a.
+**Finished, with the newest `one-neck` joined in on this side · 25 December 2026.** Tested here on a processor. Not in `one-neck`, not deployed, and not seen or timed on Owner's PC.
 
 **Read.** The shared handoff and lane notes, ONE-NECK, INK, SCENE, README, RHYTHM and VOICES in `dev/render/face`, INK_CANON (Study light), VISUAL_ROADMAP section 2, `dev/src/folio/folio-lit.js`.
 

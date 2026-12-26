@@ -9,9 +9,12 @@ import { decisive, because } from '../explain.mjs';
 import { audit, MODES, NAME, Song } from '../song.mjs';
 import { toMidi } from '../midi.mjs';
 import { machine } from '../dsp/machine.mjs';
-import { Fluent } from '../fluent/fluent.mjs'; import { speakWith } from '../ensemble.mjs';
+import { Fluent } from '../fluent/fluent.mjs'; import { speakWith } from '../ensemble.mjs'; import { open } from '../people/book.mjs'; import { learnFrom } from '../people/live.mjs';
+/** What the band learned from people is on this computer only, so only a page on this computer asks for it. Without it the band plays the way it did. */
+const home = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(globalThis.location?.hostname || ''), people = () => home ? fetch('/dev/ensemble/live/people').then(r => r.status === 200 ? r.arrayBuffer() : null).then(b => { if (b?.byteLength) learnFrom(open(b)); }).catch(() => {}) : null;
 /** The soloist's language is a file of its own. Without it the band simply has no soloist. */
-const learn = () => fetch(new URL('../fluent/fluent.bin', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) speakWith(new Fluent(b), { tunes: false }); }).catch(() => {});
+const speak = () => fetch(new URL('../fluent/fluent.bin', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) speakWith(new Fluent(b), { tunes: false }); }).catch(() => {});
+const learn = () => Promise.all([speak(), people()]);
 let learned = null, port = null, tr = null, ear = new Hearing(), careful = null, frame = 0, worst = 0, stall = 0, drummers = null, heardAt = 0; const say = (m, t) => postMessage(m, t || []);
 
 /** What the page needs to draw, and the one bar worth hearing. */
@@ -19,7 +22,7 @@ const sketchOf = song => ({ ...song.face(), decisive: decisive(song.score()) });
 const TODO = {
   start: async m => { learned = learn(); drummers = m.drummers; port = m.port; port.onmessage = e => hear(e.data); tr = new Transport({ drummers, post: x => port.postMessage(x), tell }); },
   bank: m => { const s = m.small && BANKS[m.name].small || BANKS[m.name], parts = m.parts.map(p => { const L = align(p.L, m.meta.mark, m.meta.sr || 44100), R = p.R ? align(p.R, m.meta.mark, m.meta.sr || 44100) : undefined; return R ? { L, R } : { L }; }), b = pack(m.meta, parts, { ...s, name: m.name }); say({ k: 'done', id: m.id, value: b }, [b.L.buffer, ...(b.R ? [b.R.buffer] : [])]); return SENT; },
-  load: async m => { await learned; const was = tr.on; if (was) tr.stop(); tr.load(m.doc); if (m.first) tr.song.first = m.first; return sketchOf(tr.song); }, made: m => machine(m.made),
+  load: async m => { await learned; const was = tr.on; if (was) tr.stop(); tr.load(m.doc); if (m.first) tr.song.first = m.first; const it = sketchOf(tr.song); idle(); return it; }, made: m => machine(m.made),
   open: m => { if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); return sketchOf(tr.song); }, save: () => tr.song.save(),
   play: m => { worst = stall = 0; if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; tr.now = () => frame + Math.round((performance.now() - heardAt) * SR / 1000); tr.play(tr.now(), { bar: m.bar, chart: m.chart, only: m.only }); return true; }, stop: () => { tr.stop(); return true; },
   /** Any of the song's own verbs: setChord, setKey, lock, tell, extend, undo … */
@@ -42,6 +45,8 @@ async function edit(m) {
   const why = m.verb === 'setTempo' ? 'tempo' : m.verb; await ready(tr.song); if (was && tr.on && JSON.stringify(tr.song.sheet()) !== was) return { ...sketchOf(tr.song), took: performance.now() - t0, changed, hold: why }; // other instruments: they are fetched first
   tr.frozen = null; if (changed && !['mute', 'take'].includes(m.verb)) tr.adopt(why); await rest(); return { ...sketchOf(tr.song), took: performance.now() - t0, changed };
 }
+/** While nobody is listening yet there is time to think of a tune. Once the band plays it thinks between the notes instead (Transport.ponder). */
+async function idle() { const song = tr.song; await rest(); while (!tr.on && tr.song === song) { if (tr.dream(8)) { tr.dreamt = null; return; } if (tr.dreamt?.over || !tr.dreamt) return; await rest(); } }
 const rest = () => new Promise(done => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); done(); }; c.port2.postMessage(0); });
 async function ready(song) { const g = song.steps(); for (;;) { const t = performance.now(); while (performance.now() - t < 5) if (g.next().done) return; if (tr.on) await rest(); } }
 function tell(m) { say({ k: 'tell', m }); if (m.k === 'drill' && m.now) { const song = tr.song; ready(song).then(() => { if (tr.song === song) say({ k: 'tell', m: { k: 'song', song: sketchOf(song) } }); }); } } // the band changed the song by itself, so the page is told what it is now

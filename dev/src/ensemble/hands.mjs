@@ -18,9 +18,11 @@ const memo = new Map();
 export const GRIP = {
   stab: { sets: [[3, 4, 5], [2, 3, 4]], lo: 4, hi: 13, span: 3 },
   shell: { sets: [[2, 3, 4], [1, 2, 3], [2, 3, 4, 5]], lo: 3, hi: 12, span: 3, rootless: true },
+  comp: { sets: [[1, 2, 3, 4], [2, 3, 4], [0, 2, 3, 4], [1, 2, 3]], lo: 2, hi: 11, span: 3, rootless: true }, // where jazz players put a chord when there is a piano: on the low and middle strings
   triad: { sets: [[2, 3, 4], [3, 4, 5], [1, 2, 3]], lo: 2, hi: 12, span: 3 },
   barre: { sets: [[0, 1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [0, 1, 2, 3, 4], [1, 2, 3, 4]], lo: 1, hi: 10, span: 3, bassRoot: true },
   open: { sets: [[0, 1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [2, 3, 4, 5]], lo: 0, hi: 4, span: 3, bassRoot: true, open: true },
+  ring: { sets: [[0, 1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [2, 3, 4, 5], [1, 2, 3, 4], [2, 3, 4]], lo: 0, hi: 4, span: 3, bassRoot: true, open: true }, // the open chords again, with the thin string left out when the note that matters is on the one below it
   power: { sets: [[0, 1], [1, 2], [0, 1, 2], [1, 2, 3]], lo: 0, hi: 10, span: 3, bassRoot: true, open: true, power: true },
   double: { sets: [[3, 4], [4, 5], [2, 3]], lo: 3, hi: 14, span: 3, two: true },
 };
@@ -83,7 +85,7 @@ function leftHand(c, kind, under) {
 }
 
 /** Choose one shape per chord so the whole passage moves well, not only each pair. */
-export function connect(lists, { from = null, target = null, top = .55, move = .34, hold = null, seed = null, loop = false, jitter = 0, still = 0 } = {}) {
+export function connect(lists, { from = null, target = null, top = .55, move = .34, hold = null, seed = null, loop = false, jitter = 0, still = 0, extra = null } = {}) {
   if (!lists.length) return []; const cost = (a, b) => {
     if (!a) return 0; let v = 0; const A = a.notes.map(n => n.m), B = b.notes.map(n => n.m); if (A.join() === B.join()) return hold ?? still * .6;
     for (const x of B) v += Math.min(6, Math.min(...A.map(y => Math.abs(x - y)))) * move; for (const x of A) v += Math.min(6, Math.min(...B.map(y => Math.abs(x - y)))) * move * .5;
@@ -91,7 +93,7 @@ export function connect(lists, { from = null, target = null, top = .55, move = .
     const P = B[0] - A[0], Q = b.top - a.top; if (P && P === Q && mod(b.top - B[0]) === mod(a.top - A[0]) && [0, 7].includes(mod(b.top - B[0]))) v += .8; // parallel outer fifths or octaves
     return v;
   };
-  const own = (g, i) => g.v + (target ? Math.abs(g.top - (typeof target === 'function' ? target(i) : target)) * .16 : 0) + (jitter && seed ? seed() * jitter : 0);
+  const own = (g, i) => g.v + (target ? Math.abs(g.top - (typeof target === 'function' ? target(i) : target)) * .16 : 0) + (jitter && seed ? seed() * jitter : 0) + (extra ? extra(g, i) : 0);
   let best = lists[0].map(g => ({ g, v: own(g, 0) + (from ? cost(from, g) : 0), prev: null }));
   for (let i = 1; i < lists.length; i++) best = lists[i].map(g => { let b = null; for (const p of best) { const v = p.v + cost(p.g, g); if (!b || v < b.v) b = { v, prev: p }; } return { g, v: b.v + own(g, i), prev: b.prev }; });
   if (loop) best.forEach(b => { let r = b; while (r.prev) r = r.prev; b.v += cost(b.g, r.g) * .7; });

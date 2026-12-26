@@ -1,9 +1,11 @@
 // Everything a page needs: load a song, play it, change it, and, when asked, listen.
-import { BANKS, AMPS, SR } from '../dsp/bank.mjs';
+import { BANKS, AMPS, SR } from '../dsp/bank.mjs'; import { ask, wear } from '../choices.mjs';
 const here = p => new URL(p, import.meta.url).href, ROOT = here('../../../../');
 
 /** Phones get the smaller recordings. Add ?light or ?best to choose for yourself. */
 export const phone = () => { const q = new URLSearchParams(location.search); return q.has('best') ? false : q.has('light') || (navigator.userAgentData?.mobile ?? /Android|iPhone|iPad/.test(navigator.userAgent)); };
+/** Add ?band=old to the page's address to hear the band as it was before the choices in choices.mjs, and ?band=new for all of them. */
+const word = () => { try { const v = new URLSearchParams(location.search).get('band'); return v === 'old' || v === 'new' ? v : null; } catch { return null; } }; if (word()) ask(word());
 export class Band extends EventTarget {
   constructor({ ctx = null, root = ROOT, full = false, small = false, packs = small ? false : 'dev/ensemble/out/packs' } = {}) { super(); Object.assign(this, { ctx, root, full, small, packs, have: new Map(), wait: new Map(), n: 0, playing: false, listening: false, seg: null, times: {}, problems: [] }); }
   emit(k, detail) { this.dispatchEvent(new CustomEvent(k, { detail })); }
@@ -47,7 +49,7 @@ export class Band extends EventTarget {
       const packed = await this.ask('bank', { name, meta, parts, small: this.small }, parts.flatMap(p => p.R ? [p.L.buffer, p.R.buffer] : [p.L.buffer])); await this.tellNode('bank', { name, bank: packed }, [packed.L.buffer, ...(packed.R ? [packed.R.buffer] : [])]);
     });
   }
-  async load(doc, o = {}) { await this.start(); const t0 = performance.now(), s = await this.ask('load', { doc, ...o }); await this.sounds(s.sheet); this.song = s; this.times.load = performance.now() - t0; this.emit('song', s); this.stock(); return s; }
+  async load(doc, o = {}) { await this.start(); const t0 = performance.now(), s = await this.ask('load', { doc: wear(doc), ...o }); await this.sounds(s.sheet); this.song = s; this.times.load = performance.now() - t0; this.emit('song', s); this.stock(); return s; }
   async open(text) { await this.start(); const s = await this.ask('open', { text }); await this.sounds(s.sheet); this.song = s; this.emit('song', s); return s; }
   save() { return this.ask('save'); }
   async play(o = {}) { this.starting = true; try { return await this.begin(o); } finally { this.starting = false; } }

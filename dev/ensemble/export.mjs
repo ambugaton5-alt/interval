@@ -7,6 +7,9 @@ import { render, wav, match, loud } from './host.mjs'; import { report } from '.
 process.env.IV_AMPS ??= 'full';
 const used = (sheet, score) => ({ ...sheet, ch: Object.fromEntries(Object.entries(sheet.ch).filter(([k]) => score.tracks[k]?.length)) });
 
+/** This runs in a program of its own, so the soloist's language and the band's book have to be read here too, as live/studio.mjs does for the live band. Without the first a finished file has no soloist, whatever the song says. */
+export async function everybody() { const { Fluent } = await import('../src/ensemble/fluent/fluent.mjs'), { speakWith } = await import('../src/ensemble/ensemble.mjs'); speakWith(new Fluent(fs.readFileSync(new URL('../src/ensemble/fluent/fluent.bin', import.meta.url))), { tunes: false }); return (await import('./written/home.mjs')).readBook(); }
+
 /** `only` or `mute` pick players. The level is matched once, on the whole mix. */
 export async function exportSong(doc, dir, { what = ['track'], name = null, only = null, mute = [], target = -16, tail = 3, sheet = null, first = null } = {}) {
   const song = doc instanceof Song ? doc : new Song(doc, { drummers }), score = song.score(), S = sheet || used(song.sheet(), score), base = path.join(dir, name || (song.doc.title || song.doc.style).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')), out = { files: [], loud: null, bars: score.tl.bars.length }, ev = song.events({ only, mute }), sec = score.len / T * 60 / score.bpm; fs.mkdirSync(dir, { recursive: true });
@@ -23,4 +26,4 @@ export async function exportSong(doc, dir, { what = ['track'], name = null, only
   out.audit = audit(score); out.decisive = decisive(score); return out;
 }
 const sample = a => { const o = [0]; for (let i = 0; i < a.length; i += 97) o.push(Math.abs(a[i])); return o.length > 60000 ? [o.reduce((x, y) => Math.max(x, y), 0)] : o; };
-if (process.argv[1]?.endsWith('export.mjs')) { const [, , file, dir = 'dev/ensemble/out/exports', ...what] = process.argv, j = JSON.parse(fs.readFileSync(file)); const r = await exportSong(j.saved || j, dir, { what: what.length ? what : ['track', 'loop', 'midi', 'score'] }); console.log(JSON.stringify({ ...r, audit: undefined, decisive: r.decisive?.say }, null, 1)); }
+if (process.argv[1]?.endsWith('export.mjs')) { await everybody(); const [, , file, dir = 'dev/ensemble/out/exports', ...what] = process.argv, j = JSON.parse(fs.readFileSync(file)); const r = await exportSong(j.saved || j, dir, { what: what.length ? what : ['track', 'loop', 'midi', 'score'] }); console.log(JSON.stringify({ ...r, audit: undefined, decisive: r.decisive?.say }, null, 1)); }

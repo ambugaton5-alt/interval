@@ -1,24 +1,24 @@
 # Spotlight
 
-Claude, 25 December 2026. Written on `claude/spotlight`, and since joined into `one-neck` on Owner's word. Not deployed. `main` was not touched. To go back: `one-neck` was at f150d2a before this, and the light by itself at 0d02958.
+Claude, 25 December 2026. Branch `claude/spotlight`. It holds everything `one-neck` had at fdaf0d1, that evening. It is not in `one-neck`: the light has never run on a graphics card, and that branch is timed without it first. Not deployed. `main` was not touched. The light before the join is at 0d02958.
 
 **The study light is a lamp now.** It has a size, a height and a shade. It throws shadows, shines in the glaze and rakes the paper. It is carried from place to place, near ones in the light and far ones in the dark. Every page asks for it in one language, and one sentence decides where it goes: *the light falls on what changes*. In five of the fourteen places you listed, and in half of the twelve pictures, the right answer turned out to be no light at all.
 
 Nobody has seen it on your card, and nobody has timed it. `Time the light.cmd` does that.
 
-**Joined with `one-neck` at f150d2a.** Six files clashed: `ONE-NECK.md`, `face.js`, `flat.js`, `idea-pictures.js`, `show.wgsl` and `stage.js`. The pages that had come since each got their light, and their open question looked at: Five boxes, Out of the box, Circle of Fifths, One note, two homes (and Which home by ear), One sound, several places, Hard bars, One note and its octaves, the Theory map, and *Your turn* on the neck itself. In those pages only the body of `spot` was changed. The pictures are printed now, with clay only on the note you press, and that suits the light far better than before: six of the twelve earn it, where it was four and barely.
+**The newest `one-neck` is joined in here.** Six files clashed: `ONE-NECK.md`, `face.js`, `flat.js`, `idea-pictures.js`, `show.wgsl` and `stage.js`. The pages that had come since each got their light, and their open question looked at: Five boxes, Out of the box, Circle of Fifths, One note, two homes (and Which home by ear), One sound, several places, Hard bars, One note and its octaves, the Theory map, and *Your turn* on the neck itself. In those pages only the body of `spot` was changed. The pictures are printed now, with clay only on the note you press, and that suits the light far better than before: six of the twelve earn it, where it was four and barely.
 
 ## Look at this first
 
 ```
 cd C:\dev\Interval
-git fetch origin one-neck
-git worktree add C:\dev\one-neck one-neck
-cd C:\dev\one-neck
+git fetch origin claude/spotlight
+git worktree add C:\dev\spotlight claude/spotlight
+cd C:\dev\spotlight
 node dev/render/face/serve.mjs
 ```
 
-If the folder is there already: `cd C:\dev\one-neck`, then `git pull origin one-neck`.
+If the folder is there already: `cd C:\dev\spotlight`, then `git pull origin claude/spotlight`.
 
 1. **http://127.0.0.1:41760/stage.html**, Library, One chord to the next, G7 to C. Answer it, or press Show me, and watch the lamp come up. Then point at *B climbs a half step to C* and at *F drops a half step to E*.
 2. Mode ruler. Press Brighter and Darker a few times.

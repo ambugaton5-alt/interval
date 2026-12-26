@@ -1,0 +1,45 @@
+// The band's judgment: loops that rest at home, the mode's note where you can hear it, idea pairs, and the old way kept exactly.
+//   node --test dev/tests/band_brain.mjs
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import crypto from 'node:crypto';
+import { T, mod, parseKey, chord } from '../src/ensemble/theory.mjs'; import { parse } from '../src/ensemble/chart.mjs'; import { FAMILY } from '../src/ensemble/styles.mjs'; import { Song } from '../src/ensemble/song.mjs'; import { ABOUT, progressions, falls, leans, check } from '../src/ensemble/modes.mjs'; import { CHOICES, NAMES, tasteOf, haveBook } from '../src/ensemble/choices.mjs'; import { signs, signOf } from '../src/ensemble/tell.mjs';
+const drummers = JSON.parse(fs.readFileSync(new URL('../src/ensemble/drummers.json', import.meta.url))), STYLES = Object.keys(FAMILY), PRACTICE = { loop: true, ending: false, tune: false, stay: true, controls: { space: .7, variation: .4, energy: .5 } };
+const loop = (style, mode, more = {}) => { const p = progressions('D ' + mode, { style, seed: 1, count: 1 })[0]; return new Song({ style, key: p.key, meter: p.meter, bpm: p.bpm, text: p.text, seed: p.seed, seconds: 60, ...PRACTICE, ...more }, { drummers }); };
+
+/** Everything that decides how a loop sounds, in twelve letters. */
+const print = s => { const x = s.score(), t = Object.fromEntries(Object.entries(x.tracks).filter(([, v]) => v.length).map(([k, v]) => [k, v.map(n => [n.t, n.d, n.m ?? n.lane, +n.v.toFixed(4), n.s ?? '', n.f ?? '', n.art || '', n.off || 0])])), ev = s.events().slice(0, 4000).map(e => [e.f, e.ch, e.m ?? e.lane, +e.v.toFixed(4), e.d]); return crypto.createHash('sha1').update(JSON.stringify([t, ev, s.sheet()])).digest('hex').slice(0, 12); }, was = JSON.parse(fs.readFileSync(new URL('./fixtures/band-dec24.json', import.meta.url)));
+test('with the old taste every style plays note for note what it played on 24 December', () => {
+  // The chords are written out, so that a better choice of chords doesn't look like a change in the playing.
+  const LOOP = JSON.parse(fs.readFileSync(new URL('./fixtures/band-dec24-loops.json', import.meta.url))); let n = 0; for (const [style, d] of Object.entries(LOOP)) { assert.equal(print(new Song({ ...d, taste: 'old' }, { drummers })), was[style + ' practice'], style); n++; } assert.equal(n, 59);
+});
+test('nobody unheard comes in by the back door: only the styles Owner gave to the new band play anything other than what they did', () => {
+  // The page says nothing about taste, so this is what he hears. Whether the book is here changes nothing for the other fifty-one.
+  const LOOP = JSON.parse(fs.readFileSync(new URL('./fixtures/band-dec24-loops.json', import.meta.url))), given = CHOICES.people.now; let same = 0;
+  for (const book of [false, true]) { haveBook(book); try { for (const [style, d] of Object.entries(LOOP)) { if (book && given.includes(style)) { assert.ok(tasteOf(null, style).wink, style + ' is theirs, surprises and all'); continue; } const T = tasteOf(null, style); for (const k of NAMES) assert.equal(!!T[k], k === 'rest', `${style}: ${k}`); assert.equal(print(new Song({ ...d }, { drummers })), was[style + ' practice'], `${style}${book ? ', with the book here' : ''}`); same++; } } finally { haveBook(false); } }
+  assert.equal(same, 59 + 51); assert.ok(tasteOf('new', 'funk').foot, 'asked for, everybody comes');
+});
+test('a choice that doesn’t exist is refused, and one can be put back by itself', () => { assert.throws(() => tasteOf({ sparkle: true }), /no choice called/); assert.throws(() => tasteOf('spicy'), /don’t know the taste/); assert.deepEqual(tasteOf('old'), Object.fromEntries(NAMES.map(k => [k, false]))); for (const k of NAMES) { assert.equal(tasteOf({ ...tasteOf('new'), [k]: false })[k], false); assert.ok(CHOICES[k].what && CHOICES[k].was, k + ' says what it changes'); } });
+
+test('no loop falls into another home, and every menu still has something in it', () => {
+  let n = 0; for (const mode of Object.keys(ABOUT)) for (const [i, style] of STYLES.entries()) { if ((i + mode.length) % 4) continue; for (const moving of ['one', 'two', 'more', 'song']) for (const seed of [1, 12]) { const P = progressions('C ' + mode, { style, moving, seed, bars: moving === 'song' ? 8 : 4, count: 3 }); assert.ok(P.length, `${mode} ${style} ${moving} has a loop`); for (const p of P) { const c = parse(p.text, { key: p.key, meter: p.meter }), row = c.bars.map(b => b.chords[0].c); assert.deepEqual(falls(c.key, row), [], `${mode} ${style}: ${p.text}`); if (!/\//.test(p.text)) assert.equal(leans(c.key, row), null, `${mode} ${style}: ${p.text}`); n++; } } } assert.ok(n > 3000, n);
+});
+test('what a fall is: the dominant or the leading note into a home that isn’t yours, unless your home is held in the bass', () => {
+  const f = (k, s) => falls(parseKey(k), s.split(' ').map(chord)).map(x => x.from + '>' + x.to + ' ' + x.home);
+  assert.deepEqual(f('C lydianDominant', 'C7 Bb+ D7 Gm'), ['D7>Gm G minor']); assert.deepEqual(f('C locrian', 'Cdim Gb Cdim Db'), ['Cdim>Db D♭ major']); assert.deepEqual(f('C mixolydianb6', 'C Fm C Bb'), ['C>Fm F minor']); assert.deepEqual(f('C mixolydianb6', 'C Fm/C C Bb'), []); assert.deepEqual(f('D dorian', 'Dm7 G7 Dm7 Cmaj7'), []); assert.deepEqual(f('D dorian', 'Dm7 G7 Cmaj7 Am7'), ['G7>Cmaj7 C major']); assert.deepEqual(f('D dorian', 'Cmaj7 Dm7 Am7 G7'), ['G7>Cmaj7 C major'], 'round the corner too'); assert.deepEqual(f('C major', 'C Am Dm G'), []);
+  assert.ok(check('| C7 | D7 | Gm | C7 |', 'C lydianDominant').say.some(s => /cadence into G minor/.test(s)));
+});
+
+test('the note that makes the mode is on top and held nearly every time a chord has it', () => {
+  for (const mode of ['minor', 'dorian', 'lydian', 'mixolydian', 'harmonicMinor']) { let held = 0, all = 0; for (const style of STYLES) { const x = loop(style, mode, { taste: { tell: true } }).score(), S = signs(x.chart.key); for (const g of x.tl.changes) { const pc = signOf(g.c, S); if (pc == null || pc === g.c.root || ['break', 'stop'].includes(g.sec.role)) continue; all++; let best = 0; for (const [w, ns] of Object.entries(x.tracks)) { if (['drums', 'bass', 'gtrR'].includes(w)) continue; const N = ns.filter(n => n.m != null && !['dead', 'ghost'].includes(n.art) && n.t < g.end && n.t + n.d > g.t); best = Math.max(best, N.filter(n => mod(n.m) === pc && !N.some(q => q.m > n.m && q.t <= n.t + 20 && q.t + q.d > n.t + 20)).reduce((s, n) => s + Math.min(g.end, n.t + n.d) - Math.max(g.t, n.t), 0)); } if (best >= T * .95) held++; } } assert.ok(held / all > .88, `${mode}: ${(held / all).toFixed(2)}`); }
+});
+test('making the note plain takes nothing from the scale and nothing from the groove', () => {
+  for (const style of ['funk', 'swing', 'rock', 'metal', 'bossa', 'folk', 'neosoul']) { const x = loop(style, 'dorian', { taste: { tell: true, wink: false } }).score(), old = loop(style, 'dorian', { taste: 'old' }).score(), S = new Set(x.chart.key.scale.map(s => s.pc)), n = s => (s.tracks.gtr || []).length + (s.tracks.keys || []).length; for (const [w, ns] of Object.entries(x.tracks)) if (w !== 'drums') for (const q of ns) assert.ok(q.m == null || S.has(mod(q.m)), `${style} ${w}`); assert.ok(n(x) > n(old) * .55 && n(x) < n(old) * 1.6, `${style}: ${n(old)} notes became ${n(x)}`); }
+});
+
+test('a doubled guitar is as loud on the left as on the right, whatever sound it is given', () => {
+  for (const id of Object.keys(FAMILY).filter(k => FAMILY[k].gtr?.double)) for (const q of [null, 'METAL', 'CRUNCH', 'LOWB', 'CLEAN']) { const c = new Song({ style: id, key: 'E minor', text: '| E5 | D5 |', sound: q ? { gtr: q } : {} }, { drummers }).sheet().ch; if (c.gtrR) assert.ok(Math.abs(c.gtr.gain - c.gtrR.gain) < 1e-9, `${id} ${q}`); }
+});
+test('another key, another scale or other chords: every style keeps the hits it had, and only the notes move', () => {
+  const hits = x => new Set(Object.entries(x.tracks).filter(([w]) => w !== 'lead').flatMap(([w, L]) => L.map(n => w + n.t + (n.lane || '')))), changes = { key: s => s.setKey('G dorian'), scale: s => s.nextScale('phrygian'), mode: s => s.setMode('minor'), chords: s => { const p = progressions('D dorian', { style: s.doc.style, seed: 1, count: 5 }).find(p => p.text !== s.doc.text); s.set({ key: p.key, text: p.text, seed: p.seed }); } }; let n = 0;
+  for (const [i, style] of STYLES.entries()) for (const [j, [what, f]] of Object.entries(changes).entries()) { if ((i + j) % 2) continue; const s = loop(style, 'dorian'), A = hits(s.score()); f(s); const x = s.score(), B = hits(x), same = [...A].filter(k => B.has(k)).length / Math.max(A.size, B.size); assert.ok(same > (s.style.heavy || ['chug', 'riff'].includes(s.style.gtr?.type) ? .75 : .96), `${style}, ${what}: ${same.toFixed(3)} of the hits stayed`); // a heavy riff goes with the chords, wherever they arrive now
+    const y = JSON.stringify(Song.open(s.save(), { drummers }).score().tracks); assert.equal(y, JSON.stringify(x.tracks), `${style}, ${what}: a saved song came back as another one`); n++; } assert.ok(n > 100);
+});

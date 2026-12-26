@@ -2,7 +2,7 @@
 // Chord cells: X x long, S s short, m muted stroke, . nothing, _ let go.
 // Bass cells: R root, 8 octave, v fifth below, 3 5 6 7 9 chord degrees, a approach, g ghost, - hold, . rest. ^ marks weight.
 // Drum cells: X accent, x plain, o soft, g ghost.
-import { MORE, ALIAS } from './more.mjs';
+import { BLENDS } from './blends.mjs'; import { MORE, ALIAS } from './more.mjs';
 const p = (id, cell, o = {}) => ({ id, cell, w: 1, e: [0, 1], ...o });
 
 export const FAMILY = {
@@ -101,7 +101,7 @@ export const FAMILY = {
   },
 };
 for (const k in FAMILY) FAMILY[k].id ||= k;
-Object.assign(FAMILY, MORE);
+Object.assign(FAMILY, MORE, BLENDS);
 // Players who answer the moment instead of repeating a figure, and who like their top note to move.
 for (const [k, w] of [['swing', 'keys'], ['jazzwaltz', 'keys'], ['gospel', 'keys'], ['neosoul', 'keys'], ['neosoul', 'gtr'], ['lofi', 'keys'], ['slowblues', 'gtr'], ['bossa', 'keys'], ['citypop', 'keys']]) if (FAMILY[k]?.[w]) FAMILY[k][w].free = true;
 /** Every catalogue id has a style of its own. An unknown one is an error, not rock. */

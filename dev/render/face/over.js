@@ -57,7 +57,7 @@ export function rekey(doc, tonic, scale) {
   let d = doc; const want = keyName(tonic, scale), to = parseKey(want); if (to.pc !== parseKey(d.key).pc) d = back(song(d).setKey(`${want.split(' ')[0]} ${parseKey(d.key).mode}`), d, {}); if (d !== doc) d = { ...d, page: { ...d.page, ...tellOf(d) } }; if (scale !== doc.page.scale && to.mode !== parseKey(d.key).mode) { const s = song(d).nextScale(to.mode); d = back(s, d, { ...tellOf(s.doc), mode: to.mode, road: null }); } return { ...d, page: { ...d.page, scale } };
 }
 /** After the band has moved by itself: the few things it changes, and which of this page's scales it is in now. */
-export const moved = doc => Object.fromEntries(['key', 'text', 'bpm', 'pace', 'hook', 'edits', 'fixed', 'handed', 'melody'].map(k => [k, doc[k] ?? null]));
+export const moved = doc => Object.fromEntries(['key', 'text', 'bpm', 'pace', 'hook', 'edits', 'fixed', 'handed', 'melody', 'chosen'].map(k => [k, doc[k] ?? null]));
 export const landed = (doc, was) => { const K = parseKey(doc.key), same = K.mode === (was.page.mode ?? MODE[was.page.scale]); return { ...was, ...moved(doc), page: { ...was.page, scale: same ? was.page.scale : PAGE[K.mode] ?? 'major', mode: K.mode, ...(same && K.pc === parseKey(was.key).pc ? {} : tellOf(doc)) } }; };
 const tellOf = d => { const K = parseKey(d.key), A = ABOUT[K.mode]; return A ? { why: `Listen for ${A.listen}.`, used: '' } : {}; };
 export const tempo = (doc, bpm) => doc.bpm === bpm ? doc : { ...doc, bpm, pace: doc.pace || doc.bpm };
@@ -99,9 +99,14 @@ export const round = r => { const a = [r.faster && `${r.faster} faster`, r.turn 
 const SAID = [['phrygianDominant', 'phrygian dominant'], ['lydianDominant', 'lydian dominant'], ['harmonicMinor', 'harmonic minor'], ['melodicMinor', 'melodic minor'], ['minorPentatonic', 'minor pentatonic'], ['majorPentatonic', 'major pentatonic'], ['dorian', 'dorian'], ['phrygian', 'phrygian'], ['lydian', 'lydian'], ['mixolydian', 'mixolydian'], ['locrian', 'locrian'], ['blues', 'blues scale'], ['minorPentatonic', 'pentatonic'], ['minor', 'minor'], ['major', 'major']];
 export function ask(q) {
   const t = ' ' + plain(q).toLowerCase().replace(/[,.]/g, ' ').replace(/\s+/g, ' ').trim() + ' ', NOTE = '([a-g])(#|b| sharp| flat)?(m|min)?(?= )', k = new RegExp(' (?:in|over) ' + NOTE).exec(t) || new RegExp('^ ' + NOTE).exec(t) || new RegExp(' ' + NOTE).exec(t); if (!k) return null; const tonic = k[1].toUpperCase() + ({ '#': 's', ' sharp': 's', b: 'b', ' flat': 'b' }[k[2]] ?? '');
-  const rest = t.replace(k[0], ' ').replace(/ (in|over|play|jam|a|an|the|scale|track|backing)(?= )/g, ' ').replace(/ blues scale /, ' blues scale '), s = SAID.find(x => rest.includes(' ' + x[1] + ' ')), left = (s ? rest.replace(s[1], ' ') : rest).trim().split(/\s+/).filter(Boolean); if (!s && !k[3] && !left.length) return null;
-  let style = null; if (left.length) { const all = SHELF.flatMap(x => x[1]), of = id => (styleName(id) + ' ' + id).toLowerCase(), fits = all.filter(id => left.every(w => of(id).split(/[^a-z0-9]+/).some(x => x.startsWith(w)))), w = left.join(' '); style = w === 'blues' ? 'shuffle' : w === 'jazz' ? 'swing' : fits.sort((a, b) => (of(b).startsWith(w) || b === w) - (of(a).startsWith(w) || a === w) || styleName(a).length - styleName(b).length)[0] ?? null; if (!style) return null; }
-  return { tonic, scale: s ? s[0] : k[3] ? 'minor' : /shuffle|slowblues/.test(style) ? 'blues' : HARD.includes(style) ? 'minor' : 'major', style };
+  const rest = t.replace(k[0], ' ').replace(/ (in|over|play|jam|a|an|the|scale|track|backing)(?= )/g, ' ').replace(/ blues scale /, ' blues scale '), s = SAID.find(x => rest.includes(' ' + x[1] + ' ')); let left = (s ? rest.replace(s[1], ' ') : rest).trim().split(/\s+/).filter(Boolean); if (!s && !k[3] && !left.length) return null;
+  let style = null, blue = false; if (left.length) {
+    const all = SHELF.flatMap(x => x[1]), of = id => (styleName(id) + ' ' + id).toLowerCase(), in_ = (text, w) => text.split(/[^a-z0-9]+/).some(x => x.startsWith(w)), find = L => all.filter(id => L.every(w => in_(of(id), w))), head = id => SHELF.find(x => x[1].includes(id))[0].toLowerCase().split(' ').filter(w => w !== 'and'), said = L => L.length && L.every(w => w.length > 2); let fits = find(left);
+    // "A blues shuffle", "D blues rock": with a style beside it, blues is the scale. "doom metal", "jazz swing": the family's name beside one of the family says nothing more.
+    if (!fits.length && !s && left.length > 1 && left.includes('blues')) { const L = left.filter(w => w !== 'blues'), F = said(L) ? find(L) : []; if (F.length) { fits = F; left = L; blue = true; } }
+    if (!fits.length && left.length > 1) fits = all.filter(id => { const L = left.filter(w => !head(id).includes(w)); return said(L) && L.length < left.length && L.every(w => in_(of(id), w)); });
+    const w = left.join(' '); style = w === 'blues' ? 'shuffle' : w === 'jazz' ? 'swing' : fits.sort((a, b) => (of(b).startsWith(w) || b === w) - (of(a).startsWith(w) || a === w) || styleName(a).length - styleName(b).length)[0] ?? null; if (!style) return null; }
+  return { tonic, scale: s ? s[0] : blue ? 'blues' : k[3] ? 'minor' : /shuffle|slowblues/.test(style) ? 'blues' : HARD.includes(style) ? 'minor' : 'major', style };
 }
 const HARD = SHELF[0][1];
 

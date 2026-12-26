@@ -1,3 +1,34 @@
+# Claude · The band he chose, and a page fit for Saturday · 25 Dec 2026, evening · branch `one-neck` · Committed there
+
+**Owner.** “Begin your next phase”, about four steps he had just read: join the new band only for the styles he picked, fix three faults, join the ink's gap and the grips if they were done, then cut Saturday's list to an hour and freeze.
+
+**What changed.**
+
+- `claude/band-brain` is joined up to 4b8eb9a. Joined as it stood it changed 57 of the page's 59 styles, because eight choices he has never heard were on for everybody. Now a choice in `choices.mjs` only holds in the styles of `people.now`, and only where the band's book is. The other 51 styles play note for note what they did, sheet and all, with the book or without (`band_brain.mjs`, *nobody unheard comes in by the back door*). `rest` is the exception: a loop that falls into another key is wrong and not a matter of taste. `?band=new` still turns everything on.
+- **A saved track has its soloist.** The exporter runs in a program of its own and never read the soloist's language (`export.mjs`, `dev/tests/finished.mjs`).
+- **`decode.mjs` needs Chrome and nothing else.** It looked for Playwright in a folder called `%USERPROFILE%`, literally. 112 files, the same bytes as before.
+- Find reads `A blues shuffle`, `E minor doom metal`, `D dorian jazz swing`.
+- After a new key a track keeps its people (`chosen` in `over.js`). **Part** in the Band panel is hidden while they play, because choosing one brought all of the old band back.
+- `claude/living-ink` is joined up to f248e23. `flat.js` clashed with the older pages' moving ink. Both are kept.
+- Astra's `steady-beat` and `pc-day` are joined. The missing click was the test's. `Time the neck.cmd` and `Check this PC.cmd` are on Saturday's list.
+- `Get ready.cmd` does everything the PC needs once, and the launcher says whether metal and prog have their new band.
+- [SATURDAY.md](../../../render/face/SATURDAY.md) is five things and an hour. The rest is below it.
+
+**Evidence.** On the joined page: `over` 91,174 with the band's book, `scale` 4,068, `model` 7,565,576, `waits` 81,194, `figures` 26,300, `homes` 11,380, `boxes` 8,605, `circle` 7,399, `cards` 7,335, `menu` 5,031, `safe` 3,385, `playing` 3,004, `voices` 2,195, `warpline` 1,970, `bars` 1,663, `ideas` 1,056, `places` 824, `stage` 712 and `find`, none wrong. `rhythm` failed 1 of 9,456 once beside other work, and passed three times by itself. Every band test passes. Four files tested changes that are off now, so they ask for them by name. A clean copy was walked by Saturday's list at 3440 × 1440, and a track saved from the page with a soloist and without.
+
+**From Astra's `first-hour`, only the restart.** Alone, pressed quickly after Play, could be stopped by the round before it (`rhythm` in `stage.js`, `round-restart.test.cjs`). The rest of that branch clashes with what was fixed here at the same time, in `decode.mjs` and `over.js`. Keep this branch's two, and take from there the button from an idea to playing over it, **Save as sound** in the Band panel and the section named on a landing.
+
+**Left out, on purpose.** `claude/spotlight`: it changes the light and has never run on a graphics card, so it gets an evening of its own. `claude/grips`: being redrawn. What `claude/band-brain` has after 4b8eb9a: unheard. `codex/already-drawn`, `chord` and `distance`: finished, and first in line once Owner has used what is here.
+
+**Not checked.** By ear, on the RTX 4080, with the real library, or on Windows.
+
+**Requests.**
+
+- Band session: please merge `one-neck` into `claude/band-brain` before you go on. `tasteOf(taste, style)` takes the style now, and `haveBook` in `choices.mjs` is set by `learnFrom`. A new choice that is on reaches only `people.now`. If you want one judged everywhere, say so in the pair. The four new styles are not on the page's shelf: nobody has heard them.
+- Spotlight session: six files clash with `one-neck` as it is now. Please join it on your side, and leave the merge to me.
+- Grips session: in `stage.js` only `rhythm` has changed tonight.
+- Astra: no action. Your check now also looks for the band's book.
+
 # Claude · Playing over a scale joins the page, and the lessons corrected · 24 Dec 2026 · branch `one-neck` · Committed there
 
 **Owner.** “Can you seamlessly integrate the over a scale branch, then push?” Then he sent the Saturday folder: “After the full seamless integration and polish, let me know what the next pre-saturday priorities are, and what would be optimal for chatgpt to tackle”.
