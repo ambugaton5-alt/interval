@@ -8,7 +8,7 @@ import { buildAtlas } from './atlas/index.js';
 import { column } from './atlas/column.js';
 // Interval around one neck. The neck never leaves; choices about it open under it, things to read open beside it, and the two bars stay put.
 // This page knows no music: model.js and the views answer for the neck, menu.js for what can be asked of it, songs.js and follow.js for what is played on it, and band.js for the players.
-import * as model from './model.js'; import * as menu from './menu.js'; import * as songs from './forms.js'; import * as sound from './sound.js'; import * as band from './bands.js'; import * as art from './board.js'; import * as part from './bars/part.js'; import { doing, job as jobOf, slotOf } from './circle/ring.js'; import { icon } from './icons.js'; import * as book from './view-chords.js'; import { hands } from './hands.js'; import { mini as rhythmBar } from './rhythm/mini.js'; import { fromPulse } from './rhythm/pulse.js'; import { rhythmPlan } from './rhythm/play.js'; import { flat, ink, glaze } from './flat.js'; import { course, HELP } from './follow.js'; import { tracks } from './track.js'; import * as figures from './figures.js'; import * as loops from './loops.js'; import * as drills from './drills.js'; import { lesson } from './reader.js'; import { place } from './addresses.js'; import * as write from './write.js'; import * as turns from './changes.js'; import { bench } from './bench.js'; import * as finder from './find.js'; import { shelf, bring, isSong } from './keep.js'; import { raw as firstBand } from './band.js'; import { ideas, ALL as IDEAS, SUBJECTS, about, CHANGES } from './ideas.js'; import { lamp } from './lamp.js';
+import * as model from './model.js'; import * as menu from './menu.js'; import * as songs from './forms.js'; import * as sound from './sound.js'; import * as band from './bands.js'; import * as art from './board.js'; import * as part from './bars/part.js'; import { doing, job as jobOf, slotOf } from './circle/ring.js'; import { icon } from './icons.js'; import * as book from './view-chords.js'; import { hands } from './hands.js'; import { mini as rhythmBar } from './rhythm/mini.js'; import { fromPulse } from './rhythm/pulse.js'; import { rhythmPlan } from './rhythm/play.js'; import { flat, ink, glaze } from './flat.js'; import { course, HELP } from './follow.js'; import { tracks } from './track.js'; import * as figures from './figures.js'; import * as loops from './loops.js'; import * as drills from './drills.js'; import { lesson } from './reader.js'; import { place } from './addresses.js'; import * as write from './write.js'; import * as turns from './changes.js'; import { bench } from './bench.js'; import * as finder from './find.js'; import { shelf, bring, isSong, spotKey } from './keep.js'; import { raw as firstBand } from './band.js'; import { ideas, ALL as IDEAS, SUBJECTS, about, CHANGES } from './ideas.js'; import { lamp } from './lamp.js';
 import { makeKey, keyWords, scaleWords, SCALES, show, parse, ascii, clamp, chordsOf, keyOf, nameOf, mod, tuningFor } from './kit.js'; import { grips as gripsOn } from './grips/page.js';
 const $ = id => document.getElementById(id), root = document.documentElement, asked = new URLSearchParams(location.search), muted = asked.has('mute'), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -624,7 +624,7 @@ const PANELS = {
   practice() {
     const kept = store.drills || {}, trip = bars_ => { const on = new Map(); bars_.forEach((l, i) => { for (const n of l) { const k = keyOf(n.s, n.f), was = on.get(k); if (!was) on.set(k, { ...n, solid: i === 0 }); } }); return [...on.values()].sort((a, b) => a.solid - b.solid); }, whole_ = id => trip([...new Set(drills.stages(id)[0].bars)].map(b => drills.picture(state, drills.bar(id, b)).notes.filter(n => n.solid || n.role === 'scale'))), card_ = id => { const x = drills.list.find(y => y.id === id), y = kept[id]; return el('li', {}, el('button.ex', { 'data-k': 'ex' + id, on: () => startDrill(id) }, strip_(whole_(id), 6, 'wide'), el('span', {}, el('b', {}, x.name), el('span.q.s', {}, y ? 'Yours: ' + y.names.join('  ') : x.line)))); }, way = drills.paths.find(p => p.id === ui.way) ?? drills.paths[0], last = (store.met || [])[0], light = el('li', {}, el('button.ex', { 'data-k': 'exlight', on: () => startCourse({}) }, strip_(trip([[[1, 3, 'root'], [2, 2], [3, 0], [4, 1, 'root'], [5, 0]], [[1, 3, 'root'], [2, 5], [3, 5], [4, 5], [5, 3]], [[0, 8, 'root'], [1, 7], [2, 5], [3, 5], [4, 5], [5, 8, 'root']], [[0, 8, 'root'], [1, 10], [2, 10, 'root'], [3, 9], [4, 8], [5, 8, 'root']], [[2, 10, 'root'], [3, 12], [4, 13, 'root'], [5, 12]]].map(l => l.map(([s_, f, role]) => ({ s: s_, f, role: role || 'tone' })))), 6, 'wide'), el('span', {}, el('b', {}, 'Follow the light'), el('span.q.s', {}, 'One chord through its five shapes, all the way up the neck. Each lap takes some help away.'))));
     const own = song && [...new Map(song.events.map((e, i) => [e, song.events[(i + 1) % song.events.length]]).filter(([a, b]) => a.symbol !== b.symbol).map(([a, b]) => [[a.symbol, b.symbol].sort().join(), [a, b]])).values()].slice(0, 6);
-    const spots = store.spots || [], back = spots.filter(s => s.due <= Date.now()).slice(0, 3), others = spots.filter(s => !back.includes(s)).slice(0, 5), spotRow = (s, k, due_) => el('li', {}, el('button', { 'data-k': k, on: () => openSpot(s, due_) }, el('span', {}, `${s.name}`, el('span.q', {}, ` of ${s.title}`)), el('span.q.s', {}, s.bpm < s.full ? `${s.bpm} of ${s.full}` : `${s.full}`))); return ['Practice', [over.invite(true), back.length ? [el('h3', {}, 'Bars to try again'), el('p.q', {}, 'You worked on these a while ago. They open with nothing on the paper, at the speed you left them. Press Look if they have gone.'), el('ul.list.spots_', {}, back.map((s, i) => spotRow(s, 'due' + i, true)))] : null, last ? el('div.chips', {}, el('button.chip', { 'data-k': 'carryon', on: () => last === 'light' ? startCourse({}) : startDrill(last) }, `Carry on: ${last === 'light' ? 'Follow the light' : drills.list.find(x => x.id === last)?.name}`)) : null,
+    const spots = Array.isArray(store.spots) ? store.spots.filter(s => s?.id) : [], back = spots.filter(s => s.due <= Date.now()).slice(0, 3), others = spots.filter(s => !back.includes(s)), spotRow = (s, k, due_) => el('li', {}, el('button', { 'data-k': k, on: () => openSpot(s, due_) }, el('span', {}, `${s.name}`, el('span.q', {}, ` of ${s.title}`)), el('span.q.s', {}, s.bpm < s.full ? ` ${s.bpm} of ${s.full}` : ` ${s.full}`))); return ['Practice', [over.invite(true), back.length ? [el('h3', {}, 'Bars to try again'), el('p.q', {}, 'You worked on these a while ago. They open with nothing on the paper, at the speed you left them. Press Look if they have gone.'), el('ul.list.spots_', {}, back.map((s, i) => spotRow(s, 'due' + i, true)))] : null, last ? el('div.chips', {}, el('button.chip', { 'data-k': 'carryon', on: () => last === 'light' ? startCourse({}) : startDrill(last) }, `Carry on: ${last === 'light' ? 'Follow the light' : drills.list.find(x => x.id === last)?.name}`)) : null,
       REAL && song && !song.over && W >= 1000 || others.length ? [el('h3', {}, 'Hard bars'), REAL && song && !song.over && W >= 1000 ? [el('p.q', {}, `The two bars of ${song.title} with the most work in them, as its guitar plays them. Make them slower or smaller until they go.`), el('div.chips', {}, el('button.chip', { 'data-k': 'prhard', on: () => { if (lent) giveBack(); songBars(); } }, 'Find them'))] : null, others.length ? el('ul.list.spots_', {}, others.map((s, i) => spotRow(s, 'spot' + i, false))) : null] : null,
       own?.length ? [el('h3', {}, `From ${song.title}`), el('p.q', {}, 'One change on its own: which notes stay, which one moves, and the line it makes through the chords.'), el('div.chips', {}, own.map(([a, b]) => el('button.chip', { 'data-k': `pr${a.symbol}.${b.symbol}`, on: () => { if (lent) giveBack(); withBand(() => showIdea('moves', { chords: [exactOf(a), exactOf(b)], from: song.title, tonic: song.key.tonic, scale: song.key.scale, style: whole().style, meter: song.metre, tempo: Math.max(50, Math.round(state.tempo * .35) * 2) })); } }, `${a.name} to ${b.name}`)), el('button.chip', { 'data-k': 'prall', on: () => { if (lent) giveBack(); songLines(); } }, `The whole of ${song.sections[ui.section || 0].name}`)), ] : null,
       song ? [el('h3', {}, 'One note'), el('p.q', {}, 'Hold one fret through the changes or move to the nearest chord tone.'),
@@ -1089,7 +1089,7 @@ const songBars = (o = {}) => withBand(() => {
   whole();
   const data = takeApart(o.full);
   if (!data) return fill($('caption'), 'There is no part in this one that I can take apart.');
-  const selection = o.at == null && visit?.passage;
+  const selection = visit?.passage;
   if (selection) data.sections[0].name = visit.song.sections[selection.section].name;
   const go = bar => {
     let k;
@@ -1105,10 +1105,37 @@ const songBars = (o = {}) => withBand(() => {
     start(k);
   };
   const clip = selection ? { at: 0, size: data.bars, win: selection.win, step: 'play', exact: true, barOffset: selection.a } : {};
-  showIdea('bars', { ...clip, ...o, data, tonic: song.key.tonic, scale: song.key.scale, labels: store.barLabels, label: v => keep({ barLabels: v }), keep: s => keepSpot({ ...s, title: song.title }), into: go });
+  // A selected passage is a temporary track. Keep the parent song and the coordinates needed to rebuild it.
+  const source = selection ? visit.song : song, tonic = song.moved || source.moved;
+  const save = s => keepSpot({ ...s, id: source.id, title: source.title,
+    ...(selection ? { passage: selection } : {}), ...(tonic ? { tonic } : {}) });
+  showIdea('bars', { ...clip, ...o, data, tonic: song.key.tonic, scale: song.key.scale, labels: store.barLabels, label: v => keep({ barLabels: v }), keep: save, into: go });
 });
 // Bars you have worked on come back another day, further apart each time. Only where they are and how fast you left them. How it went is yours to know.
-const SPOT = [1, 3, 7, 16, 35], keepSpot = s => { const l = store.spots || [], was = l.find(x => x.id === s.id && x.at === s.at && x.size === s.size), now = Date.now(), fresh = !was || was.due <= now, n = was ? fresh ? Math.min(SPOT.length - 1, was.n + 1) : was.n : 0; keep({ spots: [{ ...s, n, met: now, due: fresh ? now + SPOT[n] * 864e5 : was.due }, ...l.filter(x => x !== was)].slice(0, 24) }); }, openSpot = (s, due) => { const t = [...list, ...mineOf()].find(x => x.id === s.id); if (!t) return fill($('caption'), 'That song isn’t on the shelf any more.'); if (song?.id !== t.id || visit) openSong(t); songBars({ at: s.at, size: s.size, win: s.win, bpm: s.bpm, full: Number.isInteger(s.full) && s.full >= 40 && s.full <= 240 ? s.full : undefined, step: due ? 'alone' : 'play' }); };
+const SPOT = [1, 3, 7, 16, 35];
+function keepSpot(s) {
+  const l = Array.isArray(store.spots) ? store.spots : [], key = spotKey(s);
+  const was = l.find(x => spotKey(x) === key), now = Date.now(), fresh = !was || was.due <= now;
+  const n = was ? fresh ? Math.min(SPOT.length - 1, was.n + 1) : was.n : 0;
+  const spot = { ...s, n, met: now, due: fresh ? now + SPOT[n] * 864e5 : was.due };
+  keep({ spots: [spot, ...l.filter(x => spotKey(x) !== key)].slice(0, 24) });
+}
+function openSpot(s, due) {
+  const t = [...list, ...mineOf()].find(x => x.id === s.id);
+  if (!t) return fill($('caption'), 'That song isn’t on the shelf any more.');
+  halt();
+  if (song?.id !== t.id || visit || (song.moved || null) !== (s.tonic || null)) openSong(t, { tonic: s.tonic });
+  if (s.passage) {
+    const { section, a, b, win } = s.passage;
+    const missing = () => fill($('caption'), 'These bars have changed. Choose a new loop in the song.');
+    if (![section, a, b].every(Number.isInteger) || a > b || !song.sections[section]?.bars[a] || !song.sections[section]?.bars[b]) return missing();
+    ui.section = section;
+    openBars(a, b, false, win);
+    if (!visit?.passage) return missing();
+  }
+  const full = Number.isInteger(s.full) && s.full >= 40 && s.full <= 240 ? s.full : undefined;
+  songBars({ at: s.at, size: s.size, win: s.win, bpm: s.bpm, full, step: due ? 'alone' : 'play' });
+}
 const songRhythm = () => withBand(async () => {
   const s = song, form = whole(), passage = visit?.passage, at = ui.section, tempo = state.tempo;
   const current = band.playing() ? band.where() : s.events[state.pos];

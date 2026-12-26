@@ -68,7 +68,15 @@ export function bars(P, K) {
     function look() { const v = sight(), places = v.list.map(q => q.b - v.w.a), len = v.L.to - v.L.from, l = marks.map(m => ({ round: m.round, b: m.b - v.w.a })); if (!l.length || places.length < 2) return; const rd = [...new Set(l.map(m => m.round))]; if (rd.length < 4) { said = ['A few more times round and I can tell you something.']; return; } const whole = l.filter(m => m.round !== rd.at(-1)), r = reading(whole, places, len, S * D.bpm / view().bpm), t = tell(r, i => `the stroke on ${spot(v.list[i].b)}`); said = t.words; told = t.place == null ? null : { b: v.list[t.place].b }; }
 
     // ---- Left for another day ----
-    const keepIt = () => o.keep?.({ id: D.id, at: first, size, win: E.win, bpm: E.bpm, full: D.bpm, name: called(), step }), into = () => { const b = Math.max(0, first + (o.barOffset || 0) - 2); end(); P.close(); o.into?.(b); };
+    function savedName() {
+      const a = E.win.a, b = E.win.z - 1, x = sec(a), y = sec(b);
+      const from = 'Bar ' + x.bar;
+      if (x.s !== y.s) return spot(a) + ' to ' + spot(b);
+      const range = x.bar !== y.bar ? from + ' ' + beat(a) + ' to bar ' + y.bar + ' ' + beat(b)
+        : a === b ? from + ' ' + beat(a) : from + ' · beats ' + (a % n + 1) + '–' + (b % n + 1);
+      return x.s.name + ' · ' + range;
+    }
+    const keepIt = () => o.keep?.({ id: D.id, at: first, size, win: E.win, bpm: E.bpm, full: D.bpm, name: savedName(), step }), into = () => { const b = Math.max(0, first + (o.barOffset || 0) - 2); end(); P.close(); o.into?.(b); };
     const move = (f, k = size) => { if (busy) stop(true); size = clamp(k, 1, Math.min(4, D.bars)); first = clamp(f, 0, D.bars - size); memo.clear(); again(); P.change({}); }, best = () => ridge(work_, D.bars, n, size).best;
     again(o.bpm, o.win);
 

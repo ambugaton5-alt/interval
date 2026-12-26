@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {shelf} from '../keep.js';
+const disk = new Map(), open = () => shelf({getItem: k=>disk.get(k)??null, setItem: (k,x)=>disk.set(k,x)},'interval-stage',()=>{});
+const one=open(), two=open(), loop={ id:'v2:invented', at:1, size:2, bpm:72, win:{a:5,z:9}, met:1 };
+one.keep({spots:[loop]});
+const other={...loop,win:{a:6,z:10},bpm:85,met:2};
+two.keep({spots:[other]});
+assert.deepEqual(open().store.spots,[other,loop]);
+one.keep({spots:[{...loop,bpm:78,met:3}]});
+assert.deepEqual(open().store.spots.map(x=>x.bpm),[78,85]);
+console.log('Two windows · concurrent saves and tempo updates stay independent');

@@ -7,12 +7,21 @@ const plain = v => !!v && typeof v === 'object' && !Array.isArray(v), same = (a,
 const LISTS = new Set(['mine', 'over', 'pins', 'favs']), MAPS = new Set(['drafts', 'drills']);
 const keyed = (k, v) => Array.isArray(v) && LISTS.has(k), nameOf = x => idOf(x) ?? JSON.stringify(x);
 /** The disk's list with this window's changes to it: what it added first, what it changed in place, and without what it took away. */
-export function mergeList(was = [], next = [], disk = []) {
-  const w = new Map(was.map(x => [nameOf(x), x])), n = new Map(next.map(x => [nameOf(x), x])), on = new Set(disk.map(nameOf)), out = disk.filter(x => { const k = nameOf(x); return n.has(k) || !w.has(k); }).map(x => { const k = nameOf(x), mine = n.get(k); return mine !== undefined && !same(mine, w.get(k)) ? mine : x; });
-  const fresh = next.filter(x => { const k = nameOf(x); return !on.has(k) && (!w.has(k) || !same(x, w.get(k))); }); return [...fresh, ...out];
+export function mergeList(was = [], next = [], disk = [], key = nameOf) {
+  const w = new Map(was.map(x => [key(x), x])), n = new Map(next.map(x => [key(x), x])), on = new Set(disk.map(key)), out = disk.filter(x => { const k = key(x); return n.has(k) || !w.has(k); }).map(x => { const k = key(x), mine = n.get(k); return mine !== undefined && !same(mine, w.get(k)) ? mine : x; });
+  const fresh = next.filter(x => { const k = key(x); return !on.has(k) && (!w.has(k) || !same(x, w.get(k))); }); return [...fresh, ...out];
 }
 export function mergeMap(was = {}, next = {}, disk = {}) { const out = { ...disk }; for (const k of new Set([...Object.keys(was), ...Object.keys(next)])) if (!same(was[k], next[k])) { if (next[k] === undefined) delete out[k]; else out[k] = next[k]; } return out; }
-const merge = (k, was, next, disk) => keyed(k, next) ? mergeList(was, next, Array.isArray(disk) ? disk : []) : MAPS.has(k) && plain(next) ? mergeMap(was, next, plain(disk) ? disk : {}) : next;
+// The two ends identify a loop. Speed and review dates can change independently in each window.
+export function spotKey(s) {
+  const p = s?.passage;
+  return JSON.stringify([s?.id, p?.section, p?.a, p?.b, s?.at, s?.size, s?.win?.a, s?.win?.z, s?.tonic]);
+}
+function mergeSpots(was, next, disk) {
+  return mergeList(Array.isArray(was) ? was : [], next, Array.isArray(disk) ? disk : [], spotKey)
+    .sort((a, b) => (b?.met || 0) - (a?.met || 0)).slice(0, 24);
+}
+const merge = (k, was, next, disk) => k === 'spots' && Array.isArray(next) ? mergeSpots(was, next, disk) : keyed(k, next) ? mergeList(was, next, Array.isArray(disk) ? disk : []) : MAPS.has(k) && plain(next) ? mergeMap(was, next, plain(disk) ? disk : {}) : next;
 
 // Only the wrapper identifies a take. The band's form, including the title, survives byte for byte.
 const songsIn = v => new Map([...Object.entries(v.drafts || {}), ...(Array.isArray(v.mine) ? v.mine : []).filter(plain).map(x => ['me:' + x.id, x]), ...(v.over || []).filter(plain).map(x => [x.id, x])]);
