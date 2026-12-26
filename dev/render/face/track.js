@@ -4,6 +4,16 @@ import { shelfWarning } from './keep.js';
 // over.js knows the music and ensemble.js plays it. This file only draws, and turns a press into a changed document. Every change goes through one function, so Ctrl Z takes any of them back.
 import * as over from './over.js'; import { show, parse, clamp } from './kit.js';
 const NAMES = { drums: 'Drums', bass: 'Bass', gtr: 'Guitar', gtr2: 'Second guitar', keys: 'Keys', keys2: 'Second keys' }, KEPT = 12;
+// The new band arranges from the chords. It does not read the first band's written parts.
+function writtenParts(f) {
+  if (!f || f.page) return [];
+  const sections = f.sections || [], parts = [];
+  if (sections.some(s => s.riff?.steps?.length)) parts.push('riff');
+  if (f.beatId || sections.some(s => s.beat && f.patterns?.[s.beat])) parts.push('drum pattern');
+  const strum = f.band?.gtr?.strum || f.strum;
+  if (typeof strum === 'string' && /^[DdUumACP=.\-]+$/.test(strum)) parts.push('strum');
+  return parts;
+}
 /** P is the page: its small tools, and what it is showing now. */
 export function tracks(P) {
   const { el, arrow, PLAY, ui, band, store, keep, row } = P, { ours } = band, song = () => P.song(), form = () => song().form, is = () => !!song()?.over, doc = () => is() ? form() : ours.docOf(P.whole()), opt = (id, name, value, on) => el('button.opt', { 'data-k': id, 'aria-expanded': String(on), on: () => P.sheet(id.slice(1)) }, name ? el('span.n', {}, name) : null, value, arrow('down'));
@@ -25,7 +35,7 @@ export function tracks(P) {
   const button = () => { const h = here(), s = is() && over.home(form()), st = P.state(); return !h || s && s.tonic === st.tonic && s.scale === st.scale ? null : el('button.over', { 'data-k': 'over', title: 'The band starts, and the neck stays where it is', on: h.go }, PLAY(), `Play over ${h.name}`); };
 
   // ---- Changing one ----
-  const set = f => P.reform(f); let turn = 1, who = null;
+  const set = f => song().originalBand ? preview(f) : P.reform(f); let turn = 1, who = null;
   const rekey = (tonic, scale) => { if (!over.can(scale)) return; turn = 1; set(over.rekey(form(), tonic, scale)); }, more = part => is() ? set({ ...form(), ...part }) : set({ ...P.whole(), next: { ...P.whole().next, ...part } });
   const restyle = id => { keep({ style: id }); if (is()) return set(over.restyle(form(), id)); more({ style: id, sound: {}, locks: {}, quiet: {} }); };
 
@@ -52,11 +62,40 @@ export function tracks(P) {
     return [el('div.rowset', {}, el('span', {}, name), el('span.w', {}, pick('p' + w, out ? w === 'gtr' ? 'Yours to play' : 'Sitting out' : 'Playing', !out, () => more({ quiet: { ...d.quiet, [w]: !out } })), out ? null : level(d, w, name), !out && (sounds.length || parts.length > 1) ? el('button.pick', { 'data-k': 'm' + w, 'aria-expanded': String(open), on: () => { who = open ? null : w; P.panel(); } }, 'Sound', arrow('down')) : null)),
       open ? el('div.inside', {}, sounds.length ? el('div.kin', {}, el('span.q.s', {}, 'Sound'), el('div', {}, pick('s' + w, 'As the style has it', !d.sound[w], () => swap('sound', null)), sounds.map(([id, n]) => pick('s' + w + id, n, d.sound[w] === id, () => swap('sound', id))))) : null, parts.length > 1 ? el('div.kin', {}, el('span.q.s', {}, 'Part'), el('div', {}, pick('c' + w, 'They choose', typeof d.locks[w] !== 'string', () => swap('locks', null)), parts.map(([id, n]) => pick('c' + w + id, n, d.locks[w] === id, () => swap('locks', id))))) : null) : null];
   }
-  const which = () => el('div.rowset.which', {}, el('span', {}, 'Played by'), el('span.w', {}, pick('oldband', 'The first band', !isNew(), () => hand(false)), pick('newband', 'The new band', isNew(), () => hand(true))));
-  /** The app's songs can be played by either band. The choice holds for every song until you change it. */
-  function hand(on) { keep({ newband: on }); const { next, spare, ...f } = P.whole(); P.reform(on ? { ...f, next: next || spare || {} } : { ...f, ...(next && Object.keys(next).length ? { spare: next } : spare ? { spare } : {}) }); }      // what you asked of the new band waits while the first one plays
+  const which = () => {
+    const parts = writtenParts(P.whole()), special = parts.length > 0, on = isNew();
+    const row = el('div.rowset.which', {}, el('span', {}, 'Played by'), el('span.w', {},
+      pick('oldband', special ? 'Original' : 'The first band', !on, () => hand(false)),
+      pick('newband', special ? 'Preview new band' : 'The new band', on, () => hand(true))));
+    if (!special) return row;
+    const what = new Intl.ListFormat('en').format(parts);
+    return [el('p.q.note', { 'data-k': 'written-parts' }, 'The new band replaces your written ' + what + ' in this preview. Your original stays saved.'), row];
+  };
+  // Keep the preview and its mix local to this visit. Neither belongs on the shelf or in undo.
+  function preview(f) {
+    const s = song();
+    if (f.next) s.originalBand ??= s.form;
+    else delete s.originalBand;
+    s.form = f;
+    band.edit(f);
+    P.draw();
+  }
+  function hand(on) {
+    const current = P.whole(), { next, spare, ...f } = current;
+    if (writtenParts(current).length) {
+      if (on === isNew()) return;
+      return preview(on ? { ...f, next: spare || {} } : song().originalBand);
+    }
+    keep({ newband: on });
+    P.reform(on ? { ...f, next: next || spare || {} } : { ...f, ...(next && Object.keys(next).length ? { spare: next } : spare ? { spare } : {}) });
+  }
   const wear = (form, next) => {
     const f = atSectionSpeed(form);
+    if (writtenParts(f).length) {
+      if (!f.next) return f;
+      const { next: mix, ...original } = f;
+      return { ...original, spare: mix };
+    }
     return !f || f.page || !store.newband || f.next ? f : { ...f, next: next || f.spare || {} };
   };
   function panel() {

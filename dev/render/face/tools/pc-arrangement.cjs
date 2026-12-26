@@ -1,0 +1,58 @@
+// A disposable authored song, plus a plain one to check the usual band preference.
+const assert = require('node:assert/strict');
+require('./pc-browser.cjs')(async (p, ready) => {
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('interval-stage')).mine[0]);
+  const click = k => p.locator('[data-k="'+k+'"]').click({timeout:7000});
+  const active = () => p.evaluate(() => [stage.over.isNew(),stage.band.isNew()]);
+  const first = await p.evaluate(() => {
+    stage.go('play');
+    const f = stage.band.build(stage.list.find(t=>t.id==='v2:four-chords-g'));
+    delete f.trackV2Id;
+    f.title = 'Written parts';
+    f.patterns = { own:{steps:16,bars:1,lanes:{K:{s:'x...x...x...x...'}}} };
+    f.sections[0].beat = 'own';
+    f.sections[0].riff = {steps:[{at:0,degree:1,len:2}]};
+    const item = {id:'authored',form:f,at:1};
+    stage.keep({mine:[item],newband:true});
+    stage.openSong({id:'me:authored',title:f.title,form:f,key:f.key,tempo:f.tempo});
+    stage.open({id:'players'});
+    return JSON.parse(JSON.stringify(item));
+  });
+  assert.deepEqual(await saved(),first);
+  assert.deepEqual(await active(),[false,false],'an earlier band preference cannot override the written parts');
+  const note = p.locator('[data-k="written-parts"]');
+  assert.match(await note.innerText({timeout:3000}), /riff/i);
+  assert.match(await note.innerText(), /drum/i);
+  assert.match(await note.innerText(), /replac/i);
+  await click('newband');
+  assert.deepEqual(await active(),[true,true]);
+  await click('pdrums');
+  assert.deepEqual(await saved(),first,'a preview mix must leave the saved song and timestamp intact');
+  await click('oldband');
+  assert.deepEqual(await active(),[false,false]);
+  assert.deepEqual(await p.evaluate(()=>JSON.parse(JSON.stringify(stage.whole().sections))),first.form.sections);
+  assert.deepEqual(await p.evaluate(()=>stage.whole().patterns),first.form.patterns);
+  assert.deepEqual(await saved(),first);
+  await click('newband');
+  await p.reload(); await ready();
+  await p.waitForFunction(()=>stage.song?.id==='me:authored',null,{timeout:10000});
+  assert.deepEqual(await active(),[false,false]);
+  assert.deepEqual(await saved(),first);
+  const cases = await p.evaluate(()=>{
+    const f=structuredClone(stage.whole());
+    delete f.sections[0].riff;
+    const worn = () => !!stage.over.wear(f).next, answers=[worn()];
+    delete f.sections[0].beat;
+    answers.push(worn());
+    f.beatId='own';
+    answers.push(worn());
+    delete f.beatId;
+    f.strum='D...U...';
+    answers.push(worn());
+    f.next={};
+    answers.push(worn());
+    return answers;
+  });
+  assert.deepEqual(cases,[false,true,false,false,false], 'used beats, unused patterns, global beat, strum, legacy arrangement');
+  console.log('Written parts · before switch, preview, mix, restore, reload and ordinary preference passed');
+}).catch(e=>{console.error(e);process.exitCode=1});
