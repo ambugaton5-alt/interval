@@ -2,6 +2,8 @@
 
 ## Doubts first
 
+- In the latest pass the automatic partner brought back its own material 25 times and the guitarist’s once in a simulated long sit. Two alternating guitar inputs make this a narrow test. The page develops the guitarist’s ideas on **Another call**. The band still owns the spontaneous replies. [Requests with source lines and listening tests](../../../render/face/call-answer/BAND-REQUESTS.md) are ready for that lane.
+- A fresh Chrome check failed on the descending answer even when it heard all six input notes correctly. A different run split a climb in two. The continuous take for listening had seven late backing attacks. Keep both strict register checks. The latest sound and phrasing choices are provisional.
 - The continuous follow-up passed. The separate descending trade still fails the strict register check when the band repeats G E before landing on F. The original check remains in place. Push for review only.
 - The more sensitive input can double a pick or let in room sound. The latest continuous take had seven late backing attacks at 76–83 ms. The page cannot repair notes already delivered late by the band.
 - The first visit can take a while. One cold load of the full sample banks took 14 seconds on this cloud computer during parallel browser work. Stop works while the band comes in. Later visits reuse the same live client.
@@ -11,6 +13,52 @@
 - My provisional choice is to keep the opening rhythm easy to hear and let the ending change. I asked once. The live musician can also invert, continue, recall, contrast or leave the gap empty. The chooser belongs to the band.
 
 ## What ran
+
+### Musical development · six directions
+
+**Carry an idea across turns.** [Reading and listening questions](../../../render/face/call-answer/TRADING.md#carry-an-idea-through-a-longer-exchange) led to a small experiment. Bring back the start the guitarist has played twice, with the way they finished the latest phrase. I chose that approach provisionally because a beginner can hear the familiar rhythm before the pitches diverge. The first request follows the current line. On another invitation an earlier figure can come back. The guitarist must have returned to it already. Compare the directions, intervals and spacing of its first three notes in beats. A pair stays a pair. Hold at most eight accepted phrases of six notes each in the page, and clear this memory on Stop, Listen off or You first. No automatic extra turn.
+
+**How the guitar plays it.** The neck’s recorded strings carry relative accents, shorter attacks in heavy styles, a small approach into connected notes on the same string and delayed vibrato on long fretted endings. Lead changes the live partner’s amp. Song restores the original and is the default. Clean, Edge and Drive use relative trims of +6.36, 0 and −8.24 dB from one comparison. The existing fader still applies. The private listening examples separate touch from composition, then compare the same guitar through the three amps.
+
+**Hear the scale or the change.** Requested calls over songs look up the chord at the ending. A note shared with the next chord can ring across the change. In scales the changed ending keeps the characteristic pitch. Checked the first calls of six scales in C, D, E, A and F♯. D Dorian gives D B D, D Phrygian D E♭ D and D minor pentatonic D F D. The tests also cover a chord change inside a bar and a loop boundary.
+
+**Give the floor back.** Reconcile an interrupted reply against the audio worklet’s cancellation frame. Keep only the prefix that played. A previous run could lose the last note on the screen between animation frames. Two recent delivery tags cover the handover. On the interruption test, G E C arrived during C of a planned C D E F. One voice released and three notes went unsaid. Chrome acknowledged the cut 22 ms after the returning input and 18 ms after detection. These timings exclude the release tail. The neck kept C. The next answer, G E F, entered 738 ms after the input ended. No late notes.
+
+**Read the exchange.** At 3440 × 1440 the rows use one pitch scale, with one raised position on the neck. The source sits above a requested variation until the next pick. A longer or shorter gap must pass the same timing check as a live reply to earn the words “earlier rhythm”. The display run showed Earlier A B C above Call A B G, with B picked out in D Dorian. No changes to the shared hooks in this pass.
+
+**Listen and check.** From `dev/render/face/call-answer`, with the local server, Playwright, Chrome 159.0.8154.112 and pinned inputs as below, I ran
+
+```sh
+node --test *.test.cjs *.test.mjs
+node walk.cjs
+node sound-check.cjs
+node conversation.cjs
+node interruption.cjs
+node development.cjs
+node proof.cjs
+SHUFFLE=1 node proof.cjs
+nice -n 16 node hearing-lab.mjs
+DETECTOR_DIR=/path/to/clean/traces node long-jam.mjs
+```
+
+The 28 local tests passed, including the 11,904 opening cases. The 96-chart walk passed, with 13 late events in the unplugged song. Sound changes passed during one uninterrupted session including the return to Song. The two-turn run gave gaps of 616 and 414 ms, seven backing attacks 70–77 ms late and no late lead. Each gap below runs from the last input sample above −60 dBFS to the first scheduled lead attack.
+
+| Continuous take in Chrome | Accepted guitar | Automatic choice | Lead attacks | Gap |
+| --- | --- | --- | --- | --- |
+| First rise | A B C | Completion | C D F | 298 ms |
+| First fall | G E C | Contrast | F B A B | 897 ms |
+| Second rise | A B C | Stretched | D D F with D underneath | 332 ms |
+| Second fall | G E C | Recall | F B A B | 360 ms |
+
+The first attempt lost G in the fourth turn and doubled C. The downward ending check failed. The table is the next take, recorded continuously with the real dry inputs through Chrome’s fake microphone. Seven backing attacks were 75–82 ms late, none on lead. After the space I pressed Another call twice. D B A came first, then the wider A B from the earlier climb fell to G. A subsequent display check passed with gaps of 644, 641, 413 and 410 ms and seven late backing attacks of 6–13 ms. The final run with the stricter timing caption passed with gaps of 467, 586, 378 and 856 ms and no late attacks.
+
+The separate recorded proof lost A, split B B C C into two decisions and failed the whole-line register check. Seven backing attacks were 108–115 ms late. In the separate run without recording, A B C got C D E F after 505 ms. G E C got G E F after 599 ms. No late events. G3 is seven semitones from the closing C3 and five from C4. The first-note proximity check failed. Both silent inputs left the lead meter at zero and the backing playing. Swapping the inputs failed on the reply itself. The checks are unchanged.
+
+The [detector study](../../../render/face/call-answer/hearing-lab.md) ran 324 trials. At native level the sustained C retriggered at all twelve offsets, while two actual E picks came through as two in nine. The quiet floor of a dry input produced 24 attacks in twelve trials. Digital zero produced none. Collapsing all repeated pitches would lose genuine picks.
+
+The optional `TAKES_DIR` must be a new directory outside Git. For the long run use two clean detector traces from the fake input check, each with the expected three pitches. I used an earlier clean pair. The same Transport simulated 20 minutes across seven passes with 202 decisions, 161 submitted lines, 17 distinct pitch lists and 41 rests. The 26 recalls drew from eleven memory items. The shortest, median and longest planned gaps from detector release were 280, 547 and 1,680 ms. No outstanding line was cut by a loop. The last four minutes had 6,056 backing attacks and zero lead attacks.
+
+Private comparisons use the same backing within each group. The three 13-second studies of phrasing measured −21.4, −21.4 and −21.2 LUFS. The three 21-second offline amp studies measured −20.8, −20.8 and −20.7 LUFS. The live take stayed on one Chrome clock with a fixed fourfold gain on the direct guitar. No cuts or moved gaps. The local listening player passed play, switch, seek, restart and pause at 390 and 1450 pixels wide without network requests. No recordings, traces or listening player in Git.
 
 ### Follow-up · two turns with the same band
 
@@ -143,5 +191,7 @@ node tools/first-actions.cjs
 Please inspect occasional late backing pickups at [transport.mjs lines 8 and 32](../../../src/ensemble/transport.mjs#L32) with [live/brain.mjs line 27](../../../src/ensemble/live/brain.mjs#L27) and the late-event record at [dsp/stage.mjs line 163](../../../src/ensemble/dsp/stage.mjs#L163). Check repeated and missing quick attacks in [both.mjs lines 43–49 and 59–60](../../../src/ensemble/both.mjs#L43-L60) using the same DI files. These are observations and places to investigate. Neither band tree was edited.
 
 ## What nobody has seen or heard here
+
+No human preference yet on the new phrasing, amp balance or readability from a guitar chair. The matched examples isolate individual changes. They cannot predict the band’s next choice. The twenty minutes were simulated planning time. No one has played this build for that long here.
 
 No human comparison of the input settings or the new call shapes on a guitar, room speakers, headphones or interface. No physical room-bleed test. No Windows, Studio microphone, physical two-channel input or traced GPU review. The captures use the real flat renderer. No merge, deployment or integration with the separate Plain words branch.

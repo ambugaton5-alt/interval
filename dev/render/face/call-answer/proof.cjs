@@ -68,7 +68,7 @@ async function observe() {
   window.connectProbe = () => c.src.connect(sink, 0, 0)
 }
 
-async function capture(file, lead, dir, second = 0) {
+async function capture(file, lead, dir, second = 0, follow) {
   const browser = await chromium.launch({executablePath: process.env.CHROME, args: [
     '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
     '--use-file-for-fake-audio-capture=' + file, '--autoplay-policy=no-user-gesture-required'
@@ -135,7 +135,8 @@ async function capture(file, lead, dir, second = 0) {
     })
     const data = await snapshot()
     const id = require('node:path').basename(file, '.wav')
-    if (second) {
+    if (follow) await follow(page, data, snapshot)
+    else if (second) {
       await page.waitForFunction(delay => stage.ex.client.ctx.currentTime - take.start > 9.8 + delay, second)
       data.next = await snapshot()
       // Listen stays open. Only a deliberate request should end the space.

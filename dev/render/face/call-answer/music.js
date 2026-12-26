@@ -42,7 +42,7 @@ export function backing(state, form, event) {
 export function hand(state) {
   const k = makeKey(state.tonic, state.scale), i = instrument(state)
   const name = m => nameOf(k, m), home = k.tpc
-  const degree = feature[state.scale] || 3
+  const degree = feature[state.scale] || (state.scale === 'minorPentatonic' ? 2 : 3)
   const colour = over.own(state.scale)[0] ?? (state.scale === 'blues' ? 6 : k.degrees[degree - 1].step)
   const target = mod(home + colour, 12)
   const places = i.midi.flatMap((open, s) => {
@@ -126,8 +126,15 @@ export function hand(state) {
       return note
     })
   }
-  const hint = state.scale === 'dorian' ? 'Hear the ' + name(target) + ' against ' + name(home) + ' minor.' :
-    'Listen for ' + name(target) + ' in the call.'
+  const note = name(target), root = name(home)
+  const hint = ({
+    dorian: 'Hear the ' + note + ' against ' + root + ' minor.',
+    phrygian: 'Hear the half step between ' + root + ' and ' + note + '.',
+    minorPentatonic: 'Let ' + note + ' ring against ' + root + ' minor.',
+    lydian: 'Listen for the raised fourth, ' + note + '.',
+    mixolydian: 'Hear ' + note + ' a whole step below ' + root + '.',
+    blues: 'Listen for the blue note, ' + note + '.'
+  })[state.scale] || 'Listen for ' + note + ' in the call.'
   const changed = feature[state.scale] || over.own(state.scale).length || state.scale === 'blues'
-  return { name, title: keyWords(k), hint, call, place, target, home, changed, reach }
+  return { name, guitar: i.family === 'guitar', title: keyWords(k), hint, call, place, target, home, changed, reach }
 }

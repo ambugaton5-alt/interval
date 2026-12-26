@@ -25,3 +25,20 @@
 @media(max-width:650px) {
   .trade-actions .q, .trade-key { display:none }
 }
+
+.trade-voice { display:inline-flex; align-items:baseline; gap:.38em; color:var(--quiet); white-space:nowrap }
+.trade-tone {
+  background:transparent; color:var(--ink); border:0; border-bottom:1px solid var(--faint);
+  font:inherit; font-weight:600; padding:.12em .16em; cursor:pointer
+}
+.trade-tone option { background:var(--sheet) }
+.trade-tone:disabled { cursor:default }
+.trade-notes { padding:.31em .14em; overflow-y:hidden }
+.trade-notes>span { transform:translateY(var(--lift)) }
+.trade-notes .trade-colour { color:var(--fresh) }
+@media(max-width:1150px) { .trade-actions>.q { display:none } }
+@media(max-width:650px) {
+  .trade-actions { flex-wrap:wrap; gap:.35em 1em }
+  .trade-notes>span { transform:none }
+  .trade-notes { padding:.12em }
+}

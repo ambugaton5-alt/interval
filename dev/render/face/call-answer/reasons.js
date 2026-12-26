@@ -18,11 +18,11 @@ export function accepted(entry, picks) {
     let j = end - 1
     while (j >= 0 && picks[j].m !== m) j--
     if (j >= 0) end = j
-    return { m, f: picks[j]?.f, len: h.len }
+    return { m, f: picks[j]?.f, len: h.len, v: h.v }
   }).reverse()
 }
 
-function rhythm(you, played) {
+export function rhythm(you, played) {
   // The partner can quantise a pick or change the ending. Check actual
   // spacings before describing an echo that may have changed in voicing.
   if (played.length < 2 || you.length < played.length) return false

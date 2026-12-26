@@ -122,7 +122,7 @@ async function arm() {
 }
 
 async function save(page, dir, id, data) {
-  assert.ok(['up', 'down', 'silence', 'conversation'].includes(id) && data.shared && data.sr === 48000)
+  assert.ok(['up', 'down', 'silence', 'conversation', 'development'].includes(id) && data.shared && data.sr === 48000)
   // The band reports block end and Chrome reports block start, as in proof.cjs.
   const from = Math.round(data.zero + data.off + 128 + data.lead * 48000) - 4800
   const {chunks, first, last, frames, neck} = await page.evaluate(f => window.finishTake(f), from)
@@ -148,6 +148,9 @@ async function save(page, dir, id, data) {
   header.write('data', 36)
   header.writeUInt32LE(pcm.length, 40)
   fs.writeFileSync(join(dir, id + '.wav'), Buffer.concat([header, pcm]), exclusive)
+  // Optional input to long-jam.mjs. The fake DI only, outside the tree.
+  if (id === 'up' || id === 'down')
+    fs.writeFileSync(join(dir, id + '.json'), JSON.stringify({sr: data.sr, heard: data.heard}), exclusive)
 }
 
 module.exports = {masters, arm, save, destination}

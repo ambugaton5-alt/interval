@@ -27,3 +27,11 @@ In [Benjamin Givan’s account of Jimmy Smith and Wes Montgomery, §§14–15, e
 - Play the same three notes twice. Leave air after the first note, then after the second. A long interval between attacks can contain a held note or a rest. The new call uses both the pick and the release to keep the difference audible.
 
 The live player still chooses each spontaneous reply. The page can check the notes that sounded against that choice. A shared pitch earns a ring. It takes matching gaps to say that a rhythm came back. If only the landing is clear, name the landing.
+
+## Carry an idea through a longer exchange
+
+**Answer both phrases.** [Andy Timmons](https://www.guitarworld.com/lessons/andy-timmons-thematically-based-improvised-solos) hears the third phrase of a solo as a reaction to the first two. In figure 5 he keeps the offbeat rhythm while the notes bring out each new chord. Try keeping the opening the guitarist came back to, then borrowing the way they ended it this time. One nearby chord tone can tell you the band has moved.
+
+**Change the touch.** [Plini](https://www.guitarworld.com/lessons/building-a-complex-riff-from-a-simple-melody) builds a prog metal riff around a simple top line, adding harmony underneath, moving the accents and digging in with the pick. [Marty Friedman](https://www.guitarworld.com/lessons/full-shred-marty-friedman-using-string-bending-and-vibrato-personalize-melody) varies how he arrives at a note and when he adds vibrato. Try the same short line with the strong pick in a different place. Listen for which note stands out in the reply.
+
+**Leave the ending open.** [Bassist Tony Scherr describes playing with Bill Frisell](https://tedpanken.wordpress.com/2014/03/18/for-bill-frisells-63rd-birthday-a-downbeat-article-an-uncut-blindfold-test-and-a-few-other-pieces/). Even after years on the same tune they could brush past a chord or give it a broad attack. Scherr listens for what is happening before committing to an answer. Try coming back in as the lead starts, then halfway through its line. Listen for the band to keep going. Check that the neck and the sentence let go of any ending the lead never got to play.

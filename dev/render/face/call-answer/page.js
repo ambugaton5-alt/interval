@@ -1,6 +1,7 @@
 import * as model from '../model.js'
 import { keyOf } from '../kit.js'
 import { hand, backing } from './music.js'
+import { tones } from './tone.js'
 import { live } from './live.js'
 
 export const title = 'Call and answer'
@@ -8,7 +9,7 @@ export const title = 'Call and answer'
 export function conversation({ state, form, event, back, el, open, chosen, volume, redraw }) {
   if (!document.getElementById('trade-style'))
     document.head.append(el('link', { id: 'trade-style', rel: 'stylesheet', href: new URL('./page.css', import.meta.url) }))
-  const page = { ...backing(state, form, event), hand: hand(state), open, chosen, volume, redraw }
+  const page = { song: !!form, ...backing(state, form, event), hand: hand(state), open, chosen, volume, redraw }
   const band = live(page)
   let was = '', raised = null
   function scene(st) {
@@ -38,13 +39,22 @@ export function conversation({ state, form, event, back, el, open, chosen, volum
   }
   function controls() {
     const action = (id, text, first) => el('button', { 'data-k': id, on: () => band.start(first) }, text)
+    const lead = el('select.trade-tone', { 'aria-label': 'Lead guitar sound' },
+      tones.map(t => el('option', { value: t.rig }, t.label)))
+    lead.value = band.tone
+    lead.disabled = band.busy
+    lead.onchange = () => band.changeTone(lead.value)
     return el('div.trade-actions', {},
       action('band-first', band.playing ? 'Another call' : 'Band first', 'band'),
       action('you-first', 'You first', 'you'),
+      el('label.trade-voice', {}, 'Lead ', lead),
       el('span.q', {}, band.listening ? 'Listening for your guitar' : 'Play in the gap, or press Listen to be heard.'))
   }
   function strip() {
-    const { call, you, reply, kept } = band.turn
+    const { call, you, reply, kept, source, earlier } = band.turn
+    const pitches = [...call, ...you, ...reply, ...(source || [])].map(n => n.m)
+    const low = Math.min(...pitches), high = Math.max(...pitches)
+    const centre = (high + low) / 2
     const row = (side, label, line) => el('div.trade-line', { 'data-part': side },
       el('span.q', {}, label), el('div.trade-notes', {}, line.map((n, j) => {
         const last = line[j - 1]
@@ -52,10 +62,19 @@ export function conversation({ state, form, event, back, el, open, chosen, volum
         const space = Number.isFinite(gap) ? Math.min(3, Math.max(.2, gap * 3)) : .2
         const same = kept.some(p => p[side] === j)
         const together = last && n.ch && Math.abs(gap) < .035
-        return el('span', { class: [same && 'same-note', together && 'together'].filter(Boolean).join(' '),
-          style: 'margin-left:' + (j ? space : 0) + 'em' }, page.hand.name(n.m))
+        // All three rows use one pitch scale. The small rise or fall
+        // follows the phrase even where a letter crosses an octave.
+        const lift = (centre - n.m) / Math.max(5, high - low) * .46
+        const colour = !page.song && page.hand.changed && n.m % 12 === page.hand.target
+        const kind = [same && 'same-note', together && 'together', colour && 'trade-colour']
+        return el('span', { class: kind.filter(Boolean).join(' '),
+          style: 'margin-left:' + (j ? space : 0) + 'em;--lift:' + lift + 'em' }, page.hand.name(n.m))
       })), side === 'reply' && kept.length ?
         el('span.q.trade-key', {}, 'A ring marks a note you share.') : null)
+    // Leave the original line visible for a requested variation. A new
+    // pick immediately gives that room back to the live conversation.
+    if (source?.length && !you.length && !reply.length)
+      return el('div.trades', {}, row('source', earlier ? 'Earlier' : 'You', source), row('call', 'Call', call))
     return el('div.trades', {},
       call.length || band.first === 'band' ? row('call', 'Call', call) : null,
       row('you', 'You', you), row('reply', 'Reply', reply))
