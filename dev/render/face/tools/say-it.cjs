@@ -46,6 +46,11 @@ async function check(p) {
       if (!window.markNext || e.key !== 'n') return;
       window.markNext = false;
       const b = stage.band.raw();
+      if (stage.ex?.kind === 'drill') {
+        const {seed, style, band} = b.transport.song;
+        window.mark = {seed, style, bass:Math.round(band.bass.vol*10), bar:stage.band.where().bar};
+        return;
+      }
       window.mark = {at:Date.now(), where:stage.band.where(), bar:b.position().bar, time:b.ctx.currentTime,
         tempo:stage.state.tempo, seed:stage.song.form.seed, title:stage.song.title, book:stage.band.ours.forms().face.learned};
     }, true);
@@ -198,6 +203,31 @@ async function check(p) {
   assert.deepEqual(await notes(),all);
   assert.deepEqual(errors,[]);
   console.log('Mode ruler, full disk and refused clipboard');
+
+  // Reload without the injected failures. The drill's first two backing
+  // bars are bars three and four on the neck, unrelated to the open song.
+  await p.reload(); await ready();
+  await p.evaluate(() => stage.go('play'));
+  const waiting = await songs();
+  await p.evaluate(() => { stage.startDrill('finger'); stage.ex.loopPair(2); });
+  await playing();
+  await p.evaluate(() => { window.markNext = true; });
+  const exercise = 'This pair is tricky.';
+  await enter(); await save(exercise);
+  const live = await p.evaluate(() => window.mark), d = (await notes()).at(-1);
+  assert.deepEqual([d.text,d.drill.id,d.title,d.tonic,d.scale,d.tempo,d.bar,d.band,d.playing,d.form],
+    [exercise,'finger','Three frets, six chords','A','major',96,3+live.bar%2,'original',true,null]);
+  assert.deepEqual([d.seed,d.style,d.levels.bass],[live.seed,live.style,live.bass]);
+  assert.ok(await p.evaluate(() => stage.band.playing()));
+  await key('Escape');
+  await recall(exercise);
+  assert.deepEqual(await p.evaluate(() => [stage.ex.id,stage.ex.i,stage.state.leg,stage.ex.pair,
+    stage.band.playing(),!!stage.visit]), ['finger',d.bar-1,d.bar-1,2,false,false]);
+  assert.ok(await p.isVisible('.drill .barr.now [data-k=b'+(d.bar-1)+']'));
+  await key('Escape');
+  assert.equal(await songs(),waiting);
+  assert.deepEqual(errors,[]);
+  console.log('Exercise backing, seed and paired bar without visiting the waiting song');
 }
 
 (async () => {

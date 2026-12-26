@@ -7,3 +7,11 @@ Read AGENTS, shared handoff and lanes, Names, roadmap, One neck, Saturday, Ink, 
 ## Close
 
 N captures the moment. Enter keeps the sentence on this PC, Shift+N copies, Notes returns by bar or page. Verified continuing playback, repeated bars, both bands, the library, a ruler return and two planted failures. [Report](../jobs/astra-say-it.md) includes the precedent links, provisional line below the neck and untried hardware. No action for other lanes.
+
+## Drill follow-up in progress
+
+An exercise can have its own backing while another song waits behind it. Take the exercise's band, bar and title for that sentence. Check its return without looking up a bar on the waiting song. Scope remains say-it.js and tools/say-it.cjs. No edits to the drills or the band. No action for other lanes.
+
+## Close after drill check
+
+The live loop supplies the seed and levels. A paired loop's first bar returned to exercise bar three. The waiting song was unchanged. Drill returns are paused. No action for other lanes.
