@@ -52,25 +52,12 @@ async function read(p) {
 async function open(p,word) {
   await p.evaluate(w=>stage.open({id:'word',w}),word)
   assert.deepEqual(await p.evaluate(()=>[stage.ex.id,stage.ex.o.term]),['pitch',word])
-  // A word opens on its answer. Guess first is one press away, and the rest of
-  // this test starts from there.
+  // No quizzes. A word opens on its answer, with nothing to turn over.
   assert.doesNotMatch(await p.innerText('#idea .ask'),/\?$/,'a word opens on its answer')
-  await p.click('#idea [data-move=guess]')
-}
-async function ask(p) {
-  assert.match(await p.innerText('#idea .ask'),/\?$/)
-  assert.equal(await move(p,'show').innerText(),'Show me')
-  assert.ok((await read(p)).neck.length<=3,'a hidden note gave away a fret')
-  assert.equal(await p.locator('#idea .atlas p.read:visible').count(),0,'the definition gives it away')
-  const {pieces,waves,print}=await read(p)
-  assert.equal(waves.length,0)
-  assert.ok(pieces.some(q=>q[1]==='?')||print.heading==='One octave','answer given away')
+  assert.equal(await p.locator('#idea [data-move=guess], #idea [data-move=show]').count(),0)
 }
 async function reveal(p,w) {
   await open(p,w)
-  await ask(p)
-  await move(p,'show').press('Enter')
-  assert.equal(await move(p,'guess').innerText(),'Guess first')
 }
 async function score(p,notes) {
   const info=await read(p)
@@ -93,28 +80,19 @@ async function fret(p,s,f) {
 
 async function names(p) {
   await open(p,'note-name')
-  await ask(p)
   await move(p,'hear').click()
   assert.equal(await move(p,'hear').innerText(),'Stop')
   await move(p,'hear').click()
-  await ask(p)
-  await move(p,'show').click()
   const c=await score(p,'C4 D4 E4 F4 G4 A4 B4 C5')
   assert.deepEqual(c.gaps,['gap3','gap7'])
   await tick(p,5).click()
   assert.deepEqual((await read(p)).raised,[5])
-  await move(p,'guess').click()
-  await ask(p)
   await move(p,'key').click()
   assert.equal(await p.locator('#idea .homes button').count(),12)
   await key(p,'ihFs').click()      // a question stays a question in the new key
-  await ask(p)
-  await move(p,'show').click()
   await score(p,'F♯4 G♯4 A♯4 B4 C♯5 D♯5 E♯5 F♯5')
   await p.keyboard.press('k')
   await key(p,'ihC').click()
-  await move(p,'guess').click()      // the answer stays open in the new key
-  await move(p,'show').click()
   await score(p,'C4 D4 E4 F4 G4 A4 B4 C5')
   await reveal(p,'chromatic')
   await score(p,'C4 C♯4 D4 D♯4 E4 F4 F♯4 G4 G♯4 A4 A♯4 B4 C5')
@@ -156,15 +134,11 @@ async function spellings(p) {
   await score(p,'B♭3 B♭3 B3')
   await move(p,'key').click()
   await key(p,'ihDb').click()
-  await move(p,'guess').click()      // the answer stays open in the new key
-  await move(p,'show').click()
   await button(p,'Raise').click()
   const cancel=await score(p,'G4 G4 G♭4')
   assert.equal(cancel.print.sign0,'G♮')
   await move(p,'key').click()
   await key(p,'ihC').click()
-  await move(p,'guess').click()      // the answer stays open in the new key
-  await move(p,'show').click()
   await score(p,'F♯4 F♯4 F4')
   await reveal(p,'enharmonic')
   const same=await score(p,'F♯4 G♭4')
@@ -213,15 +187,11 @@ async function frequency(p,notes='A3 A4',labels=['220 Hz','440 Hz']) {
   assert.deepEqual(runs,[4,8],'cycle counts')
 }
 async function tone(p) {
-  await open(p,'frequency')
-  const lengths=await read(p)
-  const [a,b]=lengths.strings.map(([x,y])=>y-x)
-  assert.ok(Math.abs(a-2*b)<1e-6)
-  assert.deepEqual([lengths.print.hz0,lengths.print.hz1],['220 Hz','? Hz'])
   await reveal(p,'frequency')
   await frequency(p)
   await button(p,'String').click()
-  assert.deepEqual((await read(p)).strings,lengths.strings)
+  const [a,b]=(await read(p)).strings.map(([x,y])=>y-x)
+  assert.ok(Math.abs(a-2*b)<1e-6,'half the string')
   await button(p,'Wave').click()
   await frequency(p)
   await fret(p,4,1)
@@ -308,11 +278,8 @@ async function main() {
     await p.close()
     const broken=await start(browser,true)
     await open(broken,'natural')
-    await assert.rejects(ask(broken),{code:'ERR_ASSERTION',message:/answer given away/})
-    await move(broken,'show').click()
     await assert.rejects(natural(broken),{code:'ERR_ASSERTION',message:/missing natural/})
     await open(broken,'frequency')
-    await move(broken,'show').click()
     await assert.rejects(frequency(broken),{code:'ERR_ASSERTION',message:/cycle counts/})
     await broken.close()
     assert.deepEqual(errors,[])

@@ -114,7 +114,7 @@ export function motif(key='C') {
     }
   }
   return p.finish('Which repeat could you play by sliding the whole idea up two frets?',
-    'The sequence. Every note moves up a whole step and the rhythm stays the same.',[
+    'The first repeat is a sequence. Every note moves up a whole step and the rhythm stays the same.',[
       `Hum the first idea and feel it come back down to ${p.name('4')}.`,
       `The variation starts the same way, then turns up to ${p.name('8')} on the last note.`
     ])

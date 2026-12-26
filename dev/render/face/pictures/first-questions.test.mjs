@@ -46,7 +46,8 @@ function listen(id, p) {
     case 'motif':
       for (let i=0; i<4; i++) assert.equal(step(low(i),low(i+4)),2)
       assert.notEqual(step(low(3),low(11)),2)
-      return ['Sequence',low(4)]
+      assert.match(p.answer,/^The first repeat is a sequence\./)
+      return ['First repeat',low(4)]
     case 'target':
       assert.deepEqual([step(top(5),top(3)),step(top(5),top(4))],[2,-1])
       return [top(3).name+' then '+top(4).name,top(3)]
@@ -58,7 +59,8 @@ function listen(id, p) {
       const hz = n => 440*2**((n.midi-69)/12)
       assert(Math.abs(3*hz(low(0))-2*hz(top(0))) < 2)
       assert(Math.abs(3*hz(low(1))-2*hz(top(1))) > 2)
-      return ['Perfect fifth',top(0)]
+      assert.match(p.answer,/^The first pair is a perfect fifth\./)
+      return ['First pair',top(0)]
     }
   }
 }
@@ -66,10 +68,16 @@ function listen(id, p) {
 let faults = 0, pages = 0, options = 0
 for (const [id,make] of Object.entries(pictures)) {
   const positions = new Set()
+  const chronological = id==='motif' || id==='overtones'
   for (const key of keys) {
     const p = make(key), [text,note] = listen(id,p)
     const page = { ask:question(id,p), list:choices(id,p), focus:answerId(id,p) }
     const check = ({ask,list,focus}) => {
+      if (id==='overtones') {
+        assert.equal(ask,'Which pair of notes sounds smoother?')
+        assert.deepEqual(list.map(c=>c.text),['First pair','Second pair'])
+      }
+      if (id==='motif') assert.deepEqual(list.map(c=>c.text),['First repeat','Second repeat'])
       assert(ask.length <= 64 && ask.endsWith('?') && !ask.includes(text))
       assert([2,3].includes(list.length))
       assert.equal(new Set(list.map(c => c.text)).size,list.length)
@@ -79,6 +87,7 @@ for (const [id,make] of Object.entries(pictures)) {
       assert.equal(p.pieces[focus].midi,note.midi)
     }
     for (const plant of [
+      ...(chronological ? [a => a.list.reverse()] : []),
       a => { a.ask = text+'?' },
       a => { a.list[0].text = a.list[1].text },
       a => { a.list.forEach(c => { c.right = true }) },
@@ -97,6 +106,7 @@ for (const [id,make] of Object.entries(pictures)) {
     pages++
     options+=page.list.length
   }
-  assert.equal(positions.size,choices(id,make()).length)
+  if (chronological) assert.deepEqual([...positions],[0])
+  else assert.equal(positions.size,choices(id,make()).length)
 }
 console.log({pages,options,faults})

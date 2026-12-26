@@ -8,6 +8,8 @@ The thirty seconds are a design aim. No learner was timed. These are browser vis
 
 ## The walk
 
+[Follow the note](astra-follow-the-note.md) continues the walk after the first press, including the choice of line, guessing, Stop and a silent return.
+
 [Every picture, in shelf order](astra-first-thirty-seconds-audit.md) records the reason for each decision and one thing to try. I took the newest remote `one-neck` at the start, `fdaf0d1`, and made `codex/first-thirty-seconds`. I opened every card in a new browser context from the real first visit to Library, took the picture and read the opening before changing the app. I marked 28 openings to change first, 41 to clarify and 10 to keep. Then I walked it again. The browser was muted externally. The app took its ordinary startup path.
 
 | On first opening | Before | After |

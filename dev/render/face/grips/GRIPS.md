@@ -69,7 +69,7 @@ Two tries before this are in the history: a wafer of milk glass lying on the car
 - **Every chart is played, not only the large one.** A card, a shape to choose, a chord in the Library or a lesson keeps its plain press. Hold it or run across it, and you hear it without choosing it or leaving your place in the song. While the band plays they leave it to the band. The chart you touched is the one that lights.
 - **A chart sounds as it is drawn.** Until 25 December each of the *Ways to hold it* played the everyday one.
 - **A change under your own hand.** *Change it to* walks the fingers there. The slide under it takes them back and forth, and they stay wherever you leave them (`move()`).
-- **Hide the fingers.** Press where each one goes. You hear the place you pressed, right or not, and a finger that belongs there comes down. The neck clears too (`yours: 'all'`), and so do the small shapes, or they would give it away. Nothing is counted.
+- **No hiding.** *Hide the fingers* was taken off the page on 26 December: Owner wants no quizzes in this app. `recall()` is still in `page.js`, and no page asks for it.
 - **Light.** A note lights when that very pitch is heard anywhere on the neck. In 82 songs with a guitar in the band that lights two notes or more for 88 chord changes in a hundred. Its own string and fret alone gave 64. Where the guitarist rests, the card stays dark.
 
 What it rests on: a familiar chart leads straight to the hand, upright and not turned (Crump, Logan and Kimbrough 2012); moving pictures help most with movements (Höffler and Leutner 2007), more so at one's own pace (Rey and others 2019); recalling a movement beats being shown it again (Tempel and Frings 2019, finger sequences, not chords).

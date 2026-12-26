@@ -24,7 +24,7 @@ const rigs = [
 async function prepare(rigs) {
   const { signsOf, sizes } = await import('/dev/render/face/signs.js')
   const pen = document.createElement('canvas').getContext('2d')
-  const order = ['hear', 'guess', 'show', 'key', 'song', 'neck']
+  const order = ['hear', 'key', 'song', 'neck']
   const marks = ['♭','♯','𝄫','𝄪']
   const pitch = text => {
     const m = /^([A-G])([♭♯𝄫𝄪]*)$/u.exec(text)
@@ -42,10 +42,6 @@ async function prepare(rigs) {
       if (stage.state.tuning !== tuning || stage.state.hand !== hand)
         stage.change({ inst, tuning, hand, capo: 0 })
       stage.open({ id: 'word', w: word })
-      // Most words open on their answer. Put the question first, then turn it over.
-      const guess = document.querySelector('#idea [data-move=guess]')
-      if (guess && !document.querySelector('#idea [data-move=show]')) guess.click()
-      stage.ex.stop?.()
     } else {
       document.querySelector('#idea [data-move=show]').click()
       stage.ex.stop?.()
@@ -105,7 +101,7 @@ async function prepare(rigs) {
     }
     const lines = [...leaf.children].filter(n => !n.matches('.atlas,.moves')).map(n => n.innerText)
     const question = [...lines, ...labels].find(t => t.includes('?') && t.trim().length > 1)
-    if (!reveal) check(question, 'no question in the picture or column')
+    check(!labels.includes('?') && !pieces.some(q => q.label === '?'), 'something is held back')
     check(labels.length || pieces.length, 'empty picture')
     check(!document.querySelector('#pic text'), 'text above the paper')
     if (reveal) check(!moves.includes('show'), 'answer did not open')
@@ -169,11 +165,6 @@ async function main() {
           states++
           notes += result.notes
           if (result.issues.length) errors.push([name,rigs[rig][1],hand,...result.issues])
-          if (!reveal && save && result.question) {
-            const prior = questions.get(result.question)
-            if (prior && prior !== word) errors.push([word,'same question as',prior])
-            questions.set(result.question,word)
-          }
           if (save && dir) {
             await p.evaluate(async () => {
               await document.fonts.ready

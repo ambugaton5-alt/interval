@@ -56,10 +56,56 @@ export function opening(id, p) {
   }
 }
 
+function solo(id,p,part) {
+  const high = part==='high'
+  if (id==='metric') return high
+    ? ['Count three silent beats at 90, then tap with the high note at 120.',
+       'Keep that quicker pulse when you bring the low note back.']
+    : ['Tap with the six low notes at 90 beats per minute.',
+       'Count them in two groups of three. With both parts playing, the high note joins on the second group.']
+  const line = p.pieces.filter(q=>q.role===(high?'home':'change')).map(q=>q.name)
+  return [`Sing the ${high?'high':'low'} line. ${line.join(', ')}.`,
+    high ? 'Listen for the first step down. Put both parts together and follow that step again.'
+      : 'Listen for the first step up. Put both parts together and keep singing the low line.']
+}
+
 // A word that has its own example on this paper brings its own first line. The
 // picture's opening names pieces that aren't there.
-export function lesson(el, id, p, answered, first) {
-  const [lead, ...detail] = answered ? [p.answer, ...p.sentences]
+export function lesson(el, id, p, answered, part='both', first) {
+  const [lead, ...detail] = part!=='both' ? solo(id,p,part) : answered ? [p.answer, ...p.sentences]
     : first ? [first, p.answer, ...p.sentences] : opening(id,p)
   return [el('p.read.ask',{'aria-live':'polite'},lead), detail.map(t=>el('p.read.next',{},t))]
+}
+
+// Keep one practical route in view instead of changing a fret number on
+// every attack. Offer it only when the player's neck can play the line at
+// the written pitch. The twelve original plates have fixed studio grips.
+const routes = {
+  borrowed: [1,4,8], secondary: [3,7,11], guides: [1,4], tritone: [1,4,7],
+  modulation: [5,8,15,19], fourths: [0,1,2,3],
+  whole: [0,1,2,3,4,5], diminished: [0,1,2,3,4,5,6,7,8]
+}
+export function fingering(id,p,it,part='both',fixed=false) {
+  const low = part==='low'
+  const ids = id==='counterpoint' ? (low?[5,6,7,8,9]:[0,1,2,3,4]) : routes[id]
+  if (!ids) return ''
+  const notes = ids.map(i=>p.pieces[i])
+  let best
+  for (let s=0; s<it.n; s++) {
+    if (fixed && notes.some(n=>n.s!==s)) continue
+    const frets=notes.map(n=>n.midi-it.midi[s])
+    const high=Math.max(...frets)
+    if (Math.min(...frets)<Math.max(it.starts[s],it.capo) || high>it.frets) continue
+    // The second whole-tone collection must fit a fret higher too.
+    if (id==='whole' && high===it.frets) continue
+    if (!best || high<best.high) best={high,frets,string:it.n-s}
+  }
+  if (!best) return ''
+  const {frets,string}=best
+  const which = id==='counterpoint' ? (low?'the low line':'the high line')
+    : id==='whole' ? 'the first ring' : id==='modulation' ? 'both changes'
+    : id==='guides' ? 'the first change' : id==='fourths' ? 'the climb' : 'the line'
+  const list = id==='modulation' ? frets.slice(0,2).join(' to ') + ', then ' + frets.slice(2).join(' to ')
+    : frets.join(', ')
+  return `Try ${which} on string ${string}. Frets ${list}.` + (frets.includes(0)?' Zero means open.':'')
 }

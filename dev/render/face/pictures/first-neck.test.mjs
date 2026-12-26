@@ -131,6 +131,12 @@ function follow(desk,id,p) {
     const lead=chord.find(q=>q.id===focus[0].f)
     assert(lead,'raised note from another moment')
     if (id==='bass'||id==='pedal') assert.equal(lead.midi,Math.min(...chord.map(q=>q.midi)))
+    if (id==='tritone') {
+      const middle = [...chord].sort((a,b)=>a.midi-b.midi)[1]
+      const check = q=>assert.equal(q.id,middle.id,'follow the middle voice through the resolution')
+      check(lead)
+      plant(()=>check(chord.at(-1)))
+    }
     checkNeck(scene().notes,guitar(id,p,lead),address(contact(lead)))
     const stops=chord.map(contact)
     checkLight(light(),chord,stops)

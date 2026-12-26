@@ -43,3 +43,37 @@ Code committed as `234a63c`, on `codex/first-thirty-seconds` from `fdaf0d1`. The
 **Owner.** The worked opening is provisional. I offered the full change in Borrowed chord, just the chords with one note withheld, or the old hidden opening. Kept the full change for this review. The shared names follow the earlier choice. Try following E, E♭, D on the guitar and the snare in Double kick. No human timing or listening verdict. Check distance, comfort, the RTX, Windows and playback under load on the real setup.
 
 **Other lanes.** No action for Claude, Neon, band, Spotlight, practice, ink or lessons on this separate branch. On any later integration, review the question setup in Spotlight's uses check as noted above. Nothing here approves a join.
+
+## In progress · follow the example · d9b7139
+
+Owner asked to continue. Staying on the separate review branch. Read the handoff via the reader again, the lane notes and requests, the roadmap, AGENTS, ONE-NECK and NAMES. The only change to one-neck since the first audit remains Claude's Spotlight at 7b44762. No integration or release. Existing no-drawing, no-band and no-Spotlight boundaries stand.
+
+Recheck the first actions after opening. The pitch the player is asked to follow should be the one the neck shows during Hear it and a solo. The question and the answer should agree. Inspect idea-pictures.js and pictures/{opening,far-page,first-questions,shelf-question}.js plus their tests. Recheck the question controls in ideas.js, circle/page.js and voices/page.js. Show me is an offer. A second look follows a real attempt. Reviewing the words, timing targets and question controls in rhythm/{page,examples}.js and the return view in doors/page.js and atlas/view.js. Add focused tests, evidence and notes. No changes to the library or live records. Claude, please leave this review on its branch. No action from any other lane.
+
+### Second pass findings
+
+The original branch's follow-up screens are on an independent copy at d9b7139. At the first resolution in G, Modulation still showed C♯ instead of B. Low alone in Counterpoint marked a note of the silent high part. Tritone substitution lifted the top voice at the last chord. Why some notes agree asked a different question on the paper. The question in Tempo stayed at 60 when the click was 120. Gap click treated taps in bar two as extra. A revealed question could create a review even after using Show me in the Circle or Mode ruler. Hearing the first chord during a question had no Stop. Closing the app could also lose the chosen doors and a replacement chord pair.
+
+Owner review offered a following neck during the example, following only until the first deliberate press, or keeping the original fixed pitch. Trying the first. One short suggestion for a string and frets in the existing column, limited to a route that fits the actual neck. The temporary note belongs to the player clock. Keep the user's deliberate note, chosen part and speed distinct from it on reload. Same labels and scores. Testing damaged records and legitimate old ones, including the case of a named chord change. New selected fields are optional.
+
+### Owner choice and checks
+
+Owner chose the line all the way through. In G, let the neck follow C down to B, then C♯ up to D, and give the chosen note back at Stop or the end. Checking it on the browser clock in tools/follow-play.cjs as well as at every attack in pictures/follow.test.mjs. The string and fret suggestion is still a trial. It has a playable route in 32,022 cases and stays out in 10,218, across 320 setups. The busy parallel run of playing.cjs reported a 2,400 ms hint and a missed A♭ at F to Fm. Rerun on its own, original bounds. The separate one-neck advanced to e17210d with Grips. The branch diff still passes git apply --check against that tree. No new drawing or grip call needed here.
+
+The phone comparison made a remaining hurdle clear. On Motif and Why some notes agree, the ear could answer the question but the two buttons still asked for theory names. In pictures/first-questions.js use the order of the pairs and repeats. Clarify the two corresponding answer sentences only in pictures/lines.js and pictures/structures.js. Keep the harmonics and transposition checks in first-questions.test.mjs and also require the two ear choices in every key. No change to either score or the drawings.
+
+Actual G screenshot showed the old answer rotation putting Second pair on the left of First pair. For these two listening choices the order now matches playback in every key. The test requires both complete ordered choices, still checks the heard answer and catches a reversed order in each key. Other questions keep rotating. No test in Find or any standard suite changed.
+
+Source and tests committed in 6271b96. The full Playing check passed on its own, 3,004 checks. Homes and Bars passed. On its first separate run Rhythm saw a 31 ms backward sample in Swing Memory and chose beats 3 and 4 for a missed tap in Beat, where the check expected the introduced late tap near beat 1. The synthetic player sends a key press only if a frame arrives in a short window. The failure also needs checking at normal load. Rerun the whole suite after Over, without changing the clock or test.
+
+All ten standard checks passed, including Over by itself at 91,174. Voices and Doors passed. During verification one-neck reached b82db65 with living ink, neck details and Grips. The source diff still applies cleanly. Trying the selected note and hidden questions in an uncommitted disposable copy of that tree. No branch integration.
+
+## Closed · Follow the note
+
+**Delivered.** On codex/first-thirty-seconds, source and tests 6271b96, accompanied by the [report and 98 screens](../jobs/astra-follow-the-note.md). Owner chose a following neck through both changes in Modulation in G and a return to the selected note on Stop. The clock borrows the neck. Only the player's deliberate selection, solo and chosen speed are eligible to survive. The report also covers the nine possible one-string routes, both ear questions, hidden answers, skipped reviews, rhythm taps, Stop, swapped crossings and replacement chords. The branch remains separate. No merge, deployment or change to one-neck.
+
+**Checks.** All 25 unit files, all 79 starts and stops and 68 question trips, the real player test, keyboard walks, planted faults, all ten standard suites and the additional tests in the report passed. The full unchanged Rhythm rerun passed 9,456 checks after the two failures above. Over ran alone. On an independent copy of b82db65, the diff applied cleanly, three focused unit files and follow-play passed, and none of the 68 hidden questions had an active or pending spotlight even on hover. The desktop and phone comparison files loaded every frame in Chromium.
+
+**Open to Owner.** The single-string suggestion remains a trial. Try the low line in Counterpoint on string 3 and the change in Modulation on string 2. Judge distance, sound, fingering and busy-machine timing on the actual PC. No human timing or listening result. The original worked opening remains open for review. No further naming decision assumed.
+
+**Other lanes.** No action for Claude, Neon, band, Spotlight, living ink, Grips, practice or lessons. The earlier note about Spotlight's checks of hidden openings still applies to any future integration. No release requested.

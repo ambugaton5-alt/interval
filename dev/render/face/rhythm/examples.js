@@ -36,6 +36,14 @@ function example(id, title, question, answer, lanes, { meter, bars, tempo = 84, 
   return { id, title, question, answer, doc }
 }
 
+export function tempoCue(bpm, asking) {
+  if (asking) return `At ${bpm} beats per minute, how long is the wait from one click to the next?`
+  const gap = bpm === 60 ? 'one second' : bpm === 120 ? 'half a second'
+    : bpm === 30 ? 'two seconds' : `${6000 % bpm ? 'about ' : ''}${Math.round(6000 / bpm) / 100} seconds`
+  const compare = bpm < 90 ? 'Try 120 and hear it shrink to half a second.' : 'Try 60 and hear it grow to one second.'
+  return `Tap with the click. At ${bpm} beats per minute the gap is ${gap}. ${compare}`
+}
+
 const pickup = strum('......DUD...D...', 2)
 marked(pickup, '1.4', 'pickup')
 marked(pickup, '1.4+1/2', 'pickup')
@@ -58,12 +66,11 @@ const riff = { ...drum('S', 'Xoo', 1, '3/4'), len: '3' }
 export const examples = [
   example('beat', 'Beat (pulse)',
     'Follow the clicks with your foot. Which way does the pick go as you land?',
-    'Tap your foot with the four clicks. Each tap lands with a downstroke. The lighter upstrokes fit between taps.',
+    'Tap your foot with the four clicks. Play a downstroke on each tap and a lighter upstroke between taps.',
     [strum('DuDuDuDu'), click()]),
 
   example('tempo', 'Tempo (BPM)',
-    'At 60 beats per minute, how long is the wait from one click to the next?',
-    'Tap with the click. At 60 beats per minute the gap is one second. Try 120 and hear it shrink to half a second.',
+    tempoCue(60, true), tempoCue(60, false),
     [click()], { tempo: 60 }),
 
   example('metronome', 'Metronome',
@@ -73,7 +80,7 @@ export const examples = [
 
   example('gap-click', 'Gap click',
     'Where will the next click land if you keep tapping through the quiet bar?',
-    'Tap your foot for a bar with the click and a bar without it. Keep counting “1 2 3 4”. The click returns on the next 1.',
+    'Tap once on each of the four clicks. Keep tapping all four beats of the quiet bar. Listen for the click coming back on 1.',
     [click()], { bars: 2, tempo: 76 }),
 
   example('bar', 'Bar (measure)',
@@ -103,7 +110,7 @@ export const examples = [
 
   example('compound-metre', 'Compound metre (6/8, 12/8)',
     'Which of these twelve strokes go with your foot?',
-    'Tap your foot on the first of each group of three strums. Four taps fill this bar of 12/8. Two would fill a bar of 6/8.',
+    'Play three strums per foot tap. Lean on the first of each three. Four taps fill this bar of 12/8. Two would fill a bar of 6/8.',
     [strum('AduAduAduAdu', 1, '12/8'), click('12/8')], { meter: '12/8', tempo: 66 }),
 
   example('odd-metre', 'Odd metre',

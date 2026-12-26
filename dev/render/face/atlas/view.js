@@ -1,3 +1,15 @@
+import { pictures } from '../pictures/index.js';
+import { far } from '../pictures/far.js';
+
+// An index is stable across keys. Validate against the real plates once,
+// without rebuilding the music on every animation frame.
+const plates = new Map(Object.entries({ ...pictures, ...far }));
+const lengths = new Map();
+function noteCount(id) {
+  if (!lengths.has(id)) lengths.set(id, plates.get(id)('C').pieces.length);
+  return lengths.get(id);
+}
+
 // Only the selection survives. No transport, audio, callbacks, attempts or
 // borrowed figure. Pass the unborrowed state, even while reading a lesson.
 export function rememberView(piece, state, reading, scroll = 0) {
@@ -9,13 +21,19 @@ export function rememberView(piece, state, reading, scroll = 0) {
   if (term) v.term = term;
   if (reading) v.reading = reading;
   if (pick.seen ?? o.seen) v.seen = true;
-  if (id === 'circle') {
+  if (plates.has(id)) {
+    if (pick.picked != null) v.picked = pick.picked;
+    if (pick.part && pick.part !== 'both') v.part = pick.part;
+  } else if (id === 'circle') {
     v.view = piece.view;
     v.how = pick.how ?? o.how ?? 'key';
   } else if (id === 'moves') {
     v.step = piece.step;
     if (pick.to === null || o.cols || o.chords) v.chords = piece.cols().map(c => c.symbol);
     else v.to = pick.to ?? o.to ?? 'vi';
+    // A named change belongs to its own page. A replacement pair or
+    // progression is a new example and can't carry that page's term.
+    if (o.to && term === o.to && v.to !== o.to) delete v.term;
   } else if (id === 'doors') {
     v.step = piece.step;
     v.symbol = piece.symbol;
@@ -23,6 +41,11 @@ export function rememberView(piece, state, reading, scroll = 0) {
       v.index = piece.map.index;
       v.dir = piece.map.dir;
       v.count = pick.count ?? o.count ?? 3;
+      if (pick.phase === 'ask' || pick.phase === 'out') {
+        v.phase = pick.phase;
+        if (pick.out) v.out = pick.out;
+        if (pick.back) v.back = pick.back;
+      }
     }
   } else if (id === 'homes' && piece.route) {
     const { kind, level, own, choices } = piece.route;
@@ -42,6 +65,7 @@ export function rememberView(piece, state, reading, scroll = 0) {
     v.tuning = state.tuning;
   } else if (id.startsWith('r:')) {
     v.step = pick.step ?? o.step ?? 'strokes';
+    if (pick.bpm) v.bpm = pick.bpm;
   }
   return v;
 }
@@ -61,7 +85,7 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
   const st = clean({ tonic, scale });
   if (st.tonic !== tonic || st.scale !== scale) return null;
   const bare = id.startsWith('word:');
-  const row = bare ? atlas.forWord(term) : atlas.forPicture(id, v.to ?? term);
+  const row = bare ? atlas.forWord(term) : atlas.forPicture(id, v.to ?? (id === 'moves' ? undefined : term));
   if (!row || (bare ? row.id !== id || row.picture : row.picture?.id !== id)) return null;
   // Older visits could be saved in the middle of a question. There are no
   // questions now, so every page comes back with everything printed.
@@ -78,7 +102,18 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
     o.seen = true;
   }
   const chord = s => string(s) && /^[A-G]/.test(s) && chordAt(s)?.tones?.length;
-  if (id === 'circle') {
+  if (plates.has(id)) {
+    if ('picked' in v) {
+      if (!v.seen || !whole(v.picked, 0, noteCount(id)-1)) return null;
+      fields.push('picked');
+      o.picked = v.picked;
+    }
+    if ('part' in v) {
+      if (!v.seen || !['counterpoint','metric'].includes(id) || !['high','low'].includes(v.part)) return null;
+      fields.push('part');
+      o.part = v.part;
+    }
+  } else if (id === 'circle') {
     fields.push('view', 'how');
     if (!modes.includes(scale) || !['notes', 'chords', 'strings'].includes(v.view) ||
         !['key', 'home', 'notes'].includes(v.how)) return null;
@@ -108,6 +143,25 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
       o.index = v.index;
       o.dir = v.dir;
       o.count = v.count;
+      // Old records omit phase. They keep the original meaning of Look.
+      if ('phase' in v) {
+        fields.push('phase');
+        if (v.count !== (scale === 'minorPentatonic' ? 5 : 7)) return null;
+        if (v.phase === 'ask' ? v.step !== 'look' : v.phase !== 'out' || !('out' in v)) return null;
+        o.phase = v.phase;
+        const crossing = a => Array.isArray(a) && a.length === 3 && whole(a[0], 0, 7) &&
+          whole(a[1], 0, 24) && ['slide', 'step'].includes(a[2]);
+        if ('out' in v) {
+          fields.push('out');
+          if (!crossing(v.out)) return null;
+          o.out = v.out;
+        }
+        if ('back' in v) {
+          fields.push('back');
+          if (v.phase !== 'out' || !crossing(v.back) || v.out[0] === v.back[0] && v.out[1] === v.back[1]) return null;
+          o.back = v.back;
+        }
+      }
     }
   } else if (id === 'homes' && 'hear' in v) {
     fields.push('hear');
@@ -150,6 +204,11 @@ export function restoreView(v, { atlas, clean, place, chordAt }) {
     fields.push('step');
     if (!['hand', 'strokes', 'memory', 'alone', 'chop'].includes(v.step)) return null;
     o.step = v.step;
+    if ('bpm' in v) {
+      if (id === 'r:mine' || id === 'r:ear' || !whole(v.bpm, 30, 220)) return null;
+      fields.push('bpm');
+      o.bpm = v.bpm;
+    }
   }
   if (Object.keys(v).some(k => !fields.includes(k))) return null;
   return { id, o, row, reading: lesson, top };

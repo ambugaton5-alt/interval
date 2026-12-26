@@ -109,20 +109,8 @@ async function inspect({day,first,sample}) {
     const lead=column.querySelector('p.read').textContent
     require(lead && !lead.includes('?') && !lead.includes('undefined'),'missing musical cue')
     read()
-    column.querySelector('[data-move=guess]').click()
-    const sc=stage.board.cur.scene
-    optionCount=choices(id,p).length
-    hidden(sc,sc.drawn,column.innerText,p)
-    require(!column.innerText.includes(lead),'cue gave away the answer')
-    require(pic.querySelectorAll('rect.hit').length===optionCount,'wrong choices')
-    read()
-    plant(()=>hidden(sc,sc.drawn,column.innerText+p.answer,p))
-    plant(()=>hidden({...sc,notes:[{}]},sc.drawn,'',p))
-    plant(()=>hidden(sc,[...sc.drawn,{id:'extra'}],'',p))
-    column.querySelector('[data-k=iShowme]').click()
-    stage.ex.stop()
+    require(!column.querySelector('[data-move=guess],[data-move=show]'),'a quiz')
     const open=stage.board.cur.scene
-    require(column.innerText.includes(p.answer),'missing answer after Show me')
     require(open.loose.length===p.pieces.length,'missing piece')
     const q=open.loose.filter(n=>n.solid)
     require(q.length===1,'wrong number raised')

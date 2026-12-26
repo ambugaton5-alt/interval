@@ -3,6 +3,7 @@
 // Four steps with less help each time: the hand alone, then the strokes, then from memory, then without the click. Every round you play leaves a row of marks under the strings, printed once the round is over, so that you listen while you play and look afterwards.
 // The score is always a Groove document. It is played on the band's own clock, through P.rhythm.
 import { print } from './ink.js'
+import { tempoCue } from './examples.js'
 import * as model from '../model.js'; import { clamp, keyOf } from '../kit.js';
 import { all } from './all.js'; import { layout, edit } from './score.js'; import { fromPulse } from './pulse.js'; import { rhythmPlan } from './play.js'; import { hand, at, plays } from './hand.js'; import { reading, tell } from './mine.js'; import { around, made } from './cut.js';
 const LOOSE = 15, AMP = 10, PICK = 9.6, ROWS = 6, r1 = v => Math.round(v * 10) / 10, LOW = [40, 45, 50, 55, 59, 64];
@@ -22,16 +23,23 @@ export function rhythms(P, K) {
   const { el } = P, { line, piece, key, playKeyOf, swap, head, hush, settleOn, songs, and } = K, G = globalThis.IntervalGroove;
   return function rhythm(o) {
     const ex = o.term && all.find(x => x.id === o.term), song = o.song, id = ex ? 'r:' + ex.id : o.id || 'lesson-rhythm', byEar = id === 'r:ear'; let kind = P.store.earKind || 'eighths', section = o.section || 0, first = byEar ? made(kind) : song ? song.doc(section) : o.block ? fromPulse(o.block, o.state || 0) : o.doc || ex.doc;
-    let turn = 0, on = 'one', doc = first, past = [], seen = true, whole = null, yours = false, asked = false, step = o.step || 'strokes', tool = o.tool || null, bpm = 0, chord = 0, busy = false, now = null, bare = false, marks = [], round = -1, inked = -1, said = [], told = null, ear = null;
+    let turn = 0, on = 'one', doc = first, past = [], seen = true, whole = null, yours = false, asked = false, step = o.step || 'strokes', tool = o.tool || null, bpm = o.bpm ?? 0, chord = 0, busy = false, now = null, bare = false, marks = [], round = -1, inked = -1, said = [], told = null, ear = null;
     // A rhythm written only for drums or a click still has a guitar in it: choke the strings and strum where the part you follow falls. That lane is added behind the others, so the ones that are written keep their places.
     const chop = d => { if (step === 'strokes' || d.lanes.some(l => l.voice === 'strum')) return d; const m = layout({ ...d, tempo: tempo() }), at_ = v => m.lanes.findIndex(l => l.voice === v), i = [at_('drums.S'), at_('drums.X'), at_('drums.K'), m.lanes.findIndex(l => l.voice !== 'click'), 0].find(i => i >= 0 && m.lanes[i].slots.some(plays)) ?? 0, L = d.lanes[i], div = L.div || 1, l = m.lanes[i].slots.filter(plays); return { ...d, lanes: [...d.lanes, { voice: 'strum', div: Math.max(div, 2), hits: l.map((s, j) => { const n = Math.round(s.beat * div), up = div === 1 ? false : div % 3 ? n % 2 === 1 : j % 2 === 1; return { at: s.at, v: s.kind === 'Accent' ? .9 : .62, dir: up ? 'up' : 'down', ch: 'm', marks: ['chuck'] }; }) }] }; };
     const tempo = () => bpm || Math.round(doc.tempo || 90), full = () => me.d ??= chop(doc), out = () => ({ ...full(), tempo: tempo() }), spb = () => G.secPerBeat(doc.meter, tempo());
     // ---- What is written ----
+    const changedScore = () => doc !== first && (JSON.stringify(G.serialize(doc).lanes) !== JSON.stringify(G.serialize(first).lanes)
+      || ex && (doc.feel?.swing?.amount ?? 0) !== (first.feel?.swing?.amount ?? 0));
+    const gapClick = () => ex?.id === 'gap-click' && !whole && !changedScore();
     const has = () => full().lanes.some(l => l.voice === 'strum'), drums = () => !doc.lanes.some(l => l.voice === 'strum'), shape = () => me.l ??= (() => {
       const m = layout(out()), si = m.lanes.findIndex(l => l.voice === 'strum'), warp = b => G.timeHits(doc, [{ beat: b, voice: 'strum', v: 1 }], { bpm: tempo() })[0].t / spb(); m.strum = m.lanes[si] ?? null; m.cross = si < 0 ? [] : hand(m.lanes[si].slots, m.beats, full().lanes[si].div || 2, warp);
       // Beside a hand the click is only a dot under its number. By itself it is a part like any other.
       m.click = m.lanes.find(l => l.voice === 'click') ?? null; m.rest = m.lanes.filter(l => l !== m.strum && !(m.strum && l === m.click)); 
-      const pick = v => m.lanes.find(l => l.voice === v); m.mine = m.strum ?? pick('drums.S') ?? pick('drums.X') ?? pick('drums.K') ?? m.rest.find(l => l !== m.click) ?? m.click; m.places = m.mine.slots.filter(plays); return m; })();
+      const pick = v => m.lanes.find(l => l.voice === v); m.mine = m.strum ?? pick('drums.S') ?? pick('drums.X') ?? pick('drums.K') ?? m.rest.find(l => l !== m.click) ?? m.click;
+      // The player keeps the pulse through the missing clicks. The click lane
+      // itself stays silent. Guitar and edited patterns follow the written hits.
+      m.places = step === 'strokes' && gapClick() ? m.mine.slots : m.mine.slots.filter(plays);
+      return m; })();
     const own = () => first.lanes.some(l => l.hits.some(h => h.marks?.some(m => m.startsWith('chord:')))), theirs = () => me.c ??= P.chords?.() ?? [], held = () => song ? [song.grip?.(section)].filter(Boolean) : on === 'song' && !own() ? theirs() : [], turnOf = pass => held().length ? pass % held().length : 0, base = pass => { const c = held()[turnOf(pass)]; return rhythmPlan(out(), pass, ...(c ? [() => c.notes.map(q => ({ s: q.s, n: q.n }))] : [])); }, plan0 = () => (me.p0 ??= [])[turn] ??= base(turn), strums = () => plan0().events.filter(e => e.inst === 'gtr' && e.k === 'pluck');
     // The grips the strokes use, in the order they come: one, or two where the chord changes.
     const grips = () => (me.g ??= [])[turn] ??= (() => { const l = []; for (const e of strums()) { const z = l.at(-1); if (z && e.t - z.t < .05) { z.n.push(e); continue; } l.push({ t: e.t, n: [e] }); } const uniq = []; for (const g of l) { const k = g.n.map(e => e.s + ':' + e.n).sort().join(); let i = uniq.findIndex(u => u.k === k); if (i < 0) i = uniq.push({ k, n: g.n.map(e => ({ s: e.s, f: e.n - LOW[e.s], m: e.n })) }) - 1; g.i = i; } if (!uniq.length) uniq.push({ k: '', n: held()[0]?.notes.map(q => ({ s: q.s, f: q.f, m: q.n })) ?? [[1, 3], [2, 2], [3, 0], [4, 1], [5, 0]].map(([s, f]) => ({ s, f, m: LOW[s] + f })) }); return { strokes: l, uniq }; })();
@@ -75,7 +83,7 @@ export function rhythms(P, K) {
       inked = upto;
       return changed;
     }
-    const where = i => { const M = shape(), s = M.places[i], beats = doc.meter.beats, b = s.beat % beats, n0 = Math.floor(b + 1e-6), n = doc.says ? M.counts.find(c => Math.abs(c.beat - n0) < .01)?.text ?? n0 + 1 : n0 + 1, said_ = M.counts.find(c => Math.abs(c.beat - s.beat) < .01)?.text, part = b - n0 < .01 || !said_ || said_ === '·' ? null : said_ === '&' ? 'and' : said_, what = s.hit.dir ? s.hit.dir === 'up' ? 'the upstroke' : 'the downstroke' : 'the stroke'; return `${what} on ${part ? `the “${part}” of ${n}` : n}${doc.bars > 1 ? ` in bar ${Math.floor(s.beat / beats) + 1}` : ''}`; };
+    const where = i => { const M = shape(), s = M.places[i], beats = doc.meter.beats, b = s.beat % beats, n0 = Math.floor(b + 1e-6), n = doc.says ? M.counts.find(c => Math.abs(c.beat - n0) < .01)?.text ?? n0 + 1 : n0 + 1, said_ = M.counts.find(c => Math.abs(c.beat - s.beat) < .01)?.text, part = b - n0 < .01 || !said_ || said_ === '·' ? null : said_ === '&' ? 'and' : said_, what = s.hit?.dir ? s.hit.dir === 'up' ? 'the upstroke' : 'the downstroke' : M.mine === M.click ? 'the tap' : 'the stroke'; return `${what} on ${part ? `the “${part}” of ${n}` : n}${doc.bars > 1 ? ` in bar ${Math.floor(s.beat / beats) + 1}` : ''}`; };
     const look = () => { const M = shape(); if (marks.length) { told = tell(reading(marks, M.places.map(s => s.x * M.beats), M.beats, spb()), where); said = told.words; } };
 
     function stop(quiet) { if (!busy) return; busy = false; P.rhythm.stop(); now = null; me.lit = null; chord = 0; turn = 0; bare = step === 'hand' || byEar && !seen; dry(round); round = -1; yours = false; if (!byEar || seen) look(); if (!quiet) P.redraw(); }
@@ -131,23 +139,28 @@ export function rhythms(P, K) {
       play() { if (busy) return stop(); hush(); P.open_(); clear(); busy = true; bare = step === 'hand' || byEar && !seen; round = -1; said = []; P.rhythm.play(id, plan, tempo(), frame).then(ok => { if (!ok && busy) stop(); }); P.redraw(); },
       words() {
         me.selection = { seen, step };
+        // The slower passage cut for practice is temporary.
+        const chosen = whole ? whole.bpm : bpm;
+        if (ex && chosen) me.selection.bpm = chosen;
         const M = shape(), kinds = new Set(M.lanes.flatMap(l => l.slots.map(s => s.kind))), swings = doc.lanes.some(l => (l.div || 1) === 2 && l.voice !== 'click') && !doc.lanes.some(l => l.div > 2) && !G.meterOf(doc.meter).sub && doc.src?.kind !== 'pulse', feel = doc.feel?.swing?.amount ?? 0, steps = !drums() ? STEPS : [['strokes', 'All of it', `Listen, and tap along with the ${followed()}.`], ['chop', 'Guitar', `Lay your fretting hand across the strings and chop where the ${followed()} falls. The hand keeps swinging in between.`], STEPS[2], STEPS[3]];
-        const go = v => { step = v; bare = v === 'hand'; again(); clear(); if (busy) restart(); else P.redraw(); }, speed = v => { bpm = clamp(v, 30, 220); again(); clear(); if (busy) restart(); else P.redraw(); }, changed = !whole && (JSON.stringify(G.serialize(doc).lanes) !== JSON.stringify(G.serialize(first).lanes) || ex && feel !== (first.feel?.swing?.amount ?? 0));
+        const go = v => { step = v; bare = v === 'hand'; again(); clear(); if (busy) restart(); else P.redraw(); }, speed = v => { bpm = clamp(v, 30, 220); again(); clear(); if (busy) restart(); else P.redraw(); }, changed = !whole && changedScore();
         // The question belongs to the written example. It would give the
         // wrong answer over an edit, a cut or a different picking exercise.
         const example = ex && !whole && !tool && !changed && step === 'strokes';
         const guessing = example && !seen, practice = byEar ? seen : !guessing;
-        const hint = example
-          ? drums() ? `Guitar adds a muted stroke with each ${followed()} hit.` : null
+        const hint = gapClick() && step === 'chop' ? 'Mute the strings. Strum on each click in the first bar and rest through the second.'
+          : example ? gapClick() ? 'Guitar adds four muted strokes to the first bar only.'
+            : drums() ? `Guitar adds a muted stroke with each ${followed()} hit.` : null
           : steps.find(s => s[0] === step)[2];
         function opening() {
           if (!example) return null;
+          const cue = ex.id === 'tempo' ? tempoCue(tempo(), guessing) : guessing ? ex.question : ex.answer;
           if (guessing) return [
-            el('p.read.ask', {}, ex.question),
+            el('p.read.ask', {}, cue),
             el('div.keys', {}, key('Show me', () => { seen = asked = true; P.redraw(); }), playKeyOf(busy, 'Hear it', me.play))
           ];
           return [
-            el('p.read.ask', {}, ex.answer),
+            el('p.read.ask', {}, cue),
             asked ? el('div.pick2', { role: 'group', 'aria-label': 'Did you have it?' },
               el('span.q', {}, 'Did you have it?'),
               el('button', { 'data-k': 'ihad', on: () => { settleOn(id, true); asked = false; P.redraw(); } }, 'Yes'),
@@ -162,12 +175,12 @@ export function rhythms(P, K) {
           song && song.sections.length > 1 ? el('div.pick2', { role: 'group', 'aria-label': 'Section' }, song.sections.map((n, i) => el('button', { 'data-k': 'isec' + i, 'aria-pressed': String(i === section), on: () => { section = i; first = song.doc(i); past = []; bpm = 0; set(first, true); restart(); } }, n))) : null, song?.note?.(section) ? el('p.read', {}, song.note(section)) : null,
           byEar ? [el('p.read', {}, 'A new rhythm each time. Listen, then play it. Your strokes are printed under it.'), el('div.pick2', { role: 'group', 'aria-label': 'What kind' }, [['eighths', 'Eighths'], ['swung', 'Swung'], ['sixteenths', 'Sixteenths']].map(([v, n]) => el('button', { 'data-k': 'ikind' + v, 'aria-pressed': String(v === kind), on: () => { kind = v; P.keep({ earKind: v }); another(); } }, n))), el('div.keys', {}, !seen ? key('Show me', () => { const m = marks, n = Math.max(-1, ...m.map(x => x.round)); if (busy) stop(true); seen = true; bare = false; marks = m; inked = n; look(); P.redraw(); }) : key('Another one', another), !seen ? playKeyOf(busy, 'Play', me.play) : null, !seen ? listenKey() : null)] : ex ? opening() : o.listen ? el('p.read', {}, 'Listen for ' + o.listen) : null,
           practice ? [el('div.ladder', { role: 'group', 'aria-label': 'How much help' }, steps.map(([v, n]) => el('button', { 'data-k': 'st' + v, 'aria-pressed': String(v === step), on: () => go(v) }, el('i'), el('span', {}, n)))), hint ? el('p.note.how_', {}, hint) : null, el('div.keys', {}, playKeyOf(busy, step === 'strokes' && !ear ? 'Hear it' : 'Play', me.play), listenKey())] : null,
-          el('div.speed_', {}, el('span.q', {}, 'Speed'), el('button.pm', { 'aria-label': 'Slower', 'data-k': 'isp-', on: () => speed(tempo() - 4) }, '−'), el('span.num', {}, String(tempo())), el('button.pm', { 'aria-label': 'Faster', 'data-k': 'isp+', on: () => speed(tempo() + 4) }, '+'), null), swings && !byEar ? el('div.speed_.next_', {}, el('span.q', {}, 'Feel'), FEELS.map(([a, n]) => el('button.fl', { 'data-k': 'ifl' + a, 'aria-pressed': String(Math.abs(feel - a) < .15), on: () => { set({ ...doc, feel: a ? { ...doc.feel, swing: { unit: 8, amount: a }, amount: 1 } : null }); if (busy) restart(); } }, n))) : null,
+          el('div.speed_', {}, el('span.q', {}, 'Speed'), el('button.pm', { 'aria-label': 'Slower', 'data-k': 'isp-', on: () => speed(tempo() - 4) }, '−'), el('span.num', {}, String(tempo())), el('button.pm', { 'aria-label': 'Faster', 'data-k': 'isp+', on: () => speed(tempo() + 4) }, '+'), null), swings && !byEar && !guessing ? el('div.speed_.next_', {}, el('span.q', {}, 'Feel'), FEELS.map(([a, n]) => el('button.fl', { 'data-k': 'ifl' + a, 'aria-pressed': String(Math.abs(feel - a) < .15), on: () => { set({ ...doc, feel: a ? { ...doc.feel, swing: { unit: 8, amount: a }, amount: 1 } : null }); if (busy) restart(); } }, n))) : null,
           M.strum && !song && !own() && theirs().length > 1 && practice ? el('div.speed_.next_', {}, el('span.q', {}, 'On'), [['one', 'C'], ['song', theirs().map(c => c.name).join('  ')]].map(([v, n]) => el('button.fl', { 'data-k': 'ion' + v, title: v === 'song' ? 'The chords of the song you have open, one each time round' : null, 'aria-pressed': String(on === v), on: () => { on = v; turn = chord = 0; again(); clear(); if (busy) restart(); else P.redraw(); } }, n))) : null,
           el('p.told', { role: 'status' }, said.map((t, i) => [i ? ' ' : '', t])),
-          !busy && told?.place != null && !whole && !byEar && M.beats > 2 ? el('div.keys', {}, key('Work on that spot', () => { const cut = around(full(), M.places[told.place].beat); if (!cut) return; whole = { doc, bpm, step }; doc = cut; step = 'strokes'; bpm = Math.max(40, Math.round(tempo() * .8)); again(); clear(); P.redraw(); me.play(); })) : null, whole ? el('div.keys', {}, key('Back to the whole bar', () => { const on_ = busy; if (busy) stop(true); ({ doc, bpm, step } = whole); whole = null; again(); clear(); P.redraw(); if (on_) me.play(); })) : null,
+          !busy && told?.place != null && M.places[told.place]?.hit && !whole && !byEar && M.beats > 2 ? el('div.keys', {}, key('Work on that spot', () => { const cut = around(full(), M.places[told.place].beat); if (!cut) return; whole = { doc, bpm, step }; doc = cut; step = 'strokes'; bpm = Math.max(40, Math.round(tempo() * .8)); again(); clear(); P.redraw(); me.play(); })) : null, whole ? el('div.keys', {}, key('Back to the whole bar', () => { const on_ = busy; if (busy) stop(true); ({ doc, bpm, step } = whole); whole = null; again(); clear(); P.redraw(); if (on_) me.play(); })) : null,
           tool ? [swap('Press a place to make it', [['Toggle', 'on or off'], ['Accent', 'strong'], ['Ghost', 'barely there'], ...(M.strum ? [['Mute', 'muted']] : [])], tool, v => { tool = v; P.redraw(); }), legend.length ? el('p.note', {}, (t => t[0].toUpperCase() + t.slice(1))(and(legend)) + '.') : null] : null,
-          byEar && !seen ? null : el('div.more_', {}, el('button.link', { 'data-k': 'ichange', on: () => { tool = tool ? null : 'Toggle'; P.redraw(); } }, tool ? 'Done changing it' : 'Change it'), changed ? el('button.link', { 'data-k': 'iback', on: () => set(first) }, 'Put it back') : null, song ? el('button.link', { 'data-k': 'ipull', 'aria-pressed': String(!!me.pulls), on: () => { me.pulls = !me.pulls; P.redraw(); } }, me.pulls ? 'Hide what gets ahead of the beat' : 'What gets ahead of the beat?') : null, ex && practice ? K.words(ex.terms ?? [ex.id], true) : null),
+          !practice ? null : el('div.more_', {}, el('button.link', { 'data-k': 'ichange', on: () => { tool = tool ? null : 'Toggle'; P.redraw(); } }, tool ? 'Done changing it' : 'Change it'), changed ? el('button.link', { 'data-k': 'iback', on: () => set(first) }, 'Put it back') : null, song ? el('button.link', { 'data-k': 'ipull', 'aria-pressed': String(!!me.pulls), on: () => { me.pulls = !me.pulls; P.redraw(); } }, me.pulls ? 'Hide what gets ahead of the beat' : 'What gets ahead of the beat?') : null, ex && practice ? K.words(ex.terms ?? [ex.id], true) : null),
           ex && practice ? songs(ex.terms ?? [ex.id], ex.title) : null];
       } };
     return me;

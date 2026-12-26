@@ -6,7 +6,7 @@ import { paper as opening, keys as keysOnPaper } from './pictures/far-ink.js'
 import { paper } from './pictures/first-ink.js'
 import { choices, question, answerId } from './pictures/first-questions.js'
 import { example, plateWords, listenFor } from './atlas/plates.js'
-import { lesson } from './pictures/opening.js'
+import { fingering, lesson } from './pictures/opening.js'
 const LOOSE = 15;
 // The terms lead back to the same picture from the Library.
 export const PICTURES = [
@@ -66,7 +66,7 @@ export function more(P, K) {
     const name = word ? P.termName(word) : it.name
     const cache = new Map()
     // null until a question is answered. Show me has no choice to print.
-    let seen = true, trial = null, focus = null, run = null, error = ''
+    let seen = true, trial = null, focus = o.picked ?? null, run = null, error = ''
     function pic() {
       const key = keyFor(P.state().tonic)
       if (!cache.has(key)) cache.set(key,read(id,key,word))
@@ -77,10 +77,11 @@ export function more(P, K) {
     const options = () => pic().options ?? choices(id,pic())
     const selected = () => pic().pieces[focus ?? raised()]
 
-    // While a chord sounds, follow the moving voice. A note pressed by hand
-    // takes precedence and stays selected when the whole example finishes.
+    // Follow the part in the opening sentence. A note chosen by hand
+    // stays selected when the whole example finishes.
     function lead(slice) {
-      const chosen = selected()
+      if (id === 'tritone') return slice[1]
+      const chosen = pic().pieces[raised()]
       if (slice.includes(chosen)) return chosen
       const low = id === 'pedal' || id === 'bass'
       if (low) return slice.reduce((a,b) => a.midi < b.midi ? a : b)
@@ -159,9 +160,8 @@ export function more(P, K) {
         trial = option?.text ?? ''
         if (option) K.settleOn(id,option.right)
         seen = true
-        focus = raised()
-        if (word && !option) { stop(); P.redraw() }
-        else play()
+        focus = null
+        play()
       } else {
         focus = i
         play(i)
@@ -171,7 +171,10 @@ export function more(P, K) {
       const q = current(), n = now()[0]
       if (!n) return 'This note is outside the part of the neck in view.'
       const d = (n.midi-q.midi)/12
-      if (!d) return 'Press any note to hear it and find it on the neck.'
+      if (!d) {
+        const route = focus==null && fingering(id,pic(),P.instrument(),'both',studio())
+        return route ? route+' Press a note to hear it.' : 'Press any note to hear it and find it on the neck.'
+      }
       const distance = Math.abs(d) === 1 ? 'one octave' : Math.abs(d)+' octaves'
       return 'The neck marks '+q.name+' '+distance+(d>0?' above':' below')+' the recording.'
     }
@@ -217,11 +220,11 @@ export function more(P, K) {
       },
       stop,end:stop,play() { if (run) stop(); else play() },
       words() {
-        me.selection = {seen}
+        me.selection = {seen, picked:focus}
         const p = pic()
         return [K.head('picture',it.subject),el('h1',{},name),
           el('p.inkey',{},'In ',K.homeKey(me)),K.homes(me),
-          seen ? lesson(el,id,p,trial!==null,word&&listenFor[word]) :
+          seen ? lesson(el,id,p,trial!==null,'both',word&&listenFor[word]) :
             [word && el('p.read.ask',{},listenFor[word]), el('p.read',{},'Listen to the guitar, then press your choice on the paper.')],
           el('div.keys',{},K.playKeyOf(!!run,'Hear it',me.play)),
           error && el('p.told',{role:'alert'},error),

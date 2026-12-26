@@ -13,10 +13,9 @@ const route=p=>p.evaluate(()=>[stage.ex.id,stage.ex.o.term])
 const open=async(p,w)=>{
   await p.evaluate(w=>stage.open({id:'word',w}),w)
   assert.deepEqual(await route(p),['harmony',w])
-  // A word opens on its answer. Guess first is one press away, and the rest of
-  // this test starts from there.
+  // No quizzes. A word opens on its answer, with nothing to turn over.
   assert.doesNotMatch(await p.innerText('#idea .ask'),/\?$/,'a word opens on its answer')
-  await p.click('#idea [data-move=guess]')
+  assert.equal(await p.locator('#idea [data-move=guess], #idea [data-move=show]').count(),0)
 }
 const read=p=>p.evaluate(()=>{
   const {notes,loose}=stage.board.cur.scene
@@ -43,25 +42,11 @@ const cases={
   gospel:['F ? ? ? C/G ?','F F F♯°7 F♯ C/G G','Direct','F F C/G G','passing-chord','moves']
 }
 
-async function question(p,w) {
-  const q=await read(p)
-  assert.equal(q.print,cases[w][0],'answer in the ink')
-  assert.match(await p.innerText('#idea .ask'),/\?$/)
-  assert.equal(await move(p,'show').innerText(),'Show me')
-  assert.deepEqual(q.raised,[0])
-  assert.ok(q.names.every(name=>/^Hear (chord \d|pair \d|Top|Bass|Am7|A7)$/.test(name)),'answer in a button name')
-  if (!['roman-numerals','chord-function'].includes(w)) assert.match(q.pieces,/\?/,'answer on a piece')
-  assert.equal(await p.locator('#idea .told:visible').count(),0)
-  assert.equal(await p.locator('#idea .atlas :is(.read,.more,.insong,.atlas-next,.sound-word):visible').count(),0,'answer in atlas')
-  assert.ok(await p.locator('#idea .atlas .page-pin').isVisible())
-  if (w==='roman-numerals') assert.ok(await p.locator('#idea .atlas .atlas-read').isVisible())
-}
 async function chart(p,expected) {
   const q=await read(p)
   assert.equal(q.print,expected,'printed chart')
   assert.doesNotMatch(q.pieces,/\?/)
   assert.equal(q.raised.length,1)
-  assert.equal(await move(p,'guess').innerText(),'Guess first')
   assert.equal(await p.locator('#idea .atlas > p.read:visible').count(),1)
   for (const [s,f,m] of q.neck) assert.equal([40,45,50,55,59,64][s]+f,m)
 }
@@ -92,8 +77,6 @@ async function press(p,i,raised,notes,method='click') {
 async function openings(p) {
   for (const [w,[,first,toggle,other,next,id]] of Object.entries(cases)) {
     await open(p,w)
-    await question(p,w)
-    await move(p,'show').press('Enter')
     await chart(p,first)
     if (w==='roman-numerals') {
       await p.locator('#idea .atlas .insong').waitFor({state:'visible'})
@@ -103,9 +86,6 @@ async function openings(p) {
     if (w==='gospel') assert.ok(await key(p,'iwdiminished-seventh').isVisible())
     await button(p,toggle).click()
     await chart(p,other)
-    await move(p,'guess').click()
-    await question(p,w)
-    await move(p,'show').click()
     await chart(p,first)
     await key(p,'iw'+next).click()
     assert.deepEqual(await route(p),[id,next])
@@ -116,7 +96,6 @@ async function openings(p) {
 }
 async function parts(p) {
   await open(p,'gospel')
-  await move(p,'show').click()
   const [x,y]=await p.evaluate(()=>{
     const r=document.querySelector('canvas#flat').getBoundingClientRect()
     const q=stage.board.where(0,2)
@@ -127,14 +106,12 @@ async function parts(p) {
   await press(p,1,1,[42,48,51,57])
   await press(p,2,2,[43,48,52,55])
   await open(p,'ground')
-  await move(p,'show').click()
   await press(p,6,6,[43,59])
   await hit(p,21).click()
   assert.equal((await read(p)).neck.length,1)
   await hit(p,20).click()
   assert.ok([43,48,50].includes((await read(p)).neck[0][2]))
   await open(p,'rhythm-changes')
-  await move(p,'show').click()
   await press(p,12,1,[45,52,55,61],'Enter')
   await press(p,13,0,[45,52,55,60])
   await button(p,'Thirds').click()
@@ -143,7 +120,6 @@ async function parts(p) {
 }
 async function numbers(p) {
   await open(p,'nashville')
-  await move(p,'show').click()
   await button(p,'Up a tone').click()
   await chart(p,'1 D 4 G 5 A 6m Bm')
   await press(p,3,3,[47,54,59,62])
@@ -212,16 +188,12 @@ async function main() {
   const browser=await chromium.launch({args:['--mute-audio']})
   try {
     const p=await start(browser)
-    await openings(p)
     await parts(p)
     await numbers(p)
     await recover(p)
     await p.close()
     const bad=await start(browser,true)
-    await open(bad,'gospel')
-    await assert.rejects(question(bad,'gospel'),{code:'ERR_ASSERTION',message:/button name/})
     await open(bad,'rhythm-changes')
-    await move(bad,'show').click()
     await assert.rejects(chart(bad,cases['rhythm-changes'][1]),{code:'ERR_ASSERTION',message:/printed chart/})
     assert.equal(await hit(bad,12).count(),0)
     assert.deepEqual(errors,[])

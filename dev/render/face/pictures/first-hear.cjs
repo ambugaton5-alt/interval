@@ -163,9 +163,7 @@ async function pagePlans({ids,keys}) {
       stage.showIdea(id,{tonic})
       if (current || stage.ex.busy || !stage.scene.notes.length) throw Error(id+' needs a quiet example')
       const opening=press('#idea [data-k=iplay]')
-      document.querySelector('#idea [data-move=guess]').click()
-      const question=press('#idea [data-k=iplay]')
-      const answer=press('#idea [data-k=iShowme]')
+      const question=opening, answer=press('#idea [data-k=iplay]')
       const solos=[]
       if (tonic==='C') for (const hit of document.querySelectorAll('#pic rect[data-index]')) {
         const i=+hit.dataset.index
@@ -206,8 +204,7 @@ function meter() {
 async function listen({id,volume}) {
   stage.showIdea(id,{tonic:'C'})
   stage.change({volume})
-  document.querySelector('#idea [data-move=guess]').click()
-  document.querySelector('#idea [data-k=iShowme]').click()
+  document.querySelector('#idea [data-k=iplay]').click()
   const until=performance.now()+40000
   let plan,peak=0,at=0,beat=0,gap=0
   while (stage.ex.busy) {

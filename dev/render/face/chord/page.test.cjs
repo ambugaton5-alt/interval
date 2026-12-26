@@ -38,10 +38,9 @@ async function start(browser, broken=false) {
 async function open(p,term) {
   await p.evaluate(w=>stage.open({id:'word',w}),term)
   assert.deepEqual(await p.evaluate(()=>[stage.ex.id,stage.ex.o.term]),['chord',term])
-  // A word opens on its answer. Guess first is one press away, and the rest of
-  // this test starts from there.
+  // No quizzes. A word opens on its answer, with nothing to turn over.
   assert.doesNotMatch(await p.innerText('#idea .ask'),/\?$/,'a word opens on its answer')
-  await p.click('#idea [data-move=guess]')
+  assert.equal(await p.locator('#idea [data-move=guess], #idea [data-move=show]').count(),0)
 }
 async function check(p,name,notes,side=1,hidden=false) {
   const info=await p.evaluate(side=>{
@@ -67,46 +66,27 @@ async function check(p,name,notes,side=1,hidden=false) {
     }
   }
 }
-async function asking(p) {
-  assert.match(await text(p),/\?$/)
-  assert.equal(await p.locator('#idea [aria-label=Add]').count(),0)
-  assert.equal(await p.locator('#idea .atlas p.read:visible').count(),0,'the definition gives it away')
-  assert.equal(await move(p,'show').innerText(),'Show me')
-}
 const triad=p=>check(p,'C','C3 E3 G3')
 const concealed=p=>check(p,'What do you hear?','C3 E3 G3',1,true)
 const inversion=p=>check(p,'C/E','E3 G3 C4')
 async function major(p) {
   await open(p,'major-chord')
-  await asking(p)
   await check(p,'C5','C3 G3',0)
-  await concealed(p)
   await move(p,'hear').click()
   assert.equal(await move(p,'hear').innerText(),'Stop')
   await move(p,'hear').click()
   await p.locator('#pic [aria-label="Hear C5"]').click()
   assert.equal(await move(p,'hear').innerText(),'Stop')
   await move(p,'hear').click()
-  await asking(p)
-  await move(p,'show').press('Enter')
   assert.equal(await p.locator('#idea .atlas > p.read').isVisible(),true)
   await triad(p)
-  await move(p,'guess').click()
-  await asking(p)
-  await concealed(p)
-  await move(p,'show').click()
   await move(p,'key').click()
   assert.equal(await p.locator('#idea .homes button').count(),12)
   await key(p,'ihFs').click()
-  await move(p,'guess').click()      // the answer stays open in the new key
-  await asking(p)
-  assert.match(await text(p),/F♯ and C♯/)
-  await move(p,'show').click()
+  assert.match(await text(p),/above F♯, a major third.*C♯/)
   await check(p,'F♯','F♯3 A♯3 C♯4')
   await p.keyboard.press('k')
   await key(p,'ihC').click()
-  await move(p,'guess').click()      // the answer stays open in the new key
-  await move(p,'show').click()
   await triad(p)
   await p.locator('#pic [aria-label="Second chord, G3"]').click()
   assert.equal(await key(p,'ieditdrop').innerText(),'Drop G')
@@ -150,7 +130,6 @@ async function major(p) {
 }
 async function comparisons(p) {
   await open(p,'power-chord')
-  await move(p,'show').click()
   await check(p,'C5/G','G2 C3')
   for (const mode of ['High gain','Clean']) {
     await button(p,mode).click()
@@ -160,7 +139,6 @@ async function comparisons(p) {
     assert.match(await text(p),mode==='Clean'?/clean sound/:/high gain/)
   }
   await open(p,'shell-voicing')
-  await move(p,'show').click()
   await check(p,'G7','G2 F3 B3')
   await button(p,'Leave the root to the bass').click()
   await check(p,'Dyad','F3 B3')
@@ -170,7 +148,6 @@ async function comparisons(p) {
     assert.deepEqual(await p.evaluate(()=>[stage.ex.id,stage.ex.o.term]),['moves',word])
     await key(p,'atlas-back').click()
     assert.equal(await p.evaluate(()=>stage.ex?.o.term),'shell-voicing')
-    if (await move(p,'show').count()) await move(p,'show').click()
   }
   console.log('Power, shell and six round trips to One chord to the next passed')
 }
@@ -201,7 +178,6 @@ async function main() {
     const broken=await start(browser,true)
     await open(broken,'major-chord')
     await assert.rejects(concealed(broken),{code:'ERR_ASSERTION',message:/printed heading/})
-    await move(broken,'show').click()
     await button(broken,'Turn over').click()
     await assert.rejects(inversion(broken),{code:'ERR_ASSERTION',message:/wrong pitches/})
     await broken.close()
