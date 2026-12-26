@@ -11,10 +11,27 @@ async function play() {
   try {
     const p = await browser.newPage({ viewport: { width: 3440, height: 1440 } });
     const errors = [];
+    await p.addInitScript(() => {
+      // The app listens for errors after startup. Also report a failed
+      // module import before the band can answer its very first message.
+      const Native = window.Worker;
+      window.Worker = class extends Native {
+        constructor(...args) {
+          super(...args);
+          this.addEventListener('error',e => console.log('Startup worker error',e.message,e.filename,e.lineno));
+          this.addEventListener('message',e => console.log('Startup reply',e.data.k), {once:true});
+        }
+      };
+      const send = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function(m,...rest) {
+        if (['start','watch','load'].includes(m.k)) console.log('Startup request',m.k);
+        return send.call(this,m,...rest);
+      };
+    });
     p.on('pageerror', e => errors.push(e.name));
     p.on('requestfailed', r => console.log('Request failed', new URL(r.url()).pathname, r.failure().errorText));
     p.on('response', r => { if (r.status() >= 400) console.log(r.status(), new URL(r.url()).pathname); });
-    p.on('console', m => { if (/^No new band|^The band|^The sound|^\[Deprecation\]/.test(m.text())) console.log(m.text().slice(0,150)); });
+    p.on('console', m => { if (/^Startup|^No new band|^The band|^The sound|^\[Deprecation\]/.test(m.text())) console.log(m.text().slice(0,150)); });
     p.on('worker', w => console.log('Worker', new URL(w.url()).pathname));
     await p.goto('http://127.0.0.1:41731/stage.html');
     await p.waitForFunction(() => window.stage?.library && stage.band.ready() && stage.ui.panel?.firstVisit);
@@ -33,7 +50,7 @@ async function play() {
     await p.keyboard.type('E phrygian prog metal');
     await key('Enter');
     console.log('First slash opened Find. Enter pressed.');
-    const playing = () => p.waitForFunction(() => stage.band.playing() && stage.band.beats(.15), null, { timeout: 120000 });
+    const playing = () => p.waitForFunction(() => stage.band.playing() && stage.band.beats(.15), null, { timeout: process.argv.includes('--probe') ? 30000 : 120000 });
     try { await playing(); }
     catch (e) {
       console.log('Playback failure', await p.evaluate(async () => ({
@@ -41,8 +58,13 @@ async function play() {
         clock:(await import('/dev/render/face/sound.js')).clock().currentTime, playing:stage.band.playing(),
         reason:stage.band.reason(), last:performance.getEntriesByType('resource').slice(-6).map(x=>new URL(x.name).pathname)
       })), errors);
+      console.log('Module graph', await p.evaluate(async () => {
+        try { await import('/dev/src/ensemble/live/brain.mjs'); return 'imports OK'; }
+        catch (err) {return err.message;}
+      }));
       throw e;
     }
+    if (process.argv.includes('--probe')) { console.log('Clock and band both moving'); return; }
     assert(await p.evaluate(() => stage.state.tonic === 'E' && stage.state.scale === 'phrygian' && stage.song.form.style === 'lowriff'));
     const learned = await p.evaluate(() => stage.band.ours.forms().face.learned);
     assert.equal(learned, !!process.env.IV_WRITTEN, 'Wrong players for this drive');
