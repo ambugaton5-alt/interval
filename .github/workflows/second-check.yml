@@ -1,4 +1,4 @@
-name: Second copy checks
+name: Second copy with the new light
 on:
   push:
     branches: [codex/together]
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [neck, ideas, pictures, hearing, clock, return, words, map, hand, first, tuners, band, over, shelf0, shelf100, shelf200, shelf300, shelf400, copies]
+        group: [shelf0, shelf100, shelf200, shelf300, shelf400, first, ideas, words, neck, pictures, clock, hearing, return, map, hand, tuners, band, over, copies]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +32,9 @@ jobs:
           echo "PLAYWRIGHT=$RUNNER_TEMP/installed.cjs" >> "$GITHUB_ENV"
           cat > "$RUNNER_TEMP/installed.cjs" <<'JS'
           const pw=require('playwright'), launch=pw.chromium.launch.bind(pw.chromium);
-          pw.chromium.launch=opts=>launch({...opts,executablePath:process.env.CHROME});
+          // Software audio output on a host with no sound card, as in pipe.cjs.
+          pw.chromium.launch=opts=>launch({...opts,executablePath:process.env.CHROME,
+            args:[...(opts?.args||[]),'--disable-audio-output']});
           module.exports=pw;
           JS
           if [[ "${{ matrix.group }}" == neck ]]; then git fetch --depth=1 origin 97a2038bd2351233768183107917061d19853d4f; fi
@@ -55,7 +57,7 @@ jobs:
             esac
             grep -E '^(checks [0-9]+ failed [0-9]+$|[0-9]+ runs, [0-9]+ clicks,|[0-9]+ of [0-9]+ with a picture,|Total [0-9]+ opened and played|Planted faults caught: [0-9]+$|Playing through N and Enter, bar [0-9]+ performance bar [0-9]+ bass [0-9]+ peak [0-9.]+$)' "$log" | tail -5 | cut -c1-160
             if [[ $result != 0 ]]; then
-              grep -Eo '(TimeoutError|TypeError|ReferenceError|AssertionError|SyntaxError|[a-zA-Z0-9_.-]+[.][cm]?js:[0-9]+:[0-9]+)' "$log" | tail -6
+              grep -Eo '(discontinuous recorder|missing samples|output samples|Timed out waiting|Cannot read properties of [a-z]+|Failed to fetch dynamically imported module|no Read button|wrong definition|picture missing from Library|word missing from Library|no Practice button|wrong next page|wrong lesson|Expected values|Choose a destination|<anonymous>:[0-9]+:[0-9]+|TimeoutError|TypeError|ReferenceError|AssertionError|SyntaxError|[a-zA-Z0-9_.-]+[.][cm]?js:[0-9]+:[0-9]+)' "$log" | tail -6
             fi
             echo "Result $result $*"
             if [[ $result != 0 ]]; then status=1; fi

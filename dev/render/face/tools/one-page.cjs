@@ -174,7 +174,7 @@ async function lessons(p) {
 
 async function survey(p) {
   const result = await p.evaluate(async () => {
-    const { ALL } = await import('./ideas.js'), drills = await import('./drills.js');
+    const { ALL } = await import('/dev/render/face/ideas.js'), drills = await import('/dev/render/face/drills.js');
     const atlas = stage.shelves(), words = Object.entries(stage.glossary.t);
     const errors = [], readings = new Set(), exercises = new Set();
     const all = selector => [...document.querySelectorAll(selector)];

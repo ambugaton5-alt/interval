@@ -9,3 +9,7 @@ The branch check is running with over on a dedicated host. Add a second set of c
 ## Joining the new head
 
 The remote advanced from fdaf0d1 to 7b44762 during the first suite. Claude's Spotlight handoff says the owner chose to include it. Take that head as-is, keep its light files byte for byte, reconcile only page requests and the import if needed. Rerun the joined browser checks. No action requested of Spotlight or the other lanes.
+
+## Test paths in progress
+
+The integrated ideas module imports the backing from the repository tree. Root-relative imports in tools/one-page.cjs and tools/find.cjs bypass the document's actual module graph. Use the same absolute paths as stage. Keep the map/walk.cjs bare fifth assertion in a fresh unregistered profile. Require the exact new page, word and Back in the joined app. Do not relax timing thresholds or edit the protected code. No requests for other lanes.

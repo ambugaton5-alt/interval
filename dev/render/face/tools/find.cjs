@@ -116,7 +116,7 @@ async function check(browser) {
   // exact title and glossary name an independent destination instead of
   // treating its (often incidental) old first match as the right answer.
   const catalogue = await page.evaluate(async () => {
-    const { ALL, CHANGES } = await import('./ideas.js');
+    const { ALL, CHANGES } = await import('/dev/render/face/ideas.js');
     const pages = [...ALL, ...CHANGES].map(({ id, name, terms, subject }) => ({ id, name, terms,
       kind: ['ruler', 'circle'].includes(id) ? 'Tool' : subject === 'Rhythm' ? 'Rhythm' : 'Picture' }));
     return { pages, names: Object.entries(stage.glossary.t).map(([id, x]) => [x.n, id]),
@@ -143,7 +143,7 @@ async function check(browser) {
   for (const { name, kind } of pages) targets.set(name, [name, kind]);
   for (const [q, wanted] of wants) targets.set(q, wanted);
   const kept = await old.evaluate(async () => {
-    const { ALIAS } = await import('./find.js'), { ALL } = await import('./ideas.js');
+    const { ALIAS } = await import('/dev/render/face/find.js'), { ALL } = await import('/dev/render/face/ideas.js');
     return [...new Set([
       'C becomes Am', 'two stay', 'Am I in C?', 'C to A', 'C to Am7', 'C/G to Am', 'C → Am → F',
       'why does IV pull home', 'why does V pull home in jazz', 'dominant', 'V7', 'V7 to I', 'ii V I', '2 5 1',

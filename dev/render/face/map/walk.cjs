@@ -6,6 +6,32 @@ const { chromium } = require(process.env.PW || 'playwright')
 ;(async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] })
   try {
+    // Keep the original Word route under test as well as the joined picture.
+    // Remove just the new registration, as in the bare Frequency check.
+    const bare = await b.newPage({ viewport: { width: 1720, height: 900 } })
+    const faults = []
+    bare.on('pageerror', e => faults.push(e.message))
+    let removed = false
+    await bare.route('**/face/ideas.js', async route => {
+      const response = await route.fetch(), source = await response.text()
+      const body = source.replace('chordEntry, distanceEntry, pitchEntry,', 'chordEntry, pitchEntry,')
+      removed = body !== source
+      await route.fulfill({ response, body })
+    })
+    await bare.goto('http://127.0.0.1:' + (process.env.PORT || 41760) + '/stage.html?flat')
+    await bare.waitForFunction(() => window.stage?.words && stage.library && stage.catalogue)
+    assert.ok(removed)
+    await bare.evaluate(() => stage.open({ id: 'library' }))
+    const click = id => bare.locator('[data-k="' + id + '"]').first().click()
+    await click('seemap')
+    await click('map-perfect-fifth')
+    await click('iwperfect-fifth')
+    assert.equal(await bare.evaluate(() => stage.ex.id), 'word:perfect-fifth')
+    await click('atlas-back')
+    assert.equal(await bare.evaluate(() => stage.ex.term), 'perfect-fifth')
+    assert.deepEqual(faults, [])
+    await bare.close()
+
     const p = await b.newPage({ viewport: { width: 1720, height: 900 } })
     const errors = []
     p.on('pageerror', e => errors.push(e.message))
@@ -36,7 +62,8 @@ const { chromium } = require(process.env.PW || 'playwright')
     await press('iBack')
     assert.equal(await term(), 'perfect-fifth')
     await press('iwperfect-fifth')
-    assert.equal(await p.evaluate(() => stage.ex.id), 'word:perfect-fifth')
+    assert.deepEqual(await p.evaluate(() => [stage.ex.id, stage.ex.o.term, !!stage.ex.bare]),
+      ['distance', 'perfect-fifth', false])
     await press('atlas-back')
     assert.equal(await term(), 'perfect-fifth')
     await press('map-lesson')
