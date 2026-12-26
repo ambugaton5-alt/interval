@@ -106,7 +106,8 @@ export class Studio {
       case 'hello': return { able: here, home: HOME, threads: os.availableParallelism?.() || os.cpus().length, names: NAMES, chunk: CHUNK };
       case 'load': if (tr.on) tr.stop(); tr.load(m.doc); await this.settle(tr.song); this.muse(); return this.face();
       case 'open': if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); await this.settle(tr.song); this.muse(); return this.face();
-      case 'play': { if (tr.on) tr.stop(); if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; this.run++; this.ears = this.f; this.send({ k: 'run', run: this.run, f: this.f }); tr.play(this.f, { bar: m.bar, chart: m.chart, only: m.only }); this.pump(); return { run: this.run }; }
+      case 'drumBars': return tr.drumBars(m);
+      case 'play': { if (tr.on) tr.stop(); if (m.range !== undefined) tr.range = m.range; tr.countIn = !!m.countIn; this.run++; this.ears = this.f; this.send({ k: 'run', run: this.run, f: this.f }); tr.play(this.f, m); this.pump(); return { run: this.run }; }
       case 'stop': tr.stop(); return true; case 'save': return tr.song.save(); case 'midi': return toMidi(tr.song.score(), tr.song.events(), { title: tr.song.doc.title }).toString('base64');
       case 'edit': return this.line = (this.line || Promise.resolve()).catch(() => {}).then(() => this.edit(m)); case 'practise': tr.drill = m.drill || null; tr.gaps = m.gaps || null; tr.rounds = 0; return true; case 'watch': tr.watch = m.on === 'all' ? 'all' : !!m.on; return true;
       case 'lift': return tr.song.lift(m.who, m.section, m.bars); case 'cue': return tr.cue(m.to, m.how || {}); case 'stay': return tr.stay(m.on !== false); case 'finish': return tr.finish();

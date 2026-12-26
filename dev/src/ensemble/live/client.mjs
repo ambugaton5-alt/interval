@@ -4,8 +4,8 @@ const here = p => new URL(p, import.meta.url).href, ROOT = here('../../../../');
 
 /** Phones get the smaller recordings. Add ?light or ?best to choose for yourself. */
 export const phone = () => { const q = new URLSearchParams(location.search); return q.has('best') ? false : q.has('light') || (navigator.userAgentData?.mobile ?? /Android|iPhone|iPad/.test(navigator.userAgent)); };
-/** Add ?band=old to the page's address to hear the band as it was before the choices in choices.mjs, and ?band=new for all of them. */
-const word = () => { try { const v = new URLSearchParams(location.search).get('band'); return v === 'old' || v === 'new' ? v : null; } catch { return null; } }; if (word()) ask(word());
+/** Add ?band=old to the page's address to hear the band as it was before the choices in choices.mjs, ?band=new for all of them, and ?band=line for the line through the band in every style. */
+const word = () => { try { const v = new URLSearchParams(location.search).get('band'); return v === 'line' ? { line: true } : v === 'old' || v === 'new' ? v : null; } catch { return null; } }; if (word()) ask(word());
 export class Band extends EventTarget {
   constructor({ ctx = null, root = ROOT, full = false, small = false, book = null, packs = small ? false : 'dev/ensemble/out/packs' } = {}) { super(); Object.assign(this, { ctx, root, full, small, book, packs, have: new Map(), wait: new Map(), n: 0, playing: false, listening: false, seg: null, times: {}, problems: [] }); }
   emit(k, detail) { this.dispatchEvent(new CustomEvent(k, { detail })); }
@@ -53,7 +53,7 @@ export class Band extends EventTarget {
   async open(text) { await this.start(); const s = await this.ask('open', { text }); await this.sounds(s.sheet); this.song = s; this.emit('song', s); return s; }
   save() { return this.ask('save'); }
   async play(o = {}) { this.starting = true; try { return await this.begin(o); } finally { this.starting = false; } }
-  async begin(o) { await this.line; if (this.ctx.state !== 'running') await this.ctx.resume(); await this.tellNode('warm'); const c = this.ctx; await this.ask('latency', { seconds: (c.baseLatency || 0) + (c.outputLatency || 0) + (this.inLat || 0) }); this.segs = []; await this.ask('play', o); this.playing = true; this.emit('state'); }
+  async begin(o) { await this.line; if (this.ctx.state !== 'running') await this.ctx.resume(); await this.tellNode('warm'); await this.lag(); this.segs = []; await this.ask('play', o); this.playing = true; this.emit('state'); }
   /** Move somebody on the stage while they play. Heard within a few hundredths of a second. Say it again with edit('setDesk', …) to keep it in the song. */
   desk(who, db = 0, pan = 0) { for (const ch of who === 'gtr' ? ['gtr', 'gtrR'] : who === 'gtr2' ? ['gtr2', 'gtr3'] : [who]) this.node?.port.postMessage({ k: 'gain', ch, db, pan }); }
   /** Where everybody stands in this song. */
@@ -62,6 +62,12 @@ export class Band extends EventTarget {
   cue(to, how) { return this.ask('cue', { to, how }); } hold(on = true) { return this.ask('stay', { on }); } finish() { return this.ask('finish'); }
   /** What somebody plays in a section now, as a rhythm to change and give back in a song's `form` and `rhythms`. */
   lift(who, section, bars = 2) { return this.ask('lift', { who, section, bars }); }
+  /** Warming the amps can leave the browser with a burst of sound to catch up on, and a band that starts inside it is late. Wait until both clocks agree twice running, half a second at most. */
+  async settled() {
+    const c = this.ctx, t0 = performance.now(); for (let good = 0; good < 2 && performance.now() - t0 < 500;) { const now = performance.now(), at = c.currentTime; await new Promise(r => setTimeout(r, 25)); const { frame } = await this.ask('stats'), gone = performance.now() - now, sound = (c.currentTime - at) * 1000, behind = (c.currentTime * SR - this.off - frame) * 1000 / SR; good = Math.abs(sound - gone) < 16 && Math.abs(behind) < 25 ? good + 1 : 0; }
+  }
+  /** How long it takes from your string to your ears, so that what you play is put where you meant it. */
+  lag() { const c = this.ctx; return this.ask('latency', { seconds: (c.baseLatency || 0) + (c.outputLatency || 0) + (this.inLat || 0) }); }
   async stop() { await this.ask('stop'); this.playing = false; this.emit('state'); this.stock(); }
   /** One change at a time, in the order they were asked for. */
   edit(verb, ...args) { const p = (this.line || Promise.resolve()).then(() => this.change(verb, ...args)); this.line = p.catch(() => {}); return p; }
@@ -83,6 +89,6 @@ export class Band extends EventTarget {
   async listen(on, { deviceId = null, sensitivity = 1, stream = null } = {}) {
     if (!on) { this.stream?.getTracks().forEach(t => t.stop()); this.src?.disconnect(); this.src = this.stream = null; if (this.listening) await this.ask('listen', { on: false }); this.listening = false; this.emit('state'); return; }
     await this.start(); const s = stream || await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); this.stream = s; const t = s.getAudioTracks()[0]; this.inLat = t?.getSettings?.().latency || 0;
-    if (t) t.onended = () => { this.listening = false; this.ask('listen', { on: false }); this.problem('The input went away. The band is still playing.'); this.emit('state'); }; this.src = this.ctx.createMediaStreamSource(s); this.src.connect(this.node); await this.carefulEar(); await this.ask('listen', { on: true, sensitivity }); this.listening = true; this.emit('state');
+    if (t) t.onended = () => { this.listening = false; this.ask('listen', { on: false }); this.problem('The input went away. The band is still playing.'); this.emit('state'); }; this.src = this.ctx.createMediaStreamSource(s); this.src.connect(this.node); await this.carefulEar(); await this.lag(); await this.ask('listen', { on: true, sensitivity }); this.listening = true; this.emit('state');
   }
 }

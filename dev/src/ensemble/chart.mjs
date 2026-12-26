@@ -1,6 +1,10 @@
 // A chart as written: bars, split bars, rests, pickups, meter and grouping.
 import { T, chord, parseKey, findKey, shift, mod, parseNote } from './theory.mjs';
 
+// A player selects numbered beats as in the app and Groove. The ensemble
+// keeps its own tempo and tick grid, so a counted beat lasts m.len / count.
+export const countedBeats = m => m.d === 8 ? (m.n === 6 || m.n === 12 ? m.n / 3 : m.n) : m.beats;
+
 export function meter(s = '4/4', group = null) {
   const [n, d] = s.split('/').map(Number); if (!n || ![2, 4, 8, 16].includes(d)) throw Error('Meter “' + s + '” isn’t one I can count.');
   const compound = d === 8 && n % 3 === 0 && n > 3 && !group;
