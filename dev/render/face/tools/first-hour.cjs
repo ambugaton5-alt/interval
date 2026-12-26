@@ -69,7 +69,6 @@ const checks = [
       await key('iDarker');
     }
     console.log('Reached',await p.evaluate(()=>stage.state.scale));
-    await key('iguess');
     const before = await p.evaluate(()=>[stage.state.tonic,stage.state.scale,stage.ex.id,stage.song.id]);
     assert.equal(before[1],'dorian');
     const action=p.locator('#idea [data-k=idea-over]');

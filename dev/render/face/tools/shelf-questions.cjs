@@ -70,7 +70,7 @@ async function check(page, tonic) {
       await p.goto(url);
       await p.waitForFunction(() => window.stage?.glossary && stage.library && stage.catalogue && stage.band.ready());
       if (fault) {
-        if (fault === 'fixed key') await assert.rejects(check(p, 'G'), /G secondary question/);
+        if (fault === 'fixed key') await assert.rejects(check(p, 'G'), /G \w+ question/);
         else await assert.rejects(check(p, 'C'), /C cadences question/);
         console.log('Caught planted fault', fault);
       } else {

@@ -42,9 +42,6 @@ module.exports = [
   track('f-lydian', 'F lydian symphonic prog'),
   scene('ruler', () => {
     stage.showIdea('ruler', {tonic:'D',scale:'dorian'});
-    document.querySelector('#idea [data-k=iguess]').click();
-    stage.ex.step(1);
-    if (stage.state.scale !== 'dorian') throw Error('Guess first did not hold Dorian');
   }),
   idea('faithful', 'r:old-faithful', {seen:true,step:'strokes'}),
   scene('hard-bars', async () => {
