@@ -11,7 +11,8 @@ export function playIt(P, K, o) {
   const [home, third, extra] = hand.map(n => n.name);
   const title = keyWords(makeKey(o.tonic, o.scale)), canChange = title === 'D Dorian';
   const vamp = makeBacking(o.tonic,o.scale);
-  const chord = vamp.text.split('|')[1].trim().replace(/b/g,'♭').replace(/#/g,'♯');
+  // The chart may use the other spelling of home. Keep the ruler's name here.
+  const chord = vamp.text.split('|')[1].trim().replace(/^[A-G][b#]?/,home).replace(/b/g,'♭').replace(/#/g,'♯');
   let change = false, faster = false, turn = 0, second = false, busy = false, loading = false;
   let ticket = 0, frame, mic, listening = false, request = 0, message = '';
   const pressed = new Set();

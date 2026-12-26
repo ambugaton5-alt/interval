@@ -59,3 +59,14 @@ pending=Promise.reject(Error('no sound'));
 await fail.play();assert.equal(fail.busy,false);
 assert.match(JSON.stringify(fail.words()),/could not start/);
 console.log('Three turns, waits.ear, stale starts, late mic, denied input, band failure and planted band bleed passed');
+// The band can spell the same pitch differently. Follow the ruler for the chord's root.
+function checkLabel(p,chord) {
+  const line=p.words().find(n=>n.tag==='p.it-band');
+  assert.equal(line.body[0],chord+' · Funk');
+}
+for(const [tonic,scale,chord] of [['Fs','lydian','F♯maj7'],['Ab','minor','A♭m7'],['D','dorian','Dm7']]) {
+  const p=playIt(P,{sing(){}},{tonic,scale,from:'Mode ruler'});
+  checkLabel(p,chord);
+  assert.throws(()=>checkLabel(p,'WRONG'),assert.AssertionError);
+}
+console.log('Ruler and chord spellings agree, including F♯ Lydian and A♭ minor');
