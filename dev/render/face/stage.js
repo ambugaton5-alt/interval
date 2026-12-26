@@ -114,7 +114,22 @@ function measure() {
   M = { panel, side, gap, y0, low, from, to, inset: { l, r: W - l - w, t: mid - h / 2, b: H - mid - h / 2 }, dial: low + .75 * u, under: low + 4.35 * u, foot: H - 3.7 * u }; const x0 = Math.round(edge * .6), yT = Math.round(y0 - Math.max(gap * .74, 1.1 * u)); cut(null, { x: x0, y: yT, w: Math.round(W - panel - x0 * 2), h: Math.round(low - yT) });
   const place = (id, o) => { for (const [k, v] of Object.entries(o)) $(id).style[k] = typeof v === 'number' ? v + 'px' : v; }; place('say', { top: 3.1 * u + .55 * u, right: panel + edge }); place('dial', { top: M.dial, right: panel + edge }); place('under', { top: M.under, right: panel + edge, height: M.foot - M.under - .7 * u }); if (side) place('panel', { top: 3.1 * u, bottom: 3.7 * u, width: panel, left: 'auto' }); else place('panel', { top: M.low + .1 * u, bottom: 3.7 * u, width: '100%', left: 0 });
 }
-const framed = sc => ({ ...sc, frets: { ...sc.frets, from: M.from, to: M.to }, ...(ex?.kind === 'idea' && M.idea ? { notes: sc.notes.filter(n => n.f <= M.to), loose: ex.loose(M.idea), drawn: ex.drawn?.(M.idea) ?? sc.drawn ?? [] } : {}) });
+// The large chart can lend its fingering to an identical hand on the neck.
+// Leave every other grip, the stored scene and the song's cards alone.
+function pageFingers(sc) {
+  const p = ui.panel;
+  if (p?.id !== 'chord' || !p.keeping || p.to || p.recall || ex || state.yours ||
+      state.tab !== 'chords' || !['book', 'shapes'].includes(state.view)) return sc;
+  const on = sc.notes.filter(n => n.solid && !n.dim);
+  const fingers = new Map(p.up.notes.map(n => [keyOf(n.s, n.f), n.finger]));
+  if (on.length !== fingers.size || !on.every(n => fingers.has(keyOf(n.s, n.f)))) return sc;
+  return { ...sc, notes: sc.notes.map(n => {
+    const finger = fingers.get(keyOf(n.s, n.f));
+    if (!finger || finger === n.finger) return n;
+    return { ...n, finger, label: state.boxLabels === 'fingers' && n.label ? String(finger) : n.label };
+  }) };
+}
+const framed = sc => ({ ...pageFingers(sc), frets: { ...sc.frets, from: M.from, to: M.to }, ...(ex?.kind === 'idea' && M.idea ? { notes: sc.notes.filter(n => n.f <= M.to), loose: ex.loose(M.idea), drawn: ex.drawn?.(M.idea) ?? sc.drawn ?? [] } : {}) });
 let shown = ''; function paint(due = 0) { measure(); const key = JSON.stringify([M.from, M.to, M.inset, state.inst, state.tuning, state.hand, state.top, state.spacing]); board.inset(M.inset, true); board.set(state, framed(scene), { view: key !== shown, due }); shown = key; aim(); }
 // The study light. lamp.js says where it goes: LIGHT.md.
 const aim = () => { const l = lamp({ ex, lent, ui, state, scene, song, board, geo: ex?.kind === 'idea' ? M.idea : null, playing: player?.playing() != null, heard: sound.heard(), store, keep, again: aim }); board.spot(l.pool, l); };
@@ -368,6 +383,53 @@ function goTo(address, r) {
 const openChord = (symbol, from) => { open({ id: 'chord', symbol }); if (ex) endPiece(); lend(from || `the ${book.read(symbol).name} page`, st => chordView(st, symbol)); hear(symbol); };
 // Two chords in one hand: the grip on show, and the nearest place its notes can go. Only what moved is green. The old app's Compare chords, for any two.
 const partners = (sym, key) => { const c = book.read(sym), m = /^([A-G][#b]?)(.*)$/.exec(sym), kinds = { '': ['m', '7', 'maj7', 'sus4'], m: ['', 'm7', 'dim'], 7: ['', 'maj7', 'm7'], m7: ['7', 'm7b5', 'm'], maj7: ['7', 'm7'] }[m[2]] ?? ['', 'm'], same_ = kinds.map(k => m[1] + k), near_ = chordsOf(key, c.tones.length > 3).map(symbolIn), all = [...same_, ...near_].map(s => ({ symbol: s, c: turns.chord(key, s) })).filter(o => o.c && !(o.c.pc === c.pc && o.c.tones.map(t => t.pc).join() === c.tones.map(t => t.pc).join())); return [...new Map(all.map(o => [o.c.name, o])).values()].map(o => ({ ...o, far: turns.cue({ tones: c.tones }, o.c).moves.reduce((a, x) => a + Math.abs(x.by), 0) - turns.cue({ tones: c.tones }, o.c).keep.length * 2 + (o.c.pc === c.pc ? -3 : 0) })).sort((a, b) => a.far - b.far).slice(0, 7); };
+// On the chord page, a change that only lifts fingers can keep every ringing
+// string. The nearest grip can otherwise win by dropping open strings.
+function destination(g, symbol) {
+  const first = G_.ways(symbol)[0];
+  if (first && !first.missing && first.notes.length === g.notes.length &&
+      first.notes.every(p => g.notes.some(q => q.s === p.s && (q.f === p.f || p.f === Math.max(first.rig.capo, first.rig.starts[p.s] || 0))))) return first;
+  return G_.nearest(g, symbol);
+}
+
+// Stay with the occurrence the player opened, even if the band moves on.
+// Repeated bars of one chord have the same two neighbours.
+function besideChord(me, chord) {
+  if (!song?.events.length) return null;
+  const here = song.events[state.pos] ?? song.events[0];
+  const events = song.only ? song.events.filter(e => e.section === here.section) : song.events;
+  const matches = e => {
+    const other = book.read(e.symbol);
+    return other && other.pc === chord.pc && other.q.id === chord.q.id && other.bass?.pc === chord.bass?.pc;
+  };
+  let i = events.indexOf(me.occurrence);
+  if (i < 0 || !matches(events[i])) {
+    const from = events.indexOf(here);
+    i = events.findIndex((_, j) => matches(events[(from + j) % events.length]));
+    if (i < 0) return null;
+    i = (from + i) % events.length;
+    me.occurrence = events[i];
+  }
+  const neighbour = d => {
+    for (let j = 1; j < events.length; j++) {
+      const e = events[mod(i + j * d, events.length)];
+      if (!matches(e)) return book.read(e.symbol) ? gripAt(e.symbol) : null;
+    }
+    return null;
+  };
+  const prev = neighbour(-1), next = neighbour(1);
+  return prev || next ? { prev, next } : null;
+}
+
+const fingerNames = ks => ks.length === 1 ? 'finger ' + ks[0] : 'fingers ' + ks.slice(0, -1).join(', ') + ' and ' + ks.at(-1);
+const staysDown = ks => fingerNames(ks) + (ks.length === 1 ? ' stays down' : ' stay down');
+function songFingers(sides, name, choice, chosen) {
+  const { prev, next } = sides, { before, after } = choice;
+  const path = [prev?.name, name, next?.name].filter(Boolean).join(' → ');
+  const words = before.length && same(before, after) ? [staysDown(before) + ' through both changes.'] :
+    [before.length ? staysDown(before) + ' from ' + prev.name + '.' : '', after.length ? staysDown(after) + ' into ' + next.name + '.' : ''].filter(Boolean);
+  return el('p', {}, path, chosen ? [el('br'), words.map(t => t[0].toUpperCase() + t.slice(1)).join(' ')] : null);
+}
 function compare(from, to, item, st, held = null) {
   const inst = model.instrument(state), open_n = Array.from({ length: inst.n }, (_, s) => inst.midi[s]), low = s => Math.max(state.capo || 0, inst.starts?.[s] || 0), A = turns.chord(makeKey(state.tonic, state.scale), from), B = turns.chord(makeKey(state.tonic, state.scale), to), seen_ = !ex && state.tab === 'chords' && state.symbol === from ? scene : model.scene(model.clean({ ...st, ...item.set })), hot = seen_.notes.filter(n => n.solid && !n.dim), grip = (new Set(hot.map(n => n.s)).size === hot.length ? hot : model.scene(model.clean({ ...st, ...item.set })).notes.filter(n => n.solid && !n.dim)).map(({ s, f }) => ({ s, f })), next = held ? held.notes.map(({ s, f }) => ({ s, f })) : turns.nearest(grip, B, open_n, low, inst.frets); if (!next) return hear(to);
   const n = inst.n, view_ = (c, on, was) => ({ id: c.name, set: null, label: c.name, words: '', w: { rig: { inst: state.inst, tuning: state.tuning }, capo: state.capo, tonic: ascii(parse(state.tonic)), scale: state.scale, root: c.tones[0].name.replace('♯', '#').replace('♭', 'b'), names: new Map(c.tones.map(t => [t.pc, t.name])), on: on.map(p => [n - p.s, p.f]), was, labels: state.labels === 'degrees' ? 'degrees' : 'notes' }, steps: [...on].sort((a, b) => open_n[a.s] + a.f - open_n[b.s] - b.f).map((p, i) => ({ t: i * .02, string: n - p.s, fret: p.f, d: 2.4, v: .66 })), held: null, bed: [] }), had = new Set(A.tones.map(t => t.pc)), keys = new Set([...grip, ...(held ? next.filter(p => had.has(mod(open_n[p.s] + p.f, 12))) : [])].map(p => keyOf(p.s, p.f)));
@@ -514,15 +576,36 @@ const PANELS = {
   word() { const id = ui.panel.w, w = words_?.t[id]; if (!w) return ['A word', [el('p.q', {}, words_ ? 'That word is not in the glossary.' : 'Fetching the words…')]]; const own = w.X?.[model.instrument(state).family === 'bass' ? 'bass' : state.inst.replace(/\d/, '')], see = [w.g?.see, w.g?.practice].filter(Boolean), readTo = w.g?.read && library?.readings.find(x => x.id === w.g.read), rel = [...(w.b || []), ...(w.r || [])].filter((x, i, a) => words_.t[x] && a.indexOf(x) === i); return [w.n, [el('p.lede', {}, plainOf(w.s)), about(id).length ? seeIt(about(id)) : null, w.x ? el('p', {}, plainOf(w.x)) : null, own ? el('p', {}, plainOf(own)) : null, w.h ? el('div.chips', {}, el('button.chip', { 'data-k': 'hearword', on: () => playNotes(w.h) }, 'Hear it')) : null, inSongs([id], { name: `Back to ${w.n}`, go: () => open({ id: 'word', w: id }) }), see.length || readTo ? [el('h3', {}, 'Go further'), el('ul.list', {}, readTo ? row(readTo.title, 'Lesson', () => open({ id: 'reading', r: readTo })) : null, see.map(([n, a]) => row(n.replace(/^Neck: |^Neck$/, m => m === 'Neck' ? 'See it on the neck' : ''), '', () => goTo(a, { title: w.n }))))] : null, rel.length ? [el('h3', {}, 'Words beside it'), el('div.chips', {}, rel.map(x => el('button.chip', { on: () => open({ id: 'word', w: x }) }, words_.t[x].n)))] : null]]; },
   chord() {
     const me = ui.panel, c = book.read(me.symbol), key = makeKey(state.tonic, state.scale), sym = me.symbol, st = model.clean({ ...state, pos: null, tab: 'chords', view: 'shapes', symbol: sym, over: null, shape: null, labels: 'notes', yours: null }), at = menu.where(st), from = c.name, now = me.at ?? 0, items = at ? at.items.filter(i => !i.off) : [{ set: {}, name: 'This grip' }];
-    const held_ = items.map(i => G_.of(model.scene(model.clean({ ...st, ...i.set })).notes.filter(n => n.solid && !n.dim), sym)), mine = held_[now] ?? held_[0], to_ = me.to && G_.nearest(mine, me.to), new_ = to_ && turns.chord(key, me.to), there = to_ && G_.of(to_.notes, me.to, { fresh: new Set(new_.tones.map(t => t.pc).filter(pc => !c.tones.some(t => t.pc === pc))) }), up = there || mine; if (!mine?.notes.length) return [from, [el('p.q', {}, 'No hand can hold this one here.')]];
+    const held_ = items.map(i => G_.of(model.scene(model.clean({ ...st, ...i.set })).notes.filter(n => n.solid && !n.dim), sym)), usual = held_[now] ?? held_[0];
+    if (!usual?.notes.length) return [from, [el('p.q', {}, 'No hand can hold this one here.')]];
+    const tun = tuningFor(st.inst, st.tuning, st.capo), sides = !me.to && besideChord(me, c);
+    const to_ = me.to && destination(usual, me.to);
+    const choice = to_ ? book.forChange(tun, to_, { prev: usual }) : sides && book.forChange(tun, usual, sides);
+    const option = choice && [st.inst, st.tuning, st.capo, sym, now, me.to, sides?.prev?.name, sides?.next?.name, song?.id].join('|');
+    if (me.keeping !== option) me.keeping = null;
+    const kept = choice && me.keeping, mine = sides && kept ? G_.of(choice.notes, sym) : usual;
+    const new_ = to_ && turns.chord(key, me.to);
+    const there = to_ && G_.of(kept ? choice.notes : to_.notes, me.to, { fresh: new Set(new_.tones.map(t => t.pc).filter(pc => !c.tones.some(t => t.pc === pc))) }), up = there || mine;
+    const keep_ = () => {
+      const id = there ? 'keep-change' : 'keep-song';
+      const ks = [...new Set([...choice.before, ...choice.after])].sort();
+      return el('button.chip', { 'data-k': id, 'aria-pressed': String(!!kept), on: () => {
+        me.keeping = kept ? null : option; panel(); paint();
+        $('panel').querySelector('[data-k=' + id + ']')?.focus({ preventScroll: true });
+      } }, kept ? 'Use familiar fingering' : 'Keep ' + fingerNames(ks));
+    };
     // The large chart stays the same one all the while, so that the fingers can be seen to walk. A new size or light, and it is drawn afresh.
     const em = Math.min(2.5, ($('panel').clientWidth / u - 3.4) / (up.n - 1 + 1.9)), k = [sym, state.inst, state.tuning, state.capo, state.hand, night, u.toFixed(1), em.toFixed(2)].join(); if (me.big_ !== k) { me.big_ = k; me.big = G_.play(G_.full(up, em)); me.up = up; me.recall = false; } else if (me.up !== up && JSON.stringify(me.up.notes) !== JSON.stringify(up.notes)) { me.up = up; me.big.turn(up); }
     const recall_ = () => { const off = () => { me.recall = false; change({ yours: null }, 'back'); }; me.back = false; if (me.recall) { me.big.show(); off(); } else { me.recall = true; player.damp(); me.big.recall(() => { off(); me.back = true; hear(sym, mine); panel(); }); lend(`the ${from} page`, s => ({ ...st, ...items[now].set, night: s.night, yours: 'all' })); } panel(); }, slide_ = v => { me.big.move(mine, there, v); me.up = v < .5 ? mine : there; if (v > .97 || v < .03) { const s = v < .5 ? sym : me.to; if (me.slid !== s) { me.slid = s; hear(s, v < .5 ? mine : there); } } else me.slid = null; }; if (there && me.recall) { me.big.show(); me.recall = false; }
-    const pick_ = k => { me.recall = me.back = false; me.big.show(); me.at = k; me.to = null; lend(`the ${from} page`, s => ({ ...st, ...items[k].set, night: s.night })); hear(sym, held_[k]); panel(); }, go_ = to => { const back = me.to === to; me.to = back ? null : to; panel(); me.big.n.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); if (back) { if (ex) endPiece(); lend(`the ${from} page`, s => ({ ...st, ...items[now].set, night: s.night })); return hear(sym, mine); } compare(sym, to, items[now], st, G_.nearest(mine, to)); };
+    const pick_ = k => { me.recall = me.back = false; me.big.show(); me.at = k; me.to = me.keeping = null; lend(`the ${from} page`, s => ({ ...st, ...items[k].set, night: s.night })); hear(sym, held_[k]); panel(); }, go_ = to => { const back = me.to === to; me.keeping = null; me.to = back ? null : to; panel(); me.big.n.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); if (back) { if (ex) endPiece(); lend(`the ${from} page`, s => ({ ...st, ...items[now].set, night: s.night })); return hear(sym, mine); } compare(sym, to, items[now], st, destination(usual, to)); };
     return [c.name, [el('p', {}, `${c.tones.map(t => t.name).join(', ')}.`, el('span.q', {}, ` ${c.tones.map(t => t.role === 'R' ? 'root' : t.role).join(', ')}`)),
-      el('div.held_', {}, me.big.n, el('div', {}, el('b', {}, there ? there.name : items[now]?.name ?? 'This grip'), el('p', {}, there ? G_.words(mine, there) : me.recall ? 'Press where each finger goes. You hear the place you press, and a finger that belongs there comes down.' : me.back ? 'All of them back. ' + G_.how(mine) : G_.how(mine)), there ? el('label.slide_', {}, el('span', {}, from), range_({ min: 0, max: 100, value: 100, 'data-k': 'slide', 'aria-label': `Move the hand from ${from} to ${there.name}` }, v => slide_(v / 100)), el('span', {}, there.name)) : null, el('div.chips', {}, there ? el('button.chip', { 'data-k': 'backto', on: () => go_(me.to) }, `Back to ${from}`) : [el('button.chip', { 'data-k': 'hearit', on: () => hear(sym, mine) }, 'Hear it'), mine.fingers.some(f => f.k) ? el('button.chip', { 'data-k': 'recall', 'aria-pressed': String(!!me.recall), on: recall_ }, me.recall ? 'Show the fingers' : 'Hide the fingers') : null]), there || me.recall ? null : el('p.q.s', {}, 'Press the chart for the chord, or a finger for its note. Hold, and the notes come one by one. Run across the strings to strum it yourself.'))),
+      el('div.held_', {}, me.big.n, el('div', {}, el('b', {}, there ? there.name : items[now]?.name ?? 'This grip'), el('p', {}, there ? G_.words(mine, there) : me.recall ? 'Press where each finger goes. You hear the place you press, and a finger that belongs there comes down.' : me.back ? 'All of them back. ' + G_.how(mine) : G_.how(mine)), there ? el('label.slide_', {}, el('span', {}, from), range_({ min: 0, max: 100, value: 100, 'data-k': 'slide', 'aria-label': `Move the hand from ${from} to ${there.name}` }, v => slide_(v / 100)), el('span', {}, there.name)) : null,
+        choice && sides && !me.recall ? songFingers(sides, from, choice, kept) : null,
+        el('div.chips', {}, choice && !me.recall ? keep_() : null, there ? el('button.chip', { 'data-k': 'backto', on: () => go_(me.to) }, `Back to ${from}`) : [el('button.chip', { 'data-k': 'hearit', on: () => hear(sym, mine) }, 'Hear it'), mine.fingers.some(f => f.k) ? el('button.chip', { 'data-k': 'recall', 'aria-pressed': String(!!me.recall), on: recall_ }, me.recall ? 'Show the fingers' : 'Hide the fingers') : null]), there || me.recall ? null : el('p.q.s', {}, 'Press the chart for the chord, or a finger for its note. Hold, and the notes come one by one. Run across the strings to strum it yourself.'))),
       me.recall ? null : items.length > 1 ? [el('h3', {}, 'Ways to hold it, from the nut up'), el('div.charts', {}, items.map((i, k) => el('button.pic', { 'data-k': 'way' + k, 'aria-selected': String(k === now && !there), on: () => pick_(k) }, G_.mini(held_[k]).n, el('span', {}, i.name))))] : null,
-      el('h3', {}, 'Change it to'), el('ul.list.cues', {}, partners(sym, key).map(o => { const g = G_.nearest(mine, o.symbol), hold = g && G_.short(mine, g); return el('li', {}, el('button', { 'data-k': 'to' + o.symbol, 'aria-pressed': String(me.to === o.symbol), on: () => go_(o.symbol) }, el('b', {}, o.c.name), el('span.q', {}, turns.cueWords(turns.chord(key, sym), o.c)), el('span.hold_', {}, hold ?? ''))); })),
+      el('h3', {}, 'Change it to'), el('ul.list.cues', {}, partners(sym, key).map(o => {
+        const g = destination(usual, o.symbol), alt = g && book.forChange(tun, g, { prev: usual });
+        const hold = kept && me.to === o.symbol ? G_.short(usual, there) : alt ? 'try ' + fingerNames(alt.before) : g && G_.short(usual, g); return el('li', {}, el('button', { 'data-k': 'to' + o.symbol, 'aria-pressed': String(me.to === o.symbol), on: () => go_(o.symbol) }, el('b', {}, o.c.name), el('span.q', {}, turns.cueWords(turns.chord(key, sym), o.c)), el('span.hold_', {}, hold ?? ''))); })),
       el('h3', {}, 'See it another way'), el('ul.list', {}, ['schord', 'triads', 'voices', 'common'].map(id => menu.ITEMS.find(i => i.id === id)).map(i => row(i.name, '', () => lend(`the ${from} page`, s => menu.choose(menu.chord({ ...s, tab: 'neck', show: 'schord' }, { symbol: sym }) ?? s, i)))))]]; },
   practice() {
     const kept = store.drills || {}, trip = bars_ => { const on = new Map(); bars_.forEach((l, i) => { for (const n of l) { const k = keyOf(n.s, n.f), was = on.get(k); if (!was) on.set(k, { ...n, solid: i === 0 }); } }); return [...on.values()].sort((a, b) => a.solid - b.solid); }, whole_ = id => trip([...new Set(drills.stages(id)[0].bars)].map(b => drills.picture(state, drills.bar(id, b)).notes.filter(n => n.solid || n.role === 'scale'))), card_ = id => { const x = drills.list.find(y => y.id === id), y = kept[id]; return el('li', {}, el('button.ex', { 'data-k': 'ex' + id, on: () => startDrill(id) }, strip_(whole_(id), 6, 'wide'), el('span', {}, el('b', {}, x.name), el('span.q.s', {}, y ? 'Yours: ' + y.names.join('  ') : x.line)))); }, way = drills.paths.find(p => p.id === ui.way) ?? drills.paths[0], last = (store.met || [])[0], light = el('li', {}, el('button.ex', { 'data-k': 'exlight', on: () => startCourse({}) }, strip_(trip([[[1, 3, 'root'], [2, 2], [3, 0], [4, 1, 'root'], [5, 0]], [[1, 3, 'root'], [2, 5], [3, 5], [4, 5], [5, 3]], [[0, 8, 'root'], [1, 7], [2, 5], [3, 5], [4, 5], [5, 8, 'root']], [[0, 8, 'root'], [1, 10], [2, 10, 'root'], [3, 9], [4, 8], [5, 8, 'root']], [[2, 10, 'root'], [3, 12], [4, 13, 'root'], [5, 12]]].map(l => l.map(([s_, f, role]) => ({ s: s_, f, role: role || 'tone' })))), 6, 'wide'), el('span', {}, el('b', {}, 'Follow the light'), el('span.q.s', {}, 'One chord through its five shapes, all the way up the neck. Each lap takes some help away.'))));

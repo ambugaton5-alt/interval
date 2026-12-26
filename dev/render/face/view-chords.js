@@ -71,6 +71,39 @@ export function fingersFor(tun, frets, own = null) {
 }
 
 // ---- Grips ----  { key, frets, fingers, notes: [{ s, f, midi, pc, finger }], lo, hi, mid, fam, letter, inv, bass }
+// The book works from zero at the capo. Check reach on the real neck, and
+// mark the neighbours as written so only the selected chart may change.
+function forBook(tun, chart) {
+  if (!chart?.notes?.length || chart.n != null && chart.n !== tun.n) return null;
+  const absolute = Array(tun.n).fill(null), fingers = Array(tun.n).fill(0);
+  for (const { s, f, finger } of chart.notes) {
+    if (!Number.isInteger(s) || !Number.isInteger(f) || !playable(tun, s, f) || absolute[s] !== null) return null;
+    absolute[s] = f;
+    if (f > low(tun, s)) {
+      if (!Number.isInteger(finger)) return null;
+      fingers[s] = finger;
+    }
+  }
+  if (!holds(tun, absolute, fingers)) return null;
+  const frets = absolute.map((f, s) => f === null ? null : f === low(tun, s) ? 0 : f - (tun.capo || 0));
+  return { frets, fingers, absolute, barre: BOOK.barreForFingers(frets, fingers), authored: true };
+}
+
+// A slide can make a change easier too, but this offer is for a finger that
+// stays on its string and fret. Count one finger once, even across a barre.
+export function forChange(tun, grip, { prev = null, next = null } = {}) {
+  if (!prev && !next) return null;
+  const g = forBook(tun, grip), a = forBook(tun, prev), b = forBook(tun, next);
+  if (!g || prev && !a || next && !b) return null;
+  const { fingers, opt } = BOOK.optimizeForContext(g, { prev: a, next: b });
+  if (!opt.changed || !holds(tun, g.absolute, fingers) || damps(tun, g.absolute, fingers)) return null;
+  const stays = (other, use) => other ? [1, 2, 3, 4].filter(k => use.some((x, s) => x === k && other.fingers[s] === k && g.absolute[s] === other.absolute[s])) : [];
+  const was = stays(a, g.fingers), had = stays(b, g.fingers), before = stays(a, fingers), after = stays(b, fingers);
+  if (before.length + after.length <= was.length + had.length || was.some(k => !before.includes(k)) || had.some(k => !after.includes(k))) return null;
+  const notes = grip.notes.map(n => ({ ...n, finger: fingers[n.s] || n.finger }));
+  return { notes, before, after };
+}
+
 const INV = { R: 'root', 3: '1st', '♭3': '1st', 5: '2nd', '♭5': '2nd', '♯5': '2nd', 7: '3rd', '♭7': '3rd', '𝄫7': '3rd' }, INVERSION = { root: 'Root position', '1st': '1st inversion', '2nd': '2nd inversion', '3rd': '3rd inversion' };
 function grip(tun, ch, frets, fingers, more) {
   const notes = frets.flatMap((f, s) => f === null ? [] : [{ s, f, midi: midiAt(tun, s, f), pc: mod(midiAt(tun, s, f), 12), finger: fingers[s] }]), fs = pressed(tun, frets).map(p => p.f), lo = fs.length ? Math.min(...fs) : tun.capo || 0, hi = fs.length ? Math.max(...fs) : lo, deep = notes.reduce((a, b) => b.midi < a.midi ? b : a), role = ch.by.get(deep.pc)?.role;
