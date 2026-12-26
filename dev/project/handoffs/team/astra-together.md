@@ -3,3 +3,9 @@
 ## In progress
 
 Read AGENTS, shared handoff, lane notes, current branch heads, roadmap, naming, One neck, Saturday, Ink and Claude's freeze note. Owner asks for a second checkout only. Keep one-neck’s sound decoder, ask and rhythm, join distance, pitch, Play it, the note key and first-hour. Preserve the fix for the blocked first Find key. Resolve the known collisions in ideas.js, over.js and stage.js here only. The two buttons do different things. One is a guided three-note exercise, the other immediately starts a backing track for the selected scale. No card or renderer edits. No action for Claude, Fable, ink, band or other lanes. No release or merge to one-neck.
+
+The branch check is running with over on a dedicated host. Add a second set of checks for the older page and all word lists. Bring across the separate note fix for a drill with its own backing. Leave the decoder and its inherited test intact. No action for other lanes.
+
+## Joining the new head
+
+The remote advanced from fdaf0d1 to 7b44762 during the first suite. Claude's Spotlight handoff says the owner chose to include it. Take that head as-is, keep its light files byte for byte, reconcile only page requests and the import if needed. Rerun the joined browser checks. No action requested of Spotlight or the other lanes.
