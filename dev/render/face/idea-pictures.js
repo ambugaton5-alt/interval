@@ -5,6 +5,7 @@ import { places, score } from './pictures/far.js'
 import { paper as opening, keys as keysOnPaper } from './pictures/far-ink.js'
 import { paper } from './pictures/first-ink.js'
 import { choices, question, answerId } from './pictures/first-questions.js'
+import { example, plateWords, listenFor } from './atlas/plates.js'
 const LOOSE = 15;
 // The terms lead back to the same picture from the Library.
 export const PICTURES = [
@@ -14,21 +15,21 @@ export const PICTURES = [
   { id: 'borrowed', subject: 'Harmony', name: 'Borrowed chord', terms: ['borrowed-chord'] },
   { id: 'tritone', subject: 'Harmony', name: 'Tritone substitution', terms: ['tritone-substitution'] },
   { id: 'bass', subject: 'Harmony', name: 'Falling bass lines', terms: ['lament-bass', 'line-cliche', 'andalusian'] },
-  { id: 'pedal', subject: 'Harmony', name: 'Pedal point', terms: ['pedal-point'] },
+  { id: 'pedal', studies: plateWords.pedal, subject: 'Harmony', name: 'Pedal point', terms: ['pedal-point', ...plateWords.pedal] },
   { id: 'minors', subject: 'Scales and keys', name: 'Relative and parallel minor', terms: ['relative-key', 'parallel-key', 'natural-minor'] },
-  { id: 'motif', subject: 'Melody and form', name: 'Motif, sequence, variation', terms: ['motif', 'sequence', 'variation'] },
-  { id: 'target', subject: 'Melody and form', name: 'Aiming at a note', terms: ['target-note', 'approach-note', 'enclosure'] },
-  { id: 'form', subject: 'Melody and form', name: 'Song form', terms: ['song-form', 'aaba', 'aab', 'verse', 'chorus'] },
+  { id: 'motif', studies: plateWords.motif, subject: 'Melody and form', name: 'Motif, sequence, variation', terms: ['motif', 'sequence', 'variation', ...plateWords.motif] },
+  { id: 'target', studies: plateWords.target, subject: 'Melody and form', name: 'Aiming at a note', terms: ['target-note', 'approach-note', 'enclosure', ...plateWords.target] },
+  { id: 'form', studies: plateWords.form, subject: 'Melody and form', name: 'Song form', terms: ['song-form', 'aaba', 'aab', 'verse', 'chorus', ...plateWords.form] },
   { id: 'overtones', subject: 'Scales and keys', name: 'Why some notes agree', terms: ['overtone', 'consonance'] }];
 export const RHYTHMS = all.map(x => ({ id: 'r:' + x.id, term: x.id, subject: 'Rhythm', name: x.title.replace(/ \(.*\)$/, ''), full: x.title, ask: x.question, terms: x.terms ?? [x.id] }));
 const r1 = v => Math.round(v * 10) / 10, near = (a, b) => Math.abs(a - b) < 1e-3;
 const keyFor = t => { const pc = parse(t), v = mod([0, 2, 4, 5, 7, 9, 11][pc.letter] + pc.acc, 12); return keys.find(k => mod({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[k[0]] + (k[1] === '♯' ? 1 : k[1] === '♭' ? -1 : 0), 12) === v); };
 // The same picture with each piece told which moment, column and row it belongs to.
-function read(id, key) {
-  const p = pictures[id](key)
+function read(id, key, word) {
+  const p = word ? example(word,key) : pictures[id](key)
   const times = [...new Set(p.play.map(q => q.t))].sort((a,b) => a-b)
   const cuts = p.lines.filter(l => l.role === 'quiet' && near(l.x1,l.x2) && l.y1 < .1 && l.y2 > .9)
-  const rows = id === 'minors' || id === 'form' ? 3 : id === 'overtones' ? 2 : 1
+  const rows = word==='bridge' || word==='turnaround' ? 2 : id === 'minors' || id === 'form' ? 3 : id === 'overtones' ? 2 : 1
   const neck = new Map(p.neck.map(q => [q.id,q])), play = new Map(p.play.map(q => [q.id,q]))
   const pieces = p.pieces.map(q => {
     const n = neck.get(q.id), t = play.get(q.id)
@@ -59,16 +60,20 @@ export function thumb(id) {
 export function more(P, K) {
   const { el } = P
   function picture(o) {
-    const it = PICTURES.find(x => x.id === o.id), {id, name, terms} = it
+    const it = PICTURES.find(x => x.id === o.id), {id,terms} = it
+    const word = plateWords[id]?.includes(o.term) ? o.term : null
+    const name = word ? P.termName(word) : it.name
     const cache = new Map()
     let seen = !!o.seen, trial = '', focus = null, run = null, error = ''
     function pic() {
       const key = keyFor(P.state().tonic)
-      if (!cache.has(key)) cache.set(key,read(id,key))
+      if (!cache.has(key)) cache.set(key,read(id,key,word))
       return cache.get(key)
     }
     const studio = () => P.state().inst === 'guitar' && P.state().tuning === 'standard' && !P.state().capo
-    const selected = () => pic().pieces[focus ?? answerId(id,pic())]
+    const raised = () => pic().focus ?? answerId(id,pic())
+    const options = () => pic().options ?? choices(id,pic())
+    const selected = () => pic().pieces[focus ?? raised()]
 
     // While a chord sounds, follow the moving voice. A note pressed by hand
     // takes precedence and stays selected when the whole example finishes.
@@ -105,8 +110,8 @@ export function more(P, K) {
     }
     function layout(g) {
       const p = pic()
-      return seen ? paper(g,P,K,id,p,current().id,true) :
-        opening(g,P,K,id,{...p,question:question(id,p)},null,false,choices(id,p))
+      return seen ? paper(g,P,K,word || id,p,current().id,true) :
+        opening(g,P,K,id,word ? p : {...p,question:question(id,p)},null,false,options())
     }
     function stop() {
       if (!run) return
@@ -148,12 +153,13 @@ export function more(P, K) {
     }
     function pick(i) {
       if (!seen) {
-        const option = i == null ? null : choices(id,pic())[i]
+        const option = i == null ? null : options()[i]
         trial = option?.text ?? ''
         K.settleOn(id,!!option?.right)
         seen = true
-        focus = answerId(id,pic())
-        play()
+        focus = raised()
+        if (word && !option) { stop(); P.redraw() }
+        else play()
       } else {
         focus = i
         play(i)
@@ -213,6 +219,7 @@ export function more(P, K) {
         const p = pic()
         return [K.head('picture',it.subject),el('h1',{},name),
           el('p.inkey',{},'In ',K.homeKey(me)),K.homes(me),
+          word && !seen && el('p.read.ask',{},listenFor[word]),
           seen ? [el('p.read.ask',{'aria-live':'polite'},p.answer),
             p.sentences.map(t=>el('p.read.next',{},t))] :
             el('p.read',{},'Listen to the guitar. Choose an answer on the paper or open the picture to follow the notes.'),

@@ -33,6 +33,24 @@ const contested = {
   pentatonic: 'boxes', caged: 'boxes', 'scale-shape': 'boxes',
   'target-note': 'target', melody: 'line', 'whole-tone': 'build'
 };
+const studies = {
+  ruler: 'harmonic-minor melodic-minor phrygian-dominant lydian-dominant altered-scale parent-scale colour-note scale-degree degree-names',
+  circle: 'diatonic transposition', line: 'playing-over-changes',
+  pedal: 'drone', target: 'passing-tone neighbour-note non-chord-tone',
+  motif: 'contour steps-and-leaps', form: 'bridge twelve-bar-blues turnaround'
+};
+for (const [id, list] of Object.entries(studies)) {
+  for (const term of list.split(' ')) {
+    contested[term] = id + ':' + term;
+    const row = atlas.forWord(term);
+    assert.equal(row, atlas.forPicture(id, term));
+    assert.notEqual(row, atlas.forPicture(id));
+    assert.equal(row.picture.id, id);
+    assert.equal(row.word, term);
+    eq(row.terms, [term]);
+    eq(row.heard, [term]);
+  }
+}
 const reached = new Set();
 function picture(p, row) {
   assert.ok(row);
@@ -49,7 +67,8 @@ assert.equal(reached.size, pictures.length + changes.length);
 function word(term, row) {
   assert.ok(row?.terms.includes(term));
   const choices = ideas.about(term);
-  const expected = contested[term] || (choices.length === 1 ? choices[0].o?.to ?
+  const direct = choices.length === 1 && choices[0].studies?.includes(term);
+  const expected = contested[term] || (direct ? choices[0].id + ':' + term : choices.length === 1 ? choices[0].o?.to ?
     'moves:' + term : choices[0].id : 'word:' + term);
   assert.equal(row.id, expected);
   assert.equal(!!row.picture, !expected.startsWith('word:'));

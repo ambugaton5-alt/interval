@@ -15,7 +15,7 @@ export function column(P) {
       const instrument = /^bs/.test(r.id) ? 'Bass' : /^bj/.test(r.id) ? 'Banjo' : /^ub/.test(r.id) ? 'Baritone ukulele' : /^u/.test(r.id) ? 'Ukulele' : 'Guitar';
       return r.title + ' · ' + instrument;
     };
-    return el('section.atlas' + (bare ? '.bare' : ''), {},
+    const card = el('section.atlas' + (bare ? '.bare' : ''), {},
       word ? [
         !bare && word.n.toLowerCase() !== row.title.toLowerCase() ? el('h3', {}, word.n) : null,
         el('p.read', {}, P.plain(word.S?.[family] || word.s)),
@@ -31,6 +31,14 @@ export function column(P) {
       steps.length ? el('nav.atlas-next', { 'aria-label': 'Where next' }, el('h3', {}, 'Where next'),
         steps.map(({row: to, reason}, i) => route([to.title, !i && reason ? el('span.q', {}, reason) : null],
           () => P.walk(to), { 'data-page': to.id, title: reason }))) : null);
+    // The page puts the shared actions in place immediately after intro().
+    // Keep the definition out of sight until the player opens the answer.
+    // On reveal the column is built again, with its reading links intact.
+    if (!bare) queueMicrotask(() => {
+      if (card.parentElement?.querySelector('.moves [data-move="show"]'))
+        for (const part of card.querySelectorAll(':scope > .read, :scope > details.more')) part.hidden = true;
+    });
+    return card;
   }
   return { intro };
 }
