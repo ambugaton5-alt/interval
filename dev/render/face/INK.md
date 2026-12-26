@@ -119,12 +119,17 @@ Owner turned down pencil for this on 25 December. It stays ink.
 
 **Your turn** (`yours.js`, on the last line of Show) does this to any picture with two notes or more. *Faint*: only home stands in clay and the rest waits. *From memory*: only home is printed. It has no clock and counts nothing. A note that is not in the picture gets its name for a moment and leaves no mark.
 
+**The gap** (`gap()` in `view-more.js`) is Your turn for two scales with the same home. Both play home, a neighbor, the note that differs, the neighbor, home, and that one note is left out. Home rings on under it. In the first half a line runs to the gap. In the second an arrow shows where the note has gone, and by how much. Each fills when it is played. *Play with the gap* goes round until it is stopped, and *Hear it whole* plays all five notes. Without either, it waits as long as you like.
+
+A picture made of halves says so: `keeps`, one string for the whole exercise, and `half`, 0 or 1. What was inked in the first half is still inked in the second. Back at the first, everything waits again. `round` names the two notes the exercise starts with: played one after the other, they start it again, with no clock.
+
 ## Whose light
 
 Owner's rule, 25 December: light comes from the pieces of clay, from the ink, or from the light over the desk. **Paper never glows.**
 
-- The ink of a printed note gives off light while its note sounds, in its own colour. So do its name, its dot, and a line between two notes that sound. There is no lamp under the sheet any more.
+- The ink of a printed note gives off light while its note sounds, in its own colour. So do its name, its dot, and a line between two notes that sound. A line gives off the light of what it is printed in, not of the notes at its ends: black never glows blue. There is no lamp under the sheet any more.
 - Flat ink cannot light flat paper. A little light is scattered by the fibres it touches and is gone .1 mm away.
+- By day the light is kept low. Light in the ink makes it paler, and on pale paper a played note would then be harder to read than one that waits.
 - Black has no light of its own colour. By day black ink glows like anything black that is hot, a dark ember, and stays dark enough to read. The cream of night glows cream.
 - It is dimmest at the rim, where it has to come up through more ink. No shade of the study light falls on it.
 - A place with nothing printed on it gives off nothing. The string swings, and the name is printed.
