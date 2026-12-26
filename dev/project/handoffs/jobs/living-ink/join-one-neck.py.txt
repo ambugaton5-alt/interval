@@ -1,0 +1,15 @@
+import re
+def parts(f):
+    s=open(f).read(); out=[]; 
+    for m in re.finditer(r'<<<<<<< HEAD\n(.*?)=======\n(.*?)>>>>>>> origin/one-neck\n',s,re.S): out.append((m.group(0),m.group(1),m.group(2)))
+    return s,out
+def one(t,a,b): assert t.count(a)==1,(t.count(a),a[:90]); return t.replace(a,b)
+s,c=parts('README.md'); (w,m,t),=c; s=s.replace(w,m+''.join(l for l in t.splitlines(True) if l.startswith('- **One lamp'))); open('README.md','w').write(s)
+s,c=parts('trace.wgsl'); a,b=c; s=s.replace(a[0],one(a[2],'override FOOT: f32 = 0.;','override FOOT: f32 = 4.;')); s=s.replace(b[0],b[1].split('fn room(')[0]+'fn room('+b[2].split('fn room(')[1]); open('trace.wgsl','w').write(s)
+s,c=parts('show.wgsl'); (w,m,t),=c; i=m.index('@group(1) @binding(12) var castT'); j=m.index('@fragment fn fsRoom'); mine=one(m[i:j],'@binding(12) var castT','@binding(14) var castT')
+t=one(t,'@fragment fn fsRoom(',mine+'@fragment fn fsRoom('); t=one(t,'(1. - clay) * textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5);','(1. - clay) * (textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5) + thrown(p.xy, b.xy) * stockOf(d.night > .5) * s.rgb);      // what the ink gives off, and what that throws on the paper and the print round it, is its own light: the scrim does not touch it'); s=s.replace(w,t); open('show.wgsl','w').write(s)
+s,c=parts('face.js'); a,b,d,e=c
+t=a[2]; t=one(t,"['hold', 'give']","['hold', 'give', 'face', 'faced']"); t=one(t,"down: draw('vsFull', 'fsDown', HF),","down: draw('vsFull', 'fsDown', HF), seed: draw('vsFull', 'fsSeed', HF, share), wide: draw('vsFull', 'fsWide', HF), cast: draw('vsFull', 'fsCast', HF, share),"); s=s.replace(a[0],a[1].split('\n')[0]+'\n'+t)
+s=s.replace(b[0],b[1].split('\n')[0]+'\n'+b[2].split('\n')[1]+'\n')
+t=d[2]; t=one(t,"...V.mip]","...V.mip, ...V.cast]"); t=one(t,"Math.max(1, H >> i + 1), RT)) };","Math.max(1, H >> i + 1), RT)), cast: Array.from({ length: 8 }, (_, i) => tex(HF, Math.max(1, W >> i + 1), Math.max(1, H >> i + 1), RT)), casting: true };"); k=d[1].index(" { const one = p =>"); tail=d[1][k:].split('\n')[0]; t=one(t,"V.up = V.mip.map(m => bind(P.up.getBindGroupLayout(1), [m.createView()]));","V.up = V.mip.map(m => bind(P.up.getBindGroupLayout(1), [m.createView()]));"+tail); s=s.replace(d[0],t)
+s=s.replace(e[0],"  casting(enc);\n"+one(e[2],"...lamps_]","...lamps_, V.cast[0].createView()]")); open('face.js','w').write(s)

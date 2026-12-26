@@ -34,7 +34,7 @@ fn study(px: vec2f) -> vec3f { if (d.beam.x < .001 || d.view.y + px.y / d.ppm < 
   return mix(vec3f(1.), mix(vec3f(d.beam.y) * vec3f(.97, .99, 1.04), d.beam.z * vec3f(1.02, 1., .955), t), d.beam.x); }
 @group(1) @binding(12) var castT: texture_2d<f32>;
 // It comes in low, so a fibre that leans towards it catches far more of it than one that leans away.
-fn thrown(px: vec2f, tilt: vec2f) -> vec3f {
+fn inkThrows(px: vec2f, tilt: vec2f) -> vec3f {
   let s = 1. / d.size; let k = max(1.5, .05 * d.ppm); let c = textureSampleLevel(castT, lin, px * s, 0.).rgb; let y = lumi(c); if (y < 1e-5) { return vec3f(0.); }
   let from_ = vec2f(textureSampleLevel(castT, lin, (px + vec2f(k, 0.)) * s, 0.).a - textureSampleLevel(castT, lin, (px - vec2f(k, 0.)) * s, 0.).a, textureSampleLevel(castT, lin, (px + vec2f(0., k)) * s, 0.).a - textureSampleLevel(castT, lin, (px - vec2f(0., k)) * s, 0.).a) * d.ppm / (2. * k);
   return c * clamp(1. + dot(tilt, from_) / y, .1, 3.5);
@@ -43,7 +43,7 @@ fn lumi(c: vec3f) -> f32 { return dot(c, vec3f(.2126, .7152, .0722)); }
 @fragment fn fsRoom(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = vec2i(p.xy); let S = goes(turnR, p.xy); let light = mix(textureLoad(roomA, q, 0).rgb, textureLoad(roomB, q, 0).rgb, S); let clay = mix(textureLoad(clayA2, q, 0).w, textureLoad(clayB2, q, 0).w, S); if (clay > .995) { return vec4f(light * study(p.xy), 1.); }
   let dir = mix(textureLoad(dirA, q, 0), textureLoad(dirB, q, 0), S); let s = textureLoad(sheet0, q, 0); let b = textureLoad(sheet1, q, 0); let lean = clamp(1. + dot(b.xy, dir.xy), .25, 2.2); let mm = d.view + p.xy / d.ppm;
-  return vec4f(study(p.xy) * (light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * mirror(mm, normalize(vec3f(b.xy, 1.)), b.z, dir.z / max(1. - clay, .05))) + (1. - clay) * (textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5) + thrown(p.xy, b.xy) * stockOf(d.night > .5) * s.rgb), 1.);      // what the ink gives off, and what that throws on the paper and the print round it, is its own light: no shade of the study light falls on it
+  return vec4f(study(p.xy) * (light * mix(s.rgb * lean, vec3f(1.), clay) + (1. - clay) * mirror(mm, normalize(vec3f(b.xy, 1.)), b.z, dir.z / max(1. - clay, .05))) + (1. - clay) * (textureLoad(sheet2, q, 0).rgb * select(GLOWD, GLOWN, d.night > .5) + inkThrows(p.xy, b.xy) * stockOf(d.night > .5) * s.rgb), 1.);      // what the ink gives off, and what that throws on the paper and the print round it, is its own light: no shade of the study light falls on it
 }
 
 struct Q { @builtin(position) p: vec4f, @location(0) @interpolate(flat) org: vec2f, @location(1) @interpolate(flat) w: f32, @location(2) @interpolate(flat) layer: u32, @location(3) @interpolate(flat) ember: f32 };
