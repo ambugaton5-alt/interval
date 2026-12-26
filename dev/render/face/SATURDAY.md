@@ -34,7 +34,7 @@ If it says **Your saves can't be read**, press that, keep the file, and stop the
 | 2 | The same way: `D dorian funk`, `A blues shuffle`, `F lydian symphonic prog` | These are the band you know, note for note. Now through your own sound library |
 | 3 | **Library**, **Pictures**, **Mode ruler**. Press **Darker** down to Dorian, play each one, then turn on **Guess first** | Does the picture teach? Can you read it from your chair? Is the page calm? |
 | 4 | **Practice**, *Old faithful*, **Show me**. Guitar plugged in, press **Listen to me**, and go through **Hand**, **Strokes**, **Memory** and **Alone** | Does it hear your strokes, and is what it says about them true? |
-| 5 | Open a song you know and press **Hard bars** above its bars. **Hear it**, then **Play**. **Slower** and **Smaller** when it goes wrong, **Put it back** when it goes right | Are they the hard bars? Can you read both hands at speed? |
+| 5 | Open a song you know, press Esc to close the list, then **Hard bars** above its bars. **Hear it**, then the step called **Play**. **Slower** and **Smaller** when it goes wrong, **Put it back** when it goes right | Are they the hard bars? Can you read both hands at speed? |
 
 **On your way out:** close the page and double-click `Time the neck.cmd` in the same folder. It takes under five minutes and wants the PC to itself, so go and get a coffee. Its first line says whether the neck holds 60 frames a second with the band playing. Every decision about the light waits for that line.
 
@@ -46,13 +46,13 @@ Say what you hear in plain words. *Bass too loud in funk* is enough to work from
 
 | Do | What it settles |
 | --- | --- |
-| Open one of your songs, press **Lines** above its bars, then **Play** and **Listen to me**. Hold one string's line for six rounds. Then **Bend it yourself** | Whether it hears one guitar note under a band, and whether following one string changes how you see the chords |
+| Open one of your songs, press **Lines** above its bars, then the step called **Play**, and **Listen to me**. Hold one string's line for six rounds. Then **Bend it yourself** | Whether it hears one guitar note under a band, and whether following one string changes how you see the chords |
 | **Practice**, *Where does it end?* Sing the bass you want before you hear both endings. Then *What is in the chord?* | Whether both endings pull |
 | **Tools**, **Circle of Fifths**. Drag the glass round, then **Only home**, then **Only the notes**. Then **Chords**, and **Try it on my song** | Whether the three moves feel like one idea |
 | **Library**, **Five boxes**. Put the missing box back without **Show me**. Then **Together**, then **Seven**. Then **Walk them with the band** | Whether you see one neck afterward and not five boxes. Whether four bars to a box is a good pace |
 | Open *Show* under the neck, *Same home, other mood*, and set **Your turn** to *Faint* | New since yesterday: the band's phrase leaves out the one note that tells the two scales apart. You play it |
 | *Show*, *Pentatonic alone*, one box, **Your turn**, *From memory*, with **Listen** on | Whether ink that waits for you is a better drill than being shown |
-| **Band**, **Soloist**, *Trades fours*. Then open the song's name and **Save as sound** | Whether the file has the soloist in it. It didn't until tonight |
+| While one of those tracks is open: **Band**, **Soloist**, *Trades fours*. Then open the track's name at the top and **Save as sound**. It took two minutes here | Whether the file has the soloist in it. It didn't until tonight |
 | The same app song both ways: **Band**, then **Played by** | Whether your songs should move to the new band |
 | Leave an idea open, close the window, start again. Then follow **Where next** three times | Whether it leads somewhere you wanted to go |
 | **Library**, **Theory map**. Follow three links from a word you know | Whether it beats typing the word in Find |
