@@ -17,11 +17,11 @@ export function tracks(P) {
 
   // ---- Starting one ----
   /** Whatever scale the neck shows, with the style and the players you used last. */
-  function begin(tonic, scale, style) {
+  function begin(tonic, scale, style, visit) {
     const last = is() ? form() : all()[0]?.form, use = style || store.style || over.FIRST[scale], same = last?.style === use, from = last ? { controls: last.controls, soloist: last.soloist, ...(same ? { quiet: last.quiet, fader: last.fader, sound: last.sound } : {}) } : {}; const f = over.make({ tonic, scale, style: use, from, tempo: same ? last.bpm : 0 }), id = 'over:' + Date.now().toString(36); if (style) keep({ style });
-    put([{ id, form: f, at: Date.now() }, ...all()]); P.halt(); P.openSong(get(id)); P.begun(); P.start(0);
+    put([{ id, form: f, at: Date.now() }, ...all()]); if (visit) return visit(get(id)); P.halt(); P.openSong(get(id)); P.begun(); P.start(0);
   }
-  const here = () => { const s = P.state(); return over.can(s.scale) ? { name: over.keyWords(s.tonic, s.scale), go: () => begin(s.tonic, s.scale) } : null; };
+  const here = (s = P.state()) => { return over.can(s.scale) ? { name: over.keyWords(s.tonic, s.scale), go: () => begin(s.tonic, s.scale), visit: show => begin(s.tonic, s.scale, undefined, show) } : null; };
   const button = () => { const h = here(), s = is() && over.home(form()), st = P.state(); return !h || s && s.tonic === st.tonic && s.scale === st.scale ? null : el('button.over', { 'data-k': 'over', title: 'The band starts, and the neck stays where it is', on: h.go }, PLAY(), `Play over ${h.name}`); };
 
   // ---- Changing one ----

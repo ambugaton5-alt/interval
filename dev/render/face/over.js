@@ -99,7 +99,14 @@ export const round = r => { const a = [r.faster && `${r.faster} faster`, r.turn 
 const SAID = [['phrygianDominant', 'phrygian dominant'], ['lydianDominant', 'lydian dominant'], ['harmonicMinor', 'harmonic minor'], ['melodicMinor', 'melodic minor'], ['minorPentatonic', 'minor pentatonic'], ['majorPentatonic', 'major pentatonic'], ['dorian', 'dorian'], ['phrygian', 'phrygian'], ['lydian', 'lydian'], ['mixolydian', 'mixolydian'], ['locrian', 'locrian'], ['blues', 'blues scale'], ['minorPentatonic', 'pentatonic'], ['minor', 'minor'], ['major', 'major']];
 export function ask(q) {
   const t = ' ' + plain(q).toLowerCase().replace(/[,.]/g, ' ').replace(/\s+/g, ' ').trim() + ' ', NOTE = '([a-g])(#|b| sharp| flat)?(m|min)?(?= )', k = new RegExp(' (?:in|over) ' + NOTE).exec(t) || new RegExp('^ ' + NOTE).exec(t) || new RegExp(' ' + NOTE).exec(t); if (!k) return null; const tonic = k[1].toUpperCase() + ({ '#': 's', ' sharp': 's', b: 'b', ' flat': 'b' }[k[2]] ?? '');
-  const rest = t.replace(k[0], ' ').replace(/ (in|over|play|jam|a|an|the|scale|track|backing)(?= )/g, ' ').replace(/ blues scale /, ' blues scale '), s = SAID.find(x => rest.includes(' ' + x[1] + ' ')), left = (s ? rest.replace(s[1], ' ') : rest).trim().split(/\s+/).filter(Boolean); if (!s && !k[3] && !left.length) return null;
+  const rest = t.replace(k[0], ' ').replace(/ (in|over|play|jam|a|an|the|scale|track|backing)(?= )/g, ' ');
+  // Leave “blues in E” and “slow blues” as style names. With another style,
+  // “blues” names the scale, just as “Dorian” does in “D Dorian funk”.
+  const words = rest.trim().split(/\s+/).filter(Boolean);
+  const s = SAID.find(x => rest.includes(' ' + x[1] + ' ')) ||
+    (words.includes('blues') && words.length > 1 && !words.includes('slow') ? ['blues', 'blues'] : null);
+  const left = s ? rest.replace(' ' + s[1] + ' ', ' ').trim().split(/\s+/).filter(Boolean) : words;
+  if (!s && !k[3] && !left.length) return null;
   let style = null; if (left.length) { const all = SHELF.flatMap(x => x[1]), of = id => (styleName(id) + ' ' + id).toLowerCase(), fits = all.filter(id => left.every(w => of(id).split(/[^a-z0-9]+/).some(x => x.startsWith(w)))), w = left.join(' '); style = w === 'blues' ? 'shuffle' : w === 'jazz' ? 'swing' : fits.sort((a, b) => (of(b).startsWith(w) || b === w) - (of(a).startsWith(w) || a === w) || styleName(a).length - styleName(b).length)[0] ?? null; if (!style) return null; }
   return { tonic, scale: s ? s[0] : k[3] ? 'minor' : /shuffle|slowblues/.test(style) ? 'blues' : HARD.includes(style) ? 'minor' : 'major', style };
 }

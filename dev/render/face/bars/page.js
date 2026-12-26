@@ -32,7 +32,11 @@ export function bars(P, K) {
 
     // ---- Said out loud ----
     const sec = b => { const bar = Math.floor(mod(b, total) / n + 1e-6), s = D.sections.findLast(x => x.from <= bar) ?? D.sections[0]; return { s, bar: bar - s.from + 1 }; }, eighth = /\/8$/.test(D.metre);
-    const beat = b => { const x = mod(b, n), k = Math.floor(x + 1e-6), f = x - k, one = k + 1; return f < .02 ? `beat ${one}` : eighth ? `just after beat ${one}` : Math.abs(f - .5) < .02 ? `the “and” of ${one}` : Math.abs(f - .25) < .02 ? `the “e” of ${one}` : Math.abs(f - .75) < .02 ? `the “a” of ${one}` : f < .5 ? `the second of three on ${one}` : `the last of three on ${one}`; }, spot = b => `${beat(b)} of bar ${sec(b).bar}`;
+    const beat = b => { const x = mod(b, n), k = Math.floor(x + 1e-6), f = x - k, one = k + 1; return f < .02 ? `beat ${one}` : eighth ? `just after beat ${one}` : Math.abs(f - .5) < .02 ? `the “and” of ${one}` : Math.abs(f - .25) < .02 ? `the “e” of ${one}` : Math.abs(f - .75) < .02 ? `the “a” of ${one}` : f < .5 ? `the second of three on ${one}` : `the last of three on ${one}`; }, spot = b => {
+      // The landing stroke can be bar one of the following section.
+      const { s, bar } = sec(b);
+      return `${beat(b)} of bar ${bar}${s !== sec(first * n).s ? ' of ' + s.name : ''}`;
+    };
     const span_ = v => v < .3 ? 'a quarter of a beat' : v < .4 ? 'a third of a beat' : v < .6 ? 'half a beat' : v < .9 ? 'most of a beat' : v < 1.2 ? 'one beat' : v < 1.7 ? 'a beat and a half' : `${num[Math.round(v)] ?? Math.round(v)} beats`;
     const called = (a = first, k = size) => { const x = sec(a * n), y = sec((a + k - 1) * n); return x.s === y.s ? k === 1 ? `Bar ${x.bar}` : k === 2 ? `Bars ${x.bar} and ${y.bar}` : `Bars ${x.bar} to ${y.bar}` : `Bar ${x.bar} of ${x.s.name} to bar ${y.bar} of ${y.s.name}`; };
     const hardest = () => { const v = sight(E.win), m = v.crux; if (!m || m.moved < 1) { const k = Math.round(v.list.filter(q => !q.land).length / size); return `Your fretting hand has nowhere to go. The work is in the pick: ${num[k] ?? k} ${k === 1 ? 'stroke' : 'strokes'} a bar.`; } const c = v.spans.findLast(q => q.b <= m.b + .02), beats = m.time / S, low = l => { const f = l.filter(x => !x.free).map(x => x.f); return f.length ? Math.min(...f) : null; }, was = v.spans[v.spans.indexOf(c) - 1], jump = was && low(was.notes) != null && low(c.notes) != null ? low(c.notes) - low(was.notes) : 0;
