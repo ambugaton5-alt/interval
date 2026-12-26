@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The lit tank</title>
+<meta name="claude:search" content="A tank of water where music is played as glowing ink. Every note pours ink that lights the water, the stone and the other ink. Choose a recorded loop or eight short guitar phrases, press play, and switch between night and day. A trial page for a guitar practice app.">
+<style>
+/* The page is the app's own sheet. The tank draws it on #ground, with its light falling there; these flat colors are its average, for the moment before that and for a browser that can't. */
+@font-face{font-family:RoomSans;src:url(../../../../fonts/folio-instrument-normal-2ee17598a9.woff2);font-weight:400 700}
+@font-face{font-family:RoomNews;src:url(../../../../fonts/folio-newsreader-normal-6e4f2958c3.woff2);font-weight:400 700}
+:root{color-scheme:dark;--bg:#232120;--ink:#e2d8c5;--quiet:#ada28d;--line:#e2d8c526;--on:#1d1b18}
+:root.day{color-scheme:light;--bg:#cbc6bd;--ink:#25201c;--quiet:#5a5046;--line:#25201c2b;--on:#f6f2ea}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:450 16px/1.45 RoomSans,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit;background:none;border:0;height:44px;border-radius:9px;cursor:pointer}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>#ground{position:fixed;inset:0;width:100%;height:100%;z-index:-1}.tank{position:relative;margin:clamp(16px,3.6vw,56px) clamp(14px,4vw,64px) 0;height:clamp(200px,44vw,calc(100vh - 190px));border-radius:14px;overflow:hidden}.tank canvas,.tank video{position:absolute;inset:0;width:100%;height:100%;display:block}.tank video{object-fit:cover}.tank [hidden]{display:none}#say{min-height:1.5em;margin:12px 18px 0;text-align:center;font:500 clamp(19px,2.2vw,27px)/1.2 RoomNews,Georgia,serif}</style>
+<canvas id="ground" aria-hidden="true"></canvas><div class="tank"><canvas id="wet"></canvas><video id="film" src="film.mp4" playsinline controls hidden></video></div><div id="say" aria-live="polite"></div>
+<style>.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}.bar #go{background:var(--ink);color:var(--on);padding:0 24px;font-weight:600}.bar button[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--ink) inset}.bar button:not(#go){padding:0 14px}.bar label{display:flex;align-items:center;gap:6px;color:var(--quiet)}.bar select{padding:0 6px;color:var(--ink);background:var(--bg)}#rate{margin-left:auto;color:var(--quiet);font-variant-numeric:tabular-nums}</style>
+<div class="bar"><button id="go" type="button">Play</button><span id="pieces" role="group" aria-label="What is played"></span><button id="light" type="button" aria-pressed="false">Day</button><label for="fine">Detail <select id="fine"><option value="auto">As this device can</option><option value="low">Low</option><option value="mid">Medium</option><option value="high">High</option><option value="most">All of it</option></select></label><span id="rate"></span></div>
+<style>.key{max-width:1080px;margin:0 auto;padding:26px 18px 60px}.key h1{font:560 32px/1.05 RoomNews,Georgia,serif;margin:0 0 14px}.key dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 34px;margin:0}.key div{border-top:1px solid var(--line);padding:11px 0}.key dt{font-weight:620}.key dd{margin:0;color:var(--quiet)}</style>
+<section class="key"><h1>How to read the ink</h1><dl id="key"></dl></section>
+<script type="module" src="./show.js"></script></body></html>

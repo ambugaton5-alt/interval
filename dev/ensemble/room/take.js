@@ -56,7 +56,7 @@ export class Take extends EventTarget {
   }
   /** Everything struck since the last time this was asked, with where everybody stands counted in. */
   strikes() {
-    const c = this.current(); if (!c) { this.told = null; return []; } const N = this.song.notes, out = [], a = this.told?.run === c.run ? this.told.take : c.take - .02; this.told = { run: c.run, take: c.take }; let i = lower(N, a); for (; i < N.length && N[i][1] <= c.take; i++) { const [w, t, d, m, v, art] = N[i], s = this.strips[w], h = this.heard(w, c.card, c.barInCard); if (!s || s.off || !h) continue; out.push({ w, m, v: Math.min(1.3, v * h * 10 ** (s.db / 40)), d, art: art || null, t: t - c.take, pan: s.pan }); } return out;
+    const c = this.current(); if (!c) { this.told = null; return []; } const N = this.song.notes, out = [], a = this.told?.run === c.run ? this.told.take : c.take - .02; this.told = { run: c.run, take: c.take }; let i = lower(N, a); for (; i < N.length && N[i][1] <= c.take; i++) { const [w, t, d, m, v, art, hand] = N[i], s = this.strips[w], h = this.heard(w, c.card, c.barInCard); if (!s || s.off || !h) continue; out.push({ w, m, v: Math.min(1.3, v * h * 10 ** (s.db / 40)), d, art: art || null, t: t - c.take, pan: s.pan, ...hand }); } return out;
   }
   can(what) { return ['mix', 'cue', 'solo', 'order'].includes(what); }
 }

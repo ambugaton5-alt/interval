@@ -76,6 +76,8 @@ Studies that decided something: people set two values at once 9 % faster on a pa
 
 ## The water
 
+**Since the afternoon of 26 December the PC has another tank, [`lit/`](lit/README.md)**, lit by its own ink. The table below is about the first one, which is still there with `?ink=tank`.
+
 Left to right is four bars, up is higher, and color is what the note is to the chord: root, home, the note that makes the scale, in the chord. A held note draws ink for as long as it lasts. The drums have no ink. They move the water.
 
 | | The old one (`band-response.js`) | On the PC (`ink.js`) | On a phone (`ink-flat.js`) |
