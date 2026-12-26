@@ -59,9 +59,11 @@ node dev/ensemble/blind.mjs --read --loop '{"style":"metal","bpm":140,"key":"E m
 node dev/ensemble/blind.mjs --out ../pairs --no 1 --loop '{…}' --one '{"yours":false}' --two '{"yours":true}'       # a blind pair
 ```
 
-The learning step also wants two sets from other sites, 456 jazz solos (Weimar) and 360 guitar takes (GuitarSet). Where those sites are blocked it goes on without them. **If GitHub is blocked too, stop and tell Owner:** without the books you only hear the old band.
+Rehearsed from a clean folder on 26 December: 13 minutes on two slow cores, and both books come out. The learning step also wants two sets from other sites, 456 jazz solos (Weimar) and 360 guitar takes (GuitarSet). Where those sites are blocked it goes on without them. **If GitHub is blocked too, stop and tell Owner:** without the books you only hear the old band.
 
 Free material nobody has used yet: 34 dry guitar and bass performances, 48 kHz, in `library/inputs` of [tone-3000/nam-wasm](https://github.com/tone-3000/nam-wasm) (MIT). They fetch fine from GitHub.
+
+Not here, and only Owner can ask for them: DadaGP (26,181 Guitar Pro songs), ProgGP (173 progressive metal songs) and GOAT (5.9 hours of dry electric guitar with its tab). Don't plan on having them, and leave room for them. `dev/ensemble/tab-read.mjs` reads the first two.
 
 **Three places to plug in.** Anything that fills one of these works with the rest of the app, and your part and mine can be combined later:
 

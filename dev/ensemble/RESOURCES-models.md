@@ -81,6 +81,7 @@ Only the user can decide on, or do, any of these.
 |---|---|---|
 | **GOAT**, https://zenodo.org/records/15690894 | A Zenodo request with a description. CC BY-NC 4.0 | Yes, if anyone retrains a guitar listener |
 | **DadaGP**, 26,181 Guitar Pro songs | An email to the authors, for research purposes | Rock vocabulary with techniques. Tab has little human timing |
+| **ProgGP**, 173 progressive metal songs (Gojira 27, Between the Buried and Me 23, Dillinger Escape Plan 19, Mastodon 17, Periphery 5), https://github.com/otnemrasordep/ProgGP. Checked 26 December 2026: the page holds no songs, only how to ask | An email to Jackson Loth or Pedro Sarmento, for research purposes | **Yes, the best match for what Owner plays.** The same people answer for DadaGP and GOAT, so one email covers all three. `tab-read.mjs` reads it already |
 | **MuScriptor**, https://huggingface.co/MuScriptor/muscriptor-large | A Hugging Face account and sharing contact details. CC BY-NC 4.0 | Could turn recordings the user already owns into band MIDI, offline |
 | **JASCO**, https://huggingface.co/facebook/jasco-chords-drums-melody-1B | An account and manual approval. CC BY-NC 4.0 | It truly accepts timed chords, but makes only 10-second clips |
 | **MIDI-GPT** (1.87 GB) and **GigaMIDI** (29.5 GB), https://huggingface.co/Metacreation | An account and agreement. CC BY-NC 4.0 | GigaMIDI is broad but mixed in quality. MIDI-GPT's chord control: not verified |

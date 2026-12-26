@@ -1,4 +1,4 @@
-# The band's brain · 25 Dec 2026 · Claude, in the cloud · `claude/band-brain`
+# The band's brain · 26 Dec 2026 · Claude, in the cloud · `claude/band-brain`
 
 Branched from `one-neck`. Everything here is in `dev/src/ensemble`, `dev/ensemble` and their tests. Nothing in `dev/render/face`, `dev/corpus` or the built files was touched.
 
@@ -37,17 +37,41 @@ node dev/render/face/serve.mjs --open
 - `?band=old` in the page's address is the old band everywhere, `?band=new` the new one wherever it has teachers.
 - **Nobody has heard this through the full sample library.** Levels were set with the small sounds on the cloud machine.
 
+## Since the night of 26 December
+
+Owner: “Pair 10 tie, 11 b, 12 b. The realism and instrument sound are the things holding it back the most.” Then: “I'm aiming for engineering breakthroughs, not just a narrow single genre riff contest.”
+
+- **The new soloist won both its pairs** (11 metal, 12 prog). `leads` stays on. The swing pair (10) became a tie, and swing stays with the new band.
+- **Astra works on the same problem beside us**, from the same files: [the brief](jobs/astra-band.md), branch `codex/band-leap`. It says what counts as a breakthrough, what he has said by ear, what failed and where to plug in. Whatever wins by ear goes in, whoever made it.
+- **The new band hears you now** (`hears`, on, unheard). It ignored you before. It goes by where you are against your own usual playing: at the top of a build it plays its strong part, and at a whisper its quiet one, whatever the form had planned. It opens and closes the hats, plays harder or softer, leaves room when you play a lot, and in heavy music can play a phrase of yours back in unison. With listening off nothing changes, note for note.
+- **Every guitar note has several recordings** (`takes`, off, unheard). It had one: in a metal loop 208 palm mutes came from 9 recordings, and the left and right guitars played the same file 280 times out of 280. Now 21, and 2 of 280. Held notes in a solo can have a guitarist's real vibrato. The extra takes were in the repository all along (`inst/lead-takes`, Guitar-TECHS, CC BY 4.0). Drums, bass and percussion stop repeating themselves too.
+- **A tool for blind pairs, and for reading the notes:** `dev/ensemble/blind.mjs`. It keeps the key outside the folder it sends from, and refuses to write into the repository.
+
+**Do people in a band follow the soloist?** Hardly, from bar to bar. In 527 real rock, metal, prog and blues solos and 1,268 recordings of jazz trios the drums and bass go their own way (correlations near .05). So there is no drummer here who jumps at every phrase. The band follows over sections.
+
+| Live, with a pretend guitarist who builds for sixteen bars and then whispers | Before | Now |
+| --- | --- | --- |
+| What the band plays at his peak | Its quiet break | Its peak |
+| At his whisper | Its peak, or its return | Its break |
+| Kick and snare, loudest against quietest | The same | .94 against .64 in metal, .70 against .60 in swing |
+| Late notes, four styles | None | None. The nearest was sent 90 ms ahead. The longest thought was 62 ms |
+
+**What limits it now, in order:** the sound of the instruments and the hands on them, which waits for the PC. Then that every player is chosen and fitted one after another. The next big step for the writing is one model that hears the whole band at once, tried small here and trained properly on the PC's graphics card.
+
+**Both books can be made from nothing** in a clean folder with the scores from GitHub alone: 13 minutes on the cloud machine. Without the Weimar and GuitarSet sites the soloist learns from 2,926 solos instead of 3,545, and no horn players.
+
+**Data worth asking for:** ProgGP, DadaGP and GOAT ([what they are](../../ensemble/RESOURCES-models.md)). Only Owner can ask, and he has a draft.
+
 ## Waiting for his ears
 
-**Pairs 11, 12 and 13**, sent 25 December in the evening. The key is outside the repository until he has answered.
-
-- 11 and 12: which solo would you rather hear? The old soloist and the new one over the same band. Metal in D Dorian, and melodic prog in B minor. Choice: `leads`.
-- 13: which band would you rather practice over? Metal in E minor, with and without the known bands as teachers. Choice: `bands`.
+**Pair 13**, sent 25 December: which band would you rather practice over? Metal in E minor, with and without the known bands as teachers (`bands`). **Pair 14**, sent 26 December: which guitars sound more like people? The same metal loop, note for note (`takes`). The keys are outside the repository.
 
 | Choice | Now | What it is |
 | --- | --- | --- |
 | `people` | Metal, prog, rock, swing | The new band |
-| `leads`, `own` | On, unheard | The new soloist, with notes of its own |
+| `leads`, `own` | On | The new soloist, with notes of its own. Chosen in metal and prog |
+| `hears` | On, unheard | The new band follows you, section by section |
+| `takes` | Off, unheard | Several recordings for every note |
 | `bands` | Off, unheard | Metal, prog and rock learn from songs by known bands too |
 | `beats` | Prog, melodic prog, jazz metal | Riffs with rhythms of the band's own |
 | `guests` | Off | An easy groove put together from several records. Easy grooves went to the old band, so it can go |
@@ -118,8 +142,8 @@ The best check so far: move a scene onto its own chords. It should come out as i
 | Backbeats left in a bar cut to seven | 95%, and every pickup. It was 90.5% and no pickups |
 | Second half of a prog riff the same as the first | 50%, as in real ones. It was 79% |
 
-- **Tests:** all pass: `ensemble`, `modes`, `soloist` (the three required, 58), and `leads`, `talk`, `tunes`, `people`, `reading`, `band_brain`, `pairs`, `written`, `adapt`, `surprise`, `easier`.
-- **The pages, with the new band on:** `over.cjs` 91,173 right, `scale.cjs` 4,068 checked, none wrong, with both books in them (25 December, evening). Run them by themselves: beside other work `over.cjs` counts late notes as wrong. In the cloud, set `IV_MADE` to the folder with the book first, or the page plays the old band and the checks say nothing about the new one.
+- **Tests, 26 December:** 159 pass: `ensemble`, `modes`, `soloist` (the three required, 58), and `hears`, `leads`, `people`, `talk`, `tunes`, `surprise`, `pairs`, `reading`, `written`. On 25 December also `band_brain`, `adapt`, `easier`.
+- **The pages, with the new band on:** `over.cjs` 91,174 right, `scale.cjs` 4,068 checked, none wrong, with both books in them (26 December, 02:00). Run them by themselves: beside other work `over.cjs` counts late notes as wrong. In the cloud, set `IV_MADE` to the folder with the book first, or the page plays the old band and the checks say nothing about the new one.
 
 ## For the lesson pages: idea pairs
 
@@ -178,7 +202,8 @@ He wants large, dynamic sample libraries, and to do that part when his PC is on.
 
 ## Next
 
-1. **His answers to pairs 11, 12 and 13.** Set `now`, write the date and his words in `heard`, and take the losers out.
-2. **On the PC:** the sounds above, then one metal, one prog, one jazz and one Dorian loop through them. Set the levels there: `faders.mjs` holds how loud each instrument comes out, measured, and how loud he liked it.
-3. Tone, toward Archetype: Plini. The bass rigs stay.
-4. Easy grooves and jazz again, now that they are read right: today's band against the new one.
+1. **His answers to pairs 13 and 14.** Set `now`, write the date and his words in `heard`, and take the losers out.
+2. **One model of the whole band:** cut the learned songs into bars with every part in them, train a small one here, and see whether it gets steadily better with size and with songs. If it does, train it on the PC's RTX 4080. If it doesn't, drop it.
+3. **On the PC:** the sounds above, then one metal, one prog, one jazz and one Dorian loop through them. Set the levels there: `faders.mjs` holds how loud each instrument comes out, measured, and how loud he liked it.
+4. Tone, toward Archetype: Plini. The bass rigs stay.
+5. Easy grooves and jazz again, now that they are read right: today's band against the new one.
