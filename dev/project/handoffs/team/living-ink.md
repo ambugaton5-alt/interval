@@ -2,7 +2,9 @@
 
 **Joined with `one-neck` · 26 December 2026, on Owner's word.** The light, the colours and the neck stand beside the study lamp. The eight clashes were two additions side by side each time. The last `one-neck` without this is 7b44762. The lamp was looked at over lit pieces, by night and by day: the pool, the pieces' own light and lit ink add up, and none washes the others out.
 
-**Evidence on the joined tree.** `press` 33, `pens` 33, `inks` 256, `signs` nothing covered, `warpline` 1970, `waits` 81194, `model` 7639383, `menu` 5031, `more` 163373222, `stage` 712, `ideas` 1056, `away` 5, `voices` 2195, `pictures` no issues, `point` 5307, `clay` 8, none failed. `lamp` 18, none wrong, with 8 paths a pixel, not its usual 512, which did not end here in 25 minutes. Its clay by night is off by 48% on the whole at that few paths, and by the same on 7b44762 without this work. Not run: `bars`, `homes`, `places`, `over`.
+**And with the grips (e17210d)**, which landed while the first join was being tested. One clash, in `model.js`, two additions. After it: `cards` 7347, `grips.test` and `touch.test`, `press`, `model`, `menu`, `stage`, `ideas`, `voices`, `signs` and `inks` pass, and the whole page was looked at in the plain drawing. For the grips session: `GRIPS.md` says the large neck draws its strings about 2.1 to 1. It is 3.3 to 1 now (`gauge()` in board.js).
+
+**Evidence on the joined tree, before the grips.** `press` 33, `pens` 33, `inks` 256, `signs` nothing covered, `warpline` 1970, `waits` 81194, `model` 7639383, `menu` 5031, `more` 163373222, `stage` 712, `ideas` 1056, `away` 5, `voices` 2195, `pictures` no issues, `point` 5307, `clay` 8, none failed. `lamp` 18, none wrong, with 8 paths a pixel, not its usual 512, which did not end here in 25 minutes. Its clay by night is off by 48% on the whole at that few paths, and by the same on 7b44762 without this work. Not run: `bars`, `homes`, `places`, `over`.
 
 **Added and pushed · 25 December 2026, late evening.** On Owner's word: the light, the colours and the neck itself. What and why: [the report](../jobs/living-ink.md), `INK.md` under *What the marks mean*, *The neck itself* and *Whose light*.
 

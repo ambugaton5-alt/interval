@@ -40,7 +40,7 @@ If it says **Your saves can't be read**, press that, keep the file, and stop the
 
 **On your way out:** close the page and double-click `Time the neck.cmd` in the same folder. It takes under five minutes and wants the PC to itself, so go and get a coffee. Its first line says whether the neck holds 60 frames a second with the band playing. Every decision about the light waits for that line.
 
-**Then `Time the light.cmd`**, beside it, a few minutes more. The study light is a real lamp now. It has never run on a graphics card, so it has a timing of its own. It is dark in every song, so the first timing is about the neck, and only this one is about the lamp. If the page stutters somewhere, press the lamp at the top right, **Off**, and try again: still there, it wasn't the lamp.
+**Then `Time the light.cmd`**, beside it, a few minutes more. The study light is a real lamp now. It has never run on a graphics card, so it has a timing of its own. It is dark in every song, so the first timing is about the neck, and only this one is about the lamp. If the page stutters somewhere, press the lamp at the top right, **Off**, and try again: still there, it wasn't the lamp. In a song, then press **Grips** above the bars, which puts the chord charts away: still there, it wasn't the charts.
 
 Watch the neck while the band plays in 1 and 2 as well. If it stutters, say in which style.
 
@@ -62,12 +62,13 @@ Say what you hear in plain words. *Bass too loud in funk* is enough to work from
 | Leave an idea open, close the window, start again. Then follow **Where next** three times | Whether it leads somewhere you wanted to go |
 | **Library**, **Theory map**. Follow three links from a word you know | Whether it beats typing the word in Find |
 | Open `http://127.0.0.1:41731/ink.html` in Chrome while the page is running. Then **Three-string triads** under *Show*, close up, by day and by night | Whether the ink looks printed |
+| Press a chord above a song's bars, or open one in **Library**. Press its chart, press one finger, hold it, run across the strings slowly and fast. By day and by night | New on Saturday morning: the chord charts are redrawn and can be played. Whether the strum feels right under your hand, whether a lit finger reads from your chair, and whether anything stutters |
 | **Tools**, **Tuner**, then **Listen** and a slow scale | Whether it hears the guitar through your interface |
 | Five exercises in **Practice**, any five | Which stay |
 
 ## Kept apart on purpose
 
-The redrawn chord grips, and the improviser the band session began on Friday evening. Neither is finished.
+The improviser the band session began on Friday evening. It isn't finished.
 
 ## What nobody has checked
 
@@ -79,6 +80,8 @@ Any sound, by ear. The real sample library: levels were balanced with stand-ins.
 - **The band is thin, or the wrong instruments.** The page didn't find `G:/interval-sounds` and used the app's own recordings. The black window says so.
 - **Gaps in the sound.** Note the style. `node dev/ensemble/live/check.mjs funk 30` times that one alone.
 - **You want yesterday's band everywhere.** While the page is running, open `http://127.0.0.1:41731/stage.html?band=old` in Chrome. `?band=new` turns on everything, heard or not. Your own songs aren't in that window.
+
+- **You want the page without the new chord charts.** They joined on Saturday morning. `git checkout 7b44762` in `C:\dev\one-neck` is the page before them, and `git checkout one-neck` brings them back.
 
 ## Two fixes that live elsewhere
 
