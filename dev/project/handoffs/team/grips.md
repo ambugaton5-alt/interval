@@ -1,6 +1,6 @@
-# Grips · Claude · claude/grips, joined with one-neck 7b44762
+# Grips · Claude · joined into one-neck
 
-**Finished as far as it goes without Owner's screen · 25 December 2026.** A design for the chord fingering charts, working in the page. Not merged, not deployed, not seen on a graphics card, not heard through real speakers and not played with a guitar.
+**Finished as far as it goes without Owner's screen, and joined into `one-neck` on Owner's word, early on 26 December 2026.** "Can we seamlessly merge it?" `one-neck` had not moved since 7b44762, so nothing clashed, and 7b44762 is the page without it. SATURDAY.md says what is new and how to go back. A design for the chord fingering charts, working in the page. Not deployed, not seen on a graphics card, not heard through real speakers and not played with a guitar.
 
 **Read first.** AGENTS.md, ONE-NECK.md, SCENE.md, INK.md, INK_CANON.md, MARKERS.md, GUIDE.md, NAMES.md, DIAGRAM_RESEARCH.md, `team/living-ink.md`, ADR-085.
 
@@ -24,11 +24,11 @@
 
 **For the ink session.** On the neck a printed note that sounds is still kept low by day. If Owner likes this, he may want the same there. Nothing on the neck was touched.
 
-**Tested.** On 25 December, joined with `one-neck` 7b44762, drawn flat in a headless browser, muted, none failed: `places` 824 checks, `cards` 7,347, `playing` 3,004, `stage` 712, `ideas` 1,056, `menu` 5,031, `waits` 81,194, `touch.test` 17, `grips.test` 3. After the last small change (the clock when a hold is the very first touch) only `cards`, `playing` and the two last were run again. The gestures were also done with a mouse and a touch on the real page and the times read from what was handed to the browser's sound. After the second round, and not since: `figures` 26,300 and `voices` 2,195. `chords` said 4 of 62 million; it reads only engine files that this branch does not touch.
+**Tested.** On 26 December, on exactly what joined `one-neck`, drawn flat in a headless browser, muted, none failed: `waits` 81,194 checks, `figures` 26,300, `cards` 7,347, `menu` 5,031, `playing` 3,004, `voices` 2,195, `ideas` 1,056, `places` 824, `stage` 712, `touch.test` 17, `grips.test` 3. The gestures were also done with a mouse and a touch on the real page, and the times read from what was handed to the browser's sound. `chords` said 4 of 62 million on the 25th, and it reads only engine files that this branch does not touch. (`voices` takes a section's name as its argument, not a port: given a port it checks nothing and says 0 failed.)
 
 **Found and mended.** Until this round a chart taken off the page while its strings rang went on drawing for ever, out of sight. After many songs the neck was late to the next bar, which `places` saw 8 to 14 times. A chart now draws only when `light()` brings a change, and `cards` checks that one that is gone stands still.
 
-**Risks.** A lit chart takes about .9 ms a frame to redraw on two processor cores with no graphics card; only the chart being heard lights. Not timed on the RTX 4080. The clay is traced at 9 pixels a millimetre, so a chart larger than about 90 pixels a string looks soft.
+**Risks.** A lit chart takes about 3.7 ms a frame to redraw on two processor cores with no graphics card (about 1.2 before the light of the seventh round); only the chart being heard lights. Not timed on the RTX 4080. The clay is traced at 9 pixels a millimetre, so a chart larger than about 90 pixels a string looks soft.
 
 **For the band session, when convenient.** The band's guitarist and the card don't always hold the same grip. Where his part names a grip, `gripAt` in `stage.js` is the one place to ask for it.
 

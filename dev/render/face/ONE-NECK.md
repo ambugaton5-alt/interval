@@ -57,7 +57,7 @@ A new page needs an entry in `LIST`, a factory in `MAKE`, a drawing in `thumb`, 
 
 25 December. The chords under the neck stand on cards again, as Owner settled them on 6 December: the same plain card for all, the chord large, its numeral, and what it does in a word (home, away, tension) over a short rule of that colour. Four dyed cards in a row pulled the eye off the neck. The chord that sounds is lifted and lit. `doing(numeral, scale)` in `circle/ring.js` decides the word: a dominant seventh on II, III, VI or VII pulls, whatever its step.
 
-A grip stands on the card with what each string is of the chord under it, whenever there is room. **Grips** puts them away, or asks for them where the page left them out. A section too crowded for cards goes back to plain rows, so that every bar stays in view. `tools/cards.cjs` reads every card of every song at three sizes.
+A grip stands on the card with what each string is of the chord under it, whenever there is room. **Grips** puts them away, or asks for them where the page left them out. A section too crowded for cards goes back to plain rows, so that every bar stays in view. `tools/cards.cjs` reads every card of every song at three sizes. The charts are redrawn since 26 December, and every one of them can be played: press, hold, or run across the strings. [GRIPS.md](grips/GRIPS.md) has all of it.
 
 ## Small things that came back
 
@@ -84,7 +84,7 @@ A grip stands on the card with what each string is of the chord under it, whenev
 | Tools: ten or more | Tuner, Metronome, Circle of Fifths, Mode ruler. Compare and Measure are choices in Show |
 | Library and Practice as pages | Beside the neck. Any chord, figure or loop in a lesson borrows it |
 | Home and the Stand | Pins and recents in Find, favorites in Songs. One fact a day, at the foot of Find while it is empty |
-| One note, Jam's Stand sizes, printing, chord partners, the loop drag | One note in Practice. Desk, Music stand and Across the room in Settings. *Take the neck with you* in Tools. *Change it to* on a chord's page. Drag across the bars |
+| One note, Jam's Stand sizes, printing, chord partners, the loop drag | One note in Practice. Desk, Music stand and Across the room in Settings. *Take the neck with you* in Tools. *Change it to* on a chord's page. Drag across the bars, from chord name to chord name: a drag over a chart strums it |
 
 `tools/menu.cjs` walks every state the old tabs could reach and checks that each of their 333 control values is still in reach.
 
