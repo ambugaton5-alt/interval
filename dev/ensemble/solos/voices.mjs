@@ -53,17 +53,23 @@ export function line(N) { const out = []; for (const n of N) { const p = out.at(
 
 // ─── Leads out of the band scores ───────────────────────────────────────────
 const GENRE = [[/metal/i, 'metal'], [/^rock$/i, 'rock'], [/blues/i, 'blues'], [/fusion/i, 'fusion'], [/funk|soul|r&b|rap|disco|house/i, 'funk'], [/bossa|samba|latin|salsa|cuba|reggae|tango|flamenco/i, 'latin'], [/jazz|swing|big band|modal|bop|duo|trio|quartet|free/i, 'jazz'], [/country|folk|gospel|ballad/i, 'folk']];
-/** Lead lines from the band scores, with the chords they were played over and what the wheel did to each note. */
+/** What the pitch wheel did to one note, or nothing. `C`: the clock of the file. */
+export const wheel = (n, C) => { const t0 = C.sec(n.t), z = C.sec(n.t + n.d), W = n.w; let a = 0, b = W.length; while (a < b) { const k = (a + b) >> 1; if (W[k][0] <= n.t + 1e-4) a = k + 1; else b = k; } const L = a ? [[0, W[a - 1][1]]] : [[0, 0]]; for (let i = a; i < W.length && W[i][0] < n.t + n.d; i++) L.push([C.sec(W[i][0]) - t0, W[i][1]]); return L.length === 1 && Math.abs(L[0][1]) < .2 ? null : gesture(L, z - t0); };
+/** The lead lines in one score that has been read, with the chords they were played over, what the wheel did to each note, and the bars in which somebody sings. */
+export function leadsIn(x, { id, src, kind, title = '', key = null, by = null }) {
+  const len = med(x.bars.map(b => b[1])), out = []; if (![3, 4, 5, 6, 7].includes(len) || x.bars.filter(b => b[1] !== len).length > x.bars.length * .25) return out; let sung = null;
+  for (const q of x.parts) {
+    if (['drums', 'bass', 'voice'].includes(q.role) || q.fam === 'bass' || q.fam === 'other') continue; const L = line(q.notes.map(n => { const { to = 0, ...h } = n.h || {}; return { t: r3(n.t), d: r3(n.d), m: n.m + to, v: n.v, ...h }; })), two = L.filter(n => n.with).length / L.length, ref = med(L.map(n => n.v)) || .6; if (L.length < 24 || two > .3) continue; for (const n of L) n.v = Math.max(-14, Math.min(12, Math.round(400 * Math.log10(Math.max(.05, n.v) / ref)) / 10));
+    const inside = x.secs.map(s => ({ a: s.a, z: s.z, key: [s.key.home, s.key.mode], job: s.jobs[q.id], mean: (g => g.length ? sum(g.map(n => n.m)) / g.length : 0)(L.filter(n => n.t >= x.bars[s.a][0] - .05 && n.t < x.bars[s.z - 1][0] + x.bars[s.z - 1][1] - .05)) })).filter(s => s.job && s.job !== 'pad' && s.job !== 'comp' && s.job !== 'arp' && (s.job === 'line' || ['heavy', 'clean', 'acoustic', 'reed', 'brass'].includes(q.fam)) && s.mean >= 58); if (!inside.length) continue;
+    if (!sung) { sung = new Set(); for (const v of x.parts) if (v.role === 'voice') { let b = 0; for (const n of v.notes) { while (b + 1 < x.bars.length && n.t >= x.bars[b + 1][0] - .02) b++; while (b > 0 && n.t < x.bars[b][0] - .02) b--; sung.add(b); } } }
+    const C = []; x.beats.forEach((b, i) => { const c = x.chords[i], w = C.at(-1); if (c && (!w || w[1] !== c[0] || w[2] !== c[1])) C.push([r3(b.t), c[0], c[1]]); });
+    out.push({ id: `${id}:${q.id}`, src, kind, inst: q.fam, who: q.name.trim(), title, ...(by ? { by } : {}), bpm: x.bpm, m: len, played: x.played, key: key || [x.key.home, x.key.mode], ones: x.bars.map(b => b[0]), chords: C, n: L, where: inside, ...(sung.size ? { sung: [...sung].sort((a, b) => a - b) } : {}) });
+  } return out;
+}
+/** Lead lines from the band scores. */
 export function leads({ say = () => {} } = {}) {
-  const wheel = (n, C) => { const t0 = C.sec(n.t), z = C.sec(n.t + n.d), W = n.w; let a = 0, b = W.length; while (a < b) { const k = (a + b) >> 1; if (W[k][0] <= n.t + 1e-4) a = k + 1; else b = k; } const L = a ? [[0, W[a - 1][1]]] : [[0, 0]]; for (let i = a; i < W.length && W[i][0] < n.t + n.d; i++) L.push([C.sec(W[i][0]) - t0, W[i][1]]); return L.length === 1 && Math.abs(L[0][1]) < .2 ? null : gesture(L, z - t0); };
   const out = []; for (const p of pieces()) { let x; try { x = readBand(p, { hands: wheel }); } catch (e) { say(`  ${p.id} can’t be read: ${e.message.slice(0, 70)}`); continue; }
-    const len = med(x.bars.map(b => b[1])), heavy = x.parts.some(q => q.fam === 'heavy' && q.role === 'riff' && q.notes.length > 80), kind = p.genre === 'Freedoom' ? heavy ? 'metal' : 'prog' : GENRE.find(([re]) => re.test(p.genre))?.[1] || (heavy ? 'rock' : 'pop'); if (![3, 4, 5, 6, 7].includes(len) || x.bars.filter(b => b[1] !== len).length > x.bars.length * .25) continue;
-    const sung = new Set(); for (const q of x.parts) if (q.role === 'voice') for (const n of q.notes) { let b = x.bars.findIndex(([t, l]) => n.t < t + l); if (b >= 0) sung.add(b); }
-    for (const q of x.parts) {
-      if (['drums', 'bass', 'voice'].includes(q.role) || q.fam === 'bass' || q.fam === 'other') continue; const L = line(q.notes.map(n => { const { to = 0, ...h } = n.h || {}; return { t: r3(n.t), d: r3(n.d), m: n.m + to, v: n.v, ...h }; })), two = L.filter(n => n.with).length / L.length, ref = med(L.map(n => n.v)) || .6; if (L.length < 24 || two > .3) continue; for (const n of L) n.v = Math.max(-14, Math.min(12, Math.round(400 * Math.log10(Math.max(.05, n.v) / ref)) / 10));
-      const inside = x.secs.map(s => ({ a: s.a, z: s.z, key: [s.key.home, s.key.mode], job: s.jobs[q.id], mean: (g => g.length ? sum(g.map(n => n.m)) / g.length : 0)(L.filter(n => n.t >= x.bars[s.a][0] - .05 && n.t < x.bars[s.z - 1][0] + x.bars[s.z - 1][1] - .05)) })).filter(s => s.job && s.job !== 'pad' && s.job !== 'comp' && s.job !== 'arp' && (s.job === 'line' || ['heavy', 'clean', 'acoustic', 'reed', 'brass'].includes(q.fam)) && s.mean >= 58); if (!inside.length) continue;
-      const C = []; x.beats.forEach((b, i) => { const c = x.chords[i], w = C.at(-1); if (c && (!w || w[1] !== c[0] || w[2] !== c[1])) C.push([r3(b.t), c[0], c[1]]); });
-      out.push({ id: `${p.id}:${q.id}`, src: p.genre === 'Freedoom' ? 'freedoom' : 'rwc', kind, genre: p.genre, inst: q.fam, who: q.name.trim(), title: p.title, bpm: x.bpm, m: len, played: x.played, key: [x.key.home, x.key.mode], ones: x.bars.map(b => b[0]), chords: C, n: L, where: inside, ...(sung.size ? { sung: [...sung].sort((a, b) => a - b) } : {}) });
-    } } return out;
+    const heavy = x.parts.some(q => q.fam === 'heavy' && q.role === 'riff' && q.notes.length > 80), kind = p.genre === 'Freedoom' ? heavy ? 'metal' : 'prog' : GENRE.find(([re]) => re.test(p.genre))?.[1] || (heavy ? 'rock' : 'pop'); out.push(...leadsIn(x, { id: p.id, src: p.genre === 'Freedoom' ? 'freedoom' : 'rwc', kind, title: p.title }));
+  } return out;
 }
 export async function everyone(o = {}) { return [...await horns(), ...guitarists(), ...leads(o)]; }

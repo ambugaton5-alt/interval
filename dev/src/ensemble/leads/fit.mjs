@@ -48,17 +48,18 @@ function being(o, m, u, W, how) {
 function moving(d, e, lead = false) { if (lead && Math.abs(e) === 1 && d !== e) return .8 + .3 * Math.abs(d - e); if (e === 0) return d === 0 ? 0 : 1.6 + Math.abs(d) * .1; if (d === 0) return 1.3; const s = Math.sign(d) !== Math.sign(e) ? 1.15 + .12 * Math.abs(d) : 0, a = Math.abs(d), b = Math.abs(e); if (s) return s + .1 * b; if (a <= 2 && b <= 2) return .07 * Math.abs(a - b); return Math.min(2.4, Math.abs(a - b) * (b >= 7 ? .16 : .26)) + (a > 9 && b < 6 ? .8 : 0); }
 
 /**
- * Lay a stretch down. `S`: the solo. `st`: [first bar, last bar, first note, last note]. `W`: the world it goes into. `at(beat)`: where a beat of theirs falls here, in ticks.
+ * Lay a stretch down. `S`: the solo. `st`: [first bar, last bar, first note, last note, landing]: a landing is one note more, on the downbeat after it. `W`: the world it goes into. `at(beat)`: where a beat of theirs falls here, in ticks.
  * o: { lift: how far their notes are moved to begin with, lo, hi, near: the last note played, r, key: whether they thought in the key more than in the chords,
- *      own: from 0, their notes moved over, to 1, notes of its own on their rhythm, ear: { taste, ground, from, center, tag }, what soloists choose, for `own` }
+ *      own: from 0, their notes moved over, to 1, notes of its own on their rhythm, ear: { taste, ground, from, center, tag }, what soloists choose, for `own`,
+ *      apart: the longer it goes the same way as theirs, the more the next same step costs. For solos people would recognize }
  */
 export function fit(S, st, W, at, o) { const g = fitting(S, st, W, at, o); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
 export function* fitting(S, st, W, at, o) {
-  const [, , i0, k0] = st, R = roles(S), N = S.n, L = k0 - i0, { lo, hi, lift, own = 0, r, wide = own ? 14 : 20, ear = null } = o, U = [], X = []; for (let i = i0; i < k0; i++) { const n = N[i], t = at(n.t); if (!Number.isFinite(t)) return null; U.push(W.at(t + clamp(.55 * n.d, .04, .6) * T)); X.push(t); }
+  const [, , i0, z0, land = 0] = st, k0 = z0 + land, R = roles(S), N = S.n, L = k0 - i0, { lo, hi, lift, own = 0, r, wide = own ? 14 : 20, ear = null, apart = false } = o, U = [], X = []; for (let i = i0; i < k0; i++) { const n = N[i], t = at(n.t); if (!Number.isFinite(t)) return null; U.push(W.at(t + clamp(.55 * n.d, .04, .6) * T)); X.push(t); }
   const link = (A, j) => { const f = A[i0 + j]; return f >= i0 ? f - i0 : -1; }, kept = U.map((_, j) => link(S.from, j)), twins = U.map((_, j) => link(S.twin, j)), free = own && ear, noise = own ? U.map(() => Float32Array.from({ length: 128 }, () => -Math.log(-Math.log(r() * .98 + .01)) * .32 * own)) : null, held = 1 - .62 * own, near = 1 - .6 * own;
-  const Q = free ? X.map((t, j) => [t / T - ear.from, Math.max(.05, N[i0 + j].d * (o.time || 1)), 60]) : null, F = free ? frames(Q, { ground: ear.ground, meter: ear.meter, center: ear.center, mode: W.key.mode, key: W.home, tag: ear.tag }) : null, buf = [], sc = new Float64Array(32); let B = [{ c: 0, m: [] }];
+  const Q = free ? X.map((t, j) => [t / T - ear.from, Math.max(.05, N[i0 + j].d * (o.time || 1)), 60]) : null, F = free ? frames(Q, { ground: ear.ground, meter: ear.meter, center: ear.center, mode: W.key.mode, key: W.home, tag: ear.tag }) : null, buf = [], sc = new Float64Array(32); let B = [{ c: 0, m: [], q: 0 }];
   for (let j = 0; j < L; j++) {
-    if (free && j % 6 === 5) yield; const n = N[i0 + j], g = R[i0 + j], u = U[j], e = j ? n.m - N[i0 + j - 1].m : 0, f = kept[j], fp = j && f > 0 && kept[j - 1] === f - 1, base = n.m + lift, H = [];
+    if (j % (free ? 6 : 12) === 5) yield; const n = N[i0 + j], g = R[i0 + j], u = U[j], e = j ? n.m - N[i0 + j - 1].m : 0, f = kept[j], fp = j && f > 0 && kept[j - 1] === f - 1, base = n.m + lift, H = [];
     for (const b of B) {
       const p = b.m[j - 1], twin = twins[j] >= 0 ? b.m[twins[j]] : null, like = fp ? b.m[f] - b.m[f - 1] : null, goal = twin ?? (j ? p + (like ?? e) : base), reach = twin != null ? 2 : j ? Math.max(3, Math.min(6, Math.abs(e))) : 6, a = Math.max(lo, goal - reach), z = Math.min(hi, goal + reach); let top = -1e9, c0 = null;
       if (free && twin == null) { // how likely each note is, and how sure anybody can be here. People are about as surprising as the moment allows: always the likeliest note is a bore
@@ -67,15 +68,19 @@ export function* fitting(S, st, W, at, o) {
         let c = being(g, m, u, W, o); if (c > 50) continue; const d = j ? m - p : 0;
         if (twin != null) c += m === twin ? 0 : 1.2 + .1 * Math.min(6, Math.abs(m - twin)); else if (like != null) c = c * near + moving(d, like) * .9; else { c *= g.k === 'x' ? 1 - .15 * own : g.k === 's' ? 1 - .35 * own : near; if (j) { const out = !u.sc.has(mod(p)) && R[i0 + j - 1].k === 'x'; c += moving(d, e, out) * (out ? 1 : Math.abs(e) >= 5 ? 1 - .3 * own : held); } }
         if (c0) { const more = sc[m - a] - top; c += (more > 0 ? more : -more * .7) * .34 * own; } if (noise && twin == null && like == null) c -= noise[j][m] * (.5 + .5 * g.w);
-        c += Math.abs(m - base) * (j ? .035 * held : .05); if (!j && o.near != null) c += Math.max(0, Math.abs(m - o.near) - 7) * .12; H.push({ c: b.c + c, b, m });
+        c += Math.abs(m - base) * (j ? .035 * held : .05); if (!j && o.near != null) c += Math.max(0, Math.abs(m - o.near) - 7) * .12; let q = 0; if (apart && j && d === e) { q = b.q + follow(e); if (q > 2 && twin == null) c += (q - 2) * .5; } H.push({ c: b.c + c, b, m, q });
       }
     }
-    if (!H.length) return null; H.sort((a, b) => a.c - b.c); const seen = new Set(), next = []; for (const h of H) { const k = h.m + ':' + (h.b.m[j - 1] ?? 0) + ':' + (j > 6 ? h.b.m[j - 6] : 0); if (seen.has(k)) continue; seen.add(k); next.push({ c: h.c, m: [...h.b.m, h.m] }); if (next.length >= wide) break; } B = next;
+    if (!H.length) return null; H.sort((a, b) => a.c - b.c); const seen = new Set(), next = []; for (const h of H) { const k = h.m + ':' + (h.b.m[j - 1] ?? 0) + ':' + (j > 6 ? h.b.m[j - 6] : 0); if (seen.has(k)) continue; seen.add(k); next.push({ c: h.c, m: [...h.b.m, h.m], q: h.q }); if (next.length >= wide) break; } B = next;
   }
   const best = B[0]; return { m: best.m, c: best.c / Math.sqrt(L + 4) / 1.6, per: best.c / L, t: X, u: U, i0, L };
 }
+/** How much one more step in their direction gives them away: a leap a lot, a step up the scale half as much, the same note again nothing. */
+const follow = e => !e ? 0 : Math.abs(e) > 2 ? 1 : .5;
+/** The longest stretch in which every step is theirs, counted that way. Above four, somebody might know the tune. */
+export function quoted(S, g) { let q = 0, most = 0; for (let j = 1; j < g.L; j++) { const e = S.n[g.i0 + j].m - S.n[g.i0 + j - 1].m; q = g.m[j] - g.m[j - 1] === e ? q + follow(e) : 0; most = Math.max(most, q); } return most; }
 /** How far to move a solo so that its home, or its chords, lie on ours: the few best of twelve, by how many of its weighty notes then belong. */
 export function lifts(S, st, W, at, { key = false } = {}) {
-  const [, , i0, k0] = st, R = roles(S), V = new Float32Array(12); for (let i = i0; i < k0; i++) { const n = S.n[i], g = R[i], u = W.at(at(n.t) + clamp(.55 * n.d, .04, .6) * T), w = g.w; for (let k = 0; k < 12; k++) { const pc = mod(n.m + k), rel = mod(pc - u.root); V[k] += w * (g.k === 'x' ? 0 : g.deg != null && STEP[rel] === g.deg && u.sc.has(pc) ? g.k === 'c' && !u.tones.has(pc) ? .5 : 1 : u.tones.has(pc) ? .55 : u.sc.has(pc) ? .3 : -.7); if (key && g.home != null) V[k] += w * (mod(pc - W.home) === g.home ? .5 : 0); } }
+  const [, , i0, z0, land = 0] = st, k0 = z0 + land, R = roles(S), V = new Float32Array(12); for (let i = i0; i < k0; i++) { const n = S.n[i], g = R[i], u = W.at(at(n.t) + clamp(.55 * n.d, .04, .6) * T), w = g.w; for (let k = 0; k < 12; k++) { const pc = mod(n.m + k), rel = mod(pc - u.root); V[k] += w * (g.k === 'x' ? 0 : g.deg != null && STEP[rel] === g.deg && u.sc.has(pc) ? g.k === 'c' && !u.tones.has(pc) ? .5 : 1 : u.tones.has(pc) ? .55 : u.sc.has(pc) ? .3 : -.7); if (key && g.home != null) V[k] += w * (mod(pc - W.home) === g.home ? .5 : 0); } }
   return [...V].map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
 }
