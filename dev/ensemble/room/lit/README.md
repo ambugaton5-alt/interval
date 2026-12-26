@@ -30,7 +30,7 @@ node --test dev/tests/tank_hands.mjs                           the musical rules
 | Attack | A puff that rolls up into a ring, and a flash. A hammered note has neither | `v`, `leg` |
 | Loudness | How much light. Four times as bright from soft to hard | `v` |
 | Sustain | Ink and light run as long as the string does, and fade as it fades | `d`, who plays |
-| Climbing, falling | Warm ink goes on rising, cold ink sinks | The step from the last note of the same player |
+| Climbing, falling | Warm ink goes on rising, cold ink sinks | The step from the last note of the same player. A leap after a rest begins a line and hardly counts |
 | Slide | The nozzle travels from one pitch to the other | `from`, `gms` |
 | Bend | The thread climbs along the real curve of the hand, pulls the water with it, and burns hotter the tighter the string is | `bend` |
 | Vibrato | The thread waves at the hand's own rate | `vib`, or in `bend` when it was traced from a player |

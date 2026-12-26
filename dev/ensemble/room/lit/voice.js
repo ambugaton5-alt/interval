@@ -32,7 +32,7 @@ export class Hands {
   hear(n, t) {
     if (n.y == null) { this.hits.push({ t, x: n.x, v: n.v, lane: n.m, z: .25 + .5 * this.rnd(), dim: n.dim ?? 1 }); if (this.hits.length > 16) this.hits.shift(); return null; }
     const p = this.who[n.w] ||= { way: 0, pace: 0, last: null, t: -9 }, gap = t - p.t, m = n.m ?? 60, strum = gap < .035; let step = 0;
-    if (!strum) { if (p.last != null && gap < 1.6) { step = m - p.last; p.way = p.way * .45 + clamp(step / 3.2, -1, 1) * .75; p.pace = p.pace * .55 + .45 * clamp(1 / gap, 0, 16); } else { p.way = 0; p.pace = 0; } p.way = clamp(p.way, -1, 1); }
+    if (!strum) { if (p.last != null && gap < 1.6) { step = m - p.last; const rest = gap > .55; p.way = p.way * (rest ? .1 : .45) + clamp(step / 3.2, -1, 1) * (rest ? .25 : .75); /* a leap after a rest begins a line, it doesn't continue one */ p.pace = p.pace * .55 + .45 * clamp(1 / gap, 0, 16); } else { p.way = 0; p.pace = 0; } p.way = clamp(p.way, -1, 1); }
     if (n.from != null) p.way = clamp(p.way + clamp((m - n.from) / 3, -.6, .6), -1, 1);
     const o = { ...n, m, t, d: Math.max(.05, n.d), way: p.way, pace: smooth(3.2, 9.5, p.pace), step, low: 1 - clamp((m - 34) / 46), palm: n.art === 'palm', dead: n.art === 'ghost' || n.art === 'dead', z: (LANE[n.w] ?? .5) + (this.rnd() - .5) * .05, ph: this.rnd() * 6.28, side: this.rnd() < .5 ? -1 : 1, dim: n.dim ?? 1, at: null, was: strum ? null : p.at && gap < .9 ? p.at.slice() : null };
     if (!strum || m > (p.last ?? 0)) p.last = m; p.t = t; o.p = p; this.L.push(o); if (this.L.length > 34) this.L.splice(0, this.L.length - 34); return o;

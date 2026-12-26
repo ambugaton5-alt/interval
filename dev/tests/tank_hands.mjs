@@ -16,6 +16,7 @@ test('ink runs as long as the string rings, and its light fades with it', () => 
 test('a line that climbs is warm and rises, a line that falls is cold and sinks', () => {
   const run = ms => play(ms.map((m, i) => [i * .2, N(m, { d: .2 })])), up = run([57, 60, 64, 67, 72]).at(-14), down = run([72, 67, 64, 60, 57]).at(-14); assert.ok(threads(up)[0].heat > .4 && threads(up)[0].v[1] > 0); assert.ok(threads(down)[0].heat < -.4 && threads(down)[0].v[1] < 0);
 });
+test('a leap up after a rest does not make the line that falls from there a warm one', () => { const R = play([[0, N(64, { d: .2 })], [.2, N(69, { d: .3 })], [1, N(76, { d: .2 })], [1.2, N(74, { d: .2 })], [1.4, N(72, { d: .2 })]], 1.6), at = t => threads(R[Math.round(t * 60) + 3]).at(-1).heat; assert.ok(at(1) < .35); assert.ok(at(1.2) < 0); assert.ok(at(1.4) < at(1.2)); });
 test('a bend climbs to the pitch it reaches and burns hotter there', () => {
   const n = N(64, { bend: [[0, 0], [100, 0], [300, 200], [1000, 200]] }), R = play([[0, n]], .9), a = threads(R[2])[0], z = threads(R[30])[0], plain = threads(play([[0, N(64)]], .9)[30])[0]; assert.ok(Math.abs(z.b[1] - a.b[1] - 2 * SEMI * YS) < 1e-6); assert.ok(z.lum > plain.lum * 1.4); assert.ok(threads(R[14])[0].v[1] > .2, 'and pulls the water up on its way');
 });
