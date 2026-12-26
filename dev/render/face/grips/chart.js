@@ -177,7 +177,7 @@ export function chart(grip, opts = {}) {
   function wake() { clearTimeout(idle); if (!busy && !dead) { busy = true; if (performance.now() - last > 60) last = 0; requestAnimationFrame(frame); } }
   const at = e => { const r = base.getBoundingClientRect(), x = (e.clientX - r.left) / o.g, y = (e.clientY - r.top) / o.g, s = clamp(Math.round(G.rig.left ? SIZE.right + G.n - 1 - x : x - SIZE.left), 0, G.n - 1); return { s, x, y, f: G.from + Math.floor((y - TOP()) / SIZE.row), on: G.notes.find(q => q.s === s) ?? null }; };
   n.setAttribute('aria-label', spoken(G)); size(); draw(performance.now()); free();
-  return { n, get grip() { return G; }, at, X: s => X(s) * o.g, Y: f => Y(f - G.from) * o.g, wake,
+  return { n, get grip() { return G; }, at, X: s => X(s) * o.g, Y: f => Y(f - G.from) * o.g, wake, get gap() { return o.g; }, get rows() { return rows(); }, get below() { return o.below; },
     // A new grip at once, or carried there finger by finger.
     set(g) { by = null; G = g; from = null; serial++; if (lamps.length !== g.n) { lamps = new Float32Array(g.n); aim = new Float32Array(g.n); was = new Float32Array(g.n); } seen.clear(); taps.clear(); n.setAttribute('aria-label', spoken(g)); size(); wake(); },
     turn(g) { by = null; if (still.matches || g.n !== G.n) return this.set(g); from = G; G = g; serial++; t0 = performance.now(); seen.clear(); taps.clear(); { const c = change(from, G), far = Math.max(Math.abs(G.from - from.from) * .7, ...[...c.moves, ...c.slides].map(m => Math.hypot(m.by, m.to.strings[0] - m.from.strings[0])), 0); dur = 440 + 42 * Math.min(8, far); } lamps.fill(0); n.setAttribute('aria-label', spoken(g)); size(); wake(); },

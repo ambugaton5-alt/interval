@@ -54,7 +54,20 @@ Two tries before this are in the history: a wafer of milk glass lying on the car
 
 ## It is played
 
-- **Strings.** Press one, or run across them. Arrows go from string to string and Enter strums. `play()` in `page.js`; the page's own keys step aside while a chart has the focus, as they do for the neck.
+- **A chord or an arpeggio: the touch decides** (`touch.js`, which knows no page and is tested by `tools/touch.test.mjs`).
+
+  | Touch | Sounds |
+  | --- | --- |
+  | Press the paper | The chord, in one stroke. In the 40 parts in 100 nearest the thin strings, an upstroke |
+  | Press a finger, a ring or a letter, or the outermost string | That note alone |
+  | Hold | One note after another, up and back, in the page's tempo (halved or doubled to between .19 and .38 s), until you let go. From the note that was pressed. After a chord: over silence, so that each is heard and seen by itself |
+  | Run across | Your own hand: each string as it is passed, louder when faster. Slowly an arpeggio, fast a strum. Back again, and they sound again |
+  | Press beside the strings | Nothing yet. A run from there is clean. Let go, and it is the chord |
+  | Arrows, Enter, Shift and Enter | String to string, the chord, an upstroke. Enter kept down is a hold |
+
+  The place decides what sounds first, never a wait: people rest about 130 ms before they drag, so a press can't be told from a slow run in time. A stroke is as six players make it (`strum-anatomy.md`): 7 ms from string to string, loudest in the middle, an upstroke 1.7 dB softer, and no two alike. Strings the chord does not have are laid quiet. An arpeggio is asked for .12 s ahead on the clock of the sound, and what has not sounded when you let go is taken back. A finger on glass that scrolls is not heard.
+- **Every chart is played, not only the large one.** A card, a shape to choose, a chord in the Library or a lesson keeps its plain press. Hold it or run across it, and you hear it without choosing it or leaving your place in the song. While the band plays they leave it to the band. The chart you touched is the one that lights.
+- **A chart sounds as it is drawn.** Until 25 December each of the *Ways to hold it* played the everyday one.
 - **A change under your own hand.** *Change it to* walks the fingers there. The slide under it takes them back and forth, and they stay wherever you leave them (`move()`).
 - **Hide the fingers.** Press where each one goes. You hear the place you pressed, right or not, and a finger that belongs there comes down. The neck clears too (`yours: 'all'`), and so do the small shapes, or they would give it away. Nothing is counted.
 - **Light.** A note lights when that very pitch is heard anywhere on the neck. In 82 songs with a guitar in the band that lights two notes or more for 88 chord changes in a hundred. Its own string and fret alone gave 64. Where the guitarist rests, the card stays dark.
@@ -104,6 +117,7 @@ One grip large, with what the hand does beside it. The others are small. **Chang
 | `chart.js` | Draws one chart, lights it, walks it to another |
 | `page.js` | What `stage.js` asks for: which grip, what is new in it, how large, what is sounding |
 | `grips.css` | The window, and how charts stand on cards and on a chord's page |
+| `touch.js` | What a touch on a chart means, and how a stroke is spread |
 | `pool.js` | What a lit mark throws on the paper and the ink beside it |
 | `clay/` | The pieces by day and by night, unlit and at four loudnesses, the long piece, the same notes as they lie in it, a square of the bare sheet, how its fibres take ink, and the glow of the marks |
 | `tools/grips-clay.cjs`, `tools/grips-clay.py.txt` | Trace them again after a change to a glaze, the light or the paper, and cut them out |
