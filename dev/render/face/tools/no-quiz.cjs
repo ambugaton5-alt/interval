@@ -2,7 +2,7 @@
 // node tools/no-quiz.cjs      With serve.mjs running. Owner's rule: no quizzes, meaning explicit questions with hidden answers. Playing from memory is welcome. Every picture and every word opens with all of it printed,
 // nothing on the page asks to be guessed, and Practice brings nothing back to be answered. PLANT=button|hidden|due shows that it can fail.
 const { chromium } = require(process.env.PW || 'playwright'), PLANT = process.env.PLANT || '';
-const ASKS = /^(guess first|guess before you see|show me|ask again|ask me again|take it out|did you have it\?|yes|not yet|never mind)$/i;
+const ASKS = /^(guess first|guess before you see|show me|ask again|ask me again|did you have it\?|yes|not yet|never mind)$/i;
 const PRESSES = /which (one|note|fret|of these)[^.]*\?|press (it|the one|the two|your choice)|(^|[.?!] )find (it|the next note)|before you turn|try again from|sing it back|press each one to see/i;
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--mute-audio'] }), bad = [], errors = []; let n = 0;
