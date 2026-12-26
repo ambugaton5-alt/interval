@@ -2,8 +2,14 @@
 // Good players who hit a wall don't repeat it. They make it slower, or shorter, until it goes, and then add back what they took, one thing at a time. So there are three moves and a memory of what was taken.
 const FLOOR = 40, clean = v => Math.round(v * 1000) / 1000;
 /** a, z: the stretch that was chosen, in beats. bpm: its speed. n: beats in a bar. least: the smallest stretch worth playing, two beats, or three where a beat is an eighth. */
-export function ease({ a, z, bpm, n, now = null, least = 2 }) {
+export function ease({ a, z, bpm, n, now = null, least = 2, saved = null }) {
   let win = { a, z }, speed = now ? Math.min(bpm, now) : bpm; const taken = []; if (speed < bpm) taken.push({ kind: 'speed', was: bpm });
+  // Keep the original bars behind the saved beats so Put it back still works.
+  if (saved && Number.isInteger(saved.a) && Number.isInteger(saved.z) &&
+      saved.a >= a && saved.z <= z && saved.z - saved.a >= least && (saved.a !== a || saved.z !== z)) {
+    taken.push({ kind: 'size', was: win });
+    win = { a: saved.a, z: saved.z };
+  }
   const me = {
     get win() { return win; }, get bpm() { return speed; }, full: { a, z, bpm }, get whole() { return win.a === a && win.z === z; }, get left() { return taken.length; }, get last() { return taken.at(-1)?.kind ?? null; },
     /** A fifth slower. */

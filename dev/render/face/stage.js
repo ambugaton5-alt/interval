@@ -429,7 +429,7 @@ function returnTo(mark) {
   if (!mark) return open(null);
   if (mark.id === 'atlas') return resumePage(mark);
   if (mark.id === 'idea') { showIdea(mark.idea, mark.o); ui.after = mark.up; return; }
-  const { up, top, books, rows, query, focus, ...p } = mark;
+  const { up, top, books, rows, query, focus, resumeSong, ...p } = mark;
   ui.books = books;
   open(p, { up, rows });
   const body = $('panel').querySelector('.body');
@@ -441,6 +441,7 @@ function returnTo(mark) {
   }
   body.scrollTop = top;
   if (body.contains(focus)) focus.focus({ preventScroll: true });
+  if (resumeSong && resumeSong.song === song && !ex && !going()) start(resumeSong.pos);
 }
 function backToPanel() {
   if (!ui.returnPanel || ui.panel || ex || lent || visit || ui.one != null) return false;
@@ -536,13 +537,22 @@ const PANELS = {
   tools() { return ['Tools', [el('ul.list', {}, TOOLS.map(([id, n, w]) => row([icon(id), n], w, () => openTool(id)))), el('h3', {}, 'Take the neck with you'), el('ul.list', {}, row([icon('picture'), 'Save it as a picture'], 'With its words and the chords under it', savePicture), row([icon('print'), 'Print it'], 'The same sheet, on paper', printPicture))]]; },
   tuner: () => tools.tuner(), metronome: () => tools.metronome(), circle: () => tools.circle(), modes: () => tools.modes(),
   find() {
-    const follow = act => () => {
+    const definition = el('section', { 'aria-live': 'polite' });
+    const follow = ({ act, term }) => () => {
+      const w = words_?.t[term];
+      if (w && going() === 'song') {
+        const line = w.S?.[state.inst.replace(/\d/, '')] || w.s;
+        fill(definition, el('h3', {}, w.n), el('p.lede', { 'data-definition': term }, plainOf(line).split(/(?<=[.!?])\s/, 1)[0]),
+          el('button.pick', { 'data-k': 'full-word', on: () => open({ id: 'word', w: term }) }, 'Full page'));
+        definition.scrollIntoView({ block: 'nearest' });
+        return;
+      }
       const from = bookmark();
       act();
       if (ex && ex.kind !== 'idea' && ui.panel?.id === 'find') open(null);
       if (!ui.panel && !ui.after) ui.returnPanel = from;
     };
-    const out = el('ul.list'), note = el('div'), show_ = q => { const r = search(q), p = q.trim() ? [] : pins(); fill(note, r.meant ? el('p.q', {}, `Nothing by that name. These are for “${r.meant}”.`) : q.trim() && !r.length ? el('p.q', {}, 'Nothing by that name. A chord, a key, a few numerals or part of a title will do.') : q.trim() ? null : el('p.q.s', {}, 'Try Am7, chords in G, D dorian, ii V I, or speed up.')); fill(out, p.map(x => row(x.name, 'Pinned', follow(x.act))), r.map((x, i) => row(x.name, x.kind, follow(x.act), i === 0 && q ? '.first' : ''))); fill(foot_, q.trim() ? null : factCard()); out.first = r.length && follow(r[0].act); }, foot_ = el('div'), box = findBox('A chord, key, song, lesson or tool', '', show_); box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); out.first?.(); } }); show_(''); return ['Find', [box, note, out, foot_]]; },
+    const out = el('ul.list'), note = el('div'), show_ = q => { const r = search(q), p = q.trim() ? [] : pins(); fill(definition); fill(note, r.meant ? el('p.q', {}, `Nothing by that name. These are for “${r.meant}”.`) : q.trim() && !r.length ? el('p.q', {}, 'Nothing by that name. A chord, a key, a few numerals or part of a title will do.') : q.trim() ? null : el('p.q.s', {}, 'Try Am7, chords in G, D dorian, ii V I, or speed up.')); fill(out, p.map(x => row(x.name, 'Pinned', follow(x))), r.map((x, i) => row(x.name, x.kind, follow(x), i === 0 && q ? '.first' : ''))); fill(foot_, q.trim() ? null : factCard()); out.first = r.length && follow(r[0]); }, foot_ = el('div'), box = findBox('A chord, key, song, lesson or tool', '', show_); box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); out.first?.(); } }); show_(''); return ['Find', [box, note, definition, out, foot_]]; },
   settings() { return ['Settings', [el('div.grid2', {}, menu.settings(state).map(g => [el('h3', {}, g.name), g.items.map(c => el('div.rowset', {}, el('span.q', {}, c.name === 'Light' ? 'Light' : c.name), el('span.w', {}, c.kind === 'stepper' ? (() => { const i = c.items.findIndex(x => x.on), go = d => () => { const t = c.items[clamp(i + d, 0, c.items.length - 1)]; if (!t.on) { change(t.set); panel(); } }; return el('span.set', {}, el('button.pm', { 'aria-label': `Less, ${c.name}`, 'data-k': 's-' + c.id, on: go(-1) }, '−'), el('span.num', { style: 'min-width:3.4em;text-align:center' }, c.items[i]?.name ?? c.text), el('button.pm', { 'aria-label': `More, ${c.name}`, 'data-k': 's+' + c.id, on: go(1) }, '+')); })() : c.kind === 'switch' ? el('button.pick', { 'data-k': 's' + c.id, 'aria-pressed': String(c.items[0].on), on: () => { change(c.items[0].set); panel(); } }, c.items[0].on ? 'On' : 'Off') : [c.id === 'night' ? el('button.pick', { 'data-k': 'snightpc', 'aria-pressed': String(store.light !== 'own'), title: 'Day when the PC is light, night when it is dark', on: () => { keep({ light: null }); change(pcNight()); panel(); } }, 'As the PC') : null, ...c.items.map(i => el('button.pick', { 'data-k': 's' + c.id + i.id, 'aria-pressed': String(!!i.on && (c.id !== 'night' || store.light === 'own')), 'aria-disabled': i.off ? 'true' : null, title: i.off || i.sub, on: () => { if (i.off) return; if (c.id === 'night') keep({ light: 'own' }); change(i.set); panel(); } }, i.name))])))].flat()).map(x => el('section', {}, x)), el('section', {}, el('h3', {}, 'Where you sit'), el('div.rowset', {}, el('span.q', {}, 'Words'), el('span.w', {}, FAR.map(([id, name]) => el('button.pick', { 'data-k': 'far' + id, 'aria-pressed': String((store.far || 'desk') === id), title: 'How big the words and chords are', on: () => { keep({ far: id }); draw(); paint(); } }, name))))), el('section', {}, el('h3', {}, 'Your guitar in'), el('div.rowset', {}, el('span.q', {}, 'Input'), el('span', {}, heardOn?.label ?? store.input?.label ?? 'Found when you first press Listen')), el('div.rowset', {}, el('span.q', {}, 'Change it'), el('button.pick', { 'data-k': 'totuner', on: () => open({ id: 'tuner' }) }, 'In the tuner'))), el('section', {}, el('h3', {}, 'Your work'), el('div.rowset', {}, el('span.q', {}, 'Copy'), el('span.w', {}, el('button.pick', { 'data-k': 'backup', title: 'Pins, changed songs, your bars and settings, in one file', on: backup }, 'Save to a file'), el('button.pick', { 'data-k': 'restore', on: restore }, 'Bring one back'))), el('div.rowset', {}, el('span.q', {}, 'Songs'), el('span', {}, `${mineOf().length} of yours. The ones from the old app are read, never written over.`))), el('section', {}, el('h3', {}, 'Keys'), el('div.keys', {}, KEYS.map(([k, w]) => [el('b', {}, k), el('span.q', {}, w)]))))]]; }
 };
 function panel() { $('card')?.close_(); const n = $('panel'), p = ui.panel; n.hidden = !p; if (!p) return n.replaceChildren(); const [title, body] = p.rows ? [p.id === 'find' ? 'Find' : 'Library', p.rows] : PANELS[p.id](), pin = pinOf(p), was = n.querySelector('.body')?.scrollTop, same_ = n.panelVisit === p && n.tab === ui.books, up = ui.trail;
@@ -645,7 +655,7 @@ let facts = null; function factCard() {
 
 // ---- Pins, and the player's own work ----  Kept under this page's own name. A copy is one file, and bringing one back adds to what is here.
 const pinOf = p => p.id === 'reading' ? { k: 'reading', id: p.r.id, name: p.r.title } : p.id === 'chord' ? { k: 'chord', id: p.symbol, name: book.read(p.symbol).name } : p.id === 'word' && words_?.t[p.w] ? { k: 'word', id: p.w, name: words_.t[p.w].n } : null, pinned = p => (store.pins || []).some(x => x.k === p.k && x.id === p.id), setPin = p => keep({ pins: pinned(p) ? store.pins.filter(x => x.k !== p.k || x.id !== p.id) : [...(store.pins || []), p] });
-const pins = () => (store.pins || []).map(p => ({ name: p.name, act: () => p.k === 'reading' ? open({ id: 'reading', r: library?.readings.find(x => x.id === p.id) ?? { id: p.id, title: p.name, summary: '' } }) : p.k === 'chord' ? openChord(p.id) : p.k === 'word' ? open({ id: 'word', w: p.id }) : p.k === 'song' ? (openSong([...list, ...mineOf()].find(x => x.id === p.id) ?? list[0]), open(null)) : startDrill(p.id) }));
+const pins = () => (store.pins || []).map(p => ({ name: p.name, term: p.k === 'word' ? p.id : null, act: () => p.k === 'reading' ? open({ id: 'reading', r: library?.readings.find(x => x.id === p.id) ?? { id: p.id, title: p.name, summary: '' } }) : p.k === 'chord' ? openChord(p.id) : p.k === 'word' ? open({ id: 'word', w: p.id }) : p.k === 'song' ? (openSong([...list, ...mineOf()].find(x => x.id === p.id) ?? list[0]), open(null)) : startDrill(p.id) }));
 function keepRaw() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem('interval-stage') ?? ''], { type: 'text/plain' })); a.download = 'interval-unreadable-saves.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say('A copy of the damaged saves is in the file. The originals have not been touched.'); }
 function backup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ what: 'Interval, the new page', at: new Date().toISOString(), data: store }, null, 1)], { type: 'application/json' })); a.download = `interval-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const worn = () => { ui.count = store.count ?? false; ui.around = store.around ?? 'faint'; ui.ahead = store.ahead ?? 'fade'; ui.way = store.way ?? 'neck'; if (store.desk && !ex && !lent) change(store.desk, 'back'); over.order(); draw(); paint(); };      // settings that came back in a file, put to use
@@ -654,7 +664,7 @@ const vocab = () => { const k = [list.length, library?.readings.length, catalogu
 // A search that finds nothing tries again with the word that was most likely meant, and says so.
 function search(q) { const out = look_(q); if (out.length > 1 || !q.trim()) return out; const again = finder.meant(q, vocab()); if (!again) return out; const more = look_(again); return more.length ? Object.assign([...out, ...more.filter(x => !out.some(y => x.name === y.name && x.kind === y.kind))].slice(0, 14), { meant: again }) : out; }
 function look_(q) {
-  const t = q.trim(), w = t.toLowerCase().split(/\s+/).filter(Boolean), out = [], add = (name, kind, act, score) => out.push({ name, kind, act, score }); if (!w.length) { const lately = (store.recent || []).filter(id => id !== song?.id).map(id => [...list, ...mineOf()].find(x => x.id === id)).filter(Boolean).slice(0, 3).map(x => ({ name: x.title, kind: 'Played lately', act: () => { openSong(x); open(null); } })), read_ = (store.read || []).slice(0, 2).map(id => library?.readings.find(r => r.id === id)).filter(Boolean).map(r => ({ name: r.title, kind: 'Read lately', act: () => open({ id: 'reading', r }) })), did = (store.met || []).slice(0, 2).map(id => id === 'light' ? { name: 'Follow the light', kind: 'Practiced lately', act: () => startCourse({}) } : (x => x && { name: x.name, kind: 'Practiced lately', act: () => startDrill(id) })(drills.list.find(x => x.id === id))).filter(Boolean); return [...lately, ...read_, ...did, ...TOOLS.map(([id, n]) => ({ name: n, kind: 'Tool', act: () => openTool(id) }))]; }
+  const t = q.trim(), w = t.toLowerCase().split(/\s+/).filter(Boolean), out = [], add = (name, kind, act, score, term) => out.push({ name, kind, act, score, term }); if (!w.length) { const lately = (store.recent || []).filter(id => id !== song?.id).map(id => [...list, ...mineOf()].find(x => x.id === id)).filter(Boolean).slice(0, 3).map(x => ({ name: x.title, kind: 'Played lately', act: () => { openSong(x); open(null); } })), read_ = (store.read || []).slice(0, 2).map(id => library?.readings.find(r => r.id === id)).filter(Boolean).map(r => ({ name: r.title, kind: 'Read lately', act: () => open({ id: 'reading', r }) })), did = (store.met || []).slice(0, 2).map(id => id === 'light' ? { name: 'Follow the light', kind: 'Practiced lately', act: () => startCourse({}) } : (x => x && { name: x.name, kind: 'Practiced lately', act: () => startDrill(id) })(drills.list.find(x => x.id === id))).filter(Boolean); return [...lately, ...read_, ...did, ...TOOLS.map(([id, n]) => ({ name: n, kind: 'Tool', act: () => openTool(id) }))]; }
   const K = finder.aKey(t); if (K) add(`${show(parse(K.tonic))} ${scaleWords(K.scale)}`, K.chords ? 'Its chords, under the neck' : 'Key, on the neck', () => { open(null); lend('Find', st => K.chords ? { ...st, ...K, chords: undefined, over: null, symbol: null, deg: 0 } : menu.choose({ ...st, tonic: K.tonic, scale: K.scale }, menu.ITEMS[0]), 'key'); }, 92);
   const N = finder.numerals(t); if (N) for (const p of catalogue?.progressions || []) { const s = finder.like(N, p.roman); if (s) add(p.name, `Progression · ${p.roman.length > 22 ? p.roman.slice(0, 20) + '…' : p.roman}`, () => { openLoop(p); open(null); }, 78 + s * 10 - p.roman.length / 10); }
   if (/picture|print|image|export|share/.test(t.toLowerCase())) { add('Save the neck as a picture', 'Tools', savePicture, 82); add('Print the neck', 'Tools', printPicture, 81); }
@@ -671,9 +681,9 @@ function look_(q) {
     const direct = row?.picture === x;
     if (direct) shownTerms.add(term);
     const act = () => direct && !(tool && (song?.over || band.playing())) ? walk(row, term) : tool ? openTool(tool) : seeOne(x);
-    add(x.name, tool ? 'Tool' : x.subject === 'Rhythm' ? 'Rhythm' : 'Picture', act, score);
+    add(x.name, tool ? 'Tool' : x.subject === 'Rhythm' ? 'Rhythm' : 'Picture', act, score, direct ? term : null);
   }
-  for (const x of [...list, ...over.list(), ...mineOf()]) { const s = hit(x.title, 50) || hit(x.words_, 30); if (s) add(x.title, x.over ? 'Over a scale' : `Song · ${x.genreGroup}`, () => { openSong(x); open(null); }, s); } for (const r of library?.readings || []) { const s = finder.title(t, r.title) || hit(r.title, 48) || hit(r.summary, 24); if (s) add(r.title, r.kind === 'reference' ? 'Look-up' : 'Lesson', () => open({ id: 'reading', r }), s); } if (hit('One note hold guide tone common tone drone', 55)) add('One note', 'Practice, over the song', () => { open(null); holdOne(); }, 57); if (hit('Follow the light CAGED shapes up the neck practice', 55)) add('Follow the light', 'Exercise', () => startCourse({}), 58); for (const x of drills.list) { const s = hit(x.name, 54) || hit(x.name + ' ' + x.line + ' ' + x.keep, 34); if (s) add(x.name, 'Exercise', () => startDrill(x.id), s); } for (const p of catalogue?.progressions || []) { const s = hit(p.name, 46) || hit([p.name, p.mood, ...p.genres, ...(p.aka || [])].join(' '), 26) || (t === p.roman ? 95 : 0); if (s) add(p.name, `Progression · ${p.roman.length > 22 ? p.roman.slice(0, 20) + '…' : p.roman}`, () => { openLoop(p); open(null); }, s); } if (words_) for (const [id, x] of Object.entries(words_.t)) { const s = finder.word(t, hit, id, words_); if (s && !shownTerms.has(id)) add(x.n, 'Word', () => open({ id: 'word', w: id }), s); } const once_ = new Set(); return out.sort((a, b) => b.score - a.score).filter(x => { const k = x.name + '|' + x.kind; return !once_.has(k) && once_.add(k); }).slice(0, 14);
+  for (const x of [...list, ...over.list(), ...mineOf()]) { const s = hit(x.title, 50) || hit(x.words_, 30); if (s) add(x.title, x.over ? 'Over a scale' : `Song · ${x.genreGroup}`, () => { openSong(x); open(null); }, s); } for (const r of library?.readings || []) { const s = finder.title(t, r.title) || hit(r.title, 48) || hit(r.summary, 24); if (s) add(r.title, r.kind === 'reference' ? 'Look-up' : 'Lesson', () => open({ id: 'reading', r }), s); } if (hit('One note hold guide tone common tone drone', 55)) add('One note', 'Practice, over the song', () => { open(null); holdOne(); }, 57); if (hit('Follow the light CAGED shapes up the neck practice', 55)) add('Follow the light', 'Exercise', () => startCourse({}), 58); for (const x of drills.list) { const s = hit(x.name, 54) || hit(x.name + ' ' + x.line + ' ' + x.keep, 34); if (s) add(x.name, 'Exercise', () => startDrill(x.id), s); } for (const p of catalogue?.progressions || []) { const s = hit(p.name, 46) || hit([p.name, p.mood, ...p.genres, ...(p.aka || [])].join(' '), 26) || (t === p.roman ? 95 : 0); if (s) add(p.name, `Progression · ${p.roman.length > 22 ? p.roman.slice(0, 20) + '…' : p.roman}`, () => { openLoop(p); open(null); }, s); } if (words_) for (const [id, x] of Object.entries(words_.t)) { const s = finder.word(t, hit, id, words_); if (s && !shownTerms.has(id)) add(x.n, 'Word', () => open({ id: 'word', w: id }), s, id); } const once_ = new Set(); return out.sort((a, b) => b.score - a.score).filter(x => { const k = x.name + '|' + x.kind; return !once_.has(k) && once_.add(k); }).slice(0, 14);
 }
 
 // ---- Time, and the player's own guitar ----
@@ -858,6 +868,16 @@ function ideaMoves(body) {
   if (group) group.append(link);
   else actions.append(el('div.more_', {}, link));
 }
+// A word and its example can have different names (Tritone, D7 to G).
+// Keep the definition beside the word, ahead of the example's controls.
+function defineAtTitle(body, word) {
+  const title = body.querySelector('h1'), definition = body.querySelector('.atlas > p.read');
+  if (!title || !definition || !word) return;
+  definition.parentElement.querySelector(':scope > h3')?.remove();
+  const label = title.textContent.trim().toLowerCase() === word.n.toLowerCase() ? null :
+    el('strong', { style: 'float:left;margin-right:.55em;line-height:1.53' }, word.n);
+  title.after(el('header.atlas.bare', { style: 'margin:0 0 .8em' }, label, definition));
+}
 function drawColumn() {
   const n = $('idea'), row = currentPage();
   if (!row) {
@@ -876,6 +896,7 @@ function drawColumn() {
   if (!reading) {
     body.querySelector('.what')?.after(songLink() || '');
     ideaMoves(body);
+    if (ex.o?.term) defineAtTitle(body, words_.t[term]);
   }
   queueMicrotask(rememberPlace);
   if (!reading && parentPage()?.id === 'atlas') body.querySelector('.done')?.replaceWith(nav);
@@ -891,6 +912,11 @@ function showIdea(id, o = {}, from = ex?.id === 'map' ? here() : bookmark(), res
   // browser moves focus out of a newly hidden search field.
   if ($('panel').contains(document.activeElement)) document.activeElement.blur();
   if (from?.piece?.id === 'map') piece.fromMap = from;
+  // Only a deliberate full-page lookup borrows the band's place in Find.
+  if (from?.id === 'find' && going() === 'song' && song) {
+    const w = band.where(), pos = w && !w.counting ? song.at(w.section, w.bar, w.seg) : -1;
+    from.resumeSong = { song, pos: pos >= 0 ? pos : state.pos ?? 0 };
+  }
   halt(); loan = reading = null;
   ui.after = from; ui.trail = ui.panel = ui.sheet = ui.edit = null;
   ui.place = 'library';
@@ -927,8 +953,8 @@ const openTool = id => id === 'modes' && W >= 1000 && !song?.over ? showIdea('ru
 const partAt = f => withBand(() => { if (!song || song.over) return f(null); whole(); const i = ui.section || 0, l = linesOf(i); f(l && { cols: l.cols, title: `${l.name} of ${song.title}`, tonic: song.key.tonic, scale: song.key.scale, tempo: Math.max(50, Math.round(state.tempo * .9 / 2) * 2), form: write.some(whole(), i, 0, l.bars - 1) }); });
 // The rhythm of the song that is open, section by section, as the band's own chart has it, on the first chord of that section.
 // ---- Two hard bars ----  A piece of the song that is open, with its guitar's own part in it, for the instrument on your lap: a bass gets the bass's notes, anything else gets its own chords in the guitar's rhythm.
-function takeApart() {
-  const inst = model.instrument(state), bass = /bass/.test(inst.family || inst.id), guitar = !bass && /guitar/.test(inst.family || inst.id), { arr, form, had } = band.parts(whole(), state.tempo), E = song.events, t = part.clock(arr), who = bass ? 'bass' : 'gtr', seat = new Map(); if (!t.bars) return null;
+function takeApart(tempo = state.tempo) {
+  const inst = model.instrument(state), bass = /bass/.test(inst.family || inst.id), guitar = !bass && /guitar/.test(inst.family || inst.id), { arr, form, had } = band.parts(whole(), tempo), E = song.events, t = part.clock(arr), who = bass ? 'bass' : 'gtr', seat = new Map(); if (!t.bars) return null;
   const chords = []; for (const c of t.chords) { const e = E.find(x => x.section === c.si && x.bar === c.bi && x.i === c.seg) ?? E.find(x => x.section === c.si && x.bar === c.bi); if (!e) return null; const sym = song.form || song.raw?.form ? exactOf(e) : e.symbol, ch = chordAt(sym) ?? chordAt(e.symbol); if (!ch) return null; if (chords.at(-1)?.name !== ch.name) chords.push({ b: c.b, name: ch.name, symbol: sym, c: ch }); }
   if (bass) { const l = arr.events.filter(e => e.inst === 'bass' && e.k === 'on'), way = part.lay(l.map(e => e.n), inst); if (!way) return null; l.forEach((e, i) => { e.seat = way[i]; }); }
   else if (!guitar) { const grips = new Map(), out = []; for (const e of arr.events) { if (e.inst !== 'gtr') { out.push(e); continue; } if (e.k !== 'pluck') continue; const c = chords[Math.max(0, part.under(chords, t.at(Math.max(0, e.t))))]; if (!grips.has(c)) grips.set(c, strumOf(c.symbol).slice().sort((a, b) => a.s - b.s)); const g = grips.get(c); if (!g.length) return null; const q = g[Math.min(g.length - 1, Math.floor(e.s / 6 * g.length))]; if (out.some(y => y.inst === 'gtr' && y.s === q.s && Math.abs(y.t - e.t) < .04)) continue; out.push({ ...e, s: q.s, n: inst.midi[q.s] + q.f }); } arr.events = out; }
@@ -936,11 +962,11 @@ function takeApart() {
   const lost = () => { const l = arr.events.filter(e => e.inst === 'gtr' && e.k === 'pluck'); return l.length && l.filter(e => !band.seat(e, inst)).length / l.length > .03; }; let low = false; for (let k = 0; k < 2 && guitar && lost(); k++) { low = true; arr.events = arr.events.map(e => e.inst === 'gtr' && e.n != null ? { ...e, n: e.n + 12 } : e); }
   const place = e => bass ? e.seat ?? null : guitar ? band.seat(e, inst) : { s: e.s, f: e.n - inst.midi[e.s] }, strokes = part.strokes(arr, place, { who }); if (strokes.length < 2) return null;
   const heads = t.chords.filter(c => !c.seg), sections = []; heads.forEach((c, i) => { if (!i || c.si !== heads[i - 1].si || c.bi <= heads[i - 1].bi) sections.push({ name: song.sections[c.si].name, from: i, si: c.si }); });
-  return { id: song.id, title: song.title, metre: song.metre, n: t.n, bpm: state.tempo, bars: t.bars, arr, form, who, place, strokes, chords, sections, low, borrowed: !bass && !had, rows: inst.n, frets: inst.frets, open: s => Math.max(inst.capo || 0, inst.starts?.[s] || 0) };
+  return { id: song.id, title: song.title, metre: song.metre, n: t.n, bpm: tempo, bars: t.bars, arr, form, who, place, strokes, chords, sections, low, borrowed: !bass && !had, rows: inst.n, frets: inst.frets, open: s => Math.max(inst.capo || 0, inst.starts?.[s] || 0) };
 }
-const songBars = (o = {}) => withBand(() => { whole(); const data = song && !song.over ? takeApart() : null; if (!data) return fill($('caption'), 'There is no part in this one that I can take apart.'); const go = bar => { const s = data.sections.findLast(x => x.from <= bar), k = Math.max(0, song.at(s.si, bar - s.from, 0)); change({ pos: k }, 'back'); start(k); }; showIdea('bars', { ...o, data, tonic: song.key.tonic, scale: song.key.scale, labels: store.barLabels, label: v => keep({ barLabels: v }), keep: s => keepSpot({ ...s, title: song.title }), into: go }); });
+const songBars = (o = {}) => withBand(() => { whole(); const data = song && !song.over ? takeApart(o.full) : null; if (!data) return fill($('caption'), 'There is no part in this one that I can take apart.'); const go = bar => { const s = data.sections.findLast(x => x.from <= bar), k = Math.max(0, song.at(s.si, bar - s.from, 0)); change({ pos: k }, 'back'); start(k); }; showIdea('bars', { ...o, data, tonic: song.key.tonic, scale: song.key.scale, labels: store.barLabels, label: v => keep({ barLabels: v }), keep: s => keepSpot({ ...s, title: song.title }), into: go }); });
 // Bars you have worked on come back another day, further apart each time. Only where they are and how fast you left them. How it went is yours to know.
-const SPOT = [1, 3, 7, 16, 35], keepSpot = s => { const l = store.spots || [], was = l.find(x => x.id === s.id && x.at === s.at && x.size === s.size), now = Date.now(), fresh = !was || was.due <= now, n = was ? fresh ? Math.min(SPOT.length - 1, was.n + 1) : was.n : 0; keep({ spots: [{ ...s, n, met: now, due: fresh ? now + SPOT[n] * 864e5 : was.due }, ...l.filter(x => x !== was)].slice(0, 24) }); }, openSpot = (s, due) => { const t = [...list, ...mineOf()].find(x => x.id === s.id); if (!t) return fill($('caption'), 'That song isn’t on the shelf any more.'); if (song?.id !== t.id || visit) openSong(t); songBars({ at: s.at, size: s.size, bpm: s.bpm, step: due ? 'alone' : 'play' }); };
+const SPOT = [1, 3, 7, 16, 35], keepSpot = s => { const l = store.spots || [], was = l.find(x => x.id === s.id && x.at === s.at && x.size === s.size), now = Date.now(), fresh = !was || was.due <= now, n = was ? fresh ? Math.min(SPOT.length - 1, was.n + 1) : was.n : 0; keep({ spots: [{ ...s, n, met: now, due: fresh ? now + SPOT[n] * 864e5 : was.due }, ...l.filter(x => x !== was)].slice(0, 24) }); }, openSpot = (s, due) => { const t = [...list, ...mineOf()].find(x => x.id === s.id); if (!t) return fill($('caption'), 'That song isn’t on the shelf any more.'); if (song?.id !== t.id || visit) openSong(t); songBars({ at: s.at, size: s.size, win: s.win, bpm: s.bpm, full: Number.isInteger(s.full) && s.full >= 40 && s.full <= 240 ? s.full : undefined, step: due ? 'alone' : 'play' }); };
 const songRhythm = () => withBand(() => { const form = whole(), s = song, first = i => s.events.find(e => e.section === i), none = i => ({ v: 1, name: 'Beat', meter: IntervalGroove.meterOf(form.meter || '4/4'), bars: 1, tempo: state.tempo, feel: null, lanes: [{ voice: 'click', div: 1, hits: Array.from({ length: IntervalGroove.meterOf(form.meter || '4/4').beats }, (_, b) => ({ at: `1.${b + 1}`, v: b ? .7 : .95, marks: b ? [] : ['accent'] })) }], rules: [] }), doc = i => { const d = band.groove(form, i); return d.lanes.length ? { ...d, tempo: state.tempo } : none(i); }, at = ui.section; showIdea('song-rhythm', { section: at, song: { title: s.title, sections: s.sections.map(x => x.name), doc, grip: i => { const l = strumOf(first(i)?.symbol ?? 'C').map(n => ({ s: n.s, f: n.f, n: model.instrument(state).midi[n.s] + n.f })).sort((a, b) => a.s - b.s); return l.length ? { name: first(i).name, notes: l } : null; }, note: i => band.groove(form, i).lanes.length ? null : 'Nobody drums or strums here, so this is only the beat.' } }); });
 const seeIt = (l, small) => el('div.seeit' + (small ? '.small' : ''), {}, l.map(x => el('button.card_', { 'data-k': 'see' + x.id, on: () => seeOne(x) }, el('span.pic_', { html: atlas.thumb(x) }), el('b', {}, x.name), el('span.q', {}, shelfLine(x, state.tonic))))), seeOne = x => x.id === 'r:mine' ? strumOver() : showIdea(x.id, x.id === 'ruler' ? { tonic: state.tonic, scale: state.scale } : { tonic: state.tonic, ...x.o });
 // Every picture, by subject. The rhythms are many and small, so they are a list of their own.
@@ -1004,7 +1030,14 @@ band.ours.onMove(d => { if (ex?.id !== 'improvise' && over.is()) reform(over.lan
 // ---- Begin ----
 const FILES = globalThis.STAGE_FILES ?? { tracks: 'tracks-v2.json', content: 'content.json', text: 'content-text.json', words: 'terms.json', facts: 'facts.json', catalogue: 'band-catalogue.json' };
 await Promise.all([document.fonts.load('500 20px FaceSans'), document.fonts.load('600 20px FaceSans'), document.fonts.load('500 20px FaceNews'), document.fonts.load('600 20px FaceAcc', '♯♭')]).catch(() => {});
-await fetch(FILES.tracks).then(r => r.json()).then(t => { list = t.tracks.map(x => ({ ...x, words_: [x.title, x.subtitle, x.family, x.genreGroup, ...(x.tags || [])].join(' ').toLowerCase() })); }).catch(() => {}); const loadedBook = fetch(FILES.content).then(r => r.json()).then(c => { library = c; if (['library', 'find'].includes(ui.panel?.id)) panel(); if (ex?.kind === 'idea') drawColumn(); }).catch(() => {}); const loadedWords = fetch(FILES.words).then(r => r.json()).then(w => { words_ = w; if (['word', 'library', 'find'].includes(ui.panel?.id)) panel(); if (ex?.kind === 'idea') drawColumn(); }).catch(() => {}); if (FILES.facts) fetch(FILES.facts).then(r => r.json()).then(f => { facts = f.cards; if (ui.panel?.id === 'find') panel(); }).catch(() => {});
+await fetch(FILES.tracks).then(r => r.json()).then(t => { list = t.tracks.map(x => ({ ...x, words_: [x.title, x.subtitle, x.family, x.genreGroup, ...(x.tags || [])].join(' ').toLowerCase() })); }).catch(() => {}); const loadedBook = fetch(FILES.content).then(r => r.json()).then(c => { library = c; if (['library', 'find'].includes(ui.panel?.id)) panel(); if (ex?.kind === 'idea') drawColumn(); }).catch(() => {});
+const loadedWords = fetch(FILES.words).then(r => r.json()).then(w => {
+  // Keep the older name for 3NPS in the same index as its other spellings.
+  words_ = { ...w, a: [...w.a, ['Na System', 'three-nps']] };
+  if (['word', 'library', 'find'].includes(ui.panel?.id)) panel();
+  if (ex?.kind === 'idea') drawColumn();
+}).catch(() => {});
+if (FILES.facts) fetch(FILES.facts).then(r => r.json()).then(f => { facts = f.cards; if (ui.panel?.id === 'find') panel(); }).catch(() => {});
 // A result that offers a loop needs its player. Both requests run in parallel.
 // Failed sound still leaves the catalogue available to read.
 const loadedList = fetch(FILES.catalogue).then(r => r.json()).then(async c => {
