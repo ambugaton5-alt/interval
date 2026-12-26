@@ -75,7 +75,7 @@ export function rest(state) {
   }).filter(c => c.items.length > 1 || c.kind === 'switch' || c.id === 'clear').filter(c => c.id !== 'reset').filter((c, i, l) => c.id !== 'warp' || l.length < 6);      // taking back a change does what Reset did, for every control at once. Never more than five: the warp line can also be switched on the neck itself
 }
 // The settings that belong to the player and the room, not to the picture.
-export const SETTINGS = [['Your guitar', ['inst', 'tuning', 'capo', 'hand']], ['The neck', ['top', 'spacing', 'warp', 'frets', 'night']], ['Sound', ['volume', 'drone']]];
+export const SETTINGS = [['Your guitar', ['inst', 'tuning', 'capo', 'hand']], ['The neck', ['top', 'spacing', 'marks', 'warp', 'frets', 'night']], ['Sound', ['volume', 'drone']]];
 export const settings = state => { const all = of(state); return SETTINGS.map(([name, ids]) => ({ name, items: ids.map(id => all.find(c => c.id === id)).filter(Boolean) })); };
 
 // Quiet: what surrounds a chord, as little as it can be. On the whole neck the rest of the key is faint dots. In one hand it is small print inside that hand and nothing outside it. Round a grip, only the same chord further along is dotted in.

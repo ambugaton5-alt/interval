@@ -1,5 +1,5 @@
 // From a scene (see SCENE.md) to millimetres and artwork. x runs along the neck from the nut, y down the sheet from the top string.
-export const GAP = 12.1, keyOf = (s, f) => s * 32 + f;
+export const GAP = 12.1, gauge = t => Math.min(.95, .25 * t.width) /* how broad a string is printed: the thinnest like the finest pen, the thickest over three times that. A real set of tens runs from 1 to 4.6 */, keyOf = (s, f) => s * 32 + f;
 // How the frets close up towards the bridge. True is a real neck, compressed is half that, even is a ruler.
 const SPACING = { even: [1 - 1e-6, 16.1], compressed: [2 ** (-1 / 24), 16.1], true: [2 ** (-1 / 12), 19.4] };
 export function frets(spacing) {

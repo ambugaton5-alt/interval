@@ -37,6 +37,16 @@ Colour belongs to the music. What belongs to the instrument or the hand is print
 
 Five pens: hair .18, fine .25, line .35, firm .50, bold .70 mm, each about √2 broader than the last. Five sizes of type: small 2.5, text 3, label 3.5, head 5, title 7 mm. Anything on the neck is snapped to the nearest one.
 
+## The neck itself
+
+Everything about the instrument is ink too: no string, fret, nut or inlay is an object.
+
+- **Strings** differ in width as a real set does (`gauge()` in board.js). A set of tens runs from .010 to .046 of an inch, 1 to 4.6. In print the thickest is 3.3 times the thinnest, so it does not shout. Width is the property of a line that people tell most steps of, so a string can be known by it alone. Which strings are wound is in `wound()` in model.js. A wound string has hair-fine gaps between its windings, seen close up, and is a little paler from far off.
+- **The nut** is a bar 1.1 mm wide with a slot for every string that lies in it. The banjo's short string has none.
+- **Frets** are fine and brown, there to be found and not to be looked at. At the octave the neck starts over, so that wire is broad, like a second nut.
+- **Fret markers**, *Dots* or *Blocks* under Settings, The neck. Dots are the two kinds a guitar has: pale ones on the neck, which give way to any line or word, and small dark ones down its side, by the numbers, which nothing ever covers. Blocks tint the whole fret. The numbers of those frets are larger and darker. On grids of this size a few plain anchor marks help people to learn and find places, and more than a picture behind the grid does (Uddin, Gutwin and Cockburn 2017).
+- **Fret spacing**: *Even*, where a shape looks the same everywhere, *Compressed*, half of what a real neck does, or *True to scale*.
+
 ## The warp line
 
 Strings stand a fourth apart nearly everywhere, so a shape can cross from one to the next and stay as it is. Where they do not, everything that crosses moves over. Between strings 3 and 2 of a guitar that is one fret. The line lies in that gap on every picture, unless it is switched off. `warp.js` draws it and works out from the tuning where it belongs.

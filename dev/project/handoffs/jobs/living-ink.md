@@ -8,6 +8,14 @@ Claude, 25 December 2026. Branch `claude/living-ink`, from `one-neck` at 9900541
 
 **Added the same afternoon, on Owner's word:** what comes next *waits*, pale and sunk into the card, and takes full ink when it is heard. *Your turn* does that to any picture, faint or from memory. Arrows show where the notes of two scales move. And the paper no longer glows: a printed note is lit by its own ink. *The gap* leaves the note that differs between two scales to the player. [Pictures and what comes next](living-ink-next.md).
 
+**Added that night, on Owner's word:** the light, the colours and the neck.
+
+- **The light.** Lit ink lights the card round it, by the law for a low lamp, and rakes the grain from the side it really comes from. The pieces' glass foot is on again: `FOOT` had stood at 0 since the page was made one neck (d679d7f), while README said 8, and without it a lit marker hardly lit the card. A lit face is held back so its letter stays readable, what it throws is not. [Night, before and after](living-ink/light-night.webp), [one marker lighting its neighbours](living-ink/light-neighbours.webp), [lit ink](living-ink/light-ink.webp), [day](living-ink/light-day.webp).
+- **The colours.** One job each: blue home, orange the chord's root, green only what changed, and a colour for each other step, the same in every picture. Table and reasons in `INK.md`.
+- **The neck.** Strings as different in width as a real set, wound ones with windings; a nut with slots; a broad wire at the octave; markers on the neck and down its side, or whole blocks, in Settings. [Before and after](living-ink/neck.webp), [the two kinds of marker](living-ink/neck-markers.webp).
+
+**Open for Owner:** chord cards print home in sand, away in green and tension in blue. On the neck blue is home and green is what changed. One of the two should give way. The cards are the page session's, so nothing was changed there.
+
 ## Look at this first
 
 ```

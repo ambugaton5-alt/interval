@@ -1,5 +1,19 @@
 # Living ink · Claude · claude/living-ink, from one-neck 9900541
 
+**Added and pushed · 25 December 2026, late evening.** On Owner's word: the light, the colours and the neck itself. What and why: [the report](../jobs/living-ink.md), `INK.md` under *What the marks mean*, *The neck itself* and *Whose light*.
+
+**Hooks in files that are not mine, for the clay and spotlight session.** Owner asked for the light directly, so these are small edits in your files. Keep them when you join `claude/spotlight`:
+- `trace.wgsl`: `FOOT` 0 to 4, `FOOTD` .06 to .09, `GLIM` 11 to 4, `PANE` .5 to .35, `NIGHT` 1.22 to 1.8, new `GLINTN` 2.6 and `HOLEN` .16.
+- `show.wgsl`: `lampOn` (`GRAZE`, `RISE`); in `fsGlow` new `FACE` 1.5 and `FACED` 1: how much more a lamp throws than its own face shows; new `fsSeed`, `fsWide`, `fsCast`, `thrown` and `lumi`, and a term for them in `fsRoom` with `castT` at binding 12.
+- `face.js`: `LOOK.lamp`, `V.cast`, `V.cs`, `casting()` called before the room is drawn, `PROUD`, `THROW`; pipelines `seed`, `wide`, `cast` with the blend `share`; the names of the new settings an address can set.
+- `board.js`: the glazes of steps 2 to 7 (`CLAY`), so clay and ink agree.
+
+**For the page session.** `model.js` has a new setting `marks` (`dots`, `blocks`; `mk` in an address, kept like `spacing`), and `menu.js` lists it under The neck. Colour notes have the role `degree` with a hue, no longer `colour`: green is only what changed. **The chord cards still print tension in blue and away in green, against the neck.** Owner is asked.
+
+**Evidence.** `press` 33, `pens` 33, `inks` 256 (new), `signs` nothing covered, `arcs` clean, `warpline` 1970, `waits` 81194, `model` 7639383, `menu` 5031, `more` 163373222, `stage` 712, `ideas` 1056, `away` 5, `voices` 2195, `pictures` no issues. Not run: `bars`, `homes`, `places`, `over`. `pictures` ran before the neck was changed, the rest after.
+
+**Risks.** Never seen on Owner's screen or timed on the RTX. Lit ink adds sixteen small passes a frame while it is lit. The foot was there before, so it should cost what it did.
+
 **Added and pushed · 25 December 2026, 16:50.** On Owner's word: **the gap**. Two scales with the same home play the same five notes, and the one that differs is left out for the player. It is what *Your turn* does on the Compare tab. [Picture](../jobs/living-ink-next/gap.webp), [the plan](../jobs/living-ink-next.md), and `INK.md` under *Your turn*. Changed: `view-more.js`, `yours.js`, `waits.js`, `pen.js`, `flat.js`, `model.js`. New fields `which` and `side`, in addresses `gp` and `gd`. Nothing of the page or of `hands.js`.
 
 **Two things of mine put right on the way.** A line printed in black lit up blue or green from the notes at its ends; now ink gives off its own colour only. By day a played note was harder to read than one still waiting; now it is not. On the plain neck, ink no longer runs over the pieces, and a voice that starts over waits again.

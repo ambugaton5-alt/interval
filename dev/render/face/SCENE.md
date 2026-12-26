@@ -46,6 +46,7 @@ The starting values are the trial's own, on purpose: G7 in C major is the pictur
   over: null,             // neck and boxes: a chord symbol to show in place of the chord at deg, in the key or not
   measure: null,          // null: off. []: on, nothing chosen yet. Then one place, then two: [{ s, f }, { s, f }]
   spacing: 'compressed',  // even, compressed, true: how the frets close up
+  marks: 'dots',          // dots, blocks: how the marked frets are shown
   drone: false,           // hold the home note
   // warp: false            only when the player has switched the warp line off. It is there otherwise, and then the state does not name it
   tempo: 92, volume: .8, night: true
