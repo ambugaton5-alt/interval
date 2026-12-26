@@ -8,7 +8,20 @@ See every case at once: start `node dev/render/face/serve.mjs` and open `/dev/re
 
 **A grip is a piece of the neck, stood up.** It lies in a small window cut in the card, on the neck's own sheet. The strings have their own thickness, the frets and dots are where the neck has them, and the pieces are the neck's own clay: traced once by `trace.wgsl` with nothing round them, then kept as pictures.
 
-**One finger, one piece.** A finger lying flat is one bar of clay with its number once, at the thick end. Half the chords in the songs need one.
+**One finger, one piece.** A finger lying flat is one long piece of clay, as broad as a round one, with its number once at the thick end. Half the chords in the songs need one. The notes it sounds are set into it: an orange diamond, a blue square or a green hexagon of glaze, or a ring cut into the ivory for a plain chord tone. Where it only covers a string that another finger stops higher up, or that stays quiet, it is bare. Each string lights in its own place along it. A finger that lies down in a change grows along the fret from where it stood.
+
+It was first a thin rod through whole pieces. That read as beads on a stick: several things for one finger, and only one of them numbered.
+
+## The ink
+
+The lines and letters follow [INK.md](../INK.md), drawn on a canvas because a row of cards is sixteen of them at once.
+
+- **Lines are as fine as on the neck.** Strings from .25 to .53 mm for .75 to 2.4 in the instrument's own widths, frets .17, the nut 1.0. One edge of each stands on a whole pixel, so a hairline is a hairline and not a grey smear.
+- **The neck goes on.** Strings run a little past the last fret and fade, and past the first one too when it is not the nut.
+- **The fibres take ink unevenly.** `clay/take.webp` says how much is missing where, read from the slopes of the same sheet: 5% on the whole, up to a third on the highest ridge, a quarter less of all that by night.
+- **By day type is pressed in.** Light is lost in the paper beside a letter and caught on the far lip of the hollow. **By night it is paint** standing on black card, with a little shade on its far side.
+- **A string that sounds is a blur** between its two furthest places, wider the further it is from the finger. The page's rule holds: a ring and a letter glow in their own ink, black hardly at all, and the paper never.
+- What is printed is put together once and kept until it changes, so a lit chart costs a picture and its lamps.
 
 ## What it says
 
@@ -21,8 +34,8 @@ Nothing on it needs a key of its own.
 | Ring above the nut, in the shape of its note | An open string |
 | Cross | Leave this string out |
 | Number at the side | The fret of the first row, or of the capo |
-| Letters and numbers below | What each string is of the chord. The root is R, as INK_CANON has it, because a 1 on this chart is a finger. A short blue line under R: it is home too |
-| Ring round a piece | This finger is down already. Only on the chord that comes next |
+| Letters and numbers below | What each string is of the chord. The root is R, as INK_CANON has it, because a 1 on this chart is a finger. A small blue square under R: it is home too |
+| Ring round a piece, or round one end of a long one | This finger is down already, there. Only on the chord that comes next |
 | Light | This string is sounding, as loud as it is. The same numbers light the neck |
 
 The next card also says it in words: *finger 1 stays*, *same shape*, *finger 3 slides back 1 fret*. The word finger is always there, for the same reason as R.
@@ -48,7 +61,7 @@ One grip large, with what the hand does beside it. The others are small. **Chang
 | `chart.js` | Draws one chart, lights it, walks it to another |
 | `page.js` | What `stage.js` asks for: which grip, what is new in it, how large, what is sounding |
 | `grips.css` | The window, and how charts stand on cards and on a chord's page |
-| `clay/` | The pieces by day and by night, unlit and at four loudnesses, the bar, and a square of the bare sheet |
+| `clay/` | The pieces by day and by night, unlit and at four loudnesses, the long piece, the same notes as they lie in it, a square of the bare sheet, and how its fibres take ink |
 | `tools/clay.cjs`, `tools/clay.py.txt` | Trace them again after a change to a glaze, the light or the paper, and cut them out |
 | `grips.test.mjs` | 19,565 grips on eight set-ups: a finger on every note, never more than four, nothing off the chart. Then the words, and what stays for every pair of 48 chords |
 
@@ -61,5 +74,6 @@ One grip large, with what the hand does beside it. The others are small. **Chang
 
 - Nobody has looked at it on Owner's screen, or with a guitar.
 - In a song a card lights only for the strings the band's guitarist really plays there. In some songs he holds the chord another way than the card shows it (*Angular ’90s Indie*), and in some he rests (*Late Lunch*), so the card stays dark. The two should agree one day; that is for whoever owns the band's guitar part.
-- The bar is not on the neck itself, where a barre is still several pieces.
+- The long piece is not on the neck itself, where a barre is still several pieces.
+- The glaze set into a long piece is worked out, not traced: what the glaze of a whole piece does to the light, laid on the traced ivory, with a cut drawn round it.
 - Some power chords in heavy songs are drawn as six-string open grips (G5 as 3 5 0 0 3 3). The chart shows what the Chord book gives.

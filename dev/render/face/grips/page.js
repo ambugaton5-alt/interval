@@ -2,7 +2,7 @@
 import { gripOf, change, short, words, kept, trouble } from './hand.js'; import { chart, fit, shapeOf, CAP, SIZE } from './chart.js';
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 export function grips(p) {      // { model, turns, book, kit: { makeKey, mod, keyOf }, state(), night(), u() }
-  const { makeKey, mod, keyOf } = p.kit, live = new Set(), memo = new Map(), keep = (k, f) => { if (!memo.has(k)) { if (memo.size > 900) memo.clear(); memo.set(k, f()); } return memo.get(k); };
+  const { makeKey, mod, keyOf } = p.kit, memo = new Map(), keep = (k, f) => { if (!memo.has(k)) { if (memo.size > 900) memo.clear(); memo.set(k, f()); } return memo.get(k); };
   const rig = (st = p.state(), n = null) => { const i = p.model.instrument(st); return n && n !== i.n ? { n, starts: [], capo: 0, widths: [], inlays: null, left: st.hand === 'left' } : { n: i.n, starts: i.starts, capo: st.capo, widths: i.widths, inlays: i.inlays, left: st.hand === 'left', midi: i.midi }; };
   // Notes of the page's own scenes, as a chart wants them: what each string is of the chord, and the marks the neck uses. fresh: pitches that are new in this chord, green on the neck and green here.
   function of(notes, symbol, { fresh = null, st = p.state(), n = null, name = null } = {}) {
@@ -17,12 +17,13 @@ export function grips(p) {      // { model, turns, book, kit: { makeKey, mod, ke
   const nearest = (g, symbol) => { const all = ways(symbol), enough = all.filter(b => b.notes.length >= Math.min(4, g.notes.length)), l = enough.length ? enough : all; if (!l.length) return null; const cost = b => { const c = change(g, b); return .55 * Math.abs(c.travel) + .3 * (c.moves.length + c.lands.length) + .12 * c.slides.length - .5 * c.stays.length + .2 * Math.abs(g.notes.length - b.notes.length) + trouble(b); }; return l.reduce((a, b) => cost(b) < cost(a) - 1e-9 ? b : a); };
 
   // A chart that lights when its own strings sound. hot: whether it is the one the sound belongs to. Nothing lights that is not heard.
-  const put = (g, o, hot) => { const c = chart(g, { night: p.night(), ...o }); live.add({ c, hot }); return c; };
-  const light = levels => { for (const x of live) { if (!x.c.n.isConnected) { if (x.seen) live.delete(x); continue; } x.seen = true; const v = new Array(x.c.grip.n).fill(0); if (!x.hot || x.hot()) for (const q of x.c.grip.notes) v[q.s] = levels[keyOf(q.s, q.f)] || 0; x.c.light(v); } };
+  // The charts that are on the page are the ones the page holds, so that one that was put away and comes back lights again, and one that was never used is forgotten.
+  const mine = new WeakMap(), shown = document.getElementsByClassName('grip'), live = () => Array.from(shown, n => mine.get(n)).filter(Boolean), put = (g, o, hot) => { const c = chart(g, { night: p.night(), ...o }); mine.set(c.n, { c, hot }); return c; };
+  const light = levels => { for (const n of shown) { const x = mine.get(n); if (!x) continue; const v = new Array(x.c.grip.n).fill(0); if (!x.hot || x.hot()) for (const q of x.c.grip.notes) v[q.s] = levels[keyOf(q.s, q.f)] || 0; x.c.light(v); } };
   // A small picture of the shape alone, to choose from: it has no writing, because writing that small could not be read.
   const mini = (g, em = .92) => { const c = put(g, { g: p.u() * em, below: false, digits: false }, () => c.n.closest('[aria-selected=true],[aria-pressed=true]')); return c; };
   const full = (g, em, hot) => put(g, { g: p.u() * em }, hot);
   // What the hand is doing, in words, beside a large chart.
   const how = g => { const n = g.n, flat = g.fingers.filter(f => f.flat), first = n - Math.min(...g.notes.map(o => o.s)), last = n - Math.max(...g.notes.map(o => o.s)), inner = g.silent.map(s => n - s).filter(s => s < first && s > last); return [...flat.map(f => `Finger ${f.k} lies flat, from string ${n - f.strings[0]} to ${n - f.strings.at(-1)}.`), g.silent.length ? `Strum strings ${first} to ${last}${inner.length ? `, and keep string ${list(inner)} quiet` : ''}.` : 'Strum every string.'].join(' '); };
-  return { of, ways, nearest, put, light, mini, full, how, short, words, kept, fit, shapeOf, CAP, SIZE, live, forget: () => memo.clear() };
+  return { of, ways, nearest, put, light, mini, full, how, short, words, kept, fit, shapeOf, CAP, SIZE, get live() { return live(); }, forget: () => memo.clear() };
 }

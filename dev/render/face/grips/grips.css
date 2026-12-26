@@ -1,9 +1,9 @@
-/* A grip lies in a small window cut in the card, on the neck's own sheet: the same stock, ink, clay and light. The window's edge is the one round the neck (paper/window-*.png). See GRIPS.md. */
-:root{--grip-sheet:#1e1c19 url(clay/paper-night.webp);--grip-edge:url(../../../../paper/window-night.png)}
-:root.day{--grip-sheet:#c9c4bc url(clay/paper-day.webp);--grip-edge:url(../../../../paper/window-day.png)}
+/* A grip lies in a small window cut in the card, on the neck's own sheet: the same stock, ink, clay and light. The window's edge is shaded as the one round the neck is, from above and from the left. See GRIPS.md. */
+:root{--grip-sheet:#1e1c19 url(clay/paper-night.webp);--grip-edge:inset 0 1.4px 2.4px rgb(4 3 2/.72),inset 1.2px 0 2px rgb(4 3 2/.58),inset 0 0 1.5px rgb(4 3 2/.3)}
+:root.day{--grip-sheet:#c9c4bc url(clay/paper-day.webp);--grip-edge:inset 0 1px 1.6px rgb(16 13 10/.44),inset 1px 0 1.6px rgb(16 13 10/.36),inset 0 0 1.5px rgb(16 13 10/.16)}
 .grip{display:block;position:relative;isolation:isolate;border-radius:8px;background:var(--grip-sheet);background-size:calc(var(--g)*6.96)}
-.grip canvas{position:absolute;top:0;left:50%;height:100%;transform:translateX(-50%)}.grip_glow{mix-blend-mode:plus-lighter;pointer-events:none}
-.grip::after{content:"";position:absolute;inset:-1px;border:0 solid transparent;border-image:var(--grip-edge) 34 fill/11px;clip-path:inset(1px round 8px);pointer-events:none}
+.grip canvas{position:absolute;top:0;left:0;right:0;margin:0 auto}.grip_glow{mix-blend-mode:plus-lighter;pointer-events:none}
+.grip::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--grip-edge);pointer-events:none}
 
 /* On a card: beside the name where there is width, under it where there is not. */
 .cards_ .barr .grip{grid-column:1/-1;justify-self:end;margin:calc(var(--u)*.25) calc(var(--u)*-.3) calc(var(--u)*-.3) 0}.wide_ .barr .grip{grid-column:2;grid-row:1/6;margin:calc(var(--u)*-.1) calc(var(--u)*-.32) calc(var(--u)*-.32) 0}

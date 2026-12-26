@@ -7,7 +7,7 @@ export function gripOf(notes, rig, name = '') {
   const low = s => Math.max(rig.capo || 0, rig.starts?.[s] || 0), on = notes.filter(o => o.f > low(o.s)), open = notes.filter(o => o.f === low(o.s)), fs = on.map(o => o.f), cap = rig.capo || 0;
   const lo = fs.length ? Math.min(...fs) : cap + 1, hi = fs.length ? Math.max(...fs) : cap + 4, nut = hi <= cap + 4, from = nut ? cap + 1 : lo, rows = Math.max(4, hi - from + 1), by = new Map();
   for (const o of on) { const k = o.finger || `?${o.s}`; if (!by.has(k)) by.set(k, []); by.get(k).push(o); }
-  // One finger is one piece. Lying flat, it is a bar from its first string to its last, and its number stands once, at the thick end.
+  // One finger is one piece. Lying flat, it is a long piece from its first string to its last, and its number stands once, at the thick end.
   const fingers = [...by].map(([k, l]) => { l.sort((a, b) => a.s - b.s); return { k: typeof k === 'number' ? k : null, f: l[0].f, strings: l.map(o => o.s), flat: l.length > 1, notes: l }; }).sort((a, b) => (a.k ?? 9) - (b.k ?? 9));
   return { name, n: rig.n, rig, notes, open, on, fingers, silent: Array.from({ length: rig.n }, (_, s) => s).filter(s => !notes.some(o => o.s === s)), from, rows, nut, lo, hi };
 }

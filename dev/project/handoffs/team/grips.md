@@ -1,4 +1,4 @@
-# Grips · Claude · claude/grips, from one-neck 97a2038
+# Grips · Claude · claude/grips, joined with one-neck 4cf18f2
 
 **Finished as far as it goes without Owner's screen · 25 December 2026.** A design for the chord fingering charts, working in the page. Not merged, not deployed, not seen on a graphics card, not heard through real speakers and not played with a guitar.
 
@@ -8,13 +8,16 @@
 
 **Evidence.** `grips.test.mjs`: 19,565 grips on eight set-ups. `tools/cards.cjs`: every card of every song at three sizes. The clay comes from `trace.wgsl` itself.
 
-**Tested.** On 25 December, drawn flat in a headless browser, muted, against the untouched page beside it: `cards` 7,337 checked and 0 wrong, `playing` 3,004 and 0, `voices` 2,195 and 0, `stage` 712 and 0, `ideas` 1,056 and 0, `menu` 5,031 and 0, `figures` 26,300 and 0. `chords` says 4 of 62 million; it reads only engine files that this branch does not touch. PLACES_LINE
+**Second round, the same evening.** Owner asked for a finer ink and a better barre. The ink now follows `INK.md` and a barre is one long piece with its notes set into it; GRIPS.md says how, under *The idea* and *The ink*. A chart that was put away and came back had stopped lighting. It lights again.
 
-**Risks.** A lit chart takes about 2.4 ms a frame to redraw on two processor cores with no graphics card; only the chart being heard lights. Not timed on the RTX 4080. The clay is traced at 9 pixels a millimetre, so a chart larger than about 90 pixels a string looks soft.
+**Tested.** On 25 December, drawn flat in a headless browser, muted, on the joined branch: `cards` 7,337 checked and 0 wrong, `playing` 3,004 and 0, `stage` 712 and 0, `ideas` 1,056 and 0, `figures` 26,300 and 0. VOICES_LINE PLACES_LINE `chords` says 4 of 62 million; it reads only engine files that this branch does not touch.
+
+**Risks.** A lit chart takes about .9 ms a frame to redraw on two processor cores with no graphics card; only the chart being heard lights. Not timed on the RTX 4080. The clay is traced at 9 pixels a millimetre, so a chart larger than about 90 pixels a string looks soft.
 
 **For the band session, when convenient.** The band's guitarist and the card don't always hold the same grip. Where his part names a grip, `gripAt` in `stage.js` is the one place to ask for it.
 
 **Requests**
+- Page session: a change of chord takes about three times as long on `one-neck` 4cf18f2 as on 97a2038, 33 ms against 11 in the middle on two cores without a graphics card, with or without this branch. I have not looked for the cause.
 - Page session (`stage.js`): the changed blocks are named above. If you have moved the cards since 97a2038, keep your version and call `gripCard` from it.
 - Living ink: no clash in files. Your warp line isn't on a grip. Should it be?
 - Astra: a picture that wants a grip can call `G_.mini` or `G_.full` through what `stage.js` hands it (`grip:`).
