@@ -87,3 +87,11 @@ export function strings(inst) {
   const out = []; for (const [s, { n, f }] of by) { const t = (now - n.f) / SR, len = n.d / SR, tau = n.art === 'dead' || n.art === 'palm' ? CHOKED : RING, a = Math.min(1, (n.v ?? .7) * 1.15) * Math.exp(-t / tau) * (t > len ? Math.exp(-(t - len) / .05) : 1); if (a > .004) out.push({ id: n, s, f, a, t, at: n.f / SR, bend: 0 }); } return out;
 }
 export function levels(into, inst) { let n = 0; for (const x of strings(inst)) { const k = keyOf(x.s, x.f), v = sound.light(x.a, x.t); if (v > (into[k] || 0)) into[k] = v; n++; } return n; }
+
+// Studio's desk has no input. Trades need a live worklet even on a PC
+// with the studio library. Reuse its banks across visits to the page.
+let partner
+export function livePartner() {
+  return partner ??= new Band({ ctx: sound.clock(), small: phone() || !!globalThis.STAGE_HOSTED,
+    ...(globalThis.STAGE_FILES?.packs === undefined ? {} : { packs: globalThis.STAGE_FILES.packs }) })
+}

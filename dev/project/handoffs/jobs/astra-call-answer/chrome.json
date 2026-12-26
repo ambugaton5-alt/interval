@@ -1,0 +1,350 @@
+{
+  "original": {
+    "exitCode": 0,
+    "assertion": null,
+    "takes": [
+      {
+        "expected": "up",
+        "input": "up",
+        "browser": "159.0.8154.112",
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5348,
+        "inputMs": 989,
+        "heard": [
+          57,
+          57,
+          59,
+          60
+        ],
+        "attacksMs": [
+          5,
+          308,
+          660
+        ],
+        "log": [
+          {
+            "heard": [
+              "A3",
+              "A3",
+              "B3",
+              "C4"
+            ],
+            "chose": "counterphrase",
+            "how": "turned over",
+            "said": "B3 B3 A3 F3"
+          }
+        ],
+        "reply": [
+          59,
+          59,
+          57,
+          53
+        ],
+        "offsetsMs": [
+          0,
+          86,
+          326,
+          653
+        ],
+        "text": "Your climb comes back as a fall.",
+        "kept": [
+          {
+            "you": 2,
+            "reply": 0
+          },
+          {
+            "you": 0,
+            "reply": 2
+          }
+        ],
+        "bandRms": 0.09765,
+        "finalSecondRms": 0.10091,
+        "peakLead": 0.12822,
+        "micEndToFirstNoteMs": 513,
+        "detectorAttackToFirstNoteMs": 841,
+        "detectorReleaseToFirstNoteMs": 482,
+        "micEndToFirstLeadMeterMs": 609,
+        "late": 0,
+        "tardy": []
+      },
+      {
+        "expected": "down",
+        "input": "down",
+        "browser": "159.0.8154.112",
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5356,
+        "inputMs": 399,
+        "heard": [
+          55,
+          48
+        ],
+        "attacksMs": [
+          10,
+          215
+        ],
+        "log": [
+          {
+            "heard": [
+              "G3",
+              "C3"
+            ],
+            "chose": "contrast",
+            "how": "a different shape",
+            "said": "D3 F3"
+          }
+        ],
+        "reply": [
+          50,
+          53
+        ],
+        "offsetsMs": [
+          0,
+          327
+        ],
+        "text": "A different shape lands on F.",
+        "kept": [],
+        "bandRms": 0.09615,
+        "finalSecondRms": 0.10164,
+        "peakLead": 0.09016,
+        "micEndToFirstNoteMs": 443,
+        "detectorAttackToFirstNoteMs": 627,
+        "detectorReleaseToFirstNoteMs": 408,
+        "micEndToFirstLeadMeterMs": 493,
+        "late": 0,
+        "tardy": []
+      },
+      {
+        "expected": "silence",
+        "input": "silence",
+        "browser": "159.0.8154.112",
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": null,
+        "inputMs": 0,
+        "heard": [],
+        "attacksMs": [],
+        "log": [],
+        "reply": [],
+        "offsetsMs": [],
+        "text": "",
+        "kept": [],
+        "bandRms": 0.09541,
+        "finalSecondRms": 0.10064,
+        "peakLead": 0,
+        "late": 7,
+        "tardy": [
+          [
+            15,
+            "drums",
+            "on",
+            "drums",
+            11453
+          ],
+          [
+            17,
+            "drums",
+            "on",
+            "drums",
+            11453
+          ],
+          [
+            12,
+            "bass",
+            "on",
+            "bass",
+            11453
+          ],
+          [
+            14,
+            "gtr",
+            "on",
+            "gtr",
+            11453
+          ],
+          [
+            12,
+            "gtr",
+            "on",
+            "gtr",
+            11453
+          ],
+          [
+            9,
+            "gtr",
+            "on",
+            "gtr",
+            11453
+          ],
+          [
+            14,
+            "gtr2",
+            "on",
+            "gtr2",
+            11453
+          ]
+        ]
+      }
+    ]
+  },
+  "shuffled": {
+    "exitCode": 1,
+    "assertion": "AssertionError [ERR_ASSERTION]: reply 55,52,53 misses the register of 57,59,60",
+    "takes": [
+      {
+        "expected": "up",
+        "input": "down",
+        "browser": "159.0.8154.112",
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5356,
+        "inputMs": 399,
+        "heard": [
+          55,
+          52,
+          48
+        ],
+        "attacksMs": [
+          13,
+          67,
+          258
+        ],
+        "log": [
+          {
+            "heard": [
+              "G3",
+              "E3",
+              "C3"
+            ],
+            "chose": "completion",
+            "how": "finishes the thought",
+            "said": "G3 E3 F3"
+          }
+        ],
+        "reply": [
+          55,
+          52,
+          53
+        ],
+        "offsetsMs": [
+          0,
+          77,
+          240
+        ],
+        "text": "Your opening leads to F.",
+        "kept": [
+          {
+            "you": 0,
+            "reply": 0
+          },
+          {
+            "you": 1,
+            "reply": 1
+          }
+        ],
+        "bandRms": 0.09566,
+        "finalSecondRms": 0.10019,
+        "peakLead": 0.07539,
+        "micEndToFirstNoteMs": 615,
+        "detectorAttackToFirstNoteMs": 756,
+        "detectorReleaseToFirstNoteMs": 588,
+        "micEndToFirstLeadMeterMs": 661,
+        "late": 0,
+        "tardy": []
+      },
+      {
+        "expected": "down",
+        "input": "up",
+        "browser": "159.0.8154.112",
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": 5443,
+        "inputMs": 999,
+        "heard": [
+          57,
+          59,
+          60,
+          60
+        ],
+        "attacksMs": [
+          53,
+          309,
+          619
+        ],
+        "log": [
+          {
+            "heard": [
+              "A3",
+              "B3",
+              "C4",
+              "C4"
+            ],
+            "chose": "completion",
+            "how": "starts yours, ends its own way",
+            "said": "A3 B3 A3 F3"
+          }
+        ],
+        "reply": [
+          57,
+          59,
+          57,
+          53
+        ],
+        "offsetsMs": [
+          0,
+          240,
+          404,
+          567
+        ],
+        "text": "Your opening leads to F.",
+        "kept": [
+          {
+            "you": 0,
+            "reply": 0
+          },
+          {
+            "you": 1,
+            "reply": 1
+          }
+        ],
+        "bandRms": 0.09671,
+        "finalSecondRms": 0.10442,
+        "peakLead": 0.08182,
+        "micEndToFirstNoteMs": 580,
+        "detectorAttackToFirstNoteMs": 960,
+        "detectorReleaseToFirstNoteMs": 548,
+        "micEndToFirstLeadMeterMs": 699,
+        "late": 0,
+        "tardy": []
+      },
+      {
+        "expected": "silence",
+        "input": "silence",
+        "browser": "159.0.8154.112",
+        "shared": true,
+        "bpm": 92,
+        "chord": "Dm6",
+        "startFromDownbeatMs": null,
+        "inputMs": 0,
+        "heard": [],
+        "attacksMs": [],
+        "log": [],
+        "reply": [],
+        "offsetsMs": [],
+        "text": "",
+        "kept": [],
+        "bandRms": 0.09579,
+        "finalSecondRms": 0.10018,
+        "peakLead": 0,
+        "late": 0,
+        "tardy": []
+      }
+    ]
+  }
+}
