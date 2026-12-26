@@ -21,7 +21,7 @@ async function play() {
     // Run Chrome's own audio graph on its silent output. Hosted VMs
     // have no physical speakers. Still require a moving clock and signal.
     await p.evaluate(async () => {
-      const { clock } = await import('./sound.js');
+      const { clock } = await import('/dev/render/face/sound.js');
       const ctx = clock();
       await ctx.setSinkId({type:'none'});
       await ctx.resume();
@@ -38,7 +38,7 @@ async function play() {
     catch (e) {
       console.log('Playback failure', await p.evaluate(async () => ({
         panel:stage.ui.panel?.id, style:stage.song.form?.style, state:stage.band.ours.status(),
-        clock:(await import('./sound.js')).clock().currentTime, playing:stage.band.playing(),
+        clock:(await import('/dev/render/face/sound.js')).clock().currentTime, playing:stage.band.playing(),
         reason:stage.band.reason(), last:performance.getEntriesByType('resource').slice(-6).map(x=>new URL(x.name).pathname)
       })), errors);
       throw e;
