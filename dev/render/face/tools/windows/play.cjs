@@ -7,90 +7,29 @@ async function play() {
   const { fromMidi } = await import('../../../../src/ensemble/midi.mjs');
   const executablePath = chrome();
   assert(executablePath);
-  const browser = await chromium.launch({ executablePath, headless: false, args: ['--use-fake-device-for-media-stream', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ executablePath, args: ['--mute-audio', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required'] });
   try {
     const p = await browser.newPage({ viewport: { width: 3440, height: 1440 } });
     const errors = [];
-    await p.addInitScript(() => {
-      // The app listens for errors after startup. Also report a failed
-      // module import before the band can answer its very first message.
-      const worklet = Worklet.prototype.addModule;
-      Worklet.prototype.addModule = async function(...args) {
-        console.log('Startup worklet',args[0]);
-        const result = await worklet.apply(this,args);
-        console.log('Startup worklet loaded',args[0]);
-        return result;
-      };
-      const Native = window.Worker;
-      window.Worker = class extends Native {
-        constructor(...args) {
-          super(...args);
-          this.addEventListener('error',e => console.log('Startup worker error',e.message,e.filename,e.lineno));
-          this.addEventListener('message',e => console.log('Startup reply',e.data.k), {once:true});
-        }
-      };
-      const send = Worker.prototype.postMessage;
-      Worker.prototype.postMessage = function(m,...rest) {
-        if (['start','watch','load'].includes(m.k)) console.log('Startup request',m.k);
-        return send.call(this,m,...rest);
-      };
-    });
-    const outstanding = new Set();
-    p.on('request',r=>outstanding.add(r));
-    p.on('requestfinished',r=>outstanding.delete(r));
     p.on('pageerror', e => errors.push(e.name));
-    p.on('requestfailed', r => console.log('Request failed', new URL(r.url()).pathname, r.failure().errorText));
-    p.on('response', r => { if (r.status() >= 400) console.log(r.status(), new URL(r.url()).pathname); });
-    p.on('console', m => { if (/^Startup|^No new band|^The band|^The sound|^\[Deprecation\]/.test(m.text())) console.log(m.text().slice(0,150)); });
-    p.on('worker', w => console.log('Worker', new URL(w.url()).pathname));
     await p.goto('http://127.0.0.1:41731/stage.html');
     await p.waitForFunction(() => window.stage?.library && stage.band.ready() && stage.ui.panel?.firstVisit);
-    // Run Chrome's own audio graph on its silent output. Hosted VMs
-    // have no physical speakers. Still require a moving clock and signal.
-    await p.evaluate(async () => {
-      const { clock } = await import('/dev/render/face/sound.js');
-      const ctx = clock();
-      await ctx.setSinkId({type:'none'});
-      await ctx.resume();
-      console.log('The sound clock', ctx.state, ctx.sampleRate);
-    });
-    if (process.argv.includes('--probe')) {
-      await p.evaluate(async () => {
-        const checks = [
-          new OfflineAudioContext(2, 48000, 48000),
-          new AudioContext({sampleRate:48000}),
-          new AudioContext({sampleRate:48000,sinkId:{type:'none'}}),
-          (await import('/dev/render/face/sound.js')).clock()
-        ];
-        await Promise.all(checks.map(async (ctx,i) => {
-          const timeout = new Promise(res=>setTimeout(()=>res('late'),4000));
-          const result = await Promise.race([timeout,ctx.audioWorklet.addModule('data:text/javascript,void%200').then(()=>'ok',e=>e.message)]);
-          console.log('Startup module', i, ctx.state,ctx.currentTime, result);
-        }));
-      });
-    }
     const key = k => p.keyboard.press(k), pick = k => p.click('[data-k="' + k + '"]');
     await key('/');
     assert(await p.evaluate(() => stage.ui.panel?.id === 'find'), 'First slash did not open Find');
     await p.keyboard.type('E phrygian prog metal');
     await key('Enter');
     console.log('First slash opened Find. Enter pressed.');
-    const playing = () => p.waitForFunction(() => stage.band.playing() && stage.band.beats(.15), null, { timeout: process.argv.includes('--probe') ? 30000 : 120000 });
+    const playing = () => p.waitForFunction(() => stage.band.playing() && stage.band.beats(.15), null, { timeout: 120000 });
     try { await playing(); }
     catch (e) {
-      console.log('Still loading', [...outstanding].map(r=>new URL(r.url()).pathname).slice(0,15));
-      console.log('Playback failure', await p.evaluate(async () => ({
+      console.log('Playback failure', await p.evaluate(() => ({
         panel:stage.ui.panel?.id, style:stage.song.form?.style, state:stage.band.ours.status(),
-        clock:(await import('/dev/render/face/sound.js')).clock().currentTime, playing:stage.band.playing(),
-        reason:stage.band.reason(), last:performance.getEntriesByType('resource').slice(-6).map(x=>new URL(x.name).pathname)
+        clock:stage.band.ours.raw()?.ctx?.currentTime, playing:stage.band.playing()
       })), errors);
-      console.log('Module graph', await p.evaluate(async () => {
-        try { await import('/dev/src/ensemble/live/brain.mjs'); return 'imports OK'; }
-        catch (err) {return err.message;}
-      }));
       throw e;
     }
-    if (process.argv.includes('--probe')) { console.log('Clock and band both moving'); return; }
+    if (process.argv.includes("--probe")) { console.log("Clock and band both moving"); return; }
     assert(await p.evaluate(() => stage.state.tonic === 'E' && stage.state.scale === 'phrygian' && stage.song.form.style === 'lowriff'));
     const learned = await p.evaluate(() => stage.band.ours.forms().face.learned);
     assert.equal(learned, !!process.env.IV_WRITTEN, 'Wrong players for this drive');
