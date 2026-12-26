@@ -26,6 +26,7 @@ PW=… node dev/ensemble/room/check.cjs       opens it in a browser and uses it 
 | Make it longer, or move it | Pull its right edge, or carry it |
 | Decide what comes next | Play the song · Stay here · Follow me |
 | Change a sound, a part, how the soloist behaves | Press the player. One sheet, beside the stage on a desk and over it on a phone |
+| Write the song itself | Press Write. See “The writing desk” |
 | Take anything back | Undo, or Ctrl Z. Every finished move is one step |
 
 Keys, which a cheap foot pedal can press: Space plays and stops, 1 to 9 go to a section, N next, S stay, E bring it home, L the soloist, M the guitar sits out so that you can play its part.
@@ -61,6 +62,44 @@ Two levels at most: the screen, and one sheet. A test keeps the settings under f
 
 Studies that decided something: people set two values at once 9 % faster on a pad than with two sliders and no less exactly (Tubb and Dixon, CHI 2015). Mixing on a stage you can touch was liked better and worked better than faders on a screen (Gelineck and others, CHI 2013). A knock under the finger has to come within 30 to 50 ms to feel like the thing itself, so the clay moves in the same frame as the finger and the sound follows within about 20 ms. **None of this has been tried by Owner.** The studies say it is likely to be good. His hands decide.
 
+## The writing desk
+
+Owner, 26 December: “The intention for the arranger is for me to be able to create my own chord progressions, backing tracks, and rhythms, like in the previous interval.” The first version only rearranged what the band wrote. This one writes.
+
+**You never start from an empty page, and you never have to stop the band.** What they play now is already on the desk. Touch it and it's yours. Everything else stays theirs.
+
+| You want to | You do |
+| --- | --- |
+| Add a chord | Press +. The first row is where songs in this style go next, counted from chord sheets. Under it: home, away, tension, and borrowed chords, each with the note it brings |
+| Change one, or color it | Press it. Its shape, its bass note and what could stand in for it are on one sheet |
+| Make it longer or shorter | Pull the line between two chords, by the half beat. Split puts two in a bar |
+| Take a whole progression, or type one | Progressions, Type |
+| Give a part its own chords | “Its own chords”. Until then parts share them, so a change is made once |
+| Write a rhythm | Press a player, pick a brush (palm-muted, power chord, scratch, kick …), press the grid. Up is harder, right is longer. Drums can be painted across |
+| Write a riff | Choose notes: a ladder of the scale, above the chord or above home. It moves with the chords, or stays |
+| Get a rhythm out of your hands | Tap it in: four clicks, two bars, and it lands on the grid |
+| Not start from nothing | Start from: patterns drawn as pictures. One like it: a sibling of what's there |
+| Have the bass and kick play it too | “Bass and kick lock to it” |
+| Start over, keep it, move it | The title: Start a new song, a name keeps it, Copy it as text |
+
+How it is built: the song document is the only copy. `text` holds the chords by letter, `form` the parts, `rhythms` what you wrote. `song.js` reads and writes it, `desk.js` draws it, `write.mjs` knows what follows what, `own.mjs` plays it with the hands the band already has (fingerings, strokes, ranges). Every change lands at the next bar line, and is one step of Undo.
+
+| Taken from | What | What was left out |
+| --- | --- | --- |
+| The old Write page | Chords by what they do, sections with parts, a drum grid, co-writing | Four tabs, and an Auto-advance switch |
+| Hookpad | Suggestions counted from songs, with the reason; pull a chord's edge | The score and the staff |
+| EZkeys 2 | Tap a rhythm; an editable grid under it | Browsing |
+| Logic's Session Players | Players follow the chords; one can follow another's rhythm; a grid of what a player does | A pattern region that parts ways with its player |
+| iReal Pro and Chordbot, by what their users ask for | Your own rhythms, chords on the half beat, another pattern for each part | – |
+
+Measured: your guitar, bass and drums sit within 2.5 dB of the band's own in metal and funk. A strum that never rests is 3 dB louder than the band's guitarist in rock. Playing it softer hardly helps (.4 dB at half the force), because the amp evens it out. Push him back instead.
+
+**Nobody has used it.** What to watch for: whether “home, away, tension” helps or gets in the way, whether up-is-harder is found without being told, and whether the grid is big enough under a thumb.
+
+### A page that isn't on his computer
+
+`data-play="live" data-light data-book="…"` on the room's element runs the live band anywhere, with the small recordings. The book has to be one that may leave the PC. The phone preview has one learned from Freedoom's scores alone (BSD 3-Clause, 111 pieces). It is thinner than the PC's, and isn't in the repository.
+
 ## What works, and what doesn't yet
 
 | | With the band | With a recording (phone) |
@@ -71,7 +110,9 @@ Studies that decided something: people set two values at once 9 % faster on a pa
 | Sounds and parts | Yes, except parts in styles the new band plays: there it chooses | No |
 | The soloist: out, fours, throughout | Yes | Yes |
 | The soloist: answers you; Follow me; Listen | Yes. **Not tried with a real guitar in this room** | No |
-| Chords in the song sheet | **No.** Style and key only. The new page's chart does this well and should be opened from here | No |
+| Writing: chords, beats, riffs, parts, your own songs | Yes | No. Writing needs the band |
+| Tempo or meter that changes from part to part | **No.** One of each for the song | No |
+| A MIDI file of what you wrote | On the PC only | No |
 | Delay check, a MIDI pedal, keeping your places for new songs | Not built. The settings say so | |
 
 ## The water

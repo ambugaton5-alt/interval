@@ -1,6 +1,6 @@
 # Ensemble
 
-A music engine for Interval that writes, plays and listens. It lives beside the current Jam band and changes nothing in it. To remove it, delete `dev/ensemble/`, `dev/src/ensemble/` and its tests: `ensemble.mjs`, `modes.mjs`, `soloist.mjs`, `band_brain.mjs`, `pairs.mjs`, `riffs.mjs`, `talk.mjs`, `tunes.mjs`, `blends.mjs`, `easier.mjs`, `idiom.mjs`, `surprise.mjs`, `studio_live.mjs`, `conduct.mjs`, `practice_page.cjs` and `tab_read.mjs` in `dev/tests/`.
+A music engine for Interval that writes, plays and listens. It lives beside the current Jam band and changes nothing in it. To remove it, delete `dev/ensemble/`, `dev/src/ensemble/` and its tests: `ensemble.mjs`, `modes.mjs`, `soloist.mjs`, `band_brain.mjs`, `pairs.mjs`, `riffs.mjs`, `talk.mjs`, `tunes.mjs`, `blends.mjs`, `easier.mjs`, `idiom.mjs`, `surprise.mjs`, `studio_live.mjs`, `conduct.mjs`, `own.mjs`, `practice_page.cjs` and `tab_read.mjs` in `dev/tests/`.
 
 ## Try it
 
