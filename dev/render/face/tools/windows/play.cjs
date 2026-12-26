@@ -7,13 +7,20 @@ async function play() {
   const { fromMidi } = await import('../../../../src/ensemble/midi.mjs');
   const executablePath = chrome();
   assert(executablePath);
-  const browser = await chromium.launch({ executablePath, args: ['--mute-audio', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ executablePath, headless: false, args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
   try {
     const p = await browser.newPage({ viewport: { width: 3440, height: 1440 } });
     const errors = [];
     await p.addInitScript(() => {
       // The app listens for errors after startup. Also report a failed
       // module import before the band can answer its very first message.
+      const worklet = Worklet.prototype.addModule;
+      Worklet.prototype.addModule = async function(...args) {
+        console.log('Startup worklet',args[0]);
+        const result = await worklet.apply(this,args);
+        console.log('Startup worklet loaded',args[0]);
+        return result;
+      };
       const Native = window.Worker;
       window.Worker = class extends Native {
         constructor(...args) {
@@ -28,6 +35,9 @@ async function play() {
         return send.call(this,m,...rest);
       };
     });
+    const outstanding = new Set();
+    p.on('request',r=>outstanding.add(r));
+    p.on('requestfinished',r=>outstanding.delete(r));
     p.on('pageerror', e => errors.push(e.name));
     p.on('requestfailed', r => console.log('Request failed', new URL(r.url()).pathname, r.failure().errorText));
     p.on('response', r => { if (r.status() >= 400) console.log(r.status(), new URL(r.url()).pathname); });
@@ -53,6 +63,7 @@ async function play() {
     const playing = () => p.waitForFunction(() => stage.band.playing() && stage.band.beats(.15), null, { timeout: process.argv.includes('--probe') ? 30000 : 120000 });
     try { await playing(); }
     catch (e) {
+      console.log('Still loading', [...outstanding].map(r=>new URL(r.url()).pathname).slice(0,15));
       console.log('Playback failure', await p.evaluate(async () => ({
         panel:stage.ui.panel?.id, style:stage.song.form?.style, state:stage.band.ours.status(),
         clock:(await import('/dev/render/face/sound.js')).clock().currentTime, playing:stage.band.playing(),
