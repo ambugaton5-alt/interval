@@ -10,7 +10,11 @@
 
 **Second round, the same evening.** Owner asked for a finer ink and a better barre. The ink now follows `INK.md` and a barre is one long piece with its notes set into it; GRIPS.md says how, under *The idea* and *The ink*. A chart that was put away and came back had stopped lighting. It lights again.
 
-**Tested.** On 25 December, drawn flat in a headless browser, muted, on the joined branch: `cards` 7,337 checked and 0 wrong, `playing` 3,004 and 0, `stage` 712 and 0, `ideas` 1,056 and 0, `figures` 26,300 and 0. VOICES_LINE PLACES_LINE `chords` says 4 of 62 million; it reads only engine files that this branch does not touch.
+**Third round, the same evening.** Owner asked for a clearer, simpler mark at small sizes, with photoreal light. Charts under 44 pixels a string now have their own cut: a flat enamel wafer whose lamp is traced for it. GRIPS.md, *Two cuts*. A card at 1366 wide now has its finger numbers too.
+
+**Tested.** On 25 December, drawn flat in a headless browser, muted, on the joined branch. After the third round: `cards` 7,337 checked and 0 wrong, `playing` 3,004 and 0, `stage` 712 and 0, `ideas` 1,056 and 0. After the second: `figures` 26,300 and 0, `voices` 2,195 and 0. `chords` says 4 of 62 million; it reads only engine files that this branch does not touch.
+
+**Open: `places` fails 8 of 824.** In exercises, one look in many (every 30 ms) finds the neck still on the bar before the one that is heard. It was 12 to 14 before charts gave back the memory they don't use. The page of this morning (97a2038) had none. 4cf18f2 without this branch has not been measured to the end, so the cause may be here or there. Exercises run by themselves, without the 139 lessons first, are on time in both.
 
 **Risks.** A lit chart takes about .9 ms a frame to redraw on two processor cores with no graphics card; only the chart being heard lights. Not timed on the RTX 4080. The clay is traced at 9 pixels a millimetre, so a chart larger than about 90 pixels a string looks soft.
 

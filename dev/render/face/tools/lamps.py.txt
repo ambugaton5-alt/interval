@@ -1,0 +1,32 @@
+# Lays the light traced by wafer.c.txt through the enamels of the small marks, for grips/chart.js. From this folder: python3 - TRACED grips/clay < tools/lamps.py.txt   Needs numpy, Pillow and scipy. TRACED is what tools/wafer.sh leaves.
+# A tile is 18 mm at 9 pixels a millimetre. Rows: four loudnesses. Columns: a plain note, the root, home and a new note, first each by itself, then in the middle of a bar, then at its end. What is kept is only what the lamp adds.
+import sys, numpy as np; from PIL import Image; from scipy.ndimage import gaussian_filter as G
+D,OUT=sys.argv[1:3]; P=162; LEV=(.1,.25,.5,.85); up=lambda v: np.where(v<=.0031308,v*12.92,1.055*np.maximum(v,1e-9)**(1/2.4)-.055)
+def sdf(s): return np.fromfile(f'{D}/{s}.sdf','float32').reshape(324,324).reshape(162,2,162,2).mean((1,3))
+def field(s,t):
+    a=np.fromfile(f'{D}/{s}-{t}.f32','float32').reshape(P,P,3).astype(float); inn=(sdf(s)<=0).astype(float); out=[]
+    for m,r in ((inn,1.3),(1-inn,1.6)):
+        w=np.maximum(G(m,r),1e-4); out.append(np.dstack([G(a[...,c]*m,r)/w for c in range(3)]))
+    return out                      # over the face, and on the card
+WARM=np.array([1,.86,.66]); knee=lambda x: np.where(x<.66,x,.66+.34*(1-np.exp(-(x-.66)/.34)))
+# The colour of each mark at rest, as chart.js prints it, what its enamel lets by, and the card.
+MODE={'night':dict(rest=[[.624,.552,.423],[.90,.130,.036],[.165,.350,.82],[.095,.47,.205]],by=[[.98,.86,.66],[1,.17,.030],[.11,.34,1],[.08,.80,.26]],card=[.0165,.0154,.0141],k=3.0,each=(.75,1.25,.9,.8),black=False),
+      'day':dict(rest=[[.0085,.007,.0058],[.56,.024,.009],[.0085,.055,.36],[.005,.15,.05]],by=[None,[1,.115,.020],[.035,.20,1],[.035,.74,.19]],card=[.478,.446,.399],k=2.7,each=(1,1.15,1,.85),black=True)}
+SHAPE=['circle','diamond','square','hex']; sm=lambda a,b,x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+for mode,m in MODE.items():
+    A=np.zeros((P*4,P*12,4))
+    for place in range(3):
+        for r in range(4):
+            s=SHAPE[r] if place==0 else ('mid','end')[place-1]; black=m['black'] and (r==0 or place>0); face,card=field(s,1 if black else 0); d=sdf(s); inn=np.clip(.5-d*9,0,1)[...,None]
+            thick=lambda e,lo: (lo+(1-lo)*sm(0,.62,-e))[...,None]              # enamel runs thin over an edge
+            def through(role,e,lo):
+                if m['black'] and role==0: return np.exp(-thick(e,lo)*(np.array([2.7,4.0,6.4]) if place else np.array([3.2,4.5,6.8])))
+                return np.array(m['by'][role])**thick(e,lo)
+            rest=np.broadcast_to(np.array(m['rest'][0 if place else r]),(P,P,3)).copy(); T=through(0 if place else r,d,.10 if m['black'] and (r==0 or place) else .45)
+            if place and r:                                                     # a glaze set into the bar, .83 as large
+                yy,xx=np.mgrid[0:P,0:P]; z=.83; u=np.clip(((xx-P/2+.5)/z+P/2-.5).round().astype(int),0,P-1); v=np.clip(((yy-P/2+.5)/z+P/2-.5).round().astype(int),0,P-1); e=G(sdf(SHAPE[r])[v,u]*z,.6); q=np.clip(.5-e*9,0,1)[...,None]; rest=rest*(1-q)+np.array(m['rest'][r])*q; T=T*(1-q)+through(r,e,.55)*q
+                if m['black']: face=face*(1-q)+face*q*1.5
+            for j,l in enumerate(LEV):
+                e=l**.85*m['k']*m['each'][r]; on=face*WARM*T*e*(1+(4.2 if black else 0)*sm(0,.8,.8+d)[...,None]); now=up(knee(rest+on))-up(knee(rest)); c=np.array(m['card']); spill=up(knee(c+card*WARM*c*e*(6.5 if black else 2.4)*(np.array(m['by'][r])**.35 if m['by'][r] else 1)))-up(c)
+                g=np.maximum(0,now*inn+spill*(1-inn)); g[g<.004]=0; a=g.max(2,keepdims=True); A[j*P:(j+1)*P,(place*4+r)*P:(place*4+r+1)*P]=np.dstack([np.where(a>0,g/np.maximum(a,1e-4),0),a])
+    Image.fromarray(np.uint8(np.round(np.clip(A,0,1)*255)),'RGBA').save(f'{OUT}/lamp-{mode}.webp',quality=92,method=6,exact=True)

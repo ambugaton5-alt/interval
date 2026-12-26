@@ -23,6 +23,18 @@ The lines and letters follow [INK.md](../INK.md), drawn on a canvas because a ro
 - **A string that sounds is a blur** between its two furthest places, wider the further it is from the finger. The page's rule holds: a ring and a letter glow in their own ink, black hardly at all, and the paper never.
 - What is printed is put together once and kept until it changes, so a lit chart costs a picture and its lamps.
 
+## Two cuts
+
+A chart whose strings stand 44 pixels apart or more has the neck's clay. A smaller one has marks cut for its size, as type has had for five hundred years. That is every card, every small shape and most lessons.
+
+**At rest** a small mark is one flat colour with a number on it: no shoulder, no shine, no shadow. It is a wafer of milk glass, not a millimetre thick, under enamel. The number is taller and bolder than on clay. The diamond is drawn a little larger, because diamonds look smaller than they are, with rounder corners to give its number room. A hair of card round each mark keeps the strings off it. In a bar only the root, home or a new note is set in; what the plain ones are stands under their strings.
+
+**Lit**, it shows what it is made of. `tools/wafer.c.txt` traces the lamp through this very wafer. Through a colour the light comes from the middle and deepens towards the rim. By night ivory does the same. By day the plain ones are black, and black enamel keeps the light in, but for the number, which is a window, and the rim, where enamel always runs thin: Owner's lit rim and letter, with a little ember through the face. The card catches only what leaves the wafer's own side.
+
+**Why not smaller clay.** The clay was a photograph of something big. Each design was drawn at 18, 24 and 34 pixels a string and scored with a model of what an eye resolves from three feet (the contrast between any two numbers, through the eye's own filter). The hardest number to read, against clay: 2.7 to 3.9 times clearer by day, 1.3 to 1.9 by night. Pale flat chips with dark numbers did as well by night and only 1.6 to 2.4 by day, because a pale mark on pale card has little to stand on. The four roles stay as far apart as they were. It is a model, and nobody has looked from three feet yet.
+
+It goes back to the printed marks of 17 December, which Owner chose, and gives them a body and a lamp.
+
 ## What it says
 
 Nothing on it needs a key of its own.
@@ -45,8 +57,8 @@ The next card also says it in words: *finger 1 stays*, *same shape*, *finger 3 s
 A finger number is the last writing to go. `fit()` takes the room there is and gives the distance between two strings.
 
 1. On a card with width, the chart stands beside the name. On a narrow one it lies under it, and the numeral moves up beside the name to make room.
-2. What stands under the strings goes when it would be smaller than .72 of the page's unit, which is about 15 pixels at 3440 wide.
-3. A small shape to choose from has no writing at all. Its name stands under it.
+2. What stands under the strings goes when it would be smaller than .69 of the page's unit, which is about 15 pixels at 3440 wide.
+3. A small shape to choose from has no writing at all, and is in the small cut. Its name stands under it.
 4. Where the finger numbers would be too small to read, a card shows only the shape. Where even that would be small, the cards go without grips until **Grips** is pressed.
 
 ## A chord's page
@@ -61,8 +73,9 @@ One grip large, with what the hand does beside it. The others are small. **Chang
 | `chart.js` | Draws one chart, lights it, walks it to another |
 | `page.js` | What `stage.js` asks for: which grip, what is new in it, how large, what is sounding |
 | `grips.css` | The window, and how charts stand on cards and on a chord's page |
-| `clay/` | The pieces by day and by night, unlit and at four loudnesses, the long piece, the same notes as they lie in it, a square of the bare sheet, and how its fibres take ink |
+| `clay/` | The pieces by day and by night, unlit and at four loudnesses, the long piece, the same notes as they lie in it, a square of the bare sheet, how its fibres take ink, and the lamps of the small marks |
 | `tools/clay.cjs`, `tools/clay.py.txt` | Trace them again after a change to a glaze, the light or the paper, and cut them out |
+| `tools/wafer.sh` | Trace the lamps of the small marks again after a change to their outlines, sizes or colours (`wafer-shapes.cjs`, `wafer.c.txt`, `lamps.py.txt`) |
 | `grips.test.mjs` | 19,565 grips on eight set-ups: a finger on every note, never more than four, nothing off the chart. Then the words, and what stays for every pair of 48 chords |
 
 ## Left out on purpose
