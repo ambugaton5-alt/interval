@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { print } from './ink.js'
+import { breadth,signsOf,sizes } from '../signs.js'
 import { layout } from './score.js'
 import { hand,plays,at } from './hand.js'
 import { all } from './all.js'
@@ -39,6 +40,34 @@ for(const doc of [...all.map(e=>e.doc),...lessons]) {
     }
   }
   check(before,0);check(page,2);check(sheet(1),3)
+  if(doc===all.find(e=>e.id==='old-faithful').doc) {
+    const prompt='Play along, on the guitar, with ↓ and ↑ or by tapping here. Your strokes are printed in this space'
+    for(const [k,u,w] of [[4.3,16,930],[9.7,21.024,2380]]) {
+      const geo={k,u,back:v=>v/k,up:v=>v/k}
+      const drawn=print(geo,{...r,w,x:s=>r.x0+w*s},pieces,{doc,strokes:[],amplitude:10,rowCount:6,marks:[],prompt})
+      const labels=drawn.filter(q=>q.t==='text')
+      function proof(items) {
+        const b={scene:{drawn:items,ink:[],warp:false,strings:[]},all:[],arcs:[],printed:[]}
+        const words=signsOf(b,sizes(k)).flatMap(m=>m.prims.filter(p=>p.k==='type'))
+        assert.deepEqual(words.map(p=>p.text),items.map(i=>i.text))
+        const parts=words.filter((p,i)=>items[i].id.startsWith('prompt'))
+        assert.equal(parts.map(p=>p.text).join(' '),prompt)
+        let left=r.x0/k
+        for(const p of parts) {
+          // The press keeps .85 mm of air on both sides and a quarter em of spare width.
+          const width=breadth(p.text,p.size),px=Math.max(7,Math.min(22,66/p.size))
+          assert(Math.ceil((width+.25*p.size+1.7)*px)<=2048,'prompt wider than the atlas')
+          near(p.p[0]-width/2,left)
+          near(p.p[1],(r.mine+3*r.rowH)/k)
+          assert(p.p[0]+width/2<=(r.x0+w)/k)
+          left+=width+breadth(' ',p.size)
+        }
+      }
+      proof(labels)
+      poison(()=>proof(labels.filter(q=>q.id!=='prompt')))
+      poison(()=>proof([...labels.filter(q=>!q.id.startsWith('prompt')),{...labels.find(q=>q.id==='prompt'),text:prompt}]))
+    }
+  }
   poison(()=>check([...before,page.find(v=>v.id==='tap0')],0))
   poison(()=>check(page.filter(v=>v.id!=='tap1'),2))
   poison(()=>check(page.filter(v=>!v.id.startsWith('count')),2))

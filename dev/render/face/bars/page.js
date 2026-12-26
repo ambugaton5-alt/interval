@@ -1,6 +1,7 @@
 // Two hard bars. A piece of the song that is open, exactly as its guitar plays it, taken out to be worked on.
 // The paper shows both hands. Clay is where a finger lands, the line after it is how long it stays, and the ink across the strings is the pick. So a hard bar looks hard, and it is plain which hand it is hard for.
 // Nothing speeds up by itself. When it falls apart you make it slower or smaller, and when it goes you put back what you took. The band follows, from the next time round.
+import { sizes } from '../signs.js';
 import * as model from '../model.js'; import { clamp, keyOf, mod } from '../kit.js';
 import { hands, fingers, under, slice, doubles } from './part.js'; import { work, ridge, crux, heft } from './hard.js'; import { ease, loop } from './ease.js'; import { reading, tell, meant } from '../rhythm/mine.js';
 const LOOSE = 15, ROW = 9.4, ROWS = 4, LEAD = .13, REST = .17, r1 = v => Math.round(v * 10) / 10, num = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -86,7 +87,9 @@ export function bars(P, K) {
       echo(into) { if (busy && now?.plan.glow) { const t = now.beat * now.plan.secPerBeat; for (const e of now.plan.glow) if (e.t <= t && t < e.t + 1.4) { const q = keyOf(e.s, e.f); into[q] = Math.max(into[q] || 0, e.v * Math.exp(-(t - e.t) / .5)); } } const b = busy && now && !now.plan.counting ? now.plan.L.from + now.beat : over; me.at?.forEach((q, j) => { const k = keyOf(LOOSE - (j >> 5), j % 32), v = into[q.key]; if (v > (into[k] || 0) && (b == null ? q.c === sight().spans[at]?.i : q.b <= b + .02 && b < q.end + 1)) into[k] = v; }); },
       // Everything flat is printed in the sheet: the strings, how long each finger stays down, and every stroke of the pick.
       drawn(g) {
-        const R = me.R ?? me.room(g), v = sight(), k = g.k, u = g.u, mm = (x, y) => [g.back(x), g.up(y)], out = [], put = i => out.push(i), names = !dark(), hide = blank(), small = Math.max(2.6, 1.02 * u / k), rows = [...Array(D.rows).keys()], heavy = s => D.rows - 1 - s;
+        const R = me.R ?? me.room(g), v = sight(), k = g.k, u = g.u, mm = (x, y) => [g.back(x), g.up(y)], out = [], put = i => out.push(i), names = !dark(), hide = blank(), rows = [...Array(D.rows).keys()], heavy = s => D.rows - 1 - s;
+        // Bring the counts and the rest up to reading size where the chart has room for 80 em.
+        const z = sizes(k), small = Math.max(2.6, 1.02 * u / k, Math.min(k * z.seen(u / k), g.pic.w / 80) / (k * z.k));
         const x9 = R.end + .6 * u, l0 = R.x0 - 4.4 * k - .4 * u; for (const s of rows) { put({ t: 'line', id: 'str' + s, at: [mm(l0, R.y(s)), mm(x9, R.y(s))], w: .14 + .035 * heavy(s), a: .42 }); put({ t: 'text', id: 'sn' + s, p: mm(R.x0 - 4.4 * k - 1.5 * u, R.y(s)), text: String(D.rows - s), size: small, a: .62 }); }
         for (let b = v.L.from; b <= v.L.to + .01; b += n) if (b > v.L.from + .01 && b < v.L.to - .01) put({ t: 'line', id: 'bar' + b, at: [mm(R.X(b) - (Math.abs(b - v.w.a) < .01 || Math.abs(b - v.w.z) < .01 ? 5.2 * k : 5.2 * k), R.top - 4.2 * k), mm(R.X(b) - 5.2 * k, R.foot + 4.2 * k)], w: 'fine', a: .4 });
         // Beats, and the names over them. Outside your part they are only there to say where you are.
