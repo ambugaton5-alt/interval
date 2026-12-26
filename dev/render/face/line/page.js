@@ -45,7 +45,7 @@ function columns(song, marks) {
 export function line(P,K) {
   const {el} = P
   return function open(o={}) {
-    const source = P.oneSong?.() || P.songAt?.()
+    const source = o.example ? null : P.oneSong?.() || P.songAt?.()
     const song = source?.song ?? example, tempo = source?.tempo ?? song.tempo ?? 92
     const original = song.key ?? example.key, home = makeKey(original.tonic,original.scale)
     let form = source?.form?.(), events = columns(song, timeline(form,tempo))

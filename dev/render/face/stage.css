@@ -29,6 +29,14 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:FaceNews,FaceAcc,Georgia,serif;font-weight
 #from{grid-area:from;align-self:end;padding-bottom:.42em;margin-left:calc(var(--u)*-.6);font-size:.9em;color:var(--quiet);white-space:nowrap}#from button{color:var(--ink);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px;margin-left:.9em}
 h1{grid-area:title;font-size:1.72em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#caption{grid-area:words;max-width:92ch;line-height:1.38;text-wrap:pretty}
 #hear{grid-area:hear;align-self:start;display:flex;gap:calc(var(--u)*1.6);padding-top:.35em}#hear button{white-space:nowrap}#hear svg{width:.66em;height:.66em;fill:currentColor;margin-right:.5em}#hear button+button{color:var(--quiet)}#hear button:hover{color:var(--ink)}
+/* With the Library alongside, give the bar range and its return their own row. */
+@media (min-width:1000px){
+  #say:has([data-k=leave]):has(~ #panel[data-id=library]:not([hidden])){
+    grid-template:"title hear" calc(var(--u)*2.2) "from from" auto "words words" auto / minmax(0,1fr) auto;
+    #from{margin-left:0}
+    #from button{max-width:50%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:bottom}
+  }
+}
 
 /* Three controls, always in the same three places. */
 #dial{container:dial/inline-size;position:fixed;left:var(--edge);z-index:2;display:flex;align-items:flex-end;gap:calc(var(--u)*2.2);height:calc(var(--u)*2.7)}

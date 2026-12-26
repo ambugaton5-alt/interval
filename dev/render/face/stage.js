@@ -1,5 +1,6 @@
 import { supports as canPlay, position as playPosition } from './play-it/hand.js';
 import { bounds, validWindow, passagePanel } from './passage.js';
+import { songPages } from './voices/passage.js';
 import { rekey as rekeyTrack } from './over.js';
 import { installNotes } from './say-it.js';
 import { rememberView, restoreView } from './atlas/view.js';
@@ -54,10 +55,10 @@ function dressed(sc, st, o) {
   return { ...out, key, ...(/^(schord|chord|roles|triads)$/.test(item) ? { title: o.fit.inside ? `${o.c.name} in ${keyWords(o.key)}` : o.fit.few ? `${o.c.name} over ${keyWords(o.key)}` : `${o.c.name}, with ${turns.called(o.fit)}`, caption: overWords(o) } : {}) };
 }
 // One note has a single owner, including Find and the older Practice links.
-function holdOne(pc) {
+function holdOne(pc, from) {
   if (!song) return open({ id: 'songs' });
   if (lent) giveBack();
-  return showIdea('line', { pc });
+  return showIdea('line', { pc }, from);
 }
 function overWords(o) {
   const blue = o.key.scale.id !== song.key.scale && o.c.pc === o.key.tpc && o.fit.inside, seven = blue && nameOf(o.key, o.key.tpc + 10); return `${blue ? `${o.c.name} is home here, so ${seven} belongs and ${seven.replace(/[♭♮]/u, '')}${/♭/u.test(seven) ? '' : '♯'} doesn’t.` : turns.fitWords(o.key, o.fit)}${o.next ? ` Next, ${o.next.name}: ${turns.cueWords(o.c, o.next)}` : ''}`;
@@ -273,7 +274,7 @@ function strip() {
   if (useSong) { const s = song.sections[ui.section], fit_ = card => { const per = Math.max(1, Math.min(16, Math.floor((W - M.panel - edge * 2) / Math.max(u * 7.2, ...s.bars.map((b, i) => Math.max(widthOf(b, i, card), card && forced() ? cardW(b.length) * u : 0)))))); return s.bars.length <= per ? Math.max(s.bars.length, Math.min(per, 8)) : [16, 12, 8, 6, 4, 3, 2, 1].find(n => n <= per); }; big.ok = true; let cols = ui.edit == null ? fit_(true) : fit_(); const total = W - M.panel - edge * 2, rows = () => Math.ceil(s.bars.length / cols), lens = s.bars.map(b => b.length); setCards(rows(), total / cols, lens, ui.edit != null, s.bars.flatMap((b, i) => b.map((x, j) => saysOf(x, atOf(i) + j))), [...new Set(s.bars.flat().map(x => x.symbol))]); if (!cards.on) { cols = fit_(); if (u * (2.7 + rows() * 6.3) > M.foot - M.under) { big.ok = false; cols = fit_(); } } top.push(song.over ? over.head() : el('span.secs', {}, song.sections.map((x, i) => pick(x.name, i === ui.section, () => { ui.section = i; if (ui.edit != null) ui.edit = song.events.findIndex(e => e.section === i); under(); }, 'sec' + i)).map((n, i) => { const now = chordNow(); if (now?.section === i) { n.classList.add('here'); n.style.setProperty('--at', ((now.bar + (now.i + 1) / song.sections[i].bars[now.bar].length) / song.sections[i].bars.length).toFixed(3)); } return n; }))); const editing = ui.edit != null, fit = Math.min(s.bars.length, Math.max(4, Math.floor((W - M.panel - edge * 2) / (u * 4.7)))), from_ = editing ? Math.floor(song.events[ui.edit].bar / fit) * fit : 0; top.push(song.drafted && (editing || !song.raw.form) ? el('button.pick', { 'data-k': 'aswritten', title: 'Your changes are kept on this page only', on: asWritten }, 'Undo all changes') : null, editing ? null : grips_(),
       editing || !REAL || ui.panel || visit ? null : el('button.pick', { 'data-k': 'select-beats', title: 'Choose the first and last beat of a loop', on: chooseBeats }, 'Loop beats'),
       editing || !REAL || ui.panel || !visit?.passage ? null : el('button.pick', { 'data-k': 'snote', on: () => holdOne() }, 'One note'),
-      editing || !REAL || W < 1000 || ui.panel ? null : el('button.pick', { 'data-k': 'srhythm', title: 'What the drummer and the strummer play here, drawn out', on: songRhythm }, icon('rhythm'), 'Rhythm'), editing || !REAL || W < 1000 || ui.panel ? null : el('button.pick', { 'data-k': 'slines', title: 'How each chord here turns into the next, one string at a time', on: () => songLines() }, icon('lines'), 'Lines'), editing || !REAL || W < 1000 || ui.panel || song.over ? null : el('button.pick', { 'data-k': 'shard', title: 'The bars with the most work in them, as the guitar plays them, slower and smaller until they go', on: () => songBars() }, icon('hard'), 'Hard bars'), REAL && band.reason() === '' ? pick([icon('edit'), editing ? 'Done' : 'Edit'], editing, () => edit(), 'change') : null); return el('div.strip' + (cards.on ? '.cards_' + (cards.wide ? '.wide_' : '') + (cards.grips ? cards.line ? '.grips_.line_' : '.grips_' : '') : big() && !editing ? '.big_' : '') + (editing ? '.editing' : ''), {}, el('div.top', {}, top), marking(el('div.bars', { style: `--gw:${cards.wide_g ?? 0}px;grid-template-columns:repeat(${editing ? Math.max(fit, 8) : cols},minmax(0,1fr))` }, s.bars.map(bar_).filter((_, i) => !editing || i >= from_ && i < from_ + fit))), editing ? changer() : song.over ? over.why() : null); }
+      editing || !REAL || W < 1000 || ui.panel ? null : el('button.pick', { 'data-k': 'srhythm', title: 'What the drummer and the strummer play here, drawn out', on: () => songRhythm() }, icon('rhythm'), 'Rhythm'), editing || !REAL || W < 1000 || ui.panel ? null : el('button.pick', { 'data-k': 'slines', title: 'How each chord here turns into the next, one string at a time', on: () => songLines() }, icon('lines'), 'Lines'), editing || !REAL || W < 1000 || ui.panel || song.over ? null : el('button.pick', { 'data-k': 'shard', title: 'The bars with the most work in them, as the guitar plays them, slower and smaller until they go', on: () => songBars() }, icon('hard'), 'Hard bars'), REAL && band.reason() === '' ? pick([icon('edit'), editing ? 'Done' : 'Edit'], editing, () => edit(), 'change') : null); return el('div.strip' + (cards.on ? '.cards_' + (cards.wide ? '.wide_' : '') + (cards.grips ? cards.line ? '.grips_.line_' : '.grips_' : '') : big() && !editing ? '.big_' : '') + (editing ? '.editing' : ''), {}, el('div.top', {}, top), marking(el('div.bars', { style: `--gw:${cards.wide_g ?? 0}px;grid-template-columns:repeat(${editing ? Math.max(fit, 8) : cols},minmax(0,1fr))` }, s.bars.map(bar_).filter((_, i) => !editing || i >= from_ && i < from_ + fit))), editing ? changer() : song.over ? over.why() : null); }
   const key = makeKey(state.tonic, state.scale), item = menu.chosen(state); top.push(el('span.q', {}, `The chords of ${keyWords(key)}`), ...[[false, 'Triads'], [true, 'Sevenths']].map(([v, n]) => pick(n, state.sevenths === v, () => { const c = menu.chord(state, { deg: state.deg, sevenths: v }); change(c ?? { sevenths: v }); }, 'sz' + v)));
   setCards(1, (W - M.panel - edge * 2) / 7, [1], W < 1000, chordsOf(key, state.sevenths).map(c => saysOf(c)), chordsOf(key, state.sevenths).map(symbolIn));
   top.push(el('span', { style: 'flex:1' }), over.button(), grips_()); return el('div.strip' + (cards.on ? '.cards_' + (cards.wide ? '.wide_' : '') + (cards.grips ? cards.line ? '.grips_.line_' : '.grips_' : '') : big() ? '.big_' : ''), {}, el('div.top', {}, top), el('div.bars', { style: `--gw:${cards.wide_g ?? 0}px;grid-template-columns:repeat(7,minmax(0,1fr))` }, chordsOf(key, state.sevenths).map((c, i) => { const on = item.follows && !state.over && !state.symbol && state.deg === i, up = mod(c.pc - key.tpc, 12), job_ = jobOf(i + 1, up, /[°ø]/.test(c.roman) ? '°' : '', slotOf(state.scale)); return el('div.barr' + (on ? '.now' : ''), {}, el('button' + (on ? '.on' : ''), { 'data-k': 'd' + i, on: () => pressDegree(i) }, el('b', {}, c.name), cards.on ? el('i', { class: 'do_', 'data-do': job_ }, job_) : null, el('small', {}, c.roman), cards.grips ? gripCard(symbolIn(c), null, 'k' + i) : null)); })));
@@ -983,6 +984,7 @@ function offerPlaying(body) {
 }
 // Keep the idea and its scroll position while the song and the neck are on loan.
 function ideaMoves(body) {
+  if (ui.after?.libraryPicture) pictureSource(body, ui.after);
   atlas.moves(body);
   offerPlaying(body);
   // A rhythm has no scale to play over.
@@ -1025,7 +1027,7 @@ function drawColumn() {
   ] : [ex.words(), pageColumn.intro(row, term, ex.bare, ex.selection?.seen === false)];
   const body = el('div.leaf', {}, contents);
   if (!reading) {
-    body.querySelector('.what')?.after(songLink() || '');
+    if (!ui.after?.libraryPicture) body.querySelector('.what')?.after(songLink() || '');
     ideaMoves(body);
     if (ex.o?.term) defineAtTitle(body, words_.t[term]);
   }
@@ -1038,9 +1040,8 @@ function drawColumn() {
 }
 function showIdea(id, o = {}, from = ex?.id === 'map' ? here() : bookmark(), restore) {
   if (id === 'target') id = 'line';
-  // The former playing-over-changes example supplied a fixed practice song.
-  // Keep its glossary links while feeding the same open chart to every entry.
-  const piece = id === 'line' ? atlas.make(id, { pc: o.pc, variant: o.variant }) : atlas.make(id, o);
+  // Only an explicit Library example replaces the open chart.
+  const piece = id === 'line' ? atlas.make(id, { pc: o.pc, variant: o.variant, example: o.example }) : atlas.make(id, o);
   if (id === 'line') piece.o = { ...o, to: o.term ?? o.to };
   if (!piece) return;
   // Leave Find before changing the page. Escape can arrive before the
@@ -1049,7 +1050,7 @@ function showIdea(id, o = {}, from = ex?.id === 'map' ? here() : bookmark(), res
   if (from?.piece?.id === 'map') piece.fromMap = from;
   // The first full page borrows the band's place. Subsequent lookups keep
   // that live bookmark underneath them until the player returns.
-  if (['find', 'library', 'reading', 'chord', 'word', 'play'].includes(from?.id))
+  if (!from?.libraryPicture && ['find', 'library', 'reading', 'chord', 'word', 'play'].includes(from?.id))
     from.resumeSong = currentSongPlace();
   halt(); loan = reading = null;
   ui.after = from; ui.trail = ui.panel = ui.sheet = ui.edit = null;
@@ -1067,17 +1068,18 @@ const again_ = () => {
 // ---- The lines through a song ----  One stretch of the song that is open, as the chords it goes through and how long each lasts, for the picture of how each turns into the next. Its own bars, its own beat, its own band.
 const chordAt = symbol => { const c = turns.chord(makeKey(state.tonic, state.scale), symbol); return c && { ...c, symbol }; }, exactOf = e => { if (song.over) return e.symbol; const c = songs.bars(whole())[e.section]?.[e.bar]?.[e.i], root = /^[A-G][#b]?/, t = c && root.exec(e.symbol)[0] + write.spelt({ ...c, bass: null }, song.key.tonic).replace(/^[A-G][#b]*/, '') + (/\/.*$/.exec(e.symbol)?.[0] ?? ''); return t && chordAt(t) ? t : e.symbol; };      // the song's own letters, with every note the chart asks for
 function linesOf(section) { if (!song) return null; const E = song.events.filter(e => e.section === section), cols = []; let bars_ = 0; for (let b = 0; b < song.sections[section].bars.length; b++) { const l = E.filter(e => e.bar === b), more = l.filter((e, i) => e.symbol !== (i ? l[i - 1].symbol : cols.at(-1)?.key)).length; if (cols.length + more > 8 && b) break; for (const e of l) if (cols.at(-1)?.key === e.symbol) cols.at(-1).beats += e.beats; else cols.push({ key: e.symbol, symbol: song.form || song.raw.form ? exactOf(e) : e.symbol, roman: e.roman, beats: e.beats }); bars_ = b + 1; } if (cols.length < 2) return null; const all = bars_ === song.sections[section].bars.length; return { cols, bars: bars_, name: song.sections[section].name + (all ? '' : `, bars 1 to ${bars_}`) }; }
-const songLines = (section = ui.section || 0) => withBand(async () => {
-  const { songPages } = await import('./voices/passage.js');
-  if (!song?.sections[section]) return;
-  const form = whole(), tempo = state.tempo, selected = visit?.passage;
+function linesBook(section) {
   const events = song.events.filter(e => e.section === section).map(e => ({ ...e, symbol: exactOf(e) }));
-  const here = song.events[state.pos], focus = !selected && here?.section === section ? here : null;
-  const book = songPages(form, tempo, { section, events, focus, win: selected?.win });
+  const here = song.events[state.pos], focus = !visit?.passage && here?.section === section ? here : null;
+  return songPages(whole(), state.tempo, { section, events, focus, win: visit?.passage?.win });
+}
+const songLines = (section = ui.section || 0, from) => withBand(() => {
+  if (!song?.sections[section]) return;
+  const form = whole(), tempo = state.tempo, selected = visit?.passage, book = linesBook(section);
   const page = book.pages[book.current];
   if (!page) return fill($('caption'), 'No chord falls inside those beats.');
   showIdea('moves', { cols: page.cols, book, form, title: song.sections[section].name, from: song.title,
-    tonic: song.key.tonic, scale: song.key.scale, tempo, style: form.style, meter: song.metre, step: selected ? 'play' : 'look' });
+    tonic: song.key.tonic, scale: song.key.scale, tempo, style: form.style, meter: song.metre, step: selected ? 'play' : 'look' }, from);
 });
 // The same for chords that came from somewhere else: a bar each, in the style that was asked for.
 const loopOf = (cols, { style, meter } = {}) => { const home = show(parse(state.tonic)), n = cols.length, bars_ = cols.map(c => songs.numeral(write.word(c.symbol ?? '', home) ?? { root: mod((chordAt(c.symbol ?? '')?.pc ?? 0) - makeKey(state.tonic, state.scale).tpc, 12), q: '5' })), minor = makeKey(state.tonic, state.scale).scale.quality === 'min', f = band.loop({ tonic: home, scale: minor ? 'minor' : 'major', tempo: 76, meter: meter || '4/4', bars: bars_, title: 'The lines', name: 'Lines', style: style || 'ballad' }), out = write.some(f, 0, 0, n - 1); out.sections[0].name = 'Loop'; return out; };
@@ -1162,7 +1164,7 @@ function openSpot(s, due) {
   const full = Number.isInteger(s.full) && s.full >= 40 && s.full <= 240 ? s.full : undefined;
   songBars({ at: s.at, size: s.size, win: s.win, bpm: s.bpm, full, step: due ? 'alone' : 'play' });
 }
-const songRhythm = () => withBand(async () => {
+const songRhythm = from => withBand(async () => {
   const s = song, form = whole(), passage = visit?.passage, at = ui.section, tempo = state.tempo;
   const current = band.playing() ? band.where() : s.events[state.pos];
   const { songParts } = await import('./rhythm/song.js');
@@ -1181,11 +1183,55 @@ const songRhythm = () => withBand(async () => {
     return notes.length ? { name:c.name, notes } : null;
   };
   showIdea('song-rhythm', { section:at, song:{ title:s.title, sections:s.sections.map(x => x.name),
-    doc:i => part(i).doc, grip, note:i => part(i).note } });
+    doc:i => part(i).doc, grip, note:i => part(i).note } }, from);
 });
-const seeIt = (l, small) => el('div.seeit' + (small ? '.small' : ''), {}, l.map(x => el('button.card_', { 'data-k': 'see' + x.id, on: () => seeOne(x) }, el('span.pic_', { html: atlas.thumb(x) }), el('b', {}, x.name), el('span.q', {}, shelfLine(x, state.tonic))))), seeOne = x => x.id === 'r:mine' ? strumOver() : showIdea(x.id, x.id === 'ruler' ? { tonic: state.tonic, scale: state.scale } : { tonic: state.tonic, ...x.o });
+const seeIt = (l, small, choose = seeOne) => el('div.seeit' + (small ? '.small' : ''), {}, l.map(x => el('button.card_', { 'data-k': 'see' + x.id, on: () => choose(x) }, el('span.pic_', { html: atlas.thumb(x) }), el('b', {}, x.name), el('span.q', {}, shelfLine(x, state.tonic))))), seeOne = x => x.id === 'r:mine' ? strumOver() : showIdea(x.id, x.id === 'ruler' ? { tonic: state.tonic, scale: state.scale } : { tonic: state.tonic, ...x.o });
+// Keep one live return address across comparisons. The example has its own
+// key and tempo, so put the player's neck back before opening either score.
+function libraryPicture(kind, example, authored = false, origin = { id: 'play' }) {
+  const resumeSong = ex ? ui.after?.resumeSong : currentSongPlace();
+  if (ex) endPiece();
+  if (lent) giveBack();
+  const from = { ...origin, resumeSong, libraryPicture: { kind, example, authored } };
+  if (authored) return showIdea(example, { tonic: state.tonic, example: true }, from);
+  if (kind === 'note') return holdOne(undefined, from);
+  if (kind === 'change') return songLines(ui.section, from);
+  return songRhythm(from);
+}
+function pictureSource(body, from) {
+  const { kind, example, authored } = from.libraryPicture;
+  const head = body.querySelector('.what');
+  body.querySelector('[data-k=impsong]')?.remove();
+  const choice = (sample, name) => el('button', {
+    'data-k': sample ? 'picture-example' : 'picture-passage', 'aria-pressed': String(sample === authored),
+    on: () => { if (sample !== authored) libraryPicture(kind, example, sample); }
+  }, name);
+  const back = el('button.done', { 'data-k':'return-song', on: () => {
+    ui.after = { id:'play', resumeSong:from.resumeSong };
+    closeIdea();
+  } }, 'Back to bars');
+  if (from.id === 'play') head.querySelector('.done').replaceWith(back);
+  head.after(el('div.pick2', { role:'group', 'aria-label':'Music' },
+    choice(false, 'Your passage'), choice(true, 'Example'), from.id === 'play' ? null : back));
+}
 // Every picture, by subject. The rhythms are many and small, so they are a list of their own.
 function pictureShelf() {
+  const selection = REAL && visit?.passage;
+  const options = [];
+  let label;
+  if (selection) {
+    const { section, a, b, win } = selection;
+    const where = win ? visit.from : a === b ? 'bar ' + (a + 1) : 'bars ' + (a + 1) + ' to ' + (b + 1);
+    label = [visit.song.title, visit.song.sections[section].name, where].join(' · ');
+    const book = linesBook(ui.section), pair = book.pages[0]?.cols;
+    if (book.count >= 2) options.push(['change','moves',book.count === 2 ? pair[0].symbol + ' to ' + pair[1].symbol : 'Lines']);
+    options.push(['note','line','One note'], ['rhythm','r:old-faithful','Rhythm']);
+  }
+  const choose = x => {
+    const match = options.find(([,id]) => id === x.id || id === 'r:old-faithful' && x.term && x.subject === 'Rhythm');
+    if (match) return libraryPicture(match[0], x.id, true, bookmark());
+    seeOne(x);
+  };
   const box = el('div'), show_ = q => {
     const w = finder.plain(q).split(/\s+/).filter(Boolean);
     const ok = x => {
@@ -1194,7 +1240,14 @@ function pictureShelf() {
       return w.every(y => text.includes(y));
     };
     const any = SUBJECTS.map(s => [s, IDEAS.filter(x => x.subject === s && ok(x))]).filter(([, l]) => l.length);
-    fill(box, any.map(([s, l]) => el('section', {}, el('h3', {}, s), seeIt(l, s === 'Rhythm'))), any.length ? null : el('p.q', {}, 'No picture by that name.'));
+    const actions = options.filter(([kind, id, name]) =>
+      w.every(word => finder.plain([kind, name, label].join(' ')).includes(word)) ||
+      any.some(([s, items]) => kind === 'rhythm' ? s === 'Rhythm' : items.some(x => x.id === id)));
+    const yours = actions.length ? el('section', {}, el('h3', {}, 'Your passage'), el('p', {}, label),
+      el('div.chips', {}, actions.map(([kind, id, name]) => el('button.chip', {
+        'data-k': 'your-' + kind, on: () => libraryPicture(kind, id)
+      }, name)))) : null;
+    fill(box, yours, any.map(([s, l]) => el('section', {}, el('h3', {}, s), seeIt(l, s === 'Rhythm', choose))), any.length || yours ? null : el('p.q', {}, 'No picture by that name.'));
   };
   show_('');
   return [findBox('Search the pictures', '', show_), box];
