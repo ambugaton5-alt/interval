@@ -50,10 +50,11 @@ fn quad(i: u32, org: vec2f, size: vec2f) -> vec4f { let c = org + vec2f(f32(i & 
 @group(1) @binding(2) var sheetA: texture_2d<f32>;
 @group(1) @binding(3) var sheetB: texture_2d<f32>;
 // A lamp's light runs low over the paper, so it finds every fibre and every ridge of ink, and wet ink answers with a glint.
-override GRAZE: f32 = .50;
+// The wall that gives it off is 2.8 mm high. Weighed by how much each part of it sends to level paper, the light comes from two thirds of the way up, so a fibre that leans towards it by s gets 1 + s o / 1.9 times as much, o mm away.
+override GRAZE: f32 = 1.; const RISE: f32 = 1.9;
 fn lampOn(px: vec2f, to: vec2f) -> vec3f {
-  let s = textureLoad(sheetA, vec2i(px), 0); let b = textureLoad(sheetB, vec2i(px), 0); let l = max(length(to), 1e-3); let e = to / l; let o = max(l - 4.4, .2); let lean = clamp(1. + GRAZE * dot(b.xy, e) * min(o, 6.) / 1.1, .35, 2.4);
-  let low = normalize(vec3f(e * o, 1.1)); let h = normalize(low + vec3f(0., 0., 1.)); let a = max(b.z * b.z, .02); let c = max(dot(normalize(vec3f(b.xy, 1.)), h), 0.); let k = c * c * (a * a - 1.) + 1.; let glint = s.a * .05 * a * a / (k * k) / max(low.z, .15) / 4.;
+  let s = textureLoad(sheetA, vec2i(px), 0); let b = textureLoad(sheetB, vec2i(px), 0); let l = max(length(to), 1e-3); let e = to / l; let o = max(l - 4.4, .2); let lean = clamp(1. + GRAZE * dot(b.xy, e) * min(o, 9.) / RISE, .15, 3.2);
+  let low = normalize(vec3f(e * o, RISE)); let h = normalize(low + vec3f(0., 0., 1.)); let a = max(b.z * b.z, .02); let c = max(dot(normalize(vec3f(b.xy, 1.)), h), 0.); let k = c * c * (a * a - 1.) + 1.; let glint = s.a * .05 * a * a / (k * k) / max(low.z, .15) / 4.;
   return s.rgb * lean + min(glint, 1.5) / select(.449, .0194 * STOCKN, d.night > .5);
 }
 override HOLD: f32 = 9.; override GIVE: f32 = .22;      // 9: the face and what it throws are one light and keep their true ratio

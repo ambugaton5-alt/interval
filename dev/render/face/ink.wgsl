@@ -15,7 +15,7 @@ struct Way { a: vec4f /* how strong it is, how strong where it still waits, how 
 @group(1) @binding(3) var<storage, read> edges: array<vec4f>;
 const STROKE = 0u; const SHAPE = 1u; const POLY = 2u; const TYPE = 3u; const AREA = 4u; const BOX = 5u;
 const START = 1u; const END = 2u; const FLAT = 4u; const PRESSED = 8u; const TINT = 16u; const STRINGS = 32u; const LINES = 64u; const FILL = 128u; const FAR = 1024u;      // and in bits 8 and 9 which shape it is: circle, square, diamond, hexagon
-const REACH = .55;      // how far beyond its edge a mark still shades the paper
+const REACH = .55;      // how far beyond its edge a mark still shades the paper, and lights it
 
 struct V { @builtin(position) p: vec4f, @location(0) @interpolate(flat) k: u32 };
 @vertex fn vsStamp(@builtin(vertex_index) n: u32, @builtin(instance_index) k: u32) -> V {
@@ -71,7 +71,7 @@ fn when(st: Mark, tau: f32, pap: f32) -> Laid {
   if (st.t.z >= 0.) { let k = 26. * st.t.z; o *= pow(max(0., (1. + k) * exp(-k)), 1.3 + .45 * clamp(pap, -1., 1.)); }      // taken up as blotting paper takes it: evenly, only a little sooner from the tops of the fibres
   var more = 0.; if (st.p.x >= 0.) { let b = st.p.x - k0 * st.p.y; if (b > 0.) { a = min(a, b); more = smoothstep(0., .03, b) * exp(-b / 1.4); } } return Laid(o, a, max(more, st.lamp.w));
 }
-fn shine(st: Mark, tau: f32) -> f32 { let a = st.q.x; let b = st.q.y; if (a + b < .004) { return 0.; } let j = sqrt(a * b); let s = tau * st.q.z; return saturate(j + st.q.w * ((a - j) * exp(-s / 14.) + (b - j) * exp(-(st.q.z - s) / 14.))); }      // the whole line only while both its notes sound
+fn shine(st: Mark, tau: f32) -> f32 { let a = st.q.x; let b = st.q.y; if (a + b < .004) { return 0.; } let j = sqrt(a * b); let s = tau * st.q.z; return j + st.q.w * ((a - j) * exp(-s / 14.) + (b - j) * exp(-(st.q.z - s) / 14.)); }      // the whole line only while both its notes sound
 // Strength is what the eye reads as strength: at one half the ink looks halfway between the paper and its full colour. A film that thin holds much less than half the ink. On pale paper the eye needs more of it than on black, or whatever steps back by day is washed out, and a pale ink such as gold needs more still.
 override SEEN: f32 = 1.8; override PALER: f32 = .6;
 fn thin(a: f32, night: bool, tone: vec3f) -> f32 { let o = select(1. - pow(max(1. - a, 0.), SEEN * (1. + PALER * smoothstep(.012, .07, dot(tone, vec3f(.2126, .7152, .0722))))), a, night); return select(-log(1. - .8892 * o) / 2.2, a, a >= 1.); }
@@ -84,6 +84,9 @@ override SUNK: f32 = 3.4;      // how much deeper an impression without ink look
 struct Out { @location(0) pig: vec4f /* by day how much light it swallows, by night its pigment; how much of it */, @location(1) skin: vec4f /* which way it leans, how wet, how damp the paper is round it */, @location(2) glow: vec4f /* light of its own */ };
 override BODY: f32 = .62; override MOTTLE: f32 = .15; override RIM: f32 = .55; override CREEP: f32 = .034; override SPREAD: f32 = .55; override SKIP: f32 = .46; override SHADE: f32 = 1.15; override SIFT: f32 = .20; override TIDE: f32 = .75; override FRESH: f32 = .55; override TINTD: f32 = .60; override TINTN: f32 = .21; override FULL: f32 = .18; override TYPED: f32 = .32; override FIRM: f32 = .014;      // FIRM: a dark line on pale paper looks thinner than a pale one on black, so by day it gets this much more on either side, in millimetres
 
+// Ink stands a tenth of a millimetre proud, and that low wall is all the paper beside it can see. For a wall of height H that gives off light evenly, a spot of level paper o away gets half of 1 - o / sqrt(o o + H H) of its light. So it is bright right beside the ink and almost gone a millimetre off.
+override PROUD: f32 = .16;
+fn spill(o: f32) -> f32 { return .5 * (1. - o / sqrt(o * o + PROUD * PROUD)) * smoothstep(REACH, REACH * .6, o); }
 const NONE = Out(vec4f(0.), vec4f(0.), vec4f(0.));
 fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95)) / stockOf(false)); }
 @fragment fn fsStamp(v: V) -> Out {
@@ -107,7 +110,7 @@ fn drinks(tone: vec3f) -> vec3f { return -log(clamp(tone, vec3f(.002), vec3f(.95
   let o = max(d, 0.); let edge = select(1., saturate(h.h * 7.), h.h < 8.); let lost = SHADE * amount * edge * (.30 * exp(-o / .075) + .045 * exp(-o / .25)) * vec3f(1.12, 1., .92) * (1. - .8 * c) * smoothstep(REACH, REACH - .2, h.d);
   // Type is pressed in and the paper rolls over into it; by night the ink stands proud.
   let turn = vec2f(gx, gy); let g = select(turn / max(length(turn), 1e-6), h.g, s.i.x == STROKE); var lean = -g * exp(-sq(h.d / .14)) * 4.; if (h.h < 8.) { lean += g * exp(-sq((h.y + h.h) / .14)) * 4.; } let empty = way.c.z * (1. - inkedAt(way, h.tau)) * step(.001, way.a.y); lean *= st.tone.w * amount; if (empty > .001) { var wall = -g * exp(-sq(h.d / .24)); if (h.h < 8.) { wall += g * exp(-sq((h.y + h.h) / .24)); } lean = mix(lean, wall * select(4., -4., night) * SUNK * st.tone.w * l.on * s.d.w, empty); }      // by night ink stands proud, but an impression is sunk by night as well
-  var out = Out(vec4f(0.), vec4f(lean, film * c * whole, damp * max(c, exp(-o / .2)) * whole), vec4f(lamp * hot * l.on * whole * strong(way, h.tau) * s.d.w * (c * mix(.62, 1.12, saturate(-d / .11)) + (1. - c) * .22 * edge * exp(-o / .09)), 0.));      // the ink gives off light in its own colour, most where the film is even and least at the rim, where it has to come up through more of it. A little is scattered by the fibres it touches and is gone a tenth of a millimetre away: flat ink cannot light flat paper
+  var out = Out(vec4f(0.), vec4f(lean, film * c * whole, damp * max(c, exp(-o / .2)) * whole), vec4f(lamp * hot * l.on * whole * strong(way, h.tau) * s.d.w * select(1., select(0., .5, night), type_) * (c * mix(.55, 1.15, saturate(-d / .11)) + (1. - c) * edge * spill(o) * stockOf(night)), 0.));      // the ink gives off light in its own colour, most where the film is even and least at the rim, where it has to come up through more of it. What it throws on the paper beside it is worked out, not drawn. A letter stays dark by day and is held back by night, so that it can be read in the middle of its own ring
   if (night) { out.pig = vec4f(ink, 1.) * T; } else { out.pig = vec4f(drinks(ink) * T + lost, T); } return out;
 }
 // Paper kept clear round a mark, so that what lies under it never touches it: strings and frets, or other lines, or both.

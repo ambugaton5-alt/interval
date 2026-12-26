@@ -72,7 +72,7 @@ fn shoot(o: vec3f, d: vec3f, tmax: f32) -> Hit {
 // ---- Light ----
 // A real room, photographed: Lythwood Room by Greg Zaal, Poly Haven, CC0. tools/room.cjs splits it into daylight and lamplight and cuts out the window.
 // The photo was taken mid-room. Its walls are put back at their real distances, so the page can lie on a desk by the window and see the room from there. Metres, a towards the window, b to its right, c up.
-const WIN = vec2f(-.652, -.758); const CAM = vec3f(2.74, 1.45, .6105); const RECT = vec3f(.765, .60, 2.28); override DESK: f32 = 0.; override NEAR: f32 = 2.2; override SIDE: f32 = 0.; override SUNK: f32 = 3.; override ROOMK: f32 = .7; override GLIM: f32 = 11.;
+const WIN = vec2f(-.652, -.758); const CAM = vec3f(2.74, 1.45, .6105); const RECT = vec3f(.765, .60, 2.28); override DESK: f32 = 0.; override NEAR: f32 = 2.2; override SIDE: f32 = 0.; override SUNK: f32 = 3.; override ROOMK: f32 = .7; override GLIM: f32 = 4.;
 fn turn(v: vec3f) -> vec3f { return vec3f(dot(v.xy, WIN), dot(v.xy, vec2f(-WIN.y, WIN.x)), v.z); }
 fn lodOf(pdf: f32, w: f32) -> f32 { return clamp(.5 * log2(w / max(pdf, 1e-4)), 0., 8.); }      // a wide scatter reads a blurred room, a sharp reflection the sharp one
 fn pane(s: vec2f, lod: f32) -> vec3f { return textureSampleLevel(winT, lin, s * .5 + .5, lod).rgb; }
@@ -81,8 +81,8 @@ override SOFT: f32 = 1.; override GRIT: f32 = 1.4; override ROLL: f32 = 1.; over
 // NIGHT, SLIT: how bright the night window is, and how near and small beside the day one (further off for a long neck, so the far end is not left in the dark). SOFT: a lens a little softer than a pixel. GRIT: the deeper tooth dark paper needs before it shows.
 // ROLL: thin curtains at the sides of the day window, so a shadow has no step in it. EYE, LEAN: where the camera stands, in millimetres. SPIKE: the most one path may bring from a sounding piece.
 var<private> L: Lamp;
-// Night is the same window at dusk: a large, soft, nearly neutral light, close by, so it falls away across the page.
-override SLIT: f32 = .38; override PANE: f32 = .5; override NIGHT: f32 = 1.22; override CLOSE: f32 = 1.05; override BLUE: f32 = -.10; override STOCKN: f32 = .8;
+// Night is the same window at dusk, close by, so it falls away across the page. It is a third as wide as by day and the room round it is dark, so a piece has a lit side, a shaded side and a shadow with an edge. With more light from everywhere the pieces looked flat.
+override SLIT: f32 = .38; override PANE: f32 = .35; override NIGHT: f32 = 1.8; override CLOSE: f32 = 1.05; override BLUE: f32 = -.10; override STOCKN: f32 = .8;
 fn near() -> f32 { return select(NEAR, CLOSE, u.night == 1u); }
 fn setLamp() {
   let m = vec3f(u.mid, 0.);
@@ -93,8 +93,8 @@ fn lampE(s: vec2f, lod: f32) -> vec3f {
   return L.e * pane(s, lod);
 }
 // What the glaze mirrors is the window itself, not the soft light it sheds: dim under its head and bright at the sill, one upright post, and a clean edge where the frame ends.
-var<private> gloss: bool; override GLINT: f32 = 1.5; override POST: f32 = .15;
-fn lampG(s: vec2f, lod: f32) -> vec3f { let mean = max(dot(pane(s, 7.), vec3f(.2126, .7152, .0722)), 1e-3); let v = s.y * .5 + .5; let shape = mix(.30, 1.25, smoothstep(0., .70, v)) * mix(POST, 1., smoothstep(.045, .085, abs(s.x))) * (1. - smoothstep(.90, 1., abs(s.x))) * (1. - smoothstep(.95, 1., s.y)); return L.e * GLINT * shape * mix(vec3f(mean), pane(s, max(lod, 3.)), .3); }
+var<private> gloss: bool; override GLINT: f32 = 1.5; override GLINTN: f32 = 2.6; override POST: f32 = .15;
+fn lampG(s: vec2f, lod: f32) -> vec3f { let mean = max(dot(pane(s, 7.), vec3f(.2126, .7152, .0722)), 1e-3); let v = s.y * .5 + .5; let shape = mix(.30, 1.25, smoothstep(0., .70, v)) * mix(POST, 1., smoothstep(.045, .085, abs(s.x))) * (1. - smoothstep(.90, 1., abs(s.x))) * (1. - smoothstep(.95, 1., s.y)); return L.e * select(GLINT, GLINTN, u.night == 1u) * shape * mix(vec3f(mean), pane(s, max(lod, 3.)), .3); }
 fn lampBy(s: vec2f, lod: f32) -> vec3f { if (gloss) { return lampG(s, lod); } return lampE(s, lod); }
 struct Ray { d: vec3f, e: vec3f, pdf: f32 };
 fn toLamp(q: vec3f) -> Ray {            // pdf 0 when something is in the way
@@ -108,8 +108,8 @@ fn seen(o: vec3f, d: vec3f) -> Ray {    // the lamp, found by chance
 }
 // What a ray that leaves the page meets: the wall it reaches from the desk, looked up in the photograph. Someone leans over the page, and the lamp's shade has a back.
 // A black card hung round the lens, as a product photographer would, so the glaze over the letters mirrors black instead of pale ceiling.
-override CARD: f32 = 420.; override HOLE: f32 = .12;
-fn carded(o: vec3f, d: vec3f) -> f32 { if (CARD <= 0. || d.z < .3) { return 1.; } let p = (o.xy + d.xy * (EYE - o.z) / d.z - u.mid - vec2f(0., LEAN)) * 1000. / EYE; return mix(HOLE, 1., smoothstep(CARD * .8, CARD * 1.2, length(p))); }
+override CARD: f32 = 420.; override HOLE: f32 = .12; override HOLEN: f32 = .25;      // by night the room is dark enough for the glaze to show a little of it even there
+fn carded(o: vec3f, d: vec3f) -> f32 { if (CARD <= 0. || d.z < .3) { return 1.; } let p = (o.xy + d.xy * (EYE - o.z) / d.z - u.mid - vec2f(0., LEAN)) * 1000. / EYE; return mix(select(HOLE, HOLEN, u.night == 1u), 1., smoothstep(CARD * .8, CARD * 1.2, length(p))); }
 fn room(o: vec3f, d: vec3f) -> vec3f { return carded(o, d) * bare(o, d); }
 fn bare(o: vec3f, d: vec3f) -> vec3f {
   let night = u.night == 1u; let p = vec3f(CAM.x - near(), SIDE, DESK - CAM.y) + turn(o - vec3f(u.mid, 0.)) * .001; let r = turn(d) + vec3f(1e-6); let w = (select(vec3f(-3.6, -2.5, -1.45), vec3f(2.74, 2.15, 1.62), r > vec3f(0)) - p) / r; let t = min(w.x, min(w.y, w.z)); let x = p + r * t;
