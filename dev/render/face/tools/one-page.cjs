@@ -98,6 +98,24 @@ async function walk(p) {
   await p.keyboard.press('Escape');
 }
 
+async function pinWord(p) {
+  const pin = p.locator('#idea [data-k=pin]');
+  await pin.click();
+  assert.equal(await pin.getAttribute('aria-pressed'), 'true');
+  await pin.click();
+  assert.equal(await pin.getAttribute('aria-pressed'), 'false');
+}
+
+async function bare(p, term, definition) {
+  await p.evaluate(w => stage.goTo('#/library/terms/' + w), term);
+  assert.equal((await identity(p))[0], 'word:' + term);
+  assert.match(await p.locator('#idea .atlas > .read').innerText(), definition);
+  await pinWord(p);
+  assert.ok(await p.locator('#win2').isVisible());
+  for (const id of ['#win1', '#pic']) assert.ok(await p.locator(id).isHidden(), 'empty picture ' + id);
+  await p.keyboard.press('Escape');
+}
+
 async function words(p) {
   await p.evaluate(() => stage.open({ id: 'word', w: 'dorian' }));
   assert.equal((await identity(p))[0], 'ruler');
@@ -109,16 +127,17 @@ async function words(p) {
     await p.keyboard.press('Escape');
   }
   await p.evaluate(() => stage.goTo('#/library/terms/frequency'));
-  assert.equal((await identity(p))[0], 'word:frequency');
-  assert.match(await p.locator('#idea .atlas > .read').innerText(), /440 Hz/);
-  const pin = p.locator('#idea [data-k=pin]');
-  await pin.click();
-  assert.equal(await pin.getAttribute('aria-pressed'), 'true');
-  await pin.click();
-  assert.equal(await pin.getAttribute('aria-pressed'), 'false');
-  assert.ok(await p.locator('#win2').isVisible());
-  for (const id of ['#win1', '#pic']) assert.ok(await p.locator(id).isHidden(), 'empty picture ' + id);
+  assert.equal((await identity(p))[0], 'pitch');
+  assert.equal(await p.evaluate(() => stage.ex.o.term), 'frequency');
+  for (const id of ['#win1', '#win2', '#pic']) assert.ok(await p.locator(id).isVisible(), id);
+  const definition = p.locator('#idea .atlas > .read');
+  assert.ok(await definition.isHidden());
+  await p.click('#idea [data-move=show]');
+  assert.ok(await definition.isVisible());
+  assert.match(await definition.innerText(), /440 Hz/);
+  await pinWord(p);
   await p.keyboard.press('Escape');
+  await bare(p, 'blue-note', /note bent/);
 
   await p.evaluate(() => stage.showIdea('modulation', { tonic: 'D' }));
   await p.locator('#idea').getByRole('button', { name: 'Show me', exact: true }).click();
@@ -213,7 +232,15 @@ async function check(browser, fault) {
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   let changed = false;
-  if (fault) await p.route('**/atlas/column.js', async route => {
+  // Preserve the original bare Frequency contract in a clean profile
+  // with the new registration removed. Also check a real bare word above.
+  if (fault === 'registration') await p.route('**/ideas.js', async route => {
+    const response = await route.fetch(), source = await response.text();
+    const body = source.replace('distanceEntry, pitchEntry,', 'distanceEntry,');
+    changed = source !== body;
+    await route.fulfill({ response, body });
+  });
+  else if (fault) await p.route('**/atlas/column.js', async route => {
     const response = await route.fetch(), source = await response.text();
     const body = fault === 'lesson'
       ? source.replace('P.read(r)', 'P.read(row.readings.find(other => other !== r) || r)')
@@ -225,7 +252,11 @@ async function check(browser, fault) {
   await p.waitForFunction(() => window.stage?.glossary && stage.library && stage.catalogue && stage.band.ready());
   await p.evaluate(() => Promise.all([document.fonts.ready, stage.passages()]).then(() => true));
   await circle(p);
-  if (fault) {
+  if (fault === 'registration') {
+    assert.ok(changed, 'pitch registration was not removed');
+    await bare(p, 'frequency', /440 Hz/);
+    console.log('Bare Frequency fallback, pin and hidden picture passed');
+  } else if (fault) {
     assert.ok(changed, 'the planted change did not apply');
     if (fault === 'lesson') await assert.rejects(openReading(p), /wrong lesson/);
     else await assert.rejects(follow(p), /wrong next page/);
@@ -245,7 +276,7 @@ async function check(browser, fault) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || process.env.CHROME, args: ['--mute-audio'] });
   try {
-    for (const fault of [null, 'lesson', 'suggestion']) await check(browser, fault);
+    for (const fault of [null, 'registration', 'lesson', 'suggestion']) await check(browser, fault);
   } finally {
     await browser.close();
   }
