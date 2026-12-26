@@ -1,5 +1,6 @@
 @echo off
 setlocal DisableDelayedExpansion
+chcp 65001 >nul
 title Interval - Check this PC
 node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 22 ? 0 : 1)" >nul 2>&1
 if errorlevel 1 (
