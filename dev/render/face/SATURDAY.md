@@ -36,6 +36,8 @@ If it says **Your saves can't be read**, press that, keep the file, and stop the
 | 4 | **Practice**, *Old faithful*, **Show me**. Guitar plugged in, press **Listen to me**, and go through **Hand**, **Strokes**, **Memory** and **Alone** | Does it hear your strokes, and is what it says about them true? |
 | 5 | Open a song you know, press Esc to close the list, then **Hard bars** above its bars. **Hear it**, then the step called **Play**. **Slower** and **Smaller** when it goes wrong, **Put it back** when it goes right | Are they the hard bars? Can you read both hands at speed? |
 
+**Five minutes more, the new light and neck:** in any song, at night, play a chord and look at the card round the lit pieces: the light on the paper, on the ink and on the pieces beside them. The same by day. Then **Settings**, *The neck*, *Fret markers*: **Dots** or **Blocks**. Say what is too bright, too dim or hard to read. To see the neck as it was before this, the last version without it is 7b44762.
+
 **On your way out:** close the page and double-click `Time the neck.cmd` in the same folder. It takes under five minutes and wants the PC to itself, so go and get a coffee. Its first line says whether the neck holds 60 frames a second with the band playing. Every decision about the light waits for that line.
 
 **Then `Time the light.cmd`**, beside it, a few minutes more. The study light is a real lamp now. It has never run on a graphics card, so it has a timing of its own. It is dark in every song, so the first timing is about the neck, and only this one is about the lamp. If the page stutters somewhere, press the lamp at the top right, **Off**, and try again: still there, it wasn't the lamp.
