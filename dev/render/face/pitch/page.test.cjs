@@ -208,7 +208,7 @@ async function tone(p) {
   assert.deepEqual([print.side0,print.side1,print.hz0,print.hz1],['Neck','Bridge','440 Hz','440 Hz'])
   assert.notDeepEqual(waves[0],waves[1])
   await button(p,'String').click()
-  assert.deepEqual((await read(p)).strings,plucks)
+  assert.deepEqual((await read(p)).strings.map(([a,b,c])=>Math.round(100*(c-b)/(c-a))),[33,8],'where the pick lands')
   await button(p,'Wave').click()
   assert.deepEqual((await read(p)).waves,waves)
   // A translated copy of the very same curve must fail, even if the

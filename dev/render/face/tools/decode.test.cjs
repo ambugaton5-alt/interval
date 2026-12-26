@@ -28,7 +28,7 @@ test('decode with spaces, no NODE_PATH, a shared hit and an ignored local hit on
     return r.stdout + r.stderr;
   };
   assert.match(run(1, { CHROME: at('no browser') }), /install Google Chrome/i);
-  assert.match(run(), /missing 1 kit/);
+  assert.match(run(), /1 recordings to prepare: kit/);
   const files = at('dev/ensemble/out/decoded');
   assert.deepEqual(fs.readdirSync(files).sort(), ['perc-0-L.f32', 'perc-0-R.f32']);
   for (const side of ['L', 'R']) {
@@ -37,6 +37,6 @@ test('decode with spaces, no NODE_PATH, a shared hit and an ignored local hit on
     assert.ok(pcm.every(Number.isFinite) && pcm.some(x => Math.abs(x) > .01));
   }
   env.CHROME = at('no browser');
-  assert.match(run(), /missing 0/);
+  assert.match(run(), /ready/i);
   assert.equal(fs.readFileSync(at('shared cache/old-0.f32'), 'utf8'), 'keep');
 });

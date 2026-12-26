@@ -40,7 +40,7 @@ function checkLens(x, at, f, api, r) {
       if (o.view === 'seams') ok(new Set(sc.ink.filter(p => p.t === 'line' && p.tone.startsWith('box:')).map(p => p.tone)).size >= 2, 'bands for the neighbouring positions', [at, sc.ink.map(p => p.t)]);
       if (o.chord != null) {
         ok(triad(sc, ch), 'the selected chord marked and played', [at, ch.name, pcs(sc, play(sc, 'chord'))]);
-        ok(front.every(n => n.role === (n.midi % 12 === key.tpc ? 'home' : n.midi % 12 === ch.pc ? 'root' : ch.tones.some(t => n.midi % 12 === t.pc) ? 'tone' : K.core(key).pcs.has(n.midi % 12) ? 'scale' : 'colour')), 'every role on the selected scale', [at]);
+        ok(front.every(n => n.role === (n.midi % 12 === key.tpc ? 'home' : n.midi % 12 === ch.pc ? 'root' : ch.tones.some(t => n.midi % 12 === t.pc) ? 'tone' : K.core(key).pcs.has(n.midi % 12) ? 'scale' : 'degree')), 'every role on the selected scale', [at]);
       }
       break;
     }
