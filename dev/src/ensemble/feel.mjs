@@ -1,6 +1,8 @@
 // From written time to performed time. One swing for the whole band, small personal
 // placements, and a slow shared drift instead of dice on every note.
 import { T, rng } from './theory.mjs';
+import { holds } from './choices.mjs';
+import { Line } from './line/play.mjs';
 const SR = 48000;
 
 /** Ride swing holds near 2.2:1 until about 170 bpm, then straightens (Honing & de Haas 2008). */
@@ -65,12 +67,14 @@ export class Clock {
 
 /** One written note becomes one performed event. Live play and export both use this. */
 export class Performer {
-  constructor(score, { exact = false, lead = .12, id = 0 } = {}) { this.exact = exact ||= !!score.styleObj.exact; Object.assign(this, { score, lead, id, loose: exact || score.styleObj.feel === 0 ? [0, 0] : looseness(score.styleObj), ck: new Clock(score, { exact }), dyn: arc(score), hands: {}, drum: new Map() }); }
+  constructor(score, { exact = false, lead = .12, id = 0 } = {}) { this.exact = exact ||= !!score.styleObj.exact; Object.assign(this, { score, lead, id, loose: exact || score.styleObj.feel === 0 ? [0, 0] : looseness(score.styleObj), ck: new Clock(score, { exact }), dyn: arc(score), hands: {}, drum: new Map() });
+    if (!exact && !score.pair && holds(score.taste?.line, score.style)) this.line = new Line(score);
+  }
   /** Where this player leans, and how hard they hit. */
   who(ch) { return this.score.crew?.[ch.replace(/R$/, '')] || null; }
   hear(ns) { for (const n of ns) if ('KS'.includes(n.lane)) this.drum.set(n.t, n.off || 0); }
   /** `base` is where this pass of a loop begins, in seconds. */
-  note(ch, n, { base = 0, touch = 1, tag = ch } = {}) {
+  note(ch, n, { base = 0, touch = 1, tag = ch, player = null, reply = null } = {}) {
     if (n.of) { // the same hit again, somewhere else (pairs.mjs). Its moment, length and strength are those of the first one, and only what was moved is moved
       const e = this.note(ch, n.of, { base, touch, tag }), ticks = t => Math.round(t / T * 60 / this.score.bpm * SR); return { ...e, f: Math.max(0, e.f + ticks(n.t - n.of.t + (n.late || 0))), d: Math.max(480, e.d + ticks(n.longer || 0)), m: n.fret ?? n.m, lane: n.lane, s: n.s, t: n.t };
     }
@@ -86,7 +90,8 @@ export class Performer {
     if (P) { off += P.place || 0; w *= P.touch || 1; }
     if (ch === 'gtrR' && !exact) { const h = rng(score.seed, 'second take', n.t); off += h() * 9 - 3; w *= .93 + h() * .1; }
     const a = ck.at(n.t, ch, exact ? (ch === 'drums' ? 0 : n.off || 0) : off), z = ck.at(n.t + n.d, ch, 0), v = Math.max(.05, Math.min(1, n.v * this.dyn(n.t) * w * touch + plus));
-    return { f: Math.max(0, Math.round((a + base + this.lead) * SR)), ch, k: 'on', id: ++this.id, tag, m: n.fret ?? n.m, v, d: Math.max(480, Math.round((z - a) * SR)), lane: n.lane, s: n.s, art: n.art || undefined, bend: n.bend || undefined, vib: n.vib || undefined, leg: n.leg || undefined, from: n.from, gms: n.gms, swell: n.swell, t: n.t, ...(n.take != null ? { take: n.take } : {}) };
+    const event = { f: Math.max(0, Math.round((a + base + this.lead) * SR)), ch, k: 'on', id: ++this.id, tag, m: n.fret ?? n.m, v, d: Math.max(480, Math.round((z - a) * SR)), lane: n.lane, s: n.s, art: n.art || undefined, bend: n.bend || undefined, vib: n.vib || undefined, leg: n.leg || undefined, from: n.from, gms: n.gms, swell: n.swell, t: n.t, ...(n.take != null ? { take: n.take } : {}) };
+    return this.line ? this.line.play(event, n, player, reply) : event;
   }
 }
 /** Everything the stage needs for a finished score, in frames. */

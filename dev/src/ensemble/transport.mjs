@@ -11,7 +11,7 @@ const SR = 48000, LEAD = .12, PREP = .03;
 export function nextKey(key, D) { const step = { fourths: 5, up: 1, tones: 2, down: 11 }[D.key] ?? (D.key === 'any' ? 1 + Math.floor((D.dice || Math.random)() * 11) : 5), way = { darker: 1, brighter: -1 }[D.key], mode = way ? nextMode(key.mode, way) : key.mode; return `${homeName(way ? key.pc : key.pc + step, mode)} ${mode}`; }
 
 export class Transport {
-  constructor({ drummers = null, post = () => {}, tell = () => {}, horizon = .15 } = {}) { Object.assign(this, { drummers, post, tell, horizon, mode: 'off', full: true, instrument: 'lead', on: false, leg: null, next: null, n: 0, latency: 0, heardAny: 0, range: null, seen: 0, countIn: false, drill: null, gaps: null, watch: false, rounds: 0 }); }
+  constructor({ drummers = null, post = () => {}, tell = () => {}, horizon = .15, backingHorizon = horizon } = {}) { Object.assign(this, { drummers, post, tell, horizon, backingHorizon, mode: 'off', full: true, instrument: 'lead', on: false, leg: null, next: null, n: 0, latency: 0, heardAny: 0, range: null, seen: 0, countIn: false, drill: null, gaps: null, watch: false, rounds: 0 }); }
   load(doc) { this.song = doc instanceof Song ? doc : new Song(resumed(doc, this.song?.doc), { drummers: this.drummers }); return this; }
 
   /** Where the ears are, in written time, for a frame of audio. */
@@ -24,7 +24,7 @@ export class Transport {
     if (again) { delete o.keep; o.hook = s.doc.hook || s.score().hook; o.seed = (s.doc.seed + pass * 7919) % 1e6; }
     // With a soloist, the band plays the performance that was worked out with them. While that isn't ready, the band plays on its own.
     const given = s.doc.pair ? s.score() : s.doc.soloist && mode === 'off' && fluent && s.made?.solo ? pass && this.take2?.doc === s.doc && this.take2.pass === pass && this.take2.score || s.made : null;
-    const ses = new Session({ given, song: o, seed: o.seed, mode, band: this.full, horizon: this.horizon, instrument: this.instrument, start, id: ++this.n * 1e6 }), B = ses.score.tl.bars, r = this.range; let end = ses.score.len; if (r && B[r[1] - 1]) end = B[r[1] - 1].at + B[r[1] - 1].len;
+    const ses = new Session({ given, song: o, seed: o.seed, mode, band: this.full, horizon: this.horizon, backingHorizon: this.backingHorizon, instrument: this.instrument, start, id: ++this.n * 1e6 }), B = ses.score.tl.bars, r = this.range; let end = ses.score.len; if (r && B[r[1] - 1]) end = B[r[1] - 1].at + B[r[1] - 1].len;
     return { ses, pass, start, end, bpm: ses.bpm, zero: 0, loop: s.doc.loop || !!r };
   }
   play(frame, { bar = null, chart = null, only = null } = {}) { // chart: a bar of the written chart to start on. only: the first and last of them, to go round and round

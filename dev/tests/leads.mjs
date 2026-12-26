@@ -58,3 +58,13 @@ if (fs.existsSync(SOLOS)) test('the real book: solos in eight styles, playable, 
     const s = song({ style: 'metal', bpm: 150, key: 'D dorian', text: '| Dm | Dm | F | G |', seed: 5 }).score(); let same = 0, all = 0; for (let seed = 1; seed < 7; seed++) { const P = new Player({ book: b, score: s, seed, way: 'metal', strict: true, own: .85 }), sh = P.shape; P.shape = function (got, p, r) { const { g, c } = got; for (let j = 1; j < g.L; j++) { all++; if (g.m[j] - g.m[j - 1] === c.s.n[g.i0 + j].m - c.s.n[g.i0 + j - 1].m) same++; } return sh.call(this, got, p, r); }; P.play(s.tl.bars[8].at, s.tl.bars[24].at, {}); } assert.ok(same / all < .8, `${(100 * same / all).toFixed(0)}% of the steps are the player’s`);
   } finally { listenTo(null); }
 });
+
+test('line follows the learned solo without changing its bends, notes or attacks', () => withBook(() => {
+  const doc = { style: 'metal', bpm: 150, key: 'D dorian', text: '| Dm | Dm | F | G |', soloist: 'whole', seed: 3 };
+  const a = song(doc), b = song({ ...doc, taste: { line: true } });
+  assert.deepEqual(BARE(a.score()), BARE(b.score()));
+  const lead = s => s.events().filter(n => n.ch === 'lead');
+  const left = lead(a), right = lead(b), strike = ({ v, ...e }) => e;
+  assert.deepEqual(left.map(strike), right.map(strike));
+  assert.ok(right.some((e, i) => e.v !== left[i].v));
+}));

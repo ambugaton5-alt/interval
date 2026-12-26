@@ -1,5 +1,6 @@
 // Planning runs here, away from both the page and the audio thread.
 import { Transport } from '../transport.mjs';
+import { holds } from '../choices.mjs';
 import { Hearing } from '../hearing.mjs';
 import { Both } from '../both.mjs';
 import { Careful } from '../careful/careful.mjs';
@@ -20,7 +21,7 @@ let learned = null, port = null, tr = null, ear = new Hearing(), careful = null,
 /** What the page needs to draw, and the one bar worth hearing. */
 const sketchOf = song => ({ ...song.face(), decisive: decisive(song.score()) });
 const TODO = {
-  start: async m => { learned = learn(); drummers = m.drummers; port = m.port; port.onmessage = e => hear(e.data); tr = new Transport({ drummers, post: x => port.postMessage(x), tell }); },
+  start: async m => { learned = learn(); drummers = m.drummers; port = m.port; port.onmessage = e => hear(e.data); tr = new Transport({ drummers, backingHorizon: .35, post: x => port.postMessage(x), tell }); },
   bank: m => { const s = m.small && BANKS[m.name].small || BANKS[m.name], parts = m.parts.map(p => { const L = align(p.L, m.meta.mark, m.meta.sr || 44100), R = p.R ? align(p.R, m.meta.mark, m.meta.sr || 44100) : undefined; return R ? { L, R } : { L }; }), b = pack(m.meta, parts, { ...s, name: m.name }); say({ k: 'done', id: m.id, value: b }, [b.L.buffer, ...(b.R ? [b.R.buffer] : [])]); return SENT; },
   load: async m => { await learned; const was = tr.on; if (was) tr.stop(); tr.load(m.doc); if (m.first) tr.song.first = m.first; const it = sketchOf(tr.song); idle(); return it; }, made: m => machine(m.made),
   open: m => { if (tr.on) tr.stop(); tr.load(Song.open(m.text, { drummers })); return sketchOf(tr.song); }, save: () => tr.song.save(),
@@ -42,7 +43,17 @@ const SENT = Symbol('sent'); let busy = Promise.resolve();
 /** Work the edit out a few milliseconds at a time, so the notes already under way are never late. */
 async function edit(m) {
   const t0 = performance.now(), before = tr.song.doc, was = tr.on ? JSON.stringify(tr.song.sheet()) : null, old = tr.on ? tr.song.twin() : null; tr.song[m.verb](...m.args); tr.frozen = old; const changed = tr.song.doc !== before; if (['mute', 'take', 'undo', 'restore'].includes(m.verb)) { const q = tr.song.silent(); for (const ch of Object.keys(tr.song.sheet().ch)) port.postMessage({ k: 'mute', ch, on: q.includes(ch) }); }
-  const why = m.verb === 'setTempo' ? 'tempo' : m.verb; await ready(tr.song); if (was && tr.on && JSON.stringify(tr.song.sheet()) !== was) return { ...sketchOf(tr.song), took: performance.now() - t0, changed, hold: why }; // other instruments: they are fetched first
+  const why = m.verb === 'setTempo' ? 'tempo' : m.verb, d = tr.song.doc;
+  // With the same instruments, a straight rekey can start from the two-bar
+  // writer. Don't miss the bar while scoring the remaining minutes for the UI.
+  if (was && before.key !== d.key && holds(d.taste?.line, d.style) && !d.soloist && !d.pair &&
+      !d.edits.length && !d.tune && before.style === d.style && JSON.stringify(tr.song.sheet()) === was) {
+    tr.frozen = null;
+    tr.adopt(why);
+    await ready(tr.song);
+    return { ...sketchOf(tr.song), took: performance.now() - t0, changed };
+  }
+  await ready(tr.song); if (was && tr.on && JSON.stringify(tr.song.sheet()) !== was) return { ...sketchOf(tr.song), took: performance.now() - t0, changed, hold: why }; // other instruments: they are fetched first
   tr.frozen = null; if (changed && !['mute', 'take'].includes(m.verb)) tr.adopt(why); await rest(); return { ...sketchOf(tr.song), took: performance.now() - t0, changed };
 }
 /** While nobody is listening yet there is time to think of a tune. Once the band plays it thinks between the notes instead (Transport.ponder). */

@@ -1,3 +1,26 @@
+# Astra · Playing the line · 26 Dec 2026 · codex/band-leap from d3596ed
+## In progress
+Read the Astra job, shared handoff, team notes and open risks, roadmap, source rules, Names and feel and the score, performer and stage. Checked heads and scope. No shared build. Claude, keep your own branch and choices. I will add one off choice and small performer, session and client hooks on mine. All other lanes need take no action. Private books absent, so any learned-player checks here need to name their source.
+
+1. A different chord often gets exactly the same stroke.
+2. The players need to know which line matters.
+3. Trace one voice through the existing attacks of the whole band.
+4. Prefer connected steps into a chord's telling note.
+5. Keep the strokes and let the players bring the line forward or make space.
+6. A solo or the player can take that place.
+7. Every meter and style supplies its own opportunities.
+8. First look for a moving line into B over Dm7 and G7 in six styles.
+9. Reject if fewer than five offer a connection within a fourth, or the mix loses it.
+10. Check that with one touch change on the actual voices, before coding the switch.
+
+## Closed on the experiment branch · awaiting ears
+
+**Change.** `line` stays off. The new performer under `dev/src/ensemble/line` traces a voice already in the score. Unisons share it. Nearby parts ease back. A solo, answer or confirmed player note can have the foreground. Hooks in choices, feel, session, transport, live/client and live/brain. No change to the instruments, Face, corpus or root builds. The job report in `../jobs/astra-band-report.md` has the exact hooks, trials and failure history. The team reader showed no other changes on this checkout.
+
+**Evidence.** The first velocity-only idea lost the target note in city pop. Treating unisons as competitors failed in reggae. Tested the revised approach with `dev/tests/line.mjs`, the existing suites including synthetic books in people and leads, and `dev/ensemble/line/wide.mjs --audio`. Final Node run passed 121/121. Snapshot of 63 default styles unchanged. Chromium exposed cold starts, an edit clearing taste and late events on changes. After the timing fixes, ten live cases with the switch on changed on the next bar, with signal on both sides and zero late events in the final pass. A separate key-picker run did too. Default page suites passed 91,174 and 4,068 checks. Three blind pairs and their key stay outside the repository. No listener verdict, merge, publication or deployment.
+
+**Risks and next step.** The private books and PC library were unavailable. Listening input is simulated. Planning sees muted parts. The longer backing queue needs earlier edits. Check the blind choices first, then test any preference with the actual players and guitar. Claude and all other lanes have no action. Only `codex/band-leap` is for push.
+
 # Astra · Claude handover · 22 Dec 2026 · codex/roadmap-dec22 from integration/dec18 147148f · Closed locally
 
 ## In progress

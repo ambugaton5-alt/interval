@@ -1,11 +1,13 @@
 // Everything a page needs: load a song, play it, change it, and, when asked, listen.
-import { BANKS, AMPS, SR } from '../dsp/bank.mjs'; import { ask, wear } from '../choices.mjs';
+import { BANKS, AMPS, SR } from '../dsp/bank.mjs'; import { ask, wear, holds } from '../choices.mjs';
 const here = p => new URL(p, import.meta.url).href, ROOT = here('../../../../');
 
 /** Phones get the smaller recordings. Add ?light or ?best to choose for yourself. */
 export const phone = () => { const q = new URLSearchParams(location.search); return q.has('best') ? false : q.has('light') || (navigator.userAgentData?.mobile ?? /Android|iPhone|iPad/.test(navigator.userAgent)); };
-/** Add ?band=old to the page's address to hear the band as it was before the choices in choices.mjs, and ?band=new for all of them. */
-const word = () => { try { const v = new URLSearchParams(location.search).get('band'); return v === 'old' || v === 'new' ? v : null; } catch { return null; } }; if (word()) ask(word());
+/** ?band=line changes only the phrasing. Old and new select the whole set of choices. */
+const word = () => { try { const v = new URLSearchParams(location.search).get('band'); return v === 'line' ? { line: true } : v === 'old' || v === 'new' ? v : null; } catch { return null; } };
+const requested = word();
+if (requested) ask(requested);
 export class Band extends EventTarget {
   constructor({ ctx = null, root = ROOT, full = false, small = false, packs = small ? false : 'dev/ensemble/out/packs' } = {}) { super(); Object.assign(this, { ctx, root, full, small, packs, have: new Map(), wait: new Map(), n: 0, playing: false, listening: false, seg: null, times: {}, problems: [] }); }
   emit(k, detail) { this.dispatchEvent(new CustomEvent(k, { detail })); }
@@ -53,10 +55,30 @@ export class Band extends EventTarget {
   async open(text) { await this.start(); const s = await this.ask('open', { text }); await this.sounds(s.sheet); this.song = s; this.emit('song', s); return s; }
   save() { return this.ask('save'); }
   async play(o = {}) { this.starting = true; try { return await this.begin(o); } finally { this.starting = false; } }
-  async begin(o) { await this.line; if (this.ctx.state !== 'running') await this.ctx.resume(); await this.tellNode('warm'); const c = this.ctx; await this.ask('latency', { seconds: (c.baseLatency || 0) + (c.outputLatency || 0) + (this.inLat || 0) }); this.segs = []; await this.ask('play', o); this.playing = true; this.emit('state'); }
+  async begin(o) { await this.line; if (this.ctx.state !== 'running') await this.ctx.resume(); await this.tellNode('warm'); const c = this.ctx;
+    // After the amps warm up, Chromium can run several hundred ms of queued
+    // audio in a burst. Start on a running clock. Never wait in the worklet.
+    if (holds(this.song?.doc?.taste?.line, this.song?.doc?.style)) {
+      const start = performance.now();
+      let stable = 0;
+      do {
+        const now = performance.now(), at = c.currentTime;
+        await new Promise(resolve => setTimeout(resolve, 40));
+        const { frame } = await this.ask('stats');
+        const elapsed = performance.now() - now, audio = (c.currentTime - at) * 1000;
+        const behind = (c.currentTime * SR - this.off - frame) * 1000 / SR;
+        stable = Math.abs(audio - elapsed) < 16 && Math.abs(behind) < 25 ? stable + 1 : 0;
+        if (stable === 2) break;
+      } while (performance.now() - start < 500);
+    }
+    await this.ask('latency', { seconds: (c.baseLatency || 0) + (c.outputLatency || 0) + (this.inLat || 0) }); this.segs = []; await this.ask('play', o); this.playing = true; this.emit('state'); }
   async stop() { await this.ask('stop'); this.playing = false; this.emit('state'); this.stock(); }
   /** One change at a time, in the order they were asked for. */
-  edit(verb, ...args) { const p = (this.line || Promise.resolve()).then(() => this.change(verb, ...args)); this.line = p.catch(() => {}); return p; }
+  edit(verb, ...args) {
+    // A rekey can send the song defaults back, including taste: null.
+    if (requested?.line && verb === 'set' && args[0]?.taste === null) args[0] = wear(args[0]);
+    const p = (this.line || Promise.resolve()).then(() => this.change(verb, ...args)); this.line = p.catch(() => {}); return p;
+  }
   async change(verb, ...args) {
     let s = await this.ask('edit', { verb, args }); if (s.hold) { try { await this.sounds(s.sheet, true); } catch (e) { await this.ask('adopt', { drop: true }); throw e; } s = { ...s, ...await this.ask('adopt', { why: s.hold }) }; } else if (JSON.stringify(s.sheet) !== this.sheet) await this.sounds(s.sheet); this.song = s; this.emit('song', s); return s; }
   mode(mode, full = true, instrument = null) { return this.ask('mode', { mode, full, instrument }); }

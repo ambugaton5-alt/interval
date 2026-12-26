@@ -102,3 +102,15 @@ test('a heavy riff is on both sides in every section', () => withSmall(() => { c
 
 if (fs.existsSync(BOOK)) test('the real book: six loops and three finished songs, in the scale, with a sound for everybody', () => { learnFrom(open(fs.readFileSync(BOOK))); try { for (const o of [...SONGS, { style: 'rock', key: 'A mixolydian', text: '| A | G | D | A |', bpm: 122 }, { style: 'neosoul', key: 'D dorian', text: '| Dm9 | G13 |', bpm: 90 }]) for (const seed of [1, 2, 3]) { const s = new Song({ ...LOOP, ...o, seed, taste: { people: true, guests: seed === 3, beats: seed === 2 } }), x = s.score(), K = parseKey(o.key), S = new Set(MODES[K.mode].map(p => mod(p + K.pc))), ch = Object.keys(s.sheet().ch); for (const n of notes(x)) { assert.ok(S.has(mod(n.m)), `${o.style}: ${n.w} plays ${n.m}`); if (n.f != null) assert.ok(n.f >= 0 && n.f <= 24, `${o.style} ${n.w} fret ${n.f}`); } for (const k in x.tracks) if (x.tracks[k].length) assert.ok(ch.includes(k), `${o.style}: no sound for ${k}`); } for (const o of [{ style: 'gallop', key: 'E minor', text: '| Em | C | G | D |', bpm: 150 }, { style: 'swing', key: 'F major', text: '| Gm7 | C7 | Fmaj7 | D7 |', bpm: 150 }, { style: 'ballad', key: 'C major', text: '| C | Am | F | G |', bpm: 74 }]) { const s = new Song({ ...o, seed: 2 }), x = s.score(); assert.ok(x.len > 0 && x.tracks.drums.length > 50); for (const k in x.tracks) if (x.tracks[k].length) assert.ok(s.sheet().ch[k], `${o.style}: no sound for ${k}`); } } finally { learnFrom(null); } });
 void ahead; void Taste; void onNeck; void toTracks;
+
+test('line phrases the learned band live without rewriting its 7/8 score', () => withSmall(() => {
+  const doc = { ...LOOP, ...SONGS[2], seed: 5, seconds: 42 };
+  const before = new Song(doc), after = new Song({ ...doc, taste: { ...doc.taste, line: true } });
+  assert.ok(after.score().people);
+  assert.equal(bare(after.score()), bare(before.score()));
+  const a = live(before.doc, 14).sent, b = live(after.doc, 14).sent;
+  const strike = ({ v, d, ...e }) => e;
+  assert.deepEqual(a.map(strike), b.map(strike));
+  assert.ok(b.some((e, i) => e.v !== a[i].v));
+  assert.ok(b.every(e => e.by <= e.f));
+}));
