@@ -1,6 +1,6 @@
 // The chart and the completed rounds share one coordinate system with the pick.
 // A round is written only when the player has finished it.
-import { sizes } from '../signs.js'
+import { breadth, sizes } from '../signs.js'
 import { pushes, plays } from './hand.js'
 import { reading, meant } from './mine.js'
 
@@ -8,7 +8,11 @@ export function print(g, R, pieces, {doc, bare, showPulls, strokes, start, secon
   amplitude, rowCount, marks, inked, discussed, period, prompt, call}) {
   const {k,u}=g, {M,x,x0,w}=R, r=4.75*k, cy=R.top-2.05*u, out=[]
   const point=(a,b)=>[g.back(a),g.up(b)]
-  const px=k*sizes(k).k
+  const z=sizes(k),px=k*z.k
+  // On a wide chart give the small print the neck's reading size. The margin
+  // for long part names and the spaces between close counts stay fixed.
+  const small=Math.max(1.02,Math.min(k*z.seen(u/k),w/80)/u)
+  const fit=(label,room)=>Math.max(1.02,Math.min(small,room/breadth(label,u)))
   function text(id,a,b,label,em,weight,props={}) {
     out.push({t:'text',id,p:point(a,b),text:label,size:em*u/px,weight,tone:'ink',...props})
   }
@@ -18,7 +22,8 @@ export function print(g, R, pieces, {doc, bare, showPulls, strokes, start, secon
   function dot(id,a,b,rad,alpha=1) {
     out.push({t:'dot',id,p:point(a,b),r:rad*u/k,tone:'ink',a:alpha})
   }
-  const part=(id,y,name,alpha=1)=>text(id,x0-r-.9*u,y,name,1.02,600,{align:'right',a:alpha})
+  const left=x0-r-.9*u
+  const part=(id,y,name,alpha=1)=>text(id,left,y,name,fit(name,left-(g.pic?.x??0)-.3*u),600,{align:'right',a:alpha})
   let beat=0
   for(const n of M.groups) {
     const a=x(beat/M.beats),z=x((beat+n)/M.beats)-.45*u
@@ -32,7 +37,7 @@ export function print(g, R, pieces, {doc, bare, showPulls, strokes, start, secon
   const gap=w*(M.counts.length>1 ? M.counts[1].x-M.counts[0].x : 1)
   for(const c of M.counts) {
     const whole=c.beat%1===0
-    if(whole || gap>=1.1*u)text('count'+c.beat,x(c.x),cy,c.text,whole?1.42:1.02,whole?650:500,{a:whole?1:.72})
+    if(whole || gap>=1.1*u)text('count'+c.beat,x(c.x),cy,c.text,whole?1.42:fit(c.text,gap*.85),whole?650:500,{a:whole?1:.72})
   }
   const clicks=M.strum && M.click ? M.click.slots.filter(plays) : []
   if(clicks.length!==M.beats || clicks.some(c=>c.beat%1))
@@ -102,7 +107,14 @@ export function print(g, R, pieces, {doc, bare, showPulls, strokes, start, secon
   part('player',middle,'You',.74)
   const have=[...new Set(marks.filter(m=>m.round<=inked&&m.round>=0).map(m=>m.round))].slice(-rowCount).reverse()
   if(!have.length) {
-    text('prompt',x0,middle,prompt,call?1.9:1.02,call?500:450,{face:call?'serif':undefined,align:'left',a:call?1:.76})
+    // The full instruction is wider than one cell of the press. Keep the
+    // sentences on one line, using the same advance as left-aligned ink.
+    const em=call?1.9:small,parts=call?[prompt]:prompt.split(/(?<=\.) /)
+    let left=x0
+    for(const [i,part] of parts.entries()) {
+      text(i?'prompt'+i:'prompt',left,middle,part,em,call?500:450,{face:call?'serif':undefined,align:'left',a:call?1:.76})
+      left+=breadth(part+' ',em*u)
+    }
     return out
   }
   const beats=M.places.map(s=>s.x*M.beats)

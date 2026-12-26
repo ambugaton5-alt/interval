@@ -4,6 +4,11 @@
 @font-face{font-family:FaceSans;src:url(/fonts/folio-instrument-normal-2ee17598a9.woff2);font-weight:400 700}@font-face{font-family:FaceAcc;src:url(/fonts/folio-accidentals-normal-edc803650d.woff2);font-weight:400 700}@font-face{font-family:FaceNews;src:url(/fonts/folio-newsreader-normal-6e4f2958c3.woff2);font-weight:400 700}
 html,body{margin:0;height:100%;overflow:hidden;background:#1d1916;color:#e9dcc3;font:500 16px/1.35 FaceSans,FaceAcc,sans-serif}body.day{background:#cfcac1;color:#1c1916}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#neck{opacity:0}body.lit #neck{opacity:1}body.lit #flat{display:none}
 nav{position:fixed;left:0;right:0;bottom:0;padding:0 28px 24px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}button{font:inherit;color:inherit;background:none;border:1.5px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:9px;padding:9px 15px;cursor:pointer}button:hover{border-color:color-mix(in srgb,currentColor 55%,transparent)}button[aria-pressed=true]{border-color:currentColor}button.front{background:currentColor}button.front>span{color:#1d1916}.day button.front>span{color:#f1ede4}button:focus-visible{outline:2px solid #8db4f1;outline-offset:2px}i{flex:1}p{margin:0;flex-basis:100%;opacity:.8}
+/* Leave room within the 190 px inset for a second line of choices. */
+@media (min-width:3440px) and (min-height:1440px){
+  #views{font-size:25px;gap:6px 8px;padding-bottom:16px}
+  #views button{padding:5px 10px}
+}
 </style>
 <script>window.IL = {}</script><script src="/app/instruments.js"></script><script src="/app/marks.js"></script><script src="/app/theory.js"></script><script src="/app/fingering.js"></script><script src="/app/lenses.js"></script><script src="/app/chords.js"></script><script src="/app/calliper.js"></script><script src="/app/ribbon.js"></script><script src="/app/caged.js"></script>
 <canvas id="flat"></canvas><canvas id="neck"></canvas><nav id="views"></nav>

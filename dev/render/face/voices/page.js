@@ -94,7 +94,9 @@ export function changes(P, K) {
       },
       drawn(g) {
         const R = me.room(g), p = path(), n = p.length, { u, k, pic } = g, { x, y, r } = R;
-        const mm = (X, Y) => [g.back(X), g.up(Y)], out = [], type = k * sizes(k).k;
+        const mm = (X, Y) => [g.back(X), g.up(Y)], out = [], z = sizes(k), type = k * z.k;
+        // Give the quiet labels the neck's reading size where the chart has room for 80 em.
+        const small = Math.min(k * z.seen(u / k), R.w / 80);
         const word = (id, X, Y, text, px, more) => out.push({ t: 'text', id, p: mm(X, Y), text, size: px / type, ...more });
         // One rule per semitone. Ink and loose pieces share the same paper.
         for (let m = R.a - 1; m <= R.z + 1; m++) if (y(m) > R.top + 2.4 * u && y(m) < pic.y + pic.h - .5 * u)
@@ -104,7 +106,7 @@ export function changes(P, K) {
           p.forEach((h, c) => {
             const on = busy || col >= 0 ? c === col : n > 2 && c === at;
             word('chord' + c, x(c), R.top, h.c.name, size, { face: 'serif', weight: on ? 700 : 500 });
-            if (rom[c]) word('roman' + c, x(c), R.top + 1.62 * u, rom[c], u, { weight: 500, a: .68 });
+            if (rom[c]) word('roman' + c, x(c), R.top + 1.62 * u, rom[c], Math.max(u, Math.min(small, R.width(c) * .92 / P.wide(rom[c], '500 10px FaceSans') * 10)), { weight: 500, a: .68 });
           });
         }
         // Each string follows its own pitches. Give the line the same
@@ -113,7 +115,7 @@ export function changes(P, K) {
         for (let i = 0; i < 3; i++) {
           const ours = !seen || mine().includes(i), on = ours && seen && step !== 'look';
           const number = inst().n - p[0].s0 - i, y0 = y(p[0].m[i]);
-          word('string' + i, pic.x + 1.7 * u, y0, String(number), 1.05 * u, { weight: on ? 700 : 600, a: on ? 1 : .68 });
+          word('string' + i, pic.x + 1.7 * u, y0, String(number), Math.max(1.05 * u, small), { weight: on ? 700 : 600, a: on ? 1 : .68 });
           if (blank() && ours) continue;
           const w = ['bold', 'firm', 'line'][i], start = pic.x + 2.7 * u;
           const pad = r + .1 * u, centre = c => x(c) + (ours ? R.aside(c, i) : 0);
@@ -135,7 +137,7 @@ export function changes(P, K) {
             trace('move' + id, [mm(xm, ya), mm(xm + h, ya), mm(xb - h, yb), mm(xb, yb)],
               { ends, smooth: true, arrow: ours && !tail, tone: ours ? 'colour' : 'ink', a: !ours ? .17 : tail ? .38 : 1 });
             if (R.lone && ours) word('change' + i, xm + (xb - xm) * .27, ya * .87 + yb * .13 - Math.sign(by) * 1.35 * u,
-              (by > 0 ? 'up ' : 'down ') + farOf(by), 1.06 * u, { tone: 'colour' });
+              (by > 0 ? 'up ' : 'down ') + farOf(by), Math.max(1.06 * u, small), { tone: 'colour' });
           }
         }
         // Only print an arrow for a direction the hand can reach.
