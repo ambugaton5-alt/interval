@@ -5,7 +5,7 @@ import { identify, spell } from '../chord/name.js'
 import { grip } from '../chord/hand.js'
 import { keys } from '../pictures/far-ink.js'
 import { pc, measure, choices, invert } from './spell.js'
-import { lesson, words } from './examples.js'
+import { compare, lesson, words } from './examples.js'
 import { locate, shapes } from './neck.js'
 import { paper } from './paper.js'
 
@@ -193,7 +193,10 @@ export function distance(P,K) {
         return (prior.q.number>8||prior.q.steps>12?'Take the extra octave out first. ':'')+
           'Lift the low '+prior.q.first+' an octave. The '+prior.q.name+' turns into '+(/^[aeiou]/.test(q.name)?'an ':'a ')+q.name+'.'
       }
+      if (q===main && word==='interval-inversion')
+        return `Play ${q.first} up to ${q.last}, a minor sixth. Move the low ${q.first} up an octave and listen for the smaller leap. The inversion is a major third.`
       if (q===main) return study.answer
+      if (q===comparison) return compare(word,q.first,q.last)
       if (note) return note
       if (!q.steps) return q.first+' and '+q.last+' share a pitch. You haven’t moved a fret.'
       if (q.number===1) return 'Keep the letter '+q.first[0]+' and move a single fret. That gives you an augmented unison.'

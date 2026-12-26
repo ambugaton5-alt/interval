@@ -43,8 +43,8 @@ export function study(word,tonic='C',alternate=false) {
         word,title:'Roman numerals',focus:1,option:['vi','VI'],
         question:alternate?'What changes in the chord when vi becomes VI?':'Which numeral tells you to play a minor chord?',
         answer:alternate
-          ? `The third rose a fret from ${one} to ${major.names[3]}. The root is still ${six}, step six of ${one} major. Capitals make VI a major chord here.`
-          : `vi means ${six} minor. Sing ${key.degrees.slice(0,6).map(d=>show(d.sp)).join('–')} to find the root on step six. Lowercase means minor here and capitals mean major.`,
+          ? `VI puts a major chord on step six of ${one} major. Play ${six} minor, then ${six} major. Listen to the third climb a fret from ${one} to ${major.names[3]}. That’s the price of two capitals.`
+          : `Roman numerals place each chord’s root on the scale. Play ${one} major, then ${six} minor. Listen for ${one} on top of both grips. Lowercase vi means minor on step six, ${six}.`,
         caption:'Count the steps from '+one,
         columns:[I('I'),alternate?major:minor,IV('IV'),V('V')]
       }
@@ -54,7 +54,9 @@ export function study(word,tonic='C',alternate=false) {
       return {
         word,title:'Nashville number system',focus:3,option:['6m','6−'],
         question:`If the band calls ${one} as 1, which chord do you play for ${number}?`,
-        answer:`${six} minor. Six gives the root in ${one} major. Both m and a minus sign mean minor. Change key and keep calling the same four numbers.`,
+        answer:alternate
+          ? `A Nashville chart numbers the roots from home. Play ${five} major, then ${six} minor. Hear the bass climb from 5 to 6. A minus sign does the same job as the m in 6m.`
+          : `Nashville numbers give each chord’s root a place in the scale. Play 1, 4, 5, 6m in ${one} major. Listen for the turn to minor on ${six}. Change key and the numbers still fit.`,
         caption:'1 is '+one+' major',
         columns:[I('1'),IV('4'),V('5'),vi(number)]
       }
@@ -66,8 +68,8 @@ export function study(word,tonic='C',alternate=false) {
         word,title:'Chord function',focus:2,option:['Return','Stop on V7'],
         question:alternate?'Sing the note you want to hear after that stop. Where does it lead?':'Which chord pulls hardest towards the last one?',
         answer:alternate
-          ? `Try ${one}. Stopping on ${five}7 leaves the pull towards home in your ear. Sing along with its top note, ${columns[2].names[3]}, then rise one fret.`
-          : `${five}7. Hear the job each chord does. ${one} sets up home, ${four} takes you away and ${five}7 builds tension. Feel it ease when ${one} returns.`,
+          ? `A chord can point home even when the music stops short. Play ${five}7 and sing its highest note here, ${seven}. Let the chord die away and sing up a half step to ${one}.`
+          : `A chord’s function is the job it does. Play ${one} to set up home, then ${four} to leave it. Listen for the pull of ${five}7 and the way it eases when ${one} comes back.`,
         caption:alternate?'The pull of V7':'A trip away from '+one,
         columns
       }
@@ -79,8 +81,8 @@ export function study(word,tonic='C',alternate=false) {
         word,title:'Vamp',focus:2,option:['Two chords','One chord'],
         question:alternate?'Can you keep a vamp going without changing chords?':'How many chords go by before the pattern starts again?',
         answer:alternate
-          ? `Yes. Repeat ${two}m7 with a steady pulse and vary your phrase above it. Try ${seven}, the major sixth of ${two} Dorian.`
-          : `Two. Loop ${two}m7 and ${five}7 under a short solo. Play the notes of ${one} major but keep landing on ${two}. That makes ${two} Dorian feel like home.`,
+          ? `A vamp can be one chord played over and over. Try ${two}–${seven}–${two} over ${two}m7. Listen for the bright note in the middle. That’s ${seven}, the major sixth of ${two} Dorian.`
+          : `A vamp is a short backing that goes round and round. Play ${two}m7 and ${five}7. Listen for ${four} at the top of both grips. Try a little tune that lands on ${two} each time round.`,
         caption:two+' Dorian',
         columns:[minor(),next(),minor(),next()]
       }
@@ -92,7 +94,7 @@ export function study(word,tonic='C',alternate=false) {
       return {
         word,title:'Ostinato',focus:3,option:['Bass down','Bass up'],
         question:'As the bass moves, which three notes come round unchanged?',
-        answer:`${a}–${b}–${a}. Sing those three again over the move from ${columns[0].detail} to ${columns[3].detail}. That repeating pattern is an ostinato. Any part can play one.`,
+        answer:`Play ${a}–${b}–${a} over ${columns[0].detail}, then play it exactly the same way over ${columns[3].detail}. That repeating figure is an ostinato. Listen to the bass ${alternate?'lift':'drop'} under it.`,
         caption:'Two passes',columns
       }
     }
@@ -103,7 +105,9 @@ export function study(word,tonic='C',alternate=false) {
       return {
         word,title:'Ground bass',focus:4,option:['Vary the top','Repeat the top'],
         question:alternate?'Which line would you keep if you wanted to invent a new tune above it?':'Which line makes the same trip twice?',
-        answer:`The bass. Sing ${one}–${two}–${five}–${one} on both passes. A ground is a repeating bass line that can support a different tune each time.`,
+        answer:alternate
+          ? `A ground bass is a low line that keeps coming round. Play ${one}–${two}–${five}–${one}. Here the tune repeats too. Sing a new ending over the same bass and listen to the last pair.`
+          : `A ground bass is a low line that repeats under a tune. Play ${one}–${two}–${five}–${one} twice. Listen for ${columns[0].title} over the first ${one} and ${columns[4].title} when the bass starts again.`,
         caption:'Follow the low notes',columns
       }
     }
@@ -115,7 +119,7 @@ export function study(word,tonic='C',alternate=false) {
       return {
         word,title:'Rhythm changes',focus:1,option:['Sixth root','Second root'],
         question:`What changes in ${a.title} when the bridge uses ${b.title} instead?`,
-        answer:`Raise the third from ${a.detail} to ${b.detail}. An A section can open with I–vi–ii–V. The B section, or bridge, chains dominant sevenths like ${b.title} together.`,
+        answer:`Jazz players call this AABA chord pattern rhythm changes. I–vi–ii–V can open the A section. The bridge links dominant sevenths. Play ${a.title}, then ${b.title}. Hear ${a.detail} rise to ${b.detail}.`,
         caption:'A section and bridge',columns:[a,b]
       }
     }
@@ -126,8 +130,8 @@ export function study(word,tonic='C',alternate=false) {
         word,title:'Gospel harmony',focus:1,option:['Passing chord','Direct'],
         question:alternate?'What does the note after the slash tell the bass player?':'Which chord lets the bass walk up a fret at a time?',
         answer:alternate
-          ? `Play ${five} below a ${one} chord. Without the passing chord the bass goes straight from ${four} to ${five}, a whole step.`
-          : `${passing.title} fills the gap. In this gospel walk the bass climbs ${four}–${passing.detail}–${five} while ${one} stays put. ${last.title} means a ${one} chord over ${five}.`,
+          ? `Play ${four}, then ${last.title}. The slash puts ${five} under ${one} major. Hear the bass climb a whole step from ${four} to ${five}. That leaves room for a passing chord in the middle.`
+          : `Try a gospel bass walk. Play ${four}–${passing.detail}–${five} and sing ${one} over it. Listen for ${one} in all three chords. The passing chord, ${passing.title}, gives the bass that extra step.`,
         caption:alternate?'A whole step':'Two half steps',
         columns:alternate?[IV(),last]:[IV(),passing,last]
       }
