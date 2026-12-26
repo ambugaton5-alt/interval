@@ -24,8 +24,10 @@ async function check(p) {
     await close();
   };
   const songs = () => p.evaluate(() => {
-    const {mine, drafts, over, recent, song} = JSON.parse(localStorage.getItem('interval-stage'));
-    return JSON.stringify({mine, drafts, over, recent, song});
+    // The shelf's current selection is written separately by keep.js.
+    const {mine, drafts, over, recent, song, key} = {...JSON.parse(localStorage.getItem('interval-stage')),
+      ...JSON.parse(localStorage.getItem('interval-stage:place'))};
+    return JSON.stringify({mine, drafts, over, recent, song, key});
   });
   const notes = async () => {
     const entries = await p.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('interval-note:')));

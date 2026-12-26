@@ -5,14 +5,16 @@ const prefix = 'interval-note:';
 const toLevel = db => Math.max(1, Math.min(12, Math.round(8 * 10 ** ((db || 0) / 20))));
 const names = { gtr:'guitar', gtr2:'second guitar', keys2:'second keys', lead:'soloist' };
 function players(doc, modern, part) {
-  if (!doc) return {};
+  if (!doc) return {levels:{},muted:[]};
   if (modern) {
     const keys = crew(doc).filter(k => doc.cast?.[k] !== false);
     if (doc.soloist) keys.push('lead');
-    return Object.fromEntries(keys.map(k => [k, doc.quiet?.[k] ? 'off' : toLevel(doc.fader?.[k])]));
+    return { levels:Object.fromEntries(keys.map(k => [k,toLevel(doc.fader?.[k])])),
+      muted:keys.filter(k=>doc.quiet?.[k]) };
   }
-  return Object.fromEntries(Object.entries(doc.band || {}).map(([k,p]) =>
-    [k, !p?.on || part?.mute?.[k] ? 'off' : Math.round(p.vol*10)]));
+  const keys = Object.keys(doc.band || {});
+  return { levels:Object.fromEntries(keys.map(k=>[k,Math.round(doc.band[k].vol*10)])),
+    muted:keys.filter(k=>!doc.band[k].on || part?.mute?.[k]) };
 }
 function snapshot(s, fps, view) {
   const time = new Date().toISOString(), {band, state, ex, ui, song} = s;
@@ -37,7 +39,7 @@ function snapshot(s, fps, view) {
     seg:slot?.seg ?? slot?.i ?? 0, performanceBar:performance?.bar, pass:performance?.seg?.pass,
     seed:doc && (doc.seed ?? 1), playing, counting:!!heard?.counting,
     band:modern ? 'new' : 'original', book:active ? !!active.learned : null,
-    studio:modern && band.ours.ready() ? band.ours.studio() : null, levels:mix,
+    studio:modern && band.ours.ready() ? band.ours.studio() : null, ...mix,
     soloist:doc?.soloist, volume:state.volume, fps, drawing:document.body.dataset.ready,
     // Only this PC sees the original arrangement. Returning is a visit,
     // even for an evicted scale track or a renamed personal song.
@@ -47,7 +49,7 @@ function snapshot(s, fps, view) {
 function describe(n) {
   const where = [n.page, n.panel, n.title, n.sectionName, 'bar '+n.bar, 'beat '+n.beat];
   if (Number.isInteger(n.performanceBar)) where.push('performance bar '+(n.performanceBar+1));
-  const mix = Object.entries(n.levels).map(([k,x])=>(names[k] || k)+' '+x);
+  const mix = Object.entries(n.levels).map(([k,x])=>(names[k] || k)+' '+x+(n.muted?.includes(k) ? ' (off)' : ''));
   const style = n.style && n.band==='new' ? styleWords(n.style)+' ('+n.style+')' : n.style;
   const players = [n.band+' band', n.playing ? (n.counting ? 'count-in' : 'playing') : 'stopped',
     n.book==null ? '' : n.book ? 'book' : 'no book', n.studio==null ? '' : n.studio ? 'sample library' : 'app sounds',
