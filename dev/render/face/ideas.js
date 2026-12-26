@@ -251,7 +251,8 @@ export function ideas(P) {
       echo(into) { me.at?.forEach((q, j) => { const v = into[q.key]; if (v > into[keyOf(LOOSE, j)]) into[keyOf(LOOSE, j)] = v; }); },
       drawn(g) {
         me.loose(g);
-        const { M,n,x,y,hi } = me.room(g), { u,k } = g, c = me.at, odd = bend(), scale = k*sizes(k).k;
+        const { M,n,x,y,hi } = me.room(g), { u,k } = g, c = me.at, odd = bend(), type = sizes(k), scale = k*type.k;
+        const large = g.W >= 3440 && g.H >= 1440, namePx = large ? k*type.seen(u/k) : u, fretPx = large ? namePx : .96*u;
         const mm = (a,b) => [g.back(a),g.up(b)], out = [];
         for (let s=0; s<n; s++) {
           const end = Math.min(M[s]+13,hi), a = x(M[s]), row = y(s), ticks = [];
@@ -261,7 +262,7 @@ export function ideas(P) {
             if (c.some(q=>q.s===s && q.f===f)) continue;
             const px = x(M[s]+f), close = f===4 && s===odd-1;
             ticks.push([mm(px,row-.3*u),mm(px,row+.3*u)]);
-            if (close || [3,5,7].includes(f)) out.push({ t:'text', id:'fret'+s+'-'+f, p:mm(px,row+u), text:String(f), size:.96*u/scale,
+            if (close || [3,5,7].includes(f)) out.push({ t:'text', id:'fret'+s+'-'+f, p:mm(px,row+u), text:String(f), size:fretPx/scale,
               weight:close?700:560, tone:close?'colour':'ink', a:close?1:.73 });
           }
           out.push({ t:'lines', id:'ticks'+s, at:ticks, w:'fine', a:.56 });
@@ -270,8 +271,8 @@ export function ideas(P) {
             out.push({ t:'line', id:'drop'+s, at:[mm(a,row+dir*.85*u),mm(a,y(s-1)-dir*.2*u)], w:change?'firm':'fine',
               dash:[.55,1.12], tone:change?'colour':'ink', a:change?1:.55 });
           }
-          const title = (n-s)+'  '+nameAt(M[s]), w = P.wide(title,'600 '+u+'px FaceSans,FaceAcc');
-          out.push({ t:'text', id:'open'+s, p:mm(a-g.dir*(.55*u+w/2),row), text:title, size:u/scale, weight:600, tone:s===odd && seen?'colour':'ink' });
+          const title = (n-s)+'  '+nameAt(M[s]), w = P.wide(title,'600 '+namePx+'px FaceSans,FaceAcc');
+          out.push({ t:'text', id:'open'+s, p:mm(a-g.dir*(.55*u+w/2),row), text:title, size:namePx/scale, weight:600, tone:s===odd && seen?'colour':'ink' });
         }
         for (let i=1; i<c.length; i++) {
           const a = c[i-1], b = c[i];
@@ -280,7 +281,7 @@ export function ideas(P) {
         if (!seen && first()>0) {
           // Mark the string to try, without giving away the fret.
           const {s} = chain()[first()];
-          out.push({ t:'text', id:'ask', p:mm(x(M[s])-g.dir*3.35*u,y(s)), text:'?', size:1.64*u/scale, face:'serif' });
+          out.push({ t:'text', id:'ask', p:mm(x(M[s])-g.dir*3.35*namePx,y(s)), text:'?', size:1.64*u/scale, face:'serif' });
         }
         return out;
       },

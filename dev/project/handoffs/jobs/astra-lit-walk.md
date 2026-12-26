@@ -26,11 +26,32 @@ The walk takes optional state names after the mode. First come five tracks, rule
 
 ## What was visible
 
-All 28 stills were opened in each theme with the plain board, 56 full-size pictures. These cover every row of Saturday's main list and the later list, including five separate drills, both bands, the trading soloist and the ink page. The ear checks are the two question pages. The tuner and Old faithful were inspected before microphone permission. A still of Strokes cannot tell us about a moving pick, and a still of Play cannot establish timing. I used Four Chords in G instead of a private song. The separate spotlight branch was excluded.
+All 28 stills were opened in each theme with the plain board, 56 full-size pictures. These cover every row of Saturday's main list and the later list, including five separate drills, both bands, the trading soloist and the ink page. The ear checks are the two question pages. The tuner and Old faithful were inspected before microphone permission. A still of Strokes cannot tell us about a moving pick, and a still of Play cannot establish timing. I used Four Chords in G instead of a private song. This walk is on the requested fdaf0d1 base. Spotlight joined one-neck after this walk began. It is in together. These results do not measure that later lamp.
 
 - In the day legend the cream disc against the paper measured about 1.13 to 1 in the capture. The green hexagon was about 1.37 to 1. I added an outline to the day legend. The shapes of the corresponding pieces on the neck still distinguished them. Circle's muted day green and gold remain close. Their labels and positions help.
 - On Old faithful half the idle pick was cut off by the left edge. It now rests inside the picture, with room to tilt. Its position during actual strokes is unchanged. The day outline and both idle positions passed `node tools/walk-edges.cjs`. Taking the outline away and moving the pick offscreen failed as intended.
 - I raised the small cue at the end of Hard bars, the Old faithful prompt, the Band, Tuner and ink page controls and the drills’ bar labels. Boxes and Where next both had further reading in a scrolling column. I could reach the lines below the fold.
+
+## Full-width software traces
+
+On the [first-hour run](https://github.com/ambugaton5-alt/interval/actions/runs/51898174334), the normal startup allowance had already proved too short here. For the separate software check I followed the branch's earlier approach. I allowed the browser more startup time, used reduced motion and waited for an actual SwiftShader sample across the picture. The script compares the same state beside its plain twin and rejects identical pictures, an inactive renderer, a lost device, wrong size or wrong ink. **These are first passes.** They can show an absent letter or a change in where the print lands. They cannot tell us whether the light has finished settling, or how it looks in motion on the 4080.
+
+All eight first-hour scenes passed by night and day. There were 330 measured labels per theme. Their words, bounding boxes and inks agreed. I also compared the light and dark pixels in each label box with its plain counterpart. Below are the lowest correlations, not judgements of colour or reading comfort. A solid block in place of a sentence scores zero.
+
+| Scene | Labels in one view | Night | Day |
+| --- | ---: | ---: | ---: |
+| E Phrygian | 49 | 0.877 | 0.886 |
+| A harmonic minor | 48 | 0.853 | 0.862 |
+| D Dorian | 37 | 0.853 | 0.878 |
+| A blues | 35 | 0.834 | 0.843 |
+| F Lydian | 49 | 0.853 | 0.878 |
+| Mode ruler | 76 | 0.807 | 0.807 |
+| Old faithful | 12 | 0.811 | 0.810 |
+| Hard bars | 24 | 0.749 | 0.725 |
+
+For this check, set `SATURDAY=1` and `PORT=41760`. From dev/render/face run `node tools/lit-walk.cjs OUT flat 3440 e-phrygian` with an absolute output path outside the checkout. Repeat with `lit` and then `check`. Other names are in `tools/walk-states.cjs`, plus `ink`. This is separate from the cold launch test above. Public logs contain measurements. No captures were sent to an artifact store.
+
+The first pass over Circle in D major showed the same 44 labels on paper and in light but rejected C♯° at 17.8 px. This was in Chords, a different view from the earlier wheel. The diminished chord now uses the same small size as its neighbours at desk width. The wheel positions are unchanged. `node circle/ring.test.mjs` passed 84 keys and modes and caught ten planted faults. The label check rejected the earlier size.
 
 ## Earlier walk at d00ff268
 

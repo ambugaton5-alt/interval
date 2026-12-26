@@ -26,3 +26,11 @@ Read AGENTS, handoff and lanes, roadmap, Names, One neck, Saturday, Ink, jobs an
 Full-size E Phrygian fell back with “the light did not arrive”. A 688 × 288 warm-up reached eight passes, but after resizing to 3440 × 1440 the new picture was still at zero after twelve minutes. Neither counts. Plain inspection found a clipped explanation below the cards in all ten track views. Taking the screen-size-specific rules in stage.css, track.css, ideas.css only. No request for the light or card lanes. Testing after the fix.
 
 Plain day showed a cream chord-tone swatch nearly indistinguishable from its paper and half the idle pick missing in Old faithful. Taking only the idle/count-in horizontal bound in rhythm/page.js. Stroke placement and timing remain intact. No action for rhythm or ink.
+
+## Continued from d00ff268
+
+Preserved the earlier rhythm split and larger local counts on joining that work. First-hour software pass completed all eight views by day and night. Circle's D major Chords view still has C♯° at 17.8 px. Checking the circle drawing only, without touching shared geometry, light or signs. No action for other lanes.
+
+The rear diminished label now uses the same small size as its neighbours at full width. No estimated collisions in 168 combinations. The earlier size failed the regression probe. Using the existing text and pixel checks in both themes, with every earlier threshold intact.
+
+Three steps through Where next landed at Why the shape bends. The measured 5 on that page is 14.9 px. Taking just that drawing in ideas.js. No action for Claude or ink.

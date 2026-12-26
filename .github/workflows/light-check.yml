@@ -1,4 +1,4 @@
-name: Full size light check
+name: Circle and fret labels after resizing
 on:
   push:
     branches: [codex/lit-walk]
@@ -6,67 +6,14 @@ on:
 permissions:
   contents: read
 jobs:
-  first:
+  labels:
     if: github.event.repository.private == false
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       max-parallel: 6
       matrix:
-        tour: [e-phrygian, a-harmonic, d-dorian, a-blues, f-lydian, ruler, faithful, hard-bars]
-    timeout-minutes: 65
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - name: Fresh profiles at 3440 by 1440
-        env:
-          TOUR: ${{ matrix.tour }}
-          SATURDAY: '1'
-          PORT: '41760'
-        run: |
-          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright@1.62.1
-          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
-          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium --only-shell
-          cd dev/render/face
-          node serve.mjs 41760 >"$RUNNER_TEMP/page.log" 2>&1 &
-          sleep 2
-          node tools/lit-walk.cjs "$RUNNER_TEMP/private" flat 3440 "$TOUR"
-          node tools/lit-walk.cjs "$RUNNER_TEMP/private" lit 3440 "$TOUR"
-          python -m pip install -q --disable-pip-version-check Pillow
-          python - "$RUNNER_TEMP/private" "$TOUR" <<'PYEND'
-          from PIL import Image,ImageStat
-          import json, sys, math, pathlib
-          for theme in ('night','day'):
-            base=sys.argv[1]+'/'+sys.argv[2]+'-3440-'+theme+'-'
-            rects=json.load(open(base+'lit.json'))['metrics']['rows']
-            imgs=[Image.open(base+r+'.png').convert('L') for r in ('flat','lit')]
-            corr=[]
-            for row in rects:
-              if row['source'] not in ('neck','drawn'): continue
-              a,b,c,d=row['box']
-              box=(int(a)-1,int(b)-1,int(c)+2,int(d)+2)
-              x,y=[list(i.crop(box).getdata()) for i in imgs]
-              def diff(x):
-                mean=sum(x)/len(x)
-                return [v-mean for v in x]
-              x,y=diff(x),diff(y)
-              den=math.sqrt(sum(v*v for v in x)*sum(v*v for v in y))
-              corr.append(round(sum(a*b for a,b in zip(x,y))/den,3) if den else 0)
-            print(theme,'labels',len(corr),'minimum pixel correlation',min(corr,default=None),'below 0.70',[i for i,v in enumerate(corr) if v<.70])
-          PYEND
-          node tools/lit-walk.cjs "$RUNNER_TEMP/private" check 3440 "$TOUR"
-  rest:
-    needs: first
-    if: "!cancelled() && github.event.repository.private == false"
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      max-parallel: 6
-      matrix:
-        tour: [lines, ending, chord, circle, boxes, gap, pentatonic, soloist, band-old, band-new, where-next, map, ink, triads, tuner, finger, moods, string, chase, blues]
+        tour: [circle, where-next]
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4

@@ -98,6 +98,10 @@ async function one(b, state, night) {
 (async()=>{
   if (!plain) for(const patch of [{live:false},{ready:'plain'},{passes:0},{width:1720}])
     assert.throws(()=>verify({...viewport,live:true,night:true,passes:8,settled:true,ready:'lit',...patch},true));
+  assert(dir && !path.resolve(dir).startsWith(path.resolve(__dirname,'../../../..')+path.sep),
+    'Use a capture directory outside the checkout');
+  assert(['plain','lit'].includes(mode));
+  for (const id of only) assert(states.some(s=>s.id===id), 'No state '+id);
   fs.mkdirSync(dir,{recursive:true});
   const b=await chromium.launch({args:plain?['--mute-audio']:args});
   try {
